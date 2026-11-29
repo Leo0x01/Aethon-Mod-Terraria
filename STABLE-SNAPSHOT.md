@@ -1,19 +1,17 @@
 # SNAPSHOT ESTABLE — v6.186 — EL AHOGO ERA LA SOFOCACIÓN, LA ESTRELLA DE VERDAD Y LA GIGANTE ROJA
 
-> **PUBLICADA — release de GitHub 461990410 — md5 d0faddbd431788fbb0136d2a4e70c2d0 (CDN verificado byte a byte) — AethonMod_v6.186.tmod · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub 462094889 — md5 6482f15880231f147b7c367a87c9096c (CDN verificado byte a byte) — AethonMod_v6.187.tmod · tML 2026.09.3.1**
 
-## LOS NUEVE PUNTOS DE LA SESIÓN 38 (v6.186)
+## LOS ONCE PUNTOS DE LA SESIÓN 39 (v6.187)
 
-1. **EL BUFF DE LA IRA Y EL «AHOGO» (R46)**: el anillo/marco exactos a la v6.184; la causa real: el buff expiraba cada 2 ticks (`AddBuff(ira, 2)` solo si no estaba) y  compacta el array; la **Sofocación** («Ahogo», buff 68) re-nace cada tick → intercambio de slot. Cura: refresco cada tick.
-2. **EL DESTELLO DE LA IRA** en el centro del círculo, sigue al haz, se sostiene, +30 t tras el ataque (modo -4). El Rayo C limpio.
-3. **LA ESTRELLA FUGAZ** de verdad (sprite vanilla animado + borde morado 1 px · brillo del sol rúnico en el suelo · 2 líneas · el sprite en requisitos · 24 textos exactos en HITOS · arcos desde el 75).
-4. **EL LIBRO SOLO DEL TOMO DE HECHIZOS EN EL ALTAR** (531) — todo loot muerto.
-5. **LA FRASE DEL DEVORAMUNDO** con prioridad. 6. **LOS CRITTERS** caen. 7. **10 % cada estrella** (la Muerta vive).
-8. **LA GIGANTE ROJA del 120** (1 %) — la secuencia entera — y el arma de prueba. **BANCO E3 ✔**.
+1. **LOS DOS ERRORES DEL LOG (R49)**: el End doble tras FlushAdditive y el Draw sin Begin — cada tramo abre su lote y sale con RestaurarLoteVanilla. 2. **El anillo cuadrado** (GlowUILib.AnilloCuadrado) y el marco ceñido. 3. **La barra del interior** (R50): texto compacto por un GlobalBossBar. 4. **La bruma en lugar de la explosión** en la Ira. 5. **La estrella de un frame** + el brillo de soles rúnicos (sin anillo). 6. **La ★ y sin el hueco**. 7. **El EndCap del 0 murió**. 8. **El Tomo y el Bastón al entrar**. 9. **La Gigante Roja v2** (×3 · ¼ · 7× y estalla · cambia el color del sol). BANCO E3 ✔.
 
 ## GATES
 
-oráculo 0/0 (471 .cs) · build REAL 0/0 (527 entradas, 19.498.972 B, md5 d0faddbd431788fbb0136d2a4e70c2d0) · GUARDIÁN TODO VIVE (438) · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1890×3) · AUDIT v6.186 TODO VERIFICADO · headless 0 excepciones · **BANCO A ✔ B ✔ C ✔ E1 ✔ E2 ✔ E3 ✔** · loop SIN REGRESIONES.
+oráculo 0/0 (472 .cs) · build REAL 0/0 (527 entradas, 19.500.009 B, md5 6482f15880231f147b7c367a87c9096c) · GUARDIÁN TODO VIVE (440) · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1892×3) · AUDIT v6.187 TODO VERIFICADO · headless 0 excepciones · **BANCO A ✔ B ✔ C ✔ E0 ✔ E1 ✔ E2 ✔ E3 ✔** · loop SIN REGRESIONES.
+
+---
+# (histórico) v6.186
 
 ---
 # (histórico) v6.185
