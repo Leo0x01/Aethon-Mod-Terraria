@@ -1056,6 +1056,38 @@ namespace AethonMod.Content.Weapons
         //  al pie de EL FESTÍN también).
         // ================================================================
 
+        /// <summary>v6.186 — LOS HITOS DE LA ESTRELLA (la letra: «en la
+        /// ventana de información del grimorio en la parte de Progresión en
+        /// el despertar, en donde dices los avances y mejoras del ataque
+        /// básico con una estrellita, eso debe ir ubicado en el apartado de
+        /// hitos […] debajo de Próximo Hito del Despertar […] solo se deben
+        /// mostrar 2 hitos a la vez, el que tiene y el siguiente, o cuando
+        /// lleguen a nivel de despertar 120, solo mostrar algo como ataque
+        /// básico mejorado al máximo»): la forma ACTUAL («Estrella del
+        /// Grimorio (Despertar N): …») y la PRÓXIMA («Proxima Forma (Despertar
+        /// M): …»). A los 120 solo la cima. Los textos: los 24 de la letra,
+        /// en los 3 hjson (Despertar.Estrella.N0…N120).</summary>
+        private void AgregarHitosDeLaEstrella(List<TooltipLine> tooltips, int despertar)
+        {
+            try
+            {
+                int[] peldanos = Systems.DespertarGrimorio.NivelesDeLaEstrella;
+                int actual = 0, proximo = -1;
+                for (int i = 0; i < peldanos.Length; i++)
+                {
+                    if (despertar >= peldanos[i]) actual = peldanos[i];
+                    else { proximo = peldanos[i]; break; }
+                }
+                tooltips.Add(new TooltipLine(Mod, "EstrellaSep", "[c/78788C:  ]"));
+                string txtActual = Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.Actual",
+                    actual, Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.N" + actual));
+                tooltips.Add(new TooltipLine(Mod, "EstrellaHito", $"[c/FFD087:  {txtActual}]"));
+                if (proximo > 0)
+                    tooltips.Add(new TooltipLine(Mod, "EstrellaProxima", $"[c/9B6FE8:  {Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.Proxima", proximo, Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.N" + proximo))}]"));
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimoireEternal.Estrella", exRegistro); }
+        }
+
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
             // === v6.51.3 — LA ETIQUETA SE MUDÓ AL BESTIARIO (la letra:
@@ -1706,8 +1738,14 @@ namespace AethonMod.Content.Weapons
                         {
                             int comidasEstrellas = almaLista?.OfrendaEstrellas ?? 0;
                             bool estrellasOK = comidasEstrellas >= estrellasNecesarias;
+                            // v6.186 — EL SPRITE (la letra: «cuando el grimorio pida
+                            //     estrellas fugaces consagradas debe mostrar también el
+                            //     sprite en la ventana de información, al igual que hace
+                            //     con armas y materiales»): la misma etiqueta [i:] de las
+                            //     armas del peldaño.
+                            int tipoEstrellaSprite = Systems.DespertarGrimorio.TipoEstrellaFugaz();
                             tooltips.Add(new TooltipLine(Mod, "DespertarReq3b",
-                                $"[c/{(estrellasOK ? colOK : colNo)}:  • Estrellas Fugaces Consagradas: {System.Math.Min(comidasEstrellas, estrellasNecesarias)}/{estrellasNecesarias}{(estrellasOK ? "  ✓" : "")}]"));
+                                $"[i:{tipoEstrellaSprite}][c/{(estrellasOK ? colOK : colNo)}:  • Estrellas Fugaces Consagradas: {System.Math.Min(comidasEstrellas, estrellasNecesarias)}/{estrellasNecesarias}{(estrellasOK ? "  ✓" : "")}]"));
                         }
                         // v6.97 — LA BARRA DEL DESPERTAR SE MUDÓ AL FINAL
                         //     (la letra: «debajo de los requisitos») — su
@@ -1900,25 +1938,6 @@ namespace AethonMod.Content.Weapons
                                 $"[c/{(despertar >= Systems.DespertarGrimorio.NivelMax ? "FFD787" : "C49CFF")}:{barra} {despertar}/{Systems.DespertarGrimorio.NivelMax}]"));
                         }
 
-                        // === v6.185 — LA ESTRELLA DEL GRIMORIO (la letra del ataque
-                        //     básico por nivel de despertar): la forma ACTUAL (el
-                        //     peldaño más alto alcanzado) y la PRÓXIMA forma.
-                        {
-                            int[] peldanos = Systems.DespertarGrimorio.NivelesDeLaEstrella;
-                            int actual = 0, proximo = -1;
-                            for (int i = 0; i < peldanos.Length; i++)
-                            {
-                                if (despertar >= peldanos[i]) actual = peldanos[i];
-                                else { proximo = peldanos[i]; break; }
-                            }
-                            string txtActual = Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.Actual",
-                                actual, Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.N" + actual));
-                            tooltips.Add(new TooltipLine(Mod, "EstrellaActual", $"[c/FFD087:  {txtActual}]"));
-                            if (proximo > 0)
-                                tooltips.Add(new TooltipLine(Mod, "EstrellaProxima", $"[c/78788C:  {Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.Proxima", proximo, Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.N" + proximo))}]"));
-                            else
-                                tooltips.Add(new TooltipLine(Mod, "EstrellaMaxima", $"[c/FFD787:  {Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.Maxima")}]"));
-                        }
 
                         // === PRÓXIMO HITO DEL DESPERTAR (la letra: «X% de
                         //     daño a Todo el Grimorio… Nivel X: (H hito)»
@@ -1965,6 +1984,11 @@ namespace AethonMod.Content.Weapons
                             }
                         }
 
+                        // v6.186 — LOS HITOS DE LA ESTRELLA, DEBAJO del Próximo
+                        //     Hito del Despertar (la letra: «todo esto debe ir
+                        //     debajo de Proximo Hito del Despertar»).
+                        AgregarHitosDeLaEstrella(tooltips, despertar);
+
                         // v6.97 — LA NOTA LARGA SE FUE DE LA VENTANA (la
                         //     letra: «la oracion esa super larga en la
                         //     ventana de progresion es demasiado larga hay
@@ -1984,6 +2008,8 @@ namespace AethonMod.Content.Weapons
                     {
                         tooltips.Add(new TooltipLine(Mod, "DespertarMax",
                             $"[c/C49CFF:  EL GRIMORIO DESPERTÓ DEL TODO — {Systems.DespertarGrimorio.NivelMax} de {Systems.DespertarGrimorio.NivelMax}]"));
+                        // v6.186 — a los 120 solo la cima de la estrella
+                        AgregarHitosDeLaEstrella(tooltips, despertar);
                     }
                 }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimoireEternal", exRegistro); }

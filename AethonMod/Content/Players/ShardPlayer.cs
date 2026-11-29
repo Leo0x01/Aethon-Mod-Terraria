@@ -918,8 +918,28 @@ namespace AethonMod.Content.Players
                 {
                     // el buff VIVE siempre (la descripción es el reloj
                     // vivo: recargando o lista — el jugador la ve venir)
-                    if (idx < 0)
-                        Player.AddBuff(buffRecarga, 2);
+                    //
+                    // v6.186 — LA CURA DEL INTERCAMBIO CON EL «AHOGO» (la
+                    //     letra: «cuando el buff de la ira esta presente y el
+                    //     debuff de ahogo esta presente, ambos comienzan a
+                    //     intentar reemplazarse entre si… una vez por tick»).
+                    //     EL «AHOGO» DE LA LOCALIZACIÓN ESPAÑOLA ES LA
+                    //     SOFOCACIÓN (buff 68: «Suffocation»: «Ahogo» en el
+                    //     tML) — y vanilla la BORRA Y LA RE-AÑADE CADA TICK
+                    //     (ApplyTouchDamage → AddBuff(68, 1) → expira → el
+                    //     pase de borrado la compacta → vuelve a nacer).
+                    //     EL BUG DE LA CASA: el buff de la Ira se AÑADÍA con
+                    //     2 ticks SOLO CUANDO NO ESTABA (if idx < 0) — NUNCA
+                    //     se refrescaba: expiraba cada 2 ticks, DelBuff
+                    //     COMPACTABA el array (Player.DelBuff desplaza a los
+                    //     demás hacia la izquierda) y al re-añadirse caía en
+                    //     OTRO slot — con la Sofocación re-naciendo cada tick
+                    //     al lado, los dos intercambiaban su sitio tick a
+                    //     tick. AHORA el reloj se REFRESCA cada tick (5 ticks
+                    //     de vida: jamás expira, jamás se compacta, su slot
+                    //     es SUYO). El anillo y el marco del icono quedaron
+                    //     EXACTOS como en la v6.184 (la letra: «estaban bien»).
+                    Player.AddBuff(buffRecarga, 5);
                 }
                 else if (idx >= 0)
                     Player.DelBuff(idx);

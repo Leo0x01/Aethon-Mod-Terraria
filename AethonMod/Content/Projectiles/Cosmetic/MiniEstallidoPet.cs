@@ -61,6 +61,32 @@ namespace AethonMod.Content.Projectiles.Cosmetic
         private float _edad;    // el compás del mini-estallido
         private int _curas;     // el tope de gratitud (5 × 1%)
 
+        /// <summary>v6.186 — EL MODO IRA (ai[1] = -4): la edad a la que el
+        /// haz de la Ira murió (-1 = aún vive). El destello SE SOSTIENE en su
+        /// auge mientras el haz viva y se apaga en 30 t después.</summary>
+        private float _muereHaz = -1f;
+
+        /// <summary>El factor de apagado del modo Ira: 1 mientras el haz
+        /// vive; de 1 a 0 en los 30 t siguientes a su muerte.</summary>
+        private float FactorIra
+        {
+            get
+            {
+                if (Projectile.ai[1] != -4f) return 1f;
+                if (_muereHaz < 0f) return 1f;
+                return Math.Max(0f, 1f - (_edad - _muereHaz) / 30f);
+            }
+        }
+
+        /// <summary>El tiempo del espectáculo del modo Ira: CONGELADO a los
+        /// 50 t del ardor mientras el haz viva (el brillo se sostiene).</summary>
+        private float TbDelModo(float tB)
+        {
+            if (Projectile.ai[1] != -4f) return tB;
+            if (_muereHaz < 0f) return Math.Min(tB, 50f);
+            return 50f;   // apagado: se mantiene en el auge y lo desvanece FactorIra
+        }
+
         /// <summary>v6.185 — EL INICIO DEL ESTALLIDO: 45 ticks de recogida
         /// (el contrato de la mascota)… o 0 en el modo NACIMIENTO INMEDIATO
         /// (ai[1] = -3 — la letra del Rayo de Prueba C: «al momento de
@@ -123,7 +149,37 @@ namespace AethonMod.Content.Projectiles.Cosmetic
             //     dure el destello (el nacimiento del dios lo SIGUE a
             //     todas partes, no se queda en el punto donde nació). ===
             int quienPet = (int)Projectile.ai[1];
-            if (quienPet == -2)
+            // ================================================================
+            //  v6.186 — ai[1] = -4: EL DESTELLO DE LA IRA (la letra: «el
+            //  destello debe seguir siempre al centro del círculo de minions,
+            //  debe moverse con el ataque […] mantenerse hasta medio segundo
+            //  después de que el ataque de la ira acabe»). localAI[0] lleva
+            //  el whoAmI del HAZ de esta pantalla (la ceremonia lo siembra
+            //  en cada máquina — el slot es local, no viaja). Mientras el
+            //  haz viva: el destello lo sigue y su timeLeft se refresca
+            //  (jamás muere antes que el ataque); al morir el haz, _muereHaz
+            //  queda marcado y FactorIra lo apaga en 30 t.
+            // ================================================================
+            if (quienPet == -4)
+            {
+                int idxHaz = (int)Projectile.localAI[0];
+                Projectile haz = idxHaz >= 0 && idxHaz < Main.maxProjectiles
+                    ? Main.projectile[idxHaz] : null;
+                bool hazVivo = haz != null && haz.active
+                    && haz.type == ModContent.ProjectileType
+                        <global::AethonMod.Content.Projectiles.Definitivas.RayosPruebaProjectile>();
+                if (hazVivo)
+                {
+                    Projectile.Center = haz.Center;   // el centro del círculo de los minions
+                    Projectile.velocity = Vector2.Zero;
+                    Projectile.timeLeft = 30;           // vive mientras el ataque viva (y +30 t)
+                }
+                else if (_muereHaz < 0f)
+                {
+                    _muereHaz = _edad;                   // el ataque acabó: medio segundo de brillo
+                }
+            }
+            else if (quienPet == -2)
             {
                 Player dueno = Main.player[Projectile.owner];
                 if (dueno != null && dueno.active)
@@ -230,7 +286,8 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 }
 
                 // LA LUZ QUE INUNDA (pequeña — la mascota alumbra, no ciega).
-                float auge = tB < 45f ? 1f : Math.Max(0f, 1f - (tB - 45f) / 70f);
+                tB = TbDelModo(tB);   // v6.186 — el modo Ira sostiene su auge
+                float auge = (tB < 45f ? 1f : Math.Max(0f, 1f - (tB - 45f) / 70f)) * FactorIra;
                 Lighting.AddLight(Projectile.Center,
                     1.25f * auge + 0.30f, 1.08f * auge + 0.26f, 0.70f * auge + 0.18f);
 
@@ -348,10 +405,10 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 }
                 else
                 {
-                    float tB = _edad - Inicio;
+                    float tB = TbDelModo(_edad - Inicio);   // v6.186 — el modo Ira se sostiene
                     // EL TEMPO del jefe: crece (12 t), ARDE (50) y se disuelve.
                     float crec = Math.Min(1f, tB / 12f);
-                    float fade = tB < 50f ? 1f : Math.Max(0f, 1f - (tB - 50f) / 70f);
+                    float fade = (tB < 50f ? 1f : Math.Max(0f, 1f - (tB - 50f) / 70f)) * FactorIra;
                     float giro = tB * 0.0045f;   // la rotación LENTA de la imagen
 
                     // === (a) LOS RAYOS (14 — el corazón de la imagen) ===
@@ -468,9 +525,9 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 }
                 else
                 {
-                    float tB = _edad - Inicio;
+                    float tB = TbDelModo(_edad - Inicio);   // v6.186 — el modo Ira se sostiene
                     float crecS = Math.Min(1f, tB / 14f);
-                    float fadeS = tB < 50f ? 1f : Math.Max(0f, 1f - (tB - 50f) / 70f);
+                    float fadeS = (tB < 50f ? 1f : Math.Max(0f, 1f - (tB - 50f) / 70f)) * FactorIra;
                     float respira = 0.95f + 0.05f * MathF.Sin(t * 4.2f);
 
                     // EL NÚCLEO INUNDANDO (el blanco que crece hasta ~130 px

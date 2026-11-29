@@ -273,35 +273,50 @@ namespace AethonMod.Content.Projectiles.Cosmic
             return mejor;
         }
 
-        /// <summary>v6.185 — LA IMPLOSIÓN (115+): al morir la tormenta
-        /// heredada, con un 15 % colapsa en una ESTRELLA HIJA que persigue
-        /// agresivamente, atraviesa paredes y vive 3 s: el Magnetar (115) ·
-        /// la Enana Blanca (116) · la Estrella Muerta (117, 10 % menos
-        /// seguimiento). Nace en la AUTORIDAD (un proyectil normal).</summary>
+        /// <summary>v6.186 — LA IMPLOSIÓN (115+): al morir la tormenta
+        /// heredada, CADA estrella hija tira su dado (10 % el Magnetar · 10 %
+        /// la Enana Blanca · 10 % la Estrella Muerta · 1 % la GIGANTE ROJA al
+        /// 120): persiguen agresivamente, atraviesan paredes y viven 3 s (la
+        /// gigante corre su propia secuencia). Nace en la AUTORIDAD.</summary>
         public override void OnKill(int timeLeft)
         {
             try
             {
                 if (!Heredada || Main.netMode == NetmodeID.MultiplayerClient) return;
-                int cual = global::AethonMod.Content.Systems.DespertarGrimorio.ImplosionDeLaTormenta(DespertarHeredado, Projectile.identity);
-                if (cual <= 0) return;
-
-                int tipo = cual == 1
-                    ? ModContent.ProjectileType<MagnetarProjectile>()
-                    : cual == 2
-                        ? ModContent.ProjectileType<WhiteDwarfProjectile>()
-                        : ModContent.ProjectileType<DeadStarProjectile>();
-                // EL SEGUIMIENTO HEREDADO en ai[2] (la Enana y la Muerta lo
-                // leen): 3,0 px/t — la Estrella Muerta el 10 % menos (2,7).
-                float velHeredada = cual == 3 ? 2.7f : 3.0f;
-                int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
-                    Vector2.Zero, tipo, Projectile.damage, 0f, Projectile.owner,
-                    0f, (Projectile.identity % 9973 + 1) * 1f, velHeredada);
-                if (idx >= 0)
+                // v6.186 — CADA ESTRELLA TIRA SU DADO (la letra: «todas las
+                //     estrellas deben tener las mismas posibilidades de aparecer
+                //     un 10% cada estrella despues de que la tormenta implosiona»
+                //     + la GIGANTE ROJA al 120 con un 1 %): pueden nacer varias
+                //     a la vez (dados independientes). El bug de la v6.185 (la
+                //     Estrella Muerta jamás caía) muere con el reparto viejo.
+                bool[] nace = global::AethonMod.Content.Systems.DespertarGrimorio
+                    .ImplosionDeLaTormenta(DespertarHeredado, Projectile.identity);
+                for (int i = 0; i < nace.Length; i++)
                 {
-                    Main.projectile[idx].timeLeft = 180;          // 3 segundos
-                    Main.projectile[idx].tileCollide = false;    // atraviesa paredes
-                    Main.projectile[idx].netUpdate = true;
+                    if (!nace[i]) continue;
+                    int tipo = global::AethonMod.Content.Systems.DespertarGrimorio.TipoDeLaEstrellaHija(i);
+                    // EL SEGUIMIENTO HEREDADO en ai[2] (la Enana y la Muerta lo
+                    // leen): 3,0 px/t — la Estrella Muerta el 10 % menos (2,7).
+                    float velHeredada = i == 2 ? 2.7f : 3.0f;
+                    int danoFrenesi = 0;
+                    if (i == 3)
+                    {
+                        Player dueno = Projectile.owner >= 0 && Projectile.owner < Main.maxPlayers
+                            ? Main.player[Projectile.owner] : null;
+                        danoFrenesi = dueno != null
+                            ? global::AethonMod.Content.Systems.DespertarGrimorio.DanoDelFrenesi(dueno, Projectile.damage)
+                            : Projectile.damage + 500;
+                    }
+                    int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
+                        Vector2.Zero, tipo, Projectile.damage, 0f, Projectile.owner,
+                        0f, i == 3 ? danoFrenesi : (Projectile.identity % 9973 + 1) * 1f, velHeredada);
+                    if (idx >= 0)
+                    {
+                        // la gigante: su máquina decide su vida; las demás: 3 s
+                        Main.projectile[idx].timeLeft = i == 3 ? 3600 : 180;
+                        Main.projectile[idx].tileCollide = false;    // atraviesa paredes
+                        Main.projectile[idx].netUpdate = true;
+                    }
                     Terraria.Audio.SoundEngine.PlaySound(
                         SoundID.Item12.WithPitchOffset(0.42f).WithVolumeScale(0.7f), Projectile.Center);
                 }

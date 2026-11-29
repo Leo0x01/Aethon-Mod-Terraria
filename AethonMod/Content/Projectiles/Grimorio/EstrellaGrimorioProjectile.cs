@@ -113,7 +113,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             _escalaExplosion = d >= 35 ? 1f : 0.55f;
             _dosAnillos = d >= 55;
             _contra = d >= 75;
-            _arcosAnillo = d >= 95;
+            _arcosAnillo = d >= 75;   // v6.186 — la letra: «el arco electrico debe aparecer en los dos anillos runicos en el Despertar 75»
             _tormenta = Systems.DespertarGrimorio.TormentaAlExplotar(d);
             _arcsAttack = d >= 105;
             _quemadura = Systems.DespertarGrimorio.QuemaduraDelVacio(d);
@@ -207,7 +207,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             {
                 foreach (NPC npc in Main.ActiveNPCs)
                 {
-                    if (!VFXCore.EsObjetivo(npc)) continue;
+                    if (!EsGolpeable(npc)) continue;
                     if ((npc.Center - Projectile.Center).Length() >
                         26f + Math.Max(npc.width, npc.height) * 0.35f) continue;
 
@@ -229,6 +229,24 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 Lighting.AddLight(Projectile.Center, c.R / 255f * 0.9f,
                     c.G / 255f * 0.9f, c.B / 255f * 0.9f);
             }
+        }
+
+        /// <summary>v6.186 — ¿A quién GOLPEA la estrella? (la letra: «intente
+        /// atacar a un pequeño conejo con el ataque basico del grimorio y el
+        /// conejo no recibio el ataque, eso esta mal, el conejo debe recibir
+        /// el ataque al igual que otras entidades similares»). Los objetivos
+        /// de siempre de la casa (EsObjetivo: enemigos, jefes, el muñeco) MÁS
+        /// los CRITTERS — los NPC «friendly» que no son del pueblo (conejo,
+        /// pájaro, luciérnaga…): el básico del grimorio los golpea como
+        /// golpea a todo. El PUEBLO queda fuera (al Guía no se le pega). El
+        /// SEGUIMIENTO sigue sin cazar critters (como vanilla: la estrella
+        /// persigue enemigos, pero muerde lo que toca).</summary>
+        private static bool EsGolpeable(NPC npc)
+        {
+            if (npc == null || !npc.active) return false;
+            if (VFXCore.EsObjetivo(npc)) return true;
+            return npc.friendly && !npc.townNPC && npc.lifeMax > 5
+                   && npc.chaseable && !npc.dontTakeDamage && !npc.immortal;
         }
 
         /// <summary>LA PRESA más cercana a la estrella en un radio (el
@@ -309,7 +327,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             float mejorD = radio * radio;
             foreach (NPC npc in Main.ActiveNPCs)
             {
-                if (!VFXCore.EsObjetivo(npc)) continue;
+                if (!EsGolpeable(npc)) continue;
                 if (npc == excluir) continue;
                 float d = (npc.Center - desde).LengthSquared();
                 if (d < mejorD) { mejorD = d; mejor = npc; }
@@ -359,7 +377,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             float radio = BurstR * esc;
             foreach (NPC npc in Main.ActiveNPCs)
             {
-                if (!VFXCore.EsObjetivo(npc)) continue;
+                if (!EsGolpeable(npc)) continue;
                 if ((npc.Center - Projectile.Center).Length() > radio) continue;
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, Projectile.damage, 3.5f, true);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -566,10 +584,14 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 }
 
                 // === 6. LOS ARCOS ENTRE RUNAS (StormLib — los dos del original
-                //     alrededor del corazón, desde el 10) y — 95+ — EL ARCO DE
-                //     CADA ANILLO recorriéndolo en el sentido CONTRARIO al
-                //     giro de su anillo ===
-                if (_anillo)
+                //     alrededor del corazón) y EL ARCO DE CADA ANILLO recorriéndolo
+                //     en el sentido CONTRARIO al giro de su anillo — v6.186: TODO
+                //     desde el 75 (la letra: «en el despertar 10 tiene el anillo
+                //     runico de agujero pero sin el arco electrico, el arco
+                //     electrico debe aparecer en los dos anillos runicos en el
+                //     Despertar 75»). Del 10 al 74: el anillo, sin arcos.
+                // ===
+                if (_arcosAnillo)
                 {
                     for (int a = 0; a < 2; a++)
                     {
@@ -581,7 +603,6 @@ namespace AethonMod.Content.Projectiles.Grimorio
                             3.2f, Tint(GoldWarm, 0.55f), Tint(WhiteIncan, 0.9f), 1f, 9);
                     }
                 }
-                if (_arcosAnillo)
                 {
                     // el arco del anillo 1: gira al −0,30 (contrario a su +0,30)
                     float a1 = -time * 0.30f * 2.2f + seed * 0.1f;

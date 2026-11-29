@@ -26,8 +26,8 @@ Items: {
 		Tooltip:
 			'''
 			✦ Un libro con la misma forma que los de la mazmorra… pero NEGRO.
-			· Se consigue: 50% al vencer CUALQUIER JEFE · 1% rompiendo libros en la mazmorra · 1% abriendo sus cofres
-			· Si ya llevas uno en el inventario, no sale — y el grimorio lo quiere EN EL SUELO
+			· Se consigue: CONSAGRANDO UN TOMO DE HECHIZOS (el que vende el Mago) en el Altar de la Consagración — la única fuente
+			· Solo 1 en el inventario — y el grimorio lo quiere EN EL SUELO
 			· Sin usarlo te pueden caer más — dejan de salir cuando lo USAS y tu grimorio llega al despertar 20
 			· Devorado por debajo del despertar 20: el Despertar 20 queda pago PARA SIEMPRE
 			'''
@@ -37,17 +37,19 @@ Items: {
 		DisplayName: Estrella Fugaz Consagrada
 		Tooltip:
 			'''
-			La estrella fugaz de Terraria con una capa de brillo solar: consagrada para el Eterno.
-			· Se compra a El Cronista (10 esencias del Eterno cada una)
-			· Los peldaños que visten a la Estrella del grimorio la exigen (1 → 1.000)
-			· Se ARROJA al suelo: el grimorio solo come las que le faltan del peldaño
-			· No desaparece con el día
+			Una estrella fugaz que fue consagrada para ser devorada por el grimorio del eterno
+			No desaparece por el día
 			'''
 	}
 
 	AltarOfrendasItem: {
 		DisplayName: El Altar de la Consagración del Eterno
 		Tooltip: El Altar de la Consagración del Eterno
+	}
+
+	BastonDeLaGiganteRoja: {
+		DisplayName: Bastón de la Gigante Roja (prueba)
+		Tooltip: Arma de pruebas: lanza SOLO la Gigante Roja del Despertar 120 — implosión, frenesí de colores, ondas y la explosión de aberración cromática.
 	}
 
 	LibroAzul: {
@@ -2894,33 +2896,32 @@ Despertar: {
 	BocadoEstrellas: ✦ El Eterno devora {0} Estrella(s) Fugaz(es) Consagrada(s) del suelo ({1}/{2} del peldaño).
 
 	Estrella: {
-		Actual: ★ Estrella del Grimorio (Despertar {0}): {1}
-		Proxima: ★ Próxima forma — Despertar {0}: {1}
-		Maxima: ★ LA ESTRELLA COMPLETA — el ataque básico del Eterno a los 120
-		N0: la estrella NEGRA — sin explosión: se esfuma al chocar con pared o enemigo
-		N2: seguimiento leve de los enemigos (10 %)
-		N5: la estrella MULTICOLOR: negro · dorado · morado · rojo
-		N10: el pequeño anillo rúnico del agujero negro
-		N15: el anillo cambia de color (la misma paleta, otro orden)
-		N20: los pequeños haces de luz en cada punta
-		N25: los haces se vuelven multicolor (otro orden)
-		N30: EXPLOTA — la explosión de la Sinfonía, versión reducida
-		N35: la explosión COMPLETA de la Sinfonía, sin cambios
-		N40: seguimiento 20 %
-		N45: seguimiento 30 %
-		N50: seguimiento 40 %
-		N55: +20 % de ataque base · el SEGUNDO anillo rúnico
-		N75: los dos anillos giran en sentidos opuestos · +20 % · seguimiento 60 %
-		N95: el arco eléctrico de cada anillo (contrarrotante) · +20 % · seguimiento 80 %
-		N100: al explotar nace el Cetro de Tormenta Nebular (2 s) · +20 % · atraviesa paredes
-		N105: los arcos atacan a los cercanos y saltan a enemigos nuevos (+1 cada 3 niveles)
-		N110: la Tormenta también ramifica sus arcos
-		N115: la Tormenta puede implosionar en el Magnetar (3 s, persigue y atraviesa paredes)
-		N116: … o en la Enana Blanca (mismo comportamiento)
-		N117: … o en la Estrella Muerta (10 % menos seguimiento)
-		N118: TODO aplica Quemadura del Vacío
-		N119: 3 %: una Sombra de la Página con todo tu daño acumulado (2 s)
-		N120: 5 %: cinco Sombras (5 s, quemadura 10 s) · +20 %
+		Actual: Estrella del Grimorio (Despertar {0}): {1}
+		Proxima: Proxima Forma (Despertar {0}): {1}
+		N0: Un ataque basico, pero se puede mejorar.
+		N2: Sigue levemente a los enemigos
+		N5: Ahora es mas bonito
+		N10: Se hace un poquito mas fuerte
+		N15: Su fuerza aumenta un poquito
+		N20: Ahora tiene mas brillo
+		N25: Su brillo ahora tiene mas colores
+		N30: Demasiado brillo y explota, aunque es pequeño
+		N35: Ahora explota mas que antes
+		N40: Persigue mucho mas que antes
+		N45: Sigue mas a sus enemigos
+		N50: Quiere a los enemigos cerca
+		N55: Su poder aumenta y se nota
+		N75: Mas poder
+		N95: Mas poder, mas brillo
+		N100: Poder desbordante ya nada lo detiene
+		N105: El poder se extiende a los enemigos
+		N110: Poder sobre mas poder
+		N115: Nace una estrella
+		N116: Nace otra estrella
+		N117: Una estrella moribunda aparece
+		N118: Ahora tambien quemamos
+		N119: ¿Que es esto que sale del Grimorio?
+		N120: Tanto poder en la palma de mi mano
 	}
 
 	BocadoMonedas: ✦ El Eterno devora las monedas del suelo (+{0} al banco del despertar).
@@ -3037,7 +3038,7 @@ Despertar: {
 	LibroEnInventario: (el libro se estremece) ESO lo conozco. Un LIBRO CONSAGRADO… déjalo caer al suelo, portador. QUIERO probarlo.
 	// v6.86 — THE CORRUPT BOOK (the gate of 20).
 	LibroDevorado: (páginas que se lamen) El LIBRO CONSAGRADO ya es mío: el peldaño del Despertar 20 NACE PAGA. Para siempre.
-	PuertaLibro: ✦ La mesa está completa… pero el Despertar 20 exige su LIBRO CONSAGRADO: consíguelo (50% al vencer cualquier jefe · 1% rompiendo libros o abriendo cofres en la mazmorra — o espera: al llegar al 19, el Eterno te lo ENTREGA) y déjalo caer delante de mí.
+	PuertaLibro: ✦ La mesa está completa… pero el Despertar 20 exige su LIBRO CONSAGRADO: conséguelo CONSAGRANDO UN TOMO DE HECHIZOS (lo vende el Mago) en el Altar de la Consagración — es la única fuente — y déjalo caer delante de mí.
 	ReqLibroDevorado: Libro Consagrado: DEVORADO
 	ReqLibroPendiente: Libro Consagrado: consíguelo y déjalo caer delante del grimorio
 	LibroEntregado: ✦ (las páginas se abren solas) Toma, portador: MI LIBRO CONSAGRADO. La puerta del 20 lo exige — déjalo caer delante de mí cuando la mesa esté lista.
@@ -4074,6 +4075,9 @@ Altar: {
 	Devorar: DEVORAR
 	DevoradasHecha: ✦ El Eterno devoró {0} esencias — la puerta cuenta {1}/{2}.
 	ConsagradaHechaMaterial: ✦ {0} queda CONSAGRADO por el Eterno: solo su etiqueta junto al nombre — el sello que el grimorio devora.
+	TomoConsagrado: ✦ El Tomo de Hechizos se consagra — y el Eterno lo transforma en el LIBRO CONSAGRADO. Déjalo caer delante de mí.
+	YaLlevasElLibro: Ya llevas un Libro Consagrado encima — el Eterno no pare dos.
+	TomoYaConsumido: Tu Libro Consagrado ya fue devorado — su puerta nació paga; no necesitas otro.
 	// v6.119 — THE ALTAR'S DOOR (the letter: consecrating 1000
 	// essences lets the altar take you to the inner world): the
 	// living tally of what was consecrated and, at ONE THOUSAND,
@@ -4426,6 +4430,7 @@ Projectiles: {
 	// EstallidoSelladoProjectile.DisplayName: Estallido Sellado Projectile
 	// ParejaSelladoProjectile.DisplayName: Pareja Sellado Projectile
 	EstrellaGrimorioProjectile.DisplayName: Estrella del Grimorio
+	GiganteRojaProjectile.DisplayName: Gigante Roja
 }
 
 Registro: {

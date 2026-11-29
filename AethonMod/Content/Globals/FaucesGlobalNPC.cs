@@ -1102,6 +1102,9 @@ namespace AethonMod.Content.Globals
                 // === EL FINAL: la muerte REAL (2ª llamada a checkDead) ===
                 if (DevorarTick >= LargoFestin)
                 {
+                    // v6.186 — EL DEVORAMUNDO TAMBIÉN DICE SU FRASE si entra por
+                    //     el festín clásico (el drain de las armas al 1 HP)
+                    if (EsSegmentoDelDevoramundo(npc)) DecirLoDelDevoramundo(npc, -1);
                     DevorarEstado = 2;
                     npc.life = 0;
                     npc.dontTakeDamage = false;
@@ -1339,6 +1342,44 @@ namespace AethonMod.Content.Globals
                 - new Vector2(0f, 120f);
         }
 
+        /// <summary>v6.186 — LA FRASE DEL DEVORAMUNDO (la letra: «Esto es
+        /// asqueroso, un pedacito es suficiente. No volveré a devorar esta
+        /// cosa tan desagradable... prefiero comerme al Rey Slime que a esta
+        /// porquería»): la dice el grimorio al devorar al Eater of Worlds —
+        /// en la Primera Cena Y en el festín clásico. El portador: el de la
+        /// cena si vive; si no, el jugador vivo más cercano con el Eterno
+        /// encima (o el más cercano). CON PRIORIDAD: la cola del Eco no la
+        /// descarta aunque esté llena (la v6.185 la perdía entre los mensajes
+        /// del festín — la letra: «no dice su dialogo»).</summary>
+        private static void DecirLoDelDevoramundo(NPC npc, int idxPortador)
+        {
+            try
+            {
+                Player portador = idxPortador >= 0 && idxPortador < Main.maxPlayers
+                    ? Main.player[idxPortador] : null;
+                if (portador == null || !portador.active)
+                {
+                    float mejorD = float.MaxValue;
+                    bool conLibro = false;
+                    for (int i = 0; i < Main.maxPlayers; i++)
+                    {
+                        Player p = Main.player[i];
+                        if (p == null || !p.active || p.dead) continue;
+                        float d = p.Center.DistanceSQ(npc.Center);
+                        bool libro = TieneEternoEnInventario(p);
+                        if (conLibro && !libro) continue;
+                        if (libro && !conLibro) { conLibro = true; mejorD = float.MaxValue; }
+                        if (d < mejorD) { mejorD = d; portador = p; }
+                    }
+                }
+                if (portador == null || !portador.active) return;
+                global::AethonMod.Content.Systems.EcoRed.HablarAlPortador(portador,
+                    "Mods.AethonMod.Devorador.Pedacito", new Color(196, 138, 255),
+                    rugido: true, escala: 0.68f, prioridad: true);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Fauces.Devoramundo.Frase", exRegistro); }
+        }
+
         private void PrimeraCenaPreAI(NPC npc)
         {
             // el reloj (el cliente también lo cuenta: congela su simulación)
@@ -1457,13 +1498,11 @@ namespace AethonMod.Content.Globals
                 //     la ronda del pedacito, conservada): al cerrar la cena
                 //     del Eater of Worlds el grimorio dice lo que piensa de
                 //     él — «un pedacito es suficiente».
-                if (EsSegmentoDelDevoramundo(npc) && _cenaPortador >= 0 && _cenaPortador < Main.maxPlayers)
-                {
-                    Player portadorCena = Main.player[_cenaPortador];
-                    if (portadorCena != null && portadorCena.active)
-                        global::AethonMod.Content.Systems.EcoRed.HablarAlPortador(portadorCena,
-                            "Mods.AethonMod.Devorador.Pedacito", new Color(196, 138, 255));
-                }
+                // v6.186 — LA PALABRA SIEMPRE (la letra: «cuando el grimorio
+                //     devora al devoramundo no dice su dialogo»): el portador
+                //     de la cena si vive; si no, el más cercano con el libro.
+                //     CON PRIORIDAD (la cola del Eco nunca lo descarta).
+                DecirLoDelDevoramundo(npc, _cenaPortador);
                 DevorarEstado = 2;
                 _cenaActiva = -1;
                 _cenaPortador = -1;

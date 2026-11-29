@@ -25,19 +25,15 @@ namespace AethonMod.Content.Items.Altar
     //  el requisito del despertar el nivel 20 sera marcado como valido
     //  sin importar en que nivel este su despertar actual».
     //
-    //  LAS FUENTES DE LA LETRA:
-    //   · v6.185 — 50% AL VENCER CUALQUIER JEFE (CazaJefesGlobalNPC): la
-    //     fuente principal — una tirada por jefe (la ÚLTIMA pieza de los
-    //     jefes de varios cuerpos), y NUNCA si el cazador ya lleva el libro
-    //     en el inventario o ya lo consumió.
-    //   · 1% rompiendo LIBROS de la mazmorra (LibrosDeLaMazmorraTile,
-    //     aquí mismo — el GlobalTile de los TileID.Books en la mazmorra).
-    //   · 1% abriendo COFRES (LaRuletaDeLosCofres — vive en
-    //     DespertarGrimorioSistema, el pulso de la casa).
-    //  EL SELLO DEL INVENTARIO (v6.185, la letra: «si ya esta en el
-    //  inventario del jugador este no sale»): OnPickup rebota el libro a
-    //  quien ya lleva uno o ya consumió el suyo; quien lo perdió vuelve a
-    //  tener derecho (ElLibroPuedeCaerle).
+    //  v6.186 — LA ÚNICA FUENTE (la letra: «lo volvamos solo la consecuencia
+    //  de consagrar un Tomo de hechizos: si el jugador pone un Tomo de
+    //  hechizos en el altar y lo consagra entonces saldrá el libro
+    //  consagrado»): el ALTAR (AltarOfrendasUI.ConsagrarElTomo) transforma el
+    //  Tomo de Hechizos (531) en este libro. TODO lo demás murió — los jefes
+    //  (50 % de la v6.185, la Muralla de la v6.86), la carta de las
+    //  criaturas, los cofres, los libros de la mazmorra y la víspera del 19.
+    //  EL SELLO DEL INVENTARIO: OnPickup rebota el libro a quien ya lleva
+    //  uno o ya consumió el suyo.
     // ======================================================================
     public class LibroCorrupto : ModItem
     {
@@ -135,6 +131,11 @@ namespace AethonMod.Content.Items.Altar
             catch { RecibidoPor = null; }
         }
 
+        /// <summary>v6.186 — LA CONSULTA PÚBLICA del «ya lo lleva encima»
+        /// (el altar la pregunta antes de consagrar el Tomo: no se paren dos
+        /// libros al mismo portador — el límite de 1 por inventario).</summary>
+        public static bool LlevaElLibroPublica(Player p) => LlevaElLibro(p);
+
         /// <summary>¿El jugador ya lleva UN Libro Consagrado encima? (el
         /// límite de la letra: 1 por inventario).</summary>
         private static bool LlevaElLibro(Player p)
@@ -150,77 +151,6 @@ namespace AethonMod.Content.Items.Altar
         }
     }
 
-    /// <summary>LA PRIMERA FUENTE (1% rompiendo libros en la mazmorra):
-    /// el GlobalTile de los TileID.Books — al romper un libro COLOCADO
-    /// en la mazmorra (con jugador cerca en zona de mazmorra), el 1% de
-    /// las veces cae ADEMÁS un Libro Corrupto (el libro de vanilla sigue
-    /// cayendo: esto es un extra, no un reemplazo).</summary>
-    public class LibrosDeLaMazmorraTile : GlobalTile
-    {
-        public override void KillTile(int i, int j, int type,
-            ref bool fail, ref bool effectOnly, ref bool noItem)
-        {
-            try
-            {
-                if (type != TileID.Books) return;
-                if (fail || effectOnly || noItem) return;
-                if (Main.gameMenu) return;
-                if (Main.netMode == NetmodeID.MultiplayerClient) return;
-                if (!EnLaMazmorra(i, j)) return;
-
-                // v6.97 — SOLO SI ALGUIEN CERCA TODAVÍA NO RECIBIÓ el suyo
-                //     (la letra: «el libro consagrado solo debe caer 1
-                //     vez» — si todos los presentes ya recibieron o
-                //     consumieron el suyo, el libro ni cae).
-                if (!AlgunCazadorHambriento(i, j)) return;
-
-                // EL 1% DE LA LETRA (cada libro roto tira una vez).
-                if (!Main.rand.NextBool(100)) return;
-
-                int idx = Item.NewItem(new EntitySource_TileBreak(i, j),
-                    i * 16, j * 16, 16, 16,
-                    ModContent.ItemType<LibroCorrupto>(), 1);
-                if (idx >= 0 && Main.netMode == NetmodeID.Server)
-                    NetMessage.SendData(MessageID.SyncItem, -1, -1, null, idx);
-            }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibroCorrupto", exRegistro); }
-        }
-
-        /// <summary>¿Este tile está en la MAZMORRA? (la letra dice «rompiendo
-        /// libros en la mazmorra»): la zona de mazmorra de cualquier jugador
-        /// vivo cerca del tile — la regla de la casa para chequeos de zona
-        /// fuera de jugador).</summary>
-        private static bool EnLaMazmorra(int i, int j)
-        {
-            Vector2 pos = new Vector2(i * 16f + 8f, j * 16f + 8f);
-            for (int p = 0; p < Main.maxPlayers; p++)
-            {
-                Player pl = Main.player[p];
-                if (pl == null || !pl.active) continue;
-                if (!pl.ZoneDungeon) continue;
-                if (pl.Center.DistanceSQ(pos) > 700f * 700f) continue;
-                return true;
-            }
-            return false;
-        }
-
-        /// <summary>v6.185 — ¿Hay UN cazador cerca al que el libro le
-        /// PUEDE caer? (la regla del INVENTARIO de la letra: quien ya lo
-        /// lleva encima o ya lo consumió no lo recibe; quien lo perdió,
-        /// sí). Si todos los presentes ya lo llevan, el libro NO cae.</summary>
-        private static bool AlgunCazadorHambriento(int i, int j)
-        {
-            Vector2 pos = new Vector2(i * 16f + 8f, j * 16f + 8f);
-            for (int p = 0; p < Main.maxPlayers; p++)
-            {
-                Player pl = Main.player[p];
-                if (pl == null || !pl.active) continue;
-                if (pl.Center.DistanceSQ(pos) > 700f * 700f) continue;
-                var cazador = pl.GetModPlayer<Players.CazaJefesPlayer>();
-                if (cazador == null) continue;
-                if (Systems.DespertarGrimorioSistema.ElLibroPuedeCaerle(pl, cazador)) return true;
-            }
-            return false;
-        }
-    }
+    // (v6.186 — LOS LIBROS DE LA MAZMORRA Y LA REGLA DEL CAZADOR HAMBRIENTO MURIERON:
+    //  el libro no cae del mundo. Nace del Tomo de Hechizos consagrado en el altar.)
 }

@@ -442,6 +442,19 @@ namespace AethonMod.Content.UI
             }
 
             // ── EL ARMA O EL MATERIAL: EL SELLO ──
+            // ============================================================
+            //  v6.186 — EL TOMO DE HECHIZOS ES EL LIBRO (la letra: «lo
+            //  volvamos solo la consecuencia de consagrar un Tomo de
+            //  hechizos: si el jugador pone un Tomo de hechizos en el altar
+            //  y lo consagra entonces saldrá el libro consagrado» — el ID
+            //  531, el que vende el Mago). LA ÚNICA FUENTE DEL LIBRO.
+            // ============================================================
+            if (arma.type == ItemID.SpellTome)
+            {
+                ConsagrarElTomo(yo, arma, prestada);
+                return;
+            }
+
             int coste = Corrupto.CosteCorrupcion(arma);
             if (Corrupto.EsenciasEnLaBolsa(yo) < coste)
             {
@@ -507,6 +520,85 @@ namespace AethonMod.Content.UI
 
         /// <summary>Las esencias de UNA pila (el cursor o la ofrenda) suben
         /// a la puerta; la pila paga lo que la puerta necesita.</summary>
+        /// <summary>v6.186 — CONSAGRAR EL TOMO: el Tomo de Hechizos (531) se
+        /// consagra como cualquier ofrenda (su coste de esencias) y el Eterno
+        /// lo TRANSFORMA en el LIBRO CONSAGRADO — la única fuente del libro
+        /// (todo loot murió). Reglas: el portador no puede llevar ya uno
+        /// (el límite de 1 por inventario) ni haberlo consumido (su puerta
+        /// del 20 ya nació paga). El libro entra al inventario con su
+        /// comentario de siempre y el sello del cazador.</summary>
+        private static void ConsagrarElTomo(Player yo, Item tomo, bool prestada)
+        {
+            var cazador = yo.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>();
+            if (cazador != null && cazador.LibroUsado)
+            {
+                Decir("TomoYaConsumido", ChatRojo);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
+                return;
+            }
+            if (global::AethonMod.Content.Items.Altar.LibroCorruptoGlobalItem.LlevaElLibroPublica(yo))
+            {
+                Decir("YaLlevasElLibro", ChatRojo);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
+                return;
+            }
+            int coste = Corrupto.CosteCorrupcion(tomo);
+            if (Corrupto.EsenciasEnLaBolsa(yo) < coste)
+            {
+                Decir("FaltanEsencias", ChatRojo);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
+                return;
+            }
+
+            // EL TOMO SE CONSUME (una unidad — la pila extra queda al jugador)
+            Item tocado = tomo;
+            if (prestada && _armaOrigen != null && !_armaOrigen.IsAir)
+            {
+                tocado = _armaOrigen;
+                _armaOrigen = null;
+                if (tocado.stack > 1) tocado.stack--;
+                else tocado = null;
+            }
+            else if (tomo.stack > 1)
+            {
+                tomo.stack--;
+            }
+            else
+            {
+                _arma = new Item();
+                tocado = null;
+            }
+            if (tocado != null) SincronizarRanura(yo, tocado);
+
+            Corrupto.PagarCorrupcion(yo, coste);
+            Submundo.EsenciasConsagradas += coste;
+            Submundo.TragarLaPuerta();
+
+            // EL LIBRO NACE — directo al inventario (o a la mano / al suelo)
+            int tipoLibro = ModContent.ItemType
+                <global::AethonMod.Content.Items.Altar.LibroCorrupto>();
+            Item libro = new Item(tipoLibro, 1);
+            Entregar(yo, libro);
+
+            // el sello del cazador y la palabra del grimorio (la de siempre
+            // al entrar el libro al inventario — aquí nace sin pasar por
+            // OnPickup, así que se dice a mano)
+            if (cazador != null) cazador.LibroRecibido = true;
+            try
+            {
+                var selloLibro = libro.GetGlobalItem
+                    <global::AethonMod.Content.Items.Altar.LibroCorruptoGlobalItem>();
+                if (selloLibro != null) selloLibro.RecibidoPor = yo.name;
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AltarOfrendasUI", exRegistro); }
+            global::AethonMod.Content.Systems.EcoRed.HablarAlPortador(yo, "Mods.AethonMod.Despertar.LibroEnInventario",
+                new Color(178, 110, 236));
+            Decir("TomoConsagrado", ChatVioleta);
+            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item113.WithPitchOffset(-0.45f));
+            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.3f));
+            LluviaDeBruma(22, 8f);
+        }
+
         private static void DepositarUnMonton(Item pila, bool prestada)
         {
             int topePuerta = Submundo.EsenciasPuerta;

@@ -51,7 +51,12 @@ namespace AethonMod.Content.Systems
         private static string _veredictoA;
         private static NPC _munecoE1, _munecoE2;
         private static Projectile _estrellaE1, _estrellaE2;
-        private static string _veredictoE1, _veredictoE2;
+        private static string _veredictoE1, _veredictoE2, _veredictoE3;
+        private static NPC _munecoE3;
+        private static Projectile _gigante;
+        private static readonly System.Collections.Generic.HashSet<int> _fasesVistas = new();
+        private static bool _quemaduraE3;
+        private static bool _golpeoE3;
 
         private static void Decir(string linea)
         {
@@ -73,6 +78,7 @@ namespace AethonMod.Content.Systems
                 Main.OnTickForThirdPartySoftwareOnly += TickIdle;
                 _fase = 0; _ticks = 0;
                 _presaA = null; _cenaNacio = false; _cineNacio = false; _veredictoA = null;
+                _fasesVistas.Clear(); _quemaduraE3 = false; _golpeoE3 = false; _gigante = null; _munecoE3 = null;
                 Decir("SONDA ACTIVA v6.185 — el banco del festín vive (la cena del Devoramundo al <99 %)");
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("DiagnosticoFestin", exRegistro); }
@@ -363,16 +369,83 @@ namespace AethonMod.Content.Systems
                             " (golpeó=" + golpeo + " vida " + (munecoVivo ? _munecoE2.life : -1) +
                             " · tormenta=" + tormenta + " · estrella viva=" + estrellaViva + ")");
                         if (exito) _veredictoE2 = "E2-ESTRELLA 0 ✔";
-                        Decir("FIN DEL BANCO — " + (_veredictoA ?? "sin veredicto A") + " · " +
-                            (_veredictoE1 ?? "E1 sin veredicto") + " · " + (_veredictoE2 ?? "E2 sin veredicto"));
-                        _fase = 9;
-                        try { Main.player[Main.myPlayer].active = false; }
-                        catch (System.Exception exCierre) { RegistroSistema.Fallo("DiagnosticoFestin.Cierre", exCierre); }
-                        // v6.185 — EL BANCO CIERRA EL SERVIDOR (el gate headless
-                        //     queda autónomo: sin matar por timeout — tML guarda
-                        //     el mundo y sale con «Saving before exit...»).
-                        try { Netplay.Disconnect = true; }
-                        catch (System.Exception exCierre) { RegistroSistema.Fallo("DiagnosticoFestin.Cierre", exCierre); }
+                        // v6.186 — LA GIGANTE ROJA (T-J): la secuencia entera
+                        _fase = 14;
+                        _ticks = 0;
+                        return;
+                    }
+
+                    // ============================================================
+                    //  v6.186 — E3: LA GIGANTE ROJA (la secuencia de la letra:
+                    //  gigante 2 s → implosión → frenesí 5 s (daño masivo) →
+                    //  ondas 3 s → crece → explota con quemadura 10 s)
+                    // ============================================================
+                    case 14:
+                    {
+                        if (_ticks < 30) return;
+                        MatarTodoCosmico();
+                        Vector2 posMuneco = yo.Center + new Vector2(160f, 0f);
+                        int idxM = NPC.NewNPC(new Terraria.DataStructures.EntitySource_Misc("BancoGigante"),
+                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>());
+                        if (idxM < 0) { Decir("E3-FALLO: el muñeco no nació"); _fase = 9; return; }
+                        _munecoE3 = Main.npc[idxM];
+                        _munecoE3.lifeMax = 400000; _munecoE3.life = 400000;
+                        _munecoE3.velocity = Vector2.Zero;
+                        int idxG = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoGigante"),
+                            yo.Center, Vector2.Zero,
+                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
+                            60, 0f, Main.myPlayer, 0f, 560f, 0f);
+                        if (idxG < 0) { Decir("E3-FALLO: la gigante no nació"); _fase = 9; return; }
+                        _gigante = Main.projectile[idxG];
+                        Decir("E3-INVOCACIÓN: la Gigante Roja nace (whoAmI=" + idxG + " · daño del frenesí=" +
+                            Main.projectile[idxG].ai[1] + ") · muñeco 400.000 de vida a 160 px");
+                        _fase = 15;
+                        _ticks = 0;
+                        return;
+                    }
+
+                    case 15:
+                    {
+                        // las estaciones de la secuencia (≈802 t en total)
+                        if (_ticks == 60 || _ticks == 130 || _ticks == 300 || _ticks == 500 || _ticks == 650 || _ticks == 760 || _ticks == 820)
+                        {
+                            bool viva = _gigante != null && _gigante.active;
+                            int fase = viva ? (int)_gigante.ai[2] : -1;
+                            long vida = _munecoE3 != null && _munecoE3.active ? _munecoE3.life : -1;
+                            int quemadura = ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>();
+                            bool conQuemadura = _munecoE3 != null && _munecoE3.active && _munecoE3.HasBuff(quemadura);
+                            Decir("E3-T+" + _ticks + ": giganteViva=" + viva + " fase=" + fase +
+                                " · muñeco vida=" + vida + " · quemadura=" + conQuemadura);
+                            if (viva) _fasesVistas.Add(fase);
+                            if (conQuemadura) _quemaduraE3 = true;
+                            // la marca PEGAJOSA del golpe (el muñeco de pruebas restaura
+                            // su vida: al final puede volver a lifeMax — lo que cuenta es
+                            // que la gigante lo hirió en alguna estación)
+                            if (_munecoE3 != null && _munecoE3.active && vida < _munecoE3.lifeMax) _golpeoE3 = true;
+                        }
+                        if (_ticks >= 860)
+                        {
+                            bool murio = _gigante == null || !_gigante.active;
+                            bool golpeo = _golpeoE3;
+                            bool todasLasFases = _fasesVistas.Contains(0) && _fasesVistas.Contains(2)
+                                && _fasesVistas.Contains(3) && _fasesVistas.Contains(5);
+                            bool exito = golpeo && _quemaduraE3 && murio && todasLasFases;
+                            _veredictoE3 = exito ? "E3-GIGANTE ROJA ✔" : "E3-GIGANTE ROJA ✘";
+                            Decir(_veredictoE3 + " (golpeó=" + golpeo + " · quemadura=" + _quemaduraE3 +
+                                " · murió=" + murio + " · fases vistas=" + string.Join(",", _fasesVistas) + ")");
+                            Decir("FIN DEL BANCO — " + (_veredictoA ?? "sin veredicto A") + " · " +
+                                (_veredictoE1 ?? "E1 sin veredicto") + " · " + (_veredictoE2 ?? "E2 sin veredicto") +
+                                " · " + (_veredictoE3 ?? "E3 sin veredicto"));
+                            MatarTodoCosmico();
+                            _fase = 9;
+                            try { Main.player[Main.myPlayer].active = false; }
+                            catch (System.Exception exCierre) { RegistroSistema.Fallo("DiagnosticoFestin.Cierre", exCierre); }
+                            // v6.185 — EL BANCO CIERRA EL SERVIDOR (el gate headless
+                            //     queda autónomo: sin matar por timeout — tML guarda
+                            //     el mundo y sale con «Saving before exit...»).
+                            try { Netplay.Disconnect = true; }
+                            catch (System.Exception exCierre) { RegistroSistema.Fallo("DiagnosticoFestin.Cierre", exCierre); }
+                        }
                         return;
                     }
                 }
@@ -481,6 +554,7 @@ namespace AethonMod.Content.Systems
                 ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>(),
                 ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>(),
                 ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
             };
             for (int i = 0; i < Main.maxProjectiles; i++)
             {

@@ -171,8 +171,9 @@ namespace AethonMod.Content.Systems
         //    35 → la explosión COMPLETA (la original, sin cambios)
         //    40/45/50 → seguimiento 20 % · 30 % · 40 %
         //    55 → +20 % ataque base · SEGUNDO anillo rúnico
-        //    75 → los 2 anillos giran en sentidos opuestos · +20 % · seg 60 %
-        //    95 → +20 % · cada anillo con SU arco eléctrico (contrarrotante) · seg 80 %
+        //    75 → los 2 anillos giran en sentidos opuestos · CADA ANILLO con su
+        //         arco eléctrico (v6.186: la letra los trajo del 95 al 75) · +20 % · 60 %
+        //    95 → +20 % · «más poder, más brillo» · seg 80 %
         //   100 → al explotar se vuelve CETRO DE TORMENTA NEBULAR (2 s) · +20 % · atraviesa paredes
         //   105 → los arcos atacan a los cercanos · +1 salto por cada 3 niveles
         //   110 → la Tormenta también ramifica sus arcos (el mismo sistema)
@@ -285,20 +286,66 @@ namespace AethonMod.Content.Systems
         /// <summary>La Tormenta también ramifica sus arcos (110+).</summary>
         public static bool TormentaRamifica(int despertar) => despertar >= 110;
 
-        /// <summary>v6.185 — ¿La Tormenta implosiona en una estrella hija
-        /// (115+)? La probabilidad (15 % — «una pequeña posibilidad») y
-        /// LAS TRES: 115 → Magnetar · 116 → + Enana Blanca · 117 → + Estrella
-        /// Muerta. Devuelve 0 = nada · 1 Magnetar · 2 Enana Blanca · 3 Estrella
-        /// Muerta (sortea entre las desbloqueadas).</summary>
-        public static int ImplosionDeLaTormenta(int despertar, int semilla)
+        /// <summary>LOS HIJOS DE LA IMPLOSIÓN (v6.186 — la letra: «la estrella
+        /// muerta no aparece debes arreglar eso, la estrella debe aparecer en
+        /// el despertar 117 y todas las estrellas deben tener las mismas
+        /// posibilidades de aparecer un 10% cada estrella despues de que la
+        /// tormenta implosiona, ademas agrega una nueva estrella al despertar
+        /// 120, esta sera una gigante roja con una posibilidad de aparecer de
+        /// 1%»): CADA estrella tira SU dado independiente — el Magnetar (10 %
+        /// desde el 115), la Enana Blanca (10 % desde el 116), la Estrella
+        /// Muerta (10 % desde el 117) y la GIGANTE ROJA (1 % desde el 120).
+        /// El bug de la v6.185: el sorteo repartía UN 15 % entre las
+        /// desbloqueadas y el clamp nunca dejaba caer la tercera — la Estrella
+        /// Muerta jamás nacía. Devuelve un bool[4]: [0] Magnetar · [1] Enana
+        /// Blanca · [2] Estrella Muerta · [3] Gigante Roja.</summary>
+        public static bool[] ImplosionDeLaTormenta(int despertar, int semilla)
         {
-            if (despertar < 115) return 0;
-            int v = (int)(global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 6185, despertar) * 1000f);
-            // 15 %: el sorteo de la semilla cae en la ventana
-            if (v >= 150) return 0;
-            int desbloqueadas = despertar >= 117 ? 3 : despertar >= 116 ? 2 : 1;
-            int dado = (int)(global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 117, despertar) * desbloqueadas);
-            return System.Math.Clamp(dado, 1, desbloqueadas);
+            bool[] nace = new bool[4];
+            if (despertar < 115) return nace;
+            float r1 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 6186, 1);
+            float r2 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 6186, 2);
+            float r3 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 6186, 3);
+            float r4 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 6186, 4);
+            nace[0] = r1 < 0.10f;                                   // Magnetar
+            nace[1] = despertar >= 116 && r2 < 0.10f;               // Enana Blanca
+            nace[2] = despertar >= 117 && r3 < 0.10f;               // Estrella Muerta
+            nace[3] = despertar >= 120 && r4 < 0.01f;               // Gigante Roja
+            return nace;
+        }
+
+        /// <summary>EL TIPO de la estrella hija índice 0..3 (el índice de
+        /// ImplosionDeLaTormenta) y su velocidad de caza heredada.</summary>
+        public static int TipoDeLaEstrellaHija(int indice)
+        {
+            return indice switch
+            {
+                0 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProjectile>(),
+                1 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>(),
+                2 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>(),
+                _ => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
+            };
+        }
+
+        /// <summary>El daño del frenesí de la Gigante Roja (la letra: «la suma
+        /// del daño de invocación final más el daño mágico final más 500»):
+        /// el disparo ya lleva el mágico final; la invocación final vive en
+        /// DanoOjosDelEterno del grimorio del portador (si no lo porta, el
+        /// mágico cuenta por los dos).</summary>
+        public static int DanoDelFrenesi(Player p, int danoDisparo)
+        {
+            int invocacion = 0;
+            try
+            {
+                Item grimorio = Globals.AlmaEternoGlobalItem.Activo(p);
+                if (grimorio != null && !grimorio.IsAir)
+                {
+                    var sl = grimorio.GetGlobalItem<global::AethonMod.Content.Globals.ShardLevelItem>();
+                    invocacion = WeaponScaling.DanoOjosDelEterno(grimorio.damage, sl?.Level ?? 1, p);
+                }
+            }
+            catch { invocacion = 0; }
+            return System.Math.Max(1, danoDisparo + invocacion + 500);
         }
 
         /// <summary>v6.185 — ¿Todo aplica QUEMADURA DEL VACÍO? (118+).</summary>

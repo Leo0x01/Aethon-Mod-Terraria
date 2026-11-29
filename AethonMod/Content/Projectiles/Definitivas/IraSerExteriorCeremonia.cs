@@ -429,6 +429,33 @@ namespace AethonMod.Content.Projectiles.Definitivas
             haz.rotation = rumbo.ToRotation();
             haz.DamageType = DamageClass.Magic;   // «se considera ataque magico»
             haz.netUpdate = true;
+
+            // ============================================================
+            //  v6.186 — EL DESTELLO DE LA IRA (la letra: «el brillo de la
+            //  explosión debe sostenerse en el tiempo y debe nacer justo
+            //  donde nace la ira de un ser exterior, que es en el centro
+            //  del círculo que forman los minions, este destello de la
+            //  explosión debe mantenerse hasta medio segundo después de que
+            //  el ataque de la ira de un ser exterior acabe y además ese
+            //  destello debe seguir siempre al centro del círculo de
+            //  minions, debe moverse con el ataque»).
+            //  Nace AQUÍ — en el centro del círculo (Projectile.Center de la
+            //  ceremonia) — en el modo -4 del MiniEstallidoPet (sigue al haz
+            //  de ESTA pantalla por localAI[0]: la ceremonia corre en todas
+            //  las máquinas y el slot del haz es local), se sostiene en su
+            //  auge mientras el haz viva y se apaga en 30 t (medio segundo)
+            //  al morir el ataque. Decorativo (daño 0): el que daña es el haz.
+            // ============================================================
+            int destello = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+                Projectile.Center, Vector2.Zero,
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmetic.MiniEstallidoPet>(),
+                0, 0f, Projectile.owner, Main.rand.Next(1, 999999), -4f, 1.6f);
+            if (destello >= 0 && destello < Main.maxProjectiles)
+            {
+                Main.projectile[destello].localAI[0] = haz.whoAmI;
+                Main.projectile[destello].timeLeft = 30;   // lo refresca el modo -4 mientras el haz viva
+                Main.projectile[destello].netUpdate = true;
+            }
         }
 
         // ================================================================

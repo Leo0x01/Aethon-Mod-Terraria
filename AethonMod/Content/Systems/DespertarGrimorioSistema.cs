@@ -99,8 +99,6 @@ namespace AethonMod.Content.Systems
 
                 // v6.86 — LA RULETA DE LOS COFRES (la segunda fuente del
                 // Libro Corrupto: 1% abriendo cofres en la mazmorra).
-                LaRuletaDeLosCofres();
-
                 for (int i = 0; i < Main.maxPlayers; i++)
                 {
                     Player p = Main.player[i];
@@ -129,7 +127,6 @@ namespace AethonMod.Content.Systems
                     //     jugador»): al llegar a la VÍSPERA de la puerta
                     //     del 20, el Eterno escupe su libro a la bolsa del
                     //     portador — la puerta nace con su llave puesta.
-                    RevisarEntregaDelLibro(p, alma);
 
                     // v6.93 — LA MESA UNIFICADA (la letra: «cualquier arma
                     //     se puede consagrar para que el grimorio las coma
@@ -153,108 +150,8 @@ namespace AethonMod.Content.Systems
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DespertarGrimorioSistema", exRegistro); }
         }
 
-        // ================================================================
-        //  v6.86 — LA SEGUNDA FUENTE DEL LIBRO (la letra del peldaño 20):
-        //  «o con una probabilidad de 1% abriendo cofres» — en la MAZMORRA
-        //  (el contexto de la letra: los cofres de la mazmorra). Cada cofre
-        //  tira UNA vez por cazador por sesión — y solo si aún no levantó
-        //  su libro (el sello del UNO POR CAZADOR).
-        // ================================================================
-
-        /// <summary>LOS COFRES YA RULETADOS por cazador (índices de
-        /// Main.chest — viven solo la sesión; al recargar el mundo los
-        /// índices renacen y cada cofre vuelve a tirar: da igual, el
-        /// sello de 1-por-cazador es el guardián de verdad).</summary>
-        private static readonly Dictionary<int, HashSet<int>> _cofresRuletados = new();
-
-        /// <summary>v6.90 — LA RULETA DE LOS COFRES (la letra nueva:
-        /// «se puede obtener con un 1% de probabilidad… al abrir
-        /// cualquier cofre, con 2% de abrir cofres en la mazmorra»):
-        /// CUALQUIER cofre tira 1% (2% en la mazmorra) — una tirada por
-        /// cofre por cazador por sesión, solo si aún no levantó su
-        /// libro (el sello del UNO POR CAZADOR).</summary>
-        private static void LaRuletaDeLosCofres()
-        {
-            try
-            {
-                if (Main.gameMenu || Main.netMode == NetmodeID.MultiplayerClient) return;
-                for (int i = 0; i < Main.maxPlayers; i++)
-                {
-                    Player p = Main.player[i];
-                    if (p == null || !p.active || p.dead) continue;
-                    if (p.chest < 0) continue;   // un cofre ABIERTO (cualquiera)
-
-                    var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
-                    if (cazador == null) continue;
-                    // v6.91 — LA COMPUTA DE LOS DROPS (la letra: «solo
-                    //     cuando el jugador lo usa y el grimorio tiene un
-                    //     nivel de despertar de 20 o superior es que dejan
-                    //     de salir»): mientras no haya usado el suyo, la
-                    //     ruleta SIGUE viva para él.
-                    // v6.185 — LA REGLA DEL INVENTARIO (la letra: «si ya esta
-                    //     en el inventario del jugador este no sale"): las
-                    //     fuentes del mundo (cofres, criaturas, jefes) miran
-                    //     el INVENTARIO y el consumo — no el sello de la
-                    //     víspera (que sigue siendo UNA por cazador).
-                    if (!ElLibroPuedeCaerle(p, cazador)) continue;
-
-                    if (!_cofresRuletados.TryGetValue(i, out var hechos))
-                    { hechos = new HashSet<int>(); _cofresRuletados[i] = hechos; }
-                    if (!hechos.Add(p.chest)) continue;   // este cofre ya tiró
-
-                    // LA TIRADA: 2% en la mazmorra · 1% en el resto del mundo.
-                    int caras = p.ZoneDungeon ? 50 : 100;
-                    if (!Main.rand.NextBool(caras)) continue;
-
-                    int idx = Item.NewItem(p.GetSource_Loot(), p.Hitbox,
-                        ModContent.ItemType<global::AethonMod.Content.Items.Altar.LibroCorrupto>(), 1);
-                    if (idx >= 0 && Main.netMode == NetmodeID.Server)
-                        NetMessage.SendData(MessageID.SyncItem, -1, -1, null, idx);
-                }
-            }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DespertarGrimorioSistema", exRegistro); }
-        }
-
-        // ================================================================
-        //  v6.90 — LA TERCERA FUENTE DEL LIBRO: LAS CRIATURAS (la letra:
-        //  «se puede obtener con un 1% de probabilidad al matar cualquier
-        //  criatura… con 2% al matar criaturas [en la mazmorra]»): TODO lo
-        //  que muere tira 1% (2% si su cazador está en la mazmorra) — con
-        //  el sello del UNO POR CAZADOR de siempre (si el que mató ya
-        //  tuvo su libro, no cae para él).
-        // ================================================================
-        public class LibroDeLasCriaturasNPC : GlobalNPC
-        {
-            public override void OnKill(NPC npc)
-            {
-                try
-                {
-                    if (Main.gameMenu || Main.netMode == NetmodeID.MultiplayerClient) return;
-                    if (npc == null || !npc.active) return;
-                    // El cazador: quien le dio el ÚLTIMO golpe
-                    // (npc.lastInteraction — el campo de la casa).
-                    Player p = npc.lastInteraction >= 0 && npc.lastInteraction < Main.maxPlayers
-                        ? Main.player[npc.lastInteraction] : null;
-                    if (p == null || !p.active) return;
-
-                    var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
-                    if (cazador == null) return;
-                    // v6.185 — la misma regla del inventario para la carta
-                    //     de las criaturas.
-                    if (!ElLibroPuedeCaerle(p, cazador)) return;
-
-                    // LA TIRADA: 2% en la mazmorra · 1% en el resto.
-                    int caras = p.ZoneDungeon ? 50 : 100;
-                    if (!Main.rand.NextBool(caras)) return;
-
-                    int idx = Item.NewItem(npc.GetSource_Loot(), npc.Hitbox,
-                        ModContent.ItemType<global::AethonMod.Content.Items.Altar.LibroCorrupto>(), 1);
-                    if (idx >= 0 && Main.netMode == NetmodeID.Server)
-                        NetMessage.SendData(MessageID.SyncItem, -1, -1, null, idx);
-                }
-                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DespertarGrimorioSistema", exRegistro); }
-            }
-        }
+        // (v6.186 — LA RULETA DE LOS COFRES Y LA CARTA DE LAS CRIATURAS MURIERON:
+        //  el Libro Consagrado no es loot — nace del Tomo de Hechizos en el altar.)
 
         // ================================================================
         //  v6.51.11 — LA MESA DEL SUELO: el libro come de los items
@@ -631,78 +528,6 @@ namespace AethonMod.Content.Systems
         //  GARANTIZADA de la puerta). Una sola vez por cazador.
         // ================================================================
 
-        /// <summary>¿Este portador ya lleva su Libro Corrupto encima?</summary>
-        private static bool LlevaElLibro(Player p)
-        {
-            if (p == null) return false;
-            int tipoLibro = ModContent.ItemType
-                <global::AethonMod.Content.Items.Altar.LibroCorrupto>();
-            for (int k = 0; k < 58; k++)
-            {
-                Item it = p.inventory[k];
-                if (it != null && !it.IsAir && it.type == tipoLibro) return true;
-            }
-            return false;
-        }
-
-        // ================================================================
-        //  v6.91 — LA COMPUTA DE LOS DROPS DEL LIBRO (la letra: «solo se
-        //  puede tener 1 por jugador, PERO si el jugador no lo ha usado
-        //  todavia le pueden aparecer mas, solo cuando el jugador lo usa
-        //  y el grimorio tiene un nivel de despertar de 20 o superior es
-        //  que dejan de salir» — el contador ES DEL JUGADOR:
-        //  CazaJefesPlayer.LibroUsado, individual en multijugador).
-        // ================================================================
-
-        /// <summary>¿LOS LIBROS ya dejaron de salir PARA ESTE jugador?
-        /// v6.97 — LA LETRA NUEVA: «el libro consagrado solo debe caer 1
-        /// vez cuando el despertar esta por debajo de nivel 20 o cuando
-        /// el jugador todavia no a consumido 1, una vez que el jugador
-        /// consume el libro consagrado este deja de aparecer en el mundo
-        /// para siempre y solo aparece para el jugador que no lo ha
-        /// consumido en multijugador y el resto que lo consumio no lo
-        /// ven» — UNA CAÍDA POR CAZADOR: ya no sale nada para quien ya
-        /// RECIBIÓ el suyo (lo haya usado o lo tenga guardado) ni para
-        /// quien ya lo consumió. El viejo par USO+nivel-20 de la v6.91
-        /// murió.</summary>
-        private static bool ElLibroYaNoLeToca(Player p, Players.CazaJefesPlayer cazador)
-        {
-            try
-            {
-                if (p == null || !p.active) return true;
-                if (cazador == null) return true;
-                // UNA vez: ya recibió el suyo → no le cae otro jamás.
-                if (cazador.LibroRecibido) return true;
-                // Consumido → desaparece del mundo para siempre.
-                if (cazador.LibroUsado) return true;
-                return false;   // sin recibir: el suyo PUEDE caer (la única vez).
-            }
-            catch { return true; }
-        }
-
-        /// <summary>v6.185 — ¿El libro PUEDE caerle a este cazador desde las
-        /// FUENTES DEL MUNDO (jefes al 50 %, criaturas, cofres, libros de
-        /// la mazmorra)? LA LETRA NUEVA: «si ya esta en el inventario del
-        /// jugador este no sale» — la regla es el INVENTARIO: quien lleva
-        /// el libro encima no recibe otro; quien ya lo CONSUMIÓ tampoco
-        /// (su puerta del 20 nació paga: el libro ya no le sirve). Quien lo
-        /// recibió y lo perdió (o lo dejó caer para el grimorio) VUELVE a
-        /// tener derecho: los jefes son la fuente principal ahora. El
-        /// sello de la víspera (LibroRecibido, una entrega garantizada por
-        /// cazador) NO se mira aquí — vive en ElLibroYaNoLeToca.</summary>
-        public static bool ElLibroPuedeCaerle(Player p, Players.CazaJefesPlayer cazador)
-        {
-            try
-            {
-                if (p == null || !p.active) return false;
-                if (cazador == null) return false;
-                if (LlevaElLibro(p)) return false;       // ya lo lleva encima
-                if (cazador.LibroUsado) return false;    // ya consumió el suyo
-                return true;
-            }
-            catch { return false; }
-        }
-
         /// <summary>El ALMA (el despertar) del grimorio que ESTE jugador
         /// porta — el nivel de la computa nueva.</summary>
         private static global::AethonMod.Content.Globals.AlmaEternoGlobalItem ElAlmaDelPortador(Player p)
@@ -724,83 +549,6 @@ namespace AethonMod.Content.Systems
             return null;
         }
 
-        /// <summary>LA VÍSPERA DE LA PUERTA DEL 20: si ESTE grimorio está
-        /// a un paso del 19 (o ya lo cruzó) y la puerta del libro sigue
-        /// por pagar, el Eterno escupe SU libro a la bolsa del portador.</summary>
-        private static void RevisarEntregaDelLibro(Player p,
-            global::AethonMod.Content.Globals.AlmaEternoGlobalItem alma)
-        {
-            try
-            {
-                if (p == null || !p.active) return;
-                if (alma == null) return;
-                // v6.183 — LA VÍSPERA QUE SE ESPERA (la letra: «es un
-                // item importante para llegar a nivel de despertar 20»):
-                // era un DISPARO EXACTO al 19 — si el libro caía al
-                // suelo y se perdía (o el alijo se llenó y pasó algo),
-                // la puerta del 20 se quedaba con la llave perdida
-                // hasta un 50 % de la Muralla. Ahora la víspera vive
-                // MIENTRAS la llave falte: al 19 o a CUALQUIERA que
-                // venga después — el Eterno no se queda con la llave.
-                if (alma.NivelDespertar < 19) return;               // la víspera (y lo que siga)
-                if (alma.LibroCorruptoConsumido) return;         // su puerta ya nació paga
-                if (LlevaElLibro(p)) return;                     // ya lo lleva encima
-
-                var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
-                // v6.97 — la computa nueva (UNA caída por cazador): si
-                //     aún no recibió el suyo, la víspera SIGUE
-                //     garantizando la llave — pero ya no se entrega dos
-                //     veces.
-                if (ElLibroYaNoLeToca(p, cazador)) return;
-
-                // LA ENTREGA: directo a la bolsa (o al suelo si va llena).
-                int tipoLibro = ModContent.ItemType
-                    <global::AethonMod.Content.Items.Altar.LibroCorrupto>();
-                bool puesto = false;
-                for (int k = 0; k < 50; k++)
-                {
-                    Item slot = p.inventory[k];
-                    if (slot != null && !slot.IsAir) continue;
-                    p.inventory[k].SetDefaults(tipoLibro);
-                    puesto = true;
-                    break;
-                }
-                if (!puesto)
-                    p.QuickSpawnItem(p.GetSource_Misc("LibroDelEterno"), tipoLibro, 1);
-
-                // v6.97 — LA ÚNICA CAÍDA: el libro entregado por la
-                //     víspera ES su caída — el sello del cazador se pone
-                //     YA (las fuentes del mundo ya no le sueltan otro y
-                //     el resto de la letra vive en el OnPickup).
-                if (cazador != null) cazador.LibroRecibido = true;
-
-                // v6.91 — EL SELLO VIEJO (YaTuvoLibro) SE RETIRA: la
-                //     llave garantizada de la víspera puede repetirse si
-                //     el jugador aún no usó su libro (la letra nueva) —
-                //     la recogida limita a 1 EN EL INVENTARIO.
-                if (Main.netMode == NetmodeID.Server)
-                    EcoRed.HablarAlPortador(p, "Mods.AethonMod.Despertar.LibroEntregado",
-                        new Color(196, 138, 255));
-                else if (p == Main.LocalPlayer)
-                    Main.NewText(Language.GetTextValue(
-                        "Mods.AethonMod.Despertar.LibroEntregado"), new Color(196, 138, 255));
-            }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DespertarGrimorioSistema", exRegistro); }
-        }
-
-        // ================================================================
-        //  v6.67 — LA PUERTA DE LA CAZA (la letra: «para ciertos niveles
-        //  se tomen en cuenta los bosses principales de terraria para
-        //  la subida de nivel del despertar»): los 17 jefes del camino
-        //  (DespertarGrimorio.LosJefesDelDespertar) son candados de sus
-        //  peldaños. EL CRÉDITO ES RETROACTIVO (la bandera del mundo de
-        //  vanilla O el registro del cazador): mátalo cuando quieras —
-        //  ANTES o DESPUÉS de llegar al nivel — que la puerta ya está
-        //  paga cuando llegues.
-        // ================================================================
-
-        /// <summary>EL ÚLTIMO AVISO de la puerta por portador (GameUpdateCount
-        /// — el aviso con CALMA: cada 5 s, no cada pulso de 15 t).</summary>
         private static readonly Dictionary<int, ulong> _ultimoAvisoPuerta = new Dictionary<int, ulong>();
 
         /// <summary>v6.90 — EL ÚLTIMO AVISO genérico por portador (su
@@ -1215,7 +963,6 @@ namespace AethonMod.Content.Systems
                 //     darle el libro corrupto al jugador»): al SUBIR al
                 //     19, el Despertar 20 ya tiene su llave en la bolsa.
                 if (nivel >= 19)   // v6.183: la víspera se repite mientras la llave falte
-                    RevisarEntregaDelLibro(p, alma);
 
                 // EL NUEVO NIVEL CAMINA (el daño del portador lo lee su
                 // máquina — el paquete del festín lleva el despertar).
