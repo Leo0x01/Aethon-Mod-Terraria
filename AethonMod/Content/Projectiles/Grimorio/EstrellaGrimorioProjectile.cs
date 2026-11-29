@@ -617,8 +617,15 @@ namespace AethonMod.Content.Projectiles.Grimorio
                             3.0f, Tint(StarBlue, 0.55f), Tint(WhiteIncan, 0.9f), 1f, 12);
                     }
                 }
-                StormLib.EndCap(Main.spriteBatch, center, 9f,
-                    Tint(luz, 0.55f), Tint(WhiteIncan, 0.85f), 1f);
+                // v6.187 — LA TAPA ELÉCTRICA VIVE CON LOS ARCOS (la letra: «el
+                //     ataque basico a nivel de despertar 0 ya aparece con un
+                //     pequeño arco electrico y no debe ser asi, los arcos
+                //     electricos deben aparecer al nivel de despertar 75»): el
+                //     EndCap del original es un chispazo eléctrico — del 0 al
+                //     74 la estrella NO lo lleva.
+                if (_arcosAnillo)
+                    StormLib.EndCap(Main.spriteBatch, center, 9f,
+                        Tint(luz, 0.55f), Tint(WhiteIncan, 0.85f), 1f);
 
                 // === 7. LAS CADENAS de los arcos del 105 (el dibujo) ===
                 for (int c = 0; c < 6; c++)

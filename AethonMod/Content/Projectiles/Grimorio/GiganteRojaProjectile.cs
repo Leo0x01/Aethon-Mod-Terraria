@@ -5,72 +5,75 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.VFX;
-using AethonMod.Content.Effects.Bruma;
 using AethonMod.Content.Systems;
 
 namespace AethonMod.Content.Projectiles.Grimorio
 {
     /// <summary>
-    /// GiganteRojaProjectile — v6.186 — LA GIGANTE ROJA DEL 120 (la letra:
-    /// «agrega una nueva estrella al despertar 120, esta sera una gigante
-    /// roja con una posibilidad de aparecer de 1%, se creara una gigante
-    /// roja sera 10 veces mas grande que un sol runico normal y explotara
-    /// con aberracion cromatica haciendo daño masivo pero su explocion sera
-    /// primero una implosion, siguiendo esta secuencia:
-    ///   aparece la gigante roja, actua como las otras estrellas pero es mas
-    ///   rapida, solo vive 2 segundos;
-    ///   al morir inicia una secuencia donde se encoje y su color cambia a
-    ///   blanco cuando se encoja 20 veces su tamaño su color es blanco;
-    ///   en ese momento comienza a cambiar de color blanco, morado, negro,
-    ///   rojo, cada vez mas rapido hasta que en 5 segundos hace el cambio por
-    ///   cada 2 frame un color diferente; en este estado se vuelve agresiva
-    ///   persiguiendo a todos enemigos y haciendo daño masivo que sera la
-    ///   suma del daño de invocacion final mas el daño magico final mas 500;
-    ///   luego de los 5 segundos en ese estado pequeño inicia otra secuencia
-    ///   de 3 segundos donde su brillo aumenta y hondas de choque salen desde
-    ///   la estrella hacia fuera, muy rapido, cada instante mas rapido;
-    ///   luego de los 3 segundos una nueva secuencia donde su tamaño crece
-    ///   rapidamente hasta tener un tamaño 20% mayor que cuando era pequeña
-    ///   y en el momento en el que llega a ese instante explota con una
-    ///   fuerte onda de aberracion cromatica que hace daño por segundo en un
-    ///   area amplia dejando a todos los enemigos con quemadura del vacio
-    ///   que dura 10 segundos»).
+    /// GiganteRojaProjectile — v6.186 → v6.187 — LA GIGANTE ROJA DEL 120 (la
+    ///  letra, segunda versión con correcciones): «una gigante roja con una
+    ///  posibilidad de aparecer de 1 %, será 3 veces más grande que un sol
+    ///  rúnico normal y explotará con aberración cromática haciendo daño
+    ///  masivo pero su explosión será primero una implosión: aparece la
+    ///  gigante roja, actúa como las otras estrellas pero es más rápida, solo
+    ///  vive 5 segundos; al morir inicia una secuencia donde se encoge y su
+    ///  color cambia a blanco cuando se encoge 4 veces su tamaño su color es
+    ///  blanco; en ese momento comienza a cambiar de color blanco, morado,
+    ///  negro, rojo, cada vez más rápido — para hacer el cambio de color debes
+    ///  cambiar el color directamente de la estrella, no agregar nada extra, ya
+    ///  el mod cuenta con estrellas de varios colores — hasta que en 5
+    ///  segundos hace el cambio por cada 2 frames; en este estado se vuelve
+    ///  agresiva persiguiendo a todos los enemigos y haciendo daño masivo que
+    ///  será la suma del daño de invocación final más el daño mágico final más
+    ///  500; luego de los 5 segundos en ese estado pequeño inicia otra
+    ///  secuencia de 3 segundos donde su brillo aumenta y ondas de choque salen
+    ///  desde la estrella hacia fuera, muy rápido, cada instante más rápido;
+    ///  luego de 3 segundos de ondas de choque llega una nueva secuencia donde
+    ///  su tamaño crece rápidamente hasta tener un tamaño 7 veces mayor que
+    ///  cuando era pequeña y en el momento en el que llega a ese instante
+    ///  explota con una fuerte onda de choque y aberración cromática que hace
+    ///  daño por segundo en un área amplia dejando a todos los enemigos con
+    ///  quemadura del vacío que dura 10 segundos».
     ///
-    ///  EL TAMAÑO: el sol rúnico de la casa mide 52 px de radio (RuneSunRenderer
-    ///  R a escala 1) — la gigante nace a ×10 (520 px), se encoge a ×0,5
-    ///  (26 px: 1/20 de la gigante) y al final crece al 120 % de la pequeña
-    ///  (~31 px) para estallar.
+    ///  v6.187 — LAS DOS CURAS: (1) EL ERROR DEL CLIENT.LOG («hay un error en
+    ///  el proyectil de la gigante roja»): «End was called, but Begin has not
+    ///  yet been called» ×519 — el dibujo hacía End tras FlushAdditive (que
+    ///  ya cierra SU lote). AHORA cada tramo abre su propio lote y sale con
+    ///  VFXCore.RestaurarLoteVanilla(). (2) «el brillo que usa es un círculo
+    ///  plano, tenemos una librería para crear destellos sin usar círculos
+    ///  planos» y «la forma correcta de cambiar el color es cambiando el color
+    ///  completo de la estrella, ya tenemos estrellas de otros colores»: la
+    ///  estrella ES el sol rúnico de la casa (RuneSunRenderer.DrawSunBody — el
+    ///  plasma, las manchas, el destello, sin círculos planos) y su COLOR
+    ///  CAMBIA por su PALETA (main/darker/accent/back/shine) — blanco, morado,
+    ///  negro y rojo son colores de sol de verdad, no brillos encima.
     ///
-    ///  LA MÁQUINA: ai[0] = el reloj de la secuencia (ticks) · ai[1] = el
-    ///  daño del frenesí (mágico final + invocación final + 500) · ai[2] = la
-    ///  fase (0 gigante · 1 encoge · 2 frenesí · 3 ondas · 4 crece · 5 estalla
-    ///  · 6 muerta). Daño 100 % manual (GolpeMotor — el cauce de la casa).
+    ///  LOS TAMAÑOS: el sol rúnico mide 52 px de radio → la gigante nace a
+    ///  ×3 (156 px), se encoge a ¼ (39 px) y al final crece a ×7 lo pequeño
+    ///  (273 px) y estalla al llegar.
+    ///  LA MÁQUINA: ai[0] = semilla · ai[1] = daño del frenesí (mágico final +
+    ///  invocación final + 500) · ai[2] = fase (0 gigante · 1 encoge · 2
+    ///  frenesí · 3 ondas · 4 crece-y-estalla · 5 muerta). Daño manual (GolpeMotor).
     /// </summary>
     public class GiganteRojaProjectile : ModProjectile
     {
         // === LOS TAMAÑOS ===
-        private const float R_GIGANTE = 520f;     // 10 × el sol rúnico (52)
-        private const float R_PEQUENA = 26f;       // 1/20 de la gigante
-        private const float R_FINAL = R_PEQUENA * 1.20f;   // 20 % mayor que la pequeña
+        private const float R_GIGANTE = 156f;     // 3 × el sol rúnico (52)
+        private const float R_PEQUENA = 39f;       // 1/4 de la gigante
+        private const float R_FINAL = R_PEQUENA * 7f;   // 7 × lo pequeño (273)
 
         // === LOS TIEMPOS ===
-        private const int T_VIDA = 120;           // 2 s de gigante
-        private const int T_ENCOGE = 70;          // la implosión (≈1,2 s)
+        private const int T_VIDA = 300;            // 5 s de gigante
+        private const int T_ENCOGE = 60;           // la implosión (1 s)
         private const int T_FRENESI = 300;         // 5 s de colores
         private const int T_ONDAS = 180;           // 3 s de ondas de choque
-        private const int T_CRECE = 22;            // el crecimiento final
-        private const int T_ESTALLA = 110;         // la explosión (daño por segundo ×3 + la onda)
-        private const float RADIO_ESTALLIDO = 340f;  // el área amplia
+        private const int T_CRECE = 26;            // el crecimiento final — al llegar, estalla
+        private const int T_ESTALLA = 96;           // la explosión (daño por segundo ×3 + la onda)
+        private const float RADIO_ESTALLIDO = 420f; // el área amplia
 
-        // === LA PALETA DEL FRENESÍ ===
-        private static readonly Color Blanco = new(255, 250, 235);
-        private static readonly Color Morado = new(150, 70, 220);
-        private static readonly Color Negro = new(28, 14, 38);
-        private static readonly Color Rojo = new(215, 48, 56);
-        private static readonly Color RojoGigante = new(212, 52, 30);
-        private static readonly Color Naranja = new(255, 120, 50);
-        private static readonly Color BrumaRoja = new(150, 40, 28);
-        private static readonly Color BrumaVioleta = new(110, 60, 160);
+        // === LAS PALETAS DE SOL (la estrella cambia de color: su paleta) ===
+        private static readonly Color GiantRed = new(255, 90, 40);
+        private static readonly Color BlancoSol = new(210, 230, 255);
 
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
 
@@ -102,7 +105,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             _radio = R_GIGANTE;
             _t = 0f;
             Projectile.ai[2] = 0f;
-            Projectile.velocity *= 0.2f;            // la gigante nace casi quieta: se impone
+            Projectile.velocity *= 0.2f;
             if (Main.netMode != NetmodeID.Server)
             {
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.55f).WithVolumeScale(1.1f), Projectile.Center);
@@ -123,12 +126,10 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 case 1: AIEncoje(); break;
                 case 2: AIFrenesi(); break;
                 case 3: AIOndas(); break;
-                case 4: AICrece(); break;
-                case 5: AIEstalla(); break;
+                case 4: AIEstalla(); break;
                 default: Projectile.Kill(); break;
             }
-
-            if (_t % 4f == 0f && Fase <= 5)
+            if (_t % 4f == 0f && Fase <= 4)
                 Lighting.AddLight(Projectile.Center, 0.9f, 0.35f, 0.2f);
             if (_t % 10f == 0f) Projectile.netUpdate = true;
         }
@@ -140,7 +141,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             Projectile.netUpdate = true;
         }
 
-        /// <summary>LA GIGANTE (2 s): actúa como las demás estrellas pero
+        /// <summary>LA GIGANTE (5 s): actúa como las demás estrellas pero
         /// MÁS RÁPIDA — persigue a su presa a 6,5 px/t y muerde lo que toca.</summary>
         private void AIGigante()
         {
@@ -159,8 +160,6 @@ namespace AethonMod.Content.Projectiles.Grimorio
 
             if (_t >= T_VIDA)
             {
-                // LA IMPLOSIÓN EMPIEZA (la letra: «su explosión será primero
-                // una implosión»)
                 Projectile.velocity = Vector2.Zero;
                 IrAFase(1);
                 if (Main.netMode != NetmodeID.Server)
@@ -171,13 +170,12 @@ namespace AethonMod.Content.Projectiles.Grimorio
             }
         }
 
-        /// <summary>EL ENCOGIMIENTO: de 520 a 26 px mientras su color va al
+        /// <summary>EL ENCOGIMIENTO: de 156 a 39 px mientras su color va al
         /// blanco — al terminar, es blanca del todo.</summary>
         private void AIEncoje()
         {
             float f = MathHelper.Clamp(_t / T_ENCOGE, 0f, 1f);
-            float suave = MathHelper.SmoothStep(0f, 1f, f);
-            _radio = MathHelper.Lerp(R_GIGANTE, R_PEQUENA, suave);
+            _radio = MathHelper.Lerp(R_GIGANTE, R_PEQUENA, MathHelper.SmoothStep(0f, 1f, f));
             if (f >= 1f)
             {
                 _radio = R_PEQUENA;
@@ -191,11 +189,8 @@ namespace AethonMod.Content.Projectiles.Grimorio
         /// 500) por mordida.</summary>
         private void AIFrenesi()
         {
-            // el ritmo: de un color cada 40 t (≈0,7 s) a uno cada 2 t
             float f = MathHelper.Clamp(_t / T_FRENESI, 0f, 1f);
-            float periodo = MathHelper.Lerp(40f, 2f, f * f);
-            int paso = (int)(_t / Math.Max(2f, periodo));
-
+            _ = f;
             float vel = 9.5f;
             NPC presa = PresaCercana(1400f);
             if (presa != null)
@@ -207,8 +202,6 @@ namespace AethonMod.Content.Projectiles.Grimorio
             else Projectile.velocity *= 0.95f;
             if (Projectile.velocity.Length() > vel) Projectile.velocity = Vector2.Normalize(Projectile.velocity) * vel;
 
-            // LA MORDIDA MASIVA (inmunidad de 8 t por presa: el motor respeta
-            // la inmunidad local del proyectil)
             Contacto(DanoFrenesi, 8f);
 
             if (_t >= T_FRENESI)
@@ -228,19 +221,17 @@ namespace AethonMod.Content.Projectiles.Grimorio
             if (_t >= _siguienteOnda)
             {
                 float f = MathHelper.Clamp(_t / T_ONDAS, 0f, 1f);
-                float periodo = MathHelper.Lerp(36f, 7f, f);   // de 0,6 s a 0,12 s entre ondas
+                float periodo = MathHelper.Lerp(36f, 7f, f);
                 _siguienteOnda = (int)(_t + periodo);
                 if (Main.netMode != NetmodeID.Server)
                 {
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.1f + 0.4f * f).WithVolumeScale(0.5f), Projectile.Center);
                     OndaLib.Kick(2.5f + 3f * f, 8);
                 }
-                // cada onda EMPUJA y muerde a los cercanos (daño del disparo)
                 foreach (NPC npc in Main.ActiveNPCs)
                 {
                     if (!EsGolpeable(npc)) continue;
-                    float d = (npc.Center - Projectile.Center).Length();
-                    if (d > 220f) continue;
+                    if ((npc.Center - Projectile.Center).Length() > 220f) continue;
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, Projectile.damage, 4f, true);
                     AplicarQuemadura(npc);
                 }
@@ -249,20 +240,32 @@ namespace AethonMod.Content.Projectiles.Grimorio
             {
                 IrAFase(4);
                 _radio = R_PEQUENA;
+                _siguienteGolpeArea = 0;
+                if (Main.netMode != NetmodeID.Server)
+                {
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.2f).WithVolumeScale(1.2f), Projectile.Center);
+                    OndaLib.Kick(6f, 14);
+                }
             }
         }
 
-        /// <summary>EL CRECIMIENTO FINAL: de 26 px al 120 % (≈31 px) muy
-        /// rápido — y al llegar, LA EXPLOSIÓN.</summary>
-        private void AICrece()
+        /// <summary>EL CRECIMIENTO Y LA EXPLOSIÓN (la letra: «su tamaño crece
+        /// rápidamente hasta tener un tamaño 7 veces mayor que cuando era
+        /// pequeña y EN EL MOMENTO en el que llega a ese instante explota»):
+        /// de 39 a 273 px en T_CRECE ticks; al llegar, LA EXPLOSIÓN — la onda
+        /// de choque con aberración cromática y el daño POR SEGUNDO en un
+        /// área amplia, con QUEMADURA DEL VACÍO de 10 s a todos.</summary>
+        private void AIEstalla()
         {
+            Projectile.velocity *= 0.85f;
             float f = MathHelper.Clamp(_t / T_CRECE, 0f, 1f);
             _radio = MathHelper.Lerp(R_PEQUENA, R_FINAL, f * f);
-            if (f >= 1f)
+            if (_t < T_CRECE) return;          // aún crece
+
+            if (_t == T_CRECE)
             {
                 _radio = R_FINAL;
-                IrAFase(5);
-                _siguienteGolpeArea = 0;
+                _siguienteGolpeArea = T_CRECE;
                 if (Main.netMode != NetmodeID.Server)
                 {
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.2f).WithVolumeScale(1.2f), Projectile.Center);
@@ -270,15 +273,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     OndaLib.Kick(14f, 22);
                 }
             }
-        }
-
-        /// <summary>LA EXPLOSIÓN: la onda de aberración cromática y el daño
-        /// POR SEGUNDO en un área amplia (cada 30 t), dejando QUEMADURA DEL
-        /// VACÍO de 10 s a todos los enemigos del área.</summary>
-        private void AIEstalla()
-        {
-            Projectile.velocity = Vector2.Zero;
-            if (_t >= _siguienteGolpeArea && _t <= 90f)
+            if (_t >= _siguienteGolpeArea && _t <= T_CRECE + 90f)
             {
                 _siguienteGolpeArea = (int)(_t + 30f);   // un golpe por segundo
                 foreach (NPC npc in Main.ActiveNPCs)
@@ -286,21 +281,13 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     if (!EsGolpeable(npc)) continue;
                     if ((npc.Center - Projectile.Center).Length() > RADIO_ESTALLIDO) continue;
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, DanoFrenesi, 5f, true);
-                    AplicarQuemadura(npc, 600);           // 10 segundos
+                    AplicarQuemadura(npc, 600);
                 }
             }
-            if (_t >= T_ESTALLA)
-            {
-                Projectile.Kill();
-            }
+            if (_t >= T_CRECE + T_ESTALLA) Projectile.Kill();
         }
 
-        public override void OnKill(int timeLeft)
-        {
-            // la purga de la bruma
-            try { EstelaLib.ClearTracks(); }
-            catch (System.Exception exRegistro) { RegistroSistema.Fallo("GiganteRoja.Purga", exRegistro); }
-        }
+        public override void OnKill(int timeLeft) { }
 
         // ================================================================
         //  LOS AYUDANTES
@@ -326,8 +313,6 @@ namespace AethonMod.Content.Projectiles.Grimorio
                    && npc.chaseable && !npc.dontTakeDamage && !npc.immortal;
         }
 
-        /// <summary>EL CONTACTO: todo enemigo dentro del cuerpo recibe el
-        /// golpe (con la inmunidad del motor — `cooldown` de la casa).</summary>
         private void Contacto(int dano, float cooldown)
         {
             float margen = _radio * 0.55f + 12f;
@@ -350,11 +335,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 int q = ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>();
                 if (q > 0 && !npc.HasBuff(q)) npc.AddBuff(q, ticks);
             }
-            catch (System.Exception exRegistro) { RegistroSistema.Fallo("GiganteRoja.Quemadura", exRegistro); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Quemadura", exRegistro); }
         }
 
         // ================================================================
-        //  EL DIBUJO
+        //  EL DIBUJO — LA ESTRELLA ES EL SOL RÚNICO (sin círculos planos)
         // ================================================================
         public override bool PreDraw(ref Color lightColor)
         {
@@ -367,176 +352,155 @@ namespace AethonMod.Content.Projectiles.Grimorio
             catch (System.Exception exRegistro)
             {
                 VFXCore.CerrarLoteSiAbierto();
-                RegistroSistema.Fallo("GiganteRoja.Dibujo", exRegistro);
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Dibujo", exRegistro);
             }
-            VFXCore.ReabrirLoteVanilla();
+            VFXCore.RestaurarLoteVanilla();
             return false;
         }
 
-        /// <summary>El color de la fase: roja/naranja de gigante · blanco al
-        /// encoger · el ciclo del frenesí (acelerando) · blanca creciente en
-        /// las ondas · incandescente al crecer · blanca al estallar.</summary>
-        private Color ColorDeAhora(out Color nucleo)
+        /// <summary>LA PALETA DE AHORA: la estrella cambia de color CAMBIANDO
+        /// SU PROPIO COLOR (la letra) — cada color es una paleta de sol.</summary>
+        private void PaletaDeAhora(out Color main, out Color darker, out Color accent,
+            out Color backHot, out Color backRed, out Color shine)
         {
-            int f = Fase;
-            if (f == 0) { nucleo = Naranja; return RojoGigante; }
-            if (f == 1)
+            switch (Fase)
             {
-                float k = MathHelper.Clamp(_t / T_ENCOGE, 0f, 1f);
-                nucleo = Color.Lerp(Naranja, Blanco, k);
-                return Color.Lerp(RojoGigante, Blanco, k);
+                case 0:
+                    main = new Color(255, 130, 95); darker = new Color(148, 32, 16); accent = new Color(120, 0, 0);
+                    backHot = GiantRed; backRed = new Color(255, 40, 15); shine = new Color(255, 110, 60);
+                    return;
+                case 1:
+                    {
+                        float k = MathHelper.Clamp(_t / T_ENCOGE, 0f, 1f);
+                        main = Color.Lerp(new Color(255, 130, 95), BlancoSol, k);
+                        darker = Color.Lerp(new Color(148, 32, 16), new Color(150, 170, 200), k);
+                        accent = Color.Lerp(new Color(120, 0, 0), new Color(170, 190, 220), k);
+                        backHot = Color.Lerp(GiantRed, BlancoSol, k);
+                        backRed = Color.Lerp(new Color(255, 40, 15), new Color(200, 220, 255), k);
+                        shine = Color.Lerp(new Color(255, 110, 60), BlancoSol, k);
+                        return;
+                    }
+                case 2:
+                    {
+                        float ff = MathHelper.Clamp(_t / T_FRENESI, 0f, 1f);
+                        float periodo = MathHelper.Lerp(40f, 2f, ff * ff);
+                        int paso = (int)(_t / Math.Max(2f, periodo));
+                        switch ((paso % 4))
+                        {
+                            case 0: main = BlancoSol; darker = new Color(170, 190, 220); accent = new Color(140, 160, 200); backHot = new Color(255, 255, 255); backRed = new Color(220, 230, 255); shine = Color.White; return;
+                            case 1: main = new Color(190, 120, 255); darker = new Color(80, 30, 150); accent = new Color(60, 0, 110); backHot = new Color(150, 70, 220); backRed = new Color(100, 40, 180); shine = new Color(225, 200, 255); return;
+                            case 2: main = new Color(28, 14, 38); darker = new Color(10, 4, 16); accent = new Color(40, 10, 60); backHot = new Color(70, 30, 110); backRed = new Color(30, 10, 50); shine = new Color(120, 90, 170); return;
+                            default: main = new Color(255, 80, 60); darker = new Color(160, 20, 20); accent = new Color(120, 0, 0); backHot = new Color(255, 50, 0); backRed = new Color(255, 30, 10); shine = new Color(255, 160, 120); return;
+                        }
+                    }
+                case 3:
+                    {
+                        float ff = MathHelper.Clamp(_t / T_ONDAS, 0f, 1f);
+                        main = Color.Lerp(new Color(255, 80, 60), BlancoSol, 0.5f + 0.5f * ff);
+                        darker = Color.Lerp(new Color(160, 20, 20), new Color(180, 200, 230), 0.5f + 0.5f * ff);
+                        accent = new Color(150, 60, 40);
+                        backHot = Color.Lerp(new Color(255, 50, 0), Color.White, ff);
+                        backRed = Color.Lerp(new Color(255, 30, 10), new Color(220, 230, 255), ff);
+                        shine = Color.Lerp(new Color(255, 160, 120), Color.White, ff);
+                        return;
+                    }
+                default:
+                    // la explosión: incandescente, blanca
+                    main = Color.White; darker = new Color(255, 200, 170); accent = new Color(255, 120, 80);
+                    backHot = new Color(255, 255, 255); backRed = new Color(255, 120, 60); shine = Color.White;
+                    return;
             }
-            if (f == 2)
-            {
-                float ff = MathHelper.Clamp(_t / T_FRENESI, 0f, 1f);
-                float periodo = MathHelper.Lerp(40f, 2f, ff * ff);
-                int paso = (int)(_t / Math.Max(2f, periodo));
-                Color c = (paso % 4) switch { 0 => Blanco, 1 => Morado, 2 => Negro, _ => Rojo };
-                nucleo = c == Negro ? Morado : Color.Lerp(c, Blanco, 0.6f);
-                return c;
-            }
-            if (f == 3)
-            {
-                float ff = MathHelper.Clamp(_t / T_ONDAS, 0f, 1f);
-                nucleo = Color.Lerp(Blanco, Naranja, ff * 0.5f);
-                return Color.Lerp(Rojo, Blanco, 0.4f + 0.5f * ff);
-            }
-            if (f == 4) { nucleo = Blanco; return Color.Lerp(Rojo, Naranja, 0.5f); }
-            // la explosión: blanca incandescente
-            float fe = MathHelper.Clamp(_t / 30f, 0f, 1f);
-            nucleo = Blanco;
-            return Color.Lerp(Blanco, Naranja, fe);
         }
 
         private void Draw()
         {
             float time = Main.GlobalTimeWrappedHourly;
-            Vector2 c = Projectile.Center - Main.screenPosition;
-            Color cuerpo = ColorDeAhora(out Color nucleo);
+            Vector2 c = Projectile.Center;
             float R = _radio;
+            PaletaDeAhora(out Color main, out Color darker, out Color accent,
+                out Color backHot, out Color backRed, out Color shine);
 
-            // === 1. LA BRUMA que la abraza (pase alfa — masa) ===
-            if (Fase <= 1)
+            // === 1. EL CUERPO: EL SOL RÚNICO DE LA CASA (plasma, manchas,
+            //     destello — sin círculos planos) con la paleta de ahora ===
+            float alphaMul = Fase == 3 ? 1f + 0.5f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 1f;
+            if (Fase == 4) alphaMul = 1.4f;
+            RuneSunRenderer.DrawSunBody(c - Main.screenPosition, R, Projectile.rotation + time * 0.15f, time,
+                main, darker, accent, backHot, backRed, shine, 0.35f, alphaMul);
+
+            // === 2. LOS EXTRAS ADITIVOS (corona, ondas, estallido) — cada uno
+            //     abre SU lote y sale con el vanilla restaurado ===
+            VFXCore.AbrirAdditive();
+            try
             {
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
-                    SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
-                    null, Main.GameViewMatrix.TransformationMatrix);
-                BrumaFX.Cloud(Projectile.Center - Main.screenPosition, R * 1.15f, BrumaRoja,
-                    (int)Projectile.ai[0] + 11, time, puffs: Fase == 0 ? 10 : 6, alpha: 0.30f, worldLit: false);
-                Main.spriteBatch.End();
-            }
-
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,
-                SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
-                null, Main.GameViewMatrix.TransformationMatrix);
-
-            // === 2. EL CUERPO: tres capas (la corona, el plasma y el núcleo) ===
-            float pulso = 1f + 0.03f * MathF.Sin(time * 2.1f);
-            if (cuerpo == Negro)
-            {
-                // el negro no suma: el cuerpo se dibuja en pase alfa ( masa
-                // oscura con el núcleo morado encima)
-                Main.spriteBatch.End();
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
-                    SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
-                    null, Main.GameViewMatrix.TransformationMatrix);
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 2.0f, R * 2.0f) * pulso, 0f, new Color(14, 8, 20, 235));
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 0.9f, R * 0.9f), 0f, new Color(70, 30, 100, 255));
-                Main.spriteBatch.End();
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,
-                    SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
-                    null, Main.GameViewMatrix.TransformationMatrix);
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 0.5f, R * 0.5f), 0f, Morado * 0.35f);
-            }
-            else
-            {
-                // LA ABERRACIÓN CROMÁTICA del cuerpo (la gigante ya la lleva):
-                // tres copias desplazadas (roja · verde · azul) — el halo roto
-                float ab = Fase == 5 ? 6f : 2.5f;
-                Quad(VFXCore.SoftGlow, c + new Vector2(-ab, 0f), new Vector2(R * 2.0f, R * 2.0f) * pulso, 0f,
-                    new Color(cuerpo.R, 0, 0, (byte)(cuerpo.A * 0.35f)));
-                Quad(VFXCore.SoftGlow, c + new Vector2(ab, 0f), new Vector2(R * 2.0f, R * 2.0f) * pulso, 0f,
-                    new Color(0, cuerpo.G, 0, (byte)(cuerpo.A * 0.35f)));
-                Quad(VFXCore.SoftGlow, c + new Vector2(0f, -ab), new Vector2(R * 2.0f, R * 2.0f) * pulso, 0f,
-                    new Color(0, 0, cuerpo.B, (byte)(cuerpo.A * 0.35f)));
-                // el plasma (cuerpo) y el núcleo
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 1.5f, R * 1.5f) * pulso, 0f, cuerpo * 0.55f);
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 0.85f, R * 0.85f), 0f, cuerpo * 0.85f);
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 0.42f, R * 0.42f), 0f, nucleo);
-                Quad(VFXCore.SoftGlow, c, new Vector2(R * 0.18f, R * 0.18f), 0f, Blanco);
-            }
-
-            // === 3. LA CORONA DE RAYOS (12 radios girando despacio) ===
-            int rayos = 12;
-            float brilloCorona = Fase == 3 ? 0.6f + 0.4f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 0.5f;
-            for (int i = 0; i < rayos; i++)
-            {
-                float ang = i / (float)rayos * MathHelper.TwoPi + time * 0.35f;
-                Vector2 dir = new Vector2((float)Math.Cos(ang), (float)Math.Sin(ang));
-                float p = 0.5f + 0.5f * (float)Math.Sin(time * 2.4f + i * 1.3f);
-                LumenLib.Ray(Main.spriteBatch, c + dir * (R * 0.85f), dir,
-                    R * (0.25f + 0.2f * p), R * 0.14f, cuerpo == Negro ? Morado : cuerpo,
-                    0.35f * brilloCorona + 0.25f * p * brilloCorona, p);
-            }
-
-            // === 4. EL ANILLO RÚNICO (el brillo de los soles rúnicos) ===
-            if (Fase <= 1)
-                SigiloLib.AnilloRunico(Projectile.Center, R * 1.08f, R * 1.08f * 0.36f, -0.55f,
-                    time * 0.22f, 10, Math.Max(R * 1.08f / 52f, 0.25f) * 1.35f, time, 0,
-                    SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.85f);
-
-            // === 5. LAS ONDAS DE CHOQUE (fase 3): frentes que corren afuera ===
-            if (Fase == 3 && _t > 0f)
-            {
-                for (int k = 0; k < 4; k++)
+                // LA CORONA DE RAYOS (LumenLib.Ray — filamentos, no discos)
+                int rayos = 14;
+                float brilloCorona = Fase == 3 ? 0.6f + 0.5f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 0.5f;
+                for (int i = 0; i < rayos; i++)
                 {
-                    float faseOnda = (float)((_t / MathHelper.Lerp(36f, 7f, MathHelper.Clamp(_t / T_ONDAS, 0f, 1f))) + k * 0.25) % 1f;
-                    OndaLib.Shock(Main.spriteBatch, c, faseOnda, 260f, Color.Lerp(Rojo, Naranja, 0.5f),
-                        0.55f * (1f - faseOnda), (int)Projectile.ai[0] + k, 8f, OndaFalloff.Quadratic, chromatic: true);
-                }
-            }
-
-            // === 6. LA EXPLOSIÓN (fase 5): la onda de aberración cromática
-            //     fuerte, el destello, la aurora, los rayos radiales ===
-            if (Fase == 5)
-            {
-                float ph = MathHelper.Clamp(_t / 40f, 0f, 1f);
-                float fade = 1f - MathHelper.Clamp(_t / T_ESTALLA, 0f, 1f);
-                OndaLib.Shock(Main.spriteBatch, c, ph, 520f, Color.Lerp(Blanco, Naranja, 0.4f),
-                    1f, (int)Projectile.ai[0] + 99, 12f, OndaFalloff.Quadratic, chromatic: true);
-                OndaLib.Shock(Main.spriteBatch, c, MathHelper.Clamp(_t / 70f, 0f, 1f), 340f, Morado,
-                    0.8f * fade, (int)Projectile.ai[0] + 77, 10f, OndaFalloff.Quadratic, chromatic: true);
-                float flashI = MathHelper.Clamp(1f - _t / 14f, 0f, 1f);
-                if (flashI > 0f)
-                {
-                    StormLib.ImpactFlash(Main.spriteBatch, c, 420f * (0.6f + 0.4f * flashI), Naranja, flashI, time * 0.9f);
-                    StormLib.ImpactFlash(Main.spriteBatch, c, 240f, Blanco, flashI * 0.8f, -time * 1.2f);
-                }
-                LumenLib.Aurora(Main.spriteBatch, c, 180f + 120f * ph, time, 0.05f, 0.5f * fade, 17);
-                int flick = StormLib.FlickTick(time, 12f);
-                for (int i = 0; i < 8; i++)
-                {
-                    if (!StormLib.IsLit((int)Projectile.ai[0] + 130 + i * 29, flick, 0.6f)) continue;
-                    float ang = i / 8f * MathHelper.TwoPi + time * 0.3f;
+                    float ang = i / (float)rayos * MathHelper.TwoPi + time * 0.35f;
                     Vector2 dir = new Vector2((float)Math.Cos(ang), (float)Math.Sin(ang));
-                    float inner = R + 40f + 160f * ph;
-                    StormLib.MultiBolt(Main.spriteBatch, c + dir * inner, c + dir * (inner + 90f * (1f - ph)),
-                        (int)Projectile.ai[0] + 130 + i * 29, flick, 5f,
-                        Tint(Naranja, 0.6f * fade), Tint(Rojo, 0.6f * fade), Tint(Blanco, 0.9f * fade),
-                        0.9f * fade + 0.1f, 16f, 9);
+                    float p = 0.5f + 0.5f * (float)Math.Sin(time * 2.4f + i * 1.3f);
+                    LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition + dir * (R * 0.85f), dir,
+                        R * (0.25f + 0.2f * p), R * 0.14f, main, 0.35f * brilloCorona + 0.25f * p * brilloCorona, p);
+                }
+                // EL DESTELLO DE LA ESTRELLA (LumenLib.Flare — el lens-flare
+                // del cine, NO un círculo): late con la estrella
+                LumenLib.Flare(Main.spriteBatch, c - Main.screenPosition, R * 0.9f, main,
+                    0.30f + (Fase == 3 ? 0.4f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 0f), time * 0.5f);
+
+                // LAS ONDAS DE CHOQUE (fase 3): frentes que corren afuera
+                if (Fase == 3 && _t > 0f)
+                {
+                    float ff = MathHelper.Clamp(_t / T_ONDAS, 0f, 1f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float faseOnda = (float)((_t / MathHelper.Lerp(36f, 7f, ff)) + k * 0.25) % 1f;
+                        OndaLib.Shock(Main.spriteBatch, c - Main.screenPosition, faseOnda, 260f, main,
+                            0.55f * (1f - faseOnda), (int)Projectile.ai[0] + k, 8f, OndaFalloff.Quadratic, chromatic: true);
+                    }
+                }
+
+                // LA EXPLOSIÓN (fase 4, al llegar al tamaño): la onda de
+                // aberración cromática fuerte, el destello, la aurora, los
+                // rayos radiales — el paquete de impacto de la casa
+                if (Fase == 4 && _t >= T_CRECE)
+                {
+                    float te = _t - T_CRECE;
+                    float ph = MathHelper.Clamp(te / 40f, 0f, 1f);
+                    float fade = 1f - MathHelper.Clamp(te / T_ESTALLA, 0f, 1f);
+                    OndaLib.Shock(Main.spriteBatch, c - Main.screenPosition, ph, 620f,
+                        Color.Lerp(Color.White, new Color(255, 120, 50), 0.4f), 1f, (int)Projectile.ai[0] + 99, 12f, OndaFalloff.Quadratic, chromatic: true);
+                    OndaLib.Shock(Main.spriteBatch, c - Main.screenPosition, MathHelper.Clamp(te / 70f, 0f, 1f), 420f,
+                        new Color(150, 70, 220), 0.8f * fade, (int)Projectile.ai[0] + 77, 10f, OndaFalloff.Quadratic, chromatic: true);
+                    float flashI = MathHelper.Clamp(1f - te / 14f, 0f, 1f);
+                    if (flashI > 0f)
+                    {
+                        StormLib.ImpactFlash(Main.spriteBatch, c - Main.screenPosition, 460f * (0.6f + 0.4f * flashI), new Color(255, 120, 50), flashI, time * 0.9f);
+                        StormLib.ImpactFlash(Main.spriteBatch, c - Main.screenPosition, 260f, Color.White, flashI * 0.8f, -time * 1.2f);
+                    }
+                    LumenLib.Aurora(Main.spriteBatch, c - Main.screenPosition, 200f + 140f * ph, time, 0.05f, 0.5f * fade, 17);
+                    int flick = StormLib.FlickTick(time, 12f);
+                    for (int i = 0; i < 10; i++)
+                    {
+                        if (!StormLib.IsLit((int)Projectile.ai[0] + 130 + i * 29, flick, 0.6f)) continue;
+                        float ang = i / 10f * MathHelper.TwoPi + time * 0.3f;
+                        Vector2 dir = new Vector2((float)Math.Cos(ang), (float)Math.Sin(ang));
+                        float inner = R + 40f + 200f * ph;
+                        StormLib.MultiBolt(Main.spriteBatch, c - Main.screenPosition + dir * inner,
+                            c - Main.screenPosition + dir * (inner + 110f * (1f - ph)),
+                            (int)Projectile.ai[0] + 130 + i * 29, flick, 5f,
+                            Tint(new Color(255, 120, 50), 0.6f * fade), Tint(new Color(255, 50, 20), 0.6f * fade), Tint(Color.White, 0.9f * fade),
+                            0.9f * fade + 0.1f, 16f, 9);
+                    }
                 }
             }
-
-            VFXCore.FlushAdditive();
-            Main.spriteBatch.End();
-        }
-
-        private static void Quad(Texture2D tex, Vector2 pos, Vector2 size, float rot, Color tint)
-        {
-            if (tint.A == 0) return;
-            Main.spriteBatch.Draw(tex, pos, null, tint, rot,
-                new Vector2(tex.Width, tex.Height) * 0.5f,
-                size / new Vector2(tex.Width, tex.Height), SpriteEffects.None, 0f);
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Extras", exRegistro);
+            }
+            // el lote aditivo de los extras cierra AQUÍ (FlushAdditive ya
+            // cerraba el suyo en la v6.186: el End doble fue el error del log)
+            VFXCore.CerrarLoteSiAbierto();
         }
 
         private static Color Tint(Color c, float f)

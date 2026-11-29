@@ -57,6 +57,7 @@ namespace AethonMod.Content.Systems
         private static readonly System.Collections.Generic.HashSet<int> _fasesVistas = new();
         private static bool _quemaduraE3;
         private static bool _golpeoE3;
+        private static bool _animEstrellaOk;
 
         private static void Decir(string linea)
         {
@@ -129,6 +130,47 @@ namespace AethonMod.Content.Systems
                         sp.JefesDevorados.Clear();          // la primera cena es del que nunca lo devoró
                         Decir("ESCENA OK: portador en (" + (int)yo.Center.X + "," + (int)yo.Center.Y +
                             ") con el Eterno en la barra — devorados=" + sp.JefesDevorados.Count);
+
+                        // ============================================================
+                        //  v6.187 — E0: LA ANIMACIÓN DE LA ESTRELLA FUGAZ (la letra:
+                        //  «lo que se ve es la tira yendo de arriba hacia abajo»): el
+                        //  banco mira lo que el juego ve — si la animación está
+                        //  registrada y qué frame entrega GetItemDrawFrame.
+                        // ============================================================
+                        try
+                        {
+                            int tipoE = ModContent.ItemType
+                                <global::AethonMod.Content.Items.EstrellaFugazConsagrada>();
+                            Decir("E0-paso1: tipo=" + tipoE + " · itemAnimations.Length=" + (Main.itemAnimations == null ? "NULL" : Main.itemAnimations.Length.ToString()));
+                            var anim = tipoE >= 0 && Main.itemAnimations != null && tipoE < Main.itemAnimations.Length
+                                ? Main.itemAnimations[tipoE] : null;
+                            Decir("E0-paso2: animación=" + (anim == null ? "ninguna (UN frame — lo correcto en la v6.187)" : anim.GetType().Name + " (¡debería ser una tira!)"));
+                            string info = anim == null ? "ninguna" : anim.GetType().Name;
+                            // el servidor NO carga texturas de ítems (el Request da null):
+                            // lo que importa — la animación — ya se leyó; el tamaño
+                            // del PNG lo vigila el Guardián de Texturas en disco.
+                            if (Main.dedServ)
+                            {
+                                _animEstrellaOk = anim == null;
+                                Decir("E0-ESTRELLA: animación=" + info + " · " + (_animEstrellaOk ? "UN FRAME SIN TIRA ✔ (el PNG lo vigila el Guardián)" : "TIRA REGISTRADA ✘"));
+                                _fase = 1;
+                                _ticks = 0;
+                                return;
+                            }
+                            var texE = ModContent.Request<Microsoft.Xna.Framework.Graphics.Texture2D>(
+                                "AethonMod/Content/Items/EstrellaFugazConsagrada",
+                                ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+                            var frE = texE.Frame();
+                            _animEstrellaOk = anim == null && frE.Height <= 30 && frE.Width <= 30;   // UN frame pequeño = la estrella
+                            Decir("E0-ESTRELLA: " + info + " · textura " + texE.Width + "×" + texE.Height +
+                                " · frame " + frE.Width + "×" + frE.Height + " · " + (_animEstrellaOk ? "UN FRAME: LA ESTRELLA ✔" : "ALGO DISTINTO ✘"));
+                        }
+                        catch (System.Exception exE0)
+                        {
+                            RegistroSistema.Fallo("DiagnosticoFestin.E0", exE0);
+                            Decir("E0-ESTRELLA: no se pudo leer la animación — " + exE0.GetType().Name + " · " + exE0.Message
+                                + " · " + (exE0.StackTrace ?? "").Split('\n')[0]);
+                        }
                         _fase = 1;
                         _ticks = 0;
                         return;
@@ -407,7 +449,7 @@ namespace AethonMod.Content.Systems
                     case 15:
                     {
                         // las estaciones de la secuencia (≈802 t en total)
-                        if (_ticks == 60 || _ticks == 130 || _ticks == 300 || _ticks == 500 || _ticks == 650 || _ticks == 760 || _ticks == 820)
+                        if (_ticks == 60 || _ticks == 200 || _ticks == 330 || _ticks == 500 || _ticks == 700 || _ticks == 855 || _ticks == 900)
                         {
                             bool viva = _gigante != null && _gigante.active;
                             int fase = viva ? (int)_gigante.ai[2] : -1;
@@ -423,12 +465,14 @@ namespace AethonMod.Content.Systems
                             // que la gigante lo hirió en alguna estación)
                             if (_munecoE3 != null && _munecoE3.active && vida < _munecoE3.lifeMax) _golpeoE3 = true;
                         }
-                        if (_ticks >= 860)
+                        if (_ticks >= 1000)
                         {
                             bool murio = _gigante == null || !_gigante.active;
                             bool golpeo = _golpeoE3;
-                            bool todasLasFases = _fasesVistas.Contains(0) && _fasesVistas.Contains(2)
-                                && _fasesVistas.Contains(3) && _fasesVistas.Contains(5);
+                            // v6.187 — la secuencia nueva: 0 gigante · 1 encoge · 2 frenesí ·
+                            //     3 ondas · 4 crece-y-estalla (la explosión vive en la 4)
+                            bool todasLasFases = _fasesVistas.Contains(0) && _fasesVistas.Contains(1)
+                                && _fasesVistas.Contains(2) && _fasesVistas.Contains(3) && _fasesVistas.Contains(4);
                             bool exito = golpeo && _quemaduraE3 && murio && todasLasFases;
                             _veredictoE3 = exito ? "E3-GIGANTE ROJA ✔" : "E3-GIGANTE ROJA ✘";
                             Decir(_veredictoE3 + " (golpeó=" + golpeo + " · quemadura=" + _quemaduraE3 +

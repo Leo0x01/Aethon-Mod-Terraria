@@ -431,30 +431,24 @@ namespace AethonMod.Content.Projectiles.Definitivas
             haz.netUpdate = true;
 
             // ============================================================
-            //  v6.186 — EL DESTELLO DE LA IRA (la letra: «el brillo de la
-            //  explosión debe sostenerse en el tiempo y debe nacer justo
-            //  donde nace la ira de un ser exterior, que es en el centro
-            //  del círculo que forman los minions, este destello de la
-            //  explosión debe mantenerse hasta medio segundo después de que
-            //  el ataque de la ira de un ser exterior acabe y además ese
-            //  destello debe seguir siempre al centro del círculo de
-            //  minions, debe moverse con el ataque»).
-            //  Nace AQUÍ — en el centro del círculo (Projectile.Center de la
-            //  ceremonia) — en el modo -4 del MiniEstallidoPet (sigue al haz
-            //  de ESTA pantalla por localAI[0]: la ceremonia corre en todas
-            //  las máquinas y el slot del haz es local), se sostiene en su
-            //  auge mientras el haz viva y se apaga en 30 t (medio segundo)
-            //  al morir el ataque. Decorativo (daño 0): el que daña es el haz.
+            //  v6.187 — LA PEQUEÑA BRUMA DEL NACIMIENTO (la letra: «la
+            //  explosión de luz en la ira se ve mal, mejor quítalo y solo usa
+            //  una pequeña bruma justo sobre el punto de nacimiento para cubrir
+            //  el pequeño corte de nacimiento del haz en el centro del
+            //  círculo»): nace AQUÍ — el centro del círculo de los minions —
+            //  y SIGUE al haz mientras viva (el slot del haz es local: la
+            //  ceremonia corre en todas las máquinas). Se disipa 30 t después
+            //  del ataque.
             // ============================================================
-            int destello = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+            int bruma = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                 Projectile.Center, Vector2.Zero,
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmetic.MiniEstallidoPet>(),
-                0, 0f, Projectile.owner, Main.rand.Next(1, 999999), -4f, 1.6f);
-            if (destello >= 0 && destello < Main.maxProjectiles)
+                ModContent.ProjectileType<BrumaNacimientoIraProjectile>(),
+                0, 0f, Projectile.owner, Main.rand.Next(1, 999999), 0f, 0f);
+            if (bruma >= 0 && bruma < Main.maxProjectiles)
             {
-                Main.projectile[destello].localAI[0] = haz.whoAmI;
-                Main.projectile[destello].timeLeft = 30;   // lo refresca el modo -4 mientras el haz viva
-                Main.projectile[destello].netUpdate = true;
+                Main.projectile[bruma].localAI[0] = haz.whoAmI;
+                Main.projectile[bruma].timeLeft = 30;
+                Main.projectile[bruma].netUpdate = true;
             }
         }
 

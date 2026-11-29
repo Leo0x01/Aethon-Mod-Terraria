@@ -1078,7 +1078,9 @@ namespace AethonMod.Content.Weapons
                     if (despertar >= peldanos[i]) actual = peldanos[i];
                     else { proximo = peldanos[i]; break; }
                 }
-                tooltips.Add(new TooltipLine(Mod, "EstrellaSep", "[c/78788C:  ]"));
+                // v6.187 — SIN EL HUECO (la letra: «entre los hitos del despertar
+                //     y los hitos de la estrella hay un espacio, no debería
+                //     estar»): la línea en blanco que separaba murió.
                 string txtActual = Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.Actual",
                     actual, Language.GetTextValue("Mods.AethonMod.Despertar.Estrella.N" + actual));
                 tooltips.Add(new TooltipLine(Mod, "EstrellaHito", $"[c/FFD087:  {txtActual}]"));

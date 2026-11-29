@@ -6,7 +6,9 @@ using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.GameContent;
 using Terraria.GameContent.UI.BigProgressBar;
+using Terraria.DataStructures;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Globals
@@ -266,6 +268,29 @@ namespace AethonMod.Content.Globals
                 // y el total que venimos calculando SON los que se dibujan.
                 return true;
             }
+
+            /// <summary>v6.187 — LA BARRA QUE NO SE DESBORDA (la letra: «la barra
+        /// de vida del Devoramundo se desborda en el Mundo interior,
+        /// investiga que no se desborde y si pasa lo mismo en otros jefes»).
+        /// LA CAUSA (decompile BigProgressBarHelper.DrawHealthText): vanilla
+        /// escribe «{vida} / {vidaMax}» CON SEPARADORES DE MILES de la cultura
+        /// (es-ES: «2.106.000 / 2.106.000» = 23 caracteres) centrado sobre la
+        /// barra — y en el interior la vida de los jefes crece con las
+        /// muertes (vidaBase × (1 + 0,25·kills) × 1,5 por pieza: el gusano
+        /// suma TODAS sus piezas) → el texto se sale de la barra. LE PASA A
+        /// TODOS LOS JEFES DEL INTERIOR (no solo al Devoramundo).
+        /// LA CURA — EL CAMINO DE tML: `ModBossBar.Draw` NO es virtual; el
+        /// hook es un `GlobalBossBar` (BarraInteriorGlobal, abajo) que en
+        /// PreDraw apaga el texto de vanilla SOLO para los jefes del interior
+        /// y en PostDraw lo restituye y pinta UN TEXTO COMPACTO propio (la
+        /// misma proporción — «1,2 M / 2,1 M», «450 k / 450 k»): se lee, no
+        /// se sale, y la cifra refleja el aumento de vida.</summary>
+        public static string Compacto(float v)
+        {
+            if (v >= 1_000_000f) return (v / 1_000_000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " M";
+            if (v >= 100_000f) return (v / 1_000f).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " k";
+            return ((int)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         }
 
         /// <summary>LA FÓRMULA DEL PODER: ×(1 + 0,25·k) — k = kills
@@ -1063,6 +1088,45 @@ namespace AethonMod.Content.Globals
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeInteriorGlobalNPC", exRegistro); }
+        }
+    }
+
+    /// <summary>v6.187 — EL GUARDIÁN DEL TEXTO DE LA BARRA DEL INTERIOR: el
+    /// texto de vida de vanilla (con separadores de miles) se salía de la
+    /// barra con las cifras del interior. PreDraw lo apaga SOLO para los
+    /// jefes del interior; PostDraw lo restituye y pinta el texto compacto
+    /// en el centro de la barra.</summary>
+    public class BarraInteriorGlobal : GlobalBossBar
+    {
+        private static bool _previo;
+        private static bool _aplicado;
+
+        public override bool PreDraw(SpriteBatch spriteBatch, NPC npc, ref BossBarDrawParams drawParams)
+        {
+            _aplicado = false;
+            if (npc == null || !npc.active) return true;
+            if (!npc.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var g) || !g.EsInterior) return true;
+            _previo = BigProgressBarSystem.ShowText;
+            _aplicado = true;
+            BigProgressBarSystem.ShowText = false;   // el texto largo de vanilla NO
+            return true;
+        }
+
+        public override void PostDraw(SpriteBatch spriteBatch, NPC npc, BossBarDrawParams drawParams)
+        {
+            if (!_aplicado) return;
+            BigProgressBarSystem.ShowText = _previo;
+            _aplicado = false;
+            if (!_previo) return;   // el jugador apagó los números: no se imponen
+            try
+            {
+                string txt = JefeInteriorGlobalNPC.BarraJefeInterior.Compacto(drawParams.Life) + " / " + JefeInteriorGlobalNPC.BarraJefeInterior.Compacto(drawParams.LifeMax);
+                Vector2 centro = drawParams.BarCenter + new Vector2(0f, 1f);
+                Utils.DrawBorderStringFourWay(spriteBatch, FontAssets.ItemStack.Value, txt,
+                    centro.X, centro.Y, Color.White, Color.Black,
+                    FontAssets.ItemStack.Value.MeasureString(txt) * 0.5f);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("BarraInterior", exRegistro); }
         }
     }
 }

@@ -2902,8 +2902,8 @@ Despertar: {
 	BocadoEstrellas: ✦ El Eterno devora {0} Estrella(s) Fugaz(es) Consagrada(s) del suelo ({1}/{2} del peldaño).
 
 	Estrella: {
-		Actual: Estrella del Grimorio (Despertar {0}): {1}
-		Proxima: Proxima Forma (Despertar {0}): {1}
+		Actual: ★ Estrella del Grimorio (Despertar {0}): {1}
+		Proxima: ★ Proxima Forma (Despertar {0}): {1}
 		N0: Un ataque basico, pero se puede mejorar.
 		N2: Sigue levemente a los enemigos
 		N5: Ahora es mas bonito
@@ -4437,6 +4437,7 @@ Projectiles: {
 	// ArcaneBolt.DisplayName: Arcane Bolt
 	EstrellaGrimorioProjectile.DisplayName: Estrella del Grimorio
 	GiganteRojaProjectile.DisplayName: Gigante Roja
+	BrumaNacimientoIraProjectile.DisplayName: Bruma del Nacimiento
 }
 
 Registro: {
@@ -4447,6 +4448,10 @@ Registro: {
 }
 
 Devorador.Pedacito: «Esto es asqueroso, un pedacito es suficiente. No volveré a devorar esta cosa tan desagradable... prefiero comerme al Rey Slime que a esta porquería.»
+
+	Entrada: {
+		Tomo: ✦ El Cronista te deja un TOMO DE HECHIZOS: conságralo en el Altar de la Consagración y el Eterno lo transformará en el LIBRO CONSAGRADO.
+	}
 PilarInterior.YaDespierto: El sello ya está despierto — el grimorio espera.
 PilarInterior.IraSellado1: ✦ CINCO SOMBRAS — LA IRA DE UN SER EXTERIOR abre su ojo y lo persigue. Corre, portador: la lentitud también mata.
 PilarInterior.IraSellado2: ✦ DIEZ SOMBRAS — EL SEGUNDO OJO despierta. Ya no corres de él: corres entre dos.

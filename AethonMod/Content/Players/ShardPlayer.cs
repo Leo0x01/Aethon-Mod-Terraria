@@ -1536,6 +1536,11 @@ namespace AethonMod.Content.Players
 
         public override void OnEnterWorld()
         {
+            // v6.187 — LO QUE LLEVA AL ENTRAR: un Tomo de Hechizos (una vez
+            //     por mundo por jugador — para consagrar su Libro Consagrado)
+            //     y el Bastón de la Gigante Roja si no lo lleva (la letra).
+            Systems.RegaloDeEntradaSistema.Entregar(Player);
+
             // v6.50 — LA FOTO DE ENTRADA: el cliente MP recién llegado pide
             // SUS libros (nivel/XP), SU crónica y SU hambre — vanilla
             // sincroniza el inventario, pero no los datos de GlobalItem ni

@@ -2912,8 +2912,8 @@ Despertar: {
 	BocadoEstrellas: ✦ The Eternal devours {0} Consecrated Falling Star(s) from the ground ({1}/{2} of the step).
 
 	Estrella: {
-		Actual: Grimoire Star (Awakening {0}): {1}
-		Proxima: Next Form (Awakening {0}): {1}
+		Actual: ★ Grimoire Star (Awakening {0}): {1}
+		Proxima: ★ Next Form (Awakening {0}): {1}
 		N0: A basic attack, but it can be improved.
 		N2: Now it follows enemies slightly
 		N5: Now it looks prettier
@@ -4447,6 +4447,7 @@ Projectiles: {
 	ParejaSelladoProjectile.DisplayName: Pareja Sellado Projectile
 	EstrellaGrimorioProjectile.DisplayName: Grimoire Star
 	GiganteRojaProjectile.DisplayName: Red Giant
+	BrumaNacimientoIraProjectile.DisplayName: Birth Mist
 }
 
 Registro: {
@@ -4457,6 +4458,7 @@ Registro: {
 }
 
 Devorador.Pedacito: '''"This is disgusting, a little piece is enough. I will never devour this hideous thing again... I'd rather eat King Slime than this filth."'''
+Entrada.Tomo: ✦ The Chronicler leaves you a SPELL TOME: consecrate it at the Consecration Altar and the Eternal will turn it into the CONSECRATED BOOK.
 
 PilarInterior: {
 	YaDespierto: The seal is already awake — the grimoire waits.
