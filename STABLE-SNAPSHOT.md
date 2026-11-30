@@ -1,14 +1,17 @@
-# SNAPSHOT ESTABLE — v6.187 — LOS DOS ERRORES DEL LOG, LA ESTRELLA DE UN FRAME Y LA GIGANTE QUE CAMBIA DE COLOR
+# SNAPSHOT ESTABLE — v6.188 — EL ARQUITO PERDIDO, LA VOZ DE CADA JEFE Y LA GIGANTE GARANTIZADA
 
-> **PUBLICADA — release de GitHub 462094889 — md5 6482f15880231f147b7c367a87c9096c (CDN verificado byte a byte) — AethonMod_v6.187.tmod · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub 462812909 — md5 49a461753909f2f306795c21b45ad6c5 (CDN verificado byte a byte) — AethonMod_v6.188.tmod · tML 2026.09.3.1**
 
-## LOS ONCE PUNTOS DE LA SESIÓN 39 (v6.187)
+## LOS DOCE PUNTOS DE LA SESIÓN 40 (v6.188)
 
-1. **LOS DOS ERRORES DEL LOG (R49)**: el End doble tras FlushAdditive y el Draw sin Begin — cada tramo abre su lote y sale con RestaurarLoteVanilla. 2. **El anillo cuadrado** (GlowUILib.AnilloCuadrado) y el marco ceñido. 3. **La barra del interior** (R50): texto compacto por un GlobalBossBar. 4. **La bruma en lugar de la explosión** en la Ira. 5. **La estrella de un frame** + el brillo de soles rúnicos (sin anillo). 6. **La ★ y sin el hueco**. 7. **El EndCap del 0 murió**. 8. **El Tomo y el Bastón al entrar**. 9. **La Gigante Roja v2** (×3 · ¼ · 7× y estalla · cambia el color del sol). BANCO E3 ✔.
+1. Los dos errores del log (el anillo cuadrado ×1367 · el image loading failed del ModSources del usuario → el guardián con bytes mágicos). 2. El arquito del 0 (el if perdido). 3. El hold de la Ira circular + el aviso de mejoras UNA vez. 4. La estrella golpea muñeco y critters (la puerta de vanilla). 5. Cada jefe SU voz (Eco.VozJefe); las fauces solo al Devoramundo. 6. El guardián devorado entra a la vitrina. 7. La Gigante v3 (sin destello · la explosión de sol ×920 · 5 sonidos). 8. El aviso «consagra» UNA vez. 9. La estrella titila como la de Terraria. 10. La tienda con paquetes de 10 y 100. 11. La Gigante garantizada (+0,1 % cada 10 soles) + los anillos de sol (+10 % c/u). 12. Las sombras (la espina renace · las del 119/120 ancladas 5 s al 2 %/s · 10 min de cuarentena).
 
 ## GATES
 
-oráculo 0/0 (472 .cs) · build REAL 0/0 (527 entradas, 19.500.009 B, md5 6482f15880231f147b7c367a87c9096c) · GUARDIÁN TODO VIVE (440) · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1892×3) · AUDIT v6.187 TODO VERIFICADO · headless 0 excepciones · **BANCO A ✔ B ✔ C ✔ E0 ✔ E1 ✔ E2 ✔ E3 ✔** · loop SIN REGRESIONES.
+oráculo 0/0 (474 .cs) · build REAL 0/0 (534 entradas, 20.149.999 B, md5 49a461753909f2f306795c21b45ad6c5) · GUARDIÁN TODO VIVE (442 · 0 imágenes muertas) · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1896×3) · AUDIT v6.188 TODO VERIFICADO · headless 0 excepciones · **BANCO A ✔ B ✔ C ✔ E0 ✔ E1 ✔ E2 ✔ E3 ✔** · loop SIN REGRESIONES.
+
+---
+# (histórico) v6.187
 
 ---
 # (histórico) v6.186
