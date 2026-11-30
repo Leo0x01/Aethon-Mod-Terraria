@@ -55,22 +55,43 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// <summary>¿La mordida aplica Quemadura del Vacío? (120+)</summary>
         public bool QuemaduraHeredada;
 
+        // ================================================================
+        //  v6.188 — LA SOMBRA DEL DESPERTAR (119/120) (la letra: «estas
+        //  sombras de la página al ser invocadas deben permanecer en su punto
+        //  de aparición al menos 5 segundos atacando a lo que sea; su ataque
+        //  dura 5 segundos y hace daño fijo en cada segundo, el 2 % de la
+        //  vida máxima del enemigo; y una vez que aparece no volverá a
+        //  aparecer hasta dentro de 10 minutos»). El punto de aparición viaja
+        //  en AnclaSombra; la sombra nace ahí creciendo y PERMANECE latigando
+        //  a los cercanos 300 t — cada 60 t, 2 % de la vida MÁXIMA a todo
+        //  enemigo a ≤260 px del ancla (daño directo en la autoridad).
+        // ================================================================
+        public bool DeDespertar;
+        public Vector2 AnclaSombra = Vector2.Zero;
+        public int TickAnio;
+
         public override void SendExtraAI(System.IO.BinaryWriter writer)
         {
             writer.Write(DanoHeredado);
             writer.Write(QuemaduraHeredada);
+            writer.Write(DeDespertar);
+            writer.Write(AnclaSombra.X);
+            writer.Write(AnclaSombra.Y);
         }
 
         public override void ReceiveExtraAI(System.IO.BinaryReader reader)
         {
             DanoHeredado = reader.ReadInt32();
             QuemaduraHeredada = reader.ReadBoolean();
+            DeDespertar = reader.ReadBoolean();
+            AnclaSombra = new Vector2(reader.ReadSingle(), reader.ReadSingle());
         }
 
         private const byte FASE_EMERGER = 0;
         private const byte FASE_CAZA = 1;
         private const byte FASE_MORDISCO = 2;
         private const byte FASE_DISIPAR = 3;
+        private const byte FASE_LATIGO = 4;    // v6.188 — la sombra del despertar: anclada, latigando 5 s
         // v6.145 — LA FASE MUÑECA (la fusión de la Sombra de Tinta):
         // disipa: REBOTA como la Muñeca Maldita (5 rebotes, cada uno
         // ×1,12 más rápido) y LUEGO se disipa con el estilo de siempre.
@@ -103,6 +124,8 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// </summary>
         private Vector2 RaizDeSombra(Player dueño)
         {
+            // v6.188 — la sombra del despertar nace y vive en SU ancla
+            if (DeDespertar && AnclaSombra != Vector2.Zero) return AnclaSombra;
             // v6.165 — LA RAÍZ ES EL LIBRO EN CAZA (la letra: «cuando
             // el grimorio esta en fase de caza, todos los ataques
             // deben salir del grimorio pero no lo hacen, salen del
@@ -159,6 +182,7 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// decorado: el charco de siempre, pero YA NO ES el origen del
         /// tentáculo — es la sombra que el portador echa al volar).
         /// </summary>
+        private float tiempoL() => Main.GlobalTimeWrappedHourly;
         private Vector2 SombraProyectada(Player dueño)
         {
             Vector2 c = dueño.MountedCenter + new Vector2(0, dueño.height * 0.45f);
@@ -260,7 +284,54 @@ namespace AethonMod.Content.Projectiles.Sombras
                     Projectile.Center = raiz + rumbo * (30f + 170f * avance);
                     Projectile.rotation = rumbo.ToRotation();
                     if (t == 3) Sonar(SoundID.Item122.WithPitchOffset(-0.45f).WithVolumeScale(0.75f), Projectile.Center);
-                    if (t >= 26) { Projectile.ai[1] = FASE_CAZA; Projectile.ai[2] = 0; }
+                    // v6.188 — la del despertar, tras nacer, se queda en SU ancla
+                    if (t >= 26)
+                    {
+                        Projectile.ai[1] = DeDespertar ? FASE_LATIGO : (byte)FASE_CAZA;
+                        Projectile.ai[2] = 0;
+                    }
+                    break;
+                }
+                case FASE_LATIGO:
+                {
+                    // v6.188 — EL LÁTIGO ANCLADO (5 s): la cabeza azota hacia el
+                    //     enemigo más cercano (≤300 px del ancla) sin alejarse
+                    //     más de 220 px de SU punto; sin presa, gira sola.
+                    if (t >= 300f) { Projectile.ai[1] = FASE_DISIPAR; Projectile.ai[2] = 0; break; }
+                    NPC cerca = null;
+                    float mejor = 300f * 300f;
+                    foreach (NPC n in Main.ActiveNPCs)
+                    {
+                        if (!VFXCore.EsObjetivo(n) && !(n.lifeMax > 0 && !n.friendly && !n.dontTakeDamage)) continue;
+                        float d = Vector2.DistanceSquared(n.Center, AnclaSombra);
+                        if (d < mejor) { mejor = d; cerca = n; }
+                    }
+                    Vector2 meta = cerca != null
+                        ? Vector2.Clamp(cerca.Center - AnclaSombra, new Vector2(-220f, -220f), new Vector2(220f, 220f)) + AnclaSombra
+                        : AnclaSombra + new Vector2(MathF.Cos(tiempoL() * 2.1f) * 120f, MathF.Sin(tiempoL() * 1.7f) * 80f);
+                    Projectile.Center = Vector2.Lerp(Projectile.Center, meta, 0.35f);
+                    Projectile.rotation = (Projectile.Center - AnclaSombra).ToRotation();
+                    // EL DAÑO FIJO: cada 60 t, 2 % de la vida MÁXIMA (autoridad)
+                    TickAnio++;
+                    if (TickAnio >= 60)
+                    {
+                        TickAnio = 0;
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            foreach (NPC n in Main.ActiveNPCs)
+                            {
+                                if (n.lifeMax <= 0 || n.friendly || n.dontTakeDamage) continue;
+                                if (Vector2.DistanceSquared(n.Center, AnclaSombra) > 260f * 260f) continue;
+                                int dmg = System.Math.Max(1, (int)(n.lifeMax * 0.02f));
+                                n.life -= dmg;
+                                n.netUpdate = true;
+                                n.life = System.Math.Max(0, n.life);
+                                if (n.life <= 0) n.checkDead();
+                            }
+                        }
+                        if (!Main.dedServ)
+                            Sonar(SoundID.NPCHit9.WithPitchOffset(-0.25f).WithVolumeScale(0.6f), Projectile.Center);
+                    }
                     break;
                 }
                 case FASE_CAZA:
@@ -444,6 +515,7 @@ namespace AethonMod.Content.Projectiles.Sombras
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
+            if (DeDespertar) return false;   // v6.188: su daño es el pulso del 2 %
             if (Projectile.ai[1] != FASE_CAZA) return base.Colliding(projHitbox, targetHitbox);
             Player dueño = Main.player[Projectile.owner];
             Vector2 raiz = RaizDeSombra(dueño);

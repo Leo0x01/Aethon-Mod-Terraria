@@ -803,8 +803,15 @@ namespace AethonMod.Content.NPCs
                 int tipoEstrella = global::AethonMod.Content.Systems.DespertarGrimorio.TipoEstrellaFugaz();
                 if (tipoEstrella > 0)
                 {
-                    Poner(tipoEstrella, 100L, 10);     // 10 estrellas · 100 esencias
-                    Poner(tipoEstrella, 1000L, 100);   // 100 estrellas · 1.000 esencias
+                    // v6.188 — LA ESTRELLA SUELTA A 10 (la letra) y los PAQUETES
+                    //     como ítems (la tienda de vanilla vende 1 unidad por clic:
+                    //     «10 estrellas · 100 esencias» daba UNA — ahora el paquete
+                    //     de 10 cuesta 100 y el de 100 cuesta 1.000).
+                    Poner(tipoEstrella, 10L, 1);
+                    int tipoPaquete10 = ModContent.ItemType<global::AethonMod.Content.Items.Paquete10Estrellas>();
+                    int tipoPaquete100 = ModContent.ItemType<global::AethonMod.Content.Items.Paquete100Estrellas>();
+                    Poner(tipoPaquete10, 100L, 1);     // 10 estrellas · 100 esencias
+                    Poner(tipoPaquete100, 1000L, 1);  // 100 estrellas · 1.000 esencias
                 }
 
                 // ========================================================

@@ -168,7 +168,30 @@ namespace AethonMod.Content.VFX
             }
             esp.UltimoUso = Main.GameUpdateCount;
 
-            // === LA COMPUERTA: un solo paso de física por frame de juego ===
+            // ============================================================
+            //  v6.188 — LA ESPINA VIEJA MURIÓ (la letra: «la punta aparece en el
+            //  borde de la pantalla… las sombras nacen estirados y luego se
+            //  contraen como un látigo, esto está mal»): la espina se cachea
+            //  por SEMILLA (= el slot del proyectil) — un slot RECICLADO
+            //  heredaba la forma de la sombra ANTERIOR (la punta donde murió,
+            //  a veces al borde de la pantalla) y la nueva nacía estirada.
+            //  AHORA la espina RENACE recta desde la raíz cuando el dueño
+            //  cambió: más de 2 frames sin usar, la raíz se movió de sitio o
+            //  la cabeza heredada queda descabellada respecto a la nueva.
+            // ============================================================
+            int n0 = esp.Pos.Length;
+            bool reiniciar = Main.GameUpdateCount - esp.UltimoFrame > 2
+                || Vector2.Distance(esp.Pos[0], raiz) > 80f
+                || Vector2.Distance(esp.Pos[n0 - 1], raiz) > Vector2.Distance(raiz, cabeza) * 1.6f + 120f;
+            if (reiniciar)
+            {
+                Vector2[] fresca = Columna(raiz, cabeza, tiempo, semilla, puntos, amplitud);
+                esp.Pos = (Vector2[])fresca.Clone();
+                esp.Prev = (Vector2[])fresca.Clone();
+                esp.UltimoFrame = Main.GameUpdateCount;
+                return esp.Pos;
+            }
+
             if (esp.UltimoFrame == Main.GameUpdateCount)
                 return esp.Pos;
             esp.UltimoFrame = Main.GameUpdateCount;

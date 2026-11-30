@@ -195,10 +195,41 @@ if faltan_disco:
 else:
     print('    OK: toda clase tiene su PNG (la propia o la prestada del override)')
 
+# ============================================================
+#  v6.188 — LOS BYTES MÁGICOS (la letra: «al parecer apareció un error… al
+#  final del nuevo log»): el usuario compiló desde ModSources y tML
+#  DESACTIVÓ el mod en el empaquetado — «[FNA]: Image loading failed: unknown
+#  image type»: un archivo de imagen sin cabecera reconocida (una copia
+#  parcial de la carpeta, un archivo a cero bytes) tumba TODO el mod. El
+#  guardián revisa ahora CADA archivo de imagen del árbol por sus bytes
+#  mágicos (PNG · JPG · GIF · BMP) y por tamaño > 0 — la imagen muerta se
+#  caza ANTES del build, no en la máquina del usuario.
+# ============================================================
+MAGICOS = (b'\x89PNG', b'\xff\xd8\xff', b'GIF8', b'BM')
+imagenes_muertas = []
+for raiz, _, archivos in os.walk(RAIZ):
+    if os.sep + 'obj' in raiz + os.sep or os.sep + 'bin' in raiz + os.sep:
+        continue
+    for nombre in archivos:
+        if not nombre.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp')):
+            continue
+        ruta = os.path.join(raiz, nombre)
+        try:
+            with open(ruta, 'rb') as fh: cab = fh.read(8)
+        except OSError as e:
+            imagenes_muertas.append((ruta, f'no se pudo leer: {e}')); continue
+        if os.path.getsize(ruta) <= 0:
+            imagenes_muertas.append((ruta, '0 bytes')); continue
+        if not any(cab.startswith(m) for m in MAGICOS):
+            imagenes_muertas.append((ruta, f'cabecera {cab[:4].hex()}'))
+print(f'(5) v6.188 — LOS BYTES MÁGICOS: {len(imagenes_muertas)} imágenes muertas')
+for ruta, porque in imagenes_muertas:
+    print(f'    ¡IMAGEN MUERTA! {os.path.relpath(ruta, RAIZ)} — {porque}')
+
 # === (2)+(3) DLL ↔ .tmod ===
 if not parse or not os.path.exists(TMOD):
     print(f'(2) .tmod no disponible ({TMOD}) — la pasada del .tmod se salta')
-    sys.exit(1 if faltan_disco else 0)
+    sys.exit(1 if (faltan_disco or imagenes_muertas) else 0)
 
 d = open(TMOD, 'rb').read()
 tmlver, nombre, ver, entradas, tend, fsize = parse(TMOD)
@@ -289,7 +320,7 @@ if faltan_hl_tmod:
 if not faltan_hl_disco and not faltan_hl_tmod:
     print('    OK: todo tile con HasOutlines trae su máscara (disco y .tmod)')
 
-if faltan_disco or faltan_tmod or sueltos or faltan_hl_disco or faltan_hl_tmod:
+if faltan_disco or faltan_tmod or sueltos or faltan_hl_disco or faltan_hl_tmod or imagenes_muertas:
     print('\nGUARDIÁN DE TEXTURAS: ¡FALTA! — el build NO se publica hasta curar esto')
     sys.exit(1)
 print('\nGUARDIÁN DE TEXTURAS: TODO VIVE ✔')

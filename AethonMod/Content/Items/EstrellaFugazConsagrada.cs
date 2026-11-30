@@ -68,6 +68,31 @@ namespace AethonMod.Content.Items
         {
             if (Main.netMode == NetmodeID.Server || Main.dedServ) return;
             VFXCore.CerrarLoteSiAbierto();
+            // ============================================================
+            //  v6.188 — EL TITILADO DE LA ESTRELLA DE TERRARIA (la letra: «la
+            //  estrella fugaz consagrada debe tener también el mismo brillo y
+            //  efecto que la estrella fugaz junto a su efecto brillo»): vanilla
+            //  anima su icono con 5 frames a 8 t en ping-pong (80 t ≈ 1,3 s):
+            //  la estrella se ENCIENDE y se apaga. Sin tira de sprite (la
+            //  v6.187 la retiró): el mismo titilado por código — la propia
+            //  textura de la estrella dibujada ADITIVA con un alfa que sube y
+            //  baja en ese mismo período (el brillo de la estrella caída).
+            // ============================================================
+            try
+            {
+                var texEstrella = Terraria.GameContent.TextureAssets.Item[Item.type].Value;
+                Vector2 centroP = Item.Center - Main.screenPosition;
+                float ciclo = Main.GlobalTimeWrappedHourly * 60f / 80f;   // 80 t como vanilla
+                float brillo = 0.5f + 0.5f * MathF.Sin(ciclo * MathHelper.TwoPi);
+                VFXCore.AbrirAdditive();
+                spriteBatch.Draw(texEstrella, centroP, null,
+                    new Color(255, 244, 200) * (0.55f * brillo), 0f,
+                    texEstrella.Size() * 0.5f, scale * 1.04f, SpriteEffects.None, 0f);
+                VFXCore.CerrarLoteSiAbierto();
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EstrellaFugaz.Titilado", exRegistro); }
+            VFXCore.CerrarLoteSiAbierto();
             try
             {
                 float t = Main.GlobalTimeWrappedHourly * 0.55f;      // titila lento

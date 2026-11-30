@@ -87,6 +87,20 @@ namespace AethonMod.Content.Projectiles.Grimorio
 
         public override void SetStaticDefaults() { Main.projFrames[Projectile.type] = 1; }
 
+        /// <summary>v6.188 — LOS SONIDOS PROPIOS DE LA GIGANTE (la letra: «para
+        /// mejorar a la gigante roja quiero que tenga sus propios efectos de
+        /// sonidos, puedes crear efectos de sonidos para la gigante roja»):
+        /// cinco actos sintetizados por la casa (tools/sonidos_gigante_v6188.py
+        /// — 44,1 kHz 16-bit): el nacimiento, la implosión, el frenesí, la
+        /// onda y el estallido.</summary>
+        private static Terraria.Audio.SoundStyle Sonido(string nombre, float pitch = 0f, float volumen = 1f)
+            => new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/" + nombre, Terraria.Audio.SoundType.Sound)
+            {
+                MaxInstances = 1,
+                Volume = volumen,
+                Pitch = pitch,
+            };
+
         public override void SetDefaults()
         {
             Projectile.width = 40;
@@ -108,8 +122,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             Projectile.velocity *= 0.2f;
             if (Main.netMode != NetmodeID.Server)
             {
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.55f).WithVolumeScale(1.1f), Projectile.Center);
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar.WithPitchOffset(-0.35f).WithVolumeScale(0.8f), Projectile.Center);
+                Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteNace"), Projectile.Center);
                 OndaLib.Kick(10f, 20);
             }
         }
@@ -164,7 +177,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 IrAFase(1);
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.3f).WithVolumeScale(0.9f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteEncoge"), Projectile.Center);
                     OndaLib.Kick(6f, 14);
                 }
             }
@@ -209,7 +222,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 IrAFase(3);
                 _siguienteOnda = 0;
                 if (Main.netMode != NetmodeID.Server)
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.2f).WithVolumeScale(0.8f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteFrenesi"), Projectile.Center);
             }
         }
 
@@ -225,7 +238,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 _siguienteOnda = (int)(_t + periodo);
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.1f + 0.4f * f).WithVolumeScale(0.5f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteOnda", 0.1f + 0.5f * f, 0.7f), Projectile.Center);
                     OndaLib.Kick(2.5f + 3f * f, 8);
                 }
                 foreach (NPC npc in Main.ActiveNPCs)
@@ -243,7 +256,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 _siguienteGolpeArea = 0;
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.2f).WithVolumeScale(1.2f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteOnda", -0.2f, 0.9f), Projectile.Center);
                     OndaLib.Kick(6f, 14);
                 }
             }
@@ -266,10 +279,19 @@ namespace AethonMod.Content.Projectiles.Grimorio
             {
                 _radio = R_FINAL;
                 _siguienteGolpeArea = T_CRECE;
+                // v6.188 — LA EXPLOSIÓN COMO LA DE LOS SOLES RÚNICOS (la letra:
+                //     «cuando termine de crecer la explosión debe ser una
+                //     explosión como la que tienen los soles rúnicos, pero más
+                //     masiva y cargada»): la receta EXACTA del SunProjectile
+                //     (CosmicShockwaveProjectile StyleNova + Explosion +
+                //     RingPulse ×2 + los rayos radiales + el golpe de cámara),
+                //     escalada a la gigante (radio 920 · explosión 540 · 40
+                //     rayos). Nace en la AUTORIDAD; el estallido visual en cada
+                //     pantalla lo hace su propio dibujo (abajo).
+                ExplotarComoUnSol();
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.2f).WithVolumeScale(1.2f), Projectile.Center);
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.5f).WithVolumeScale(1.0f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteEstalla"), Projectile.Center);
                     OndaLib.Kick(14f, 22);
                 }
             }
@@ -285,6 +307,58 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 }
             }
             if (_t >= T_CRECE + T_ESTALLA) Projectile.Kill();
+        }
+
+        /// <summary>v6.188 — LA EXPLOSIÓN DE SOL, A ESCALA DE GIGANTE: la
+        /// receta de SunProjectile.OnKill (StyleNova + las partículas) con sus
+        /// radios multiplicados. Nace en la autoridad; la onda viaja sola.</summary>
+        private void ExplotarComoUnSol()
+        {
+            if (Projectile.owner == Main.myPlayer)
+            {
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(),
+                    Projectile.Center.X, Projectile.Center.Y, 0f, 0f,
+                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.CosmicShockwaveProjectile>(),
+                    Math.Max(1, DanoFrenesi), 0f, Projectile.owner,
+                    0f, global::AethonMod.Content.Projectiles.Cosmic.CosmicShockwaveProjectile.StyleNova,
+                    920f);
+            }
+            if (Main.netMode == NetmodeID.Server) return;
+            global::AethonMod.Content.Particles.ParticlePresets.Explosion(Projectile.Center, 540f, 48,
+                new Color(255, 245, 200), new Color(255, 90, 20), 50);
+            global::AethonMod.Content.Particles.ParticlePresets.RingPulse(Projectile.Center, 620f,
+                new Color(255, 210, 100, 210), 34);
+            global::AethonMod.Content.Particles.ParticlePresets.RingPulse(Projectile.Center, 860f,
+                new Color(255, 80, 30, 150), 46);
+            for (int i = 0; i < 40; i++)
+            {
+                float angle = (MathHelper.TwoPi / 40) * i + Main.rand.NextFloat(-0.1f, 0.1f);
+                Vector2 outward = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
+                var p = new global::AethonMod.Content.Particles.ParticleData
+                {
+                    Position = Projectile.Center + outward * 60f,
+                    Velocity = outward * Main.rand.NextFloat(7f, 14f),
+                    Scale = new Vector2(3.2f, 0.7f),
+                    Rotation = angle,
+                    PackedColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 240, 180, 190)),
+                    PackedStartColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 240, 180, 190)),
+                    PackedEndColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 90, 20, 20)),
+                    TimeLeft = 54,
+                    Duration = 54,
+                    TextureId = global::AethonMod.Content.Particles.ParticleTex.TrailGlow,
+                    BlendMode = 1,
+                    LayerPriority = global::AethonMod.Content.Particles.LayerPriorities.BeforeProjectiles,
+                };
+                p.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.FadeOut);
+                p.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.ColorShift);
+                global::AethonMod.Content.Particles.ParticleManager.Spawn(p);
+            }
+            try
+            {
+                Main.instance.CameraModifiers.Add(new Terraria.Graphics.CameraModifiers.PunchCameraModifier(
+                    Projectile.Center, new Vector2(1f, 0f), 8f, 12, 18, 0.45f, "AethonGiganteNova"));
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Nova", exRegistro); }
         }
 
         public override void OnKill(int timeLeft) { }
@@ -443,10 +517,10 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition + dir * (R * 0.85f), dir,
                         R * (0.25f + 0.2f * p), R * 0.14f, main, 0.35f * brilloCorona + 0.25f * p * brilloCorona, p);
                 }
-                // EL DESTELLO DE LA ESTRELLA (LumenLib.Flare — el lens-flare
-                // del cine, NO un círculo): late con la estrella
-                LumenLib.Flare(Main.spriteBatch, c - Main.screenPosition, R * 0.9f, main,
-                    0.30f + (Fase == 3 ? 0.4f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 0f), time * 0.5f);
+                // v6.188 — SIN DESTELLO EN EL CENTRO (la letra: «tiene como un brillo
+                //     en el centro, ese brillo está mal, no tiene que tener
+                //     ningún brillo en el centro»): el LumenLib.Flare del centro
+                //     murió — el cuerpo ES el sol rúnico.
 
                 // LAS ONDAS DE CHOQUE (fase 3): frentes que corren afuera
                 if (Fase == 3 && _t > 0f)
@@ -460,39 +534,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     }
                 }
 
-                // LA EXPLOSIÓN (fase 4, al llegar al tamaño): la onda de
-                // aberración cromática fuerte, el destello, la aurora, los
-                // rayos radiales — el paquete de impacto de la casa
-                if (Fase == 4 && _t >= T_CRECE)
-                {
-                    float te = _t - T_CRECE;
-                    float ph = MathHelper.Clamp(te / 40f, 0f, 1f);
-                    float fade = 1f - MathHelper.Clamp(te / T_ESTALLA, 0f, 1f);
-                    OndaLib.Shock(Main.spriteBatch, c - Main.screenPosition, ph, 620f,
-                        Color.Lerp(Color.White, new Color(255, 120, 50), 0.4f), 1f, (int)Projectile.ai[0] + 99, 12f, OndaFalloff.Quadratic, chromatic: true);
-                    OndaLib.Shock(Main.spriteBatch, c - Main.screenPosition, MathHelper.Clamp(te / 70f, 0f, 1f), 420f,
-                        new Color(150, 70, 220), 0.8f * fade, (int)Projectile.ai[0] + 77, 10f, OndaFalloff.Quadratic, chromatic: true);
-                    float flashI = MathHelper.Clamp(1f - te / 14f, 0f, 1f);
-                    if (flashI > 0f)
-                    {
-                        StormLib.ImpactFlash(Main.spriteBatch, c - Main.screenPosition, 460f * (0.6f + 0.4f * flashI), new Color(255, 120, 50), flashI, time * 0.9f);
-                        StormLib.ImpactFlash(Main.spriteBatch, c - Main.screenPosition, 260f, Color.White, flashI * 0.8f, -time * 1.2f);
-                    }
-                    LumenLib.Aurora(Main.spriteBatch, c - Main.screenPosition, 200f + 140f * ph, time, 0.05f, 0.5f * fade, 17);
-                    int flick = StormLib.FlickTick(time, 12f);
-                    for (int i = 0; i < 10; i++)
-                    {
-                        if (!StormLib.IsLit((int)Projectile.ai[0] + 130 + i * 29, flick, 0.6f)) continue;
-                        float ang = i / 10f * MathHelper.TwoPi + time * 0.3f;
-                        Vector2 dir = new Vector2((float)Math.Cos(ang), (float)Math.Sin(ang));
-                        float inner = R + 40f + 200f * ph;
-                        StormLib.MultiBolt(Main.spriteBatch, c - Main.screenPosition + dir * inner,
-                            c - Main.screenPosition + dir * (inner + 110f * (1f - ph)),
-                            (int)Projectile.ai[0] + 130 + i * 29, flick, 5f,
-                            Tint(new Color(255, 120, 50), 0.6f * fade), Tint(new Color(255, 50, 20), 0.6f * fade), Tint(Color.White, 0.9f * fade),
-                            0.9f * fade + 0.1f, 16f, 9);
-                    }
-                }
+                // v6.188 — LA EXPLOSIÓN YA NO SE DIBUJA AQUÍ: vive en
+                //     ExplotarComoUnSol (la receta de los soles rúnicos — la onda
+                //     StyleNova y las partículas) nacida al llegar al tamaño.
+                //     El ImpactFlash y la Aurora de la v6.187 (la «casilla
+                //     cuadrada»: un quad sin bordes difuminados) murieron.
             }
             catch (System.Exception exRegistro)
             {

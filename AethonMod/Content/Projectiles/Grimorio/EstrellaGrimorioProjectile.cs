@@ -243,10 +243,19 @@ namespace AethonMod.Content.Projectiles.Grimorio
         /// persigue enemigos, pero muerde lo que toca).</summary>
         private static bool EsGolpeable(NPC npc)
         {
+            // v6.188 — LA PUERTA DE VANILLA PARA GOLPEAR (la letra: «no ataca
+            //     a los maniquíes normales… tampoco a conejos, ardillas,
+            //     tortugas o patos»). LA CAUSA: el muñeco de vanilla es
+            //     chaseable=false + immortal (CanBeChasedBy lo EXCLUYE — solo
+            //     vale para el SEGUIMIENTO) y los critters tienen lifeMax=5
+            //     (CanBeChasedBy exige >5). Vanilla los golpea por OTRA puerta
+            //     (decompile Projectile.Damage: flag8 = !friendly; el melee:
+            //     !friendly): TODO npc activo que NO sea friendly ni
+            //     dontTakeDamage recibe el golpe — el muñeco eterno, el conejo,
+            //     la ardilla, la tortuga y el pato. El pueblo (friendly) queda
+            //     fuera como en vanilla. El SEGUIMIENTO sigue con EsObjetivo.
             if (npc == null || !npc.active) return false;
-            if (VFXCore.EsObjetivo(npc)) return true;
-            return npc.friendly && !npc.townNPC && npc.lifeMax > 5
-                   && npc.chaseable && !npc.dontTakeDamage && !npc.immortal;
+            return !npc.friendly && !npc.dontTakeDamage && npc.lifeMax > 0;
         }
 
         /// <summary>LA PRESA más cercana a la estrella en un radio (el
@@ -603,6 +612,14 @@ namespace AethonMod.Content.Projectiles.Grimorio
                             3.2f, Tint(GoldWarm, 0.55f), Tint(WhiteIncan, 0.9f), 1f, 9);
                     }
                 }
+                // v6.188 — EL ARQUITO DEL NIVEL 0 (la letra: «todavía tiene el
+                //     arco electrico al inicio en despertar 0… la primera vez
+                //     que se hizo no tenía el arco»): la v6.186 le quitó por
+                //     error el `if (_arcosAnillo)` a ESTE bloque (quedó un
+                //     `{ }` desnudo y el arco de 24 px se dibujaba SIEMPRE).
+                //     Vuelve a ser como en la v6.185: solo del 75 en adelante
+                //     — con el EndCap del original dentro.
+                if (_arcosAnillo)
                 {
                     // el arco del anillo 1: gira al −0,30 (contrario a su +0,30)
                     float a1 = -time * 0.30f * 2.2f + seed * 0.1f;
@@ -610,22 +627,14 @@ namespace AethonMod.Content.Projectiles.Grimorio
                         3.0f, Tint(StarBlue, 0.55f), Tint(WhiteIncan, 0.9f), 1f, 10);
                     if (_dosAnillos)
                     {
-                        // el arco del anillo 2: contrario a SU giro (+0,30 → −; −0,30 → +)
                         float dir2 = _contra ? 1f : -1f;
                         float a2 = dir2 * time * 0.30f * 2.2f + 2.1f;
                         StormLib.ArcRing(Main.spriteBatch, center, 40f, a2, a2 + 1.2f, seed + 709, flick,
                             3.0f, Tint(StarBlue, 0.55f), Tint(WhiteIncan, 0.9f), 1f, 12);
                     }
-                }
-                // v6.187 — LA TAPA ELÉCTRICA VIVE CON LOS ARCOS (la letra: «el
-                //     ataque basico a nivel de despertar 0 ya aparece con un
-                //     pequeño arco electrico y no debe ser asi, los arcos
-                //     electricos deben aparecer al nivel de despertar 75»): el
-                //     EndCap del original es un chispazo eléctrico — del 0 al
-                //     74 la estrella NO lo lleva.
-                if (_arcosAnillo)
                     StormLib.EndCap(Main.spriteBatch, center, 9f,
                         Tint(luz, 0.55f), Tint(WhiteIncan, 0.85f), 1f);
+                }
 
                 // === 7. LAS CADENAS de los arcos del 105 (el dibujo) ===
                 for (int c = 0; c < 6; c++)

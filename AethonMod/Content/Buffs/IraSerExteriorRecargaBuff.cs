@@ -153,14 +153,36 @@ namespace AethonMod.Content.Buffs
                         // sumaba +15 px en X e Y — el radio viejo
                         // contaminando el centro) y el radio ABRAZA el
                         // icono (media diagonal + 2 px de aire).
-                        // v6.187 — EL ANILLO DEL HOLD ES CUADRADO (la letra: «al
-                        //     anillo del buff del hold y el marco dale una forma
-                        //     más cuadrada y que se ajuste al marco del buff de la
-                        //     ira»): el arco que se cierra en los 2 s recorre el
-                        //     PERÍMETRO del cuadro que abraza al icono (2 px de
-                        //     aire) — el gesto tiene SU reloj visible y ceñido.
-                        VFX.GlowUILib.AnilloCuadrado(sb, rect, 2f, hold,
-                            new Color(226, 208, 255) * 0.90f, 3.5f);
+                        // v6.188 — EL HOLD VUELVE AL CÍRCULO (la letra: «mantelo
+                        //     siendo un círculo, es que ya no se ve y por lo
+                        //     tanto no se puede saber si estoy cargando… lo que
+                        //     tenías que volver cuadrado era el resplandor
+                        //     circular que funciona como indicador de que el
+                        //     ataque está listo»): el anillo de la v6.184
+                        //     EXACTO (la media diagonal + 2 px, 28 segmentos);
+                        //     lo cuadrado es el MARCO de «lista» (arriba, 3 px
+                        //     ceñidos al borde del icono).
+                        var glowHold = ModContent.Request<Texture2D>(
+                            "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                        Vector2 centro = pos + tex.Size() * 0.5f;
+                        float radio = tex.Size().Length() * 0.5f + 2f;
+                        int pasos = 28;
+                        for (int k = 0; k < pasos; k++)
+                        {
+                            float u = k / (float)pasos;
+                            if (u > hold) break;
+                            float ang0 = -MathHelper.PiOver2 + u * MathHelper.TwoPi;
+                            Vector2 p0 = centro + ang0.ToRotationVector2() * radio;
+                            Vector2 p1 = centro + (ang0 + MathHelper.TwoPi / pasos)
+                                .ToRotationVector2() * radio;
+                            Vector2 medio = (p0 + p1) * 0.5f;
+                            float largo = Vector2.Distance(p0, p1) + 2.5f;
+                            sb.Draw(glowHold, medio, null,
+                                new Color(226, 208, 255) * 0.85f,
+                                ang0 + MathHelper.PiOver2, glowHold.Size() * 0.5f,
+                                new Vector2(largo / glowHold.Width * 0.30f, 0.10f),
+                                SpriteEffects.None, 0f);
+                        }
                     }
                     catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("IraSerExteriorRecargaBuff", exRegistro); }
                 }

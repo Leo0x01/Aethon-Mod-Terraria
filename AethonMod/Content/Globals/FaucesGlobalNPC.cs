@@ -1104,7 +1104,8 @@ namespace AethonMod.Content.Globals
                 {
                     // v6.186 — EL DEVORAMUNDO TAMBIÉN DICE SU FRASE si entra por
                     //     el festín clásico (el drain de las armas al 1 HP)
-                    if (EsSegmentoDelDevoramundo(npc)) DecirLoDelDevoramundo(npc, -1);
+                    DecirLoDelJefe(npc, -1);
+                    RegistrarDevoradoParaElInterior(npc);
                     DevorarEstado = 2;
                     npc.life = 0;
                     npc.dontTakeDamage = false;
@@ -1342,19 +1343,26 @@ namespace AethonMod.Content.Globals
                 - new Vector2(0f, 120f);
         }
 
-        /// <summary>v6.186 — LA FRASE DEL DEVORAMUNDO (la letra: «Esto es
-        /// asqueroso, un pedacito es suficiente. No volveré a devorar esta
-        /// cosa tan desagradable... prefiero comerme al Rey Slime que a esta
-        /// porquería»): la dice el grimorio al devorar al Eater of Worlds —
-        /// en la Primera Cena Y en el festín clásico. El portador: el de la
-        /// cena si vive; si no, el jugador vivo más cercano con el Eterno
-        /// encima (o el más cercano). CON PRIORIDAD: la cola del Eco no la
-        /// descarta aunque esté llena (la v6.185 la perdía entre los mensajes
-        /// del festín — la letra: «no dice su dialogo»).</summary>
-        private static void DecirLoDelDevoramundo(NPC npc, int idxPortador)
+        /// <summary>v6.188 — LA PALABRA AL DEVORAR (la letra: «al devorar al
+        /// guardián de la mazmorra hizo el comentario que debía hacer para el
+        /// Devoramundos… al parecer hace el mismo comentario a todos los jefes
+        /// y no hace el comentario propio de esos jefes»). LA CAUSA: la v6.186
+        /// llamaba a la frase del Devoramundo SIN CONDICIÓN al cerrar la
+        /// Primera Cena — todos los jefes la repetían. LA VERDAD DEL SISTEMA:
+        /// cada jefe YA TIENE su comentario propio — `Eco.VozJefe.{Jefe}1/2/3`,
+        /// el que el GRIMORIO dice cuando el jefe muere (EcoSistema: al
+        /// muerte real, con el libro a la vista). El festín termina en muerte
+        /// real → el Eco lo dice solo. AHORA las fauces solo añaden SU frase
+        /// al DEVORAMUNDO (la letra la pidió así: «un pedacito es suficiente»);
+        /// los demás callan y hablan por su propia voz. CON PRIORIDAD y solo en
+        /// la AUTORIDAD.</summary>
+        private static void DecirLoDelJefe(NPC npc, int idxPortador)
         {
             try
             {
+                if (npc == null) return;
+                if (!EsSegmentoDelDevoramundo(npc)) return;   // cada jefe ya dice su propia voz (Eco.VozJefe)
+                if (Main.netMode == NetmodeID.MultiplayerClient) return;
                 Player portador = idxPortador >= 0 && idxPortador < Main.maxPlayers
                     ? Main.player[idxPortador] : null;
                 if (portador == null || !portador.active)
@@ -1377,7 +1385,40 @@ namespace AethonMod.Content.Globals
                     "Mods.AethonMod.Devorador.Pedacito", new Color(196, 138, 255),
                     rugido: true, escala: 0.68f, prioridad: true);
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Fauces.Devoramundo.Frase", exRegistro); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Fauces.PalabraDelJefe", exRegistro); }
+        }
+
+        /// <summary>v6.188 — EL DEVORADO SE REGISTRA PARA LA VITRINA DEL
+        /// INTERIOR (la letra: «pese a que el grimorio devoró al guardián de
+        /// la mazmorra, este no se invoca en el mundo interior»). La vitrina
+        /// del Prisma son los tipos de `JefesDevorados` — y el festín CLÁSICO
+        /// (el del guardián: IntentarDetenerGuardian → Iniciar) JAMÁS
+        /// registraba al jefe: solo la Primera Cena lo hacía. AHORA todo jefe
+        /// devorado por las fauces queda en la lista (por el tipo canónico:
+        /// la cabeza del gusano) — y el interior lo invoca sin condiciones,
+        /// como manda la letra («el mundo interior anula todas las
+        /// condiciones de invocación de cualquier jefe»).</summary>
+        private static void RegistrarDevoradoParaElInterior(NPC jefe)
+        {
+            try
+            {
+                if (jefe == null) return;
+                int tipoCanonico = jefe.type;
+                if (EsSegmentoDeGusano(jefe))
+                    tipoCanonico = EsSegmentoDelDevoramundo(jefe) ? NPCID.EaterofWorldsHead : NPCID.TheDestroyer;
+                for (int i = 0; i < Main.maxPlayers; i++)
+                {
+                    Player p = Main.player[i];
+                    if (p == null || !p.active) continue;
+                    var sp = p.GetModPlayer<Players.ShardPlayer>();
+                    if (sp == null) continue;
+                    // solo quien lleva el libro (el festín es suyo) o quien
+                    // lo peleó
+                    if (!TieneEternoEnInventario(p) && !jefe.playerInteraction[i]) continue;
+                    if (!sp.JefesDevorados.Contains(tipoCanonico)) sp.JefesDevorados.Add(tipoCanonico);
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Fauces.RegistroInterior", exRegistro); }
         }
 
         private void PrimeraCenaPreAI(NPC npc)
@@ -1502,7 +1543,7 @@ namespace AethonMod.Content.Globals
                 //     devora al devoramundo no dice su dialogo»): el portador
                 //     de la cena si vive; si no, el más cercano con el libro.
                 //     CON PRIORIDAD (la cola del Eco nunca lo descarta).
-                DecirLoDelDevoramundo(npc, _cenaPortador);
+                DecirLoDelJefe(npc, _cenaPortador);
                 DevorarEstado = 2;
                 _cenaActiva = -1;
                 _cenaPortador = -1;

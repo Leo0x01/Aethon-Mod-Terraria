@@ -1,4 +1,22 @@
-## v6.187 — LOS DOS ERRORES DEL LOG, LA ESTRELLA DE UN FRAME Y LA GIGANTE QUE CAMBIA DE COLOR — la letra del usuario (sesión 39: «revisa bien el log, hay dos errores ahí, creo»)
+## v6.188 — EL ARQUITO PERDIDO, LA VOZ DE CADA JEFE Y LA GIGANTE GARANTIZADA — la letra del usuario (sesión 40: «revisa bien el log, hay dos errores ahí, creo»)
+
+**LAS DOCE TAREAS**, cada una con su loop, sobre la **v6.187 clonada de GitHub**.
+
+1. **LOS DOS ERRORES DEL LOG**: (a) **`IraSerExteriorRecargaBuff` IndexOutOfRange ×1367** — el `AnilloCuadrado` de la v6.187 declaraba 17 puntos y escribía 20 (4 lados × 4 + 4 esquinas + cierre = 21): el hold de la Ira se rompía y NO SE VEÍA. (b) **`[FNA]: Image loading failed: unknown image type` al compilar desde ModSources** → el mod se desactivó en el empaquetado: una imagen sin cabecera válida en la carpeta del usuario (el repo tiene 504 imágenes con bytes mágicos correctos — verificadas una a una). El Guardián de Texturas aprende **BYTES MÁGICOS** (la imagen muerta se caza ANTES del build).
+2. **EL ARQUITO DEL NIVEL 0**: la v6.186 le quitó por error el `if (_arcosAnillo)` al bloque de los arcos de los anillos (quedó un `{ }` desnudo y el `ArcRing` de 24 px se dibujaba SIEMPRE). Vuelve a ser como en la v6.185: solo del 75, con el EndCap dentro.
+3. **EL HOLD DE LA IRA VUELVE AL CÍRCULO** (v6.184 exacto); lo cuadrado es el MARCO de «lista» (3 px ceñidos al borde). El aviso «los once ojos ya llevan sus cuatro mejoras» sale UNA VEZ (persistido).
+4. **LA ESTRELLA GOLPEA AL MUÑETO Y A LOS CRITTERS**: `EsGolpeable` usa la PUERTA DE VANILLA para golpear (`!friendly && !dontTakeDamage`) — el muñeco es `chaseable=false + immortal` y los critters `lifeMax=5` (CanBeChasedBy los excluye; vanilla los golpea por la otra puerta). El seguimiento sigue con EsObjetivo.
+5. **LOS COMENTARIOS DE DEVORACIÓN**: la frase del Devoramundo se decía SIN CONDICIÓN en la cena (v6.186) y todos los jefes la repetían. Cada jefe YA TIENE su propia voz (`Eco.VozJefe.{Jefe}` — el Eco la dice al morir con el libro a la vista); las fauces solo dicen SU frase al EoW.
+6. **EL GUARDIÁN EN EL INTERIOR**: el festín clásico (el del guardián) no registraba al jefe en `JefesDevorados` → no aparecía en la vitrina del Prisma. Ahora AMBOS cierres registran (tipo canónico) y el interior lo invoca sin condiciones.
+7. **LA GIGANTE v3**: sin destello central; **al terminar de crecer, la explosión como la de los soles rúnicos, más masiva** (la receta exacta del SunProjectile: onda StyleNova ×920 · Explosion ×540 · RingPulse ×2 · 40 rayos · golpe de cámara); sin la «casilla cuadrada» (ImpactFlash/Aurora muertos); **5 sonidos propios** sintetizados.
+8. **EL «consagra algo antes de consumirlo» sale UNA VEZ** (persistido).
+9. **LA ESTRELLA FUGAZ EN EL SUELO**: además del brillo de soles rúnicos, el **titilado de la estrella de Terraria** (su ciclo de 80 t) por código — sin tira.
+10. **LA TIENDA**: la tienda de vanilla vende 1 unidad por clic → la estrella suelta a 10 esencias y **paquetes de 10 (100) y 100 (1.000)** como ítems que se abren con clic derecho.
+11. **LA GIGANTE GARANTIZADA**: contador invisible — cada 10 soles del básico +0,1 % (inicio 1 %, tope 100 %), reinicia al salir. **Anillos rúnicos de sol en las 4 estrellas hijas** (1 · 20 % 2 · 10 % 3; +10 % de daño por anillo, dado por identity).
+12. **LAS SOMBRAS DE LA PÁGINA**: la espina cacheada por slot heredaba la forma de la sombra muerta (nacimiento estirado «como un látigo») → renace al cambiar el dueño. **Las del 119/120**: nacen del ancla creciendo, se quedan 5 s latigando, **2 % de la vida MÁXIMA por segundo**, y **10 minutos** sin volver tras aparecer.
+
+— **GATES**: oráculo **0/0** (474 .cs) · build REAL **0/0** (534 entradas, md5 `49a461753909f2f306795c21b45ad6c5`) · GUARDIÁN TODO VIVE (442 · 0 imágenes muertas) · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1896 ×3) · AUDIT v6.188 TODO VERIFICADO ✔ · **BANCO A ✔ B ✔ C ✔ E0 ✔ E1 ✔ E2 ✔ E3 ✔** · headless 0 excepciones · loop SIN REGRESIONES.
+\n\n## v6.187 — LOS DOS ERRORES DEL LOG, LA ESTRELLA DE UN FRAME Y LA GIGANTE QUE CAMBIA DE COLOR — la letra del usuario (sesión 39: «revisa bien el log, hay dos errores ahí, creo»)
 
 **LAS ONCE TAREAS**, cada una con su loop, sobre la **v6.186 clonada de GitHub**.
 

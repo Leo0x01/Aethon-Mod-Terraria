@@ -42,6 +42,16 @@ Items: {
 			'''
 	}
 
+	Paquete10Estrellas: {
+		DisplayName: Paquete de 10 Estrellas Fugaces Consagradas
+		Tooltip: Abre con clic derecho: 10 Estrellas Fugaces Consagradas para la mesa del despertar.
+	}
+
+	Paquete100Estrellas: {
+		DisplayName: Paquete de 100 Estrellas Fugaces Consagradas
+		Tooltip: Abre con clic derecho: 100 Estrellas Fugaces Consagradas para la mesa del despertar.
+	}
+
 	AltarOfrendasItem: {
 		DisplayName: El Altar de la Consagración del Eterno
 		Tooltip: El Altar de la Consagración del Eterno

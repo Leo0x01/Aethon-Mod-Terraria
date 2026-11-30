@@ -118,6 +118,23 @@ namespace AethonMod.Content.Players
         /// .plr.</summary>
         public bool LibroRecibido = false;
 
+        /// <summary>v6.188 — LOS DOS AVISOS DE UNA SOLA VEZ (la letra: «ese
+        /// mensaje es innecesario, que salga 1 vez y ya no vuelva a salir» ·
+        /// «ese mensaje sale muchas veces, que salga 1 vez y no vuelva a
+        /// salir»): el de «los once ojos ya llevan sus cuatro mejoras» y el de
+        /// «consagra algo antes de consumirlo». Viajan con el jugador.</summary>
+        public bool AvisoOjosMaxDado = false;
+        public bool AvisoNoConsagradoDado = false;
+
+        /// <summary>v6.188 — EL CONTADOR INVISIBLE DE LA GIGANTE (la letra:
+        /// «por cada sol lanzado se llenará una barra invisible hasta 10, y
+        /// cada 10 soles que logren salir del ataque básico la barra de
+        /// probabilidades se llena 0,1 %, con un total de 100 %, y ya inicia
+        /// con 1 %… luego de que la gigante roja salga el contador se reinicia
+        /// a 1 % y vuelve a empezar»): los soles del básico desde la última
+        /// Gigante. Viaja con el jugador.</summary>
+        public int SolesDesdeLaGigante = 0;
+
         // ================================================================
         //  LA PERSISTENCIA (el .plr del cazador — la lista viaja con el
         //  personaje a todos los mundos).
@@ -135,6 +152,9 @@ namespace AethonMod.Content.Players
                 tag["libroUno"] = YaTuvoLibro;
                 tag["libroUsado"] = LibroUsado;
                 tag["libroRecibido"] = LibroRecibido;
+                tag["avisoOjosMax"] = AvisoOjosMaxDado;
+                tag["avisoNoConsagrado"] = AvisoNoConsagradoDado;
+                tag["solesGigante"] = SolesDesdeLaGigante;
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CazaJefesPlayer", exRegistro); }
         }
@@ -156,6 +176,9 @@ namespace AethonMod.Content.Players
                 YaTuvoLibro = tag.GetBool("libroUno");
                 LibroUsado = tag.GetBool("libroUsado");
                 LibroRecibido = tag.GetBool("libroRecibido");
+                AvisoOjosMaxDado = tag.GetBool("avisoOjosMax");
+                AvisoNoConsagradoDado = tag.GetBool("avisoNoConsagrado");
+                SolesDesdeLaGigante = tag.GetInt("solesGigante");
             }
             catch { PuertasPagas.Clear(); }
         }

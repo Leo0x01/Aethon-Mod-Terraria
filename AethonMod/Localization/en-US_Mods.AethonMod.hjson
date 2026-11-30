@@ -42,6 +42,16 @@ Items: {
 			'''
 	}
 
+	Paquete10Estrellas: {
+		DisplayName: Pack of 10 Consecrated Falling Stars
+		Tooltip: Right-click to open: 10 Consecrated Falling Stars for the awakening table.
+	}
+
+	Paquete100Estrellas: {
+		DisplayName: Pack of 100 Consecrated Falling Stars
+		Tooltip: Right-click to open: 100 Consecrated Falling Stars for the awakening table.
+	}
+
 	AltarOfrendasItem: {
 		DisplayName: The Altar of the Eternal Consecration
 		Tooltip: The Altar of the Eternal Consecration

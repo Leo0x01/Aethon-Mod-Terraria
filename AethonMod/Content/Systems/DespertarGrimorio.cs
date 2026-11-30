@@ -301,6 +301,35 @@ namespace AethonMod.Content.Systems
         /// Blanca · [2] Estrella Muerta · [3] Gigante Roja.</summary>
         public static bool[] ImplosionDeLaTormenta(int despertar, int semilla)
         {
+            return ImplosionDeLaTormenta(despertar, semilla, 0);
+        }
+
+        /// <summary>v6.188 — LA PROBABILIDAD DE LA GIGANTE CRECE CON LOS SOLES
+        /// (la letra: «cada 10 soles que logren salir del ataque básico la
+        /// barra de probabilidades se llena 0,1 %, con un total de 100 %, y ya
+        /// inicia con 1 % que es la probabilidad real de que la gigante roja
+        /// sea lanzada… garantizando su salida en algún momento»): 1 % + 0,1 %
+        /// por cada 10 soles del básico desde la última Gigante, tope 100 %.</summary>
+        /// <summary>v6.188 — cada sol del ataque básico alimenta el contador
+        /// invisible de la Gigante (solo cuenta si el despertar ya puede
+        /// parirla: 120).</summary>
+        public static void ContarSolLanzado(Player p)
+        {
+            try
+            {
+                if (p == null || !p.active) return;
+                if (NivelDe(p) < 120) return;
+                var c = p.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>();
+                if (c != null && c.SolesDesdeLaGigante < 100000) c.SolesDesdeLaGigante++;
+            }
+            catch (System.Exception exRegistro) { RegistroSistema.Fallo("Despertar.ContarSol", exRegistro); }
+        }
+
+        public static float ProbabilidadGigante(int solesDesdeLaGigante)
+            => System.Math.Min(1f, 0.01f + 0.001f * (solesDesdeLaGigante / 10));
+
+        public static bool[] ImplosionDeLaTormenta(int despertar, int semilla, int solesDesdeLaGigante)
+        {
             bool[] nace = new bool[4];
             if (despertar < 115) return nace;
             float r1 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, 6186, 1);
@@ -310,8 +339,31 @@ namespace AethonMod.Content.Systems
             nace[0] = r1 < 0.10f;                                   // Magnetar
             nace[1] = despertar >= 116 && r2 < 0.10f;               // Enana Blanca
             nace[2] = despertar >= 117 && r3 < 0.10f;               // Estrella Muerta
-            nace[3] = despertar >= 120 && r4 < 0.01f;               // Gigante Roja
+            nace[3] = despertar >= 120 && r4 < ProbabilidadGigante(solesDesdeLaGigante);   // Gigante Roja
             return nace;
+        }
+
+        /// <summary>v6.188 — LOS ANILLOS RÚNICOS DE SOL DE LAS ESTRELLAS HIJAS
+        /// (la letra: «a todos… al magnetar, la enana blanca y el sol muerto…
+        /// y a la gigante roja, a todos ponles 1 anillo rúnico de sol, con una
+        /// probabilidad del 20 % de tener 2, un 10 % de 3; cada anillo aumenta
+        /// su daño en un 10 %, con esto tenemos variedad»). El dado sale del
+        /// identity del proyectil (determinista en TODAS las pantallas).</summary>
+        public static int AnillosDeSolDe(int identity)
+        {
+            int anillos = 1;
+            if (global::AethonMod.Content.VFX.VFXCore.Hash01(identity, 6188, 1) < 0.20f) anillos++;
+            if (global::AethonMod.Content.VFX.VFXCore.Hash01(identity, 6188, 2) < 0.10f) anillos++;
+            return anillos;
+        }
+
+        /// <summary>¿Es una estrella hija (lleva anillos de sol)?</summary>
+        public static bool EsEstrellaHija(int tipo)
+        {
+            return tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProjectile>()
+                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>()
+                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>()
+                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>();
         }
 
         /// <summary>EL TIPO de la estrella hija índice 0..3 (el índice de

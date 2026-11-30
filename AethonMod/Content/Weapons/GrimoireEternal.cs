@@ -113,6 +113,10 @@ namespace AethonMod.Content.Weapons
         //     libro: la baja acreditada (GlobalNPCXP.OnKill) y la presa
         //     que devora su sombra (AbsorberPresa). Con el reloj de la
         //     hora (.103): 5★ compra 3 min de apetito, un jefe 6. ===
+        /// <summary>v6.188 — la cuarentena de las sombras del despertar (10 min
+        /// tras una aparición — GameUpdateCount hasta la que no vuelven).</summary>
+        private static ulong _sombraCuarentenaHasta;
+
         internal static float HambrePorPresa(NPC presa)
         {
             if (presa == null || !presa.active)
@@ -966,11 +970,17 @@ namespace AethonMod.Content.Weapons
             //     mismo calculo de daño anterior produciendo quemadura del
             //     vacio que durara 10 segundos mientras que estas sombras
             //     duran 5 segundos de vida») ===
-            float probSombra = Systems.DespertarGrimorio.ProbabilidadSombra(despertarBasico);
+            // v6.188 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR (la letra:
+            //     «una vez que aparece la sombra de la página del despertar
+            //     119 y 120, no volverá a aparecer hasta dentro de 10 minutos»):
+            //     tras una aparición, 36.000 ticks (10 min) sin volver a salir.
+            bool cuarentenaSombra = Main.GameUpdateCount < _sombraCuarentenaHasta;
+            float probSombra = cuarentenaSombra ? 0f : Systems.DespertarGrimorio.ProbabilidadSombra(despertarBasico);
             if (probSombra > 0f && Main.rand.NextFloat() < probSombra)
             {
+                _sombraCuarentenaHasta = Main.GameUpdateCount + 36000ul;   // 10 minutos
                 int nSombras = Systems.DespertarGrimorio.SombrasDelDisparo(despertarBasico);
-                int vidaSombras = Systems.DespertarGrimorio.VidaDeLasSombras(despertarBasico);
+                int vidaSombras = 300;   // v6.188: 5 s ancladas latigando (la letra)
                 int tipoSombra = ModContent.ProjectileType
                     <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
                 bool conQuemadura = Systems.DespertarGrimorio.QuemaduraDelVacio(despertarBasico);
@@ -986,6 +996,9 @@ namespace AethonMod.Content.Weapons
                         Main.projectile[idxS].timeLeft = vidaSombras;
                         sombra.DanoHeredado = damage;             // todo el daño acumulado del disparo
                         sombra.QuemaduraHeredada = conQuemadura;
+                        // v6.188: la del despertar nace en SU punto y se queda
+                        sombra.DeDespertar = true;
+                        sombra.AnclaSombra = pos;
                         Main.projectile[idxS].netUpdate = true;
                     }
                 }
@@ -999,6 +1012,9 @@ namespace AethonMod.Content.Weapons
             //     viste lo mismo) ===
             Projectile.NewProjectile(source, pos, rumbo, tipoEstrella, damage, knockback,
                 player.whoAmI, despertarBasico, Main.rand.Next(1, 999999), 0f);
+            // v6.188 — UN SOL MÁS PARA LA GIGANTE (la letra: el contador invisible
+            //     del despertar 120 — cada 10 soles del básico +0,1 %).
+            Systems.DespertarGrimorio.ContarSolLanzado(player);
             Terraria.Audio.SoundEngine.PlaySound(SoundID.Item9.WithPitchOffset(0.25f).WithVolumeScale(0.55f), pos);
             return false;   // el spawn es nuestro
         }

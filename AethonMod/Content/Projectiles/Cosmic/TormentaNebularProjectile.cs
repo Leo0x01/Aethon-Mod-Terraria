@@ -257,6 +257,12 @@ namespace AethonMod.Content.Projectiles.Cosmic
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TormentaNebularProjectile", exRegistro); }
         }
 
+        private static int cazadorDatos(Player dueno)
+        {
+            var c = dueno != null ? dueno.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>() : null;
+            return c != null ? c.SolesDesdeLaGigante : 0;
+        }
+
         /// <summary>El enemigo válido más cercano a un punto que NO sea el
         /// anterior de la cadena (la ramificación busca uno nuevo).</summary>
         private static NPC ObjetivoNuevo(Vector2 desde, float radio, NPC excluir)
@@ -289,8 +295,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 //     + la GIGANTE ROJA al 120 con un 1 %): pueden nacer varias
                 //     a la vez (dados independientes). El bug de la v6.185 (la
                 //     Estrella Muerta jamás caía) muere con el reparto viejo.
+                Player duenoDados = Projectile.owner >= 0 && Projectile.owner < Main.maxPlayers
+                    ? Main.player[Projectile.owner] : null;
+                var cazadorDados = duenoDados != null
+                    ? duenoDados.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>() : null;
+                int solesDesde = cazadorDatos(duenoDados);
                 bool[] nace = global::AethonMod.Content.Systems.DespertarGrimorio
-                    .ImplosionDeLaTormenta(DespertarHeredado, Projectile.identity);
+                    .ImplosionDeLaTormenta(DespertarHeredado, Projectile.identity, solesDesde);
+                if (nace[3] && cazadorDados != null) cazadorDados.SolesDesdeLaGigante = 0;   // la Gigante salió: el contador renace
                 for (int i = 0; i < nace.Length; i++)
                 {
                     if (!nace[i]) continue;
@@ -307,8 +319,15 @@ namespace AethonMod.Content.Projectiles.Cosmic
                             ? global::AethonMod.Content.Systems.DespertarGrimorio.DanoDelFrenesi(dueno, Projectile.damage)
                             : Projectile.damage + 500;
                     }
+                    // v6.188 — EL DAÑO POR ANILLO: cada anillo rúnico de sol +10 %
+                    //     (el dado sale del identity del proyectil — el mismo en
+                    //     todas las pantallas — así el daño y el dibujo coinciden)
+                    int danoConAnillos = (int)(Projectile.damage * (1f + 0.10f
+                        * global::AethonMod.Content.Systems.DespertarGrimorio.AnillosDeSolDe(Projectile.identity + 1)));
+                    if (i == 3) danoFrenesi = (int)(danoFrenesi * (1f + 0.10f
+                        * global::AethonMod.Content.Systems.DespertarGrimorio.AnillosDeSolDe(Projectile.identity + 1)));
                     int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
-                        Vector2.Zero, tipo, Projectile.damage, 0f, Projectile.owner,
+                        Vector2.Zero, tipo, danoConAnillos, 0f, Projectile.owner,
                         0f, i == 3 ? danoFrenesi : (Projectile.identity % 9973 + 1) * 1f, velHeredada);
                     if (idx >= 0)
                     {

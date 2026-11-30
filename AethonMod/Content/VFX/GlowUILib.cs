@@ -109,7 +109,7 @@ namespace AethonMod.Content.VFX
             // el cuadro: el rect del icono inflado, con la esquina recortada
             float x0 = r.X - aire, y0 = r.Y - aire, x1 = r.Right + aire, y1 = r.Bottom + aire;
             float esquina = Math.Min(6f, (r.Width + aire * 2f) * 0.14f);
-            Vector2[] puntos = new Vector2[17];
+            Vector2[] puntos = new Vector2[21];   // 4 lados × 4 + 4 esquinas + cierre
             int n = 0;
             // lado superior (izq→der), derecha (arriba→abajo), inferior (der→izq), izquierda (abajo→arriba)
             void Lado(Vector2 a, Vector2 b) { for (int k = 0; k < 4; k++) puntos[n++] = Vector2.Lerp(a, b, k / 4f); }
@@ -128,8 +128,6 @@ namespace AethonMod.Content.VFX
             float hasta = total * progreso;
             // el recorrido arranca en el CENTRO del lado superior (como el anillo
             // redondo arrancaba arriba): rotamos el array medio lado
-            Vector2[] ruta = new Vector2[n + 1];
-            float offset = Vector2.Distance(puntos[0], puntos[1]) * 2f;   // 2 de los 4 tramos = el centro del lado
             // caminamos desde el punto 2 del lado superior
             int[] orden = new int[n + 1];
             for (int i = 0; i <= n; i++) orden[i] = (2 + i) % n;
