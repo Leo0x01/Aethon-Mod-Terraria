@@ -73,7 +73,15 @@ namespace AethonMod.Content.Buffs
                         ModContent.DustType<PolvoVacioInvertido>(),
                         new Vector2(Main.rand.NextFloat(-0.3f, 0.3f),
                             -Main.rand.NextFloat(0.9f, 2f)),
-                        0, halo, Main.rand.NextFloat(0.65f, 1f));
+                        // v6.191 — LA LETRA: «hacer el mismo cambio de
+                        // quemadura del vacio sobre las particulas de vacio
+                        // exterior en el jugador» — las llamas del dueño
+                        // nacían a 0,65-1,0 y encima CRECÍAN (+0,02/t:
+                        // el polvo engorda sin parar con noGravity): el
+                        // mismo tratamiento que las estrellitas de la
+                        // quemadura en la v6.190 — nacen a la MITAD
+                        // (0,32-0,50) y SIN engordar.
+                        0, halo, Main.rand.NextFloat(0.32f, 0.50f));
                     d.noGravity = true;
                 }
                 // LA LUZ DEL DUEÑO QUE ARDE.

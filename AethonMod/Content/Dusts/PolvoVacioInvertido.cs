@@ -36,9 +36,13 @@ namespace AethonMod.Content.Dusts
         {
             dust.rotation += System.MathF.Sign(dust.velocity.X);
             dust.velocity *= 0.98f;
-            if (dust.noGravity)
-                dust.scale += 0.02f;
-            else
+            // v6.191 — LA LETRA: «hacer el mismo cambio de quemadura del
+            // vacio sobre las particulas de vacio exterior en el jugador» —
+            // el polvo ya NO ENGORDA (era +0,02/t con noGravity: cada llama
+            // del dueño crecía sin parar hasta llenar la pantalla). La misma
+            // ley que PolvoEstrellaVacio tras la v6.190: nace, brilla y
+            // muere — no engorda.
+            if (!dust.noGravity)
                 dust.scale -= 0.01f;
 
             float light = MathHelper.Clamp(dust.scale * 0.8f, 0f, 1f);

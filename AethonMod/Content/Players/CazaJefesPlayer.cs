@@ -162,8 +162,10 @@ namespace AethonMod.Content.Players
                 if (SolesDesdeLaGigante <= 0 || Player.dead) { _ticksSinSol = 0; return; }
                 if (++_ticksSinSol < 3600) return;
                 _ticksSinSol = 0;
-                int punto = global::AethonMod.Content.Systems.DespertarGrimorio.SolesPorPuntoDeOcioso;
-                SolesDesdeLaGigante = System.Math.Max(0, SolesDesdeLaGigante - punto);
+                // v6.191 — LA LETRA nueva: el contador SON SOLES nacidos —
+                // un minuto ocioso baja 1 SOL (antes: 1 000 unidades de la
+                // escala vieja). Nunca por debajo de 0.
+                SolesDesdeLaGigante = System.Math.Max(0, SolesDesdeLaGigante - 1);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CazaJefesPlayer.Ocioso", exRegistro); }
         }

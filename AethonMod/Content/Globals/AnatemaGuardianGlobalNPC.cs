@@ -124,5 +124,45 @@ namespace AethonMod.Content.Globals
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("AnatemaGuardian", exRegistro); }
         }
+
+        /// <summary>v6.191 — EL SEGUNDO CERROJO (la letra: «el Guardian de
+        /// la Mazmorra sigue siendo igual le sigo haciendo 2 de daño, como
+        /// dije antes solo con el guardian de la mazmorra los ataques del
+        /// grimorio deben ignorar su defensa»). LA AUTOPSIA DEL tML REAL
+        /// (Mono.Cecil sobre tModLoader 2026.09.3.1): el cauce es
+        /// Projectile.Damage → GetIncomingStrikeModifiers (que arma el
+        /// modifiers con Defense.Base = npc.defense y dispara
+        /// ModifyIncomingHit) → CombinedHooks.ModifyHitNPCWithProj
+        /// (ModifyHitByProjectile) → ToHitInfo → GetDamage (resta la
+        /// defensa × DefenseEffectiveness, piso Max(…, 1)) → StrikeNPC.
+        /// El cerrojo v6.190 (DefEff=0 en ModifyHitByProjectile) es
+        /// teóricamente correcto — pero el usuario SIGUE viendo 2. EL
+        /// REFUERZO: el MISMO cerrojo en ModifyIncomingHit (el hook que
+        /// corre ANTES, dentro de GetIncomingStrikeModifiers — si algún
+        /// camino del juego llama StrikeNPC directamente, como el
+        /// SimpleStrikeNPC legacy o el golpeteo por red, SOLO este hook
+        /// corre) Y el tercero: la defensa Base a CERO directamente
+        /// (Defense.Base = 0 — el StatModifier ya no lleva los 9999: no
+        /// hay nada que restar aunque la efectividad volviera a 1 por un
+        /// tercero). Triple cerrojo, misma lista del arsenal.</summary>
+        public override void ModifyIncomingHit(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            try
+            {
+                if (target.type != NPCID.DungeonGuardian) return;   // SOLO el Guardián
+                // ¿el golpe viene del grimorio? — el proyectil ACTIVO de la
+                // ventana de golpe del GolpeMotor (el cauce de la casa).
+                // Si no hay proyectil activo (melee, trampas) NO opinamos:
+                // la letra dice SOLO los ataques del grimorio.
+                if (!global::AethonMod.Content.Systems.GolpeMotor.HayGolpeEnCurso) return;
+                int tipoEnCurso = global::AethonMod.Content.Systems.GolpeMotor.TipoDelProyectilEnCurso;
+                if (tipoEnCurso >= 0 && !EsDelGrimorio(tipoEnCurso)) return;
+                modifiers.Defense.Base = 0f;          // los 9999 YA NO EXISTEN
+                modifiers.Defense.Flat = 0f;
+                modifiers.DefenseEffectiveness *= 0f; // y el ratio, a cero
+                modifiers.ScalingArmorPenetration += 1f;
+            }
+            catch (System.Exception exRegistro) { RegistroSistema.Fallo("AnatemaGuardian.Incoming", exRegistro); }
+        }
     }
 }

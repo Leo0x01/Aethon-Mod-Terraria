@@ -333,66 +333,51 @@ namespace AethonMod.Content.Systems
         public const int UnidadesInicialGigante = 100;
         /// <summary>Tope del contador: 100 % (10 000 unidades de 0,01 %).</summary>
         public const int UnidadesTopeGigante = 10000;
-        /// <summary>v6.190 — El umbral de la tabla BAJA del 90 % (9 000) al
-        /// 50 % del contador (5 000 unidades), la letra nueva: «esta vez
-        /// cambialo para que la probabilidad comience a aumentar cuando el
-        /// contador llegue a 50». Con la MISMA pendiente de +5 % por punto,
-        /// la probabilidad alcanza el 100 % (clamp) al 69 % del contador y el
-        /// sí o sí del 100 % queda de red de seguridad.</summary>
-        public const int UnidadesUmbralGigante = 5000;
-        /// <summary>Un minuto SIN lanzar soles baja el contador 1 punto = 100
-        /// unidades = 1 000 soles (la letra: «se reduzca en 1 % cada minuto»).</summary>
-        public const int SolesPorPuntoDeOcioso = SolesPorPunto * 100;
-
-        /// <summary>v6.188 — cada sol del ataque básico alimenta el contador
-        /// invisible de la Gigante (solo cuenta si el despertar ya puede
-        /// parirla: 120) y apaga el reloj del ocioso.</summary>
-        public static void ContarSolLanzado(Player p)
-        {
-            try
-            {
-                if (p == null || !p.active) return;
-                if (NivelDe(p) < 120) return;
-                var c = p.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>();
-                if (c != null && c.SolesDesdeLaGigante < 100000) c.SolesDesdeLaGigante++;
-                if (c != null) c.AlimentarGigante();
-            }
-            catch (System.Exception exRegistro) { RegistroSistema.Fallo("Despertar.ContarSol", exRegistro); }
-        }
-
-        /// <summary>EL CONTADOR de la Gigante en unidades de 0,01 % (entero
-        /// exacto: 100 = 1 %, 9 000 = 90 %, 10 000 = 100 %): 1 % + 0,01 % por
-        /// cada 10 soles del básico desde la última Gigante, tope 100 %.</summary>
+        /// <summary>v6.191 — EL UMBRAL EN SOLES (la letra: «cada sol aumenta
+        /// en 1 el contador y asi hasta 50 cuando la probabilidad de
+        /// aparicion comienza a aumentar… por cada aparicion de ellas el
+        /// contador sube 1» — el magnetar, la enana blanca y la estrella
+        /// muerta). El contador ya NO son unidades de 0,01 %: son SOLES
+        /// nacidos de la implosión, +1 cada uno, y la tabla abre sus puertas
+        /// a los 50 soles. Este constante es el umbral en soles.</summary>
+        public const int SolesUmbralGigante = 50;
+        /// <summary>EL CONTADOR de la Gigante — v6.191: SON SOLES NACIDOS (la
+        /// letra: «cada sol aumenta en 1 el contador» — el magnetar, la
+        /// enana blanca y la estrella muerta de la implosión; +1 cada uno,
+        /// tope de seguridad 100 000). Los disparos del básico YA NO alimentan
+        /// el contador (la v6.188 los contaba de 10 en 10 — la letra nueva
+        /// lo sustituye por los soles del ataque).</summary>
         public static int UnidadesGigante(int solesDesdeLaGigante)
         {
-            if (solesDesdeLaGigante <= 0) return UnidadesInicialGigante;
-            long unidades = (long)UnidadesInicialGigante + solesDesdeLaGigante / SolesPorPunto;
-            return (int)System.Math.Min(UnidadesTopeGigante, unidades);
+            return System.Math.Max(0, solesDesdeLaGigante);
         }
 
-        /// <summary>El contador de la Gigante como fracción (0,01 = 1 % … 1 = 100 %).</summary>
+        /// <summary>El contador de la Gigante como fracción del umbral (0 = sin
+        /// soles … 1 = umbral alcanzado: 50 soles — para las vitrinas que
+        /// muestran el progreso hacia la puerta de la tabla).</summary>
         public static float ContadorGigante(int solesDesdeLaGigante)
-            => UnidadesGigante(solesDesdeLaGigante) / (float)UnidadesTopeGigante;
+            => System.Math.Min(1f, UnidadesGigante(solesDesdeLaGigante) / (float)SolesUmbralGigante);
 
         /// <summary>LA PROBABILIDAD de que la Gigante Roja nazca en la implosión
-        /// de la Tormenta, según el contador (la tabla de la letra v6.190):
-        /// por debajo del 50 % → 1 %; del 50 % en adelante → 5 % + 5 % por
-        /// cada punto pasado el 50 (50 → 5 %, 51 → 10 % … 68 → 95 %); del
-        /// 69 % del contador la fórmula satura → 100 % (clamp; el sí o sí
-        /// anticipado — con el umbral a la mitad la MISMA pendiente llega
-        /// antes al tope) y el 100 % del contador es sí o sí por definición.
-        /// Todo en enteros: el umbral no depende de redondeos de float.</summary>
+        /// de la Tormenta, según el contador de SOLES de la v6.191 (la letra:
+        /// «cada sol aumenta en 1 el contador y asi hasta 50 cuando la
+        /// probabilidad de aparicion comienza a aumentar»): por debajo de 50
+        /// soles → 1 %; del sol 50 en adelante → 5 % + 5 % por cada sol pasado
+        /// el umbral (50 → 5 %, 51 → 10 % … 68 → 95 %); del sol 69 la fórmula
+        /// satura → 100 % (clamp — la garantía). Todo en enteros: el umbral
+        /// no depende de redondeos de float.</summary>
         public static float ProbabilidadGigante(int solesDesdeLaGigante)
         {
-            int unidades = UnidadesGigante(solesDesdeLaGigante);
-            if (unidades >= UnidadesTopeGigante) return 1f;
-            if (unidades >= UnidadesUmbralGigante)
+            // v6.191 — EL CONTADOR SON SOLES (la letra): cada magnetar,
+            // enana blanca o estrella muerta nacida suma 1; el umbral
+            // abre la tabla a los 50 soles.
+            if (solesDesdeLaGigante >= SolesUmbralGigante + 19) return 1f;
+            if (solesDesdeLaGigante >= SolesUmbralGigante)
             {
-                // v6.190 — el clamp: 5 + 5·puntos con el umbral al 50 % pasa de
-                // 100 % a partir del 69 % del contador (99 % → 250 % crudo);
-                // la probabilidad se corta en 1 (nadie da más que todo).
-                int puntos = (unidades - UnidadesUmbralGigante) / 100;
-                int pct = System.Math.Min(100, 5 + 5 * puntos);
+                // 5 + 5·(soles pasados el umbral): 50 → 5 %, 51 → 10 % …
+                // 68 → 95 %, 69+ → 100 % (clamp: nadie da más que todo).
+                int pasados = solesDesdeLaGigante - SolesUmbralGigante;
+                int pct = System.Math.Min(100, 5 + 5 * pasados);
                 return pct / 100f;
             }
             return 0.01f;

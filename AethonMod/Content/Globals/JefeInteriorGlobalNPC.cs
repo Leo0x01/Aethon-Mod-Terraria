@@ -283,8 +283,27 @@ namespace AethonMod.Content.Globals
                     // real cambia de escala (otro jefe, no el mismo gusano
                     // perdiendo una sección).
                     // ==========================================================
+                    // ==========================================================
+                    // v6.191 — LA CURA VERDADERA DEL REBOSE (la letra: «la
+                    // barra de vida del Devoramundo SIGUE desbordandose en
+                    // el mundo interior al eliminar cada seccion esta se
+                    // desborda»). LA AUTOPSIA DE LA v6.190: el perseguidor
+                    // suavizaba el lifeMax en AMBAS direcciones — pero el
+                    // Devoramundo es un gusano que SE PARTE: al eliminar una
+                    // sección del medio, vanilla hace SPLIT y nace una NUEVA
+                    // CABEZA con la vida LLENA (×1,5 de AplicarStats) → la
+                    // suma de vida SUBE DE GOLPE mientras el lifeMax
+                    // perseguido todavía iba subiendo despacio → el clampeo
+                    // «life = lifeMax» pintaba la barra LLENA un momento
+                    // (el desborde que el usuario seguía viendo). LA CURA:
+                    // el perseguidor SALTA AL SUBIR (instantáneo — la vida
+                    // nueva ya tiene su sitio) y solo SUAVIZA AL BAJAR (la
+                    // muerte de una sección baja el máximo sin que la
+                    // fracción interpolada rebase).
+                    // ==========================================================
                     bool saltoPerseguidor = _maxPerseguido < 0f
                         || Main.GameUpdateCount - _ultimoCuadroBarra > 10u
+                        || lifeMax > _maxPerseguido
                         || System.Math.Abs(lifeMax - _maxPerseguido) > _maxPerseguido * 0.6f;
                     if (saltoPerseguidor) _maxPerseguido = lifeMax;
                     else _maxPerseguido += (lifeMax - _maxPerseguido) * 0.15f;

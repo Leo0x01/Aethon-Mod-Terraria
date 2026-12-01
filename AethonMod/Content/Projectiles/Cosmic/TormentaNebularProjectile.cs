@@ -302,7 +302,18 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 int solesDesde = cazadorDatos(duenoDados);
                 bool[] nace = global::AethonMod.Content.Systems.DespertarGrimorio
                     .ImplosionDeLaTormenta(DespertarHeredado, Projectile.identity, solesDesde);
-                if (nace[3] && cazadorDados != null) cazadorDados.SolesDesdeLaGigante = 0;   // la Gigante salió: el contador renace a 1 % (v6.189: la tabla de la letra; v6.190: el umbral de la tabla baja al 50 % — «la probabilidad comience a aumentar cuando el contador llegue a 50»)
+                // v6.191 — LA LETRA: «para subir el contador de la gigante
+                // roja este cuenta la cantidad de soles que aparecen en el
+                // ataque, cada sol aumenta en 1 el contador y asi hasta 50
+                // cuando la probabilidad de aparicion comienza a aumentar,
+                // ya sabes el magnetar, la enana blanca y la estrella muerta,
+                // por cada aparicion de ellas el contador sube 1». Cada sol
+                // HIJA (magnetar · enana blanca · estrella muerta) que nace
+                // de la implosión suma +1 al contador — el umbral es 50 soles.
+                int solesNacidos = (nace[0] ? 1 : 0) + (nace[1] ? 1 : 0) + (nace[2] ? 1 : 0);
+                if (solesNacidos > 0 && cazadorDados != null)
+                    cazadorDados.SolesDesdeLaGigante += solesNacidos;
+                if (nace[3] && cazadorDados != null) cazadorDados.SolesDesdeLaGigante = 0;   // la Gigante salió: el contador renace (v6.191: umbral a 50 soles — la tabla nueva de la letra)
                 for (int i = 0; i < nace.Length; i++)
                 {
                     if (!nace[i]) continue;

@@ -1062,9 +1062,10 @@ namespace AethonMod.Content.Weapons
             //     viste lo mismo) ===
             Projectile.NewProjectile(source, pos, rumbo, tipoEstrella, damage, knockback,
                 player.whoAmI, despertarBasico, Main.rand.Next(1, 999999), 0f);
-            // v6.188 — UN SOL MÁS PARA LA GIGANTE (la letra: el contador invisible
-            //     del despertar 120 — cada 10 soles del básico +0,1 %).
-            Systems.DespertarGrimorio.ContarSolLanzado(player);
+            // (v6.191 — el básico YA NO alimenta el contador de la Gigante:
+            //  la letra nueva lo cuenta en SOLES NACIDOS de la implosión —
+            //  magnetar, enana blanca y estrella muerta, +1 cada uno — lo
+            //  suma TormentaNebularProjectile al nacer ellas.)
             Terraria.Audio.SoundEngine.PlaySound(SoundID.Item9.WithPitchOffset(0.25f).WithVolumeScale(0.55f), pos);
             return false;   // el spawn es nuestro
         }

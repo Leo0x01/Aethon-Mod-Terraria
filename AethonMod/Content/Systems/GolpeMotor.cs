@@ -95,6 +95,21 @@ namespace AethonMod.Content.Systems
         internal static bool EsObjetivo(int npcWhoAmI)
             => _npcObjetivo == npcWhoAmI;
 
+        /// <summary>v6.191 — ¿Hay un golpe del motor en curso AHORA? (lo
+        /// consulta AnatemaGuardianGlobalNPC desde ModifyIncomingHit: ese
+        /// hook corre SIN proyectil por parámetro y necesita saber si el
+        /// golpe que llega es del cauce de la casa — el préstamo dura
+        /// exactamente la ventana de p.Damage()).</summary>
+        public static bool HayGolpeEnCurso => _proyActivo >= 0;
+
+        /// <summary>v6.191 — ¿El proyectil del golpe en curso es de ESTE
+        /// tipo? (el Anatema pregunta «¿es del arsenal del grimorio?» sin
+        /// ver el proyectil — ModifyIncomingHit no lo lleva).</summary>
+        public static int TipoDelProyectilEnCurso
+            => _proyActivo >= 0 && _proyActivo < Main.maxProjectiles && Main.projectile[_proyActivo] != null
+               && Main.projectile[_proyActivo].active
+                ? Main.projectile[_proyActivo].type : -1;
+
         /// <summary>
         /// EL GOLPE DEL MOTOR. Sustituye 1:1 a
         /// `npc.SimpleStrikeNPC(dano, dir, false, kb, DamageClass.X)`:
