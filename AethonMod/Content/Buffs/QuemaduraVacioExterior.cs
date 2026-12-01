@@ -31,9 +31,11 @@ namespace AethonMod.Content.Buffs
     ///    MP-seguro sin paquetes) que escala con la INTENSIDAD que la
     ///    fuente escribe en <see cref="VacioGlobalNPC"/> (×1 lejos →
     ///    ×3 pegado, más la rampa del tiempo ardiendo).
-    ///  · LAS LLAMAS NEGRAS: el polvo del vacío invertido de la casa
-    ///    (núcleo negro + halo violeta) subiendo desde dentro — MÁS
-    ///    denso cuanto más caliente arde el impío.
+    ///  · LAS PARTÍCULAS: desde la v6.189 son las ESTRELLITAS DE 7 PUNTAS
+    ///    moradas (PolvoEstrellaVacio — la letra: «pequeñas estrellitas de
+    ///    7 puntas moradas con diferentes tonos de morado»); antes eran las
+    ///    llamas negras del polvo del vacío invertido (círculos planos).
+    ///    Más densas cuanto más caliente arde el impío.
     ///  ///  · EL PAGO AL DUEÑO: mientras un enemigo arda con esta
     ///    quemadura, SU portador cobra el buff Vacío Exterior (el dueño
     ///    del grimorio también «arde»… y su fuego es puro provecho).
@@ -66,14 +68,13 @@ namespace AethonMod.Content.Buffs
                 if (Main.netMode != NetmodeID.Server && !Main.dedServ && !Main.gameMenu &&
                     Main.rand.NextBool(4))
                 {
-                    Color halo = Main.rand.NextBool(3)
-                        ? new Color(224, 176, 255)
-                        : new Color(150, 84, 235);
+                    // v6.189: las MISMAS estrellitas de 7 puntas que visten al enemigo.
                     Dust d = Dust.NewDustPerfect(
                         player.Center + new Vector2(
                             Main.rand.NextFloat(-player.width * 0.5f, player.width * 0.5f),
                             Main.rand.NextFloat(-player.height * 0.5f, 0f)),
-                        DustID.Torch, new Vector2(0f, -1.6f), 160, halo, 0.9f);
+                        ModContent.DustType<PolvoEstrellaVacio>(), new Vector2(0f, -1.6f), 0,
+                        PolvoEstrellaVacio.Tono(), 0.9f);
                     d.noGravity = true;
                 }
             }
@@ -145,26 +146,27 @@ namespace AethonMod.Content.Buffs
                     dueno.AddBuff(ModContent.BuffType<VacioExterior>(), 30, true);
             }
 
-            // LAS LLAMAS NEGRAS — el polvo del vacío invertido de la casa:
-            // NÚCLEO NEGRO (el vacío que se come la luz) con HALO VIOLETA,
-            // subiendo desde dentro del cuerpo. La densidad crece con la
-            // intensidad: cuanto más arde, MÁS llamas se ven.
+            // LAS ESTRELLITAS DE 7 PUNTAS (v6.189, la letra: «a las partículas del
+            // debuff de quemadura del vacío dale forma de una pequeña estrellita de
+            // 7 puntas […] pequeñas estrellitas de 7 puntas moradas con diferentes
+            // tonos de morado»): antes eran los círculos planos del polvo del vacío
+            // invertido; ahora cada partícula es PolvoEstrellaVacio — la textura
+            // blanca de SIETE puntas teñida con los tonos del despertar 118,
+            // subiendo desde dentro del cuerpo y girando despacio. La densidad
+            // crece con la intensidad: cuanto más arde, MÁS estrellas se ven.
             if (Main.netMode != NetmodeID.Server && !Main.dedServ && !Main.gameMenu)
             {
                 int prob = (int)MathHelper.Clamp(7f - intensidad, 2f, 6f);
                 if (Main.rand.NextBool(prob))
                 {
-                    Color halo = Main.rand.NextBool(3)
-                        ? new Color(224, 176, 255)    // la llama joven: violeta claro
-                        : new Color(150, 84, 235);    // la llama viva: violeta pleno
                     Dust d = Dust.NewDustPerfect(
                         npc.Center + new Vector2(
                             Main.rand.NextFloat(-(npc.width * 0.5f), npc.width * 0.5f),
                             Main.rand.NextFloat(-(npc.height * 0.5f), npc.height * 0.5f)),
-                        ModContent.DustType<PolvoVacioInvertido>(),
+                        ModContent.DustType<PolvoEstrellaVacio>(),
                         new Vector2(Main.rand.NextFloat(-0.3f, 0.3f),
                             -Main.rand.NextFloat(0.8f, 1.8f)),
-                        0, halo, Main.rand.NextFloat(0.7f, 1.1f));
+                        0, PolvoEstrellaVacio.Tono(), Main.rand.NextFloat(0.7f, 1.1f));
                     d.noGravity = true;
 
                     // LA LUZ DE LA QUEMADURA: el violeta del vacío exterior.

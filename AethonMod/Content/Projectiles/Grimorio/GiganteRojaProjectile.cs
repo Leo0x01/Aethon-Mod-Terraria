@@ -10,50 +10,69 @@ using AethonMod.Content.Systems;
 namespace AethonMod.Content.Projectiles.Grimorio
 {
     /// <summary>
-    /// GiganteRojaProjectile — v6.186 → v6.187 — LA GIGANTE ROJA DEL 120 (la
-    ///  letra, segunda versión con correcciones): «una gigante roja con una
-    ///  posibilidad de aparecer de 1 %, será 3 veces más grande que un sol
-    ///  rúnico normal y explotará con aberración cromática haciendo daño
-    ///  masivo pero su explosión será primero una implosión: aparece la
-    ///  gigante roja, actúa como las otras estrellas pero es más rápida, solo
-    ///  vive 5 segundos; al morir inicia una secuencia donde se encoge y su
-    ///  color cambia a blanco cuando se encoge 4 veces su tamaño su color es
-    ///  blanco; en ese momento comienza a cambiar de color blanco, morado,
-    ///  negro, rojo, cada vez más rápido — para hacer el cambio de color debes
-    ///  cambiar el color directamente de la estrella, no agregar nada extra, ya
-    ///  el mod cuenta con estrellas de varios colores — hasta que en 5
-    ///  segundos hace el cambio por cada 2 frames; en este estado se vuelve
-    ///  agresiva persiguiendo a todos los enemigos y haciendo daño masivo que
-    ///  será la suma del daño de invocación final más el daño mágico final más
-    ///  500; luego de los 5 segundos en ese estado pequeño inicia otra
+    /// GiganteRojaProjectile — v6.186 → v6.189 — LA GIGANTE ROJA DEL 120.
+    ///
+    ///  LA LETRA ORIGINAL (v6.186): «una gigante roja con una posibilidad de
+    ///  aparecer de 1 %, será 3 veces más grande que un sol rúnico normal y
+    ///  explotará con aberración cromática haciendo daño masivo pero su
+    ///  explosión será primero una implosión: aparece la gigante roja, actúa
+    ///  como las otras estrellas pero es más rápida, solo vive 5 segundos; al
+    ///  morir inicia una secuencia donde se encoge y su color cambia a blanco
+    ///  cuando se encoge 4 veces su tamaño su color es blanco; en ese momento
+    ///  comienza a cambiar de color blanco, morado, negro, rojo, cada vez más
+    ///  rápido […] hasta que en 5 segundos hace el cambio por cada 2 frames;
+    ///  en este estado se vuelve agresiva persiguiendo a todos los enemigos
+    ///  y haciendo daño masivo […] luego de los 5 segundos inicia otra
     ///  secuencia de 3 segundos donde su brillo aumenta y ondas de choque salen
     ///  desde la estrella hacia fuera, muy rápido, cada instante más rápido;
-    ///  luego de 3 segundos de ondas de choque llega una nueva secuencia donde
-    ///  su tamaño crece rápidamente hasta tener un tamaño 7 veces mayor que
-    ///  cuando era pequeña y en el momento en el que llega a ese instante
-    ///  explota con una fuerte onda de choque y aberración cromática que hace
-    ///  daño por segundo en un área amplia dejando a todos los enemigos con
-    ///  quemadura del vacío que dura 10 segundos».
+    ///  luego llega una nueva secuencia donde su tamaño crece rápidamente
+    ///  hasta tener un tamaño 7 veces mayor que cuando era pequeña y en el
+    ///  momento en el que llega a ese instante explota con una fuerte onda de
+    ///  choque y aberración cromática que hace daño por segundo en un área
+    ///  amplia dejando a todos los enemigos con quemadura del vacío que dura
+    ///  10 segundos».
     ///
-    ///  v6.187 — LAS DOS CURAS: (1) EL ERROR DEL CLIENT.LOG («hay un error en
-    ///  el proyectil de la gigante roja»): «End was called, but Begin has not
-    ///  yet been called» ×519 — el dibujo hacía End tras FlushAdditive (que
-    ///  ya cierra SU lote). AHORA cada tramo abre su propio lote y sale con
-    ///  VFXCore.RestaurarLoteVanilla(). (2) «el brillo que usa es un círculo
-    ///  plano, tenemos una librería para crear destellos sin usar círculos
-    ///  planos» y «la forma correcta de cambiar el color es cambiando el color
-    ///  completo de la estrella, ya tenemos estrellas de otros colores»: la
-    ///  estrella ES el sol rúnico de la casa (RuneSunRenderer.DrawSunBody — el
-    ///  plasma, las manchas, el destello, sin círculos planos) y su COLOR
-    ///  CAMBIA por su PALETA (main/darker/accent/back/shine) — blanco, morado,
-    ///  negro y rojo son colores de sol de verdad, no brillos encima.
+    ///  v6.189 — LA LETRA NUEVA (la regeneración completa): «regenera toda la
+    ///  animación de la gigante roja […] en la explosión final la gigante se
+    ///  queda unos segundos como gigante roja después de la explosión y además
+    ///  el brillo forma un cuadrado plano semitransparente, eso está mal […]
+    ///  debería desaparecer […] no le diste la explosión real de los soles
+    ///  rúnicos, usaste una textura, y lo que debes usar es un círculo de
+    ///  bruma como los soles rúnicos; la gigante roja debe aplicar la
+    ///  quemadura del vacío, no quemadura normal».
+    ///
+    ///  LO QUE CAMBIA:
+    ///   (1) LA ESTRELLA DESAPARECE AL ESTALLAR: el cuerpo se dibujaba 96
+    ///       ticks DESPUÉS de la explosión con alphaMul 1,4 — el quad de
+    ///       ResplandorChico (borde 1,8/255 de alfa) pasaba de 1 a 2 niveles
+    ///       a R = 273: EL CUADRO PLANO. Ahora al llegar al tamaño final
+    ///       estalla y muere; el daño por segundo del área vive en una ZONA
+    ///       propia (ZonaEstallidoGiganteProjectile) que no dibuja estrella.
+    ///   (2) LA EXPLOSIÓN ES LA DE LOS SOLES RÚNICOS (RuneSunProjectile.OnKill):
+    ///       el CÍRCULO DE BRUMA (BrumaNovaGiganteProjectile — la receta del
+    ///       modo 3 de BrumaNacimientoFX a escala de gigante) + las
+    ///       partículas Explosion/RingPulse + las runas de eco + el golpe de
+    ///       cámara + la onda de choque con ABERRACIÓN CROMÁTICA
+    ///       (OndaLib.Shock chromatic). La onda StyleNova (textura) murió — y
+    ///       con ella la quemadura normal (BuffID.OnFire) que aplicaba.
+    ///   (3) LA QUEMADURA ES LA DEL VACÍO en todos los actos (mordida, ondas,
+    ///       estallido), con dueño e intensidad escritos en VacioGlobalNPC.
+    ///   (4) EL NACIMIENTO ES UN PARTO: la estrella nace pequeña (39 px) y
+    ///       crece a 156 en 24 ticks encendiéndose (antes aparecía de golpe).
+    ///   (5) LOS SONIDOS EN SU ACTO: nace (t=0) · encoge (5,0 s) · frenesí
+    ///       (6,0 s — sonaba al FINAL del frenesí) · una onda por cada onda
+    ///       de choque (11–14 s) · crece (14,0 s) · estalla (14,43 s). Los
+    ///       archivos nacen de tools/sonidos_gigante_v6189.py leyendo ESTAS
+    ///       constantes.
+    ///   (6) LOS ANILLOS RÚNICOS LA RODEAN y cambian con ella
+    ///       (AnillosSolaresHijosGlobalProjectile lee Radio y ColorDeAhora).
     ///
     ///  LOS TAMAÑOS: el sol rúnico mide 52 px de radio → la gigante nace a
     ///  ×3 (156 px), se encoge a ¼ (39 px) y al final crece a ×7 lo pequeño
     ///  (273 px) y estalla al llegar.
     ///  LA MÁQUINA: ai[0] = semilla · ai[1] = daño del frenesí (mágico final +
     ///  invocación final + 500) · ai[2] = fase (0 gigante · 1 encoge · 2
-    ///  frenesí · 3 ondas · 4 crece-y-estalla · 5 muerta). Daño manual (GolpeMotor).
+    ///  frenesí · 3 ondas · 4 crece-y-estalla). Daño manual (GolpeMotor).
     /// </summary>
     public class GiganteRojaProjectile : ModProjectile
     {
@@ -63,13 +82,17 @@ namespace AethonMod.Content.Projectiles.Grimorio
         private const float R_FINAL = R_PEQUENA * 7f;   // 7 × lo pequeño (273)
 
         // === LOS TIEMPOS ===
+        private const int T_NACE = 24;             // el parto: de 39 a 156 px encendiéndose
         private const int T_VIDA = 300;            // 5 s de gigante
         private const int T_ENCOGE = 60;           // la implosión (1 s)
         private const int T_FRENESI = 300;         // 5 s de colores
         private const int T_ONDAS = 180;           // 3 s de ondas de choque
         private const int T_CRECE = 26;            // el crecimiento final — al llegar, estalla
-        private const int T_ESTALLA = 96;           // la explosión (daño por segundo ×3 + la onda)
+        private const int T_ZONA = 96;             // el daño por segundo del área tras el estallido (3 s)
+        private const int T_QUEMADURA = 600;       // 10 s de Quemadura del Vacío
         private const float RADIO_ESTALLIDO = 420f; // el área amplia
+        private const float RADIO_NOVA = 920f;     // el círculo de bruma
+        private const float INTENSIDAD_QUEMADURA = 2.5f; // la quemadura de la gigante arde a media marcha
 
         // === LAS PALETAS DE SOL (la estrella cambia de color: su paleta) ===
         private static readonly Color GiantRed = new(255, 90, 40);
@@ -81,22 +104,42 @@ namespace AethonMod.Content.Projectiles.Grimorio
         private int DanoFrenesi => Math.Max(1, (int)Projectile.ai[1]);
 
         private float _t;                       // el reloj de la fase
-        private float _radio = R_GIGANTE;
+        private float _radio = R_PEQUENA;
         private int _siguienteOnda;
-        private int _siguienteGolpeArea;
+
+        /// <summary>El radio ACTUAL del cuerpo (lo leen los anillos rúnicos para rodearla).</summary>
+        public float Radio => _radio;
+        /// <summary>El color del plasma de ahora (lo leen los anillos para teñirse con ella).</summary>
+        public Color ColorDeAhora { get { PaletaDeAhora(out Color main, out _, out _, out _, out _, out _); return main; } }
+        /// <summary>El giro de los anillos: se desboca en el frenesí y en las ondas.</summary>
+        public float GiroDeAnillos
+        {
+            get
+            {
+                if (Fase == 2) return 1f + 4f * ProgresoDeFase * ProgresoDeFase;
+                if (Fase == 3) return 3f;
+                if (Fase == 4) return 5f;
+                return 1f;
+            }
+        }
+        private float ProgresoDeFase
+        {
+            get
+            {
+                float total = Fase == 1 ? T_ENCOGE : Fase == 2 ? T_FRENESI : Fase == 3 ? T_ONDAS : Fase == 4 ? T_CRECE : T_VIDA;
+                return MathHelper.Clamp(_t / total, 0f, 1f);
+            }
+        }
 
         public override void SetStaticDefaults() { Main.projFrames[Projectile.type] = 1; }
 
-        /// <summary>v6.188 — LOS SONIDOS PROPIOS DE LA GIGANTE (la letra: «para
-        /// mejorar a la gigante roja quiero que tenga sus propios efectos de
-        /// sonidos, puedes crear efectos de sonidos para la gigante roja»):
-        /// cinco actos sintetizados por la casa (tools/sonidos_gigante_v6188.py
-        /// — 44,1 kHz 16-bit): el nacimiento, la implosión, el frenesí, la
-        /// onda y el estallido.</summary>
-        private static Terraria.Audio.SoundStyle Sonido(string nombre, float pitch = 0f, float volumen = 1f)
+        /// <summary>LOS SONIDOS PROPIOS DE LA GIGANTE: seis actos sintetizados por la
+        /// casa (tools/sonidos_gigante_v6189.py — 44,1 kHz 16-bit, por la Forja de
+        /// sonido) sobre la línea de tiempo EXACTA de estas constantes.</summary>
+        private static Terraria.Audio.SoundStyle Sonido(string nombre, float pitch = 0f, float volumen = 1f, int instancias = 1)
             => new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/" + nombre, Terraria.Audio.SoundType.Sound)
             {
-                MaxInstances = 1,
+                MaxInstances = instancias,
                 Volume = volumen,
                 Pitch = pitch,
             };
@@ -116,14 +159,14 @@ namespace AethonMod.Content.Projectiles.Grimorio
 
         public override void OnSpawn(Terraria.DataStructures.IEntitySource source)
         {
-            _radio = R_GIGANTE;
+            _radio = R_PEQUENA;                      // nace pequeña: el parto la enciende
             _t = 0f;
             Projectile.ai[2] = 0f;
             Projectile.velocity *= 0.2f;
             if (Main.netMode != NetmodeID.Server)
             {
                 Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteNace"), Projectile.Center);
-                OndaLib.Kick(10f, 20);
+                OndaLib.Kick(8f, 18);
             }
         }
 
@@ -154,10 +197,19 @@ namespace AethonMod.Content.Projectiles.Grimorio
             Projectile.netUpdate = true;
         }
 
-        /// <summary>LA GIGANTE (5 s): actúa como las demás estrellas pero
-        /// MÁS RÁPIDA — persigue a su presa a 6,5 px/t y muerde lo que toca.</summary>
+        /// <summary>LA GIGANTE (5 s): nace en 24 ticks (de 39 a 156 px) y
+        /// actúa como las demás estrellas pero MÁS RÁPIDA — persigue a su presa
+        /// a 6,5 px/t y muerde lo que toca.</summary>
         private void AIGigante()
         {
+            if (_t <= T_NACE)
+            {
+                float n = MathHelper.Clamp(_t / T_NACE, 0f, 1f);
+                float ease = 1f - (1f - n) * (1f - n) * (1f - n);
+                _radio = MathHelper.Lerp(R_PEQUENA, R_GIGANTE, ease);
+            }
+            else _radio = R_GIGANTE;
+
             float vel = 6.5f;
             NPC presa = PresaCercana(1400f);
             if (presa != null)
@@ -183,8 +235,9 @@ namespace AethonMod.Content.Projectiles.Grimorio
             }
         }
 
-        /// <summary>EL ENCOGIMIENTO: de 156 a 39 px mientras su color va al
-        /// blanco — al terminar, es blanca del todo.</summary>
+        /// <summary>EL ENCOGIMIENTO (1 s): de 156 a 39 px mientras su color va
+        /// al blanco — al terminar, es blanca del todo (el chasquido del sonido
+        /// cae en este instante).</summary>
         private void AIEncoje()
         {
             float f = MathHelper.Clamp(_t / T_ENCOGE, 0f, 1f);
@@ -193,6 +246,8 @@ namespace AethonMod.Content.Projectiles.Grimorio
             {
                 _radio = R_PEQUENA;
                 IrAFase(2);
+                if (Main.netMode != NetmodeID.Server)
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteFrenesi"), Projectile.Center);   // SU acto: el arranque del frenesí
             }
         }
 
@@ -202,8 +257,6 @@ namespace AethonMod.Content.Projectiles.Grimorio
         /// 500) por mordida.</summary>
         private void AIFrenesi()
         {
-            float f = MathHelper.Clamp(_t / T_FRENESI, 0f, 1f);
-            _ = f;
             float vel = 9.5f;
             NPC presa = PresaCercana(1400f);
             if (presa != null)
@@ -221,13 +274,12 @@ namespace AethonMod.Content.Projectiles.Grimorio
             {
                 IrAFase(3);
                 _siguienteOnda = 0;
-                if (Main.netMode != NetmodeID.Server)
-                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteFrenesi"), Projectile.Center);
             }
         }
 
         /// <summary>LAS ONDAS DE CHOQUE (3 s): el brillo crece y las ondas
-        /// salen hacia fuera — muy rápido, cada instante más rápido.</summary>
+        /// salen hacia fuera — muy rápido, cada instante más rápido. Cada onda
+        /// lleva SU sonido (más agudo cuanto más rápido van).</summary>
         private void AIOndas()
         {
             Projectile.velocity *= 0.90f;
@@ -238,7 +290,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 _siguienteOnda = (int)(_t + periodo);
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteOnda", 0.1f + 0.5f * f, 0.7f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteOnda", 0.05f + 0.45f * f, 0.75f, 4), Projectile.Center);
                     OndaLib.Kick(2.5f + 3f * f, 8);
                 }
                 foreach (NPC npc in Main.ActiveNPCs)
@@ -253,10 +305,9 @@ namespace AethonMod.Content.Projectiles.Grimorio
             {
                 IrAFase(4);
                 _radio = R_PEQUENA;
-                _siguienteGolpeArea = 0;
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteOnda", -0.2f, 0.9f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteCrece"), Projectile.Center);
                     OndaLib.Kick(6f, 14);
                 }
             }
@@ -265,100 +316,74 @@ namespace AethonMod.Content.Projectiles.Grimorio
         /// <summary>EL CRECIMIENTO Y LA EXPLOSIÓN (la letra: «su tamaño crece
         /// rápidamente hasta tener un tamaño 7 veces mayor que cuando era
         /// pequeña y EN EL MOMENTO en el que llega a ese instante explota»):
-        /// de 39 a 273 px en T_CRECE ticks; al llegar, LA EXPLOSIÓN — la onda
-        /// de choque con aberración cromática y el daño POR SEGUNDO en un
-        /// área amplia, con QUEMADURA DEL VACÍO de 10 s a todos.</summary>
+        /// de 39 a 273 px en T_CRECE ticks; al llegar, LA EXPLOSIÓN — y la
+        /// estrella DESAPARECE (la letra de la v6.189). El daño por segundo
+        /// del área y la Quemadura del Vacío de 10 s los sigue cobrando la
+        /// zona que deja atrás.</summary>
         private void AIEstalla()
         {
             Projectile.velocity *= 0.85f;
             float f = MathHelper.Clamp(_t / T_CRECE, 0f, 1f);
             _radio = MathHelper.Lerp(R_PEQUENA, R_FINAL, f * f);
             if (_t < T_CRECE) return;          // aún crece
-
-            if (_t == T_CRECE)
-            {
-                _radio = R_FINAL;
-                _siguienteGolpeArea = T_CRECE;
-                // v6.188 — LA EXPLOSIÓN COMO LA DE LOS SOLES RÚNICOS (la letra:
-                //     «cuando termine de crecer la explosión debe ser una
-                //     explosión como la que tienen los soles rúnicos, pero más
-                //     masiva y cargada»): la receta EXACTA del SunProjectile
-                //     (CosmicShockwaveProjectile StyleNova + Explosion +
-                //     RingPulse ×2 + los rayos radiales + el golpe de cámara),
-                //     escalada a la gigante (radio 920 · explosión 540 · 40
-                //     rayos). Nace en la AUTORIDAD; el estallido visual en cada
-                //     pantalla lo hace su propio dibujo (abajo).
-                ExplotarComoUnSol();
-                if (Main.netMode != NetmodeID.Server)
-                {
-                    Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteEstalla"), Projectile.Center);
-                    OndaLib.Kick(14f, 22);
-                }
-            }
-            if (_t >= _siguienteGolpeArea && _t <= T_CRECE + 90f)
-            {
-                _siguienteGolpeArea = (int)(_t + 30f);   // un golpe por segundo
-                foreach (NPC npc in Main.ActiveNPCs)
-                {
-                    if (!EsGolpeable(npc)) continue;
-                    if ((npc.Center - Projectile.Center).Length() > RADIO_ESTALLIDO) continue;
-                    Content.Systems.GolpeMotor.Golpear(Projectile, npc, DanoFrenesi, 5f, true);
-                    AplicarQuemadura(npc, 600);
-                }
-            }
-            if (_t >= T_CRECE + T_ESTALLA) Projectile.Kill();
+            _radio = R_FINAL;
+            Estallar();
+            Projectile.Kill();                 // la gigante DESAPARECE con la explosión
         }
 
-        /// <summary>v6.188 — LA EXPLOSIÓN DE SOL, A ESCALA DE GIGANTE: la
-        /// receta de SunProjectile.OnKill (StyleNova + las partículas) con sus
-        /// radios multiplicados. Nace en la autoridad; la onda viaja sola.</summary>
-        private void ExplotarComoUnSol()
+        /// <summary>LA EXPLOSIÓN DE SOL, A ESCALA DE GIGANTE — la receta del
+        /// RuneSunProjectile.OnKill (v6.51.9 «LA NOVA ES SOLO BRUMA»): el
+        /// círculo de bruma ×2 (el exterior rojo de la gigante, el interior
+        /// violeta del vacío) + las partículas + las runas de eco + el golpe
+        /// de cámara. La zona de daño nace SOLO en la autoridad (el dueño
+        /// resuelve los golpes); el visual nace en cada pantalla.</summary>
+        private void Estallar()
         {
             if (Projectile.owner == Main.myPlayer)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(),
                     Projectile.Center.X, Projectile.Center.Y, 0f, 0f,
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.CosmicShockwaveProjectile>(),
+                    ModContent.ProjectileType<ZonaEstallidoGiganteProjectile>(),
                     Math.Max(1, DanoFrenesi), 0f, Projectile.owner,
-                    0f, global::AethonMod.Content.Projectiles.Cosmic.CosmicShockwaveProjectile.StyleNova,
-                    920f);
+                    RADIO_ESTALLIDO, T_ZONA, Projectile.identity % 9973 + 1f);
             }
             if (Main.netMode == NetmodeID.Server) return;
-            global::AethonMod.Content.Particles.ParticlePresets.Explosion(Projectile.Center, 540f, 48,
-                new Color(255, 245, 200), new Color(255, 90, 20), 50);
+
+            Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero,
+                ModContent.ProjectileType<BrumaNovaGiganteProjectile>(), 0, 0f, Projectile.owner,
+                RADIO_NOVA, 0f, Projectile.identity % 9973 + 1f);
+            global::AethonMod.Content.Particles.ParticlePresets.Explosion(Projectile.Center, 540f, 64,
+                new Color(255, 245, 200), new Color(255, 90, 20), 54);
             global::AethonMod.Content.Particles.ParticlePresets.RingPulse(Projectile.Center, 620f,
                 new Color(255, 210, 100, 210), 34);
-            global::AethonMod.Content.Particles.ParticlePresets.RingPulse(Projectile.Center, 860f,
+            global::AethonMod.Content.Particles.ParticlePresets.RingPulse(Projectile.Center, RADIO_NOVA,
                 new Color(255, 80, 30, 150), 46);
-            for (int i = 0; i < 40; i++)
+            // LAS RUNAS DE ECO del sol (la receta de la casa) + las estrellas del vacío
+            for (int i = 0; i < 36; i++)
             {
-                float angle = (MathHelper.TwoPi / 40) * i + Main.rand.NextFloat(-0.1f, 0.1f);
+                float angle = (MathHelper.TwoPi / 36) * i + Main.rand.NextFloat(-0.1f, 0.1f);
                 Vector2 outward = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
-                var p = new global::AethonMod.Content.Particles.ParticleData
+                Dust d = Dust.NewDustPerfect(Projectile.Center + outward * (R_FINAL * 0.5f),
+                    DustID.Enchanted_Gold, outward * Main.rand.NextFloat(5f, 11f));
+                d.noGravity = true;
+                if (i % 3 == 0)
                 {
-                    Position = Projectile.Center + outward * 60f,
-                    Velocity = outward * Main.rand.NextFloat(7f, 14f),
-                    Scale = new Vector2(3.2f, 0.7f),
-                    Rotation = angle,
-                    PackedColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 240, 180, 190)),
-                    PackedStartColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 240, 180, 190)),
-                    PackedEndColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 90, 20, 20)),
-                    TimeLeft = 54,
-                    Duration = 54,
-                    TextureId = global::AethonMod.Content.Particles.ParticleTex.TrailGlow,
-                    BlendMode = 1,
-                    LayerPriority = global::AethonMod.Content.Particles.LayerPriorities.BeforeProjectiles,
-                };
-                p.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.FadeOut);
-                p.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.ColorShift);
-                global::AethonMod.Content.Particles.ParticleManager.Spawn(p);
+                    Dust v = Dust.NewDustPerfect(Projectile.Center + outward * (R_FINAL * 0.3f),
+                        ModContent.DustType<global::AethonMod.Content.Dusts.PolvoEstrellaVacio>(),
+                        outward * Main.rand.NextFloat(2f, 5f), 0,
+                        Main.rand.NextBool(3) ? new Color(224, 176, 255) : new Color(150, 84, 235),
+                        Main.rand.NextFloat(1.1f, 1.7f));
+                    v.noGravity = true;
+                }
             }
             try
             {
                 Main.instance.CameraModifiers.Add(new Terraria.Graphics.CameraModifiers.PunchCameraModifier(
-                    Projectile.Center, new Vector2(1f, 0f), 8f, 12, 18, 0.45f, "AethonGiganteNova"));
+                    Projectile.Center, new Vector2(1f, 0f), 10f, 14, 20, 0.5f, "AethonGiganteNova"));
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Nova", exRegistro); }
+            Terraria.Audio.SoundEngine.PlaySound(Sonido("GiganteEstalla"), Projectile.Center);
+            OndaLib.Kick(14f, 22);
         }
 
         public override void OnKill(int timeLeft) { }
@@ -400,14 +425,21 @@ namespace AethonMod.Content.Projectiles.Grimorio
             }
         }
 
-        private void AplicarQuemadura(NPC npc, int ticks = 600)
+        /// <summary>LA QUEMADURA DEL VACÍO (nunca la de vanilla): el buff de la
+        /// casa con SU dueño y SU intensidad — arde sola al 1 % de la vida
+        /// máxima por medio segundo y le paga el Vacío Exterior al portador.</summary>
+        private void AplicarQuemadura(NPC npc, int ticks = T_QUEMADURA)
         {
             if (npc == null || !npc.active) return;
             if (Main.netMode == NetmodeID.MultiplayerClient) return;
             try
             {
                 int q = ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>();
-                if (q > 0 && !npc.HasBuff(q)) npc.AddBuff(q, ticks);
+                if (q <= 0) return;
+                global::AethonMod.Content.Globals.VacioGlobalNPC vacio = npc.GetGlobalNPC<global::AethonMod.Content.Globals.VacioGlobalNPC>();
+                vacio.DuenoVacio = Projectile.owner + 1;
+                if (vacio.IntensidadQuemadura < INTENSIDAD_QUEMADURA) vacio.IntensidadQuemadura = INTENSIDAD_QUEMADURA;
+                npc.AddBuff(q, ticks, false);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Quemadura", exRegistro); }
         }
@@ -440,9 +472,17 @@ namespace AethonMod.Content.Projectiles.Grimorio
             switch (Fase)
             {
                 case 0:
-                    main = new Color(255, 130, 95); darker = new Color(148, 32, 16); accent = new Color(120, 0, 0);
-                    backHot = GiantRed; backRed = new Color(255, 40, 15); shine = new Color(255, 110, 60);
-                    return;
+                    {
+                        // el parto: nace blanca (la chispa) y se enciende al rojo de gigante
+                        float k = MathHelper.Clamp(_t / T_NACE, 0f, 1f);
+                        main = Color.Lerp(BlancoSol, new Color(255, 130, 95), k);
+                        darker = Color.Lerp(new Color(150, 170, 200), new Color(148, 32, 16), k);
+                        accent = Color.Lerp(new Color(170, 190, 220), new Color(120, 0, 0), k);
+                        backHot = Color.Lerp(BlancoSol, GiantRed, k);
+                        backRed = Color.Lerp(new Color(200, 220, 255), new Color(255, 40, 15), k);
+                        shine = Color.Lerp(BlancoSol, new Color(255, 110, 60), k);
+                        return;
+                    }
                 case 1:
                     {
                         float k = MathHelper.Clamp(_t / T_ENCOGE, 0f, 1f);
@@ -479,36 +519,52 @@ namespace AethonMod.Content.Projectiles.Grimorio
                         return;
                     }
                 default:
-                    // la explosión: incandescente, blanca
-                    main = Color.White; darker = new Color(255, 200, 170); accent = new Color(255, 120, 80);
-                    backHot = new Color(255, 255, 255); backRed = new Color(255, 120, 60); shine = Color.White;
-                    return;
+                    // el crecimiento final: incandescente, blanca al rojo — se enciende hasta estallar
+                    {
+                        float ff = MathHelper.Clamp(_t / T_CRECE, 0f, 1f);
+                        main = Color.Lerp(BlancoSol, Color.White, ff);
+                        darker = Color.Lerp(new Color(255, 220, 180), new Color(255, 170, 120), ff);
+                        accent = Color.Lerp(new Color(255, 150, 90), new Color(255, 90, 40), ff);
+                        backHot = Color.Lerp(new Color(255, 240, 220), new Color(255, 110, 50), ff);
+                        backRed = Color.Lerp(new Color(230, 235, 255), GiantRed, ff);
+                        shine = Color.Lerp(Color.White, new Color(255, 160, 100), ff);
+                        return;
+                    }
             }
         }
 
         private void Draw()
         {
             float time = Main.GlobalTimeWrappedHourly;
+            float ff = ProgresoDeFase;
             Vector2 c = Projectile.Center;
+            // el frenesí TIEMBLA (determinista por identity y tick: la misma en todas las pantallas)
+            if (Fase == 2)
+            {
+                uint tick = Main.GameUpdateCount >> 1;
+                c += new Vector2(VFXCore.Hash01(Projectile.identity, (int)tick, 71) - 0.5f,
+                                VFXCore.Hash01(Projectile.identity, (int)tick, 72) - 0.5f) * 6f * ff;
+            }
             float R = _radio;
             PaletaDeAhora(out Color main, out Color darker, out Color accent,
                 out Color backHot, out Color backRed, out Color shine);
 
             // === 1. EL CUERPO: EL SOL RÚNICO DE LA CASA (plasma, manchas,
-            //     destello — sin círculos planos) con la paleta de ahora ===
-            float alphaMul = Fase == 3 ? 1f + 0.5f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 1f;
-            if (Fase == 4) alphaMul = 1.4f;
+            //     destello — sin círculos planos) con la paleta de ahora.
+            //     NUNCA más de 1,0: el alphaMul 1,4 de la v6.188 era el cuadrado.
+            float alphaMul = Fase == 3 ? 1f + 0.5f * ff : 1f;
+            if (Fase == 0 && _t <= T_NACE) alphaMul = MathHelper.Lerp(0.55f, 1f, ff * T_VIDA / T_NACE);
             RuneSunRenderer.DrawSunBody(c - Main.screenPosition, R, Projectile.rotation + time * 0.15f, time,
                 main, darker, accent, backHot, backRed, shine, 0.35f, alphaMul);
 
-            // === 2. LOS EXTRAS ADITIVOS (corona, ondas, estallido) — cada uno
-            //     abre SU lote y sale con el vanilla restaurado ===
+            // === 2. LOS EXTRAS ADITIVOS (corona, ondas) — su propio lote y
+            //     sale con el vanilla restaurado ===
             VFXCore.AbrirAdditive();
             try
             {
                 // LA CORONA DE RAYOS (LumenLib.Ray — filamentos, no discos)
                 int rayos = 14;
-                float brilloCorona = Fase == 3 ? 0.6f + 0.5f * MathHelper.Clamp(_t / T_ONDAS, 0f, 1f) : 0.5f;
+                float brilloCorona = Fase == 3 ? 0.6f + 0.5f * ff : Fase == 4 ? 0.8f + 0.6f * ff : 0.5f;
                 for (int i = 0; i < rayos; i++)
                 {
                     float ang = i / (float)rayos * MathHelper.TwoPi + time * 0.35f;
@@ -517,42 +573,24 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition + dir * (R * 0.85f), dir,
                         R * (0.25f + 0.2f * p), R * 0.14f, main, 0.35f * brilloCorona + 0.25f * p * brilloCorona, p);
                 }
-                // v6.188 — SIN DESTELLO EN EL CENTRO (la letra: «tiene como un brillo
-                //     en el centro, ese brillo está mal, no tiene que tener
-                //     ningún brillo en el centro»): el LumenLib.Flare del centro
-                //     murió — el cuerpo ES el sol rúnico.
 
-                // LAS ONDAS DE CHOQUE (fase 3): frentes que corren afuera
+                // LAS ONDAS DE CHOQUE (fase 3): frentes que corren afuera con aberración cromática
                 if (Fase == 3 && _t > 0f)
                 {
-                    float ff = MathHelper.Clamp(_t / T_ONDAS, 0f, 1f);
                     for (int k = 0; k < 4; k++)
                     {
                         float faseOnda = (float)((_t / MathHelper.Lerp(36f, 7f, ff)) + k * 0.25) % 1f;
                         OndaLib.Shock(Main.spriteBatch, c - Main.screenPosition, faseOnda, 260f, main,
-                            0.55f * (1f - faseOnda), (int)Projectile.ai[0] + k, 8f, OndaFalloff.Quadratic, chromatic: true);
+                            0.55f * (1f - faseOnda), (int)(Projectile.identity % 9973) + k, 8f, OndaFalloff.Quadratic, chromatic: true);
                     }
                 }
-
-                // v6.188 — LA EXPLOSIÓN YA NO SE DIBUJA AQUÍ: vive en
-                //     ExplotarComoUnSol (la receta de los soles rúnicos — la onda
-                //     StyleNova y las partículas) nacida al llegar al tamaño.
-                //     El ImpactFlash y la Aurora de la v6.187 (la «casilla
-                //     cuadrada»: un quad sin bordes difuminados) murieron.
             }
             catch (System.Exception exRegistro)
             {
                 global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteRoja.Extras", exRegistro);
             }
-            // el lote aditivo de los extras cierra AQUÍ (FlushAdditive ya
-            // cerraba el suyo en la v6.186: el End doble fue el error del log)
+            // el lote aditivo de los extras cierra AQUÍ (el End doble fue el error del log de la v6.186)
             VFXCore.CerrarLoteSiAbierto();
-        }
-
-        private static Color Tint(Color c, float f)
-        {
-            f = MathHelper.Clamp(f, 0f, 1f);
-            return new Color(c.R, c.G, c.B, (byte)(int)(255f * f));
         }
     }
 }
