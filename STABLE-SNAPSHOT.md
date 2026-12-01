@@ -1,6 +1,6 @@
 # SNAPSHOT ESTABLE — v6.189 — LA GIGANTE QUE MUERE AL ESTALLAR, LOS BRAZOS DEL DOCTOR OCTOPUS Y EL ARSENAL DEL SELLADO
 
-> **PUBLICADA — release de GitHub 464723733 — md5 ae9c48130d09ecf6a7ddd236984e39d4 (CDN verificado byte a byte) — AethonMod_v6.189.tmod · tML 2026.09.3.1** · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub 464723733 — md5 ae9c48130d09ecf6a7ddd236984e39d4 (CDN verificado byte a byte) — AethonMod_v6.189.tmod · tML 2026.09.3.1**
 
 ## LOS ONCE PUNTOS DE LA SESIÓN 41 (v6.189)
 
