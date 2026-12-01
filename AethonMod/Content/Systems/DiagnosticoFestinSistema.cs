@@ -57,6 +57,8 @@ namespace AethonMod.Content.Systems
         private static readonly System.Collections.Generic.HashSet<int> _fasesVistas = new();
         private static bool _quemaduraE3;
         private static bool _golpeoE3;
+        private static bool _novaE3, _zonaE3;      // v6.189: el círculo de bruma y la zona nacieron
+        private static bool _vivaTrasElEstallido; // v6.189: la gigante DESAPARECE con la explosión
         private static bool _animEstrellaOk;
 
         private static void Decir(string linea)
@@ -80,6 +82,7 @@ namespace AethonMod.Content.Systems
                 _fase = 0; _ticks = 0;
                 _presaA = null; _cenaNacio = false; _cineNacio = false; _veredictoA = null;
                 _fasesVistas.Clear(); _quemaduraE3 = false; _golpeoE3 = false; _gigante = null; _munecoE3 = null;
+                _novaE3 = false; _zonaE3 = false; _vivaTrasElEstallido = false;
                 Decir("SONDA ACTIVA v6.185 — el banco del festín vive (la cena del Devoramundo al <99 %)");
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("DiagnosticoFestin", exRegistro); }
@@ -418,9 +421,11 @@ namespace AethonMod.Content.Systems
                     }
 
                     // ============================================================
-                    //  v6.186 — E3: LA GIGANTE ROJA (la secuencia de la letra:
-                    //  gigante 2 s → implosión → frenesí 5 s (daño masivo) →
-                    //  ondas 3 s → crece → explota con quemadura 10 s)
+                    //  v6.186 → v6.189 — E3: LA GIGANTE ROJA (la secuencia de la letra:
+                    //  nace en 24 ticks y es gigante 5 s → implosión 1 s → frenesí 5 s
+                    //  (daño masivo) → ondas 3 s → crece 26 ticks y ESTALLA: la estrella
+                    //  muere ahí (la letra de la v6.189), nace el círculo de bruma y la
+                    //  zona de daño con la quemadura del vacío de 10 s)
                     // ============================================================
                     case 14:
                     {
@@ -448,8 +453,9 @@ namespace AethonMod.Content.Systems
 
                     case 15:
                     {
-                        // las estaciones de la secuencia (≈802 t en total)
-                        if (_ticks == 60 || _ticks == 200 || _ticks == 330 || _ticks == 500 || _ticks == 700 || _ticks == 855 || _ticks == 900)
+                        // las estaciones de la secuencia (300 + 60 + 300 + 180 + 26 = 866 t; la bruma vive
+                        // hasta 938 y la zona hasta 962 → se miran a 880; a 900 la estrella ya no debe existir)
+                        if (_ticks == 60 || _ticks == 200 || _ticks == 330 || _ticks == 500 || _ticks == 700 || _ticks == 855 || _ticks == 880 || _ticks == 900)
                         {
                             bool viva = _gigante != null && _gigante.active;
                             int fase = viva ? (int)_gigante.ai[2] : -1;
@@ -464,6 +470,21 @@ namespace AethonMod.Content.Systems
                             // su vida: al final puede volver a lifeMax — lo que cuenta es
                             // que la gigante lo hirió en alguna estación)
                             if (_munecoE3 != null && _munecoE3.active && vida < _munecoE3.lifeMax) _golpeoE3 = true;
+                            // v6.189 — EL CÍRCULO DE BRUMA y LA ZONA nacen con el estallido (y ninguna
+                            //     onda StyleNova de textura: la de vanilla aplicaba la quemadura normal)
+                            if (_ticks == 880)
+                            {
+                                int tipoNova = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProjectile>();
+                                int tipoZona = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProjectile>();
+                                foreach (Projectile pr in Main.ActiveProjectiles)
+                                {
+                                    if (!pr.active) continue;
+                                    if (pr.type == tipoNova) _novaE3 = true;
+                                    if (pr.type == tipoZona) _zonaE3 = true;
+                                }
+                                Decir("E3-T+880: círculo de bruma=" + _novaE3 + " · zona de daño=" + _zonaE3);
+                            }
+                            if (_ticks >= 900 && viva) _vivaTrasElEstallido = true;
                         }
                         if (_ticks >= 1000)
                         {
@@ -473,10 +494,13 @@ namespace AethonMod.Content.Systems
                             //     3 ondas · 4 crece-y-estalla (la explosión vive en la 4)
                             bool todasLasFases = _fasesVistas.Contains(0) && _fasesVistas.Contains(1)
                                 && _fasesVistas.Contains(2) && _fasesVistas.Contains(3) && _fasesVistas.Contains(4);
-                            bool exito = golpeo && _quemaduraE3 && murio && todasLasFases;
+                            // v6.189: además la bruma y la zona deben haber nacido y la estrella no
+                            //     puede seguir viva tras el estallido (el cuadrado de la v6.188)
+                            bool exito = golpeo && _quemaduraE3 && murio && todasLasFases && _novaE3 && _zonaE3 && !_vivaTrasElEstallido;
                             _veredictoE3 = exito ? "E3-GIGANTE ROJA ✔" : "E3-GIGANTE ROJA ✘";
                             Decir(_veredictoE3 + " (golpeó=" + golpeo + " · quemadura=" + _quemaduraE3 +
-                                " · murió=" + murio + " · fases vistas=" + string.Join(",", _fasesVistas) + ")");
+                                " · murió=" + murio + " · fases vistas=" + string.Join(",", _fasesVistas) +
+                                " · bruma=" + _novaE3 + " · zona=" + _zonaE3 + " · viva tras el estallido=" + _vivaTrasElEstallido + ")");
                             Decir("FIN DEL BANCO — " + (_veredictoA ?? "sin veredicto A") + " · " +
                                 (_veredictoE1 ?? "E1 sin veredicto") + " · " + (_veredictoE2 ?? "E2 sin veredicto") +
                                 " · " + (_veredictoE3 ?? "E3 sin veredicto"));
@@ -599,6 +623,8 @@ namespace AethonMod.Content.Systems
                 ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>(),
                 ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
                 ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProjectile>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProjectile>(),
             };
             for (int i = 0; i < Main.maxProjectiles; i++)
             {

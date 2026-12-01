@@ -304,15 +304,41 @@ namespace AethonMod.Content.Systems
             return ImplosionDeLaTormenta(despertar, semilla, 0);
         }
 
-        /// <summary>v6.188 — LA PROBABILIDAD DE LA GIGANTE CRECE CON LOS SOLES
-        /// (la letra: «cada 10 soles que logren salir del ataque básico la
-        /// barra de probabilidades se llena 0,1 %, con un total de 100 %, y ya
-        /// inicia con 1 % que es la probabilidad real de que la gigante roja
-        /// sea lanzada… garantizando su salida en algún momento»): 1 % + 0,1 %
-        /// por cada 10 soles del básico desde la última Gigante, tope 100 %.</summary>
+        /// <summary>v6.188 → v6.189 — LA PROBABILIDAD DE LA GIGANTE (la letra
+        /// nueva: «las probabilidades de que aparezca la gigante roja son muy
+        /// altas, reduce esa posibilidad; en vez de aumentar el contador en
+        /// 0,1 % que aumente en 0,01 %, y que la probabilidad se reduzca en
+        /// 1 % cada minuto; el contador es para contar la probabilidad: si el
+        /// contador está en 90 % la gigante tiene 5 % de salir, y cada 1 % a
+        /// partir del 90 % aumenta la probabilidad en 5 %: con 91 % → 10 %,
+        /// 92 % → 15 % … 99 % → 50 %; al llegar a 100 % la gigante sale sí o
+        /// sí y el contador se reinicia a 1 % con probabilidad de 1 %, que se
+        /// mantiene hasta el 89 %; al llegar a 90 % la probabilidad se vuelve
+        /// 5 %»).
+        ///
+        /// EL CONTADOR son los soles del básico desde la última Gigante: cada
+        /// SolesPorPunto soles sube 0,01 % (arranca en 1 %, tope 100 %). Un
+        /// minuto SIN lanzar soles lo baja 1 punto (la letra: «se reduzca en
+        /// 1 % cada minuto» — solo cuando el jugador no está alimentándolo:
+        /// si bajara también luchando, con 0,01 % por cada 10 soles jamás
+        /// llegaría al 90 % y la tabla no serviría de nada; nunca baja de
+        /// 1 %).</summary>
+        /// <summary>Un punto del contador (1 %) son 100 unidades de 0,01 %: 10 soles
+        /// cada una. Cada 10 soles del básico suben el contador 0,01 %.</summary>
+        public const int SolesPorPunto = 10;
+        /// <summary>El contador arranca en 1 % (100 unidades de 0,01 %).</summary>
+        public const int UnidadesInicialGigante = 100;
+        /// <summary>Tope del contador: 100 % (10 000 unidades de 0,01 %).</summary>
+        public const int UnidadesTopeGigante = 10000;
+        /// <summary>El umbral de la tabla: 90 % (9 000 unidades).</summary>
+        public const int UnidadesUmbralGigante = 9000;
+        /// <summary>Un minuto SIN lanzar soles baja el contador 1 punto = 100
+        /// unidades = 1 000 soles (la letra: «se reduzca en 1 % cada minuto»).</summary>
+        public const int SolesPorPuntoDeOcioso = SolesPorPunto * 100;
+
         /// <summary>v6.188 — cada sol del ataque básico alimenta el contador
         /// invisible de la Gigante (solo cuenta si el despertar ya puede
-        /// parirla: 120).</summary>
+        /// parirla: 120) y apaga el reloj del ocioso.</summary>
         public static void ContarSolLanzado(Player p)
         {
             try
@@ -321,12 +347,38 @@ namespace AethonMod.Content.Systems
                 if (NivelDe(p) < 120) return;
                 var c = p.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>();
                 if (c != null && c.SolesDesdeLaGigante < 100000) c.SolesDesdeLaGigante++;
+                if (c != null) c.AlimentarGigante();
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("Despertar.ContarSol", exRegistro); }
         }
 
+        /// <summary>EL CONTADOR de la Gigante en unidades de 0,01 % (entero
+        /// exacto: 100 = 1 %, 9 000 = 90 %, 10 000 = 100 %): 1 % + 0,01 % por
+        /// cada 10 soles del básico desde la última Gigante, tope 100 %.</summary>
+        public static int UnidadesGigante(int solesDesdeLaGigante)
+        {
+            if (solesDesdeLaGigante <= 0) return UnidadesInicialGigante;
+            long unidades = (long)UnidadesInicialGigante + solesDesdeLaGigante / SolesPorPunto;
+            return (int)System.Math.Min(UnidadesTopeGigante, unidades);
+        }
+
+        /// <summary>El contador de la Gigante como fracción (0,01 = 1 % … 1 = 100 %).</summary>
+        public static float ContadorGigante(int solesDesdeLaGigante)
+            => UnidadesGigante(solesDesdeLaGigante) / (float)UnidadesTopeGigante;
+
+        /// <summary>LA PROBABILIDAD de que la Gigante Roja nazca en la implosión
+        /// de la Tormenta, según el contador (la tabla de la letra): por debajo
+        /// del 90 % → 1 %; del 90 al 99 % → 5 % + 5 % por cada punto pasado el
+        /// 90 (90 → 5 %, 91 → 10 % … 99 → 50 %); al 100 % → 100 % (sí o sí).
+        /// Todo en enteros: el umbral no depende de redondeos de float.</summary>
         public static float ProbabilidadGigante(int solesDesdeLaGigante)
-            => System.Math.Min(1f, 0.01f + 0.001f * (solesDesdeLaGigante / 10));
+        {
+            int unidades = UnidadesGigante(solesDesdeLaGigante);
+            if (unidades >= UnidadesTopeGigante) return 1f;
+            if (unidades >= UnidadesUmbralGigante)
+                return (5 + 5 * ((unidades - UnidadesUmbralGigante) / 100)) / 100f;
+            return 0.01f;
+        }
 
         public static bool[] ImplosionDeLaTormenta(int despertar, int semilla, int solesDesdeLaGigante)
         {
