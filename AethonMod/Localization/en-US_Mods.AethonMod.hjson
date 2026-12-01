@@ -18,11 +18,17 @@ Items: {
 			   Each shot is a soft sigh that never tires
 			'''
 	}
+
 	SolCoronado: {
 		DisplayName: Crowned Sun
-		Tooltip: "Fires a runic sun with a solar corona — soft, concentrated mist turbulence behind the sun and solar arcs like those of a real sun\nBursts into a mist nova"
-		Entregado: "The Crowned Sun is already in your inventory"
+		Tooltip:
+			'''
+			Fires a runic sun with a solar corona — soft, concentrated mist turbulence behind the sun and solar arcs like those of a real sun
+			Bursts into a mist nova
+			'''
+		Entregado: The Crowned Sun is already in your inventory
 	}
+
 	FaroDelEclipse: {
 		DisplayName: Eclipse Lighthouse
 		Tooltip: Hold the use button — half a second of charge, then the beam follows the cursor up to 900 px
@@ -2586,24 +2592,24 @@ Eco: {
 		//     «todos los dialogos del momento en el que el grimorio del eterno
 		//     devora a un jefe se deben escribi de igual forma»): EcoLib flotante,
 		//     nunca el chat. Simétrico en es-MX / es-ES / en-US.
-		DungeonGuardian1: "“The Dungeon Guardian: a thousand years killing trespassers with a single touch… and in the end, ONE BITE. As I said: once, and that is enough.”"
-		DungeonGuardian2: "“So vast, so old, so fast… and it tasted of dungeon dust. The door you kept no longer remembers you.”"
-		DungeonGuardian3: "“No one had so much as grazed it. I ate it slowly, so the dungeon learns who walks down now.”"
-		MartianSaucer1: "“A Martian saucer: metal from another world, crew from another world… and the same ending as every world. Crunchy.”"
-		MartianSaucer2: "“They came to invade the planet and found something that eats planets. The ship tasted of green ray.”"
-		MartianSaucer3: "“They scanned everything before landing. Nothing of me was left to scan: only hunger, with an antenna.”"
-		FlyingDutchman1: "“A pirate ship with no sea, sails of bone and cannons of rage. It sank into me and left no bubble.”"
-		FlyingDutchman2: "“The Flying Dutchman sought an eternal port. I am its port: it does not move, it does not end, it does not let go.”"
-		FlyingDutchman3: "“The old guard held it off for many nights. It took me one.”"
-		Betsy1: "“Betsy: the dragon that came through the portal to burn crystals. From dragon to memory in a single feast.”"
-		Betsy2: "“She spat otherworldly fire. Now that fire warms my page. Thank you, little goddess.”"
-		Betsy3: "“The defenders feared her for two thousand nights. I finished her in one.”"
-		LunarTower1: "“Four towers counting down the end of the world. I ate one: the sky took a while to notice.”"
-		LunarTower2: "“The celestial tower glowed like a language I do not speak. I swallowed it, accent and all.”"
-		LunarTower3: "“Sun, vortex, nebula or star: on the palate all four taste the same — of closure.”"
-		TorchGod1: "“The Torch God: a faith of wood and flame. I blew on it — and ate it.”"
-		TorchGod2: "“Little god of flames, keeper of the light that gets placed. No torch lit your ending.”"
-		TorchGod3: "“Small gods taste of wax. The bonfire went out with a burp from the book.”"
+		DungeonGuardian1: “The Dungeon Guardian: a thousand years killing trespassers with a single touch… and in the end, ONE BITE. As I said: once, and that is enough.”
+		DungeonGuardian2: “So vast, so old, so fast… and it tasted of dungeon dust. The door you kept no longer remembers you.”
+		DungeonGuardian3: “No one had so much as grazed it. I ate it slowly, so the dungeon learns who walks down now.”
+		MartianSaucer1: “A Martian saucer: metal from another world, crew from another world… and the same ending as every world. Crunchy.”
+		MartianSaucer2: “They came to invade the planet and found something that eats planets. The ship tasted of green ray.”
+		MartianSaucer3: “They scanned everything before landing. Nothing of me was left to scan: only hunger, with an antenna.”
+		FlyingDutchman1: “A pirate ship with no sea, sails of bone and cannons of rage. It sank into me and left no bubble.”
+		FlyingDutchman2: “The Flying Dutchman sought an eternal port. I am its port: it does not move, it does not end, it does not let go.”
+		FlyingDutchman3: “The old guard held it off for many nights. It took me one.”
+		Betsy1: “Betsy: the dragon that came through the portal to burn crystals. From dragon to memory in a single feast.”
+		Betsy2: “She spat otherworldly fire. Now that fire warms my page. Thank you, little goddess.”
+		Betsy3: “The defenders feared her for two thousand nights. I finished her in one.”
+		LunarTower1: “Four towers counting down the end of the world. I ate one: the sky took a while to notice.”
+		LunarTower2: “The celestial tower glowed like a language I do not speak. I swallowed it, accent and all.”
+		LunarTower3: “Sun, vortex, nebula or star: on the palate all four taste the same — of closure.”
+		TorchGod1: “The Torch God: a faith of wood and flame. I blew on it — and ate it.”
+		TorchGod2: “Little god of flames, keeper of the light that gets placed. No torch lit your ending.”
+		TorchGod3: “Small gods taste of wax. The bonfire went out with a burp from the book.”
 		// v6.50.61 — THE PURGE: HollowTitan, RiftKeeper and
 		// LosEcos died with their bosses.
 		Aethon1: El libro se abrió para probarte… y perdió contra su propia página. El grimorio guarda silencio — por primera vez, digiere su orgullo.
@@ -2777,7 +2783,7 @@ Cronista: {
 	LoreHabla17: “Things from other worlds arrive inventoried: the stain of essence betrays them, like mud betrays the one who crossed the river.” — Two hungers in parallel: He only devours the most powerful; the bearer only grows. The whole design exists so that one day they meet at the same height.
 	LoreHabla18: “Neither He nor I wrote this story: it writes itself, line by line, death by death.” — Someday we will know which of the two was waiting for the other. Until then: do not close the book yet. Not yet.
 	// v6.189 — LA PIEZA DEL 120: el Cronista la DA en su primera charla tras la puerta (ElCronista.GetChat)
-	LoreHabla19: "“The last door does not open outward: it opens inward, and whatever stepped through it no longer fits the word person.” — I, who write you, tell you: the town has noticed. They speak to you softly, with the door half open. It isn't the book. It is YOU. The page is already in your compendium: I wrote it with a steady hand."
+	LoreHabla19: “The last door does not open outward: it opens inward, and whatever stepped through it no longer fits the word person.” — I, who write you, tell you: the town has noticed. They speak to you softly, with the door half open. It isn't the book. It is YOU. The page is already in your compendium: I wrote it with a steady hand.
 	LoreTemedor: That page is not yours yet: the margin opens at Awakening {0} — and yours has not arrived. Come back when you have paid more doors. I do not write for those who cannot read yet.
 	LoreCompleto: The archive is complete: every seal open, every line told. The rest is no longer in the margin — it is in you. Come back to buy Essence, bearer. Everything else... everything else is noise between pages.
 }
@@ -3326,9 +3332,8 @@ Armas: {
 	//     (la letra: «cuando devoré al guardian de la mazmorra su dialogo se escribio en el chat,
 	//     eso esta mal, el dialogo se debe escribir como el resto de dialogos, flotando en pantalla»).
 	//     GuardianDetenido = la frase del grimorio (flotante); GuardianNivel = aviso de sistema (chat).
-	GuardianDetenido: "“You again, Guardian? I will devour you only ONCE… and that is enough.”"
-	GuardianNivel: "The grimoire halts the Dungeon Guardian dead in its tracks. Shortcut reward: +1 level."
-
+	GuardianDetenido: “You again, Guardian? I will devour you only ONCE… and that is enough.”
+	GuardianNivel: The grimoire halts the Dungeon Guardian dead in its tracks. Shortcut reward: +1 level.
 	OjoFortalecido: El escuadrón está lleno: el grimorio FORTALECE a un ojo (+{0}% de daño).
 	EscuadronFortalecido: THE WHOLE SQUAD GROWS STRONGER! ({0} eyes · +50% damage each)
 	EscuadronMejora1: THE SQUAD GROWS STRONGER! ({0} eyes gain THE GOLDEN RING of the black hole: +50% damage each)
@@ -3380,27 +3385,28 @@ Pueblo: {
 	//     el jugador que se activa despues del Despertar 120, que sean varios dialogos». Miedo
 	//     respetuoso, desconfianza, ternura triste y asombro: nadie dice «monstruo»; todos bajan la voz.
 	Inquietud: {
-		Guide1: "I was going to explain where to find your next boss… but you don't need that anymore, do you? Now I ask, and I just answer. The way you answer something that already knows."
-		Guide2: "Last night I went through my guides and couldn't find your name in any of them. Heroes are listed. You appear in… a different kind of book."
-		Nurse1: "I healed you and felt no heartbeat. Well, I did, but it isn't a person's rhythm: it's as if your heart were keeping time for something else. I still charge you, just in case."
-		Nurse2: "Don't look at me like that. I know you don't need me anymore, but let me keep selling you heals: it's the only thing I have left to do for you."
-		Merchant1: "Hello! A lamp? No… you don't need to buy light, do you? You… wear it. Here, I'll give you a discount. Just… stay a little away from the counter, yes?"
-		Merchant2: "Customers ask me if you're the same one as before. I tell them yes. Somebody please buy something: I don't want to look at the door."
-		ArmsDealer1: "I still sell bullets, but not for you. Nobody makes the caliber you need anymore. You know? It would be a waste."
-		ArmsDealer2: "I keep your usual ammo stocked. Out of habit. You are the weapon now — and I only sell tools."
-		Dryad1: "The land recognizes you. It used to ask you for help; now… it steps aside when you pass. It isn't fear of what you do: it's fear of what you ARE."
-		Dryad2: "Plants don't grow where you stop. I love you, bearer, I swear I do; but sap cannot lie."
-		Goblin1: "Don't come closer! I mean… hello. Hello. I wasn't here to reforge anything, eh? Just… buying. Things. Human things."
-		Goblin2: "I swear it's the first time I'm afraid of a customer. And it isn't the book: it's you."
-		Mechanic1: "I hooked a sensor to your front door and it read zero heartbeats. Zero. Then you walked out and said hello to me."
-		Mechanic2: "I fixed a wire under your window and felt something watching me from inside your shadow. I only do wiring in daylight now."
-		Cyborg1: "Analysis: bearer temperature equals room temperature. No detectable pulse. Conclusion: unidentified unit. Comment: I am still your friend."
-		Cyborg2: "Night log: your footsteps make no sound, but the carpenter's dog howled at three. Query: do you sleep?"
-		Tavernkeep1: "Your chair is ready. The usual one. It's just… now I set it facing the door, so we all see you coming."
-		Tavernkeep2: "Beer for the hero. The first one was free the night you saved the door. Today's… it's on me, if you sit away from the fire."
-		Princess1: "Father says heroes must be honored. With you I do something closer to a bow. No one sees me, right?"
-		Princess2: "As a child I dreamed a knight would defend me from the dragon. Now that you have come… I realize I don't know which of the two you are."
+		Guide1: I was going to explain where to find your next boss… but you don't need that anymore, do you? Now I ask, and I just answer. The way you answer something that already knows.
+		Guide2: Last night I went through my guides and couldn't find your name in any of them. Heroes are listed. You appear in… a different kind of book.
+		Nurse1: I healed you and felt no heartbeat. Well, I did, but it isn't a person's rhythm: it's as if your heart were keeping time for something else. I still charge you, just in case.
+		Nurse2: Don't look at me like that. I know you don't need me anymore, but let me keep selling you heals: it's the only thing I have left to do for you.
+		Merchant1: Hello! A lamp? No… you don't need to buy light, do you? You… wear it. Here, I'll give you a discount. Just… stay a little away from the counter, yes?
+		Merchant2: Customers ask me if you're the same one as before. I tell them yes. Somebody please buy something: I don't want to look at the door.
+		ArmsDealer1: I still sell bullets, but not for you. Nobody makes the caliber you need anymore. You know? It would be a waste.
+		ArmsDealer2: I keep your usual ammo stocked. Out of habit. You are the weapon now — and I only sell tools.
+		Dryad1: The land recognizes you. It used to ask you for help; now… it steps aside when you pass. It isn't fear of what you do: it's fear of what you ARE.
+		Dryad2: Plants don't grow where you stop. I love you, bearer, I swear I do; but sap cannot lie.
+		Goblin1: Don't come closer! I mean… hello. Hello. I wasn't here to reforge anything, eh? Just… buying. Things. Human things.
+		Goblin2: I swear it's the first time I'm afraid of a customer. And it isn't the book: it's you.
+		Mechanic1: I hooked a sensor to your front door and it read zero heartbeats. Zero. Then you walked out and said hello to me.
+		Mechanic2: I fixed a wire under your window and felt something watching me from inside your shadow. I only do wiring in daylight now.
+		Cyborg1: Analysis: bearer temperature equals room temperature. No detectable pulse. Conclusion: unidentified unit. Comment: I am still your friend.
+		Cyborg2: Night log: your footsteps make no sound, but the carpenter's dog howled at three. Query: do you sleep?
+		Tavernkeep1: Your chair is ready. The usual one. It's just… now I set it facing the door, so we all see you coming.
+		Tavernkeep2: Beer for the hero. The first one was free the night you saved the door. Today's… it's on me, if you sit away from the fire.
+		Princess1: Father says heroes must be honored. With you I do something closer to a bow. No one sees me, right?
+		Princess2: As a child I dreamed a knight would defend me from the dragon. Now that you have come… I realize I don't know which of the two you are.
 	}
+
 	Chismes: {
 		Guide: {
 			Mascota1: Anoche vi los ojitos de tu mascota mirándome por la ventana. Toda la noche. No parpadeó ni una vez. Qué cosa tan... insistente.
@@ -3986,11 +3992,11 @@ Pergamino: {
 	// v6.189 — LA SECCIÓN [19] DEL COMPENDIO (UmbralesLore[19] = 120, sello del Cronista): la letra del dueño —
 	//     «el jugador ya no se siente como un humano, es algo mas, algo diferente a un humano, algo que
 	//     provoca inquietud a los vivos». Título · epígrafe (lo que se ve sellado) · TRES párrafos.
-	LoreSecVI: "The Other Thing That Bears Your Name"
-	LoreEpigrafe5: "“The living greet you by your name. It is no longer for you: it is for the shape that wears it.”"
-	LoreVI_P1: "The hundred-and-twentieth door did not give you power: it took away the last of the person. You do not notice it in combat —there you were always fierce—, you notice it in the small things: the mirror is slow to recognize you, bread no longer fills you, cold is an idea and not a sensation. You keep thinking, keep speaking, keep wanting. But the one who wants no longer feels human: it feels like something wearing a human, the way one wears a suit."
-	LoreVI_P2: "The living sense it before they know it. The carpenter's dog goes still when you pass, as before a storm that does not thunder. The inn's torches lean toward the door when you enter, and the innkeeper serves you without meeting your eyes. It is not contempt: it is the prey's instinct recognizing something that does not hunt, but could. The town is loyal to you, and its loyalty now has a tremble in its hand."
-	LoreVI_P3: "I have seen it before, in other bearers, and never at the top of the stair: always halfway, and the book ate them before they arrived. You arrived. You are more than human, and different, and the difference unsettles the living because they cannot name it. Neither can I —and I write in order to name everything—. So I leave it open, like the other questions: what are you now? The margin waits."
+	LoreSecVI: The Other Thing That Bears Your Name
+	LoreEpigrafe5: “The living greet you by your name. It is no longer for you: it is for the shape that wears it.”
+	LoreVI_P1: The hundred-and-twentieth door did not give you power: it took away the last of the person. You do not notice it in combat —there you were always fierce—, you notice it in the small things: the mirror is slow to recognize you, bread no longer fills you, cold is an idea and not a sensation. You keep thinking, keep speaking, keep wanting. But the one who wants no longer feels human: it feels like something wearing a human, the way one wears a suit.
+	LoreVI_P2: The living sense it before they know it. The carpenter's dog goes still when you pass, as before a storm that does not thunder. The inn's torches lean toward the door when you enter, and the innkeeper serves you without meeting your eyes. It is not contempt: it is the prey's instinct recognizing something that does not hunt, but could. The town is loyal to you, and its loyalty now has a tremble in its hand.
+	LoreVI_P3: I have seen it before, in other bearers, and never at the top of the stair: always halfway, and the book ate them before they arrived. You arrived. You are more than human, and different, and the difference unsettles the living because they cannot name it. Neither can I —and I write in order to name everything—. So I leave it open, like the other questions: what are you now? The margin waits.
 	RotuloIzq: INFO PAGE
 	RotuloDer: THE ETERNAL COMPENDIUM
 	// v6.175 — LOS DOS TÍTULOS QUE FALTABAN (la auditoría: «Pergamino.
@@ -4537,6 +4543,25 @@ Projectiles: {
 	EstrellaGrimorioProjectile.DisplayName: Grimoire Star
 	GiganteRojaProjectile.DisplayName: Red Giant
 	BrumaNacimientoIraProjectile.DisplayName: Birth Mist
+	SolCoronadoNovaProjectile.DisplayName: Sol Coronado Nova Projectile
+	SolCoronadoProjectile.DisplayName: Sol Coronado Projectile
+	BrumaNovaGiganteProjectile.DisplayName: Bruma Nova Gigante Projectile
+	ZonaEstallidoGiganteProjectile.DisplayName: Zona Estallido Gigante Projectile
+	AnilloPruebasSelladoProjectile.DisplayName: Anillo Pruebas Sellado Projectile
+	ChispaSelladaProjectile.DisplayName: Chispa Sellada Projectile
+	ColumnaNebularSelladoProjectile.DisplayName: Columna Nebular Sellado Projectile
+	CometaEclipseSelladoProjectile.DisplayName: Cometa Eclipse Sellado Projectile
+	DimensionNegraSelladaProjectile.DisplayName: Dimension Negra Sellada Projectile
+	EstrellaHijaSelladaProjectile.DisplayName: Estrella Hija Sellada Projectile
+	GiganteEsclavaSelladaProjectile.DisplayName: Gigante Esclava Sellada Projectile
+	MiradaSelladaProjectile.DisplayName: Mirada Sellada Projectile
+	OchoSelladoProjectile.DisplayName: Ocho Sellado Projectile
+	PaginaArrancadaSelladaProjectile.DisplayName: Pagina Arrancada Sellada Projectile
+	RunaSpiralSelladaProjectile.DisplayName: Runa Spiral Sellada Projectile
+	SelloInvertidoSelladoProjectile.DisplayName: Sello Invertido Sellado Projectile
+	SolNebularSelladoProjectile.DisplayName: Sol Nebular Sellado Projectile
+	TelegrafoSelladoProjectile.DisplayName: Telegrafo Sellado Projectile
+	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar Sellado Projectile
 }
 
 Registro: {

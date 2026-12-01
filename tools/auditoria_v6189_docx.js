@@ -199,7 +199,7 @@ function cuerpo() {
   o.push(par("La figura siguiente resume la evolución de las cuatro estadísticas de porcentaje más visibles sobre un eje de niveles logarítmico.", { keepNext: true }));
   o.push(new Paragraph({
     alignment: AlignmentType.CENTER, keepNext: true,
-    children: [new ImageRun({ data: fs.readFileSync(FIGURA), transformation: { width: 640, height: 435 }, type: "png" })],
+    children: [new ImageRun({ data: fs.readFileSync(FIGURA), transformation: { width: 600, height: 408 }, type: "png" })],
   }));
   o.push(par([run("Figura 1. Daño mágico y de invocación (+ %) y crítico y penetración (%) frente al nivel, con eje X logarítmico.", { size: 20, italics: true })], { after: 200 }));
   const GRUPOS = [
@@ -276,11 +276,12 @@ function cuerpo() {
   o.push(h2("5.3 Niveles muertos"));
   const muertosPorTramo = TRAMOS.map(([a, b]) => [`${a}–${b}`, FILAS.slice(a - 1, b).filter((f) => !f.es_hito).length]);
   let mejor = { inicio: 0, fin: 0, longitud: 0 }, actual = null;
+  const racha = (r) => ({ inicio: r.inicio, fin: r.fin, longitud: r.fin - r.inicio + 1 });
   FILAS.forEach((f, i) => {
     if (!f.es_hito) { if (!actual) actual = { inicio: i + 1, fin: i + 1 }; else actual.fin = i + 1; }
-    else if (actual) { if (actual.fin - actual.inicio + 1 > mejor.longitud) mejor = actual; actual = null; }
+    else if (actual) { if (actual.fin - actual.inicio + 1 > mejor.longitud) mejor = racha(actual); actual = null; }
   });
-  if (actual && actual.fin - actual.inicio + 1 > mejor.longitud) mejor = actual;
+  if (actual && actual.fin - actual.inicio + 1 > mejor.longitud) mejor = racha(actual);
   const statsTardias = [...new Set(CAMBIOS.filter((c) => c.nivel > 1000 && c.nivel <= 5000).flatMap((c) => c.crudos.map((s) => s.split(":")[0])))];
   o.push(par(`De los ${fx(FILAS.length)} niveles, ${fx(D.n_muertos)} (${fx(100 * D.n_muertos / FILAS.length)} %) no cambian ninguna estadística escalonada; solo crecen las líneas continuas. Por tramos, los niveles muertos son: ${muertosPorTramo.map(([t, n]) => `${t}: ${n}`).join(" · ")}. La racha más larga sin ningún escalón es de ${mejor.longitud} niveles seguidos, del ${mejor.inicio} al ${mejor.fin}.`));
   o.push(par(`Entre los niveles 1001 y 5000 las únicas estadísticas escalonadas que se mueven son ${statsTardias.join(", ")}; todo lo demás ya está al tope desde el nivel 1000 o antes. Para que cada nivel vuelva a notarse hace falta añadir novedades en ese tramo, por ejemplo peldaños de la Reforza cada 50 niveles a partir del 500 o desplazar algún tope (CritTope es el candidato más directo).`));

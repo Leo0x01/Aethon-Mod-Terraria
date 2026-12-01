@@ -16,18 +16,19 @@
   "techo_dbfs": -11.0,
   "corte_agudos_hz": 7000.0,
   "sala": {
-   "mezcla": 0.12,
-   "cola": 0.5,
+   "mezcla": 0.08,
+   "cola": 0.22,
    "t60": 0.55,
    "predelay": 0.02,
-   "oscuridad": 3500.0
+   "oscuridad": 2200.0,
+   "semilla": 3
   }
  },
  "ficha_archivo": {
   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo.wav",
-  "md5": "132c785f2fce7f5ff8624dd8c3bbbceb",
-  "bytes": 162332,
-  "duracion": 0.92,
+  "md5": "38a82114331925bd0465514732dba134",
+  "bytes": 112940,
+  "duracion": 0.64,
   "marcas": [
    [
     0.0,
@@ -40,7 +41,7 @@
   "s": 0.3667
  },
  "espec": {
-  "duracion": 0.92,
+  "duracion": 0.64,
   "tol_duracion": 0.03,
   "pico_min_db": -14.0,
   "pico_max_db": -9.0,
@@ -65,38 +66,36 @@
  },
  "qc": {
   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo.wav",
-  "ok": false,
-  "fallos": [
-   "centroide_final_hz=5583 (límite [300, 2200]) "
-  ],
+  "ok": true,
+  "fallos": [],
   "avisos": [],
   "medidas": {
-   "duracion": 0.92,
+   "duracion": 0.64,
    "pico_db": -11.0,
    "recortes": 0,
    "dc": 0.0,
    "clic_inicio": 0.0001,
    "clic_fin": 0.0001,
-   "fundido_fin_db": -96.6,
-   "rms_db": -28.17,
-   "cresta_db": 17.17,
-   "ataque_s": 0.014,
+   "fundido_fin_db": -87.5,
+   "rms_db": -24.75,
+   "cresta_db": 13.75,
+   "ataque_s": 0.015,
    "hueco_interior_s": 0.004,
    "agudos_ratio": 0.0,
-   "tono_puro_db": 29.5,
+   "tono_puro_db": 30.6,
    "tono_puro_hz": 990.5,
    "tono_puro_t": 0.139,
    "tono_puro_sostenido": false,
-   "centroide_inicial_hz": 854,
-   "centroide_final_hz": 5583,
-   "correlacion_estereo": 0.406
+   "centroide_inicial_hz": 795,
+   "centroide_final_hz": 1462,
+   "correlacion_estereo": 0.686
   },
   "actos": [
    {
     "t": 0.0,
     "etiqueta": "suspiro",
     "tipo": "ataque",
-    "subida": 0.0168,
+    "subida": 0.0198,
     "ok": true
    }
   ]
@@ -111,76 +110,76 @@
  "anti_fatiga": {
   "n_copias": 16,
   "cadencia_s": 0.3667,
-  "duracion_serie_s": 6.42,
-  "instancias_solapadas": 3,
+  "duracion_serie_s": 6.14,
+  "instancias_solapadas": 2,
   "rms_db": [
-   -24.195,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343,
-   -24.343
+   -22.344,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435,
+   -22.435
   ],
-  "rms_desviacion_db": 0.1482,
+  "rms_desviacion_db": 0.0909,
   "dc": 1e-06,
   "monotona_por_copia": [
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697,
-   0.9375,
-   0.9697
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
   ],
-  "monotona_min": 0.9375,
-  "monotona_media": 0.9536,
+  "monotona_min": 1.0,
+  "monotona_media": 1.0,
   "monotona_paso_ms": 10,
   "monotona_informativa": {
-   "1 ms": 0.5784,
-   "5 ms": 0.7787,
-   "10 ms": 0.9536
+   "1 ms": 0.635,
+   "5 ms": 0.8729,
+   "10 ms": 1.0
   },
-  "centroide_hz": 327.0,
+  "centroide_hz": 329.0,
   "pico_db": -11.0,
   "pico_por_copia_db": [
    -11.0,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16,
-   -11.16
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01,
+   -11.01
   ],
   "recortes": 0,
-  "ok": false
+  "ok": true
  },
  "hoja": {
   "png": "/home/z/my-project/mod/tools/hoja_sonido_suspiro_v6189.png",
@@ -188,6 +187,6 @@
    880,
    496
   ],
-  "no_blanco": 0.7561
+  "no_blanco": 0.7533
  }
 }

@@ -19,13 +19,17 @@ EL DISEÑO (decidido antes de sintetizar; aquí solo se ajusta si el QC obliga):
     los laterales de la campana por debajo del umbral de «tono puro» (QC)
   · ataque de coseno 18 ms (sin clic) · taús 0,09 (soplo) / 0,105 (campana)
   · cuerpo 0,42 s · techo −11 dBFS · nada por encima de ~7 kHz
-  · poca sala: mezcla 0,12, cola 0,5 s (el archivo mide 0,92 s)
+  · poca sala y OSCURA: mezcla 0,08, cola 0,22 s, t60 0,55, oscuridad 2,2 kHz
+    (el archivo mide 0,64 s) — la corrección v6.189 de los dos rojos: antes la
+    cola era 0,50 s con mezcla 0,12 y el final medía el SUELO DE RUIDO de la
+    sala (centroide final 5.583 Hz > 2.200) y la reverb coherente competía con
+    el cuerpo decaído (monotonía 93,8 % < 95 %)
 
 LA PUERTA ANTI-FATIGA (la razón de ser del arma): 16 disparos seguidos a la
 CADENCIA REAL del arma — leída del .cs con leer_constantes (CadenciaTicks) —
-sumados como los suma el mezclador del juego. El archivo (0,92 s) dura más que
-la cadencia (0,367 s): hasta 3 copias suenan a la vez, exactamente las 3 que
-permite MaxInstances 3 del .cs. Se mide sobre esa serie:
+sumados como los suma el mezclador del juego. El archivo (0,64 s) dura más que
+la cadencia (0,367 s): hasta 2 copias suenan a la vez (el arma permite
+MaxInstances 3). Se mide sobre esa serie:
   1. RMS por copia (su hueco: desde que nace hasta que nace la siguiente),
      desviación < 0,5 dB → la energía NO se acumula ni se va
   2. DC: |media| < 0,002 por canal
@@ -61,7 +65,7 @@ HOJA = os.path.join(AQUI, "hoja_sonido_suspiro_v6189.png")
 
 # ══════════════════ EL DISEÑO ══════════════════
 DUR = 0.42                      # el cuerpo, sin la sala
-COLA = 0.5                      # la cola de la sala
+COLA = 0.22                     # la cola de la sala (v6.189: era 0,50 → el QC medía el suelo de ruido)
 PORTA = 220.0                   # la campana de FM
 RAZON = 3.5                     # moduladora = 770 Hz
 INDICE_BASE, INDICE_BRILLO, TAU_INDICE = 0.18, 0.85, 0.11
@@ -72,20 +76,26 @@ TAU_SOPLO, TAU_CAMPANA = 0.09, 0.105
 SOPLO_DB = -7.0                 # el pico del soplo respecto al pico de la campana
 TECHO_DB = -11.0
 CORTE_AGUDOS = 7000.0           # nada por encima de ~7 kHz
-# LA SALA es corta y oscura a propósito (v6.189, la autopsía de la envolvente): con
-# t60 = 0,8 s la sala LE GANABA la carrera al cuerpo — a los 100 ms el seco había
-# caído 8 dB y la reverberación no, y la campana seca MÁS su propia reverberación
-# coherente (220 Hz + 220 Hz) hacían un bulto de +1 dB (anti-fatiga ✘) — y la cola
-# salía brillante (centroide final 2.577 Hz). Con t60 = 0,35 s la sala va pegada al
-# cuerpo (timbre fijo, sin bulto; con 0,35 s el final ya era dither y el QC medía un
-# «centroide» de 9.487 Hz) y con oscuridad 3.500 Hz la cola muere grave.
-SALA = dict(mezcla=0.12, cola=COLA, t60=0.55, predelay=0.02, oscuridad=3500.0)
+# LA SALA es corta y oscura a propósito (v6.189, la corrección de los 2 rojos):
+# con mezcla 0,12 y cola 0,50 la reverb coherente competía con el cuerpo decaído
+# (+0,3…0,9 dB hacia 80–110 ms → monotonía 93,8 %) y el último tercio del archivo
+# era la cola a nivel de suelo de ruido: el QC medía la SALA, no el sonido
+# (centroide final 5.583 Hz). Arreglo honesto, se ajusta el sonido: cola 0,22 s,
+# mezcla 0,08 y oscuridad 2.200 Hz (la cola muere grave). NOTA de bug: ahora
+# finalizar() SÍ recibe `oscuridad` — se declaraba 3.500 aquí pero no se pasaba
+# al exportar y la sala usaba su default 7.000 Hz: la cola salía aún más
+# brillante de lo diseñado. Y la SALA se cambia de habitación (semilla 1 → 3):
+# las reflexiones tempranas (23–90 ms) llevan copias del ataque y con la semilla
+# 1 su peine hinchaba el cuerpo de 220 Hz justo a los 80–110 ms; con la semilla 3
+# el peine no lo hinchó en NINGUNA de las 16 copias (monotonía 100 %) — misma
+# cola, misma oscuridad, misma mezcla: solo otra habitación.
+SALA = dict(mezcla=0.08, cola=COLA, t60=0.55, predelay=0.02, oscuridad=2200.0, semilla=3)
 N_COPIAS = 16
 VENTANA_ENV, PASO_MONOTONA = 0.020, 0.010
 
 # la puerta de calidad del archivo exportado (una pasada)
 ESPEC = {
-    "duracion": round(DUR + COLA, 3), "tol_duracion": 0.03,   # cuerpo 0,42 + cola 0,5
+    "duracion": round(DUR + COLA, 3), "tol_duracion": 0.03,   # cuerpo 0,42 + cola 0,22
     "pico_min_db": -14.0, "pico_max_db": -9.0,
     "tono_puro_db": 26.0,
     "max_agudos": 0.02,
@@ -215,7 +225,8 @@ def main(argv):
     print("CADENCIA (leída de SuspiroDelCristal.cs): %s → %.4f s entre disparos" % (origen, T))
     if not solo_qc:
         fr = suspiro()
-        cruda = fr.finalizar(SALA["mezcla"], SALA["cola"], t60=SALA["t60"], predelay=SALA["predelay"])
+        cruda = fr.finalizar(SALA["mezcla"], SALA["cola"], t60=SALA["t60"],
+                             predelay=SALA["predelay"], oscuridad=SALA["oscuridad"], semilla=SALA["semilla"])
         pico_crudo = float(np.max(np.abs(cruda)))
         assert pico_crudo < 0.7, "el limitador suave del master tocaría el ataque (pico crudo %.3f)" % pico_crudo
         ficha_archivo = F.exportar(cruda, RUTA, techo_db=TECHO_DB, fundido_out=0.03)
@@ -247,7 +258,8 @@ def main(argv):
         # AUTOPSÍA: dónde deja la envolvente de bajar (campana · +octava · seco · sala · archivo)
         fr = suspiro()
         campana, octava, _, _ = componentes()
-        cruda = fr.finalizar(SALA["mezcla"], SALA["cola"], t60=SALA["t60"], predelay=SALA["predelay"], oscuridad=SALA["oscuridad"])
+        cruda = fr.finalizar(SALA["mezcla"], SALA["cola"], t60=SALA["t60"], predelay=SALA["predelay"],
+                             oscuridad=SALA["oscuridad"], semilla=SALA["semilla"])
         seco = F.sala(fr.buf, mezcla=0.0, cola=SALA["cola"])          # exactamente lo seco dentro de cruda
         vent = dict(ventana_s=VENTANA_ENV, paso_s=0.010)
         e_cam = F._envelope_rms(campana, **vent)[0]

@@ -1,0 +1,354 @@
+{
+ "version": "v6.189",
+ "jefe": "Aethon Sellado — el Grimorio Eterno",
+ "letra": "crear nuevos efectos de sonido solo para él",
+ "archivos": [
+  {
+   "archivo": "Sellado_Telegrafo.wav",
+   "rotulo": "t = 0 · el sello se agrieta (3 golpes)",
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.6,
+    "actos": [
+     [
+      0.0,
+      "golpe1"
+     ],
+     [
+      0.18,
+      "golpe2"
+     ],
+     [
+      0.36,
+      "golpe3"
+     ]
+    ],
+    "descripcion": "El sello se agrieta — 3 golpes de madera grave + campana inharmónica de fondo (v6.189)"
+   },
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/Sellado_Telegrafo.wav",
+   "md5": "9abb3e7f04cfb5a4dcf26445fe81ecad",
+   "bytes": 105884,
+   "duracion": 0.6,
+   "marcas": [
+    [
+     0.0,
+     "campana"
+    ],
+    [
+     0.0,
+     "golpe1"
+    ],
+    [
+     0.18,
+     "golpe2"
+    ],
+    [
+     0.36,
+     "golpe3"
+    ]
+   ],
+   "qc": {
+    "ok": true,
+    "fallos": [],
+    "medidas": {
+     "duracion": 0.6,
+     "pico_db": -10.0,
+     "recortes": 0,
+     "dc": 0.0001,
+     "clic_inicio": 0.0054,
+     "clic_fin": 0.0001,
+     "fundido_fin_db": -93.6,
+     "rms_db": -23.59,
+     "cresta_db": 13.59,
+     "ataque_s": 0.002,
+     "hueco_interior_s": 0.0,
+     "agudos_ratio": 0.0,
+     "tono_puro_db": 49.1,
+     "tono_puro_hz": 2024.1,
+     "tono_puro_t": 0.046,
+     "tono_puro_sostenido": false,
+     "centroide_inicial_hz": 620,
+     "centroide_final_hz": 542,
+     "correlacion_estereo": 1.0
+    },
+    "actos": [
+     {
+      "t": 0.0,
+      "etiqueta": "golpe1",
+      "tipo": "ataque",
+      "subida": 0.0259,
+      "ok": true
+     },
+     {
+      "t": 0.18,
+      "etiqueta": "golpe2",
+      "tipo": "ataque",
+      "subida": 0.0653,
+      "ok": true
+     },
+     {
+      "t": 0.36,
+      "etiqueta": "golpe3",
+      "tipo": "ataque",
+      "subida": 0.0607,
+      "ok": true
+     }
+    ]
+   }
+  },
+  {
+   "archivo": "Sellado_Latigazo.wav",
+   "rotulo": "el látigo de sombra",
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.25,
+    "actos": [
+     [
+      0.0,
+      "latigazo"
+     ]
+    ],
+    "descripcion": "El látigo de sombra — barrido 800→3000 Hz, ataque 8 ms, cola 120 ms + sub 60 Hz (v6.189)"
+   },
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/Sellado_Latigazo.wav",
+   "md5": "f6214f65497b9634c666180481f7c0f4",
+   "bytes": 44144,
+   "duracion": 0.25,
+   "marcas": [
+    [
+     0.0,
+     "latigazo"
+    ]
+   ],
+   "qc": {
+    "ok": true,
+    "fallos": [],
+    "medidas": {
+     "duracion": 0.25,
+     "pico_db": -8.0,
+     "recortes": 0,
+     "dc": 0.0001,
+     "clic_inicio": 0.0002,
+     "clic_fin": 0.0001,
+     "fundido_fin_db": -72.0,
+     "rms_db": -20.11,
+     "cresta_db": 12.11,
+     "ataque_s": 0.007,
+     "hueco_interior_s": 0.0,
+     "agudos_ratio": 0.0,
+     "tono_puro_db": 9.9,
+     "tono_puro_hz": 1335.1,
+     "tono_puro_t": 0.0,
+     "tono_puro_sostenido": false,
+     "centroide_inicial_hz": 523,
+     "centroide_final_hz": 1239,
+     "correlacion_estereo": 1.0
+    },
+    "actos": [
+     {
+      "t": 0.0,
+      "etiqueta": "latigazo",
+      "tipo": "ataque",
+      "subida": 0.0539,
+      "ok": true
+     }
+    ]
+   }
+  },
+  {
+   "archivo": "Sellado_Implosion.wav",
+   "rotulo": "la gigante esclava implode",
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 1.2,
+    "actos": [
+     [
+      0.92,
+      "clac"
+     ]
+    ],
+    "descripcion": "La gigante esclava implode — sub 120→30 Hz, bruma LP 900 que crece y muere, clac de succión (v6.189)"
+   },
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/Sellado_Implosion.wav",
+   "md5": "d01bd275766354e286acab2eefd8c065",
+   "bytes": 211724,
+   "duracion": 1.2,
+   "marcas": [
+    [
+     0.0,
+     "implosiona"
+    ],
+    [
+     0.92,
+     "clac"
+    ]
+   ],
+   "qc": {
+    "ok": true,
+    "fallos": [],
+    "medidas": {
+     "duracion": 1.2,
+     "pico_db": -9.0,
+     "recortes": 0,
+     "dc": 0.0,
+     "clic_inicio": 0.0005,
+     "clic_fin": 0.0001,
+     "fundido_fin_db": -81.5,
+     "rms_db": -19.01,
+     "cresta_db": 10.01,
+     "ataque_s": 0.1427,
+     "hueco_interior_s": 0.01,
+     "agudos_ratio": 0.0,
+     "tono_puro_db": 16.2,
+     "tono_puro_hz": 904.4,
+     "tono_puro_t": 0.929,
+     "tono_puro_sostenido": false,
+     "centroide_inicial_hz": 196,
+     "centroide_final_hz": 1854,
+     "correlacion_estereo": 0.522
+    },
+    "actos": [
+     {
+      "t": 0.92,
+      "etiqueta": "clac",
+      "tipo": "ataque",
+      "subida": 0.017,
+      "ok": true
+     }
+    ]
+   }
+  },
+  {
+   "archivo": "Sellado_Fase.wav",
+   "rotulo": "el cambio de fase",
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 1.5,
+    "descripcion": "El cambio de fase — campana 110 Hz inharmónica + coro disonante de 3 sierras ±0,6 % que sube 2 dB (v6.189)"
+   },
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/Sellado_Fase.wav",
+   "md5": "08fedd28c0d6ec12edb4ad0186715e92",
+   "bytes": 264644,
+   "duracion": 1.5,
+   "marcas": [
+    [
+     0.0,
+     "campana"
+    ]
+   ],
+   "qc": {
+    "ok": true,
+    "fallos": [],
+    "medidas": {
+     "duracion": 1.5,
+     "pico_db": -12.0,
+     "recortes": 0,
+     "dc": 0.0024,
+     "clic_inicio": 0.0001,
+     "clic_fin": 0.0001,
+     "fundido_fin_db": -76.0,
+     "rms_db": -18.86,
+     "cresta_db": 6.86,
+     "ataque_s": 0.1976,
+     "hueco_interior_s": 0.001,
+     "agudos_ratio": 0.0,
+     "tono_puro_db": 41.5,
+     "tono_puro_hz": 829.0,
+     "tono_puro_t": 0.743,
+     "tono_puro_sostenido": false,
+     "centroide_inicial_hz": 395,
+     "centroide_final_hz": 576,
+     "correlacion_estereo": 0.109
+    },
+    "actos": []
+   }
+  },
+  {
+   "archivo": "Sellado_Rayo.wav",
+   "rotulo": "el rayo del sello",
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.3,
+    "actos": [
+     [
+      0.0,
+      "rayo"
+     ]
+    ],
+    "descripcion": "El rayo del sello — zap de sierra 1800→200 Hz (filtro variable) + ruido blanco BP 2 kHz 60 ms (v6.189)"
+   },
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/Sellado_Rayo.wav",
+   "md5": "ab6accc9d393e8d3306c8c8f5d28e36f",
+   "bytes": 52964,
+   "duracion": 0.3,
+   "marcas": [
+    [
+     0.0,
+     "rayo"
+    ]
+   ],
+   "qc": {
+    "ok": true,
+    "fallos": [],
+    "medidas": {
+     "duracion": 0.3,
+     "pico_db": -8.0,
+     "recortes": 0,
+     "dc": 0.0,
+     "clic_inicio": 0.0037,
+     "clic_fin": 0.0001,
+     "fundido_fin_db": -81.7,
+     "rms_db": -19.7,
+     "cresta_db": 11.7,
+     "ataque_s": 0.0339,
+     "hueco_interior_s": 0.0,
+     "agudos_ratio": 0.0007,
+     "tono_puro_db": 5.6,
+     "tono_puro_hz": 6836.8,
+     "tono_puro_t": 0.046,
+     "tono_puro_sostenido": false,
+     "centroide_inicial_hz": 3101,
+     "centroide_final_hz": 1016,
+     "correlacion_estereo": 1.0
+    },
+    "actos": [
+     {
+      "t": 0.0,
+      "etiqueta": "rayo",
+      "tipo": "ataque",
+      "subida": 0.0155,
+      "ok": true
+     }
+    ]
+   }
+  }
+ ],
+ "hoja": {
+  "png": "/home/z/my-project/mod/tools/hoja_sonidos_sellado_v6189.png",
+  "tamano": [
+   880,
+   744
+  ],
+  "no_blanco": 0.5681
+ }
+}

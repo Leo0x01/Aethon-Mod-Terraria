@@ -179,6 +179,7 @@ def medir():
         'Items.AuraDeJuicio2Item.', 'Items.CetroDagasEterno.', 'Items.FormaEternaItem.',
         'Items.MundoInteriorEternoItem.', 'Items.TrioAlbedrio', 'Pergamino.', 'PilarInterior.IraSellado',
         'Despertar.Estrella.N',   # v6.185 — la forma de la estrella por nivel (N0…N120)
+        'Pueblo.Inquietud.',      # v6.189 — los vecinos inquietos del 120 (Pueblo.Inquietud.{NPC}{1,2})
     }
     m['claves_faltantes_es'] = sorted(p for p in pedidas if p not in es and p not in BASES_DINAMICAS)
     m['claves_faltantes_es_n'] = len(m['claves_faltantes_es'])

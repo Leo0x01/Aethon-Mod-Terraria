@@ -43,8 +43,8 @@ mp_spec.loader.exec_module(mp)
 d = open(TMOD, "rb").read()
 tmlver, name, ver, entries, tend, fsize = mp.parse(TMOD)
 print(f"(0) {name} v{ver} · tML {tmlver} · {len(entries)} entradas · {fsize:,} B")
-if ver != "6.188":
-    print("VERSIÓN MAL — no es la 6.188"); sys.exit(1)
+if ver != "6.189":
+    print("VERSIÓN MAL — no es la 6.189"); sys.exit(1)
 if len(entries) < 500:
     print(f"¡CÁSCARA VACÍA! solo {len(entries)} entradas"); sys.exit(1)
 
@@ -98,12 +98,21 @@ firmas = [
     "AnilloCuadrado", "BrumaNacimientoIraProjectile", "RegaloDeEntradaSistema",
     # v6.189 — LOS COMENTARIOS POR JEFE · EL GUARDIÁN EN LA VITRINA · LAS SOMBRAS v2
     "DecirLoDelJefe", "RegistrarDevoradoParaElInterior",
-    "DeDespertar", "AnclaSombra", "FASE_LATIGO", "TickAnio", "_sombraCuarentenaHasta",
+    "DeDespertar", "AnclaSombra", "FASE_LATIGO", "TickAnio", "SombraCuarentenaRestante", "NodosBrazo",
     "ProbabilidadGigante", "AnillosDeSolDe", "EsEstrellaHija", "ContarSolLanzado",
     "SolesDesdeLaGigante", "AnillosSolaresHijosGlobalProjectile", "AvisoOjosMaxDado",
     "AvisoNoConsagradoDado", "PaqueteDeEstrellas",  # v6.189 — LEGADO: las clases de los paquetes viven para las partidas viejas (ya NO se venden)
     "GiganteEstalla", "BrumaNovaGiganteProjectile", "ZonaEstallidoGiganteProjectile", "PolvoEstrellaVacio",
     "BarraInteriorGlobal", "Compacto", "tomoDeEntrada",
+    # v6.189 (lote 2) — EL ARSENAL DEL SELLADO · LAS DOS ARMAS NUEVAS · EL LORE 120
+    # (el nombre del ARCHIVO no vive en la DLL — firman sus 15 clases)
+    "GiganteEsclavaSelladaProjectile", "TelegrafoSelladoProjectile",
+    "EstrellaHijaSelladaProjectile", "TormentaSolarSelladoProjectile", "AnilloPruebasSelladoProjectile",
+    "MiradaSelladaProjectile", "ChispaSelladaProjectile", "DimensionNegraSelladaProjectile",
+    "CometaEclipseSelladoProjectile", "OchoSelladoProjectile", "SelloInvertidoSelladoProjectile",
+    "RunaSpiralSelladaProjectile", "PaginaArrancadaSelladaProjectile", "AtaqueSellado",
+    "ElegirAtaque", "PuebloInquietudNPC", "LoreHabla19", "SuspiroDelCristal",
+    "SolCoronado", "SolCoronadoProjectile", "SolCoronadoNovaProjectile",
     # LO QUE VIVE DE SIEMPRE (no-regresión)
     "FaucesGlobalNPC", "ArrancarPrimeraCena", "PrimeraCenaPendiente",
     "FauceDevoradorProjectile", "PrimeraCenaProjectile",
@@ -146,6 +155,9 @@ muertas = [
     "FactorIra", "TbDelModo", "_muereHaz",
     # v6.189 — la frase única para todos murió · el destello central y el ImpactFlash de la Gigante también
     "DecirLoDelDevoramundo", "GiganteRoja.Dibujo.ImpactFlash", "ClaveDeSabor",
+    # v6.189 (lote 2) — el reloj ABSOLUTO de la cuarentena murió (remanente persistido
+    #     en el alma del libro) · el FSM mató los cooldowns del jefe
+    "_sombraCuarentenaHasta", "_anilloCooldown", "_actoTick",
 ]
 viven = [m for m in muertas if vive(m)]
 chk(not viven, f"muertas {len(muertas) - len(viven)}/{len(muertas)}"
@@ -169,7 +181,8 @@ nuevas = ["EstrellaFugazConsagrada: {", "BocadoEstrellas:", "CieloEstrellas:",
           "Estrella: {", "N120:", "Proxima Forma (Despertar {0})", "TintaConGrimorio:",
           "TomoConsagrado:", "YaLlevasElLibro:", "TomoYaConsumido:",
           "BastonDeLaGiganteRoja: {", "GiganteRojaProjectile.DisplayName:",
-          "BrumaNacimientoIraProjectile.DisplayName:", "Paquete10Estrellas: {", "Paquete100Estrellas: {"]
+          "BrumaNacimientoIraProjectile.DisplayName:", "Paquete10Estrellas: {", "Paquete100Estrellas: {",
+          "SuspiroDelCristal: {", "SolCoronado: {", "LoreHabla19:", "Inquietud: {"]
 # la clave de entrada vive en BLOQUE (\tEntrada: {) o en PUNTO (Entrada.Tomo:)
 # — el build de tML normaliza la fuente: las DOS formas son la misma clave
 def clave_entrada_viva(txt):
@@ -315,7 +328,9 @@ chk("RegisterItemAnimation" not in efs and "Main.itemAnimations[ItemID.FallenSta
     and "VFXCore.RestaurarLoteVanilla();" in efs and "Main.GlobalTimeWrappedHourly * 60f / 80f" not in efs,
     "LA ESTRELLA FUGAZ: EL ASSET DE VANILLA CON SU ANIMACIÓN (8 frames · 5 t · ping-pong por slot) · SUS 7 COPIAS · EL BRILLO DE SOLES RÚNICOS")
 import glob, os as _os
-for wav in ["GiganteNace","GiganteEncoge","GiganteFrenesi","GiganteOnda","GiganteEstalla"]:
+for wav in ["GiganteNace","GiganteEncoge","GiganteFrenesi","GiganteOnda","GiganteEstalla",
+            "SuspiroDisparo","SolCoronadoDisparo","SolCoronadoNova",
+            "Sellado_Telegrafo","Sellado_Latigazo","Sellado_Implosion","Sellado_Fase","Sellado_Rayo"]:
     ruta = f"{FUENTE}/Content/Sounds/{wav}.wav"
     chk(_os.path.exists(ruta) and _os.path.getsize(ruta) > 1000, f"EL SONIDO {wav}.wav existe y pesa")
 fau = leo("Content/Globals/FaucesGlobalNPC.cs")
@@ -325,14 +340,15 @@ chk("DecirLoDelJefe(npc, _cenaPortador);" in fau and "DecirLoDelDevoramundo" not
 eco = leo("Content/Systems/EcoSistema.cs")
 chk("Eco.VozJefe." in eco, "LA VOZ PROPIA DE CADA JEFE VIVE EN EL ECO (Eco.VozJefe.{Jefe})")
 som = leo("Content/Projectiles/Sombras/SombraPaginaProjectile.cs")
-chk("DeDespertar" in som and "FASE_LATIGO" in som and "n.lifeMax * 0.02f" in som and "if (t >= 300f)" in som,
-    "LAS SOMBRAS DEL 119/120: ancladas 5 s · 2 % de la vida máxima por segundo")
+chk("DeDespertar" in som and "FASE_LATIGO" in som and "n.lifeMax * 0.02f" in som
+    and "if (t >= 300) Projectile.Kill();" in som and "Projectile.ai[2] % 3f != 0f" in som,
+    "LAS SOMBRAS DEL 119/120: ancladas 5 s · 2 % de la vida máxima por segundo · el paso UNA VEZ POR TICK (v6.189)")
 sl = leo("Content/VFX/SombrasLib.cs")
 chk("bool reiniciar = Main.GameUpdateCount - esp.UltimoFrame > 2" in sl, "LA ESPINA VIEJA MUERE (el nacimiento estirado)")
 gri = leo("Content/Weapons/GrimoireEternal.cs")
-chk("_sombraCuarentenaHasta = Main.GameUpdateCount + 36000ul" in gri and "ContarSolLanzado(player);" in gri
+chk("SombraCuarentenaRestante = CuarentenaSombraTicks;" in gri and "ContarSolLanzado(player);" in gri
     and "sombra.AnclaSombra = pos;" in gri and "int vidaSombras = 300;" in gri,
-    "LA CUARENTENA DE 10 MIN · EL CONTADOR DE SOLES · EL ANCLA DE LAS SOMBRAS")
+    "LA CUARENTENA DE 10 MIN PERSISTIDA (remanente en el alma — la letra: «no vuelve a salir») · EL CONTADOR DE SOLES · EL ANCLA DE LAS SOMBRAS")
 tor = leo("Content/Projectiles/Cosmic/TormentaNebularProjectile.cs")
 chk("ProbabilidadGigante(solesDesdeLaGigante)" in leo("Content/Systems/DespertarGrimorio.cs")
     and "AnillosDeSolDe(Projectile.identity + 1)" in tor and "SolesDesdeLaGigante = 0" in tor,
@@ -362,6 +378,29 @@ wd = leo("Content/Projectiles/Cosmic/WhiteDwarfProjectile.cs")
 ds = leo("Content/Projectiles/Cosmic/DeadStarProjectile.cs")
 chk("heredada ? 600f : 420f" in wd and "if (Projectile.ai[2] > 0f)" in ds,
     "LA ENANA Y LA MUERTA SIGUEN (seguimiento heredado)")
+
+# ════════════════════════════════════════════════════════════════
+#  v6.189 (lote 2): EL SELLADO · LAS DOS ARMAS NUEVAS · LOS BRAZOS
+# ════════════════════════════════════════════════════════════════
+sel = leo("Content/NPCs/AethonSellado.cs")
+chk('MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");' in sel and "ElegirAtaque(" in sel
+    and "PROB_COMBO = 0.65f" in sel and "AtaqueSellado" in sel and "_ojoArde" in sel,
+    "LA COREOGRAFÍA DEL SELLADO: FSM (ElegirAtaque · combo 0,65 · nunca repite) + SU MÚSICA + el ojo que arde")
+chk(any("AethonSellado.ogg" in k for k in bl), "LA BANDA SONORA DEL SELLADO vive en el .tmod")
+chk("HablarAlPortador" in fauces and 'Armas.GuardianDetenido"), color)' not in fauces,
+    "EL GUARDIÁN DE LA MAZMORRA HABLA FLOTANDO (EcoLib — la letra: nunca el chat)")
+chk("NodosBrazo" in som and "LatigoMinTicks" in som,
+    "LOS BRAZOS DEL DOCTOR OCTOPUS (5 nodos · latigazo 1,4–2 s — la letra)")
+somx = leo("Content/Projectiles/Cosmic/SolCoronadoProjectile.cs")
+chk("NubesCorona" in somx and "Arcos" in somx and "BrumaFX" in somx
+    and "RuneSunRenderer.DrawSunBody" in somx,
+    "EL SOL CORONADO: la bruma de la corona DETRÁS del sol + los arcos solares")
+sus = leo("Content/Weapons/Suspiro/SuspiroDelCristal.cs")
+chk("EstrellaGrimorioProjectile" in sus and "SuspiroDisparo" in sus,
+    "EL SUSPIRO DISPARA LA ESTRELLA BÁSICA DEL GRIMORIO CON SU SONIDO")
+for nuevo in ("SuspiroDelCristal", "SolCoronado"):
+    nn = [k for k in bl if nuevo in k and k.endswith(".rawimg")]
+    chk(len(nn) == 1, f"el PNG de {nuevo} vive en el .tmod: {len(nn)}/1")
 
 # ════════════════════════════════════════════════════════════════
 print()

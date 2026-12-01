@@ -382,6 +382,36 @@ namespace AethonMod.Content.Systems
                     case 12:
                     {
                         if (_ticks < 30) return;
+                        // v6.189 — LIMPIAR ANTES DE E2: el muñeco del E1 sigue VIVO a 300 px
+                        //     en el MISMO sitio (DummyNegro no muere solo) — la estrella al 0
+                        //     golpeaba AL VIEJO primero (foreach) y el veredicto leía al nuevo
+                        //     intacto a 5000. E1 y E3 ya limpiaban; E2 no.
+                        MatarTodoCosmico();
+                        // v6.189 — LA FAUNA DEL SPAWN: los critters del mundo nuevo (lifeMax=5)
+                        //     son GOLPEABLES por la puerta de vanilla (la letra v6.188) — un
+                        //     conejo en el corredor interceptaba la estrella al 0 antes del
+                        //     muñeco. El banco despeja la fauna alrededor (mundo de pruebas).
+                        for (int i = 0; i < Main.maxNPCs; i++)
+                        {
+                            NPC n = Main.npc[i];
+                            if (n != null && n.active && Vector2.Distance(n.Center, yo.Center) < 700f)
+                                n.active = false;
+                        }
+                        // v6.189 — EL PASILLO DEL E2: el mundo del banco NACE vacío en cada
+                        //     sandbox (el viejo World.wld murió) y la estrella al 0 vuela RECTA
+                        //     con tileCollide — una colina en el spawn la mata antes del muñeco
+                        //     (falso negativo de geometría, no del mod). Se despeja el corredor
+                        //     de 6 tiles de alto hasta el muñeco (sin drops, sin sincronizar:
+                        //     aquí no hay clientes de verdad).
+                        Point anclaE2 = yo.Center.ToTileCoordinates();
+                        for (int dx = -2; dx <= 24; dx++)
+                            for (int dy = -3; dy <= 4; dy++)
+                            {
+                                int tx = anclaE2.X + dx, ty = anclaE2.Y + dy;
+                                if (tx < 10 || ty < 10 || tx >= Main.maxTilesX - 10 || ty >= Main.maxTilesY - 10) continue;
+                                if (WorldGen.SolidTile(tx, ty))
+                                    WorldGen.KillTile(tx, ty, noItem: true);
+                            }
                         Vector2 posMuneco = yo.Center + new Vector2(300f, 0f);
                         int idxM = NPC.NewNPC(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
                             (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>());
@@ -389,14 +419,22 @@ namespace AethonMod.Content.Systems
                         _munecoE2 = Main.npc[idxM];
                         _munecoE2.lifeMax = 5000; _munecoE2.life = 5000;
                         _munecoE2.velocity = Vector2.Zero;
-                        Vector2 rumbo = (posMuneco - yo.Center).SafeNormalize(Vector2.UnitX);
+                        _munecoE2.noGravity = true;   // v6.189: sin caída — el muñeco se queda EN la línea de fuego
+                        _munecoE2.noTileCollide = true;
+                        // v6.189 — LA PUNTERÍA REAL: NewNPC centra y asienta al muñeco (quedó
+                        //     22 px fuera de la línea teórica) y su IA lo re-asienta cada tick.
+                        //     La estrella al 0 vuela RECTA: se apunta al CENTRO REAL del muñeco
+                        //     ya nacido, no a la posición teórica.
+                        Vector2 rumbo = (_munecoE2.Center - yo.Center).SafeNormalize(Vector2.UnitX);
                         int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
                             yo.Center, rumbo * 12f,
                             ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
                             60, 0f, Main.myPlayer, 0f, 777f, 0f);
                         if (idxE < 0) { Decir("E2-FALLO: la estrella no nació"); _fase = 9; return; }
                         _estrellaE2 = Main.projectile[idxE];
-                        Decir("E2-INVOCACIÓN: estrella al 0 whoAmI=" + idxE + " · tileCollide=" + Main.projectile[idxE].tileCollide);
+                        Decir("E2-INVOCACIÓN: estrella al 0 whoAmI=" + idxE + " · tileCollide=" + Main.projectile[idxE].tileCollide
+                            + " · muñeco en (" + (int)_munecoE2.Center.X + "," + (int)_munecoE2.Center.Y + ")"
+                            + " · estrella en (" + (int)_estrellaE2.Center.X + "," + (int)_estrellaE2.Center.Y + ")");
                         _fase = 13;
                         _ticks = 0;
                         return;
@@ -404,6 +442,17 @@ namespace AethonMod.Content.Systems
 
                     case 13:
                     {
+                        // v6.189 — EL MUÑECO EN LA LÍNEA: su propia IA lo asienta al terreno
+                        //     (quedó 22 px fuera de la línea de fuego y el E2 daba un falso
+                        //     negativo). Mientras vuela la estrella, el banco lo sostiene EN
+                        //     la trayectoria — el banco mide la ESTRELLA, no la física del
+                        //     muñeco de pruebas.
+                        if (_munecoE2 != null && _munecoE2.active && _estrellaE2 != null && _estrellaE2.active)
+                        {
+                            _munecoE2.position = new Vector2(_munecoE2.position.X,
+                                _estrellaE2.Center.Y - _munecoE2.height * 0.5f);
+                            _munecoE2.velocity = Vector2.Zero;
+                        }
                         if (_ticks < 120) return;   // vuelo + contacto
                         bool munecoVivo = _munecoE2 != null && _munecoE2.active;
                         bool golpeo = munecoVivo && _munecoE2.life < _munecoE2.lifeMax;

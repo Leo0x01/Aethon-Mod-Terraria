@@ -336,7 +336,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
         /// círculo de bruma ×2 (el exterior rojo de la gigante, el interior
         /// violeta del vacío) + las partículas + las runas de eco + el golpe
         /// de cámara. La zona de daño nace SOLO en la autoridad (el dueño
-        /// resuelve los golpes); el visual nace en cada pantalla.</summary>
+        /// resuelve los golpes); la NOVA DE BRUMA es un proyectil SINCRONIZADO
+        /// y nace TAMBIÉN en el servidor (v6.189: nació solo en cliente — en
+        /// MP nadie la veía y el banco E3 la exigía en el headless; su AI ya
+        /// se calla sola en servidor). El «return» de abajo solo protege las
+        /// PARTÍCULAS y las runas (no hay motor de partículas en dedicado).</summary>
         private void Estallar()
         {
             if (Projectile.owner == Main.myPlayer)
@@ -347,11 +351,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     Math.Max(1, DanoFrenesi), 0f, Projectile.owner,
                     RADIO_ESTALLIDO, T_ZONA, Projectile.identity % 9973 + 1f);
             }
-            if (Main.netMode == NetmodeID.Server) return;
-
             Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero,
                 ModContent.ProjectileType<BrumaNovaGiganteProjectile>(), 0, 0f, Projectile.owner,
                 RADIO_NOVA, 0f, Projectile.identity % 9973 + 1f);
+            if (Main.netMode == NetmodeID.Server) return;
+
             global::AethonMod.Content.Particles.ParticlePresets.Explosion(Projectile.Center, 540f, 64,
                 new Color(255, 245, 200), new Color(255, 90, 20), 54);
             global::AethonMod.Content.Particles.ParticlePresets.RingPulse(Projectile.Center, 620f,

@@ -51,13 +51,119 @@ namespace AethonMod.Content.NPCs
     //   · 5 SOMBRAS (furia 40 %) → FASE 2: LA IRA DE UN SER EXTERIOR —
     //     un ojo colosal que la persigue LENTAMENTE al jugador.
     //   · 10 SOMBRAS (furia 90 %) → FASE 3: LA SEGUNDA IRA.
-    //   · LA COREOGRAFÍA (el resto de la pelea): TRES actos que se
-    //     turnan — EL VUELO DE DOS TIEMPOS (el libro mira a dónde va y
-    //     luego va, escupiendo la pareja dorada/violeta), EL CORO DE
-    //     LOS ONCE OJOS (los ojos se hinchan uno a uno y disparan el
-    //     arsenal del Recuerdo) y EL TELETRANSPORTE EN BRUMA (el libro
-    //     se exhala, desaparece y reaparece en otro flanco).
+        //   · LA COREOGRAFÍA (el resto de la pelea): v6.189 la REGENERA
+        //     por completo — ver LA TABLA DOCUMENTAL de abajo.
+        //
+        //  ═══ v6.189 — LA COREOGRAFÍA REGENERADA (la letra, sesión
+        //  actual: «regenera la coreografia para el jefe de Aethon
+        //  Sellado usando ahora todo el arcenal que tiene el grimorio
+        //  asi como nuevos ataques que puedas crear usando nuestras
+        //  librerias y herramientas, y ataques usandos las armas que
+        //  existen en el mod que no seran activadas para el jugador, se
+        //  creativo con el proceso») ═══
+        //
+        //  EL FSM: cada ataque vive en TRES tiempos — TELEGRAFIADO (el
+        //  aviso honesto: 45/36/30 t según la fase coreográfica; el
+        //  combo de la fase 3 lo abrevia a 18 t), EJECUCIÓN (la
+        //  duración de la tabla) y RECUPERACIÓN (48/36/24 t). La fase
+        //  coreográfica mide la VIDA (life·100 > 66·lifeMax → 1 · > 33
+        //  → 2 · si no 3) y NO toca las fases de las sombras ni el
+        //  ciclo de vida (invocación, iras, rebaño, muerte: INTACTOS).
+        //  NUNCA se repite el último ataque (ElegirAtaque lo excluye —
+        //  el espejo del sim lo verifica). En la fase 3, tras la
+        //  recuperación, PROB_COMBO = 0,65 encadena otro ataque con
+        //  telegrafo corto. El cruce del 66 %/33 % detona LA
+        //  TRANSICIÓN: 90 t invulnerable + telegrafo gigante (anillo
+        //  carmín + onda en PreDraw) + Sellado_Fase — sin chat.
+        //
+        //  LA TABLA DOCUMENTAL (ataque · fases · telegrafo t · daño
+        //  × npc.damage · fuente · ejecución t):
+        //  · GiganteEsclava · 1/2/3 · 45/36/30 · 0,55 · arsenal del
+        //    grimorio (arma sellada — NO se activa para el jugador) ·
+        //    75 — implota al nacer; F3: la segunda por el otro flanco.
+        //  · EstrellaHija · 1/2/3 · 45/36/30 · 0,45 · arsenal del
+        //    grimorio (arma sellada) · 75 — 3/4/5 hijas nacen de la
+        //    corona, una cada 12 t, cada una de un ojo distinto.
+        //  · TormentaSolar · 1/2/3 · 45/36/30 · 0,42 · arsenal del
+        //    grimorio (arma sellada) · 100 — 10/14 estocadas llueven
+        //    del cielo sobre la presa, cada 6 t.
+        //  · AnilloPruebas · 1/2/3 · 45/36/30 · 0,40 · arsenal del
+        //    grimorio (arma sellada) · 70 — 10 sellos CIERRAN el cerco
+        //    alrededor de la presa, cada 2 t.
+        //  · Mirada · 1/2/3 · 45/36/30 · 0,48 · arsenal del grimorio
+        //    (arma sellada) · 85 — el rayo del ojo del dios; F3: la
+        //    segunda mirada a los 48 t (Sellado_Rayo al disparar).
+        //  · LluviaChispas · 1/2/3 · 45/36/30 · 0,32 · NUEVO (el dios
+        //    dirige la lluvia: 22 chispas escalonadas, 1 cada 3 t) · 75.
+        //  · DimensionNegra · 2/3 · 36/30 · 0,50 · arsenal del grimorio
+        //    (arma sellada) · 90 — se abre BAJO la presa; F3: la
+        //    segunda a los 40 t.
+        //  · CometaEclipse · 2/3 · 36/30 · 0,55 · arsenal del grimorio
+        //    (arma sellada) · 100 — 5/7 cometas en diagonal desde lo
+        //    alto, cada 12 t.
+        //  · OchoSellado · 2/3 · 36/30 · 0,42 · arsenal del grimorio
+        //    (arma sellada) · 85 — 8 sellos en rosa alrededor del dios
+        //    (el ocho de la infinidad), cada 4 t (Sellado_Rayo).
+        //  · SelloInvertido · 2/3 · 36/30 · 0,45 · arsenal del grimorio
+        //    (arma sellada) · 70 — se dibuja bajo la presa y se invierte;
+        //    F3: el segundo a los 36 t.
+        //  · PaginaArrancada · 2/3 · 36/30 · 0,50 · arsenal del grimorio
+        //    (arma sellada) · 90 — 2/3 páginas del libro que se
+        //    re-anclan (Sellado_Latigazo al lanzar), cada 24 t.
+        //  · CoroDeLosOnce · 2/3 · 36/30 · propio (ojo-minion + 0,60 el
+        //    estallido canónico) · EXISTENTE (el coro v6.180/v6.184) ·
+        //    140 — andanadas cada 45 t; a la tercera, la luz canónica.
+        //  · RuedaSolar · 1/2/3 · 45/36/30 · propio (0,55 el haz · 0,42
+        //    los rayos) · EXISTENTE (el anillo v6.183) · 105 — el FSM
+        //    engancha el arranque (60 t) + la servida (42 t).
+        //  · LaPareja · 1/2/3 · 45/36/30 · 0,40 · EXISTENTE
+        //    (DispararLaPareja) · 80 — tres andanadas (0/25/50 t).
+        //  · Teletransporte · 1/2/3 · 45/36/30 · — (reposiciona) ·
+        //    EXISTENTE (la bruma) · 30.
+        //  Los sonidos puntuales (Sellado_Implosion · Sellado_Rayo ·
+        //  Sellado_Latigazo) suenan SIEMPRE desde el NPC, al lanzar el
+        //  Spawn correspondiente — nunca desde Draw (la casa).
     // ======================================================================
+    //  v6.189 — EL REPARTO DE LA COREOGRAFÍA (la letra: «regenera la
+    //  coreografia para el jefe de Aethon Sellado usando ahora todo el
+    //  arcenal que tiene el grimorio asi como nuevos ataques que puedas
+    //  crear usando nuestras librerias y herramientas, y ataques
+    //  usandos las armas que existen en el mod que no seran activadas
+    //  para el jugador, se creativo con el proceso»): los QUINCE
+    //  papeles del FSM — el orden de las filas de PESOS es ESTE orden
+    //  menos Ninguno (el espejo del sim lo verifica por regex).
+    // ======================================================================
+
+    /// <summary>Los ataques del FSM de la coreografía del dios sellado.</summary>
+    public enum AtaqueSellado : byte
+    {
+        Ninguno = 0,          // el vacío entre ataques
+        GiganteEsclava,       // arsenal: la esclava colosal que implota
+        EstrellaHija,         // arsenal: las hijas-estrella de la corona
+        TormentaSolar,        // arsenal: la tormenta que llueve del cielo
+        AnilloPruebas,        // arsenal: el cerco de diez sellos
+        Mirada,               // arsenal: el rayo del ojo del dios
+        LluviaChispas,        // nuevo: la lluvia de 22 que dirige el dios
+        DimensionNegra,       // arsenal: la dimensión que se abre (F2+)
+        CometaEclipse,        // arsenal: los cometas del eclipse (F2+)
+        OchoSellado,          // arsenal: el ocho de los rayos (F2+)
+        SelloInvertido,       // arsenal: el sello que se invierte (F2+)
+        PaginaArrancada,      // arsenal: las páginas que se re-anclan (F2+)
+        CoroDeLosOnce,        // existente: el coro + la luz canónica (v6.180)
+        RuedaSolar,           // existente: el anillo solar de la fase (v6.183)
+        LaPareja,             // existente: la pareja dorada/violeta
+        Teletransporte        // existente: el teletransporte en bruma
+    }
+
+    /// <summary>Los tres tiempos de cada ataque del FSM: se AVISA, se
+    /// EJECUTA y se RECUPERA.</summary>
+    public enum FaseAtaque : byte
+    {
+        Telegrafiado,   // el aviso honesto (45/36/30 t por fase)
+        Ejecucion,      // el ataque vive (la duración de la tabla)
+        Recuperacion    // el dios recobra el aliento (48/36/24 t)
+    }
+
     public class AethonSellado : ModNPC
     {
         // ═══ LOS ESTADOS ═══
@@ -111,13 +217,25 @@ namespace AethonMod.Content.NPCs
         private int SombrasMeta => Math.Min(10, 1 + (int)(Furia * 10f));
 
         // ═══ LA COREOGRAFÍA (campos vivos — viajan en la instancia) ═══
-        private Vector2 _rumboElegido;        // el vuelo de dos tiempos
+        // v6.189 — EL FSM DE TRES TIEMPOS (la letra: «regenera la
+        //     coreografia…»): los compases de los actos (los cooldowns
+        //     de la pareja/coro/bruma y el _acto giratorio) MUEREN —
+        //     ahora cada ataque se ELIGE por peso, se AVISA, se EJECUTA
+        //     y se RECUPERA. Los campos NO se serializan: el cable de
+        //     red que ya existe (ai[0] = Estado · ai[1] = T) queda
+        //     INTACTO y el FSM corre server-side, igual que corría el
+        //     _acto viejo.
+        private Vector2 _rumboElegido;        // el flanco vivo del vuelo
         private float _rumboTiempo;
-        private int _cooldownPar;             // la pareja dorada/violeta
-        private int _cooldownOjo;             // el coro de los once
-        private int _cooldownTp;              // el teletransporte en bruma
-        private byte _acto = 1;               // 0 vuelo · 1 coro · 2 bruma
-        private int _actoTick;
+        private AtaqueSellado _ataqueActual = AtaqueSellado.Ninguno;
+        private FaseAtaque _faseAtaque = FaseAtaque.Recuperacion;
+        private int _ataqueTimer;             // el reloj del tiempo actual
+        private AtaqueSellado _ultimoAtaque = AtaqueSellado.Ninguno;
+        private int _telegrafoTicks;          // el aviso que corre ahora
+        private int _chispasLanzadas;         // la lluvia de 22, contada
+        private int _ojoArde;                 // la cuenta atrás del ojo ardiendo
+        private int _transicionT;             // los 90 t del cruce de fase
+        private int _faseCoreoVista = 1;      // la fase coreográfica vista
         private int _ojoHablante;             // el ojo que dispara ahora
         private int _sombrasVivas;            // el rebaño de la página
         private int _tickRebaño;
@@ -131,11 +249,125 @@ namespace AethonMod.Content.NPCs
         //     con este anillo»): UN anillo por FASE — 1: LA RUEDA DE
         //     RAYOS · 2: LA ENERGÍA CONCENTRADA · 3: la concentrada +
         //     EL DIOS PERSIGUE a la presa unos segundos ═══
-        private int _anilloCooldown = 420;       // el compás del ataque
         private byte _anilloEstado;              // 0 quieto · 1 EL ARRANQUE (girando) · 2 la servida
         private int _anilloT;                    // el reloj del ataque
         private float _anilloGiro;               // el ángulo compartido — se ACelera girando
         private int _anilloPersecucion;          // F3: los ticks de la cacería
+
+        // ═══ v6.189 — LOS PESOS DE LA COREOGRAFÍA (la letra: «se
+        //     creativo con el proceso»): quince filas (UNA POR ATAQUE,
+        //     el ORDEN del enum menos Ninguno) × las tres fases
+        //     coreográficas. Fase 1 = el catecismo (los sellos mayores
+        //     duermen: peso 0); fase 3 = el frenesí (las páginas
+        //     arrancadas mandan). EL ESPEJO — tools/
+        //     sim_coreografia_sellado_v6189.py — LEE esta tabla por
+        //     regex y grita si alguien la toca ═══
+        private static readonly float[,] PESOS = new float[,]
+        {
+            // 0  GiganteEsclava  — la esclava colosal que implota
+            { 16f, 12f, 10f },
+            // 1  EstrellaHija    — las hijas-estrella de la corona
+            { 16f, 12f, 10f },
+            // 2  TormentaSolar   — la tormenta que llueve del cielo
+            { 14f, 12f, 10f },
+            // 3  AnilloPruebas   — el cerco de diez sellos
+            { 14f, 8f, 6f },
+            // 4  Mirada          — el rayo del ojo del dios
+            { 14f, 10f, 10f },
+            // 5  LluviaChispas   — la lluvia de 22 dirigida por el dios
+            { 12f, 10f, 8f },
+            // 6  DimensionNegra  — la dimensión que se abre (F2+)
+            { 0f, 10f, 10f },
+            // 7  CometaEclipse   — los cometas del eclipse (F2+)
+            { 0f, 12f, 12f },
+            // 8  OchoSellado     — el ocho de los rayos (F2+)
+            { 0f, 12f, 12f },
+            // 9  SelloInvertido  — el sello que se invierte (F2+)
+            { 0f, 10f, 12f },
+            // 10 PaginaArrancada — las páginas que se re-anclan (F2+)
+            { 0f, 12f, 14f },
+            // 11 CoroDeLosOnce  — el coro de la corona (F2+)
+            { 0f, 10f, 10f },
+            // 12 RuedaSolar     — el anillo solar de la fase
+            { 10f, 8f, 8f },
+            // 13 LaPareja       — la pareja dorada/violeta
+            { 12f, 8f, 6f },
+            // 14 Teletransporte — la bruma del interior
+            { 6f, 5f, 4f },
+        };
+
+        /// <summary>v6.189 — la probabilidad de ENCADENAR en la fase 3:
+        /// tras la recuperación, PROB_COMBO engancha otro ataque con
+        /// telegrafo corto (18 t) — el frenesí del grimorio.</summary>
+        private const float PROB_COMBO = 0.65f;
+
+        // ═══ v6.189 — LA ELECCIÓN (FUNCIÓN PURA — la MISMA lógica porta
+        //     el espejo tools/sim_coreografia_sellado_v6189.py): pesos
+        //     por fase, EXCLUYE el último ataque (nunca se repite),
+        //     normaliza y tira el dado ═══
+        public static AtaqueSellado ElegirAtaque(int fase, AtaqueSellado ultimo, float dado)
+        {
+            // Math.Clamp de enteros (MathHelper.Clamp de FNA solo tiene float → CS0266)
+            int col = Math.Clamp(fase, 1, 3) - 1;   // fase 1/2/3 → col 0/1/2
+            int filas = PESOS.GetLength(0);
+            // EL DADO vive en [0,1): la tirada cae dentro de la mesa
+            float tirada = MathHelper.Clamp(dado, 0f, 0.999999f);
+            float total = 0f;
+            for (int i = 1; i <= filas; i++)
+                if ((AtaqueSellado)i != ultimo) total += PESOS[i - 1, col];
+            // LA CERRADURA DE EMERGENCIA (mesa vacía — con la tabla de la
+            // casa no ocurre, pero la función es PURA y debe ser total)
+            if (total <= 0f)
+            {
+                for (int i = 1; i <= filas; i++)
+                    if ((AtaqueSellado)i != ultimo && PESOS[i - 1, col] > 0f)
+                        return (AtaqueSellado)i;
+                return AtaqueSellado.GiganteEsclava;
+            }
+            tirada *= total;
+            float acumulado = 0f;
+            for (int i = 1; i <= filas; i++)
+            {
+                if ((AtaqueSellado)i == ultimo) continue;
+                acumulado += PESOS[i - 1, col];
+                if (tirada < acumulado) return (AtaqueSellado)i;
+            }
+            return AtaqueSellado.GiganteEsclava;   // la deriva del float
+        }
+
+        /// <summary>El aviso por fase coreográfica (45/36/30 t — ≥ 0,5 s:
+        /// la casa exige el telegrafo honesto).</summary>
+        private static int TelegrafoPorFase(int fase)
+            => fase >= 3 ? 30 : fase == 2 ? 36 : 45;
+
+        /// <summary>El aliento por fase (48/36/24 t).</summary>
+        private static int RecuperacionPorFase(int fase)
+            => fase >= 3 ? 24 : fase == 2 ? 36 : 48;
+
+        /// <summary>La duración de la EJECUCIÓN por ataque (documentada
+        /// en la tabla documental de la cabecera).</summary>
+        private static int DuracionDelAtaque(AtaqueSellado a)
+        {
+            switch (a)
+            {
+                case AtaqueSellado.GiganteEsclava: return 75;
+                case AtaqueSellado.EstrellaHija: return 75;
+                case AtaqueSellado.TormentaSolar: return 100;
+                case AtaqueSellado.AnilloPruebas: return 70;
+                case AtaqueSellado.Mirada: return 85;
+                case AtaqueSellado.LluviaChispas: return 75;
+                case AtaqueSellado.DimensionNegra: return 90;
+                case AtaqueSellado.CometaEclipse: return 100;
+                case AtaqueSellado.OchoSellado: return 85;
+                case AtaqueSellado.SelloInvertido: return 70;
+                case AtaqueSellado.PaginaArrancada: return 90;
+                case AtaqueSellado.CoroDeLosOnce: return 140;
+                case AtaqueSellado.RuedaSolar: return 105;   // arranque 60 + servida 42 + margen
+                case AtaqueSellado.LaPareja: return 80;
+                case AtaqueSellado.Teletransporte: return 30;
+                default: return 30;
+            }
+        }
 
         public override void SetStaticDefaults()
         {
@@ -161,7 +393,11 @@ namespace AethonMod.Content.NPCs
             NPC.DeathSound = SoundID.NPCDeath1;
             if (!Main.dedServ)
                 NPC.BossBar = ModContent.GetInstance<BarraAethonSellado>();
-            Music = MusicID.LunarBoss;
+            // v6.189 — LA PISTA PROPIA: la Luna vanilla muere — el dios
+            // sellado tiene SU música (AethonMod/Music/AethonSellado.ogg
+            // — la convención de SubmundoGrimorio.cs y
+            // OleadaHambreMusica.cs).
+            Music = MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry entry)
@@ -305,89 +541,116 @@ namespace AethonMod.Content.NPCs
             //     (la cacería de los TRES anillos persigue de verdad) ──
             MoverElAnillo(presa);
 
-            // ── LOS TRES ACTOS (la coreografía) ──
-            if (++_actoTick > (Fase >= 2 ? 300 : 380)) { _actoTick = 0; _acto = (byte)((_acto + 1) % 3); }
+            // ── v6.189 — EL FSM DE LA COREOGRAFÍA (la letra: «regenera
+            //     la coreografia… usando ahora todo el arcenal que tiene
+            //     el grimorio…»): los TRES actos giratorios MURIERON —
+            //     ahora cada ataque se ELIGE (PESOS por fase), se AVISA
+            //     (telegrafo), se EJECUTA y se RECUPERA. La fase
+            //     coreográfica mide la VIDA, no las sombras: el ciclo de
+            //     vida (iras, rebaño, muerte) queda INTACTO ──
+            if (_ojoArde > 0) _ojoArde--;   // el arder decae (la transición lo reescribe)
 
-            switch (_acto)
+            int faseCoreo = NPC.life * 100 > 66 * NPC.lifeMax ? 1
+                : NPC.life * 100 > 33 * NPC.lifeMax ? 2 : 3;
+
+            if (_transicionT > 0)
             {
-                // ══ ACTO 1 — EL VUELO DE DOS TIEMPOS (mira a dónde va
-                //     y LUEGO va — la esencia del grimorio volador) ══
-                case 0:
+                // ══ LA TRANSICIÓN DE FASE (el cruce del 66 %/33 % de la
+                //     vida): 90 t de inviolabilidad + EL TELEGRAFO
+                //     GIGANTE (el anillo carmín grande + la onda de
+                //     PreDraw) + el rugido Sellado_Fase. NADA de chat: el
+                //     cine del dios habla solo (la casa lo manda así) ══
+                _transicionT--;
+                _ojoArde = _transicionT;      // la cuenta atrás del dibujo
+                NPC.dontTakeDamage = true;
+                NPC.velocity *= 0.90f;        // el dios SE PLANTA
+                if (_transicionT == 0)
                 {
-                    _rumboTiempo--;
-                    if (_rumboTiempo <= 0)
-                    {
-                        // PRIMERO MIRA: elige un flanco nuevo de la presa
-                        float ang = Main.rand.NextFloat(MathHelper.TwoPi);
-                        _rumboElegido = presa.Center + ang.ToRotationVector2() * Main.rand.NextFloat(210f, 330f);
-                        _rumboTiempo = 50 + Main.rand.Next(30);
-                    }
-                    // DESPUÉS VA (con el vaivén del flotante)
-                    Vector2 dir = _rumboElegido - NPC.Center;
-                    if (dir.LengthSquared() > 40f * 40f)
-                        NPC.velocity = Vector2.Lerp(NPC.velocity, dir.SafeNormalize(Vector2.UnitX) * rapidez, 0.08f);
-                    else
-                        NPC.velocity *= 0.92f;
-                    // el ESCUPIR del libro: la pareja dorada/violeta ×3
-                    if (--_cooldownPar <= 0 && Main.netMode != NetmodeID.MultiplayerClient)
-                    {
-                        _cooldownPar = Fase >= 2 ? 46 : 66;
-                        DispararLaPareja(presa);
-                    }
-                    break;
+                    _faseCoreoVista = faseCoreo;
+                    NPC.dontTakeDamage = false;
+                    NPC.netUpdate = true;
+                    // el telón cae: un compás de silencio (12 t) y el FSM
+                    // renace ENFURECIDO con el arsenal de la fase nueva
+                    _faseAtaque = FaseAtaque.Recuperacion;
+                    _ataqueTimer = RecuperacionPorFase(faseCoreo) - 12;
                 }
-
-                // ══ ACTO 2 — EL CORO DE LOS ONCE OJOS (el libro FRENA,
-                //     un ojo se HINCHA y nace MINION — y a la tercera
-                //     andanada el ojo hablante DETONA LA LUZ CANÓNICA) ══
-                case 1:
+            }
+            else if (faseCoreo > _faseCoreoVista)
+            {
+                // EL CRUCE: la vida quebró el 66 %/33 % — se arranca el cine
+                _transicionT = 90;
+                _ojoArde = 90;
+                _ataqueActual = AtaqueSellado.Ninguno;   // el telón traga el ataque en curso
+                _faseAtaque = FaseAtaque.Recuperacion;
+                _ataqueTimer = 0;
+                if (!Main.dedServ)
+                    Terraria.Audio.SoundEngine.PlaySound(
+                        new Terraria.Audio.SoundStyle(
+                            "AethonMod/Content/Sounds/Sellado_Fase")
+                        { Volume = 0.9f, MaxInstances = 1 }, NPC.Center);
+            }
+            else
+            {
+                switch (_faseAtaque)
                 {
-                    NPC.velocity *= 0.90f;
-                    if (--_cooldownOjo <= 0 && Main.netMode != NetmodeID.MultiplayerClient)
+                    // ══ EL AVISO — el libro SE PLANTA y anuncia: el
+                    //    telegrafo honesto (≥ 0,5 s) con SU cuerno ══
+                    case FaseAtaque.Telegrafiado:
                     {
-                        _cooldownOjo = Fase >= 2 ? 42 : 60;
-                        // en fase 2+ el coro canta a TRES voces
-                        int voces = Fase >= 3 ? 3 : Fase >= 2 ? 2 : 1;
-                        for (int v = 0; v < voces; v++)
-                            DispararUnOjo(presa);
-                        // v6.184 — LA EXPLOSIÓN CANÓNICA (la letra: «la
-                        // explosion de luz real es la de la mascota de
-                        // luz Pequeño Recuerdo de Aethon… solo escala su
-                        // tamaño»): a la TERCERA andanada, el ojo DETONA
-                        // la luz de la mascota sobre la presa (la
-                        // recogida de 6 agujas es el AVISO — esquivable)
-                        if (++_estallidoCuenta >= 3)
+                        NPC.velocity *= 0.90f;
+                        if (++_ataqueTimer >= _telegrafoTicks)
                         {
-                            _estallidoCuenta = 0;
-                            LanzarElEstallido(presa);
+                            _faseAtaque = FaseAtaque.Ejecucion;
+                            _ataqueTimer = 0;
+                            _chispasLanzadas = 0;
                         }
+                        break;
                     }
-                    break;
-                }
 
-                // ══ ACTO 3 — EL TELETRANSPORTE EN BRUMA (el libro se
-                //     exhala y reaparece en otro flanco) ══
-                default:
-                {
-                    if (--_cooldownTp <= 0 && Main.netMode != NetmodeID.MultiplayerClient)
+                    // ══ EL ATAQUE VIVE — el dios flanquea a media marcha
+                    //    mientras el arsenal del grimorio trabaja ══
+                    case FaseAtaque.Ejecucion:
                     {
-                        _cooldownTp = 90;
-                        TeletransporteEnBruma(presa);
+                        MoverElFlanco(presa, rapidez, 0.62f);
+                        EjecutarElAtaque(presa, faseCoreo);
+                        if (++_ataqueTimer >= DuracionDelAtaque(_ataqueActual))
+                        {
+                            _faseAtaque = FaseAtaque.Recuperacion;
+                            _ataqueTimer = 0;
+                        }
+                        break;
                     }
-                    // mientras se reúne: deriva lenta hacia la presa
-                    Vector2 acecho = presa.Center - NPC.Center;
-                    if (acecho.LengthSquared() > 260f * 260f)
-                        NPC.velocity = Vector2.Lerp(NPC.velocity,
-                            acecho.SafeNormalize(Vector2.UnitX) * (rapidez * 0.5f), 0.05f);
-                    else NPC.velocity *= 0.94f;
-                    break;
+
+                    // ══ EL ALIENTO — el dios recobra el compás, ELIGE y
+                    //    encadena si la fase 3 lo pide ══
+                    default:
+                    {
+                        MoverElFlanco(presa, rapidez, 0.45f);
+                        if (++_ataqueTimer >= RecuperacionPorFase(faseCoreo))
+                        {
+                            // F3: EL COMBO (la creatividad de la letra):
+                            // tras el aliento, PROB_COMBO encadena OTRO
+                            // ataque sin telegrafo largo (solo 18 t)
+                            bool combo = faseCoreo >= 3
+                                && Main.rand.NextFloat() < PROB_COMBO;
+                            if (_ataqueActual != AtaqueSellado.Ninguno)
+                                _ultimoAtaque = _ataqueActual;   // NUNCA repite el último
+                            _ataqueActual = ElegirAtaque(faseCoreo, _ultimoAtaque,
+                                Main.rand.NextFloat());
+                            _faseAtaque = FaseAtaque.Telegrafiado;
+                            _ataqueTimer = 0;
+                            _telegrafoTicks = combo ? 18 : TelegrafoPorFase(faseCoreo);
+                            LanzarElAviso(_telegrafoTicks);
+                        }
+                        break;
+                    }
                 }
             }
 
             // EL CABECEO Y LA MIRA (la esencia del grimorio): el libro
             // se inclina hacia donde va y su ojo SIGUE a la presa.
             NPC.rotation = NPC.velocity.X * 0.010f;
-            NPC.netUpdate = _actoTick % 30 == 0;
+            NPC.netUpdate = _ataqueTimer % 30 == 0;
         }
 
         // ── LA PAREJA DORADA/VIOLETA ×3 — PROPIA DEL DIOS (la letra:
@@ -514,6 +777,345 @@ namespace AethonMod.Content.NPCs
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
         }
 
+        // ════════════════════════════════════════════════════════════
+        //  v6.189 — EL FSM DEL ARSENAL (la letra: «usando ahora todo el
+        //  arcenal que tiene el grimorio»): cada ataque llama al Spawn
+        //  del CONTRATO del arsenal (SelladoArsenalProjectiles — la
+        //  fracción × npc.damage que firma la tabla documental) y los
+        //  sonidos puntuales suenan AQUÍ, al lanzar (la casa: nunca
+        //  desde Draw).
+        // ════════════════════════════════════════════════════════════
+
+        // ── EL FLANCO VIVO (el vuelo de dos tiempos del acto viejo, al
+        //    servicio del FSM): el libro MIRA a dónde va y LUEGO va ──
+        private void MoverElFlanco(Player presa, float rapidez, float marcha)
+        {
+            _rumboTiempo--;
+            if (_rumboTiempo <= 0)
+            {
+                // PRIMERO MIRA: elige un flanco nuevo de la presa
+                float ang = Main.rand.NextFloat(MathHelper.TwoPi);
+                _rumboElegido = presa.Center + ang.ToRotationVector2() * Main.rand.NextFloat(210f, 330f);
+                _rumboTiempo = 50 + Main.rand.Next(30);
+            }
+            // DESPUÉS VA (con el vaivén del flotante)
+            Vector2 dir = _rumboElegido - NPC.Center;
+            if (dir.LengthSquared() > 40f * 40f)
+                NPC.velocity = Vector2.Lerp(NPC.velocity,
+                    dir.SafeNormalize(Vector2.UnitX) * (rapidez * marcha), 0.08f);
+            else NPC.velocity *= 0.92f;
+        }
+
+        // ── EL AVISO (el telegrafo honesto): suena el cuerno del sello
+        //    y nace el TelegrafoSelladoProjectile del arsenal (el
+        //    estilo por ataque le dice al jugador QUÉ viene) ──
+        private void LanzarElAviso(int ticks)
+        {
+            if (Main.netMode == NetmodeID.MultiplayerClient) return;
+            try
+            {
+                if (!Main.dedServ)
+                    Terraria.Audio.SoundEngine.PlaySound(
+                        new Terraria.Audio.SoundStyle(
+                            "AethonMod/Content/Sounds/Sellado_Telegrafo")
+                        { Volume = 0.8f, MaxInstances = 2 }, NPC.Center);
+                Projectiles.Jefes.TelegrafoSelladoProjectile.Spawn(
+                    NPC, NPC.Center, ticks, EstiloDelAviso(_ataqueActual));
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Aviso", exRegistro); }
+        }
+
+        /// <summary>La familia del aviso (estilo por ataque: el
+        /// telegrafo pinta el LINAJE del ataque que viene).</summary>
+        private static int EstiloDelAviso(AtaqueSellado a) => a switch
+        {
+            AtaqueSellado.Mirada or AtaqueSellado.OchoSellado => 1,        // rayo
+            AtaqueSellado.TormentaSolar or AtaqueSellado.CometaEclipse
+                or AtaqueSellado.LluviaChispas => 2,                       // lluvia del cielo
+            AtaqueSellado.DimensionNegra or AtaqueSellado.SelloInvertido
+                or AtaqueSellado.AnilloPruebas => 3,                       // sello y zona
+            AtaqueSellado.RuedaSolar or AtaqueSellado.CoroDeLosOnce => 4,  // la corona gira
+            _ => 0,                                                        // estocada directa
+        };
+
+        // ── LA EJECUCIÓN POR ATAQUE (t = los ticks vivos de la
+        //    ejecución; la duración de cada uno está en la tabla de la
+        //    cabecera — documentada por ataque, como manda la casa) ──
+        private void EjecutarElAtaque(Player presa, int faseCoreo)
+        {
+            if (Main.netMode == NetmodeID.MultiplayerClient) return;
+            try
+            {
+                int t = _ataqueTimer;
+                switch (_ataqueActual)
+                {
+                    // ══ LA GIGANTE ESCLAVA (0,55): implota al nacer (el
+                    //    sonido suena al lanzar); F3 desata la segunda
+                    //    por el flanco opuesto ══
+                    case AtaqueSellado.GiganteEsclava:
+                    {
+                        if (t == 0) LanzarLaGigante(presa, 0);
+                        if (faseCoreo >= 3 && t == 36) LanzarLaGigante(presa, 1);
+                        break;
+                    }
+
+                    // ══ LAS HIJAS-ESTRELLA (0,45): nacen de la CORONA —
+                    //    cada una de un ojo distinto (el pesebre del
+                    //    arsenal), una cada 12 t ══
+                    case AtaqueSellado.EstrellaHija:
+                    {
+                        if (t % 12 == 0)
+                        {
+                            int n = t / 12;
+                            int total = faseCoreo >= 3 ? 5 : faseCoreo == 2 ? 4 : 3;
+                            if (n < total)
+                            {
+                                Vector2 cuna = PosicionDelOjo(
+                                    (_ojoHablante + n) % OJOS, Main.GlobalTimeWrappedHourly);
+                                Projectiles.Jefes.EstrellaHijaSelladaProjectile.Spawn(
+                                    NPC, cuna, NPC.damage * 0.45f);
+                            }
+                        }
+                        break;
+                    }
+
+                    // ══ LA TORMENTA SOLAR (0,42): llueve del CIELO sobre
+                    //    la presa — una estocada cada 6 t, esquivable por
+                    //    el aviso ══
+                    case AtaqueSellado.TormentaSolar:
+                    {
+                        if (t % 6 == 0)
+                        {
+                            int n = t / 6;
+                            if (n < (faseCoreo >= 3 ? 14 : 10))
+                            {
+                                Vector2 origen = presa.Center + new Vector2(
+                                    Main.rand.NextFloat(-430f, 430f), -370f);
+                                Projectiles.Jefes.TormentaSolarSelladoProjectile.Spawn(
+                                    NPC, origen, NPC.damage * 0.42f);
+                            }
+                        }
+                        break;
+                    }
+
+                    // ══ EL ANILLO DE PRUEBAS (0,40): diez sellos CIERRAN
+                    //    el cerco alrededor de la presa, cada 2 t ══
+                    case AtaqueSellado.AnilloPruebas:
+                    {
+                        if (t % 2 == 0 && t / 2 < 10)
+                        {
+                            float ang = (t / 2) * (MathHelper.TwoPi / 10f)
+                                + _anilloGiro * 0.10f;
+                            Vector2 origen = presa.Center + ang.ToRotationVector2() * 200f;
+                            Projectiles.Jefes.AnilloPruebasSelladoProjectile.Spawn(
+                                NPC, origen, NPC.damage * 0.40f);
+                        }
+                        break;
+                    }
+
+                    // ══ LA MIRADA (0,48): el ojo del dios DETONA su rayo
+                    //    (Sellado_Rayo al disparar); F3: la segunda
+                    //    mirada a los 48 t ══
+                    case AtaqueSellado.Mirada:
+                    {
+                        if (t == 0 || (faseCoreo >= 3 && t == 48))
+                        {
+                            Projectiles.Jefes.MiradaSelladaProjectile.Spawn(
+                                NPC, NPC.Center, NPC.damage * 0.48f);
+                            _ojoArde = Math.Max(_ojoArde, 40);   // el ojo ARDE mirando
+                            if (!Main.dedServ)
+                                Terraria.Audio.SoundEngine.PlaySound(
+                                    new Terraria.Audio.SoundStyle(
+                                        "AethonMod/Content/Sounds/Sellado_Rayo")
+                                    { Volume = 0.85f, MaxInstances = 2 }, NPC.Center);
+                        }
+                        break;
+                    }
+
+                    // ══ LA LLUVIA DE CHISPAS (0,32 — NUEVO): el dios
+                    //    DIRIGE la lluvia — 22 chispas escalonadas (una
+                    //    cada 3 t) desde el cielo de la arena ══
+                    case AtaqueSellado.LluviaChispas:
+                    {
+                        if (t % 3 == 0 && _chispasLanzadas < 22)
+                        {
+                            Vector2 origen = presa.Center + new Vector2(
+                                Main.rand.NextFloat(-460f, 460f), -390f);
+                            Projectiles.Jefes.ChispaSelladaProjectile.Spawn(
+                                NPC, origen, NPC.damage * 0.32f);
+                            _chispasLanzadas++;
+                        }
+                        break;
+                    }
+
+                    // ══ LA DIMENSIÓN NEGRA (0,50): se ABRE bajo la presa
+                    //    (F3: la segunda a los 40 t — el mundo interior
+                    //    asoma) ══
+                    case AtaqueSellado.DimensionNegra:
+                    {
+                        if (t == 0)
+                            Projectiles.Jefes.DimensionNegraSelladaProjectile.Spawn(
+                                NPC, presa.Center, NPC.damage * 0.50f);
+                        if (faseCoreo >= 3 && t == 40)
+                            Projectiles.Jefes.DimensionNegraSelladaProjectile.Spawn(
+                                NPC, presa.Center + new Vector2(260f, 0f),
+                                NPC.damage * 0.50f);
+                        break;
+                    }
+
+                    // ══ LOS COMETAS DEL ECLIPSE (0,55): caen en diagonal
+                    //    desde lo alto, uno cada 12 t ══
+                    case AtaqueSellado.CometaEclipse:
+                    {
+                        if (t % 12 == 0)
+                        {
+                            int n = t / 12;
+                            if (n < (faseCoreo >= 3 ? 7 : 5))
+                            {
+                                Vector2 origen = presa.Center + new Vector2(
+                                    Main.rand.NextFloat(-560f, 560f), -470f);
+                                Projectiles.Jefes.CometaEclipseSelladoProjectile.Spawn(
+                                    NPC, origen, NPC.damage * 0.55f);
+                            }
+                        }
+                        break;
+                    }
+
+                    // ══ EL OCHO SELLADO (0,42): ocho sellos en ROSA
+                    //    alrededor del dios (el ocho de la infinidad),
+                    //    cada 4 t — la andanada arranca con su rayo ══
+                    case AtaqueSellado.OchoSellado:
+                    {
+                        if (t % 4 == 0)
+                        {
+                            int n = t / 4;
+                            if (n < 8)
+                            {
+                                float ang = n * (MathHelper.TwoPi / 8f) + _anilloGiro;
+                                Vector2 origen = NPC.Center + ang.ToRotationVector2() * 130f;
+                                Projectiles.Jefes.OchoSelladoProjectile.Spawn(
+                                    NPC, origen, NPC.damage * 0.42f);
+                            }
+                            if (n == 0)
+                            {
+                                _ojoArde = Math.Max(_ojoArde, 30);
+                                if (!Main.dedServ)
+                                    Terraria.Audio.SoundEngine.PlaySound(
+                                        new Terraria.Audio.SoundStyle(
+                                            "AethonMod/Content/Sounds/Sellado_Rayo")
+                                        { Volume = 0.85f, MaxInstances = 2 }, NPC.Center);
+                            }
+                        }
+                        break;
+                    }
+
+                    // ══ EL SELLO INVERTIDO (0,45): se dibuja BAJO la
+                    //    presa y se invierte (el castigo tardío —
+                    //    esquivable por el aviso); F3: el segundo ══
+                    case AtaqueSellado.SelloInvertido:
+                    {
+                        if (t == 0)
+                            Projectiles.Jefes.SelloInvertidoSelladoProjectile.Spawn(
+                                NPC, presa.Center, NPC.damage * 0.45f);
+                        if (faseCoreo >= 3 && t == 36)
+                            Projectiles.Jefes.SelloInvertidoSelladoProjectile.Spawn(
+                                NPC, presa.Center + new Vector2(-260f, 0f),
+                                NPC.damage * 0.45f);
+                        break;
+                    }
+
+                    // ══ LAS PÁGINAS ARRANCADAS (0,50): salen del libro y
+                    //    SE RE-ANCLAN — el latigazo suena al lanzar
+                    //    (desde el NPC, nunca desde Draw), cada 24 t ══
+                    case AtaqueSellado.PaginaArrancada:
+                    {
+                        if (t % 24 == 0)
+                        {
+                            int n = t / 24;
+                            if (n < (faseCoreo >= 3 ? 3 : 2))
+                            {
+                                Projectiles.Jefes.PaginaArrancadaSelladaProjectile.Spawn(
+                                    NPC, NPC.Center, NPC.damage * 0.50f);
+                                if (!Main.dedServ)
+                                    Terraria.Audio.SoundEngine.PlaySound(
+                                        new Terraria.Audio.SoundStyle(
+                                            "AethonMod/Content/Sounds/Sellado_Latigazo")
+                                        { Volume = 0.8f, MaxInstances = 2 }, NPC.Center);
+                            }
+                        }
+                        break;
+                    }
+
+                    // ══ EL CORO DE LOS ONCE (existente v6.180/v6.184): el
+                    //    libro canta — los ojos se hinchan (DispararUnOjo)
+                    //    y a la TERCERA andanada el ojo hablante DETONA la
+                    //    luz canónica (LanzarElEstallido) ══
+                    case AtaqueSellado.CoroDeLosOnce:
+                    {
+                        if (t % 45 == 0)
+                        {
+                            // el coro canta a DOS voces (F3: TRES)
+                            int voces = faseCoreo >= 3 ? 3 : 2;
+                            for (int v = 0; v < voces; v++)
+                                DispararUnOjo(presa);
+                            _ojoArde = Math.Max(_ojoArde, 50);   // el hablante ARDE
+                            if (++_estallidoCuenta >= 3)
+                            {
+                                _estallidoCuenta = 0;
+                                LanzarElEstallido(presa);
+                            }
+                        }
+                        break;
+                    }
+
+                    // ══ LA RUEDA SOLAR (existente v6.183): no se lanza
+                    //    aquí — MoverElAnillo VEE el FSM (RuedaSolar en
+                    //    Ejecución) y arranca EL GIRO; la ejecución dura
+                    //    105 t = arranque 60 + servida 42 + margen ══
+                    case AtaqueSellado.RuedaSolar:
+                        break;
+
+                    // ══ LA PAREJA DORADA/VIOLETA (existente): tres
+                    //    andanadas del ESCUPIR del libro (el método toca
+                    //    SU sonido de siempre) ══
+                    case AtaqueSellado.LaPareja:
+                    {
+                        if (t == 0 || t == 25 || t == 50)
+                            DispararLaPareja(presa);
+                        break;
+                    }
+
+                    // ══ EL TELETRANSPORTE EN BRUMA (existente): el libro
+                    //    se exhala y reaparece en otro flanco ══
+                    case AtaqueSellado.Teletransporte:
+                    {
+                        if (t == 0)
+                            TeletransporteEnBruma(presa);
+                        break;
+                    }
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Coreografia", exRegistro); }
+        }
+
+        // ── LA GIGANTE ESCLAVA (0,55): implota al nacer — el sonido de
+        //    la implosión suena desde el NPC al lanzar el Spawn ──
+        private void LanzarLaGigante(Player presa, int flanco)
+        {
+            Vector2 rumbo = (presa.Center - NPC.Center).SafeNormalize(Vector2.UnitX);
+            Vector2 origen = NPC.Center
+                + rumbo.RotatedBy(flanco == 0 ? 0.35f : -0.35f) * 120f;
+            Projectiles.Jefes.GiganteEsclavaSelladaProjectile.Spawn(
+                NPC, origen, NPC.damage * 0.55f);
+            if (!Main.dedServ)
+                Terraria.Audio.SoundEngine.PlaySound(
+                    new Terraria.Audio.SoundStyle(
+                        "AethonMod/Content/Sounds/Sellado_Implosion")
+                    { Volume = 0.85f, MaxInstances = 2 }, NPC.Center);
+        }
+
         // ── LAS SOMBRAS DE LA PÁGINA (el rebaño hostil) ──
         private void SoltarSombra(Player presa)
         {
@@ -603,8 +1205,17 @@ namespace AethonMod.Content.NPCs
                 }
                 switch (_anilloEstado)
                 {
-                    case 0:   // EL COMPÁS: cuenta y arranca
-                        if (--_anilloCooldown > 0) return;
+                    case 0:   // v6.189 — EL COMPÁS MANDA EL FSM (la tarea:
+                              // «en MoverElAnillo engancha la RuedaSolar
+                              // al FSM»): el anillo SOLO arranca cuando la
+                              // coreografía lo ELIGE — RuedaSolar en
+                              // Ejecución y en su PRIMER tick (para no
+                              // relanzarlo al final de la servida). El
+                              // cooldown propio MURIÓ: el FSM ya nunca
+                              // repite el ataque
+                        if (_ataqueActual != AtaqueSellado.RuedaSolar
+                            || _faseAtaque != FaseAtaque.Ejecucion
+                            || _ataqueTimer > 1) return;
                         _anilloEstado = 1; _anilloT = 0;
                         if (!Main.dedServ)
                             Terraria.Audio.SoundEngine.PlaySound(
@@ -629,7 +1240,8 @@ namespace AethonMod.Content.NPCs
                         if (_anilloT > 42)
                         {
                             _anilloEstado = 0;
-                            _anilloCooldown = Fase >= 3 ? 560 : Fase >= 2 ? 640 : 720;
+                            // v6.189 — el cooldown propio MURIÓ: el FSM
+                            // (que nunca repite) es el nuevo compás
                         }
                         return;
                 }
@@ -805,10 +1417,47 @@ namespace AethonMod.Content.NPCs
                             azul ? SigiloLib.PuntaAzul : SigiloLib.PuntaOro,
                             (arde ? 1f : 0.92f) * NPC.Opacity);
                     }
+
+                    // v6.189 — EL TELEGRAFO GIGANTE DE LA TRANSICIÓN (los
+                    //    90 t del cruce del 66 %/33 %): el ANILLO CARMÍN
+                    //    GRANDE que se hincha alrededor del dios mientras
+                    //    _ojoArde cuenta atrás — determinista (Hash01 del
+                    //    whoAmI, CERO dados en Draw — R5 de la casa)
+                    if (_transicionT > 0)
+                    {
+                        float prog = 1f - _transicionT / 90f;   // 0 → 1 del telón
+                        float latido = 1f + 0.30f * MathF.Sin(t * 13f);
+                        float radio = MathHelper.Lerp(74f, 215f, prog);
+                        int semilla = (int)(VFXCore.Hash01(NPC.whoAmI, 7, 11) * 8f);
+                        SigiloLib.AnilloRunico(NPC.Center,
+                            radio * latido, radio * 0.38f * latido,
+                            -0.55f, t * 0.55f, 10,
+                            Math.Max(radio / 52f, 0.25f) * 1.6f, t, semilla,
+                            SigiloLib.CarminGigante, SigiloLib.PuntaOro,
+                            0.96f * NPC.Opacity);
+                    }
                     VFXCore.FlushAdditive();
                 }
                 catch (System.Exception exAnillo)
                 { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Anillo", exAnillo); }
+
+                // v6.189 — …y LA ONDA que traga la arena (OndaLib.Shock —
+                //    el frente de choque de la casa; lote propio aditivo en
+                //    coords de pantalla, como el lote de la corona)
+                if (_transicionT > 0)
+                {
+                    float progOnda = 1f - _transicionT / 90f;
+                    Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,
+                        SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
+                        null, Main.GameViewMatrix.TransformationMatrix);
+                    try
+                    {
+                        OndaLib.Shock(Main.spriteBatch, NPC.Center - screenPos,
+                            progOnda, 430f, SigiloLib.CarminGigante, 0.95f,
+                            NPC.whoAmI * 31 + 5, 12f);
+                    }
+                    finally { Main.spriteBatch.End(); }
+                }
 
                 DibujarLaCorona(sb, t, presa, screenPos);
                 DibujarElCuerpo(sb, t, presa, screenPos);
@@ -833,7 +1482,7 @@ namespace AethonMod.Content.NPCs
             {
                 for (int i = 0; i < OJOS; i++)
                 {
-                    bool habla = Estado == EST_PELEA && i == _ojoHablante && _acto == 1;
+                    bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
                     Vector2 po = PosicionDelOjo(i, t) - screenPos;
                     float arde = habla ? 1f + 0.25f * MathF.Sin(t * 9f) : 0f;   // el hablante ARDE
                     float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f);
@@ -862,7 +1511,7 @@ namespace AethonMod.Content.NPCs
             {
                 for (int i = 0; i < OJOS; i++)
                 {
-                    bool habla = Estado == EST_PELEA && i == _ojoHablante && _acto == 1;
+                    bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
                     Vector2 c = PosicionDelOjo(i, t);
                     float mult = habla ? 1.2f : 1f;
                     SigiloLib.AnilloRunico(c, 25f * mult, 25f * 0.34f * mult, -0.55f,
@@ -892,7 +1541,7 @@ namespace AethonMod.Content.NPCs
             for (int i = 0; i < OJOS; i++)
             {
                 Vector2 po = PosicionDelOjo(i, t) - screenPos;
-                bool habla = Estado == EST_PELEA && i == _ojoHablante && _acto == 1;
+                bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
                 float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f);
 
                 // SU PARPADEO (cada ojo a su compás — la corona respira)

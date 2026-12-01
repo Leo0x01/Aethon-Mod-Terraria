@@ -2,337 +2,532 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.DataStructures;
 using AethonMod.Content.VFX;
 using AethonMod.Content.Effects.Bruma;
-using AethonMod.Content.Particles;
 
 namespace AethonMod.Content.Projectiles.Jefes
 {
     // ======================================================================
-    //  SELLADOARSENALPROJECTILES — v6.189 — EL ARSENAL DEL GRIMORIO EN
-    //  MANOS DEL DIOS SELLADO (la letra del dueño: «regenera la coreografia
-    //  para el jefe de Aethon Sellado usando ahora todo el arcenal que
-    //  tiene el grimorio asi como nuevos ataques que puedas crear usando
-    //  nuestras librerias y herramientas, y ataques usando las armas que
-    //  existen en el mod que no seran activadas para el jugador»).
+    //  SELLADOARSENALPROJECTILES — v6.189 — LA COREOGRAFÍA COMPLETA DEL
+    //  ARSENAL DEL DIOS SELLADO.
     //
-    //  LA REGLA DE ORO (la letra v6.184: «son logicas separadas, si no
-    //  separas sus logicas entonces sus ataques lo golpean a el mismo»):
-    //  JAMÁS se lanza un proyectil del JUGADOR — son `friendly` y sus
-    //  golpes volverían contra el dios. Cada arma prestada tiene aquí SU
-    //  VERSION HOSTIL (`hostile = true; friendly = false;`) con la MISMA
-    //  mecánica y el MISMO VFX de la casa.
+    //  LA LETRA DEL DUEÑO (literal): «regenera la coreografia para el jefe
+    //  de Aethon Sellado usando ahora todo el arcenal que tiene el grimorio
+    //  asi como nuevos ataques que puedas crear usando nuestras librerias
+    //  y herramientas, y ataques usandos las armas que existen en el mod
+    //  que no seran activadas para el jugador, se creativo con el proceso».
     //
-    //  EL REPARTO (qué inspira a quién):
-    //   · EL ARSENAL: GiganteEsclava ← BrumaNovaGiganteProjectile (la
-    //     Gigante Roja esclava) · EstrellaHija ← los soles rúnicos del
-    //     escuadrón (RuneSunRenderer + SigiloLib) · TormentaSolar ← la
-    //     Tormenta Nebular de las varitas V20 · DimensionNegra ← las
-    //     varitas *BlackHole* de Content/Weapons/Cosmic/ · CometaEclipse ←
-    //     las varitas Eclipse*/LivingComet*/CometaErrante*.
-    //   · ARMAS QUE NO SE ACTIVAN PARA EL JUGADOR (sin bolsa de categoría
-    //     ni receta, o sólo en la bolsa del probador): AnilloPruebas ←
-    //     TestMagicRing/TestMagicRingV2 (Content/Weapons/TestAdvanced.cs) ·
-    //     MiradaSellada ← ElOjoQueMira (Content/Weapons/Ojos/) ·
-    //     LluviaDeChispas ← TestSparkle (TestAdvanced.cs).
-    //   · ATAQUES NUEVOS con las librerías: OchoSellado («Los Ochos
-    //     Sellados») · SelloInvertido («El Sello Invertido») ·
-    //     PaginaArrancada («La Página Arrancada» — el dibujo es la receta
-    //     de SombraPaginaProjectile: columna viva + masa lisa + bruma).
+    //  Por eso este archivo es el arsenal ENTERO del sello: cada ataque es
+    //  un proyectil HOSTIL de la casa (la lógica del jefe separada del
+    //  grimorio — la regla de la v6.184: sus ataques jamás golpean al
+    //  propio dios), dibujado con los pinceles del motor (VFXCore, SigiloLib,
+    //  LumenLib, OndaLib, BrumaFX, SombrasLib, RuneSunRenderer) y con las
+    //  firmas de las armas del mod que el jugador NUNCA podrá activar.
     //
-    //  LAS REGLAS DE LA CASA QUE MANDAN AQUÍ: R1 (rayos por LumenLib/
-    //  RayoStrip, cero sprites de rayo) · R2 (destellos con degradado:
-    //  SoftGlow, nunca círculos planos) · R3 (bruma por BrumaFX) · R5/R22
-    //  (Hash01 en el dibujo, cero Main.rand en PreDraw) · R19 (todo catch
-    //  registra) · R21/R49 (cada tramo abre y cierra SU lote; se sale con
-    //  RestaurarLoteVanilla) · R23 (vida contada) · R39 (los ai[] se
-    //  escriben A MANO tras parir: nacen llenos también en el servidor).
+    //  ── CONTRATO CON EL NPC (AethonSellado.cs SOLO llama a estos Spawn) ──
+    //  Cada Spawn lanza Projectile.NewProjectile(jefe.GetSource_FromAI(),
+    //  origen, velocidad, Tipo, (int)daño, 4f, Main.myPlayer, ai0, ai1, ai2)
+    //  con hostile = true / friendly = false en SetDefaults (R39: dueño
+    //  Main.myPlayer + netUpdate al nacer). El «daño» llega YA multiplicado
+    //  por el npc.damage del jefe — AQUÍ solo fracciones, jamás números
+    //  absolutos (la regla de la casa).
+    //
+    //    · GiganteEsclavaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        La esclava solar: nace 20 px → 120 px en 45 t, caza a 4 px/t
+    //        (extraUpdates = 1: 2 px por actualización × 2) durante 6 s y
+    //        luego IMPLOSIONA en una nova de bruma (radio 180, 1 pulso de
+    //        zona) copiando la receta de BrumaNovaGiganteProjectile.
+    //    · ChispaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño
+    //        [, Vector2 vel, bool padre])
+    //        La chispa suelta (66 t, 2 rebotes). Con «padre = true» es la
+    //        LLUVIA: el PADRE (no el NPC) dirige las 22 chispas en 66 t.
+    //    · EstrellaHijaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        Estrella que orbita al jugador (130→70 px en 5 s) y le dispara
+    //        3 chispas escalonadas con retícula previa.
+    //    · TormentaSolarSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        El director de la tormenta: 7 columnas nebulares (telegrafo de
+    //        36 t en el suelo + sol que cae desde arriba + onda de impacto).
+    //    · DimensionNegraSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        Punto de bruma negra que ATRAE al jugador (vel += dir·0,35,
+    //        tope suave, 2 s) y luego lo perfora con un rayo sostenido 20 t.
+    //    · CometaEclipseSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño
+    //        [, Vector2 rumbo])
+    //        Cometa de cola cuádruple que cruza en diagonal a 14 px/t dos
+    //        veces (ida y vuelta).
+    //    · AnilloPruebasSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        16 estrellas en círculo de 230 px que se cierra hasta 36 px
+    //        sobre el jugador (inspirado en el arma de pruebas TestMagicRing).
+    //    · MiradaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        El ojo que carga 0,6 s con retícula giratoria y dispara un
+    //        rayo sostenido 20 t (inspirado en ElOjoQueMira).
+    //    · OchoSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        8 ojos alrededor del jugador (radio 210): retícula 36 t y luego
+    //        rayos simultáneos hacia dentro.
+    //    · SelloInvertidoSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        Anillo rúnico gigante (radio 170) que gira acelerando y lanza
+    //        runas en espiral en ráfagas 5-3-2.
+    //    · PaginaArrancadaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        La sombra de página arrancada: aparece en el jugador y lo
+    //        persigue en cadenas de 3 (cada 40 t se re-ancla más cerca).
+    //    · TelegrafoSelladoProjectile.Spawn(NPC jefe, Vector2 origen, int ticks, int estilo)
+    //        El AVISO sin daño (damage = 0): anillo rúnico (0), onda de
+    //        choque convergente (1) o bruma (2). Muere solo.
+    //    (Columna/Sol/Runa espiral son HIJOS internos con Spawn público por
+    //     si el jefe quiere llamarlos directo, pero la coreografía normal
+    //     los lanza su director.)
+    //
+    //  ── DAÑO: CONTACTO vs ZONA ──
+    //  El contacto lo hace VANILLA (hostile = true + Projectile.damage; el
+    //  patrón de SelladoProjectiles.cs — GolpeMotor.Golpear es para
+    //  proyectiles AMIGOS golpeando NPC, aquí no aplica). El daño de ZONA
+    //  (nova, impacto del sol, rayos) va por Player.Hurt con el guardián
+    //  Main.netMode != MultiplayerClient (servidor/juego solo) y los
+    //  i-frames de vanilla deduplican los rayos sostenidos.
+    //
+    //  ── REGLAS DE LA CASA (vivas en GiganteRoja/BrumaNova) ──
+    //  nubes SOLO con BrumaFX en coords de PANTALLA; los rayos jamás con
+    //  sprites (LumenLib.Ray / VFXCore.Quad / Capsule); VFXCore.Hash01
+    //  determinista en Draw (Main.rand SOLO en AI, nunca en Draw); todo
+    //  PreDraw termina VFXCore.RestaurarLoteVanilla(); return false; y sin
+    //  catch { } vacíos (RegistroSistema.Fallo con contexto del ataque).
     // ======================================================================
 
-    /// <summary>Los cubiertos del arsenal: la paridura común (R39 + R23),
-    /// la presa, el golpe de zona, la línea de un rayo y el sonido propio.</summary>
-    internal static class SelladoArsenalComun
+    // ======================================================================
+    //  SELLADOARSENALCOMUN — los helpers que comparte TODO el arsenal: el
+    //  lanzador del contrato (dueño Main.myPlayer + netUpdate — R39), la
+    //  presa del jefe, el daño de zona/rayo al JUGADOR (Player.Hurt — el
+    //  patrón hostil de la casa) y la búsqueda de suelo para la tormenta.
+    // ======================================================================
+    public static class SelladoArsenalComun
     {
-        internal static readonly Color Oro = new(255, 206, 96);
-        internal static readonly Color Violeta = new(186, 108, 255);
-        internal static readonly Color RojoSello = new(255, 96, 74);
-        internal static readonly Color PuntaRoja = new(255, 200, 160);
-        internal static readonly Color Blanco = new(255, 250, 226);
+        // LA PALETA DEL SELLO: dorado y violeta (los tonos de la pareja del
+        // dios) más la tinta oscura de las páginas.
+        public static readonly Color OroSello = new(255, 206, 96);
+        public static readonly Color PuntaOro = new(255, 240, 185);
+        public static readonly Color VioletaSello = new(186, 108, 255);
+        public static readonly Color CarminSello = new(255, 70, 90);
+        public static readonly Color TintaNegra = new(24, 10, 30);
 
-        /// <summary>PARIR UN PROYECTIL HOSTIL: dueño por defecto (Main.myPlayer
-        /// — el dueño de TODO proyectil enemigo, así el contacto de vanilla
-        /// golpea a cualquiera) y los ai[] ESCRITOS A MANO (R39: los ai del
-        /// parámetro sólo viajan si el dueño es myPlayer — en el servidor
-        /// nacen vacíos; escritos tras NewProjectile + netUpdate nacen
-        /// llenos). Vida explícita (R23).</summary>
-        internal static int Parir(IEntitySource fuente, Vector2 pos, Vector2 vel, int tipo,
-            int daño, float empuje, int presa, float a0, float a1, float a2, int vida)
+        // EL LANZADOR DEL CONTRATO: el jefe es la fuente (GetSource_FromAI),
+        // el dueño es Main.myPlayer (R39) y el netUpdate viaja al nacer.
+        public static int Lanzar(NPC jefe, Vector2 origen, Vector2 velocidad, int tipo, float daño,
+            float ai0 = 0f, float ai1 = 0f, float ai2 = 0f)
         {
-            int idx = Projectile.NewProjectile(fuente, pos, vel, tipo, daño, empuje, -1, 0f, 0f, 0f);
-            if (idx >= 0 && idx < Main.maxProjectiles)
-            {
-                Projectile p = Main.projectile[idx];
-                p.ai[0] = a0; p.ai[1] = a1; p.ai[2] = a2;
-                p.timeLeft = vida;
-                p.netUpdate = true;
-            }
+            if (jefe == null || Main.netMode == NetmodeID.MultiplayerClient) return -1;
+            int idx = Projectile.NewProjectile(jefe.GetSource_FromAI(), origen, velocidad, tipo,
+                (int)daño, 4f, Main.myPlayer, ai0, ai1, ai2);
+            if (idx >= 0 && Main.projectile[idx].active) Main.projectile[idx].netUpdate = true;
             return idx;
         }
 
-        /// <summary>La presa del proyectil: ai[0] = presa.whoAmI + 1 (0 = sin presa).</summary>
-        internal static Player PresaDe(Projectile p)
+        // EL LANZADOR DE HIJOS: un proyectil del arsenal engendra otro. El
+        // guardián de dueño evita el doble parto en red (el patrón de
+        // GiganteRoja: solo el dueño Main.myPlayer reproduce).
+        public static int LanzarHijo(Projectile padre, Vector2 origen, Vector2 velocidad, int tipo, float daño,
+            float ai0 = 0f, float ai1 = 0f, float ai2 = 0f)
         {
-            int i = (int)p.ai[0] - 1;
-            if (i < 0 || i >= Main.maxPlayers) return null;
-            Player j = Main.player[i];
-            return j != null && j.active && !j.dead ? j : null;
+            if (padre == null || padre.owner != Main.myPlayer || Main.netMode == NetmodeID.MultiplayerClient) return -1;
+            int idx = Projectile.NewProjectile(padre.GetSource_FromAI(), origen, velocidad, tipo,
+                (int)daño, 4f, Main.myPlayer, ai0, ai1, ai2);
+            if (idx >= 0 && Main.projectile[idx].active) Main.projectile[idx].netUpdate = true;
+            return idx;
         }
 
-        /// <summary>EL GOLPE DE ZONA (la línea bajo la pupila del Ira — el
-        /// patrón de la casa). Sólo en SP/servidor; con cadencia propia del
-        /// llamador (nunca cada tick: nada de one-shots).</summary>
-        internal static void Golpear(Player presa, Projectile p, int daño)
+        // LA PRESA DEL JEFE: primero su target oficial, luego el más cercano.
+        public static Player Presa(NPC jefe)
         {
-            if (Main.netMode == NetmodeID.MultiplayerClient || presa == null || daño <= 0) return;
-            presa.Hurt(PlayerDeathReason.ByProjectile(presa.whoAmI, p.whoAmI), daño, 0, false, false, -1, false);
+            if (jefe == null) return null;
+            int t = jefe.target;
+            if (t >= 0 && t < Main.maxPlayers)
+            {
+                Player p = Main.player[t];
+                if (p != null && p.active && !p.dead) return p;
+            }
+            return JugadorCercano(jefe.Center);
         }
 
-        /// <summary>¿El punto está sobre la línea (origen, dir, largo) a menos de `ancho` px?</summary>
-        internal static bool EnLaLinea(Vector2 punto, Vector2 origen, Vector2 dir, float largo, float ancho)
+        // EL JUGADOR MÁS CERCANO A UN PUNTO (los proyectiles no conocen al
+        // NPC padre: buscan su propia presa).
+        public static Player JugadorCercano(Vector2 pos, float maxDist = 2400f)
         {
-            Vector2 rel = punto - origen;
-            float pro = Vector2.Dot(rel, dir);
-            if (pro <= 0f || pro > largo) return false;
-            Vector2 sobre = origen + dir * pro;
-            return punto.DistanceSQ(sobre) < ancho * ancho;
+            Player mejor = null;
+            float mejorD = maxDist * maxDist;
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player p = Main.player[i];
+                if (p == null || !p.active || p.dead) continue;
+                float d = Vector2.DistanceSquared(p.Center, pos);
+                if (d < mejorD) { mejorD = d; mejor = p; }
+            }
+            return mejor;
         }
 
-        /// <summary>LA VOZ PROPIA DEL DIOS (la letra: «crear nuevos efectos
-        /// de sonido solo para él»): AethonMod/Content/Sounds/Sellado_&lt;Nombre&gt;.
-        /// Guardia de la casa: el servidor dedicado no suena.</summary>
-        internal static void Sonido(string nombre, Vector2 pos, float volumen = 0.8f)
+        // EL DAÑO DE ZONA (un pulso): la nova, el impacto del sol. Solo en
+        // servidor o juego individual — Player.Hurt se sincroniza solo.
+        public static void GolpeZona(Projectile p, Vector2 centro, float radio, float daño)
         {
-            if (Main.dedServ) return;
-            Terraria.Audio.SoundEngine.PlaySound(new Terraria.Audio.SoundStyle(
-                "AethonMod/Content/Sounds/Sellado_" + nombre) { Volume = volumen, MaxInstances = 2 }, pos);
+            if (Main.netMode == NetmodeID.MultiplayerClient || p == null) return;
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player jug = Main.player[i];
+                if (jug == null || !jug.active || jug.dead) continue;
+                if (Vector2.Distance(jug.Center, centro) > radio) continue;
+                int dir = Math.Sign(jug.Center.X - centro.X);
+                if (dir == 0) dir = 1;
+                jug.Hurt(PlayerDeathReason.ByProjectile(i, p.whoAmI), (int)MathF.Max(1f, daño), dir);
+            }
         }
 
-        /// <summary>El techo del suelo bajo un punto (px de mundo) — la
-        /// tormenta telegrafía SUS columnas sobre el suelo de verdad.</summary>
-        internal static int SueloBajo(Vector2 centro, int maxTiles = 60)
+        // EL DAÑO DEL RAYO (línea sostenida): distancia punto-segmento contra
+        // el haz; los i-frames de vanilla evitan el ametrallado.
+        public static void GolpeRayo(Projectile p, Vector2 origen, Vector2 dir, float largo, float ancho, float daño)
         {
-            int x = (int)(centro.X / 16f);
-            int y0 = (int)(centro.Y / 16f);
-            for (int y = y0; y < y0 + maxTiles && y < Main.maxTilesY - 2; y++)
-                if (WorldGen.SolidTile(x, y)) return y * 16;
-            return (int)(centro.Y + 160f);
+            if (Main.netMode == NetmodeID.MultiplayerClient || p == null) return;
+            if (dir.LengthSquared() < 0.0001f) return;
+            Vector2 d = Vector2.Normalize(dir);
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player jug = Main.player[i];
+                if (jug == null || !jug.active || jug.dead) continue;
+                Vector2 rel = jug.Center - origen;
+                float proy = Vector2.Dot(rel, d);
+                if (proy < -ancho || proy > largo + ancho) continue;
+                float dist = MathF.Sqrt(MathF.Max(0f, rel.LengthSquared() - proy * proy));
+                if (dist > ancho) continue;
+                int golpe = Math.Sign(jug.velocity.X);
+                if (golpe == 0) golpe = Math.Sign(d.X);
+                if (golpe == 0) golpe = 1;
+                jug.Hurt(PlayerDeathReason.ByProjectile(i, p.whoAmI), (int)MathF.Max(1f, daño), golpe);
+            }
         }
 
-        /// <summary>Coordenadas de PANTALLA para lo que va directo al lote (OndaLib · LumenLib · BrumaFX).</summary>
-        internal static Vector2 EnPantalla(Vector2 mundo) => mundo - Main.screenPosition;
+        // EL SUELO BAJO UN PUNTO: la tormenta solar ancla sus telegrafos en
+        // la tierra de verdad, no en el aire.
+        public static Vector2 SueloBajo(Vector2 desde, int maxTiles = 70)
+        {
+            int tx = (int)(desde.X / 16f);
+            int ty = (int)(desde.Y / 16f);
+            if (tx < 40) tx = 40;
+            if (tx > Main.maxTilesX - 40) tx = Main.maxTilesX - 40;
+            if (ty < 40) ty = 40;
+            for (int y = ty; y < ty + maxTiles && y < Main.maxTilesY - 40; y++)
+            {
+                Tile tile = Main.tile[tx, y];
+                if (tile != null && tile.HasTile && Main.tileSolid[tile.TileType])
+                    return new Vector2(tx * 16f + 8f, y * 16f);
+            }
+            return new Vector2(tx * 16f + 8f, (ty + maxTiles) * 16f);
+        }
 
-        /// <summary>Lo que va a la COLA de VFXCore pide coordenadas de MUNDO.</summary>
-        internal static Vector2 EnMundo(Vector2 pantalla) => pantalla + Main.screenPosition;
+        // LOS BORDES DEL MUNDO SE LO TRAGAN (la guardia de la pareja v6.184).
+        public static bool FueraDelMundo(Vector2 c)
+        {
+            return c.X < 60f || c.X > (Main.maxTilesX - 4) * 16f ||
+                   c.Y < 60f || c.Y > (Main.maxTilesY - 4) * 16f;
+        }
+
+        // SEMILLA determinista por proyectil (para Hash01 en Draw).
+        public static int Semilla(Projectile p) => p != null ? p.whoAmI * 31 + 7 : 11;
+
+        // EL SUAVIZADO de las aperturas y cierres (smoothstep).
+        public static float Suavizado(float k)
+        {
+            k = MathHelper.Clamp(k, 0f, 1f);
+            return k * k * (3f - 2f * k);
+        }
     }
 
     // ======================================================================
-    //  TELEGRAFOSELLADOPROJECTILE — EL AVISO OBLIGATORIO (≥ 0,5 s). No daña:
-    /// es la marca legible de dónde va a nacer el peligro — anillo rúnico
-    //  (SigiloLib), onda (OndaLib) o bruma (BrumaFX), todo determinista.
-    //  ai[0] = tipo · ai[1] = edad · ai[2] = duración (ticks).
+    //  TELEGRAFOSELLADOPROJECTILE — EL AVISO DE LA CASA.
+    //
+    //  LA LETRA: el arsenal entero avisa antes de golpear («se creativo
+    //  con el proceso» — la coreografía se LEE antes de doler). Este
+    //  proyectil es SOLO el aviso: damage = 0 (el contacto no existe),
+    //  dibuja y muere solo. estilo 0 = anillo rúnico (SigiloLib.AnilloRunico),
+    //  1 = onda convergente (OndaLib.Shock al revés), 2 = bruma (BrumaFX).
+    //  ai[0] = ticks de vida · ai[1] = estilo.
     // ======================================================================
     public class TelegrafoSelladoProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        public const byte ANILLO = 0, ONDA = 1, BRUMA = 2, GIGANTE = 3;
-
-        public override void SetStaticDefaults() { }
 
         public override void SetDefaults()
         {
-            Projectile.width = 10; Projectile.height = 10;
+            Projectile.width = 10;
+            Projectile.height = 10;
             Projectile.tileCollide = false;
             Projectile.friendly = false;
-            Projectile.hostile = false;       // el aviso NO daña
+            Projectile.hostile = true;          // la lógica del jefe… pero:
+            Projectile.damage = 0;              // SIN daño: es puro aviso
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 120;         // R23
             Projectile.netImportant = true;
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            // el aviso vive EXACTAMENTE los ticks pedidos (y el daño 0 del
+            // NewProjectile lo refuerza — la letra del contrato)
+            Projectile.timeLeft = Math.Max(6, (int)Projectile.ai[0]);
+            Projectile.velocity = Vector2.Zero;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, int ticks, int estilo)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<TelegrafoSelladoProjectile>(), 0f, ticks, estilo);
         }
 
         public override void AI()
         {
             try
             {
-                Projectile.ai[1]++;
-                if (Projectile.ai[1] >= Projectile.ai[2]) Projectile.Kill();
+                if (Projectile.timeLeft <= 2 && !Main.dedServ)
+                    Lighting.AddLight(Projectile.Center, 0.55f, 0.35f, 0.15f);
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TelegrafoSellado", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Telegrafo", exRegistro); }
         }
-
-        private static float RadioDe(int tipo) => tipo == GIGANTE ? 300f : tipo == ONDA ? 170f : tipo == BRUMA ? 100f : 86f;
 
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                int tipo = (int)Projectile.ai[0];
-                float edad = Projectile.ai[1], dur = MathF.Max(1f, Projectile.ai[2]);
-                float prog = MathHelper.Clamp(edad / dur, 0f, 1f);
-                float alfa = 1f - prog * 0.30f;
-                int seed = Projectile.whoAmI * 31 + 5;
-                float radio = RadioDe(tipo);
-                float abre = MathHelper.Lerp(0.35f, 1f, prog);        // el anillo CRECE hasta su tamaño al ejecutar
-                float late = 0.75f + 0.25f * MathF.Sin(t * 9f);
-                Vector2 centro = Projectile.Center;                    // mundo (la cola VFX)
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(centro);
-                Color cuerpo = tipo == BRUMA ? SelladoArsenalComun.Violeta : SigiloLib.CuerpoOro;
-                Color punta = tipo == BRUMA ? SelladoArsenalComun.Blanco : SigiloLib.PuntaOro;
-
-                // LA BRUMA DEL AVISO (R3: BrumaFX) — bruma y gigante
-                if (tipo == BRUMA || tipo == GIGANTE)
-                {
-                    BrumaFX.BeginMass();
-                    try
-                    {
-                        int cumulos = tipo == GIGANTE ? 9 : 5;
-                        for (int k = 0; k < cumulos; k++)
-                        {
-                            float ang = k / (float)cumulos * MathHelper.TwoPi + t * 0.8f;
-                            Vector2 pos = pantalla + ang.ToRotationVector2() * radio * 0.45f * abre;
-                            float r = radio * (0.30f + 0.12f * VFXCore.Hash01(seed, k, 3));
-                            BrumaFX.Cloud(pos, r, new Color(52, 24, 84), seed + k * 11, t + k * 0.4f, 3,
-                                alpha: 0.40f * alfa * (0.4f + 0.6f * prog));
-                        }
-                    }
-                    catch (System.Exception exRegistro)
-                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TelegrafoSellado.Bruma", exRegistro); }
-                    finally
-                    {
-                        try { Main.spriteBatch.End(); }
-                        catch (System.Exception exEnd) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TelegrafoSellado.End", exEnd); }
-                        VFXCore.CerrarLoteSiAbierto();
-                    }
-                }
-
-                // EL ANILLO RÚNICO (la cola de mundo — SigiloLib)
-                if (tipo == ANILLO || tipo == GIGANTE)
-                {
-                    VFXCore.Begin();
-                    SigiloLib.AnilloRunico(centro, radio * abre, radio * abre * 0.42f, -0.35f, t * 0.6f,
-                        tipo == GIGANTE ? 14 : 8, MathF.Max(radio / 52f, 0.25f) * 1.5f, t, seed % 7,
-                        cuerpo, punta, alfa);
-                    if (tipo == GIGANTE)
-                        SigiloLib.AnilloRunico(centro, radio * 0.66f * abre, radio * 0.66f * abre * 0.5f, 0.4f,
-                            -t * 0.5f, 10, 1.6f, t, 3, SelladoArsenalComun.Violeta, SelladoArsenalComun.Blanco, alfa);
-                    VFXCore.FlushAdditive();
-                }
-
-                // LA ONDA (directo al lote aditivo — R49)
-                if (tipo == ONDA || tipo == GIGANTE)
-                {
-                    VFXCore.AbrirAdditive();
-                    try
-                    {
-                        OndaLib.Shock(Main.spriteBatch, pantalla, prog * 0.6f, radio * 1.3f,
-                            SelladoArsenalComun.RojoSello, 0.70f * alfa, seed, 10f, OndaFalloff.Quadratic, chromatic: true);
-                    }
-                    catch (System.Exception exRegistro)
-                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TelegrafoSellado.Onda", exRegistro); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-
-                // EL LATIDO DEL CENTRO (degradado SoftGlow — R2)
-                VFXCore.Begin();
-                VFXCore.Quad(centro, cuerpo * (0.35f * alfa * late), new Vector2(radio * 0.35f, radio * 0.35f), VFXCore.SoftGlow);
-                VFXCore.FlushAdditive();
-            }
+            try { Dibujar(); }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TelegrafoSellado.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Telegrafo.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
+        }
+
+        private void Dibujar()
+        {
+            float t = Main.GlobalTimeWrappedHourly;
+            int total = Math.Max(6, (int)Projectile.ai[0]);
+            float progreso = MathHelper.Clamp(1f - Projectile.timeLeft / (float)total, 0f, 1f);
+            int estilo = (int)Projectile.ai[1];
+            // EL CHILLIDO: el aviso late rápido justo antes del golpe (la
+            // firma de OndaLib.Telegrafo, aplicada al alpha general)
+            float late = progreso > 0.75f
+                ? 0.6f + 0.4f * MathF.Sin(t * 18f * MathF.PI) * ((progreso - 0.75f) / 0.25f)
+                : 1f;
+            float fade = (1f - progreso) * 0.2f + 0.8f;
+
+            if (estilo == 0)
+            {
+                // EL ANILLO RÚNICO que se cierra sobre el aviso (búfer: mundo)
+                VFXCore.Begin();
+                float a = MathHelper.Lerp(96f, 40f, SelladoArsenalComun.Suavizado(progreso));
+                SigiloLib.AnilloRunico(Projectile.Center, a, a * 0.4f, -0.45f, t * 0.9f,
+                    6, 0.8f, t, 0, SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro,
+                    0.9f * fade * late);
+                VFXCore.FlushAdditive();
+            }
+            else if (estilo == 1)
+            {
+                // LA ONDA CONVERGENTE: el frente corre HACIA DENTRA (el Shock
+                // al revés — lo que va a nacer ya se siente)
+                VFXCore.AbrirAdditive();
+                try
+                {
+                    OndaLib.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition,
+                        1f - progreso, 110f, SelladoArsenalComun.VioletaSello,
+                        0.65f * fade * late, SelladoArsenalComun.Semilla(Projectile), 7f,
+                        OndaFalloff.Quadratic, chromatic: true);
+                }
+                finally { VFXCore.CerrarLoteSiAbierto(); }
+            }
+            else
+            {
+                // LA BRUMA que engorda (BrumaFX — coords de PANTALLA)
+                BrumaFX.BeginMass();
+                try
+                {
+                    Vector2 c = Projectile.Center - Main.screenPosition;
+                    BrumaFX.Cloud(c, 30f + 50f * progreso, new Color(52, 24, 84),
+                        SelladoArsenalComun.Semilla(Projectile), t, 4, alpha: 0.5f * fade * late);
+                }
+                finally
+                {
+                    try { Main.spriteBatch.End(); }
+                    catch (System.Exception exRegistro)
+                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Telegrafo.Bruma", exRegistro); }
+                    VFXCore.CerrarLoteSiAbierto();
+                }
+            }
         }
     }
 
     // ======================================================================
-    //  (a) GIGANTEESCLAVASELLADAPROJECTILE — LA GIGANTE ROJA ESCLAVA. Nace
-    //  pequeña, crece, persigue LENTO (≈ 4 px/t) y ESTALLA en una nova de
-    //  bruma (la receta exacta de BrumaNovaGiganteProjectile) con zona de
-    //  daño circular durante 1 s. ai[0] = presa+1 · ai[1] = edad.
+    //  GIGANTEESCLAVASELLADAPROJECTILE — LA ESCLAVA SOLAR DEL SELLO.
+    //
+    //  LA LETRA: «todo el arcenal que tiene el grimorio» — esta es la
+    //  hermana SELLADA de la gigante roja del arma (GiganteRojaProjectile):
+    //  nace pequeña (20 px), crece a 120 px en 45 t, caza al jugador a
+    //  4 px/t durante 6 s (extraUpdates = 1 CONTROLADO: 2 px por
+    //  actualización × 2, y la implosión corre a tick REAL con 0) y luego
+    //  IMPLOSIONA: nova de bruma 1 s (radio 180, UN pulso de daño de zona)
+    //  copiando la receta de BrumaNovaGiganteProjectile — cero texturas
+    //  de anillo: la secuencia de lotes CerrarLoteSiAbierto → BrumaFX.
+    //  BeginMass → nubes → End → aliento → OndaLib.Shock. El cuerpo es un
+    //  sol rúnico ROJO SINIESTRO (RuneSunRenderer.DrawSunBody).
+    //  ai[1] = edad en ticks reales · ai[2] = fase (0 nace/1 caza/2 nova).
     // ======================================================================
     public class GiganteEsclavaSelladaProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int T_CRECER = 70, T_CAZA = 240, T_NOVA = 60;
-        private const float RADIO_NOVA = 150f, VELOCIDAD_CAZA = 4f;
-        private const int CUMULOS = 14, CUMULOS_VACIO = 9, T_ONDA = 40;
 
-        public override void SetStaticDefaults() { }
+        private const float R_NACE = 20f;
+        private const float R_PLENA = 120f;
+        private const float T_NACE = 45f;
+        private const float T_CAZA = 360f;      // 6 s de caza
+        private const float T_NOVA = 60f;       // 1 s de implosión
+        private const float VEL_UPDATE = 2f;    // × (extraUpdates+1) = 4 px/t
+        private const float R_NOVA = 180f;
+
+        private float Tick => Projectile.ai[1];
+        private float TickNova => Projectile.ai[1] - T_NACE - T_CAZA;
 
         public override void SetDefaults()
         {
-            Projectile.width = 30; Projectile.height = 30;
+            Projectile.width = 20;
+            Projectile.height = 20;
             Projectile.tileCollide = false;
-            Projectile.friendly = false;      // HOSTIL: la lógica del JEFE
+            Projectile.friendly = false;        // HOSTIL: la lógica del JEFE
             Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = T_CRECER + T_CAZA + T_NOVA + 4;   // R23
+            Projectile.timeLeft = 1200;         // colchón: muere la máquina, no el reloj
+            Projectile.extraUpdates = 1;        // 4 px/t (controlado: la nova lo baja a 0)
             Projectile.netImportant = true;
-            Projectile.scale = 0.25f;
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity *= 0.2f;
+            if (!Main.dedServ)
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.4f), Projectile.Center);
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            Player presa = SelladoArsenalComun.Presa(jefe);
+            Vector2 vel = Vector2.Zero;
+            if (presa != null)
+            {
+                vel = presa.Center - origen;
+                if (vel.Length() > 1f) vel = Vector2.Normalize(vel) * VEL_UPDATE;
+            }
+            return SelladoArsenalComun.Lanzar(jefe, origen, vel,
+                ModContent.ProjectileType<GiganteEsclavaSelladaProjectile>(), daño);
         }
 
         public override void AI()
         {
             try
             {
-                Projectile.ai[1]++;
-                float edad = Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-
-                if (edad < T_CRECER)
+                // LA EDAD EN TICKS REALES: con extraUpdates = 1 la IA corre
+                // dos veces por tick — el contador fraccionario no miente.
+                Projectile.ai[1] += 1f / (Projectile.extraUpdates + 1f);
+                switch ((int)Projectile.ai[2])
                 {
-                    // NACE PEQUEÑA Y CRECE (el libro la escupe en bruma)
-                    Projectile.scale = MathHelper.Lerp(0.25f, 1f, edad / T_CRECER);
-                    Projectile.velocity *= 0.90f;
+                    case 0: AINace(); break;
+                    case 1: AICaza(); break;
+                    default: AINova(); break;
                 }
-                else if (edad < T_CRECER + T_CAZA)
-                {
-                    // PERSIGUE LENTO — se esquiva caminando, no se ignora
-                    Projectile.scale = 1f;
-                    Projectile.width = 44; Projectile.height = 44;
-                    Vector2 hacia = presa.Center - Projectile.Center;
-                    if (hacia.LengthSquared() > 16f)
-                        Projectile.velocity = Vector2.Lerp(Projectile.velocity,
-                            hacia.SafeNormalize(Vector2.UnitY) * VELOCIDAD_CAZA, 0.06f);
-                    else Projectile.velocity *= 0.9f;
-                }
-                else
-                {
-                    // LA NOVA: 1 s de zona de daño circular (golpe cada 20 t)
-                    float nova = edad - T_CRECER - T_CAZA;
-                    Projectile.velocity *= 0.80f;
-                    Projectile.width = 20; Projectile.height = 20;
-                    if (nova == 1f)
-                    {
-                        SelladoArsenalComun.Sonido("Implosion", Projectile.Center, 0.9f);
-                        ParticlePresets.Implosion(Projectile.Center, RADIO_NOVA * 0.8f, 24, new Color(255, 150, 90), 30);
-                    }
-                    if (nova % 20f == 0f && presa.Center.Distance(Projectile.Center) < RADIO_NOVA)
-                        SelladoArsenalComun.Golpear(presa, Projectile, Projectile.damage);
-                    if (nova >= T_NOVA) Projectile.Kill();
-                }
-                Projectile.rotation += 0.03f;
-                Projectile.netUpdate = edad % 20 == 0;
+                AjustarCaja();
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteEsclavaSellada", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.GiganteEsclava", exRegistro); }
+        }
+
+        private void IrAFase(int fase)
+        {
+            Projectile.ai[2] = fase;
+            Projectile.ai[1] = fase == 1 ? T_NACE : T_NACE + T_CAZA;
+            Projectile.netUpdate = true;
+        }
+
+        private void AINace()
+        {
+            Projectile.velocity *= 0.94f;
+            if (Tick >= T_NACE) IrAFase(1);
+        }
+
+        private void AICaza()
+        {
+            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+            if (presa != null)
+            {
+                Vector2 hacia = presa.Center - Projectile.Center;
+                float l = hacia.Length();
+                if (l > 1f)
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity,
+                        hacia / l * VEL_UPDATE, 0.16f);
+            }
+            if (!Main.dedServ && Projectile.ai[1] % 3f < 0.5f && Main.rand.NextBool(3))
+            {
+                var d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame,
+                    new Vector2(0f, -0.25f), 130, new Color(168, 40, 70), 0.8f);
+                d.noGravity = true;
+            }
+            if (Tick >= T_NACE + T_CAZA)
+            {
+                // LA IMPLOSIÓN: la caza termina, el mundo se calla un instante
+                IrAFase(2);
+                Projectile.extraUpdates = 0;        // CONTROLADO: la nova respira a tick real
+                Projectile.velocity = Vector2.Zero;
+                Projectile.netUpdate = true;
+                if (!Main.dedServ)
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item88.WithPitchOffset(-0.5f), Projectile.Center);
+            }
+        }
+
+        private void AINova()
+        {
+            // EL PULSO ÚNICO de zona: la nova golpea UNA vez al nacer (el
+            // guardián localAI[0] vive en el servidor — el daño es suyo)
+            if (Projectile.localAI[0] < 0.5f)
+            {
+                Projectile.localAI[0] = 1f;
+                SelladoArsenalComun.GolpeZona(Projectile, Projectile.Center, R_NOVA, Projectile.damage);
+                Projectile.netUpdate = true;
+            }
+            if (TickNova >= T_NOVA) Projectile.Kill();
+        }
+
+        private void AjustarCaja()
+        {
+            float r = RadioDeAhora();
+            Vector2 centro = Projectile.Center;
+            int lado = Math.Max(16, (int)MathF.Round(r));
+            Projectile.width = lado;
+            Projectile.height = lado;
+            Projectile.Center = centro;
+            if (!Main.dedServ)
+                Lighting.AddLight(Projectile.Center, 0.75f, 0.25f, 0.3f);
+        }
+
+        private float RadioDeAhora()
+        {
+            switch ((int)Projectile.ai[2])
+            {
+                case 0:
+                    {
+                        float n = MathHelper.Clamp(Tick / T_NACE, 0f, 1f);
+                        float ease = 1f - (1f - n) * (1f - n) * (1f - n);
+                        return MathHelper.Lerp(R_NACE, R_PLENA, ease);
+                    }
+                case 1:
+                    return R_PLENA + MathF.Sin(Main.GlobalTimeWrappedHourly * 2.2f) * 3f;
+                default:
+                    {
+                        float k = MathHelper.Clamp(TickNova / T_NOVA, 0f, 1f);
+                        return MathHelper.Lerp(R_PLENA, 10f, k * k);
+                    }
+            }
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -341,1029 +536,1932 @@ namespace AethonMod.Content.Projectiles.Jefes
             VFXCore.CerrarLoteSiAbierto();
             try
             {
-                float t = Main.GlobalTimeWrappedHourly;
-                float edad = Projectile.ai[1];
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                int semilla = Projectile.whoAmI * 13 + 11;
-
-                if (edad < T_CRECER + T_CAZA)
-                {
-                    // EL CUERPO DE LA GIGANTE: el sol de la casa (su propio renderer)
-                    float r = 34f * Projectile.scale * (1f + 0.06f * MathF.Sin(t * 3f));
-                    RuneSunRenderer.DrawSunBody(pantalla, r, Projectile.rotation, t,
-                        new Color(255, 120, 60), new Color(170, 40, 20), new Color(255, 210, 140),
-                        new Color(255, 90, 40), new Color(140, 20, 10), new Color(255, 240, 200));
-                    VFXCore.Begin();
-                    SigiloLib.AnilloRunico(Projectile.Center, r * 1.3f, r * 1.3f * 0.36f, -0.55f, t * 0.4f,
-                        8, MathF.Max(r / 52f, 0.25f) * 1.3f, t, semilla % 5, SigiloLib.CuerroOscuro(), SigiloLib.PuntaOro, 0.8f);
-                    VFXCore.FlushAdditive();
-                    return false;
-                }
-
-                // ══ LA NOVA DE BRUMA — la receta de BrumaNovaGiganteProjectile ══
-                float nova = edad - T_CRECER - T_CAZA;
-                float vida = MathHelper.Clamp(1f - nova / T_NOVA, 0f, 1f);
-                float apagon = 1f - vida;
-                if (apagon <= 0.03f) return false;
-                float abre = 1f - vida * vida * vida;                       // easeOutCubic
-                float radioNova = MathHelper.Lerp(0.14f, 1f, abre) * RADIO_NOVA;
-                float esc = RADIO_NOVA / 920f;
-                float fadeIn = MathHelper.Clamp(nova / 10f, 0f, 1f);
-                Color masaRoja = new Color(112, 38, 20), masaClara = new Color(168, 84, 30), masaVioleta = new Color(52, 24, 84);
-
-                BrumaFX.BeginMass();
-                try
-                {
-                    for (int k = 0; k < CUMULOS; k++)
-                    {
-                        float ang = k / (float)CUMULOS * MathHelper.TwoPi + semilla * 0.13f + vida * 0.45f;
-                        Vector2 pos = pantalla + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova;
-                        float tamano = (150f + 130f * vida) * esc;
-                        BrumaFX.Cloud(pos, tamano, masaRoja, semilla + 17 + k * 31, t + k * 0.53f, 3, alpha: 0.58f * apagon * fadeIn);
-                        BrumaFX.Cloud(pos, tamano * 0.55f, masaClara, semilla + 53 + k * 31, t * 0.8f + k * 0.4f, 2, alpha: 0.34f * apagon * fadeIn);
-                    }
-                    for (int k = 0; k < CUMULOS_VACIO; k++)
-                    {
-                        float ang = k / (float)CUMULOS_VACIO * MathHelper.TwoPi + semilla * 0.31f - vida * 0.6f;
-                        Vector2 pos = pantalla + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova * 0.55f;
-                        BrumaFX.Cloud(pos, (110f + 80f * vida) * esc, masaVioleta, semilla + 101 + k * 37, t + k * 0.61f, 3, alpha: 0.46f * apagon * fadeIn);
-                    }
-                }
-                catch (System.Exception exRegistro)
-                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteEsclava.Nova", exRegistro); }
-                finally
-                {
-                    try { Main.spriteBatch.End(); }
-                    catch (System.Exception exEnd) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteEsclava.End", exEnd); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-
-                // EL ALIENTO (bruma oscura = aliento aditivo para leerse de noche)
-                VFXCore.Begin();
-                for (int k = 0; k < CUMULOS; k++)
-                {
-                    float ang = k / (float)CUMULOS * MathHelper.TwoPi + semilla * 0.13f + vida * 0.45f;
-                    Vector2 pos = Projectile.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova;
-                    float late = 0.65f + 0.35f * MathF.Sin(t * 2.1f + k * 1.31f);
-                    VFXCore.Quad(pos, new Color(255, 190, 110) * (0.13f * apagon * fadeIn * late), new Vector2(150f * esc, 150f * esc));
-                }
-                if (nova < 12f)
-                {
-                    float fogonazo = 1f - nova / 12f;
-                    VFXCore.Quad(Projectile.Center, SelladoArsenalComun.Blanco * (0.65f * fogonazo * fogonazo),
-                        new Vector2(420f * fogonazo * esc + 40f, 420f * fogonazo * esc + 40f));
-                }
-                VFXCore.FlushAdditive();
-
-                // LA ONDA DE CHOQUE CON ABERRACIÓN CROMÁTICA
-                float frente = nova / (T_ONDA + 6f);
-                if (frente < 1f)
-                {
-                    VFXCore.AbrirAdditive();
-                    try
-                    {
-                        OndaLib.Shock(Main.spriteBatch, pantalla, frente, RADIO_NOVA, new Color(255, 200, 150),
-                            0.75f * (1f - frente), semilla, 14f, OndaFalloff.Quadratic, chromatic: true);
-                    }
-                    catch (System.Exception exRegistro)
-                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteEsclava.Onda", exRegistro); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
+                if (Projectile.ai[2] < 2f) DibujarCuerpo();
+                else DibujarNova();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GiganteEsclava.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.GiganteEsclava.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
+        }
+
+        private void DibujarCuerpo()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            float R = RadioDeAhora();
+            // LA PALETA ROJA SINIESTRA (la esclava del sello arde en carmesí
+            // con el corazón violeta del vacío — lo invertido del oro)
+            Color main = new Color(255, 60, 55);
+            Color darker = new Color(120, 12, 26);
+            Color accent = new Color(150, 0, 60);
+            Color backHot = new Color(255, 25, 60);
+            Color backRed = new Color(170, 0, 50);
+            Color shine = new Color(255, 120, 130);
+            float alphaMul = Projectile.ai[2] < 0.5f
+                ? MathHelper.Lerp(0.55f, 1f, MathHelper.Clamp(Tick / T_NACE, 0f, 1f))
+                : 1f;
+            RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition, R,
+                Projectile.rotation + time * 0.15f, time,
+                main, darker, accent, backHot, backRed, shine, 0.35f, alphaMul);
+
+            // EL COLLAR DE SIRVIENTE: un aro rúnico fino que la marca como
+            // esclava del sello (búfer: coords de mundo)
+            VFXCore.Begin();
+            SigiloLib.AnilloRunico(Projectile.Center, R * 0.8f, R * 0.3f, -0.5f, time * 0.6f,
+                6, MathF.Max(R / 120f, 0.4f), time, 1,
+                SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro, 0.55f * alphaMul);
+            VFXCore.FlushAdditive();
+        }
+
+        // LA NOVA: LA MISMA RECETA de BrumaNovaGiganteProjectile, a escala
+        // de esclava (radio 180 → esc = 180/920). Círculo exterior carmesí,
+        // círculo interior violeta, aliento aditivo, fogonazo y onda.
+        private void DibujarNova()
+        {
+            float t = Main.GlobalTimeWrappedHourly;
+            float vida = MathHelper.Clamp(TickNova / T_NOVA, 0f, 1f);
+            float fadeIn = MathHelper.Clamp(vida * 5f, 0f, 1f);
+            float apagon = 1f - vida;
+            if (apagon <= 0.03f) return;
+
+            float abre = 1f - (1f - vida) * (1f - vida) * (1f - vida);
+            float radioNova = MathHelper.Lerp(0.14f, 1f, abre) * R_NOVA;
+            float esc = R_NOVA / 920f;
+            int semilla = SelladoArsenalComun.Semilla(Projectile);
+            Vector2 centro = Projectile.Center - Main.screenPosition;
+            Color masaRoja = new Color(112, 26, 30);
+            Color masaClara = new Color(170, 60, 40);
+            Color masaVioleta = new Color(52, 20, 84);
+
+            VFXCore.CerrarLoteSiAbierto();
+            BrumaFX.BeginMass();
+            try
+            {
+                if (vida < 0.35f)
+                {
+                    float corazon = 1f - vida / 0.35f;
+                    BrumaFX.Cloud(centro, 300f * esc * (0.6f + 0.4f * corazon), masaRoja,
+                        semilla, t, 5, alpha: 0.55f * apagon * corazon);
+                    BrumaFX.Cloud(centro, 170f * esc * (0.6f + 0.4f * corazon), masaVioleta,
+                        semilla + 7, t * 0.9f, 4, alpha: 0.40f * apagon * corazon);
+                }
+                for (int k = 0; k < 12; k++)
+                {
+                    float ang = k / 12f * MathHelper.TwoPi + semilla * 0.13f + vida * 0.45f;
+                    Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova;
+                    float tamano = (150f + 130f * vida) * esc;
+                    BrumaFX.Cloud(pos, tamano, masaRoja,
+                        semilla + 17 + k * 31, t + k * 0.53f, 3, alpha: 0.58f * apagon * fadeIn);
+                    BrumaFX.Cloud(pos, tamano * 0.55f, masaClara,
+                        semilla + 53 + k * 31, t * 0.8f + k * 0.4f, 2, alpha: 0.34f * apagon * fadeIn);
+                }
+                for (int k = 0; k < 8; k++)
+                {
+                    float ang = k / 8f * MathHelper.TwoPi + semilla * 0.31f - vida * 0.6f;
+                    Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova * 0.55f;
+                    BrumaFX.Cloud(pos, (110f + 80f * vida) * esc, masaVioleta,
+                        semilla + 101 + k * 37, t + k * 0.61f, 3, alpha: 0.46f * apagon * fadeIn);
+                }
+            }
+            finally
+            {
+                try { Main.spriteBatch.End(); }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.GiganteEsclava.Nova", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
+            }
+
+            // EL ALIENTO aditivo de la nova (la lectura nocturna)
+            try
+            {
+                VFXCore.Begin();
+                Color aliento = new Color(255, 120, 110);
+                Color alientoVacio = new Color(170, 110, 255);
+                for (int k = 0; k < 12; k++)
+                {
+                    float ang = k / 12f * MathHelper.TwoPi + semilla * 0.13f + vida * 0.45f;
+                    Vector2 pos = Projectile.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova;
+                    float late = 0.65f + 0.35f * MathF.Sin(t * 2.1f + k * 1.31f);
+                    VFXCore.Quad(pos, aliento * (0.13f * apagon * fadeIn * late),
+                        new Vector2(150f * esc, 150f * esc));
+                }
+                if (TickNova < 12f)
+                {
+                    float fogonazo = 1f - TickNova / 12f;
+                    VFXCore.Quad(Projectile.Center,
+                        new Color(255, 240, 225) * (0.65f * fogonazo * fogonazo),
+                        new Vector2(360f * fogonazo * esc + 40f, 360f * fogonazo * esc + 40f));
+                }
+                VFXCore.FlushAdditive();
+            }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.GiganteEsclava.Aliento", exRegistro); }
+
+            // LA ONDA DE CHOQUE con aberración cromática
+            float frente = TickNova / 24f;
+            if (frente < 1f)
+            {
+                VFXCore.AbrirAdditive();
+                try
+                {
+                    OndaLib.Shock(Main.spriteBatch, centro, frente, R_NOVA,
+                        new Color(255, 140, 120), 0.7f * (1f - frente), semilla, 12f,
+                        OndaFalloff.Quadratic, chromatic: true);
+                }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.GiganteEsclava.Onda", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
+            }
         }
     }
 
     // ======================================================================
-    //  CHISPASELLADAPROJECTILE — la chispa común: la que escupe la Estrella
-    //  Hija (modo 0, recta) y la que llueve del ataque de TestSparkle (modo
-    //  1, cae con vaivén determinista). ai[0] = presa+1 · ai[1] = edad ·
-    //  ai[2] = modo.
+    //  CHISPASELLADAPROJECTILE — LA CHISPA SUELTA Y LA LLUVIA.
+    //
+    //  LA LETRA: «ataques usando las armas que existen en el mod» — la
+    //  chispa de cola de quads del arma de PRUEBAS (TestSparkle), aquí
+    //  morada y hostil. Dos modos: ai[0] = 0 es la chispa SUELTA (vuela,
+    //  rebota 2 veces o 66 t); ai[0] = 1 es el PADRE de la lluvia: ¿quién
+    //  dirige las 22 chispas en 66 t? LO DIRIGE EL PADRE (documentado —
+    //  el NPC solo pare UN padre y se desentiende: menos acoplamiento con
+    //  la IA del jefe; el padre guarda el daño en ai[2] y las hijas salen
+    //  al 40 % — fracción del contrato, jamás número absoluto).
     // ======================================================================
     public class ChispaSelladaProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        public override void SetStaticDefaults() { }
+
         public override void SetDefaults()
         {
-            Projectile.width = 14; Projectile.height = 14;
-            Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
+            Projectile.width = 16;
+            Projectile.height = 16;
+            Projectile.tileCollide = true;       // la suelta REBOTA
+            Projectile.friendly = false;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 150;         // R23
+            Projectile.timeLeft = 72;            // el padre vive la lluvia entera
             Projectile.netImportant = true;
         }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            if (Projectile.ai[0] < 0.5f) Projectile.timeLeft = 66;   // la hija muere joven
+            else Projectile.tileCollide = false;                     // el padre flota sobre el suelo
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño, Vector2 vel = default, bool padre = false)
+        {
+            // sin rumbo explícito: se apunta sola a la presa (el NPC la tira
+            // y se desentiende — el rumbo que viaja es el del contrato)
+            if (vel == Vector2.Zero)
+            {
+                Player presa = SelladoArsenalComun.Presa(jefe);
+                if (presa != null)
+                {
+                    vel = presa.Center - origen;
+                    if (vel.Length() > 1f) vel = Vector2.Normalize(vel) * 9.5f;
+                }
+                else vel = -Vector2.UnitY * 9.5f;
+            }
+            return SelladoArsenalComun.Lanzar(jefe, origen, vel,
+                ModContent.ProjectileType<ChispaSelladaProjectile>(),
+                padre ? 0f : daño,                 // el padre NO golpea por contacto
+                padre ? 1f : 0f, 0f,               // ai[0] = el modo
+                padre ? daño : 0f);                // ai[2] = el daño que heredan las hijas
+        }
+
         public override void AI()
         {
             try
             {
                 Projectile.ai[1]++;
-                bool lluvia = Projectile.ai[2] >= 1f;
-                Projectile.tileCollide = lluvia;                       // la lluvia muere en el suelo
-                if (lluvia)
+                if (Projectile.ai[0] < 0.5f)
                 {
-                    Projectile.velocity.Y = MathHelper.Lerp(Projectile.velocity.Y, 4.2f, 0.08f);
-                    Projectile.velocity.X = MathF.Sin(Projectile.ai[1] * 0.15f + Projectile.whoAmI) * 1.5f;
+                    Projectile.rotation += 0.22f;
+                    return;
                 }
-                Projectile.rotation += 0.30f;
-                if (Projectile.Center.X < 60f || Projectile.Center.X > (Main.maxTilesX - 4) * 16f ||
-                    Projectile.Center.Y < 60f || Projectile.Center.Y > (Main.maxTilesY - 4) * 16f)
-                    Projectile.Kill();
+
+                // EL PADRE: frena en el aire y dirige la lluvia (una chispa
+                // cada 3 t hasta 22 — determinista por Hash01, jamás Main.rand)
+                Projectile.velocity *= 0.88f;
+                int nacidas = (int)Projectile.localAI[1];
+                if (nacidas < 22 && Projectile.ai[1] % 3f == 0f &&
+                    Projectile.owner == Main.myPlayer && Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center, 1800f);
+                    Vector2 rumbo = -Vector2.UnitY;
+                    if (presa != null)
+                    {
+                        rumbo = presa.Center - Projectile.Center;
+                        if (rumbo.Length() > 1f) rumbo = Vector2.Normalize(rumbo);
+                    }
+                    float giro = (VFXCore.Hash01(Projectile.whoAmI, nacidas, 5) - 0.5f) * 0.6f;
+                    Vector2 vel = rumbo.RotatedBy(giro) * 9.5f;
+                    if (SelladoArsenalComun.LanzarHijo(Projectile, Projectile.Center, vel,
+                        ModContent.ProjectileType<ChispaSelladaProjectile>(),
+                        MathF.Max(1f, Projectile.ai[2] * 0.4f)) >= 0)
+                        Projectile.localAI[1] = nacidas + 1;
+                }
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ChispaSellada", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Chispa", exRegistro); }
         }
-        public override void OnKill(int timeLeft)
+
+        public override bool OnTileCollide(Vector2 oldVelocity)
         {
-            try { ParticlePresets.NovaFlash(Projectile.Center, 40f, SelladoArsenalComun.Blanco, SelladoArsenalComun.Oro, 10); }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ChispaSellada.Kill", exRegistro); }
+            // LA HIJA rebota DOS veces y muere (la letra del diseño)
+            if (Projectile.ai[0] < 0.5f && Projectile.localAI[0] < 2f)
+            {
+                Projectile.localAI[0] += 1f;
+                if (MathF.Abs(oldVelocity.X) > MathF.Abs(oldVelocity.Y))
+                    Projectile.velocity = new Vector2(-oldVelocity.X, oldVelocity.Y);
+                else
+                    Projectile.velocity = new Vector2(oldVelocity.X, -oldVelocity.Y);
+                return false;
+            }
+            return true;
         }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                float late = 0.7f + 0.3f * MathF.Sin(t * 12f + Projectile.whoAmI);
-                // LA ESTRELLA DE CUATRO PUNTAS (dos quads cruzados con degradado — R2)
-                VFXCore.Begin();
-                VFXCore.Quad(Projectile.Center, SelladoArsenalComun.Oro * (0.85f * late), new Vector2(22f, 6f), Projectile.rotation, VFXCore.SoftGlow);
-                VFXCore.Quad(Projectile.Center, SelladoArsenalComun.Violeta * (0.70f * late), new Vector2(6f, 22f), Projectile.rotation, VFXCore.SoftGlow);
-                VFXCore.Quad(Projectile.Center, SelladoArsenalComun.Blanco * 0.9f, new Vector2(8f, 8f), VFXCore.SoftGlow);
-                VFXCore.FlushAdditive();
-            }
+            try { Dibujar(); }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ChispaSellada.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Chispa.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
+        }
+
+        private void Dibujar()
+        {
+            float t = Main.GlobalTimeWrappedHourly;
+            Vector2 c = Projectile.Center;
+            bool padre = Projectile.ai[0] >= 0.5f;
+            Vector2 rumbo = Projectile.velocity.LengthSquared() > 0.01f
+                ? Vector2.Normalize(Projectile.velocity) : -Vector2.UnitY;
+
+            // LA COLA DE QUADS (la firma del TestSparkle): cápsulas que se
+            // apagan tras el rumbo (lote directo: coords de PANTALLA)
+            VFXCore.AbrirAdditive();
+            try
+            {
+                int cola = padre ? 3 : 5;
+                for (int i = 1; i <= cola; i++)
+                {
+                    float alfa = (1f - i / (float)(cola + 1)) * 0.5f;
+                    Vector2 p = (c - rumbo * (i * 10f)) - Main.screenPosition;
+                    VFXCore.Capsule(p, 8f, 15f - i * 2f,
+                        rumbo.ToRotation() + MathHelper.PiOver2,
+                        SelladoArsenalComun.VioletaSello * alfa);
+                }
+                VFXCore.Capsule(c - Main.screenPosition, 10f, 13f, Projectile.rotation,
+                    Color.White * 0.7f);
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+
+            // EL CORAZÓN y, en el padre, el PEINE de la lluvia (búfer: mundo)
+            VFXCore.Begin();
+            VFXCore.Quad(c, SelladoArsenalComun.VioletaSello * 0.9f, padre ? 30f : 24f);
+            VFXCore.Quad(c, Color.White * 0.8f, 10f);
+            if (padre)
+                SigiloLib.AnilloRunico(c, 46f, 16f, -0.4f, t * 1.1f, 8, 0.7f, t, 1,
+                    SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro, 0.6f);
+            VFXCore.FlushAdditive();
         }
     }
 
     // ======================================================================
-    //  (b) ESTRELLAHIJASELLADAPROJECTILE — LA ESTRELLA HIJA CON ANILLO
-    //  RÚNICO: un sol (RuneSunRenderer.DrawSunBody) con SU anillo
-    //  (SigiloLib.AnilloRunico) que orbita al jugador y dispara 3 chispas.
-    //  ai[0] = presa+1 · ai[1] = edad · rotation = el ángulo de la órbita.
+    //  ESTRELLAHIJASELLADAPROJECTILE — LA ESTRELLA HIJA DEL SELLO.
+    //
+    //  LA LETRA: «todo el arcenal del grimorio» — la estrella hija de los
+    //  anillos solares (AnillosSolaresHijosGlobalProjectile), versión
+    //  hostil: orbita al jugador (radio 130→70 en 5 s) y le dispara TRES
+    //  chispas escalonadas (t = 58/104/150), cada una con su retícula de
+    //  24 t dibujada SOBRE el jugador. El cuerpo es un sol rúnico pequeño
+    //  (DrawSunBody) con su aro rúnico (SigiloLib.AnilloRunico).
+    //  ai[0] = ángulo base · ai[1] = edad · ai[2] = disparos hechos.
     // ======================================================================
     public class EstrellaHijaSelladaProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int T_VIDA = 150;
-        private static readonly int[] TIROS = { 40, 80, 120 };
 
-        public override void SetStaticDefaults() { }
         public override void SetDefaults()
         {
-            Projectile.width = 30; Projectile.height = 30;
+            Projectile.width = 18;
+            Projectile.height = 18;
             Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = T_VIDA + 2;    // R23
+            Projectile.timeLeft = 210;
             Projectile.netImportant = true;
         }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            Player presa = SelladoArsenalComun.Presa(jefe);
+            Vector2 vel = Vector2.Zero;
+            float ang0 = 0f;
+            if (presa != null)
+            {
+                ang0 = (origen - presa.Center).ToRotation();   // nace del lado del jugador que la vio
+                vel = ang0.ToRotationVector2() * 2.5f;
+            }
+            return SelladoArsenalComun.Lanzar(jefe, origen, vel,
+                ModContent.ProjectileType<EstrellaHijaSelladaProjectile>(), daño, ang0);
+        }
+
         public override void AI()
         {
             try
             {
                 Projectile.ai[1]++;
-                float edad = Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                // LA ÓRBITA: gira alrededor de la presa y se CIERRA (130 → 70 px)
-                Projectile.rotation += 0.045f;
-                float radio = MathHelper.Lerp(130f, 70f, MathHelper.Clamp(edad / T_VIDA, 0f, 1f));
-                Vector2 meta = presa.Center + Projectile.rotation.ToRotationVector2() * radio;
-                Vector2 antes = Projectile.Center;
-                Projectile.Center = Vector2.Lerp(Projectile.Center, meta, 0.20f);
-                Projectile.velocity = Projectile.Center - antes;
-                // LAS TRES CHISPAS (una por tiro — a la presa de verdad)
-                if (Main.netMode != NetmodeID.MultiplayerClient)
-                    foreach (int tiro in TIROS)
-                        if (edad == tiro)
-                        {
-                            Vector2 rumbo = (presa.Center - Projectile.Center).SafeNormalize(Vector2.UnitX) * 7.5f;
-                            SelladoArsenalComun.Parir(Projectile.GetSource_FromAI(), Projectile.Center, rumbo,
-                                ModContent.ProjectileType<ChispaSelladaProjectile>(),
-                                (int)(Projectile.damage * 0.85f), 2f, presa.whoAmI, presa.whoAmI + 1, 0f, 0f, 150);
-                        }
-                if (edad >= T_VIDA) Projectile.Kill();
-                Projectile.netUpdate = edad % 15 == 0;
+                Projectile.rotation += 0.15f;
+                Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                if (presa != null)
+                {
+                    // LA ÓRBITA QUE SE CIERRA: 130 → 70 px en 300 t (5 s)
+                    float radio = MathHelper.Lerp(130f, 70f,
+                        MathHelper.Clamp(Projectile.ai[1] / 300f, 0f, 1f));
+                    float ang = Projectile.ai[0] + Projectile.ai[1] * 0.055f;
+                    Vector2 objetivo = presa.Center + ang.ToRotationVector2() * radio;
+                    Projectile.velocity = objetivo - Projectile.Center;
+                }
+                else Projectile.velocity *= 0.9f;
+
+                // LAS TRES CHISPAS escalonadas (cada 46 t tras la primera)
+                if (Projectile.ai[2] < 3f && Projectile.ai[1] >= 58f + Projectile.ai[2] * 46f)
+                {
+                    Projectile.ai[2]++;
+                    Projectile.netUpdate = true;
+                    if (presa != null && Projectile.owner == Main.myPlayer &&
+                        Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        Vector2 rumbo = presa.Center - Projectile.Center;
+                        if (rumbo.Length() < 1f) rumbo = -Vector2.UnitY;
+                        rumbo = Vector2.Normalize(rumbo) * 9.5f;
+                        float giro = (VFXCore.Hash01(Projectile.whoAmI, (int)Projectile.ai[2], 5) - 0.5f) * 0.36f;
+                        SelladoArsenalComun.LanzarHijo(Projectile, Projectile.Center,
+                            rumbo.RotatedBy(giro), ModContent.ProjectileType<ChispaSelladaProjectile>(),
+                            MathF.Max(1f, Projectile.damage * 0.4f));
+                    }
+                }
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EstrellaHijaSellada", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.EstrellaHija", exRegistro); }
         }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            if (Main.netMode == NetmodeID.Server) return false;
+            VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.EstrellaHija.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            // EL CUERPO: sol rúnico dorado pequeño + su aro
+            Color main = new Color(255, 206, 96);
+            Color darker = new Color(148, 96, 20);
+            Color accent = new Color(120, 70, 0);
+            Color backHot = new Color(255, 190, 80);
+            Color backRed = new Color(200, 120, 30);
+            Color shine = new Color(255, 240, 185);
+            RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition, 17f,
+                Projectile.rotation + time * 0.2f, time,
+                main, darker, accent, backHot, backRed, shine, 0.5f, 1f);
+
+            VFXCore.Begin();
+            SigiloLib.AnilloRunico(Projectile.Center, 30f, 11f, -0.5f, time * 0.8f,
+                4, 0.6f, time, 0, main, SelladoArsenalComun.PuntaOro, 0.8f);
+
+            // LA RETÍCULA: 24 t antes de cada chispa, un aro que se cierra
+            // SOBRE el jugador (el aviso de la casa — leíble antes de doler)
+            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+            if (presa != null)
+            {
+                float proxima = 34f + Projectile.ai[2] * 46f;   // 24 t antes de cada disparo
+                float k = Projectile.ai[1] - proxima;
+                if (k >= 0f && k <= 24f)
+                {
+                    float cierra = k / 24f;
+                    float late = 0.6f + 0.4f * MathF.Sin(time * 18f * MathF.PI);
+                    float a = MathHelper.Lerp(70f, 26f, SelladoArsenalComun.Suavizado(cierra));
+                    SigiloLib.AnilloRunico(presa.Center, a, a * 0.4f, -0.45f, time * 2.2f,
+                        6, 0.8f, time, 2, SelladoArsenalComun.VioletaSello,
+                        SelladoArsenalComun.PuntaOro, 0.85f * late);
+                }
+            }
+            VFXCore.FlushAdditive();
+        }
+    }
+
+    // ======================================================================
+    //  TORMENTASOLARSELLADOPROJECTILE — EL DIRECTOR DE LA TORMENTA.
+    //
+    //  LA LETRA: el grimorio tiene soles y columnas (los soles rúnicos de
+    //  RuneSunProjectile); el sello los pone a llover SIETE veces. Este
+    //  proyectil es SOLO el director (damage = 0, invisible): cada 10 t
+    //  planta una columna en el suelo cerca del jugador y se muere al
+    //  terminar. El daño lo llevan los soles que caen — el director lo
+    //  guarda en ai[0] (la letra del contrato viaja en los ai, jamás en
+    //  el contacto del director).
+    //  ai[0] = daño de los soles · ai[1] = edad · localAI[0] = columnas.
+    // ======================================================================
+    public class TormentaSolarSelladoProjectile : ModProjectile
+    {
+        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+
+        private static readonly float[] Offsets = { -420f, -280f, -140f, 0f, 140f, 280f, 420f };
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 10;
+            Projectile.height = 10;
+            Projectile.tileCollide = false;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.damage = 0;              // el director no golpea: dirige
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 100;
+            Projectile.netImportant = true;
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity = Vector2.Zero;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<TormentaSolarSelladoProjectile>(), 0f, daño);
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                Projectile.ai[1]++;
+                int plantadas = (int)Projectile.localAI[0];
+                if (plantadas < 7 && Projectile.ai[1] % 10f == 0f &&
+                    Projectile.owner == Main.myPlayer && Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                    if (presa != null)
+                    {
+                        float off = Offsets[plantadas % Offsets.Length];
+                        Vector2 suelo = SelladoArsenalComun.SueloBajo(presa.Center + new Vector2(off, 0f));
+                        if (SelladoArsenalComun.LanzarHijo(Projectile, suelo, Vector2.Zero,
+                            ModContent.ProjectileType<ColumnaNebularSelladoProjectile>(), 0f,
+                            plantadas, 0f, MathF.Max(1f, Projectile.ai[0] * 0.85f)) >= 0)
+                            Projectile.localAI[0] = plantadas + 1;
+                    }
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.TormentaSolar", exRegistro); }
+        }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
             try
             {
-                float t = Main.GlobalTimeWrappedHourly;
-                float edad = Projectile.ai[1];
-                float nacer = MathHelper.Clamp(edad / 12f, 0f, 1f);
-                float morir = MathHelper.Clamp((T_VIDA - edad) / 16f, 0f, 1f);
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                // EL SOL (el cuerpo de la casa) — el renderer abre y cierra SU lote
-                RuneSunRenderer.DrawSunBody(pantalla, 26f * nacer, Projectile.rotation * 2f, t,
-                    new Color(255, 200, 90), new Color(200, 110, 20), new Color(255, 240, 190),
-                    new Color(255, 170, 60), new Color(150, 60, 10), new Color(255, 255, 240), 0.9f, morir);
-                // SU ANILLO RÚNICO (la cola de mundo)
-                VFXCore.Begin();
-                SigiloLib.AnilloRunico(Projectile.Center, 36f * nacer, 36f * nacer * 0.38f, -0.55f, t * 0.3f,
-                    8, 1.0f, t, Projectile.whoAmI % 7, SigiloLib.CuerpoOro, SigiloLib.PuntaOro, nacer * morir);
-                SigiloLib.AnilloRunico(Projectile.Center, 42f * nacer, 42f * nacer * 0.5f, 0.35f, -t * 0.4f,
-                    6, 0.8f, t, 2, SigiloLib.CuerpoAzul, SigiloLib.PuntaAzul, 0.8f * nacer * morir);
-                VFXCore.FlushAdditive();
+                // EL PULSO DEL DIRECTOR: un aro tenue sobre el jugador que
+                // respira mientras siembran las columnas (búfer: mundo)
+                float time = Main.GlobalTimeWrappedHourly;
+                Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                if (presa != null)
+                {
+                    VFXCore.Begin();
+                    SigiloLib.AnilloRunico(presa.Center, 250f, 90f, -0.5f, time * 0.3f,
+                        12, 1.1f, time, 1, SelladoArsenalComun.OroSello,
+                        SelladoArsenalComun.VioletaSello, 0.22f);
+                    VFXCore.FlushAdditive();
+                }
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EstrellaHijaSellada.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.TormentaSolar.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
         }
     }
 
     // ======================================================================
-    //  (c) TORMENTA SOLAR — la Tormenta Nebular en manos del dios: lluvia de
-    //  soles desde arriba en columnas telegrafiadas por ANILLOS EN EL SUELO.
-    //  ColumnaNebularSellado = la marca de la columna (no daña) ·
-    //  SolNebularSellado = el sol que cae (hostil, muere en el suelo) ·
-    //  TormentaSolarSellado = el director (la banda de bruma arriba).
+    //  COLUMNANEBULARSELLADOPROJECTILE — EL ANILLO DE TELEGRAFO EN EL SUELO.
+    //
+    //  El aviso de la tormenta: 36 t con un anillo rúnico aplastado contra
+    //  la tierra (la perspectiva del suelo: b pequeño y tilt pronunciado).
+    //  Al cumplir los 36 t PARE UN SOL nebular 640 px más arriba y muere.
+    //  ai[0] = índice (semilla) · ai[1] = edad · ai[2] = daño del sol.
     // ======================================================================
     public class ColumnaNebularSelladoProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        public override void SetStaticDefaults() { }
+
+        private const int T_TELEGRAFO = 36;
+
         public override void SetDefaults()
         {
-            Projectile.width = 10; Projectile.height = 10;
+            Projectile.width = 10;
+            Projectile.height = 10;
             Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = false;   // la marca no daña: el sol sí
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.damage = 0;              // puro aviso: el daño es del sol
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 200;         // R23
+            Projectile.timeLeft = T_TELEGRAFO + 2;
             Projectile.netImportant = true;
         }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity = Vector2.Zero;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<ColumnaNebularSelladoProjectile>(), 0f, 0f, 0f, daño);
+        }
+
         public override void AI()
         {
             try
             {
                 Projectile.ai[1]++;
-                if (Projectile.ai[1] >= Projectile.ai[2]) Projectile.Kill();
+                if (!Main.dedServ)
+                    Lighting.AddLight(Projectile.Center, 0.45f, 0.3f, 0.6f);
+                if (Projectile.ai[1] >= T_TELEGRAFO)
+                {
+                    // EL SOL NACE ARRIBA: la columna lo llama desde el cielo
+                    if (Projectile.owner == Main.myPlayer && Main.netMode != NetmodeID.MultiplayerClient)
+                        SelladoArsenalComun.LanzarHijo(Projectile,
+                            new Vector2(Projectile.Center.X, Projectile.Center.Y - 640f),
+                            new Vector2(0f, 13f),
+                            ModContent.ProjectileType<SolNebularSelladoProjectile>(),
+                            MathF.Max(1f, Projectile.ai[2]));
+                    Projectile.Kill();
+                }
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColumnaNebularSellado", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.ColumnaNebular", exRegistro); }
         }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                float prog = MathHelper.Clamp(Projectile.ai[1] / MathF.Max(1f, Projectile.ai[2]), 0f, 1f);
-                float late = 0.7f + 0.3f * MathF.Sin(t * 10f);
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                // EL ANILLO EN EL SUELO (elipse tumbada — la marca de la columna)
-                VFXCore.Begin();
-                SigiloLib.AnilloRunico(Projectile.Center, 44f * MathHelper.Lerp(0.5f, 1f, prog), 14f * MathHelper.Lerp(0.5f, 1f, prog),
-                    0f, t * 0.7f, 8, 0.9f, t, Projectile.whoAmI % 5, SigiloLib.CuerpoAzul, SelladoArsenalComun.PuntaRoja, late);
-                VFXCore.FlushAdditive();
-                // LA LÍNEA DE CAÍDA (OndaLib.Telegrafo — directo al lote aditivo)
-                VFXCore.AbrirAdditive();
-                try
-                {
-                    OndaLib.Telegrafo(Main.spriteBatch, pantalla + new Vector2(0f, -560f), pantalla, prog,
-                        new Color(200, 120, 255), 3f);
-                }
-                catch (System.Exception exRegistro)
-                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColumnaNebular.Telegrafo", exRegistro); }
-                VFXCore.CerrarLoteSiAbierto();
-            }
+            try { Dibujar(); }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColumnaNebularSellado.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.ColumnaNebular.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
         }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            float progreso = MathHelper.Clamp(Projectile.ai[1] / T_TELEGRAFO, 0f, 1f);
+            // EL CHILLIDO final del aviso
+            float late = progreso > 0.75f
+                ? 0.6f + 0.4f * MathF.Sin(time * 18f * MathF.PI)
+                : 1f;
+            float fade = 0.35f + 0.65f * progreso;
+            int semilla = SelladoArsenalComun.Semilla(Projectile) + (int)Projectile.ai[0] * 37;
+
+            // EL ANILLO CONTRA EL SUELO: aro elíptico aplastado (búfer: mundo)
+            VFXCore.Begin();
+            float a = 84f;
+            SigiloLib.AnilloRunico(Projectile.Center, a, a * 0.36f, -0.95f, time * 0.5f,
+                6, 0.9f, time, 0, SelladoArsenalComun.OroSello,
+                SelladoArsenalComun.VioletaSello, 0.85f * fade * late);
+            // LAS CHISPAS que suben del anillo (Hash01 — determinista)
+            for (int i = 0; i < 10; i++)
+            {
+                float h1 = VFXCore.Hash01(semilla, i, 3);
+                float h2 = VFXCore.Hash01(semilla, i, 5);
+                float ang = h1 * MathHelper.TwoPi + time * (0.6f + h2);
+                float sube = ((time * (0.8f + h2) + h1) % 1f) * 70f;
+                Vector2 p = Projectile.Center + new Vector2(MathF.Cos(ang) * a * 0.9f, -sube + MathF.Sin(ang) * a * 0.3f);
+                VFXCore.Quad(p, SelladoArsenalComun.VioletaSello * (0.45f * fade * (1f - sube / 70f)), 9f);
+            }
+            VFXCore.FlushAdditive();
+
+            // LA BRUMA que espera en el suelo (BrumaFX — coords de PANTALLA)
+            BrumaFX.BeginMass();
+            try
+            {
+                Vector2 c = Projectile.Center - Main.screenPosition;
+                BrumaFX.Cloud(c + new Vector2(0f, -10f), 54f, new Color(56, 30, 92),
+                    semilla, time, 4, alpha: 0.4f * fade);
+            }
+            finally
+            {
+                try { Main.spriteBatch.End(); }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.ColumnaNebular.Bruma", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
+            }
+        }
     }
 
+    // ======================================================================
+    //  SOLNEBULARSELLADOPROJECTILE — EL SOL QUE CAE EN LA COLUMNA.
+    //
+    //  LA LETRA: «todo el arcenal del grimorio» — el sol rúnico del arma,
+    //  violeta de sello. Cae desde el cielo a 13 px/t (tileCollide: la
+    //  tierra lo detiene), y al IMPACTAR suelta la onda de choque de la
+    //  casa (OndaLib.Shock) y UN pulso de daño de zona (radio 130).
+    //  ai[0] = fase (0 cae / 1 impacto) · ai[1] = edad.
+    // ======================================================================
     public class SolNebularSelladoProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        public override void SetStaticDefaults() { }
+
+        private const float R_SOL = 34f;
+        private const float R_IMPACTO = 130f;
+
         public override void SetDefaults()
         {
-            Projectile.width = 26; Projectile.height = 26;
-            Projectile.tileCollide = true;     // muere en el suelo — como la lluvia vanilla
-            Projectile.friendly = false; Projectile.hostile = true;
+            Projectile.width = 54;
+            Projectile.height = 54;
+            Projectile.tileCollide = true;      // la tierra lo detiene: ahí impacta
+            Projectile.friendly = false;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 110;         // R23
+            Projectile.timeLeft = 300;          // colchón: si no hay suelo, impacta al acabarse
             Projectile.netImportant = true;
         }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, new Vector2(0f, 13f),
+                ModContent.ProjectileType<SolNebularSelladoProjectile>(), daño);
+        }
+
         public override void AI()
         {
             try
             {
                 Projectile.ai[1]++;
-                Projectile.rotation += 0.12f;
-                if (Projectile.Center.Y > (Main.maxTilesY - 4) * 16f) Projectile.Kill();
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SolNebularSellado", exRegistro); }
-        }
-        public override void OnKill(int timeLeft)
-        {
-            try
-            {
-                ParticlePresets.NovaFlash(Projectile.Center, 70f, SelladoArsenalComun.Blanco, SelladoArsenalComun.Violeta, 12);
-                if (!Main.dedServ && Main.rand.NextBool(2))
+                if (Projectile.ai[0] < 0.5f)
                 {
-                    var d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame, new Vector2(0f, -1.5f), 130, SelladoArsenalComun.Violeta, 0.9f);
-                    d.noGravity = true;
+                    // LA CAÍDA: acelera apenas hasta su peso final
+                    if (Projectile.velocity.Y < 15f) Projectile.velocity.Y += 0.08f;
+                    if (Projectile.timeLeft <= 2) Impacto();
+                    if (!Main.dedServ)
+                        Lighting.AddLight(Projectile.Center, 0.6f, 0.35f, 0.85f);
                 }
+                else if (Projectile.timeLeft <= 1) Projectile.Kill();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SolNebularSellado.Kill", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.SolNebular", exRegistro); }
         }
+
+        private void Impacto()
+        {
+            if (Projectile.ai[0] >= 0.5f) return;   // el sol detona UNA sola vez
+            Projectile.ai[0] = 1f;
+            Projectile.tileCollide = false;
+            Projectile.velocity = Vector2.Zero;
+            Projectile.timeLeft = 16;           // el desenlace dura 16 t
+            Projectile.netUpdate = true;
+            SelladoArsenalComun.GolpeZona(Projectile, Projectile.Center, R_IMPACTO, Projectile.damage);
+            if (!Main.dedServ)
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item88.WithPitchOffset(-0.3f), Projectile.Center);
+        }
+
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            Impacto();                            // el sol NUNCA rebota: detona
+            return false;
+        }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                // EL SOL NEBULAR (violeta — el de la tormenta) con SU lote propio
-                RuneSunRenderer.DrawSunBody(pantalla, 22f, Projectile.rotation, t,
-                    new Color(190, 110, 255), new Color(90, 30, 160), new Color(240, 220, 255),
-                    new Color(160, 70, 255), new Color(60, 10, 110), new Color(255, 250, 255));
-                // LA COLA DE FILAMENTO (R1: cero sprites de rayo — RayoStrip)
-                Vector2 dir = Projectile.velocity.SafeNormalize(Vector2.UnitY);
-                Vector2 cola = pantalla - dir * 70f;
-                Vector2[] pts = { cola, (cola + pantalla) * 0.5f + new Vector2(3f * MathF.Sin(t * 14f + Projectile.whoAmI), 0f), pantalla };
-                RayoStrip.Filamento(pts, 5f, SelladoArsenalComun.Violeta, SelladoArsenalComun.Blanco, 0.8f,
-                    StormTaper.Center, Projectile.whoAmI * 31, (int)(t * 60f) >> 1, suavizar: false, crackle: true);
-                VFXCore.CerrarLoteSiAbierto();
-            }
+            try { Dibujar(); }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SolNebularSellado.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.SolNebular.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
         }
-    }
 
-    public class TormentaSolarSelladoProjectile : ModProjectile
-    {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int T_MARCA = 45, T_VIDA = 130;
-        public const int COLUMNAS = 7;
-        public override void SetStaticDefaults() { }
-        public override void SetDefaults()
+        private void Dibujar()
         {
-            Projectile.width = 10; Projectile.height = 10;
-            Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = false;   // el director no daña: los soles sí
-            Projectile.netImportant = true;
-            Projectile.timeLeft = T_VIDA;     // R23
-            Projectile.penetrate = -1;
-        }
-        public override void AI()
-        {
-            try
+            float time = Main.GlobalTimeWrappedHourly;
+            bool impacto = Projectile.ai[0] >= 0.5f;
+            float apaga = impacto ? MathHelper.Clamp(Projectile.timeLeft / 16f, 0f, 1f) : 1f;
+
+            // EL CUERPO: sol rúnico VIOLETA DE SELLO con corazón dorado
+            Color main = new Color(196, 130, 255);
+            Color darker = new Color(70, 30, 120);
+            Color accent = new Color(40, 10, 80);
+            Color backHot = new Color(150, 80, 255);
+            Color backRed = new Color(90, 40, 200);
+            Color shine = new Color(235, 215, 255);
+            RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition,
+                R_SOL * (impacto ? MathHelper.Lerp(0.2f, 1.6f, apaga) : 1f),
+                time * 0.2f, time,
+                main, darker, accent, backHot, backRed, shine, 0.4f, apaga);
+
+            if (!impacto)
             {
-                Projectile.ai[1]++;
-                float edad = Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                if (edad == 1f && Main.netMode != NetmodeID.MultiplayerClient)
-                {
-                    // LAS COLUMNAS alrededor de la presa (la marca en el SUELO de verdad)
-                    for (int k = 0; k < COLUMNAS; k++)
-                    {
-                        float dx = (k - (COLUMNAS - 1) * 0.5f) * 110f + Main.rand.NextFloat(-18f, 18f);
-                        Vector2 x = new Vector2(presa.Center.X + dx, 0f);
-                        int suelo = SelladoArsenalComun.SueloBajo(x with { Y = presa.Center.Y });
-                        Vector2 marca = new Vector2(x.X, suelo);
-                        SelladoArsenalComun.Parir(Projectile.GetSource_FromAI(), marca, Vector2.Zero,
-                            ModContent.ProjectileType<ColumnaNebularSelladoProjectile>(), 0, 0f, presa.whoAmI,
-                            0f, 0f, T_MARCA + 90f, T_MARCA + 92);
-                    }
-                }
-                    // LA LLUVIA: al cumplirse la marca cae UN sol por columna (desde 620 px arriba)
-                if (edad == T_MARCA && Main.netMode != NetmodeID.MultiplayerClient)
-                {
-                    SelladoArsenalComun.Sonido("Latigazo", Projectile.Center, 0.6f);
-                    int tipoSol = ModContent.ProjectileType<SolNebularSelladoProjectile>();
-                    for (int i = 0; i < Main.maxProjectiles; i++)
-                    {
-                        Projectile m = Main.projectile[i];
-                        if (m == null || !m.active || m.type != ModContent.ProjectileType<ColumnaNebularSelladoProjectile>()) continue;
-                        SelladoArsenalComun.Parir(Projectile.GetSource_FromAI(), new Vector2(m.Center.X, m.Center.Y - 620f),
-                            new Vector2(0f, 13f), tipoSol, Projectile.damage, 2f, presa.whoAmI, 0f, 0f, 0f, 110);
-                    }
-                }
-                if (edad >= T_VIDA) Projectile.Kill();
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TormentaSolarSellado", exRegistro); }
-        }
-        public override bool PreDraw(ref Color lightColor)
-        {
-            if (Main.netMode == NetmodeID.Server) return false;
-            VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                float prog = MathHelper.Clamp(Projectile.ai[1] / T_MARCA, 0f, 1f);
-                // LA BANDA DE BRUMA ARRIBA (R3: BrumaFX; R24: bruma pequeña y barata)
-                BrumaFX.BeginMass();
-                try
-                {
-                    for (int k = 0; k < COLUMNAS; k++)
-                    {
-                        float dx = (k - (COLUMNAS - 1) * 0.5f) * 110f;
-                        float h = VFXCore.Hash01(Projectile.whoAmI, k, 5);
-                        Vector2 pos = SelladoArsenalComun.EnPantalla(Projectile.Center) + new Vector2(dx, -560f + 10f * h);
-                        BrumaFX.Cloud(pos, 70f + 20f * h, new Color(52, 24, 84), Projectile.whoAmI * 7 + k, t + k * 0.5f, 3,
-                            alpha: 0.35f * prog);
-                    }
-                }
-                finally
-                {
-                    try { Main.spriteBatch.End(); }
-                    catch (System.Exception exEnd) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TormentaSolar.End", exEnd); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-                VFXCore.Begin();
-                VFXCore.Quad(Projectile.Center, SelladoArsenalComun.Violeta * (0.12f * prog), new Vector2(220f, 90f), VFXCore.SoftGlow);
-                VFXCore.FlushAdditive();
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TormentaSolarSellado.Draw", exRegistro); }
-            VFXCore.RestaurarLoteVanilla();
-            return false;
-        }
-    }
-
-    // ======================================================================
-    //  (d) DIMENSIONNEGRASELLADAPROJECTILE — EL AGUJERO NEGRO DEL GRIMORIO
-    //  (las varitas *BlackHole* de Cosmic): un punto de bruma que ATRAE a
-    //  la presa (fuerza SUAVE: 0,28 px/t² en el centro, nula a 420 px —
-    //  jamás infinita) durante 2 s, retícula de 0,4 s y UN rayo LumenLib.Ray.
-    //  ai[0] = presa+1 · ai[1] = edad · ai[2] = tramo (0 atracción · 1
-    //  retícula · 2 rayo · 3 fin) · rotation = el ángulo del rayo.
-    // ======================================================================
-    public class DimensionNegraSelladaProjectile : ModProjectile
-    {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int T_ATRAER = 120, T_RETICULA = 24, T_RAYO = 12, T_FIN = 20;
-        private const float LARGO_RAYO = 900f, ANCHO_LINEA = 18f, FUERZA = 0.28f, ALCANCE = 420f;
-
-        public override void SetStaticDefaults() { }
-        public override void SetDefaults()
-        {
-            Projectile.width = 36; Projectile.height = 36;
-            Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
-            Projectile.penetrate = -1;
-            Projectile.timeLeft = T_ATRAER + T_RETICULA + T_RAYO + T_FIN + 2;   // R23
-            Projectile.netImportant = true;
-        }
-        public override void AI()
-        {
-            try
-            {
-                float edad = ++Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                float tramo = Projectile.ai[2];
-                if (tramo == 0f)
-                {
-                    // LA ATRACCIÓN SUAVE (SP/servidor): nunca tira más de 0,28 px/t² y
-                    // nada si la presa ya va rápida — se resiste caminando
-                    Vector2 hacia = Projectile.Center - presa.Center;
-                    float d = hacia.Length();
-                    if (Main.netMode != NetmodeID.MultiplayerClient && d > 12f && d < ALCANCE && presa.velocity.Length() < 9f)
-                        presa.velocity += hacia.SafeNormalize(Vector2.Zero) * (FUERZA * (1f - d / ALCANCE));
-                    // el punto deriva hacia la presa para no quedarse atrás
-                    Vector2 acecho = presa.Center - Projectile.Center;
-                    if (acecho.LengthSquared() > 150f * 150f)
-                        Projectile.velocity = Vector2.Lerp(Projectile.velocity, acecho.SafeNormalize(Vector2.UnitX) * 1.6f, 0.05f);
-                    else Projectile.velocity *= 0.92f;
-                    if (edad >= T_ATRAER) Projectile.ai[2] = 1f;
-                }
-                else if (tramo == 1f)
-                {
-                    Projectile.velocity *= 0.90f;
-                    if (edad == T_ATRAER + 1f) Projectile.rotation = (presa.Center - Projectile.Center).ToRotation();  // el rayo se FIJA aquí
-                    if (edad >= T_ATRAER + T_RETICULA) Projectile.ai[2] = 2f;
-                }
-                else if (tramo == 2f)
-                {
-                    Vector2 dir = Projectile.rotation.ToRotationVector2();
-                    if (edad == T_ATRAER + T_RETICULA + 1f)
-                    {
-                        SelladoArsenalComun.Sonido("Rayo", Projectile.Center);
-                        Projectile.localAI[1] = 0f;
-                    }
-                    if (Projectile.localAI[1] == 0f && SelladoArsenalComun.EnLaLinea(presa.Center, Projectile.Center, dir, LARGO_RAYO, ANCHO_LINEA))
-                    {
-                        Projectile.localAI[1] = 1f;
-                        SelladoArsenalComun.Golpear(presa, Projectile, Projectile.damage);
-                    }
-                    if (edad >= T_ATRAER + T_RETICULA + T_RAYO) Projectile.ai[2] = 3f;
-                }
-                else if (edad >= T_ATRAER + T_RETICULA + T_RAYO + T_FIN) Projectile.Kill();
-                Projectile.netUpdate = edad % 10 == 0;
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DimensionNegraSellada", exRegistro); }
-        }
-        public override bool PreDraw(ref Color lightColor)
-        {
-            if (Main.netMode == NetmodeID.Server) return false;
-            VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                float edad = Projectile.ai[1];
-                float tramo = Projectile.ai[2];
-                float nacer = MathHelper.Clamp(edad / 16f, 0f, 1f);
-                float morir = tramo >= 3f ? MathHelper.Clamp(1f - (edad - T_ATRAER - T_RETICULA - T_RAYO) / T_FIN, 0f, 1f) : 1f;
-                float alfa = nacer * morir;
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                int seed = Projectile.whoAmI * 17 + 3;
-
-                // EL PUNTO DE BRUMA (R3): siete masas oscuras en espiral + el núcleo negro
-                BrumaFX.BeginMass();
-                try
-                {
-                    for (int k = 0; k < 7; k++)
-                    {
-                        float ang = t * 1.5f + k * (MathHelper.TwoPi / 7f);
-                        float r = 26f + 14f * VFXCore.Hash01(seed, k, 2);
-                        Vector2 pos = pantalla + ang.ToRotationVector2() * (18f + 10f * VFXCore.Hash01(seed, k, 9));
-                        BrumaFX.Puff(pos, r, new Color(52, 24, 84), seed + k * 13, t, 0.55f * alfa);
-                    }
-                    BrumaFX.Puff(pantalla, 20f, new Color(8, 4, 16), seed + 99, t, 0.95f * alfa, 0.4f);
-                }
-                catch (System.Exception exRegistro)
-                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DimensionNegra.Bruma", exRegistro); }
-                finally
-                {
-                    try { Main.spriteBatch.End(); }
-                    catch (System.Exception exEnd) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DimensionNegra.End", exEnd); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-
-                // LA RETÍCULA Y EL RAYO (directo al lote aditivo — R49 · R1)
-                if (tramo >= 1f && tramo < 3f)
-                {
-                    VFXCore.AbrirAdditive();
-                    try
-                    {
-                        Vector2 dir = Projectile.rotation.ToRotationVector2();
-                        if (tramo == 1f)
-                            LumenLib.Telegraph(Main.spriteBatch, pantalla, dir, LARGO_RAYO, SelladoArsenalComun.RojoSello,
-                                MathHelper.Clamp((edad - T_ATRAER) / T_RETICULA, 0f, 1f));
-                        else
-                            LumenLib.Ray(Main.spriteBatch, pantalla, dir, LARGO_RAYO, 30f, SelladoArsenalComun.Violeta, 0.95f, 0.9f);
-                    }
-                    catch (System.Exception exRegistro)
-                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DimensionNegra.Rayo", exRegistro); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-
-                // EL CÍRCULO DE AGUJERO NEGRO (el sello del escuadrón — la cola de mundo)
-                VFXCore.Begin();
-                SigiloLib.AnilloRunico(Projectile.Center, 48f * nacer, 48f * nacer * 0.5f, 0.4f, -t * 0.6f, 8, 1.0f, t, 3,
-                    SigiloLib.CuerpoAzul, SigiloLib.PuntaAzul, alfa);
-                VFXCore.Quad(Projectile.Center, SelladoArsenalComun.Violeta * (0.25f * alfa), new Vector2(90f, 90f), VFXCore.SoftGlow);
-                VFXCore.FlushAdditive();
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DimensionNegra.Draw", exRegistro); }
-            VFXCore.RestaurarLoteVanilla();
-            return false;
-        }
-    }
-
-    // ======================================================================
-    //  (e) COMETAECLIPSESELLADOPROJECTILE — EL COMETA DEL ECLIPSE (varitas
-    //  Eclipse*/LivingComet*/CometaErrante*): cruza en diagonal con una
-    //  COLA DE QUADS (degradado SoftGlow — R2) DOS veces: al pasar de largo
-    //  renace en la otra esquina y vuelve a cruzar. ai[0] = presa+1 ·
-    //  ai[1] = edad · ai[2] = pasadas hechas.
-    // ======================================================================
-    public class CometaEclipseSelladoProjectile : ModProjectile
-    {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int RASTRO = 14;
-        private const float VELOCIDAD = 14f;
-        private readonly Vector2[] _rastro = new Vector2[RASTRO];
-
-        public override void SetStaticDefaults() { }
-        public override void SetDefaults()
-        {
-            Projectile.width = 34; Projectile.height = 34;
-            Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
-            Projectile.penetrate = -1;
-            Projectile.timeLeft = 420;        // R23
-            Projectile.netImportant = true;
-        }
-        public override void AI()
-        {
-            try
-            {
-                float edad = ++Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                for (int i = RASTRO - 1; i > 0; i--) _rastro[i] = edad <= 1f ? Projectile.Center : _rastro[i - 1];
-                _rastro[0] = Projectile.Center;
-                float dist = Vector2.Distance(presa.Center, Projectile.Center);
-                if (dist < 420f) Projectile.localAI[0] = 1f;                 // ya pasó cerca
-                if (Projectile.localAI[0] == 1f && dist > 560f)
-                {
-                    if (Projectile.ai[2] < 1f)
-                    {
-                        // LA SEGUNDA CRUZADA: renace en la otra esquina de la diagonal
-                        Projectile.ai[2] = 1f;
-                        Projectile.localAI[0] = 0f;
-                        Vector2 cuna = presa.Center + new Vector2(720f, -520f);
-                        Projectile.Center = cuna;
-                        Projectile.velocity = (presa.Center - cuna).SafeNormalize(Vector2.UnitX) * VELOCIDAD;
-                        for (int i = 0; i < RASTRO; i++) _rastro[i] = cuna;
-                        SelladoArsenalComun.Sonido("Latigazo", cuna, 0.7f);
-                    }
-                    else Projectile.Kill();
-                }
-                Projectile.rotation = Projectile.velocity.ToRotation();
-                Projectile.netUpdate = edad % 6 == 0;
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaEclipseSellado", exRegistro); }
-        }
-        public override bool PreDraw(ref Color lightColor)
-        {
-            if (Main.netMode == NetmodeID.Server) return false;
-            VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                // LA COLA DE QUADS: catorce luces que se apagan desde la cabeza
-                VFXCore.Begin();
-                for (int i = RASTRO - 1; i >= 0; i--)
-                {
-                    float f = 1f - i / (float)RASTRO;
-                    float s = (8f + 26f * f) * (0.9f + 0.1f * VFXCore.Hash01(Projectile.whoAmI, i, 4));
-                    Color c = i < 3 ? SelladoArsenalComun.Blanco : SelladoArsenalComun.Violeta;
-                    VFXCore.Quad(_rastro[i], c * (0.55f * f), new Vector2(s, s), VFXCore.SoftGlow);
-                }
-                VFXCore.FlushAdditive();
-
-                // LA CABEZA (directo al lote aditivo — LumenLib)
+                // LA COLA DE LA CAÍDA: estelas verticales que apagan (lote
+                // directo: coords de PANTALLA)
                 VFXCore.AbrirAdditive();
-                try { LumenLib.Bloom(Main.spriteBatch, SelladoArsenalComun.EnPantalla(Projectile.Center), 46f, SelladoArsenalComun.Blanco, 0.9f); }
-                catch (System.Exception exRegistro)
-                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaEclipse.Bloom", exRegistro); }
-                VFXCore.CerrarLoteSiAbierto();
+                try
+                {
+                    Vector2 c = Projectile.Center - Main.screenPosition;
+                    for (int i = 1; i <= 3; i++)
+                        VFXCore.Capsule(c - new Vector2(0f, 20f + i * 26f), 6f, 26f - i * 6f,
+                            MathHelper.PiOver2, main * (0.4f * (1f - i / 4f)));
+                }
+                finally { VFXCore.CerrarLoteSiAbierto(); }
             }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaEclipseSellado.Draw", exRegistro); }
-            VFXCore.RestaurarLoteVanilla();
-            return false;
+            else
+            {
+                // LA ONDA DEL IMPACTO (la firma de la casa, con aberración)
+                float progreso = 1f - MathHelper.Clamp(Projectile.timeLeft / 16f, 0f, 1f);
+                VFXCore.AbrirAdditive();
+                try
+                {
+                    OndaLib.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition,
+                        progreso, R_IMPACTO + 30f, new Color(210, 150, 255),
+                        0.8f * (1f - progreso), SelladoArsenalComun.Semilla(Projectile), 11f,
+                        OndaFalloff.Quadratic, chromatic: true);
+                }
+                finally { VFXCore.CerrarLoteSiAbierto(); }
+            }
         }
     }
 
     // ======================================================================
-    //  ANILLOPRUEBASSELLADOPROJECTILE — «EL ANILLO DE PRUEBAS». ARMA QUE NO
-    //  SE ACTIVA PARA EL JUGADOR: TestMagicRing / TestMagicRingV2
-    //  (Content/Weapons/TestAdvanced.cs — las «armas de prueba» de la casa,
-    //  sólo viven en la bolsa del probador). Su idea — el ANILLO mágico —
-    //  se vuelve hostil: dieciséis estrellas de quads que CIERRAN sobre el
-    //  punto donde estaba la presa. ai[0] = presa+1 · ai[1] = edad.
+    //  ANILLOPRUEBASSELLADOPROJECTILE — EL ANILLO DE PRUEBAS, HOSTIL.
+    //
+    //  LA LETRA: «ataques usando las armas que existen en el mod que no
+    //  serán activadas para el jugador» — inspirado DIRECTO en el arma de
+    //  pruebas TestMagicRing (Content/Weapons/TestAdvanced.cs): 16
+    //  estrellas de 4 puntas en círculo de 230 px que SE CIERRA hasta
+    //  36 px sobre el jugador. El director (ai[0] = 0, damage 0 tras
+    //  repartir) dibuja la guía y pare las 16 estrellas (ai[0] = 1, índice
+    //  en ai[1]) ya en su sitio de la órbita: cada estrella es su propio
+    //  proyectil hostil — el contacto lo hace vanilla. La edad de las
+    //  estrellas se lee del timeLeft común (100).
     // ======================================================================
     public class AnilloPruebasSelladoProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int T_CIERRE = 90, T_SOSTEN = 30, ESTRELLAS = 16;
-        private const float R_INICIO = 230f, R_FIN = 36f;
 
-        public override void SetStaticDefaults() { }
+        private const float R_INICIO = 230f;
+        private const float R_FINAL = 36f;
+        private const float T_CIERRE = 85f;
+        private const int ESTRELLAS = 16;
+
+        private float RadioCierre(float edad) =>
+            MathHelper.Lerp(R_INICIO, R_FINAL, SelladoArsenalComun.Suavizado(edad / T_CIERRE));
+
         public override void SetDefaults()
         {
-            Projectile.width = 12; Projectile.height = 12;
+            Projectile.width = 16;
+            Projectile.height = 16;
             Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = T_CIERRE + T_SOSTEN + 2;   // R23
+            Projectile.timeLeft = 104;
             Projectile.netImportant = true;
         }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity = Vector2.Zero;
+            if (Projectile.ai[0] >= 0.5f) Projectile.timeLeft = 100;  // las estrellas mueren antes
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<AnilloPruebasSelladoProjectile>(), daño);
+        }
+
         public override void AI()
         {
             try
             {
-                float edad = ++Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                Projectile.rotation += 0.07f;
-                float radio = MathHelper.Lerp(R_INICIO, R_FIN, MathHelper.Clamp(edad / T_CIERRE, 0f, 1f));
-                // EL DAÑO: la presa que se queda en el camino del aro (golpe cada 15 t)
-                if (edad % 15f == 0f && MathF.Abs(presa.Center.Distance(Projectile.Center) - radio) < 16f)
-                    SelladoArsenalComun.Golpear(presa, Projectile, Projectile.damage);
-                if (edad >= T_CIERRE + T_SOSTEN) Projectile.Kill();
+                if (Projectile.ai[0] < 0.5f)
+                {
+                    // EL DIRECTOR: reparte el daño a sus 16 estrellas (al 55 %
+                    // — fracción del contrato) y se queda sin contacto él mismo
+                    if (Projectile.ai[1] < 0.5f)
+                    {
+                        Projectile.ai[1] = 1f;
+                        if (Projectile.owner == Main.myPlayer && Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                            if (presa != null)
+                            {
+                                float dEstrella = MathF.Max(1f, Projectile.damage * 0.55f);
+                                for (int i = 0; i < ESTRELLAS; i++)
+                                {
+                                    Vector2 ang0 = (i / (float)ESTRELLAS * MathHelper.TwoPi).ToRotationVector2();
+                                    SelladoArsenalComun.LanzarHijo(Projectile,
+                                        presa.Center + ang0 * R_INICIO, Vector2.Zero,
+                                        ModContent.ProjectileType<AnilloPruebasSelladoProjectile>(),
+                                        dEstrella, 1f, i);
+                                }
+                            }
+                        }
+                        Projectile.damage = 0;      // el director dirige: jamás golpea
+                        Projectile.netUpdate = true;
+                    }
+                }
+                else
+                {
+                    // LA ESTRELLA: cabalga el círculo que se cierra
+                    Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                    if (presa != null)
+                    {
+                        float edad = 100 - Projectile.timeLeft;
+                        float ang = Projectile.ai[1] / ESTRELLAS * MathHelper.TwoPi + edad * 0.03f;
+                        Vector2 objetivo = presa.Center + ang.ToRotationVector2() * RadioCierre(edad);
+                        Projectile.velocity = objetivo - Projectile.Center;
+                        Projectile.rotation = ang + MathHelper.PiOver4;
+                    }
+                    else Projectile.velocity *= 0.9f;
+                }
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AnilloPruebasSellado", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.AnilloPruebas", exRegistro); }
         }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Main.GlobalTimeWrappedHourly;
-                float edad = Projectile.ai[1];
-                float radio = MathHelper.Lerp(R_INICIO, R_FIN, MathHelper.Clamp(edad / T_CIERRE, 0f, 1f));
-                float alfa = MathHelper.Clamp((T_CIERRE + T_SOSTEN - edad) / 16f, 0f, 1f);
-                float late = 0.75f + 0.25f * MathF.Sin(t * 11f);
-                VFXCore.Begin();
-                SigiloLib.AnilloRunico(Projectile.Center, radio, radio, 0f, Projectile.rotation, ESTRELLAS,
-                    MathF.Max(radio / 52f, 0.25f) * 1.3f, t, Projectile.whoAmI % 7, SelladoArsenalComun.Oro, SelladoArsenalComun.PuntaRoja, alfa);
-                for (int k = 0; k < ESTRELLAS; k++)
-                {
-                    float ang = Projectile.rotation + k * (MathHelper.TwoPi / ESTRELLAS);
-                    float h = VFXCore.Hash01(Projectile.whoAmI, k, 8);
-                    Vector2 pos = Projectile.Center + ang.ToRotationVector2() * (radio + 4f * h);
-                    Color c = k % 2 == 0 ? SelladoArsenalComun.Oro : SelladoArsenalComun.Violeta;   // la pareja de colores del arma de prueba
-                    VFXCore.Quad(pos, c * (0.85f * alfa * late), new Vector2(22f, 22f), ang, VFXCore.SoftGlow);
-                }
-                VFXCore.FlushAdditive();
-            }
+            try { Dibujar(); }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AnilloPruebasSellado.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.AnilloPruebas.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+
+            if (Projectile.ai[0] < 0.5f)
+            {
+                // LA GUÍA del director: el aro que se cierra alrededor del
+                // jugador (búfer: mundo) — la estampa del TestMagicRing
+                if (presa != null)
+                {
+                    float edad = 104 - Projectile.timeLeft;
+                    VFXCore.Begin();
+                    float r = RadioCierre(edad);
+                    SigiloLib.AnilloRunico(presa.Center, r, r * 0.4f, -0.45f, time * 0.7f,
+                        ESTRELLAS, 0.75f, time, 0, SelladoArsenalComun.OroSello,
+                        SelladoArsenalComun.VioletaSello, 0.4f);
+                    VFXCore.FlushAdditive();
+                }
+                return;
+            }
+
+            // LA ESTRELLA de 4 puntas (el filo de la pareja v6.184 en
+            // miniatura — quads, jamás sprites)
+            VFXCore.Begin();
+            Vector2 c = Projectile.Center;
+            Vector2[] pts = new Vector2[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float ang = Projectile.rotation + i * MathHelper.PiOver2;
+                float largo = 15f + 3f * MathF.Sin(time * 9f + i);
+                pts[i] = c + ang.ToRotationVector2() * largo;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 a = pts[i];
+                Vector2 b = pts[(i + 1) % 4];
+                VFXCore.Line(a, b, SelladoArsenalComun.VioletaSello * 0.75f, 3.2f);
+                VFXCore.Line(a, b, SelladoArsenalComun.OroSello * 0.35f, 6.4f);
+            }
+            VFXCore.Quad(c, Color.White * 0.85f, 9f);
+            VFXCore.FlushAdditive();
         }
     }
 
     // ======================================================================
-    //  MIRADASELLADAPROJECTILE — «LA MIRADA SELLADA». ARMA QUE NO SE ACTIVA
-    //  PARA EL JUGADOR: ElOjoQueMira (Content/Weapons/Ojos/ — sin bolsa de
-    //  categoría ni receta): «EL OJO APARECE CERCA DEL ENEMIGO» y dispara
-    //  LaMiradaRayo desde su pupila. Aquí: el ojo nace a 160 px de la presa,
-    //  la MIRA 0,6 s (la pupila la sigue — el último 0,2 s queda clavada) y
-    //  suelta EL TAJO DE RAYO (LumenLib.Ray, la carga del PrimerTrazo).
-    //  ai[0] = presa+1 · ai[1] = edad · rotation = el ángulo del rayo.
+    //  DIMENSIONNEGRASELLADAPROJECTILE — LA DIMENSIÓN NEGRA.
+    //
+    //  LA LETRA: «armas que existen en el mod que no serán activadas» —
+    //  las varitas *BlackHole* del arma cósmica (Content/Weapons/Cosmic/):
+    //  un punto de bruma negra que DOBLA el espacio. Aquí hostil: ATRAE
+    //  al jugador (velocidad += dirección·0,35 durante 2 s, con tope
+    //  suave de 11 px/t) mientras lo marca con retícula, y luego lo
+    //  perfora con un rayo sostenido 20 t (LumenLib.Ray).
+    //  ai[1] = edad · ai[2] = fase (0 atrae / 1 rayo).
+    // ======================================================================
+    public class DimensionNegraSelladaProjectile : ModProjectile
+    {
+        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+
+        private const float T_ATRAE = 120f;     // 2 s de atracción
+        private const float T_RAYO = 20f;
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 40;
+            Projectile.height = 40;
+            Projectile.tileCollide = false;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 160;
+            Projectile.netImportant = true;
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity *= 0.3f;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<DimensionNegraSelladaProjectile>(), daño);
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                Projectile.ai[1]++;
+                Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center, 950f);
+
+                if (Projectile.ai[2] < 0.5f)
+                {
+                    Projectile.velocity *= 0.96f;
+                    // LA ATRACCIÓN: el jugador resbala HACIA el punto. Solo
+                    // en servidor/SP (la física del jugador es del servidor —
+                    // el patrón hostil de la casa)
+                    if (presa != null && Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        Vector2 hacia = Projectile.Center - presa.Center;
+                        float l = hacia.Length();
+                        if (l > 40f && presa.velocity.Length() < 11f)
+                            presa.velocity += (hacia / l) * 0.35f;
+                    }
+                    if (Projectile.ai[1] >= T_ATRAE)
+                    {
+                        Projectile.ai[2] = 1f;
+                        Projectile.netUpdate = true;
+                        if (!Main.dedServ)
+                            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item13.WithPitchOffset(-0.4f), Projectile.Center);
+                    }
+                }
+                else
+                {
+                    // EL RAYO SOSTENIDO (20 t): daña por línea cada tick —
+                    // los i-frames de vanilla lo convierten en UN golpe
+                    if (presa != null)
+                    {
+                        Vector2 dir = presa.Center - Projectile.Center;
+                        float largo = dir.Length() + 60f;
+                        if (largo > 60f)
+                            SelladoArsenalComun.GolpeRayo(Projectile, Projectile.Center,
+                                dir, largo, 26f, Projectile.damage);
+                    }
+                    if (Projectile.ai[1] >= T_ATRAE + T_RAYO) Projectile.Kill();
+                }
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.DimensionNegra", exRegistro); }
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            if (Main.netMode == NetmodeID.Server) return false;
+            VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.DimensionNegra.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            int semilla = SelladoArsenalComun.Semilla(Projectile);
+            Vector2 c = Projectile.Center;
+            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center, 950f);
+            bool rayo = Projectile.ai[2] >= 0.5f;
+
+            // LA BRUMA NEGRA del agujero (BrumaFX — coords de PANTALLA)
+            BrumaFX.BeginMass();
+            try
+            {
+                Vector2 cs = c - Main.screenPosition;
+                BrumaFX.Cloud(cs, 52f, SombrasLib.HumoNegro, semilla, time, 5,
+                    alpha: rayo ? 0.5f : 0.62f);
+                BrumaFX.Cloud(cs, 30f, SombrasLib.HumoVioleta, semilla + 9, time * 1.2f, 4,
+                    alpha: 0.5f);
+            }
+            finally
+            {
+                try { Main.spriteBatch.End(); }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.DimensionNegra.Bruma", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
+            }
+
+            // EL CORAZÓN NEGRO (pase alfa: la tinta se come la luz)
+            VFXCore.AbrirAlpha();
+            try
+            {
+                Texture2D glow = VFXCore.SoftGlow;
+                if (glow != null)
+                    Main.spriteBatch.Draw(glow, c - Main.screenPosition, null,
+                        SelladoArsenalComun.TintaNegra * 0.85f, time * 0.6f,
+                        glow.Size() * 0.5f, new Vector2(0.5f, 0.5f),
+                        SpriteEffects.None, 0f);
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+
+            VFXCore.AbrirAdditive();
+            try
+            {
+                VFXCore.RingQuad(c - Main.screenPosition, 34f, time * 0.8f,
+                    SombrasLib.Violeta * 0.8f);
+                // LA RETÍCULA: las líneas cardinales que giran
+                for (int i = 0; i < 4; i++)
+                {
+                    float ang = time * (rayo ? 2.4f : 1.2f) + i * MathHelper.PiOver2;
+                    Vector2 dir = ang.ToRotationVector2();
+                    VFXCore.Capsule((c - Main.screenPosition) + dir * 40f, 12f, 3f,
+                        ang + MathHelper.PiOver2, SelladoArsenalComun.VioletaSello * 0.8f);
+                }
+                // EL AVISO DE LÍNEA: los últimos 40 t de la atracción marcan
+                // al jugador con el telegrafo de la casa
+                if (!rayo && presa != null && Projectile.ai[1] > T_ATRAE - 40f)
+                {
+                    float prog = (Projectile.ai[1] - (T_ATRAE - 40f)) / 40f;
+                    OndaLib.Telegrafo(Main.spriteBatch, c - Main.screenPosition,
+                        presa.Center - Main.screenPosition, prog,
+                        SelladoArsenalComun.VioletaSello, 2.5f);
+                }
+                // EL RAYO SOSTENIDO (LumenLib.Ray — jamás sprites)
+                if (rayo && presa != null)
+                {
+                    Vector2 dir = presa.Center - c;
+                    float largo = dir.Length() + 60f;
+                    if (dir.LengthSquared() > 1f)
+                    {
+                        dir = Vector2.Normalize(dir);
+                        float pulso = 0.5f + 0.5f * MathF.Sin(time * 9f);
+                        LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition, dir, largo,
+                            30f, SombrasLib.Violeta, 0.95f, pulso);
+                    }
+                }
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+        }
+    }
+
+    // ======================================================================
+    //  COMETAECLIPSESELLADOPROJECTILE — EL COMETA DEL ECLIPSE.
+    //
+    //  LA LETRA: «armas que no serán activadas» — el CometaErrante del
+    //  grimorio, tomado por el sello: un cometa de cola CUÁDRUPLE que
+    //  cruza en DIAGONAL a 14 px/t DOS veces (ida y vuelta — la vuelta
+    //  apunta de nuevo al jugador). Contacto puro de vanilla: el cuerpo
+    //  entero es la navaja. ai[0] = pierna (0 ida / 1 vuelta) · ai[1] = edad.
+    // ======================================================================
+    public class CometaEclipseSelladoProjectile : ModProjectile
+    {
+        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+
+        private const float VEL = 14f;
+        private const float T_PIERNA = 75f;     // 75 t × 14 px/t ≈ 1050 px de cruce
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 28;
+            Projectile.height = 28;
+            Projectile.tileCollide = false;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 160;
+            Projectile.netImportant = true;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño, Vector2 rumbo = default)
+        {
+            if (rumbo == Vector2.Zero)
+            {
+                Player presa = SelladoArsenalComun.Presa(jefe);
+                float dx = presa != null ? MathF.Sign(presa.Center.X - origen.X) : 1f;
+                if (dx == 0f) dx = 1f;
+                rumbo = Vector2.Normalize(new Vector2(dx * 0.8f, 0.6f)) * VEL;   // la IDA: diagonal descendente
+            }
+            return SelladoArsenalComun.Lanzar(jefe, origen, rumbo,
+                ModContent.ProjectileType<CometaEclipseSelladoProjectile>(), daño);
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                Projectile.ai[1]++;
+                if (Projectile.ai[0] < 0.5f && Projectile.ai[1] >= T_PIERNA)
+                {
+                    // LA VUELTA: gira y apunta OTRA VEZ al jugador (ascendente)
+                    Projectile.ai[0] = 1f;
+                    Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                    float dx = presa != null ? MathF.Sign(presa.Center.X - Projectile.Center.X) : -1f;
+                    if (dx == 0f) dx = -1f;
+                    Projectile.velocity = Vector2.Normalize(new Vector2(dx * 0.8f, -0.6f)) * VEL;
+                    Projectile.netUpdate = true;
+                }
+                if (Projectile.ai[0] >= 0.5f && Projectile.ai[1] >= T_PIERNA + 70f)
+                    Projectile.Kill();
+                if (!Main.dedServ && Main.rand.NextBool(4))
+                {
+                    var d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame,
+                        -Projectile.velocity * 0.1f, 130, new Color(255, 140, 60), 0.65f);
+                    d.noGravity = true;
+                }
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.CometaEclipse", exRegistro); }
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            if (Main.netMode == NetmodeID.Server) return false;
+            VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.CometaEclipse.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            Vector2 c = Projectile.Center;
+            Vector2 rumbo = Projectile.velocity.LengthSquared() > 0.01f
+                ? Vector2.Normalize(Projectile.velocity) : Vector2.UnitX;
+            float baseRot = rumbo.ToRotation();
+            Color[] paleta = LumenPalettes.EclipseFire;
+
+            // LA COLA CUÁDRUPLE: cuatro cintas en abanico detrás del núcleo —
+            // el fuego de eclipse del LumenLib (lote directo: PANTALLA)
+            VFXCore.AbrirAdditive();
+            try
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float abanico = (i - 1.5f) * 0.13f;
+                    Vector2 dirCola = (baseRot + MathHelper.Pi + abanico).ToRotationVector2();
+                    Color col = paleta[i % paleta.Length];
+                    float largo = 78f - i * 12f;
+                    Vector2 p = (c - Main.screenPosition) + dirCola * (26f + i * 8f);
+                    VFXCore.Capsule(p, largo, 20f - i * 3f, baseRot + MathHelper.Pi + abanico,
+                        col * (0.55f - i * 0.09f));
+                }
+                // EL NÚCLEO (la cabeza candente)
+                VFXCore.Capsule(c - Main.screenPosition, 26f, 30f, baseRot,
+                    Color.White * 0.8f);
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+
+            // EL DESTELLO que parpadea por hash (determinista — JAMÁS
+            // Main.rand en Draw)
+            VFXCore.Begin();
+            float brillo = 0.5f + 0.5f * VFXCore.Hash01(Projectile.whoAmI, (int)(time * 14f), 9);
+            VFXCore.Quad(c, new Color(255, 170, 90) * (0.55f * brillo), 46f);
+            VFXCore.Quad(c, Color.White * (0.5f * brillo), 18f);
+            VFXCore.FlushAdditive();
+        }
+    }
+
+    // ======================================================================
+    //  MIRADASELLADAPROJECTILE — EL OJO QUE MIRA, SELLADO.
+    //
+    //  LA LETRA: «armas que no serán activadas» — el arma ElOjoQueMira
+    //  (Content/Weapons/Ojos/), vuelta contra el jugador: un ojo (círculo
+    //  + iris, TODO con quads — jamás sprites) que carga 0,6 s (36 t) con
+    //  RETÍCULA GIRATORIA acelerando (SigiloLib) y dispara un RAYO
+    //  SOSTENIDO 20 t (LumenLib.Ray) que persigue al jugador.
+    //  ai[1] = edad · ai[2] = fase (0 carga / 1 rayo / 2 disipa).
     // ======================================================================
     public class MiradaSelladaProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        private const int T_MIRADA = 36, T_CLAVO = 24, T_RAYO = 10, T_FIN = 14;
-        private const float LARGO_RAYO = 760f, ANCHO_LINEA = 16f;
 
-        public override void SetStaticDefaults() { }
+        private const float T_CARGA = 36f;      // 0,6 s
+        private const float T_RAYO = 20f;
+
         public override void SetDefaults()
         {
-            Projectile.width = 30; Projectile.height = 30;
+            Projectile.width = 44;
+            Projectile.height = 44;
             Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = T_MIRADA + T_RAYO + T_FIN + 2;   // R23
+            Projectile.timeLeft = 80;
             Projectile.netImportant = true;
         }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity *= 0.25f;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<MiradaSelladaProjectile>(), daño);
+        }
+
         public override void AI()
         {
             try
             {
-                float edad = ++Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                if (edad <= T_MIRADA)
+                Projectile.ai[1]++;
+                Projectile.velocity *= 0.94f;   // flota: el ojo se queda mirando
+                Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+
+                if (Projectile.ai[2] < 0.5f)
                 {
-                    Projectile.velocity *= 0.85f;
-                    if (edad <= T_CLAVO) Projectile.rotation = (presa.Center - Projectile.Center).ToRotation();  // sigue… y se clava
-                }
-                else if (edad <= T_MIRADA + T_RAYO)
-                {
-                    if (edad == T_MIRADA + 1f)
+                    if (Projectile.ai[1] >= T_CARGA)
                     {
-                        SelladoArsenalComun.Sonido("Rayo", Projectile.Center);
-                        Projectile.localAI[1] = 0f;
-                    }
-                    Vector2 dir = Projectile.rotation.ToRotationVector2();
-                    if (Projectile.localAI[1] == 0f && SelladoArsenalComun.EnLaLinea(presa.Center, Projectile.Center, dir, LARGO_RAYO, ANCHO_LINEA))
-                    {
-                        Projectile.localAI[1] = 1f;
-                        SelladoArsenalComun.Golpear(p3resa, Projectile, Projectile.damage);
+                        Projectile.ai[2] = 1f;
+                        Projectile.netUpdate = true;
+                        if (!Main.dedServ)
+                            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.5f), Projectile.Center);
                     }
                 }
-                else if (edad >= T_MIRADA + T_RAYO + T_FIN) Projectile.Kill();
+                else if (Projectile.ai[2] < 1.5f)
+                {
+                    // EL RAYO: daña por línea cada tick (los i-frames mandan)
+                    if (presa != null)
+                    {
+                        Vector2 dir = presa.Center - Projectile.Center;
+                        float largo = dir.Length() + 50f;
+                        if (largo > 50f)
+                            SelladoArsenalComun.GolpeRayo(Projectile, Projectile.Center,
+                                dir, largo, 24f, Projectile.damage);
+                    }
+                    if (Projectile.ai[1] >= T_CARGA + T_RAYO)
+                    {
+                        Projectile.ai[2] = 2f;
+                        Projectile.timeLeft = 14;
+                        Projectile.netUpdate = true;
+                    }
+                }
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MiradaSellada", exRegistro); }
-        }
-
-        /// <summary>EL OJO (el sprite del escuadrón + el iris del arma — la
-        /// receta del dios y del minion): se dibuja en el lote vanilla.</summary>
-        internal static void DibujarElOjo(SpriteBatch sb, Vector2 pantalla, Vector2 miraA, float esc, float alfa, float t, int seed)
-        {
-            VFXCore.ReabrirLoteVanilla();
-            Texture2D ojoA = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/OjoEterno_Abierto").Value;
-            Texture2D ojoM = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/OjoEterno_Medio").Value;
-            Texture2D iris = ModContent.Request<Texture2D>("AethonMod/Content/Weapons/GrimorioHambriento_Iris").Value;
-            int fase = ((int)(t * 60f) + seed * 37) % 170;
-            Texture2D texOjo = fase > 156 ? ojoM : ojoA;
-            sb.Draw(texOjo, pantalla, null, Color.White * alfa, 0f, texOjo.Size() * 0.5f, esc, SpriteEffects.None, 0f);
-            float ang = (miraA - pantalla).ToRotation();
-            Vector2 desliza = new Vector2(MathF.Cos(ang) * 7.5f, MathF.Sin(ang) * 2.5f) * esc;
-            sb.Draw(iris, pantalla + new Vector2(0.7f, 2.3f) * esc + desliza, null, Color.White * (0.95f * alfa), 0f,
-                iris.Size() * 0.5f, 0.41f * esc, SpriteEffects.None, 0f);
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Mirada", exRegistro); }
         }
 
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Mirada.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            Vector2 c = Projectile.Center;
+            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+            Vector2 mirada = presa != null && (presa.Center - c).LengthSquared() > 1f
+                ? Vector2.Normalize(presa.Center - c) : -Vector2.UnitY;
+            int fase = (int)Projectile.ai[2];
+            // EL PÁRPADO: el ojo SE ABRE durante la carga y se apaga al final
+            float abierto = fase == 0
+                ? SelladoArsenalComun.Suavizado(Projectile.ai[1] / T_CARGA)
+                : fase == 1 ? 1f
+                : MathHelper.Clamp(Projectile.timeLeft / 14f, 0f, 1f);
+            if (abierto <= 0.03f) return;
+
+            // === 1. LA RETÍCULA GIRATORIA (la carga): el aro rúnico de la
+            //     casa que gira MÁS RÁPIDO cuanto más cerca del disparo
+            VFXCore.Begin();
+            if (fase == 0)
+            {
+                float giro = time * (1.2f + 2.5f * (Projectile.ai[1] / T_CARGA));
+                SigiloLib.AnilloRunico(c, 62f, 24f, -0.5f, giro, 6, 0.8f, time, 2,
+                    SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro, 0.9f * abierto);
+            }
+            VFXCore.FlushAdditive();
+
+            // === 2. EL OJO (círculo + iris — quads, como manda la casa)
+            VFXCore.AbrirAdditive();
             try
             {
-                float t = Main.GlobalTimeWrappedHourly;
-                float edad = Projectile.ai[1];
-                float nacer = MathHelper.Clamp(edad / 10f, 0f, 1f);
-                float morir = edad > T_MIRADA + T_RAYO ? MathHelper.Clamp(1f - (edad - T_MIRADA - T_RAYO) / T_FIN, 0f, 1f) : 1f;
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                Vector2 miraA = presa != null ? SelladoArsenalComun.EnPantalla(presa.Center) : pantalla + Projectile.rotation.ToRotationVector2() * 100f;
+                Vector2 cs = c - Main.screenPosition;
+                // la esclerótica: disco pálido
+                VFXCore.Capsule(cs, 6f, 44f, MathHelper.PiOver2, new Color(250, 244, 230) * (0.35f * abierto));
+                // el iris: sigue la mirada (violeta de sello)
+                VFXCore.Capsule(cs + mirada * 8f, 8f, 15f, mirada.ToRotation() + MathHelper.PiOver2,
+                    SelladoArsenalComun.VioletaSello * (0.95f * abierto));
+                // la pupila: el punto oscuro que taladra
+                VFXCore.Capsule(cs + mirada * 12f, 3f, 6f, mirada.ToRotation() + MathHelper.PiOver2,
+                    new Color(30, 8, 40) * abierto);
+                // el aro dorado: el párpado del sello
+                VFXCore.RingQuad(cs, 26f, time * 0.4f, SelladoArsenalComun.OroSello * (0.7f * abierto));
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
 
-                // LA BRUMA QUE LO ENVUELVE (R3)
-                BrumaFX.BeginMass();
-                try { BrumaFX.Cloud(pantalla, 34f, new Color(52, 24, 84), Projectile.whoAmI * 7 + 1, t, 4, alpha: 0.45f * nacer * morir); }
-                catch (System.Exception exRegistro)
-                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MiradaSellada.Bruma", exRegistro); }
-                finally
+            // === 3. EL RAYO SOSTENIDO (LumenLib.Ray — la firma ElOjoQueMira)
+            if (fase == 1 && presa != null)
+            {
+                Vector2 dir = presa.Center - c;
+                float largo = dir.Length() + 50f;
+                if (dir.LengthSquared() > 1f)
                 {
-                    try { Main.spriteBatch.End(); }
-                    catch (System.Exception exEnd) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MiradaSellada.End", exEnd); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-
-                // LA RETÍCULA Y EL TAJO (directo al lote aditivo)
-                if (edad <= T_MIRADA + T_RAYO)
-                {
+                    dir = Vector2.Normalize(dir);
                     VFXCore.AbrirAdditive();
                     try
                     {
-                        Vector2 dir = Projectile.rotation.ToRotationVector2();
-                        if (edad <= T_MIRADA)
-                            LumenLib.Telegraph(Main.spriteBatch, pantalla, dir, LARGO_RAYO, SelladoArsenalComun.RojoSello,
-                                MathHelper.Clamp(edad / T_MIRADA, 0f, 1f));
-                        else
-                            LumenLib.Ray(Main.spriteBatch, pantalla, dir, LARGO_RAYO, 26f, SelladoArsenalComun.Blanco, 1f, 1f);
+                        float pulso = 0.5f + 0.5f * MathF.Sin(time * 11f);
+                        LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition, dir, largo,
+                            24f, SelladoArsenalComun.CarminSello, 0.95f, pulso);
                     }
-                    catch (System.Exception exRegistro)
-                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MiradaSellada.Rayo", exRegistro); }
-                    VFXCore.CerrarLoteSiAbierto();
+                    finally { VFXCore.CerrarLoteSiAbierto(); }
                 }
-                DibujarElOjo(Main.spriteBatch, pantalla, miraA, 1.6f * nacer, morir, t, Projectile.whoAmI);
             }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MiradaSellada.Draw", exRegistro); }
-            VFXCore.RestaurarLoteVanilla();
-            return false;
         }
     }
 
     // ======================================================================
-    //  OCHOSELLADOPROJECTILE — «LOS OCHOS SELLADOS» (ATAQUE NUEVO). Ocho ojos
-    //  de bruma se abren alrededor de la presa, la miran con RETÍCULA de
-    //  0,6 s (los primeros 0,4 s siguen, los últimos 0,2 s quedan clavados)
-    //  y disparan sus rayos. ai[0] = presa+1 · ai[1] = edad · ai[2] = índice.
+    //  OCHOSELLADOPROJECTILE — LOS OCHO OJOS DEL SELLO.
+    //
+    //  LA LETRA: «se creativo con el proceso» — el coro: el director
+    //  (ai[0] = 0, damage 0 tras repartir, invisible) pare 8 ojos (ai[0]
+    //  = 1, índice en ai[1]) ya en su sitio del círculo de radio 210
+    //  alrededor del jugador. Cada ojo orbita lento, marca con RETÍCULA
+    //  36 t (el telegrafo de línea de OndaLib apuntando al jugador) y a
+    //  los 36 t los OCHO sueltan sus rayos (LumenLib.Ray) SIMULTÁNEOS
+    //  hacia dentro, 20 t. La edad de los ojos se lee del timeLeft común
+    //  (84) — todos disparan a la vez.
     // ======================================================================
     public class OchoSelladoProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-        public const int OCHOS = 8;
-        private const int T_RETICULA = 36, T_CLAVO = 24, T_RAYO = 10, T_FIN = 14;
-        private const float LARGO_RAYO = 700f, ANCHO_LINEA = 15f;
 
-        public override void SetStaticDefaults() { }
+        private const int OJOS = 8;
+        private const float RADIO = 210f;
+        private const float T_RETICULA = 36f;
+        private const float T_RAYOS = 20f;
+
         public override void SetDefaults()
         {
-            Projectile.width = 24; Projectile.height = 24;
+            Projectile.width = 20;
+            Projectile.height = 20;
             Projectile.tileCollide = false;
-            Projectile.friendly = false; Projectile.hostile = true;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
-            Projectile.timeLeft = T_RETICULA + T_RAYO + T_FIN + 2;   // R23
+            Projectile.timeLeft = 90;
             Projectile.netImportant = true;
         }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity = Vector2.Zero;
+            if (Projectile.ai[0] >= 0.5f) Projectile.timeLeft = 84;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<OchoSelladoProjectile>(), daño);
+        }
+
         public override void AI()
         {
             try
             {
-                float edad = ++Projectile.ai[1];
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                if (presa == null) { Projectile.Kill(); return; }
-                if (edad <= T_RETICULA)
+                if (Projectile.ai[0] < 0.5f)
                 {
-                    if (edad <= T_CLAVO) Projectile.rotation = (presa.Center - Projectile.Center).ToRotation();  // sigue… y se clava
+                    // EL DIRECTOR: reparte el daño a sus 8 ojos (al 75 %)
+                    // y se queda sin contacto él mismo
+                    if (Projectile.ai[1] < 0.5f)
+                    {
+                        Projectile.ai[1] = 1f;
+                        if (Projectile.owner == Main.myPlayer && Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                            if (presa != null)
+                            {
+                                float dOjo = MathF.Max(1f, Projectile.damage * 0.75f);
+                                for (int i = 0; i < OJOS; i++)
+                                {
+                                    Vector2 ang0 = (i / (float)OJOS * MathHelper.TwoPi).ToRotationVector2();
+                                    SelladoArsenalComun.LanzarHijo(Projectile,
+                                        presa.Center + ang0 * RADIO, Vector2.Zero,
+                                        ModContent.ProjectileType<OchoSelladoProjectile>(),
+                                        dOjo, 1f, i);
+                                }
+                            }
+                        }
+                        Projectile.damage = 0;      // el director dirige: jamás golpea
+                        Projectile.netUpdate = true;
+                    }
                 }
-                else if (edad <= T_RETICULA + T_RAYO)
+                else
                 {
-                    if (edad == T_RETICULA + 1f)
+                    // EL OJO: orbita al jugador en el coro
+                    Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                    if (presa != null)
                     {
-                        if (Projectile.ai[2] < 0.5f) SelladoArsenalComun.Sonido("Rayo", Projectile.Center);
-                        Projectile.localAI[1] = 0f;
-    (int)(Projectile.damage * 0.40f)
+                        float edad = 84 - Projectile.timeLeft;
+                        float ang = Projectile.ai[1] / OJOS * MathHelper.TwoPi + edad * 0.018f;
+                        Vector2 objetivo = presa.Center + ang.ToRotationVector2() * RADIO;
+                        Projectile.velocity = objetivo - Projectile.Center;
+                        // LOS RAYOS (36 t → 56 t): daño por línea, cada ojo el suyo
+                        if (edad >= T_RETICULA && edad < T_RETICULA + T_RAYOS)
+                        {
+                            Vector2 dir = presa.Center - Projectile.Center;
+                            float largo = dir.Length();
+                            if (largo > 20f)
+                                SelladoArsenalComun.GolpeRayo(Projectile, Projectile.Center,
+                                    dir, largo, 18f, Projectile.damage);
+                        }
                     }
-                    Vector2 dir = Projectile.rotation.ToRotationVector2();
-                    if (Projectile.localAI[1] == 0f && SelladoArsenalComun.EnLaLinea(presa.Center, Projectile.Center, dir, LARGO_RAYO, ANCHO_LINEA))
-                    {
-                        Projectile.localAI[1] = 1f;
-                        SelladoArsenalComun.Golpear(presa, Projectile, Projectile.damage);
-                    }
+                    else Projectile.velocity *= 0.9f;
                 }
-                else if (edad >= T_RETICULA + T_RAYO + T_FIN) Projectile.Kill();
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OchoSellado", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Ocho", exRegistro); }
         }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            if (Main.netMode == NetmodeID.Server) return false;
+            VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Ocho.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+
+            if (Projectile.ai[0] < 0.5f)
+            {
+                // EL DIRECTOR traza el coro: un aro rúnico tenue de radio 210
+                if (presa != null)
+                {
+                    VFXCore.Begin();
+                    SigiloLib.AnilloRunico(presa.Center, RADIO, RADIO * 0.42f, -0.45f, time * 0.25f,
+                        OJOS, 0.9f, time, 1, SelladoArsenalComun.VioletaSello,
+                        SelladoArsenalComun.OroSello, 0.3f);
+                    VFXCore.FlushAdditive();
+                }
+                return;
+            }
+
+            // EL OJO: miniatura del ojo de la Mirada (quads, no sprites)
+            float edad = 84 - Projectile.timeLeft;
+            Vector2 c = Projectile.Center;
+            Vector2 mirada = presa != null && (presa.Center - c).LengthSquared() > 1f
+                ? Vector2.Normalize(presa.Center - c) : -Vector2.UnitY;
+            float fade = edad < T_RETICULA + T_RAYOS ? 1f
+                : MathHelper.Clamp((84 - edad) / 14f, 0f, 1f);
+            if (fade <= 0.03f) return;
+
+            VFXCore.AbrirAdditive();
+            try
+            {
+                Vector2 cs = c - Main.screenPosition;
+                VFXCore.Capsule(cs, 4f, 22f, MathHelper.PiOver2, new Color(250, 244, 230) * (0.3f * fade));
+                VFXCore.Capsule(cs + mirada * 5f, 5f, 9f, mirada.ToRotation() + MathHelper.PiOver2,
+                    SelladoArsenalComun.VioletaSello * (0.9f * fade));
+                VFXCore.RingQuad(cs, 14f, time * 0.5f, SelladoArsenalComun.OroSello * (0.7f * fade));
+
+                // LA RETÍCULA (36 t): la línea de aviso de la casa hacia el
+                // jugador — el chillido antes del coro
+                if (edad < T_RETICULA && presa != null)
+                {
+                    OndaLib.Telegrafo(Main.spriteBatch, cs,
+                        presa.Center - Main.screenPosition, edad / T_RETICULA,
+                        SelladoArsenalComun.CarminSello, 2.2f);
+                }
+                // EL RAYO del coro (simultáneo — la letra)
+                if (edad >= T_RETICULA && edad < T_RETICULA + T_RAYOS && presa != null)
+                {
+                    Vector2 dir = presa.Center - c;
+                    float largo = dir.Length();
+                    if (dir.LengthSquared() > 1f)
+                    {
+                        dir = Vector2.Normalize(dir);
+                        float pulso = 0.5f + 0.5f * MathF.Sin(time * 10f + Projectile.ai[1]);
+                        LumenLib.Ray(Main.spriteBatch, cs, dir, largo, 15f,
+                            SelladoArsenalComun.CarminSello, 0.9f * fade, pulso);
+                    }
+                }
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+        }
+    }
+
+    // ======================================================================
+    //  SELLOINVERTIDOPROJECTILE — EL SELLO INVERTIDO.
+    //
+    //  LA LETRA: «nuevos ataques que puedas crear usando nuestras
+    //  librerías» — el sello de Aethon VUELTO DEL REVÉS (lo dorado se
+    //  vuelve violeta y lo violeta dorado): un anillo rúnico GIGANTE
+    //  (radio 170) plantado sobre el jugador que GIRA ACELERANDO y lanza
+    //  runas en espiral en ráfagas 5-3-2 (t = 45/75/105). Las runas son
+    //  glifos de SigiloLib (RunasCorona) que cabalgan una espiral que se
+    //  abre — clase pública RunaSpiralSelladaProjectile (la casa la
+    //  lista como hija del Sello Invertido).
+    //  ai[0] = daño de las runas · ai[1] = edad · ai[2] = velocidad de giro.
+    // ======================================================================
+    public class SelloInvertidoSelladoProjectile : ModProjectile
+    {
+        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+
+        private const int VIDA = 170;
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 20;
+            Projectile.height = 20;
+            Projectile.tileCollide = false;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.damage = 0;              // el aro no golpea: las RUNAS golpean
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = VIDA;
+            Projectile.netImportant = true;
+        }
+
+        public override void OnSpawn(IEntitySource source)
+        {
+            Projectile.velocity = Vector2.Zero;
+            if (Projectile.ai[2] <= 0f) Projectile.ai[2] = 0.012f;   // el giro arranca lento
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            // el daño del contrato viaja en ai[0] para las runas (el aro es
+            // puro espectáculo — cero contacto)
+            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+                ModContent.ProjectileType<SelloInvertidoSelladoProjectile>(), 0f, daño, 0f, 0.012f);
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                Projectile.ai[1]++;
+                // EL GIRO ACELERANDO: la velocidad crece geométricamente con
+                // tope (viaja en ai — todas las pantallas lo ven igual)
+                Projectile.ai[2] = MathF.Min(Projectile.ai[2] * 1.016f + 0.0002f, 0.16f);
+
+                // LAS RÁFAGAS 5-3-2 (la letra del diseño)
+                float daño = Projectile.ai[0];
+                if (Projectile.ai[1] == 45f) LanzarRunas(5, daño);
+                if (Projectile.ai[1] == 75f) LanzarRunas(3, daño);
+                if (Projectile.ai[1] == 105f) LanzarRunas(2, daño);
+                if (Projectile.ai[1] == VIDA - 6f && !Main.dedServ)
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item4.WithPitchOffset(0.4f), Projectile.Center);
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.SelloInvertido", exRegistro); }
+        }
+
+        private void LanzarRunas(int n, float daño)
+        {
+            if (Projectile.owner != Main.myPlayer || Main.netMode == NetmodeID.MultiplayerClient) return;
+            // el ángulo de salida es el giro ACTUAL del aro (las runas salen
+            // de donde están los glifos — la coreografía cuadra sola)
+            float ang = Projectile.ai[1] * Projectile.ai[2] * 60f;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = ang + i / (float)n * MathHelper.TwoPi;
+                SelladoArsenalComun.LanzarHijo(Projectile,
+                    Projectile.Center + a0.ToRotationVector2() * 34f,
+                    a0.ToRotationVector2() * 2.6f,
+                    ModContent.ProjectileType<RunaSpiralSelladaProjectile>(),
+                    MathF.Max(1f, daño * 0.7f), a0);
+            }
+            Projectile.netUpdate = true;
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            if (Main.netMode == NetmodeID.Server) return false;
+            VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.SelloInvertido.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            float ang = Projectile.ai[1] * Projectile.ai[2] * 60f;   // el giro acumulado
+            float fade = Projectile.timeLeft < 20f
+                ? MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f) : 1f;
+
+            // EL SELLO INVERTIDO: tres aros concéntricos con los colores
+            // CAMBIADOS (violeta el cuerpo, dorada la punta — al revés del
+            // sello dorado de la casa)
+            VFXCore.Begin();
+            SigiloLib.AnilloRunico(Projectile.Center, 170f, 64f, -0.55f, ang, 10, 1.5f, time, 0,
+                SelladoArsenalComun.VioletaSello, SelladoArsenalComun.OroSello, 0.9f * fade);
+            SigiloLib.AnilloRunico(Projectile.Center, 118f, 50f, 0.35f, -ang * 1.3f, 8, 1.1f, time, 2,
+                SelladoArsenalComun.OroSello, SelladoArsenalComun.VioletaSello, 0.75f * fade);
+            SigiloLib.AnilloRunico(Projectile.Center, 66f, 33f, -1.05f, ang * 1.8f, 6, 0.8f, time, 4,
+                SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro, 0.8f * fade);
+            // EL CORAZÓN: el glifo del sello (Runa de la corona)
+            int glifo = (int)(Projectile.ai[1] / 30f) % SigiloLib.RunasCorona.Length;
+            SigiloLib.Runa(Projectile.Center, ang * 0.5f, SigiloLib.RunasCorona, glifo,
+                1.4f, time, 0f, SelladoArsenalComun.OroSello, SelladoArsenalComun.VioletaSello,
+                0.9f * fade);
+            VFXCore.FlushAdditive();
+
+            // EL COLAPSO FINAL: el fogonazo cuando el sello se cierra
+            if (Projectile.timeLeft < 10f)
+            {
+                float k = 1f - Projectile.timeLeft / 10f;
+                VFXCore.Begin();
+                VFXCore.Quad(Projectile.Center, Color.White * (0.5f * (1f - k)), 240f * k + 60f);
+                VFXCore.FlushAdditive();
+            }
+        }
+    }
+
+    // ======================================================================
+    //  RUNASPIRALSELLADAPROJECTILE — LA RUNA DE LA ESPIRAL.
+    //
+    //  La hija del Sello Invertido: un glifo rúnico pequeño (SigiloLib.
+    //  RunasCorona — quads rúnicos de la casa) que cabalga una ESPIRAL
+    //  que se abre y acelera. Contacto puro de vanilla (hitbox 16).
+    //  ai[0] = ángulo de nacimiento · ai[1] = edad.
+    // ======================================================================
+    public class RunaSpiralSelladaProjectile : ModProjectile
+    {
+        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+
+        private const int VIDA = 74;
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 16;
+            Projectile.height = 16;
+            Projectile.tileCollide = false;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = VIDA;
+            Projectile.netImportant = true;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            return SelladoArsenalComun.Lanzar(jefe, origen, -Vector2.UnitY * 2.6f,
+                ModContent.ProjectileType<RunaSpiralSelladaProjectile>(), daño, -MathHelper.PiOver2);
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                Projectile.ai[1]++;
+                // LA ESPIRAL: el ángulo AVANZA mientras la velocidad crece —
+                // la runa se abre del sello en curva, no en línea recta
+                float ang = Projectile.ai[0] + Projectile.ai[1] * 0.05f;
+                float vel = 2.2f + Projectile.ai[1] * 0.13f;
+                Projectile.velocity = ang.ToRotationVector2() * vel;
+                Projectile.rotation = ang + MathHelper.PiOver2;
+                if (SelladoArsenalComun.FueraDelMundo(Projectile.Center)) Projectile.Kill();
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.RunaSpiral", exRegistro); }
+        }
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
             VFXCore.CerrarLoteSiAbierto();
             try
             {
-                float t = Main.GlobalTimeWrappedHourly;
-                float edad = Projectile.ai[1];
-                float abrir = MathHelper.Clamp(edad / 14f, 0f, 1f);
-                float morir = edad > T_RETICULA + T_RAYO ? MathHelper.Clamp(1f - (edad - T_RETICULA - T_RAYO) / T_FIN, 0f, 1f) : 1f;
-                Vector2 pantalla = SelladoArsenalComun.EnPantalla(Projectile.Center);
-                Player presa = SelladoArsenalComun.PresaDe(Projectile);
-                Vector2 miraA = presa != null ? SelladoArsenalComun.EnPantalla(presa.Center) : pantalla + Projectile.rotation.ToRotationVector2() * 100f;
-
-                // LA BRUMA QUE LO ABRE (R3)
-                BrumaFX.BeginMass();
-                try { BrumaFX.Cloud(pantalla, 26f, new Color(52, 24, 84), Projectile.whoAmI * 5 + 2, t, 3, alpha: 0.40f * abrir * morir); }
-                catch (System.Exception exRegistro)
-                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OchoSellado.Bruma", exRegistro); }
-                finally
-                {
-                    try { Main.spriteBatch.End(); }
-                    catch (System.Exception exEnd) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OchoSellado.End", exEnd); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-
-                // LA RETÍCULA Y EL RAYO
-                if (edad <= T_RETICULA + T_RAYO)
-                {
-                    VFXCore.AbrirAdditive();
-                    try
-                    {
-                        Vector2 dir = Projectile.rotation.ToRotationVector2();
-                        if (edad <= T_RETICULA)
-                            LumenLib.Telegraph(Main.spriteBatch, pantalla, dir, LARGO_RAYO, SelladoArsenalComun.RojoSello,
-                                MathHelper.Clamp(edad / T_RETICULA, 0f, 1f));
-                        else
-                            LumenLib.Ray(Main.spriteBatch,_palette skipifE }            }
-                    catch (System.Exception exRegistro)
-                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OchoSellado.Rayo", exRegistro); }
-                    VFXCore.CerrarLoteSiAbierto();
-                }
-                MiradaSelladaProjectile.DibujarElOjo(Main.spriteBatch, pantalla, miraA, 1.1f * abrir, morir, t, Projectile.whoAmI);
+                float time = Main.GlobalTimeWrappedHourly;
+                float fade = Projectile.timeLeft < 12f
+                    ? MathHelper.Clamp(Projectile.timeLeft / 12f, 0f, 1f) : 1f;
+                VFXCore.Begin();
+                int glifo = Math.Abs((int)(Projectile.ai[0] * 57f)) % SigiloLib.RunasCorona.Length;
+                SigiloLib.Runa(Projectile.Center, Projectile.rotation, SigiloLib.RunasCorona,
+                    glifo, 0.85f, time, Projectile.ai[0] * 3f,
+                    SelladoArsenalComun.VioletaSello, SelladoArsenalComun.OroSello, fade);
+                VFXCore.Quad(Projectile.Center, SelladoArsenalComun.OroSello * (0.3f * fade), 18f);
+                VFXCore.FlushAdditive();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OchoSellado.Draw", exRegistro); }
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.RunaSpiral.Dibujo", exRegistro); }
             VFXCore.RestaurarLoteVanilla();
             return false;
         }
     }
 
     // ======================================================================
-    //  SELLOINVERTIDOSELLADOPROJECTILE — «EL SELLO INVERTIDO» (ATAQUE
-    //  NUEVO). Un anillo rúnico GIGANTE que gira al revés y lanza runas en
-    //  espiral en tres andanadas: 5 − 3 − 2. ai[0] = presa+1 · ai[1] = edad.
-    // ======================================================================
-    //  RUNASPIRALSELLADAPROJECTILE — la runa: sale del aro y se curva
-    //  (espiral: 0,035 rad/t). ai[0] = presa+1 · ai[1] = edad · ai[2] = sentido.
-    // ======================================================================
-    public class SelloInvertidoSelladoProjectile : ModProjectile
-    { } placeholder
-
-    // ======================================================================
-    //  PAGINAARRANCADASELLADAPROJECTILE — «LA PÁGINA ARRANCADA» (ATAQUE
-    //  NUEVO). La sombra de una página arrancada del libro: el dibujo es la
-    //  receta de SombraPaginaProjectile (columna viva + masa lisa + bruma de
-    //  columna), la raíz es el propio dios; persigue en CADENAS DE 3 (apunta
-    //  0,33 s, embiste 0,67 s). ai[0] = dios+1 · ai[1] = edad · ai[2] = cadena.
+    //  PAGINAARRANCADAPROJECTILE — LA PÁGINA ARRANCADA.
+    //
+    //  LA LETRA: «armas que existen en el mod que no serán activadas» —
+    //  la sombra de la página del arma (SombraPaginaProjectile), robada
+    //  por el sello y vuelta contra el jugador: una sombra de página que
+    //  APARECE en el jugador y lo PERSIGUE EN CADENAS DE 3 — cada 40 t se
+    //  RE-ANCLA más cerca (teleporta a 150 px de la presa y embiste). El
+    //  dibujo llama a SombrasLib ANTES de encolar los cuadros propios
+    //  (la lib abre y cierra SUS lotes: Begin/FlushAlpha) y después la
+    //  hoja se dibuja con cápsulas alfa propias estilo tinta.
+    //  ai[1] = edad · ai[2] = re-anclajes hechos.
     // ======================================================================
     public class PaginaArrancadaSelladaProjectile : ModProjectile
-    { } placeholder
+    {
+        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
 
-    // ======================================================================
-    //  (FIN DEL ARSENAL)
-    // ======================================================================
+        private const float T_CADENA = 40f;     // cada 40 t se re-ancla
+        private const int CADENAS = 3;
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 26;
+            Projectile.height = 26;
+            Projectile.tileCollide = false;
+            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 138;          // 3 cadenas de 40 + disipación
+            Projectile.netImportant = true;
+        }
+
+        public static int Spawn(NPC jefe, Vector2 origen, float daño)
+        {
+            Player presa = SelladoArsenalComun.Presa(jefe);
+            Vector2 vel = Vector2.Zero;
+            if (presa != null)
+            {
+                vel = presa.Center - origen;
+                if (vel.Length() > 1f) vel = Vector2.Normalize(vel) * 7f;   // el primer embate
+            }
+            return SelladoArsenalComun.Lanzar(jefe, origen, vel,
+                ModContent.ProjectileType<PaginaArrancadaSelladaProjectile>(), daño);
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                Projectile.ai[1]++;
+                Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
+                if (presa != null)
+                {
+                    // LA CADENA: cada 40 t la página se RE-ANCLA más cerca de
+                    // la presa (teleporta a 150 px por el lado que ya estaba)
+                    if (Projectile.ai[2] < CADENAS &&
+                        Projectile.ai[1] >= (Projectile.ai[2] + 1f) * T_CADENA)
+                    {
+                        Projectile.ai[2]++;
+                        Vector2 lado = Projectile.Center - presa.Center;
+                        if (lado.LengthSquared() < 1f) lado = -Vector2.UnitY;
+                        lado = Vector2.Normalize(lado);
+                        Vector2 ancla = presa.Center + lado * 150f;
+                        Projectile.Center = ancla;
+                        Projectile.velocity = Vector2.Normalize(presa.Center - ancla) * 8f;
+                        Projectile.netUpdate = true;
+                        if (!Main.dedServ)
+                            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item1.WithPitchOffset(-0.6f), ancla);
+                    }
+                    else
+                    {
+                        // LA CACERÍA entre cadenas: deriva hacia la presa
+                        Vector2 hacia = presa.Center - Projectile.Center;
+                        if (hacia.Length() > 1f)
+                            Projectile.velocity = Vector2.Lerp(Projectile.velocity,
+                                Vector2.Normalize(hacia) * 6.5f, 0.07f);
+                    }
+                }
+                if (Projectile.ai[1] >= T_CADENA * CADENAS + 12f) Projectile.Kill();
+                if (!Main.dedServ && Main.rand.NextBool(5))
+                {
+                    var d = Dust.NewDustPerfect(Projectile.Center, DustID.Shadowflame,
+                        Vector2.Zero, 130, new Color(80, 30, 120), 0.6f);
+                    d.noGravity = true;
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.PaginaArrancada", exRegistro); }
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            if (Main.netMode == NetmodeID.Server) return false;
+            VFXCore.CerrarLoteSiAbierto();
+            try { Dibujar(); }
+            catch (System.Exception exRegistro)
+            { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.PaginaArrancada.Dibujo", exRegistro); }
+            VFXCore.RestaurarLoteVanilla();
+            return false;
+        }
+
+        private void Dibujar()
+        {
+            float time = Main.GlobalTimeWrappedHourly;
+            int semilla = SelladoArsenalComun.Semilla(Projectile);
+            float disipa = Projectile.timeLeft < 30f
+                ? MathHelper.Clamp(Projectile.timeLeft / 30f, 0f, 1f) : 1f;
+            Vector2 c = Projectile.Center;
+            Vector2 rumbo = Projectile.velocity.LengthSquared() > 0.5f
+                ? Vector2.Normalize(Projectile.velocity) : -Vector2.UnitY;
+            // LA RAÍZ: nace DEL RUMBO sincronizado (la velocidad viaja por
+            // red; la localAI NO — por eso la cola se deriva del rumbo)
+            Vector2 raiz = c - rumbo * 86f;
+
+            // === 1. LA LIB PRIMERO (la regla de la casa): la columna viva de
+            //     tinta, su masa negra, su bruma y el charco del suelo —
+            //     SombrasLib abre y cierra SUS lotes solo
+            Vector2[] col = SombrasLib.ColumnaViva(raiz, c, time, semilla, 14, 0.3f, gancho: 0.45f);
+            SombrasLib.Masa(col, 9f, 15f, 0.85f * disipa, semilla, time);
+            SombrasLib.BrumaColumna(col, 38f, 0.5f * disipa, time, semilla + 53, 10);
+            SombrasLib.Charco(SelladoArsenalComun.SueloBajo(c) - new Vector2(0f, 4f),
+                44f, 0.4f * disipa, time, semilla + 7);
+
+            // === 2. LA HOJA (los cuadros propios, DESPUÉS de la lib): la
+            //     página arrancada — tinta alfa que aletea
+            VFXCore.AbrirAlpha();
+            try
+            {
+                Texture2D glow = VFXCore.SoftGlow;
+                if (glow != null)
+                {
+                    float aleteo = MathF.Sin(time * 3.1f + semilla) * 0.35f;
+                    Main.spriteBatch.Draw(glow, c - Main.screenPosition, null,
+                        SombrasLib.Negro * (0.8f * disipa), aleteo + rumbo.ToRotation() * 0.25f,
+                        glow.Size() * 0.5f, new Vector2(0.52f, 0.72f),
+                        SpriteEffects.None, 0f);
+                }
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+
+            // === 3. EL BORDE DE TINTA VIOLETA (aditivo — la escritura del
+            //     sello corre por la página robada)
+            VFXCore.AbrirAdditive();
+            try
+            {
+                Vector2 cs = c - Main.screenPosition;
+                VFXCore.Capsule(cs, 10f, 34f, MathHelper.PiOver2 + 0.1f,
+                    SombrasLib.Violeta * (0.6f * disipa));
+                VFXCore.Capsule(cs, 10f, 22f, MathHelper.PiOver2 - 0.15f,
+                    SombrasLib.Violeta * (0.35f * disipa));
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+
+            // === 4. EL GLIFO que la marca como página del grimorio
+            VFXCore.Begin();
+            int glifo = Math.Abs(semilla) % SigiloLib.RunasSolares.Length;
+            SigiloLib.Runa(c, time * 1.2f, SigiloLib.RunasSolares, glifo, 0.6f, time,
+                semilla, SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro,
+                0.8f * disipa);
+            VFXCore.FlushAdditive();
+        }
+    }
 }
