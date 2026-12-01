@@ -1,14 +1,17 @@
-# SNAPSHOT ESTABLE — v6.189 — LA GIGANTE QUE MUERE AL ESTALLAR, LOS BRAZOS DEL DOCTOR OCTOPUS Y EL ARSENAL DEL SELLADO
+# SNAPSHOT ESTABLE — v6.190 — LAS OCHO CURAS DE LA LETRA + EL SOL CORONADO VIVO Y EL RAYO PIXEL
 
-> **PUBLICADA — release de GitHub 464723733 — md5 ae9c48130d09ecf6a7ddd236984e39d4 (CDN verificado byte a byte) — AethonMod_v6.189.tmod · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub 465000598 — md5 58452ec72a74feb71b9df2eb652b5ace (CDN verificado byte a byte) — AethonMod_v6.190.tmod · tML 2026.09.3.1**
 
-## LOS ONCE PUNTOS DE LA SESIÓN 41 (v6.189)
+## LOS DIEZ PUNTOS DE LA SESIÓN 42 (v6.190)
 
-1. La Gigante Roja entera (6 estaciones · el anillo escala con el cuerpo · la explosión de bruma ×2 · el cuerpo MUERE al estallar · la Quemadura del Vacío morada · estrellitas de 7 puntas · 6 sonidos sobre la línea de tiempo). 2. Devorar por EcoLib (todos los diálogos flotando — el Guardián de la Mazmorra incluido). 3. La estrella consagrada vanilla exacta + brillo rúnico (sin «Consagrada», sin paquetes). 4. La tabla de la Gigante exacta (0,01 %/10 soles · 90 % → 5 % · +5 %/punto · 100 % → sí o sí · reinicio · reloj del ocioso). 5. El libro consagrado sin restricción. 6. La sombra re-nace (remanente persistido — 10 min) y son los brazos del Doctor Octopus (5 nodos, latigazo 1,4-2 s). 7. El lore del 120 + 20 diálogos del pueblo inquieto. 8. La auditoría de estadísticas 1-5000 (Excel + 110 pp). 9. La coreografía del Sellado (FSM 15 ataques · combo 0,65 · ojo ardiendo · banda sonora de horror cósmico + 5 SFX). 10. El Suspiro del Cristal (sonido relajante anti-fatiga). 11. El Sol Coronado (el arma no activada, con su eco de jefes de evento).
+1. La quemadura del vacío: estrellita de 7 puntas SIN halo (−50 % tamaño, 4 spawns). 2. Suspiro: la gota de cristal invertida (anti-fatiga 5/5, monotonía 100 %). 3. Barra del interior: lifeMax perseguidor (sin rebose). 4. Banda sonora del Sellado regenerada (picos agudos −26 dB) + motor de música v6.190. 5. Gigante: umbral al 50 % con clamp al 100 %. 6. Grimorio vs Guardián (DefenseEffectiveness 0, solo él). 7. Ojo-minion animado + rayo concentrado real (referencia: Nameless Deity). 8. Brazos del Doctor Octopus vivos (timeLeft 900 por extraUpdates). 9. Sol Coronado VIVO (turbulencia, latido, plasma, estrellitas, nova, implosión — sim 6/6). 10. RC2: resplandor exterior + pixel-art (.fxc recompilado con vkd3d 2.1 revivido — MojoShader ✓, GLSL ✓, sim 2/2).
 
 ## GATES
 
-oráculo 0/0 (483 .cs) · build REAL 0/0 (27.257.443 B, md5 ae9c48130d09ecf6a7ddd236984e39d4) · GUARDIÁN TODO VIVE · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1965×3) · AUDIT v6.189 TODO VERIFICADO · headless 0 excepciones · **BANCO A ✔ B ✔ C ✔ E0 ✔ E1 ✔ E2 ✔ E3 ✔** · loop SIN REGRESIONES.
+oráculo 0/0 (485 .cs) · build REAL 0/0 (24.746.278 B, md5 58452ec72a74feb71b9df2eb652b5ace) · GUARDIÁN TODO VIVE · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1965×3) · AUDIT v6.190 TODO VERIFICADO · headless 0 excepciones · loop SIN REGRESIONES.
+
+---
+# (histórico) v6.189
 
 ---
 # (histórico) v6.188
