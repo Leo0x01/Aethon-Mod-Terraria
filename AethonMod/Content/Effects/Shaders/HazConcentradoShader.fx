@@ -43,6 +43,22 @@
 //     aquí es UNA muestra y una curva. La franja del filo se tiñe de ROJO
 //     (borde² → tonoVena) sin muestrear tres veces.
 //
+//  v6.190 — LOS DOS DELTAS DE LA LETRA («mejora la animacion y los efectos
+//  visuales del rayo concentrado 2, en sus bordes exterrioes debe tener un
+//  resplandor y ponle a todo el rayo concentrado 2 un flitro pixelart»):
+//   · EL RESPLANDOR DE LOS BORDES EXTERIORES — v6.56.8 el filo rojo solo
+//     existía DENTRO de la envolvente (la franja interna de la falda). Ahora
+//     el borde ARDE hacia FUERA: una corona de resplandor que nace JUSTO
+//     FUERA del envolvente del cuerpo (envV < 0.5 → el exterior) y muere en
+//     el límite del strip, teñida con el ROJO DE LAS VENAS y respirando con
+//     el pulso viajero — un borde que GLOWEA, no una línea.
+//   · EL FILTRO PIXEL-ART — TODO el conducto cuantizado a celdas de ~3 px:
+//     las coordenadas de muestreo se redondean a una rejilla (floor(uv·N)/N)
+//     ANTES de muestrear carne, venas, rampa, bits y halo — el plasma entero
+//     (y su resplandor) arde en ESCALONES de píxel, el look retro del mod.
+//     La rejilla viaja con uTime·la velocidad del scroll: los píxeles
+//     CAMINAN con el conjuro, no nadan quietos.
+//
 // PIPELINE (la lección de la v6.55.1): el juego carga SOLO la versión
 // compilada (.fxc — tModLoader registra FxcReader para ".fxc"; los .fx NO
 // se compilan solos). Este .fxc se construye con tools/fx20_build.py: los
@@ -132,11 +148,28 @@ float VentanaV(float coordY)
     return 0.5 + (coordY - 0.5) * uEscalaV;
 }
 
+// v6.190 — EL FILTRO PIXEL-ART (la letra: «ponle a todo el rayo concentrado
+// 2 un flitro pixelart»): cuantiza una coordenada a la rejilla de N celdas.
+// La rejilla ENTERA camina con el reloj del conjuro (uTime*0.55): los
+// píxeles del plasma SE MUEVEN en escalones, como el scroll de una consola.
+float PixelX(float x)
+{
+    return floor(x * 72.0 + uTime * 0.55) / 72.0;
+}
+
+float PixelY(float y)
+{
+    return floor(y * 26.0 + uTime * 0.20) / 26.0;
+}
+
 float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
 {
-    // LA ENVOLVENTE TRANSVERSAL (la de siempre, un pelo más ancha que la
-    // .55.1: el cuerpo llena más el conducto — «necesita más capas»).
-    float envV = smoothstep(0.0, 0.22, input.Coord.y) * smoothstep(1.0, 0.78, input.Coord.y);
+    // LA ENVOLVENTE TRANSVERSAL — v6.190: más ESTRECHA (0.08/0.62 en vez de
+    // 0.0/0.22): el cuerpo ocupa el 62 % central del strip y deja la FRANJA
+    // EXTERIOR (25 % a cada lado) para el HALO y EL RESPLANDOR DE LOS BORDES
+    // (la letra). Antes envV moría justo donde geo (la geométrica del strip)
+    // — no existía «afuera» y la corona no tenía dónde vivir.
+    float envV = smoothstep(0.08, 0.30, input.Coord.y) * smoothstep(0.92, 0.70, input.Coord.y);
 
     // LA CAÍDA LONGITUDINAL: el arranque se enciende y el final se rinde
     // (más pronto en los bordes que en el corazón — la pluma del original).
@@ -147,18 +180,20 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
     float pulso = 0.80 + 0.28 * sin((input.Coord.x * 5.0 + uTime * 7.0) * 6.2831);
 
     // LA CARNE — fBm con el scroll doble y la deformación sinusoidal.
+    // v6.190 — PIXEL-ART: las UV cuantizadas a la rejilla ANTES de muestrear.
     float vCarne = VentanaV(input.Coord.y + sin((uTime * 4 + input.Coord.x) * 6.2831 - 1.5708) * 0.05 * uEscalaV);
-    float4 carne = tex2D(texCarne, float2(frac(uTime * 3 + input.Coord.x * 1.5), vCarne));
+    float2 uvCarne = float2(frac(uTime * 3 + PixelX(input.Coord.x) * 1.5), PixelY(vCarne));
+    float4 carne = tex2D(texCarne, uvCarne);
 
     // EL SEGUNDO RUIDO — v6.56.8: YA NO MULTIPLICABA (mataba media textura
     // a negro); ahora es EL SELECTOR DE LAS VENAS: donde su máscara enciende,
-    // el tono salta de violeta profundo a ROJO VIVO.
-    float4 segundo = tex2D(texSegunda, float2(frac(uTime * 4 + input.Coord.x * 1.2), VentanaV(input.Coord.y)));
+    // el tono salta de violeta profundo a ROJO VIVO. (pixel-art: rejilla.)
+    float4 segundo = tex2D(texSegunda, float2(frac(uTime * 4 + PixelX(input.Coord.x) * 1.2), PixelY(VentanaV(input.Coord.y))));
     segundo.a = 1;
     float vena = saturate(segundo.r * 1.6 - 0.05);
 
-    // LA RAMPA — el perfil de calor transversal.
-    float4 rampa = tex2D(texRampa, float2(frac(uTime * 2 + input.Coord.x), VentanaV(input.Coord.y)));
+    // LA RAMPA — el perfil de calor transversal. (pixel-art: rejilla.)
+    float4 rampa = tex2D(texRampa, float2(frac(uTime * 2 + PixelX(input.Coord.x)), PixelY(VentanaV(input.Coord.y))));
 
     // EL CUERPO: carne × rampa con la caída y el pulso — la textura ENTERA
     // vive (el segundo ya no la mata: la colorea).
@@ -189,10 +224,11 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
 
     // LAS CHISPAS — el doble AND: la misma máscara muestreada con DOS
     // flujos distintos; solo donde ambas nubes de blobs coinciden, arde.
+    // (v6.190 — pixel-art: la rejilla también aquí.)
     float vBitsA = frac(VentanaV(input.Coord.y) + sin((input.Coord.x * 2 + uTime) * 6.2831) * 0.01);
     float vBitsB = frac(VentanaV(input.Coord.y) + sin((input.Coord.x * 0.5 + uTime * 2) * 6.2831) * 0.02);
-    float4 bitsA = tex2D(texBits, float2(frac(uTime * 3 + input.Coord.x), vBitsA));
-    float4 bitsB = tex2D(texBits, float2(frac(uTime * 5 + input.Coord.x), vBitsB));
+    float4 bitsA = tex2D(texBits, float2(frac(uTime * 3 + PixelX(input.Coord.x)), PixelY(vBitsA)));
+    float4 bitsB = tex2D(texBits, float2(frac(uTime * 5 + PixelX(input.Coord.x)), PixelY(vBitsB)));
     float4 chispa = bitsA * bitsB;
     chispa.rgb *= input.Color.rgb * 0.05 + 0.20;
 
@@ -211,15 +247,34 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
     float geo = saturate(1.0 - abs(input.Coord.y - 0.5) * 2.0);
     float haloGeo = geo * geo * geo;
     float borde = 1.0 - envV;
-    float4 haloTex = tex2D(texCarne, float2(frac(uTime * 1.3 + input.Coord.x * 0.7), VentanaV(input.Coord.y)));
+    float4 haloTex = tex2D(texCarne, float2(frac(uTime * 1.3 + PixelX(input.Coord.x) * 0.7), PixelY(VentanaV(input.Coord.y))));
     float3 haloTono = lerp(tonoBase, tonoVena, borde * borde * 0.7);
     float3 halo = haloTex.rgb * haloTono * caida * haloGeo * 1.1;
 
+    // ================================================================
+    // v6.190 — EL RESPLANDOR DE LOS BORDES EXTERIORES (la letra: «en sus
+    // bordes exterrioes debe tener un resplandor»). El filo de la v6.56.8
+    // solo vivía DENTRO de la envolvente; ahora el borde GLOWEA hacia
+    // FUERA: una CORONA que nace justo al exterior del cuerpo (donde envV
+    // ya se apaga: geo sigue vivo hasta el límite del strip), teñida con
+    // el ROJO de las venas + el blanco del núcleo, respirando con el
+    // pulso viajero y ARDIENDO MÁS donde la carne exterior es densa.
+    // El término (1-envV) hace que la corona NO exista en el corazón:
+    // solo los BORDES resplandecen — un contorno incandescente.
+    // ================================================================
+    float coronaGeo = geo * geo * (1.0 - envV);          // solo el exterior
+    float coronaRespira = 0.72 + 0.28 * pulso;           // late con el conducto
+    float3 coronaTono = tonoVena * 1.35 + float3(0.18, 0.05, 0.10);
+    float coronaDens = saturate(haloTex.r * 1.4 + 0.15); // la carne manda
+    float3 resplandorExterior = coronaTono * coronaDens * caida * coronaGeo
+                              * coronaRespira * 0.85;
+
     // LA COMPOSICIÓN: chispas + cuerpo + falda — el núcleo entero muere en
-    // su envolvente; el halo vive FUERA, hasta el borde del strip.
+    // su envolvente; el halo y EL RESPLANDOR EXTERIOR (v6.190) viven FUERA,
+    // hasta el borde del strip: el conducto con su corona incandescente.
     float4 color = laser + falda + chispa;
     color.rgb = lerp(color.rgb, float3(1.0, 0.97, 1.0), nucleo * envV);
-    color.rgb = color.rgb * envV + halo;
+    color.rgb = color.rgb * envV + halo + resplandorExterior;
     color.a = saturate(brillo * 0.6 + nucleo * 0.5);
     return color;
 }
