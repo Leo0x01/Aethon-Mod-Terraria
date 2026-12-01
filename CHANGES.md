@@ -1,3 +1,32 @@
+## v6.190 — LAS OCHO CURAS DE LA LETRA + EL SOL CORONADO VIVO Y EL RAYO PIXEL — la letra del usuario (sesión 42: «mejora las particulas de la quemadura del vacío… el efecto de sonido del suspiro cámbialo por otro… la barra del devoramundo se desborda… la banda sonora del Sellado se siente muy chillona a mitad… la probabilidad de la gigante roja cuando el contador llegue a 50… el grimorio daña al guardián de la mazmorra ignorando la defensa… el ojo debe ser un minion completamente animado… las sombras de la página no aparecen… mejora el Sol Coronado… el rayo concentrado 2 con resplandor en los bordes exteriores y filtro pixelart»)
+
+1. **La quemadura del vacío sin círculo plano**: la textura de la estrellita de 7 puntas perdió su halo gaussiano (el «círculo») — solo quedan las 7 puntas afiladas (7/24 muestras al radio 8, antes 19/24) y cada partícula es un **50 % más pequeña** (dibujo ×0,3 y nacimiento a escala 0,45-0,55 en los 4 spawns).
+2. **El Suspiro del Cristal con otro sonido**: la gota de cristal invertida (campana 440→330 Hz con glissando exponencial, octava exacta, aire rosa 700-2.200 Hz, sin sala — la sala mataba la monotonía) — **QC verde + anti-fatiga 5/5 (monotonía 100 %)** a la cadencia real de 22 ticks.
+3. **La barra del Devoramundo sin rebose**: el lifeMax del gusano seccionado ahora **persigue el máximo real** (lerp 0,15/t) — al morir una sección el máximo nunca cae más rápido de lo que la fracción dibujada de vanilla se encoge.
+4. **La banda sonora del Sellado regenerada** (90 s, 5 secciones) y **la herramienta de música mejorada** (motor v6.190: secciones con marcas de tiempo exportadas a JSON, brillo espectral por sección, curvas de dinámica PCHIP, QC anti-chillido >5 kHz): el «desarrollo oscuro» (donde chillaba) quedó a brillo 0,10 — **picos agudos peor ventana −26,2 dB (umbral −18)**, pico −1,17 dBFS, sin pitidos.
+5. **La Gigante Roja con el umbral al 50 %**: el contador (cada sol que NO es la gigante, reset al nacer ella, −1 punto/min ociosa) ahora abre la tabla al **50 %** (5000 unidades): 50 % → 5 %, +5 % por punto, **100 % → sí o sí** (con clamp — la fórmula cruda daba 250 %). Sim 1:1: 50→5 %, 51→10 %, 68→95 %, 100→100 %.
+6. **El grimorio daña al Guardián de la Mazmorra**: `AnatemaGuardianGlobalNPC` — solo contra el Guardián y solo con el arsenal del grimorio (13 tipos), `DefenseEffectiveness *= 0` (verificado contra el API real del tML 2026): sus 9999 de defensa ya no reducen el golpe a 1.
+7. **El ojo del Sellado es un minion animado + su rayo concentrado REAL** (estudio de la coreografía de Nameless Deity de Wrath of the Gods: ciclos fijos, telegrafo inofensivo, escalado interno): párpado que parpadea, pupila que respira (1,1 Hz), mirada con sacadas, iris de 7 puntas enojado, trenzas de bruma, muerte en bruma; y el rayo: convergencia en la carga → rayo grueso (núcleo blanco + velo dorado + chispas deterministas + onda de choque en el impacto) → apagado punta a punta. Aplicado a Mirada y a los Ocho.
+8. **Las sombras de la página (brazos del Doctor Octopus) viven**: tres bugs reales curados — el `extraUpdates=2` consumía los 300 t de vida en 100 ticks (morían antes de desplegarse; ahora 900 pasos = 300 ticks exactos), el alpha nacía muriéndose (ahora por edad de la manada) y el OnKill devolvía sombras nunca gastadas.
+9. **El Sol Coronado VIVO**: corona de bruma con turbulencia inconmensurable (14 nubes, brillo integrado 43 % < 45 %), cuerpo que late ±3 % (el anillo rígido enmarca), arcos que nacen del limbo latiente con partícula de fuego viajera, 7 estrellitas de 4 puntas parpadeando, nova con anillo rúnico expansivo + 8 micro-arcos, nacimiento por implosión. Sim 6/6.
+10. **El Rayo Concentrado 2 con resplandor exterior y pixel-art**: el .fx (cirugía sobre el esqueleto probado) gana la rejilla de ~3 px (`floor(uv·72/26)` con deriva temporal — TODO el plasma en escalones) y la corona de resplandor exterior (nace fuera de la envolvente, teñida de rojo vena, late con el pulso) — el cuerpo se estrechó al 62 % central para dejar la franja exterior a la corona. **.fxc recompilado** (vkd3d-shader 2.1 revivido con parche de versión de símbolos glibc), MojoShader-validado, GLSL inspeccionado (rejilla y corona vivas), sim 1:1 2/2 (cuantización −44 %, brillo exterior 0,109 ≥ 0,06).
+
+## VERIFICACIÓN
+
+| Gate | Resultado |
+| --- | --- |
+| Oráculo (485 .cs) | 0 errores / 0 avisos |
+| Build REAL | 0/0 + Packaging (24.746.278 B) |
+| Guardián de texturas | TODO VIVE |
+| Guardián de las llaves | TODO VIVE (1965 ×3) |
+| Guardián de arranque | EL CLIENTE VIVE |
+| AUDIT v6.190 | TODO VERIFICADO |
+| Headless (banco) | 0 excepciones |
+| Loop | Sin regresiones |
+
+**md5: `58452ec72a74feb71b9df2eb652b5ace`** — reemplaza el AethonMod.tmod viejo de tu carpeta Mods.
+
+---
 ## v6.189 — LA GIGANTE QUE MUERE AL ESTALLAR, LOS BRAZOS DEL DOCTOR OCTOPUS Y EL ARSENAL DEL SELLADO — la letra del usuario (sesión 41: «regenera toda la animación de la gigante roja… la sombra de la página como los brazos mecáticos del Doctor Octopus… regenera la coreografía del jefe de Aethon Sellado usando todo el arsenal»)
 
 **LAS ONCE TAREAS**, cada una con su loop, sobre la **v6.188 clonada de GitHub**.
