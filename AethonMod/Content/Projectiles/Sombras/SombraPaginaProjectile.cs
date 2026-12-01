@@ -37,6 +37,14 @@ namespace AethonMod.Content.Projectiles.Sombras
     /// Mismo comportamiento que el ARMA 1 (emerge del jugador → caza al
     /// jefe a cualquier distancia → muerde y drena 2.5%/6t → a 1 HP el
     /// motor del festín, estilo 3).
+    ///
+    /// v6.189 — LOS BRAZOS DEL DOCTOR OCTOPUS: la sombra del DESPERTAR
+    /// (DeDespertar, 119/120) ya no es un látigo anclado: es UN brazo de
+    /// la manada (4 en el 119 · 6 en el 120) colgado del hombro del
+    /// portador — cadena de 5 nodos, órbita que respira, latigazos
+    /// escalonados. La sombra de caza del arma sigue EXACTA (la letra de
+    /// la v6.188 tocaba solo a la del despertar). La causa raíz del «no
+    /// vuelve a salir» estaba en el guardián de la caza (ver AI).
     /// </summary>
     public class SombraPaginaProjectile : ModProjectile
     {
@@ -70,6 +78,64 @@ namespace AethonMod.Content.Projectiles.Sombras
         public Vector2 AnclaSombra = Vector2.Zero;
         public int TickAnio;
 
+        // ================================================================
+        //  v6.189 — LOS BRAZOS DEL DOCTOR OCTOPUS (la letra: «la sombra de la
+        //  página al aparecer debe ser como los brazos mecánicos del Doctor
+        //  Octopus, El Doctor Octopus (Dr. Otto Octavius), de spiderman (...)
+        //  asi es como debe activarse la sombra de la pagina del despertar
+        //  119 y 120 para el jugador, se quedan al rededor del jugador, justo
+        //  como los brazos del doctor octupus»). Cada sombra del disparo es
+        //  UN BRAZO: una cadena de 5 nodos (4 segmentos de 22 px) colgada del
+        //  HOMBRO del portador. La cabeza persigue un objetivo que ORBITA al
+        //  jugador (70–110 px, «respirando» ±0,9 rad) y cada 1,4–2 s —
+        //  escalonado por Hash01 — LATIGA hacia el enemigo más cercano en
+        //  600 px (o hacia delante) a 320–420 px y vuelve en 10–16 ticks. La
+        //  cadena se resuelve por sigue-al-líder + restricción de distancia
+        //  desde el hombro. EL ESPEJO 1:1 en Python (misma aritmética):
+        //  tools/sim_sombra_brazos_v6189.py.
+        // ================================================================
+        /// <summary>El índice de ESTE brazo en la manada (0..TotalBrazos−1) y
+        /// cuántos son: de aquí salen su ángulo de guardia y su turno de
+        /// latigazo. Viajan por SendExtraAI (cada pantalla ve los mismos brazos).</summary>
+        public int IndiceBrazo;
+        public int TotalBrazos = 1;
+
+        /// <summary>La semilla de la manada (UN dado del disparo): respiración
+        /// y latigazos deterministas en toda la red — cero Main.rand en la cadena.</summary>
+        public int SemillaBrazos;
+
+        /// <summary>¿Está latigando ahora ESTE brazo? (solo lectura: el sim y el dibujo).</summary>
+        public bool Latigando => _latigazoActivo;
+
+        // === LOS NÚMEROS DE LA CASA (el sim los lee de aquí — no los copies a mano) ===
+        internal const int NodosBrazo = 5;             // hombro + 4 articulaciones
+        internal const float SegmentoBrazo = 22f;      // px entre nodos en guardia
+        internal const float RadioMinBrazo = 70f;      // la órbita: 70–110 px del jugador
+        internal const float RadioMaxBrazo = 110f;
+        internal const float RespiracionBrazo = 0.9f;  // ±0,9 rad («respiran» en guardia)
+        internal const int NaceBrazoEn = 20;           // el brazo se despliega del hombro en 20 ticks
+        internal const float SuavizaGuardia = 0.15f;   // la cabeza sigue su órbita, suave
+        internal const float SuavizaLatigo = 0.35f;    // el suavizado 0,35 del látigo
+        internal const int LatigoMinTicks = 84;        // 1,4 s …
+        internal const int LatigoRangoTicks = 36;      // … hasta 2,0 s
+        internal const int LatigoVueltaMin = 10;       // vuelve en 10 …
+        internal const int LatigoVueltaRango = 6;      // … a 16 ticks
+        internal const int LatigoNaceEn = 20;          // el primer latigazo, no antes de 0,33 s
+        internal const float AlcancePresaBrazo = 600f; // el enemigo más cercano en 600 px
+        internal const float LatigoDistMin = 320f;     // el objetivo salta a 320 …
+        internal const float LatigoDistRango = 100f;   // … 420 px del jugador
+        /// <summary>¿El brazo SE ESTIRA en el latigazo? 4 segmentos de 22 px
+        /// alcanzan 88 px del hombro: el latigazo de 320–420 px exige que el
+        /// segmento crezca hasta (objetivo + 48)/4 y vuelva a 22 en una campana
+        /// (R53, la letra de la casa: «nacen estirados y luego se contraen
+        /// como un látigo»). En false: brazo RÍGIDO a lo Doc Ock (chasquido de 88 px).</summary>
+        internal const bool BrazoSeExtiendeEnElLatigazo = true;
+
+        private readonly Vector2[] _nodo = new Vector2[NodosBrazo];
+        private Vector2 _cabezaLibre;
+        private bool _latigazoActivo;
+        private bool _cadenaNacio;
+
         public override void SendExtraAI(System.IO.BinaryWriter writer)
         {
             writer.Write(DanoHeredado);
@@ -77,6 +143,9 @@ namespace AethonMod.Content.Projectiles.Sombras
             writer.Write(DeDespertar);
             writer.Write(AnclaSombra.X);
             writer.Write(AnclaSombra.Y);
+            writer.Write(IndiceBrazo);      // v6.189: la manada (índice · tamaño · semilla)
+            writer.Write(TotalBrazos);
+            writer.Write(SemillaBrazos);
         }
 
         public override void ReceiveExtraAI(System.IO.BinaryReader reader)
@@ -85,6 +154,9 @@ namespace AethonMod.Content.Projectiles.Sombras
             QuemaduraHeredada = reader.ReadBoolean();
             DeDespertar = reader.ReadBoolean();
             AnclaSombra = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            IndiceBrazo = reader.ReadInt32();      // v6.189: la manada
+            TotalBrazos = reader.ReadInt32();
+            SemillaBrazos = reader.ReadInt32();
         }
 
         private const byte FASE_EMERGER = 0;
@@ -212,7 +284,14 @@ namespace AethonMod.Content.Projectiles.Sombras
             byte fase = (byte)Projectile.ai[1];
 
             bool presaValida = presa != null && presa.active && presa.life > 0;
-            if (fase != FASE_DISIPAR && !presaValida)
+            // v6.189 — LA CAUSA RAÍZ DEL «NO VUELVE A SALIR» (la letra:
+            //     «despues de activarla 1 vez la sombra de la pagina del
+            //     despertar 119 y 120 para el jugador no vuelve a salir»):
+            //     la sombra del despertar nace SIN presa (ai[0] = 0 — su daño
+            //     es el pulso del 2 %) y este guardián de la caza la mandaba
+            //     a DISIPAR en su PRIMER tick de IA: jamás llegaba al látigo.
+            //     El brazo no caza: vive de su hombro y no pasa por aquí.
+            if (!DeDespertar && fase != FASE_DISIPAR && !presaValida)
             {
                 // v6.167 — LA CAZA NO SE RINDE (la letra: «el grimorio en
                 // modo caza no esta cazando»): la CAUSA — la sombra
@@ -276,6 +355,11 @@ namespace AethonMod.Content.Projectiles.Sombras
             {
                 case FASE_EMERGER:
                 {
+                    // v6.189 — el brazo del despertar NO emerge como el látigo
+                    //     viejo: nace plegado en el HOMBRO y pasa a GUARDIA
+                    //     (FASE_LATIGO despliega la cadena; ai[2] sigue
+                    //     contando: es el reloj de la manada, sin reseteo)
+                    if (DeDespertar) { Projectile.ai[1] = FASE_LATIGO; break; }
                     Vector2 raiz = RaizDeSombra(dueño);
                     Vector2 rumbo = presa != null
                         ? (presa.Center - raiz).SafeNormalize(-Vector2.UnitY)
@@ -294,44 +378,13 @@ namespace AethonMod.Content.Projectiles.Sombras
                 }
                 case FASE_LATIGO:
                 {
-                    // v6.188 — EL LÁTIGO ANCLADO (5 s): la cabeza azota hacia el
-                    //     enemigo más cercano (≤300 px del ancla) sin alejarse
-                    //     más de 220 px de SU punto; sin presa, gira sola.
-                    if (t >= 300f) { Projectile.ai[1] = FASE_DISIPAR; Projectile.ai[2] = 0; break; }
-                    NPC cerca = null;
-                    float mejor = 300f * 300f;
-                    foreach (NPC n in Main.ActiveNPCs)
-                    {
-                        if (!VFXCore.EsObjetivo(n) && !(n.lifeMax > 0 && !n.friendly && !n.dontTakeDamage)) continue;
-                        float d = Vector2.DistanceSquared(n.Center, AnclaSombra);
-                        if (d < mejor) { mejor = d; cerca = n; }
-                    }
-                    Vector2 meta = cerca != null
-                        ? Vector2.Clamp(cerca.Center - AnclaSombra, new Vector2(-220f, -220f), new Vector2(220f, 220f)) + AnclaSombra
-                        : AnclaSombra + new Vector2(MathF.Cos(tiempoL() * 2.1f) * 120f, MathF.Sin(tiempoL() * 1.7f) * 80f);
-                    Projectile.Center = Vector2.Lerp(Projectile.Center, meta, 0.35f);
-                    Projectile.rotation = (Projectile.Center - AnclaSombra).ToRotation();
-                    // EL DAÑO FIJO: cada 60 t, 2 % de la vida MÁXIMA (autoridad)
-                    TickAnio++;
-                    if (TickAnio >= 60)
-                    {
-                        TickAnio = 0;
-                        if (Main.netMode != NetmodeID.MultiplayerClient)
-                        {
-                            foreach (NPC n in Main.ActiveNPCs)
-                            {
-                                if (n.lifeMax <= 0 || n.friendly || n.dontTakeDamage) continue;
-                                if (Vector2.DistanceSquared(n.Center, AnclaSombra) > 260f * 260f) continue;
-                                int dmg = System.Math.Max(1, (int)(n.lifeMax * 0.02f));
-                                n.life -= dmg;
-                                n.netUpdate = true;
-                                n.life = System.Math.Max(0, n.life);
-                                if (n.life <= 0) n.checkDead();
-                            }
-                        }
-                        if (!Main.dedServ)
-                            Sonar(SoundID.NPCHit9.WithPitchOffset(-0.25f).WithVolumeScale(0.6f), Projectile.Center);
-                    }
+                    // v6.189 — LOS BRAZOS EN GUARDIA: UN paso por TICK de juego.
+                    //     El proyectil lleva extraUpdates = 2: su IA corre 3 veces
+                    //     por tick. La v6.188 contaba 300 y 60 en pasos de IA
+                    //     (= 1,7 s y 0,33 s): los 5 s y el 2 % por segundo de la
+                    //     letra son TICKS — ai[2] % 3 == 0 cae UNA vez por tick.
+                    if (Projectile.ai[2] % 3f != 0f) break;
+                    PasoDelBrazo(dueño, (int)(Projectile.ai[2] / 3f));
                     break;
                 }
                 case FASE_CAZA:
@@ -513,6 +566,164 @@ namespace AethonMod.Content.Projectiles.Sombras
             }
         }
 
+        // ------------------------------------------------------------------
+        //  v6.189 — EL PASO DEL BRAZO (un TICK de juego). El espejo exacto en
+        //  Python: tools/sim_sombra_brazos_v6189.py — misma aritmética, mismo
+        //  orden: turno → objetivo → cabeza (suavizado) → el cuerpo sigue a la
+        //  cabeza → restricción de distancia DESDE EL HOMBRO.
+        // ------------------------------------------------------------------
+        private void PasoDelBrazo(Player dueño, int t)
+        {
+            if (dueño == null || !dueño.active) { Projectile.Kill(); return; }
+
+            // EL HOMBRO: detrás del portador — el brazo SALE de él (la letra:
+            //     «se quedan al rededor del jugador»), esté donde esté
+            Vector2 hombro = dueño.Center + new Vector2(-dueño.direction * 14f, -10f);
+            int N = System.Math.Max(1, TotalBrazos);
+            int i = System.Math.Clamp(IndiceBrazo, 0, N - 1);
+            int semilla = SemillaBrazos;
+
+            // === EL TURNO DEL LATIGAZO (determinista en toda la red) ===
+            //     periodo propio 1,4–2 s · vuelta 10–16 ticks · el primero a
+            //     0,33 s + desfase. EL ESCALONADO POR CONSTRUCCIÓN: el brazo i
+            //     solo ARRANCA en ticks con t % N == i → dos brazos jamás
+            //     empiezan a latigar en el mismo tick.
+            int periodo = LatigoMinTicks + (int)(VFXCore.Hash01(semilla, i, 3) * (LatigoRangoTicks + 1));
+            int vuelta = LatigoVueltaMin + (int)(VFXCore.Hash01(semilla, i, 5) * (LatigoVueltaRango + 1));
+            int t0 = LatigoNaceEn + (int)(VFXCore.Hash01(semilla, i, 4) * periodo);
+            _latigazoActivo = false;
+            int latigazoInicio = 0;
+            if (t >= t0)
+            {
+                int k = (t - t0) / periodo;
+                int inicio = t0 + k * periodo;
+                int turno = inicio + ((i - (inicio % N)) + N) % N;   // el primer tick ≥ inicio con t % N == i
+                if (t >= turno && t < turno + vuelta)
+                {
+                    _latigazoActivo = true;
+                    latigazoInicio = turno;
+                }
+            }
+
+            // === EL OBJETIVO DE LA CABEZA: la órbita que «respira» ===
+            //     ángulo_i = i·2π/N + 0,9·sin(t·0,11 + Hash01(semilla,i,1)·6,28)
+            float angulo = i * 6.2831853f / N
+                + RespiracionBrazo * MathF.Sin(t * 0.11f + VFXCore.Hash01(semilla, i, 1) * 6.28f);
+            float radio = RadioMinBrazo + (RadioMaxBrazo - RadioMinBrazo) * VFXCore.Hash01(semilla, i, 2);
+            radio *= MathHelper.Clamp(t / (float)NaceBrazoEn, 0f, 1f);   // se despliega del hombro
+            Vector2 objetivo = dueño.Center + new Vector2(MathF.Cos(angulo), MathF.Sin(angulo)) * radio;
+            float suaviza = SuavizaGuardia;
+            float segmento = SegmentoBrazo;
+            float rigidez = 0f;                        // la campana del latigazo: 0 = sigue-al-líder libre
+            Vector2 rumboLatigo = Vector2.UnitX;
+            if (_latigazoActivo)
+            {
+                // EL LATIGAZO: el objetivo SALTA hacia el enemigo más cercano en
+                //     600 px (o hacia delante del portador si no hay) a 320–420 px
+                NPC presa = PresaMasCercana(dueño.Center, AlcancePresaBrazo);
+                float dist = LatigoDistMin + LatigoDistRango * VFXCore.Hash01(semilla, i, 6);
+                Vector2 dir = presa != null
+                    ? (presa.Center - dueño.Center).SafeNormalize(Vector2.UnitX)
+                    : new Vector2(dueño.direction, 0f).RotatedBy((VFXCore.Hash01(semilla, i, 7) - 0.5f) * 0.6f);
+                objetivo = dueño.Center + dir * dist;
+                suaviza = SuavizaLatigo;
+                rumboLatigo = dir;
+                if (BrazoSeExtiendeEnElLatigazo)
+                {
+                    // una CAMPANA: el segmento crece hasta (objetivo + 48)/4 y al
+                    // terminar el latigazo ya volvió a 22 — la cadena nunca queda estirada
+                    float p = (t - latigazoInicio) / (float)vuelta;
+                    float ext = MathF.Sqrt(MathF.Sin(MathF.PI * p));   // campana plana: más ticks a tope
+                    rigidez = ext;
+                    float maximo = (dist + 48f) / (NodosBrazo - 1);    // +48: el jugador en marcha ADELANTA a la cadena
+                    segmento = SegmentoBrazo + (maximo - SegmentoBrazo) * ext;
+                }
+            }
+
+            // === EL NACIMIENTO: plegado en el hombro, mirando a su órbita ===
+            if (!_cadenaNacio)
+            {
+                _cadenaNacio = true;
+                Vector2 d0 = (objetivo - hombro).SafeNormalize(-Vector2.UnitY);
+                for (int k = 0; k < NodosBrazo; k++) _nodo[k] = hombro + d0 * (SegmentoBrazo * k);
+                _cabezaLibre = _nodo[NodosBrazo - 1];
+            }
+
+            // === LA CABEZA PERSIGUE (el suavizado ES la inercia del sigue-al-líder) ===
+            _cabezaLibre = Vector2.Lerp(_cabezaLibre, objetivo, suaviza);
+            _nodo[NodosBrazo - 1] = _cabezaLibre;
+
+            // === EL CUERPO SIGUE A LA CABEZA (de la muñeca hacia el hombro) ===
+            for (int k = NodosBrazo - 2; k >= 1; k--)
+            {
+                Vector2 d = (_nodo[k] - _nodo[k + 1]).SafeNormalize(Vector2.UnitY);
+                // EL LATIGAZO ES RÍGIDO: al estirarse la cadena se ALINEA con el tajo
+                //     (acero, no látigo: el brazo del Doctor NO curva al golpear)
+                if (rigidez > 0f) d = Vector2.Lerp(d, -rumboLatigo, rigidez).SafeNormalize(Vector2.UnitY);
+                _nodo[k] = _nodo[k + 1] + d * segmento;
+            }
+
+            // === LA RESTRICCIÓN DE DISTANCIA DESDE EL HOMBRO ===
+            //     nodo[k] = nodo[k−1] + normalize(nodo[k] − nodo[k−1])·segmento
+            //     (k = 1..4): cada segmento mide EXACTAMENTE `segmento` y el
+            //     primero sale del hombro — jamás un nodo se estira.
+            _nodo[0] = hombro;
+            for (int k = 1; k < NodosBrazo; k++)
+                _nodo[k] = _nodo[k - 1] + (_nodo[k] - _nodo[k - 1]).SafeNormalize(Vector2.UnitY) * segmento;
+
+            Projectile.Center = _nodo[NodosBrazo - 1];
+            Projectile.rotation = (_nodo[NodosBrazo - 1] - _nodo[NodosBrazo - 3]).ToRotation();
+
+            // === EL DAÑO FIJO DE LA CASA (v6.188, INTACTO): cada 60 ticks (1 s
+            //     de verdad) el 2 % de la vida MÁXIMA a todo enemigo a ≤260 px
+            //     del ancla; a los 120, la QUEMADURA DEL VACÍO de 10 s (la
+            //     letra del 120: «quemadura del vacio que durara 10 segundos») ===
+            TickAnio++;
+            if (TickAnio >= 60)
+            {
+                TickAnio = 0;
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    int quemadura = QuemaduraHeredada
+                        ? ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>() : 0;
+                    foreach (NPC n in Main.ActiveNPCs)
+                    {
+                        if (n.lifeMax <= 0 || n.friendly || n.dontTakeDamage) continue;
+                        if (Vector2.DistanceSquared(n.Center, hombro) > 260f * 260f) continue;
+                        int dmg = System.Math.Max(1, (int)(n.lifeMax * 0.02f));
+                        n.life -= dmg;
+                        n.netUpdate = true;
+                        n.life = System.Math.Max(0, n.life);
+                        if (quemadura != 0) n.AddBuff(quemadura, 600);
+                        if (n.life <= 0) n.checkDead();
+                    }
+                }
+                if (!Main.dedServ)
+                    Sonar(SoundID.NPCHit9.WithPitchOffset(-0.25f).WithVolumeScale(0.6f), Projectile.Center);
+            }
+
+            // LOS 5 SEGUNDOS DE LA CASA: el pulso de los 300 corre primero
+            //     (cinco pulsos = 10 %) y el brazo se apaga (timeLeft = 300
+            //     también lo corta — R23: nada vive más de lo que debe)
+            if (t >= 300) Projectile.Kill();
+        }
+
+        /// <summary>v6.189 — el enemigo más cercano a <c>desde</c> dentro de
+        /// <c>alcance</c>: la puerta de la casa del v6.188 (EsObjetivo O la de
+        /// vanilla !friendly &amp;&amp; !dontTakeDamage — el muñeco negro entra).</summary>
+        private static NPC PresaMasCercana(Vector2 desde, float alcance)
+        {
+            NPC mejor = null;
+            float mejorD = alcance * alcance;
+            foreach (NPC n in Main.ActiveNPCs)
+            {
+                if (!VFXCore.EsObjetivo(n) && !(n.lifeMax > 0 && !n.friendly && !n.dontTakeDamage)) continue;
+                float d = Vector2.DistanceSquared(n.Center, desde);
+                if (d < mejorD) { mejorD = d; mejor = n; }
+            }
+            return mejor;
+        }
+
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             if (DeDespertar) return false;   // v6.188: su daño es el pulso del 2 %
@@ -587,6 +798,14 @@ namespace AethonMod.Content.Projectiles.Sombras
             // DEL JUGADOR): es la SOMBRA que el portador proyecta al suelo —
             // sutil, viva, pero decorado ===
             SombrasLib.Charco(SombraProyectada(dueño), 44f, 0.55f, tiempo, semilla);
+
+            // v6.189 — EL BRAZO DEL DESPERTAR SE DIBUJA COMO CADENA (cápsulas de
+            //     tinta + filo morado + garra de 3 púas — R29: cero sprites)
+            if (DeDespertar)
+            {
+                if (_cadenaNacio) DibujarBrazo(tiempo, semilla);
+                return;
+            }
 
             // === LA COLUMNA y LA MASA ===
             // v6.50.67 — LA COLUMNA VIVA: física de verlet con inercia y
@@ -713,6 +932,71 @@ namespace AethonMod.Content.Projectiles.Sombras
                 SombrasLib.Bruma(punta, 40f, 0.5f * disipa, tiempo, semilla + 31,
                     new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
             }
+        }
+
+        /// <summary>v6.189 — EL BRAZO DIBUJADO COMO CADENA (la letra: los brazos
+        /// mecánicos de sombra del Doctor Octopus). Tres tramos y cada uno abre
+        /// y cierra SU lote (R21/R49): (1) la TINTA — lote alfa, porque lo
+        /// oscuro NO existe en aditivo (negro + negro = invisible): una cápsula
+        /// por segmento, de 8 px en el hombro a 2 px en la muñeca; (2) el FILO
+        /// MORADO — lote aditivo (R4: el color va premultiplicado por
+        /// SombrasLib.Alfa): el halo violeta profundo y la viva; (3) la GARRA
+        /// de 3 púas — Capsule directo tras AbrirAdditive. Se sale con
+        /// RestaurarLoteVanilla: jamás un End a mano. Cero sprites nuevos
+        /// (R29) y cero Main.rand (R5/R22): la única variación es Hash01.</summary>
+        private void DibujarBrazo(float tiempo, int semilla)
+        {
+            // los últimos 15 ticks el brazo se apaga (timeLeft baja 1 por tick)
+            float alfa = MathHelper.Clamp(Projectile.timeLeft / 15f, 0f, 1f);
+            if (alfa <= 0.02f) return;
+            Vector2 punta = _nodo[NodosBrazo - 1];
+            Vector2 rumbo = (punta - _nodo[NodosBrazo - 3]).SafeNormalize(Vector2.UnitX);
+
+            // LA GARRA: 3 púas que se abren y cierran — respiración DETERMINISTA
+            float abre = 0.5f + 0.12f * MathF.Sin(tiempo * 3.1f + VFXCore.Hash01(semilla, 1, 9) * 6.28f);
+            float[] largoPua = { 15f, 23f, 15f };
+            Vector2[] pua = new Vector2[3];
+            for (int p = 0; p < 3; p++)
+                pua[p] = punta + rumbo.RotatedBy((p - 1) * abre) * largoPua[p];
+
+            // === (1) LA TINTA — lote ALFA: cápsulas blandas (SoftGlow) ===
+            Color tinta = SombrasLib.Alfa(SombrasLib.HumoNegro, 0.95f * alfa);
+            VFXCore.Begin();
+            for (int k = 1; k < NodosBrazo; k++)
+            {
+                float f = k / (float)(NodosBrazo - 1);
+                float grosor = MathHelper.Lerp(8f, 2.5f, f) + 4f;
+                VFXCore.Line(_nodo[k - 1], _nodo[k], tinta, grosor);
+                VFXCore.Quad(_nodo[k], tinta, grosor);   // la articulación: el tope redondo
+            }
+            for (int p = 0; p < 3; p++)
+                VFXCore.Line(punta, pua[p], tinta, 4.5f);
+            VFXCore.FlushAlpha();   // vuelca y CIERRA su lote
+
+            // === (2) EL FILO MORADO — lote ADITIVO: halo violeta + viva ===
+            Color halo = SombrasLib.Alfa(SombrasLib.Violeta, 0.20f * alfa);
+            Color viva = SombrasLib.Alfa(SombrasLib.Violeta, 0.55f * alfa);
+            VFXCore.Begin();
+            for (int k = 1; k < NodosBrazo; k++)
+            {
+                float f = k / (float)(NodosBrazo - 1);
+                VFXCore.Line(_nodo[k - 1], _nodo[k], halo, MathHelper.Lerp(14f, 6f, f));
+                VFXCore.Line(_nodo[k - 1], _nodo[k], viva, MathHelper.Lerp(2.4f, 1.2f, f));
+            }
+            for (int p = 0; p < 3; p++)
+                VFXCore.Line(punta, pua[p], viva, 2f);
+            VFXCore.FlushAdditive();   // vuelca y CIERRA su lote
+
+            // === (3) LAS GARRAS — dibujo DIRECTO: abre SU lote aditivo ===
+            VFXCore.AbrirAdditive();
+            for (int p = 0; p < 3; p++)
+            {
+                Vector2 mid = (punta + pua[p]) * 0.5f;
+                float len = (pua[p] - punta).Length();
+                VFXCore.Capsule(mid, len * 0.6f, 5f, rumbo.RotatedBy((p - 1) * abre).ToRotation(), viva);
+                VFXCore.Capsule(pua[p], 6f, 7f, 0f, halo);
+            }
+            VFXCore.RestaurarLoteVanilla();   // R49: Cerrar + Reabrir — jamás un End a mano
         }
 
         private static void Sonar(Terraria.Audio.SoundStyle estilo, Vector2 pos)

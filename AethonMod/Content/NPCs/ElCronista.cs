@@ -234,7 +234,27 @@ namespace AethonMod.Content.NPCs
                 }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ElCronista", exRegistro); }
                 if (despertar >= 120)
+                {
+                    // v6.189 — LA ENTREGA (la letra: «esta pieza de lore se la da
+                    //     el cronista al jugador»): al llegar al 120 la PRIMERA
+                    //     charla con el Cronista ES la pieza — él la cuenta, la
+                    //     abre en el libro para siempre (el bit 18, el mismo sello
+                    //     del botón LORE) y después vuelve su línea de siempre.
+                    //     Sin repeticiones: una entrega por portador.
+                    try
+                    {
+                        var sp120 = Main.LocalPlayer.GetModPlayer
+                            <global::AethonMod.Content.Players.ShardPlayer>();
+                        if (sp120 != null && (sp120.LoreDesbloqueado & (1 << 18)) == 0)
+                        {
+                            sp120.LoreDesbloqueado |= 1 << 18;
+                            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item24, NPC.Center);
+                            return Language.GetTextValue("Mods.AethonMod.Cronista.LoreHabla19");
+                        }
+                    }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ElCronista", exRegistro); }
                     return Language.GetTextValue("Mods.AethonMod.Cronista.ChatUltimaPuerta");
+                }
 
                 try
                 {
@@ -409,6 +429,14 @@ namespace AethonMod.Content.NPCs
             96,     // [16] El Cronista: el que Escribe en el Margen
             102,    // [17] La Conciencia de Otros Mundos
             110,    // [18] El Borrador Infinito
+            // v6.189 — LA PIEZA DEL 120 (la letra del dueño: «al llegar al
+            //     despertar 120, se debe revelar una nueva pieza de lore,
+            //     esta pieza de lore se la da el cronista al jugador y habla
+            //     de como el jugador ya no se siente como un humano, es algo
+            //     mas, algo diferente a un humano, algo que provoca
+            //     inquietud a los vivos»): la ÚLTIMA puerta abre la ÚLTIMA
+            //     sección — y es el Cronista quien la DA (GetChat, una vez).
+            120,    // [19] Lo otro que lleva tu nombre
         };
 
         public override void SetChatButtons(ref string button, ref string button2)

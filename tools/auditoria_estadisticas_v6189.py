@@ -131,12 +131,15 @@ def en_funcion(ruta, nombre):
 def constante(ruta, nombre, patron, desde=0, hasta=None, grupo=1, tipo=float, banderas=0):
     """Extrae UNA constante del código con su archivo:línea. Muere si falta."""
     t = TEXTO[ruta]
-    m = re.compile(patron, banderas).search(t, desde, hasta)
+    fin = len(t) if hasta is None else hasta
+    m = re.compile(patron, banderas).search(t, desde, fin)
     if not m:
         raise SystemExit(f"FALTA la constante '{nombre}' en {corto(ruta)} con el patrón {patron!r}")
     linea = t.count("\n", 0, m.start()) + 1
     PROV[nombre] = f"{corto(ruta)}:{linea}"
-    return tipo(m.group(grupo)), linea
+    # Los patrones de "afirmación" (sin grupo de captura) devuelven el texto completo.
+    g = grupo if m.re.groups >= grupo else 0
+    return tipo(m.group(g)), linea
 
 
 # ----------------------------------------------------------------------------
@@ -246,7 +249,7 @@ def extraer():
     k("TicksMaxMult", F_GE, r"if \(ticks > baseTicks \* (\d+)\) ticks", tipo=int)
     k("ValorBaseLibro", F_GE, r"Item\.value = \(int\)\((\d+)L \* \(1f \+ LaReforja\[idxEtiqueta\]\.Valor\)\);", tipo=int)
     k("RitmoCadencia", F_OJO, r"CADENCIA_BASE = (\d+)", tipo=int)
-    k("RitmoMin", F_OJO, r"Math.Max\((\d+), \(int\)\(CADENCIA_BASE / \(VelocidadNivel \* RitmoProprio\)\)\)", tipo=int)
+    k("RitmoMin", F_OJO, r"Math.Max\((\d+), \(int\)\(CADENCIA_BASE / \(VelocidadNivel \* RitmoPropio\)\)\)", tipo=int)
     k("RitmoVelPor", F_OJO, r"1f \+ ([0-9.]+)f \* Math.Min\(Level - (\d+), (\d+)\) / (\d+)f;")
     k("RitmoVelResta", F_OJO, r"1f \+ [0-9.]+f \* Math.Min\(Level - (\d+), (\d+)\) / (\d+)f;", tipo=int, grupo=1)
     k("RitmoVelTope", F_OJO, r"1f \+ [0-9.]+f \* Math.Min\(Level - \d+, (\d+)\) / (\d+)f;", tipo=int, grupo=1)
@@ -650,10 +653,12 @@ def construir_tabla(E):
 def verificar_a_mano(E):
     ok = True
     print("\n=== VERIFICACIÓN DEL ESPEJO CONTRA EL RAZONAMIENTO A MANO (WeaponScaling.cs) ===")
-    print("nivel | ticks(nivel) esp/mir | %mágico esp/mir | %crít esp/mir | %retro esp/mir | ojos | cadena")
+    print("nivel | ticks solo nivel esp/mir | ticks con reforja | %mágico esp/mir | %crít esp/mir | %retro esp/mir | ojos | cadena")
     for n in NIVELES_VERIFICACION:
         ticks, pm, pc, pr, ojos, cad = ESPERADO_A_MANO[n]
-        _, eff, _ = E.factor_velocidad(n)
+        # El 2º valor es el useTime total (nivel × reforja, tope 7 ticks); el 3º es el useTime SOLO del nivel
+        # (WeaponScaling.cs:75), que es lo que recoge la tabla ESPERADO_A_MANO.
+        _, ticks_total, eff = E.factor_velocidad(n)
         m_pct = float((E.mult_magico(n) - f32(1)) * f32(100))
         m_crit = float(E.crit(n))
         m_retro = float((E.retroceso(n)[0] - f32(1)) * f32(100))
@@ -661,7 +666,7 @@ def verificar_a_mano(E):
         bien = (eff == ticks and abs(m_pct - pm) < 1e-3 and abs(m_crit - pc) < 1e-3
                 and abs(m_retro - pr) < 1e-3 and m_ojos == ojos and m_cad == cad)
         ok &= bien
-        print(f"{n:5d} | {ticks:3d}/{eff:3d} | {pm:8.1f}/{m_pct:8.1f} | {pc:6.1f}/{m_crit:6.1f} | {pr:6.1f}/{m_retro:6.1f} | {m_ojos:2d}/{m_ojos:2d} | {m_cad}/{m_cad}  {'OK' if bien else 'FALLA'}")
+        print(f"{n:5d} | {ticks:3d}/{eff:3d} | {ticks_total:3d} | {pm:8.1f}/{m_pct:8.1f} | {pc:6.1f}/{m_crit:6.1f} | {pr:6.1f}/{m_retro:6.1f} | {m_ojos:2d}/{m_ojos:2d} | {m_cad}/{m_cad}  {'OK' if bien else 'FALLA'}")
     print("RESULTADO:", "ESPEJO VERIFICADO A MANO" if ok else "DISCREPANCIA")
     return ok
 
@@ -669,12 +674,19 @@ def verificar_a_mano(E):
 def verificar_dotnet(E, filas):
     """Mini-programa C# opcional: reproduce las MISMAS fórmulas con float de C#."""
     dotnet = shutil.which("dotnet")
+    if not dotnet and os.path.exists("/tmp/sdk/dotnet") and os.access("/tmp/sdk/dotnet", os.X_OK):
+        dotnet = "/tmp/sdk/dotnet"   # SDK portable del sandbox (8.0.404), no está en PATH
     if not dotnet:
         print("\n[dotnet] No está disponible en este sandbox: la verificación en C# real queda pendiente (espejo verificado a mano).")
         return None
+    # Sin red: telemetría fuera y sin mensajes de primera ejecución
+    entorno = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
     C, R = E.C, E.C["Reforja"]
     dirp = "/home/z/my-project/scripts/dotnet_espejo_v6189"
     os.makedirs(dirp, exist_ok=True)
+    # El CLI no debe tocar los dotfiles del home: su "home" y su caché de paquetes van junto al proyecto.
+    entorno["DOTNET_CLI_HOME"] = dirp + "/home"
+    entorno["NUGET_PACKAGES"] = dirp + "/home/nuget/packages"
     with open(dirp + "/espejo.csproj", "w") as f:
         f.write('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
                 '<TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings></PropertyGroup></Project>')
@@ -708,7 +720,7 @@ public static class Programa {{
         f.write(codigo)
     try:
         r = subprocess.run([dotnet, "run", "--project", dirp + "/espejo.csproj", "-c", "Release"],
-                           capture_output=True, text=True, timeout=420)
+                           capture_output=True, text=True, timeout=420, env=entorno)
         out = [l for l in r.stdout.splitlines() if re.match(r"^\d+;", l)]
         if not out:
             print("\n[dotnet] No produjo salida:", r.stderr[-600:])
@@ -784,7 +796,7 @@ def main():
     os.makedirs(os.path.dirname(SALIDA_CSV), exist_ok=True)
     cols = [c for c, _, _ in COLUMNAS_BASE]
     with open(SALIDA_CSV, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, sep=";")
+        w = csv.writer(f, delimiter=";")
         enc = ["Nivel"] + [h for _, h, _ in COLUMNAS_BASE] + [f"Δ {h} (vs nivel anterior)" for c, h, _ in COLUMNAS_BASE if c not in COLUMNAS_TEXTO] + ["Es hito (0/1)", "Qué cambia en este nivel"]
         w.writerow(enc)
         for n in range(1, NIVEL_MAX + 1):

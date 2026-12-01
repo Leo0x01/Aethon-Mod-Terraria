@@ -198,6 +198,17 @@ namespace AethonMod.Content.Globals
                 return;
             }
 
+            // v6.189 — LA INQUIETUD DEL PUEBLO (la letra del dueño: «algo que
+            //     provoca inquietud a los vivos y con esto los NPC del pueblo
+            //     deben tener un nuevo dialogo para el jugador que se activa
+            //     despues del Despertar 120»): con el 120 alcanzado, el vecino
+            //     HABLA DE TI antes que de tu mascota o de su pleito — y esa
+            //     línea la pone PuebloInquietudNPC (el mismo mapa, la misma
+            //     puerta). Aquí solo se CEDA el turno: así el orden de carga de
+            //     los GlobalNPC no decide quién habla.
+            if (PuebloInquietudNPC.Aplica(npc))
+                return;
+
             // === 1. EL RECLAMO GARANTIZADO: si ESTE vecino acaba de ser
             //     molestado por el mini grimorio (menos de 5400 ticks =
             //     minuto y medio de rencor), le suelta su reclamo al

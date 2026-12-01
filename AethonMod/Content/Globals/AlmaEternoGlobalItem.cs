@@ -44,6 +44,17 @@ namespace AethonMod.Content.Globals
         /// «siempre empieza desde nivel 0»).</summary>
         public int NivelDespertar = 0;
 
+        /// <summary>v6.189 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR que le
+        /// queda a ESTE libro, en TICKS (0 = el disparador armado). La letra:
+        /// «una vez que aparece la sombra de la página del despertar 119 y 120,
+        /// no volverá a aparecer hasta dentro de 10 minutos» · «despues de
+        /// activarla 1 vez […] no vuelve a salir». La v6.188 guardaba un
+        /// GameUpdateCount ABSOLUTO en un static de proceso: no viajaba en el
+        /// .plr. AHORA es un REMANENTE que GrimoireEternal.UpdateInventory
+        /// descuenta tick a tick (clave «almaSombraCuarentena»: los saves
+        /// viejos no la traen → 0, nada se rompe).</summary>
+        public int SombraCuarentenaRestante = 0;
+
         /// <summary>v6.140 — ¿ESTE libro ya vivió LA MANIFESTACIÓN de la
         /// Forma Eterna (el estallido del nivel 1000)? Una por libro.</summary>
         public bool ManifestacionVivida;
@@ -869,6 +880,8 @@ namespace AethonMod.Content.Globals
             {
                 if (NivelDespertar > 0) tag["almaDespertar"] = NivelDespertar;
                 tag["almaManifestacion"] = ManifestacionVivida;
+                // v6.189 — la cuarentena de las sombras del despertar (remanente en ticks)
+                if (SombraCuarentenaRestante > 0) tag["almaSombraCuarentena"] = SombraCuarentenaRestante;
                 // v6.150 — LA FORMA ETERNA DEL LIBRO (partes + escupida).
                 if (FormasPartes > 0) tag["almaFormasPartes"] = FormasPartes;
                 tag["almaFormaEscupida"] = FormaEscupida;
@@ -933,6 +946,8 @@ namespace AethonMod.Content.Globals
                     Content.Systems.DespertarGrimorio.NivelMax,
                     tag.GetInt("almaDespertar")));
                 ManifestacionVivida = tag.GetBool("almaManifestacion");
+                // v6.189 — el remanente de la cuarentena de las sombras (saves viejos: 0)
+                SombraCuarentenaRestante = System.Math.Max(0, tag.GetInt("almaSombraCuarentena"));
                 // v6.150 — LA FORMA ETERNA DEL LIBRO (saves viejos sin las
                 // claves: el grimorio nace sin partes — la migración del
                 // jugador la rellena una sola vez).

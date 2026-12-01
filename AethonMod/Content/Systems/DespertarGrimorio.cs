@@ -455,12 +455,16 @@ namespace AethonMod.Content.Systems
         /// <summary>v6.185 — ¿Todo aplica QUEMADURA DEL VACÍO? (118+).</summary>
         public static bool QuemaduraDelVacio(int despertar) => despertar >= 118;
 
-        /// <summary>El porcentaje de SOMBRA DE LA PÁGINA: 119 → 3 % (una, 2 s) ·
-        /// 120 → 5 % (cinco, 5 s, quemadura 10 s).</summary>
+        /// <summary>El porcentaje de SOMBRA DE LA PÁGINA: 119 → 3 % (4 brazos, 5 s) ·
+        /// 120 → 5 % (6 brazos, 5 s, quemadura 10 s).</summary>
         public static float ProbabilidadSombra(int despertar)
             => despertar >= 120 ? 0.05f : despertar >= 119 ? 0.03f : 0f;
 
-        public static int SombrasDelDisparo(int despertar) => despertar >= 120 ? 5 : 1;
+        /// <summary>v6.189 — LOS BRAZOS DEL DESPERTAR (la letra: «debe ser como los
+        /// brazos mecánicos del Doctor Octopus […] se quedan al rededor del jugador»):
+        /// 119 → 4 brazos (los cuatro del Doctor) · 120 → 6 brazos. La v6.188 daba
+        /// 1 y 5: látigos sueltos, sin manada.</summary>
+        public static int SombrasDelDisparo(int despertar) => despertar >= 120 ? 6 : 4;
 
         public static int VidaDeLasSombras(int despertar) => despertar >= 120 ? 300 : 120;
 

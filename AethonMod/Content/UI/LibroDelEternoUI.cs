@@ -737,6 +737,12 @@ namespace AethonMod.Content.UI
                         new[] { "CodexXTit", "CodexXP0", "CodexXP1", "CodexXP2", "CodexXP3", "CodexXP4", "CodexXP5" }, // [16] El Cronista
                         new[] { "CodexXITit", "CodexXIP0", "CodexXIP1", "CodexXIP2", "CodexXIP3" },   // [17] La Conciencia de Otros Mundos
                         new[] { "CodexEpilogoTit", "CodexEpilogoP0", "CodexEpilogoP1", "CodexEpilogoP2", "CodexEpilogoP3" }, // [18] El Borrador Infinito
+                        // v6.189 — LA PIEZA DEL DESPERTAR 120 (la letra: «se debe
+                        //     revelar una nueva pieza de lore […] el jugador ya no
+                        //     se siente como un humano, es algo mas […] algo que
+                        //     provoca inquietud a los vivos»): la da el Cronista
+                        //     (UmbralesLore[19] = 120, bit 18) — 3 párrafos.
+                        new[] { "LoreSecVI", "LoreEpigrafe5", "LoreVI_P1", "LoreVI_P2", "LoreVI_P3" },   // [19] Lo otro que lleva tu nombre
                     },
                 };
 

@@ -10,6 +10,7 @@ Los textos viven en textos_voz_v6189.py y textos_t6_v6189.py.
   python3 tools/cirugia_dialogos_devorar_v6189.py           (aplica)
   python3 tools/cirugia_dialogos_devorar_v6189.py --check    (sólo valida)
 """
+import json
 import pathlib
 import re
 import sys
@@ -44,8 +45,11 @@ def insertar_tras(texto, patron, lineas, ruta):
 
 
 def q(texto):
-    """Valor hjson seguro (cadena entre comillas triples: «:», «#», etc.)."""
-    return "'''" + texto.replace("'''", "'") + "'''"
+    """Valor hjson seguro: cadena JSON entre comillas dobles (con \" y \\
+    escapados). Es el formato que el hjson de la casa YA usa (78 valores en
+    HEAD) — el '''texto''' de UNA línea no existía en la casa y no se pudo
+    verificar contra el HjsonSharp de tML, así que no se estrena aquí."""
+    return json.dumps(texto, ensure_ascii=False)
 
 
 # =====================================================================

@@ -117,12 +117,17 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "La Bolsa de los Bastones Fundacionales";
         protected override string NombreCorto => "Bolsa de los Fundacionales";
         protected override Color ColorFiesta => new(90, 220, 255);
-        protected override string Nota => "El grimorio raíz y los cuatro bastones del alba";
+        protected override string Nota => "El grimorio raíz, su suspiro y los cuatro bastones del alba";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
             l.Add((ModContent.ItemType<Weapons.GrimoireEternal>(), 1));
+            // v6.189 — EL SUSPIRO DEL CRISTAL (T9, la letra: «crea una nueva arma simple
+            // que dispare el mismo proyectil basico que el grimorio del eterno…»): dispara
+            // la estrella básica del Grimorio, así que nace en SU bolsa, a su lado
+            // (R8: toda arma nueva se registra en dos sitios: aquí y el TestingPlayer).
+            l.Add((ModContent.ItemType<Weapons.Suspiro.SuspiroDelCristal>(), 1));
             l.Add((ModContent.ItemType<Weapons.V20.SupernovaStaff>(), 1));
             l.Add((ModContent.ItemType<Weapons.V20.PlasmaStormStaff>(), 1));
             l.Add((ModContent.ItemType<Weapons.V20.PhoenixNovaStaff>(), 1));
@@ -230,6 +235,8 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico18Staff>(), 1));
             l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico19Staff>(), 1));
             l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico20Staff>(), 1));
+            // v6.189 — EL SOL CORONADO entra a la bolsa de los soles rúnicos (R8: su archivo + el kit de bolsas)
+            l.Add((ModContent.ItemType<Weapons.Cosmic.SolCoronado>(), 1));
             return l;
         }
     }

@@ -1,0 +1,96 @@
+{
+ "archivos": [
+  {
+   "archivo": "SolCoronadoDisparo.wav",
+   "rotulo": "el disparo — soplo cálido + campana 330 Hz",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/SolCoronadoDisparo.wav",
+   "md5": "c902d24d16b3f4822b811d5ee45c489e",
+   "bytes": 61784,
+   "duracion": 0.35,
+   "marcas": [
+    [
+     0.0,
+     "campana"
+    ],
+    [
+     0.0,
+     "soplo"
+    ]
+   ]
+  },
+  {
+   "archivo": "SolCoronadoNova.wav",
+   "rotulo": "la nova suave — bruma rosa + sub 90→45 Hz",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/SolCoronadoNova.wav",
+   "md5": "1a7cb9e99046ce1875d12669f48d9ebb",
+   "bytes": 158804,
+   "duracion": 0.9,
+   "marcas": [
+    [
+     0.0,
+     "nova"
+    ]
+   ]
+  }
+ ],
+ "qc": [
+  {
+   "archivo": "SolCoronadoDisparo.wav",
+   "rotulo": "el disparo — soplo cálido + campana 330 Hz",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 0.35,
+    "pico_db": -12.02,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.0018,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -68.4,
+    "rms_db": -26.6,
+    "cresta_db": 14.58,
+    "ataque_s": 0.004,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 50.1,
+    "tono_puro_hz": 915.2,
+    "tono_puro_t": 0.232,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 963,
+    "centroide_final_hz": 740,
+    "correlacion_estereo": 1.0
+   },
+   "energia_sobre_6khz": 2e-06
+  },
+  {
+   "archivo": "SolCoronadoNova.wav",
+   "rotulo": "la nova suave — bruma rosa + sub 90→45 Hz",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 0.9,
+    "pico_db": -10.02,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0014,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -67.0,
+    "rms_db": -23.37,
+    "cresta_db": 13.35,
+    "ataque_s": 0.005,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 10.8,
+    "tono_puro_hz": 1959.5,
+    "tono_puro_t": 0.279,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 863,
+    "centroide_final_hz": 465,
+    "correlacion_estereo": 1.0
+   },
+   "energia_sobre_6khz": 2.9e-05
+  }
+ ]
+}

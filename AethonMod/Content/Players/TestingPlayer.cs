@@ -98,6 +98,56 @@ namespace AethonMod.Content.Players
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
 
+            // ==============================================================
+            //  v6.189 — EL SOL CORONADO, DIRECTO A LA MANO (R8: arma nueva →
+            //  su archivo + el kit; la misma regla del Faro: «debes darsela al
+            //  jugador siempre de forma directa»): nace en el inventario del
+            //  portador al entrar al mundo, UNA por jugador si no lo lleva.
+            // ==============================================================
+            try
+            {
+                int tipoSol = ModContent.ItemType
+                    <global::AethonMod.Content.Weapons.Cosmic.SolCoronado>();
+                bool llevaSol = false;
+                for (int k = 0; k < 58; k++)
+                {
+                    Item it = Player.inventory[k];
+                    if (it != null && !it.IsAir && it.type == tipoSol) { llevaSol = true; break; }
+                }
+                if (!llevaSol)
+                {
+                    Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoSol, 1);
+                    if (Player.whoAmI == Main.myPlayer && !Main.dedServ)
+                        Main.NewText(Terraria.Localization.Language.GetTextValue(
+                                "Mods.AethonMod.Items.SolCoronado.Entregado"),
+                            new Microsoft.Xna.Framework.Color(255, 200, 120));
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
+
+            // ==============================================================
+            //  v6.189 — EL SUSPIRO DEL CRISTAL, DIRECTO A LA MANO (la letra:
+            //  «crea una nueva arma simple que dispare el mismo proyectil
+            //  basico que el grimorio del eterno…»): la misma regla del Faro y
+            //  del Sol Coronado (R8) — nace en el inventario del portador al
+            //  entrar al mundo, UNA por jugador si no lo lleva; el mismo
+            //  blindaje (OnEnterWorld no envuelve el hook en try/catch).
+            // ==============================================================
+            try
+            {
+                int tipoSuspiro = ModContent.ItemType
+                    <global::AethonMod.Content.Weapons.Suspiro.SuspiroDelCristal>();
+                bool llevaSuspiro = false;
+                for (int k = 0; k < 58; k++)
+                {
+                    Item it = Player.inventory[k];
+                    if (it != null && !it.IsAir && it.type == tipoSuspiro) { llevaSuspiro = true; break; }
+                }
+                if (!llevaSuspiro)
+                    Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoSuspiro, 1);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
+
 
             // v6.50.10 — ARMADURA: PlayerLoader.OnEnterWorld NO envuelve el
             // hook en try/catch (IL-verificado contra el tML 2026.07.3.0 —

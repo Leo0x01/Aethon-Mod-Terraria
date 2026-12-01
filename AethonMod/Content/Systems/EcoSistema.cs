@@ -99,7 +99,8 @@ namespace AethonMod.Content.Systems
                 //     festín derrotó a UN JEFE y el libro lo dice con
                 //     SU especie y SU color verdaderos.
                 if (npc == null ||
-                    !(npc.boss || Globals.OleadaNPC.JefeVerdadero(npc))) return;
+                    !(npc.boss || Globals.OleadaNPC.JefeVerdadero(npc) ||
+                      NPCID.Sets.ShouldBeCountedAsBoss[npc.type])) return;   // v6.189: torres, dios de las antorchas
                 // v6.124 — LA VOZ DEL JEFE NO CRUZA LA PUERTA (la letra:
                 // «el grimorio tendra un nuevo set de dialogos solo dentro
                 // del mundo interior, esto hara que los dialogos
@@ -278,6 +279,20 @@ namespace AethonMod.Content.Systems
             if (type == NPCID.HallowBoss) return "EmpressOfLight";
             if (type == NPCID.CultistBoss) return "LunaticCultist";
             if (type == NPCID.MoonLordCore) return "MoonLord";
+            // v6.189 — LOS JEFES DEVORABLES SIN VOZ PROPIA (la letra:
+            //     «todos los dialogos del momento en el que el grimorio del
+            //     eterno devora a un jefe se deben escribi de igual forma»):
+            //     FaucesGlobalNPC.EsJefe devora TODO lo que es jefe — y el
+            //     Guardián de la Mazmorra, el platillo marciano, el barco
+            //     pirata, Betsy, las torres lunares y el dios de las
+            //     antorchas caían al fallback genérico. Cada uno con SU voz.
+            if (type == NPCID.DungeonGuardian) return "DungeonGuardian";
+            if (type == NPCID.MartianSaucer || type == NPCID.MartianSaucerCore) return "MartianSaucer";
+            if (type == NPCID.PirateShip) return "FlyingDutchman";
+            if (type == NPCID.DD2Betsy) return "Betsy";
+            if (type == NPCID.LunarTowerSolar || type == NPCID.LunarTowerVortex ||
+                type == NPCID.LunarTowerNebula || type == NPCID.LunarTowerStardust) return "LunarTower";
+            if (type == NPCID.TorchGod) return "TorchGod";
             // v6.47 — EL JEFE DEL MOD (v6.50.61 — LA PURGA: solo queda
             // Aethon, el grimorio mismo — la prueba superada).
             try
@@ -286,7 +301,8 @@ namespace AethonMod.Content.Systems
                 // son el mismo recuerdo (la luz, su mitad oscura, el completo).
                 if (type == ModContent.NPCType<Content.NPCs.AethonBoss>() ||
                     type == ModContent.NPCType<Content.NPCs.AethonBossOscuro>() ||
-                    type == ModContent.NPCType<Content.NPCs.AethonBossFusionado>()) return "Aethon";
+                    type == ModContent.NPCType<Content.NPCs.AethonBossFusionado>() ||
+                    type == ModContent.NPCType<Content.NPCs.AethonSellado>()) return "Aethon";
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoSistema", exRegistro); }
             return "Desconocido"; // jefes del mod desconocidos: la voz genérica
@@ -318,13 +334,23 @@ namespace AethonMod.Content.Systems
             if (type == NPCID.HallowBoss) return new Color(255, 230, 120);    // destello prisma
             if (type == NPCID.CultistBoss) return new Color(100, 240, 255);   // teletransporte
             if (type == NPCID.MoonLordCore) return new Color(200, 140, 255);  // luz lunar
+            if (type == NPCID.DungeonGuardian) return new Color(255, 70, 70);    // el golpe letal
+            if (type == NPCID.MartianSaucer || type == NPCID.MartianSaucerCore)
+                return new Color(120, 255, 140);                               // rayo marciano
+            if (type == NPCID.PirateShip) return new Color(230, 180, 110);   // madera pirata
+            if (type == NPCID.DD2Betsy) return new Color(255, 150, 120);      // fuego de dragón
+            if (type == NPCID.LunarTowerSolar || type == NPCID.LunarTowerVortex ||
+                type == NPCID.LunarTowerNebula || type == NPCID.LunarTowerStardust)
+                return new Color(180, 200, 255);                               // polvo de estrellas
+            if (type == NPCID.TorchGod) return new Color(255, 180, 60);      // lumbre de antorcha
             // v6.47 — el color del jefe del mod (v6.50.61 — LA PURGA:
             // solo Aethon, la luz del propio grimorio)
             try
             {
                 if (type == ModContent.NPCType<Content.NPCs.AethonBoss>() ||
                     type == ModContent.NPCType<Content.NPCs.AethonBossOscuro>() ||
-                    type == ModContent.NPCType<Content.NPCs.AethonBossFusionado>())
+                    type == ModContent.NPCType<Content.NPCs.AethonBossFusionado>() ||
+                    type == ModContent.NPCType<Content.NPCs.AethonSellado>())
                     return new Color(196, 150, 255);   // la luz del grimorio mismo
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoSistema", exRegistro); }

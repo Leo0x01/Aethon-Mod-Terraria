@@ -1292,11 +1292,25 @@ namespace AethonMod.Content.Globals
 
                 // === LA VOZ DEL GRIMORIO («solo lo devorará una sola
                 //     vez ya que con eso es suficiente») ===
+                // v6.189 — FLOTANDO, NUNCA EN EL CHAT (la letra del dueño: «cuando devoré al guardian de la mazmorra su
+                //     dialogo se escribio en el chat, eso esta mal, el dialogo
+                //     se debe escribir como el resto de dialogos, flotando en
+                //     pantalla, todos los dialogos del momento en el que el
+                //     grimorio del eterno devora a un jefe se deben escribi de
+                //     igual forma por algo existe la libreria ecolib».
+                //     LA CAUSA RAÍZ: esta rama era la ÚNICA del festín que
+                //     hablaba por el CHAT de vanilla (AnunciarAlPortador es
+                //     ChatHelper = chat; Main.NewText = chat) — y encima la
+                //     voz del guardián caía al fallback «Desconocido» porque
+                //     la tabla de EcoSistema no tenía su tipo. AHORA: la frase
+                //     del grimorio viaja por EcoRed.HablarAlPortador (EcoLib:
+                //     la voz que habla con la MENTE del portador, con
+                //     prioridad sobre la cola); el aviso de sistema del nivel
+                //     regalado queda aparte, en el chat — no es diálogo.
                 var color = new Color(196, 138, 255);
-                if (Main.netMode == NetmodeID.Server)
-                    EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.Armas.GuardianDetenido", color);
-                else if (p.whoAmI == Main.myPlayer)
-                    Main.NewText(Language.GetTextValue("Mods.AethonMod.Armas.GuardianDetenido"), color);
+                EcoRed.HablarAlPortador(p, "Mods.AethonMod.Armas.GuardianDetenido",
+                    color, rugido: true, escala: 0.62f, prioridad: true);
+                EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.Armas.GuardianNivel", color);
 
                 // === +1 NIVEL COMPLETO al Eterno del portador (la
                 //     recompensa del atajo — SubirNivelDirecto celebra

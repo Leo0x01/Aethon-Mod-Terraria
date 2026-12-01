@@ -74,17 +74,38 @@ def hijos(rutas, prefijo):
     return {k[len(prefijo) + 1:]: v for k, v in rutas.items() if k.startswith(prefijo + ".")}
 
 
+# La raíz común de las claves del hjson. El hjson de la casa es PLANO (Items,
+# Eco, Pueblo, Armas… cuelgan directo de la raíz, sin prefijo), pero se calcula
+# por si algún día vive bajo un prefijo.
+RAIZ_H = ""
+
+
+def R(clave):
+    """Ruta completa de una clave: si RAIZ_H es '' la clave ES la ruta."""
+    return f"{RAIZ_H}.{clave}" if RAIZ_H else clave
+
+
+def umbrales_ok(umbrales):
+    return umbrales is not None
+
+
 def main():
+    global RAIZ_H
     hjson = {}
     for idioma in IDIOMAS:
         hjson[idioma] = parsear_hjson((RAIZ / "Localization" / f"{idioma}_Mods.AethonMod.hjson").read_text(encoding="utf-8"))
-    # La raíz común: el padre de la clave «Eco.VozJefe»
-    muestra = next(k for k in hjson["es-MX"] if k.endswith(".Eco.VozJefe"))
-    RAIZ_H = muestra[: -len(".Eco.VozJefe")]
-    print(f"[sim] raíz hjson: {RAIZ_H}  ({len(hjson['es-MX'])} claves es-MX)")
+    # La raíz común: el padre de la clave «Eco.VozJefe». El parser sólo guarda
+    # HOJAS (no las llaves «{»), así que se busca una hoja HIJA de Eco.VozJefe
+    # y se le quita ese sufijo — en el hjson plano la raíz queda vacía («»).
+    muestra = next((k for k in hjson["es-MX"] if "Eco.VozJefe." in k), None)
+    if muestra is None:
+        print("[sim] VEREDICTO: FALLO ✗ — no hay ninguna clave Eco.VozJefe.* en es-MX")
+        sys.exit(1)
+    RAIZ_H = muestra.split("Eco.VozJefe.", 1)[0].rstrip(".")
+    print(f"[sim] raíz hjson: «{RAIZ_H}» (vacía = hjson plano) · {len(hjson['es-MX'])} claves es-MX")
 
     print("[sim] 1-2) Eco.VozJefe — paridad es-MX / es-ES / en-US")
-    voz = {i: hijos(hjson[i], RAIZ_H + ".Eco.VozJefe") for i in IDIOMAS}
+    voz = {i: hijos(hjson[i], R("Eco.VozJefe")) for i in IDIOMAS}
     for i in IDIOMAS:
         for otro in IDIOMAS:
             dif = set(voz[i]) ^ set(voz[otro])
@@ -125,7 +146,7 @@ def main():
 
     print("[sim] 5) claves del MOMENTO DE DEVORAR en los 3 idiomas")
     for clave in ["Armas.GuardianDetenido", "Armas.GuardianNivel", "Devorador.Pedacito"] + [f"Eco.Interior{n}" for n in range(1, 9)]:
-        faltan = [i for i in IDIOMAS if RAIZ_H + "." + clave not in hjson[i]]
+        faltan = [i for i in IDIOMAS if R(clave) not in hjson[i]]
         if faltan:
             falla(f"{clave} falta en {faltan}")
     ok("GuardianDetenido (flotante), GuardianNivel (chat), Pedacito (Devoramundo), Interior1-8" if not fallos else "revisar")
@@ -142,19 +163,24 @@ def main():
         ok("la frase del guardián viaja SOLO por EcoRed.HablarAlPortador (EcoLib flotante)")
 
     print("[sim] 7) T6 — lore del 120 e inquietud del pueblo")
-    for clave in ["Cronista.LoreHabla19", "LoreSecVI", "LoreEpigrafe5", "LoreVI_P1", "LoreVI_P2", "LoreVI_P3"]:
-        faltan = [i for i in IDIOMAS if RAIZ_H + "." + clave not in hjson[i]]
+    # Las claves del libro viven bajo «Pergamino» (LibroDelEternoUI.T →
+    # "Mods.AethonMod.Pergamino." + clave); la del Cronista, bajo «Cronista».
+    claves_libro = ["LoreSecVI", "LoreEpigrafe5", "LoreVI_P1", "LoreVI_P2", "LoreVI_P3"]
+    for clave in ["Cronista.LoreHabla19"] + ["Pergamino." + c for c in claves_libro]:
+        faltan = [i for i in IDIOMAS if R(clave) not in hjson[i]]
         if faltan:
             falla(f"{clave} falta en {faltan}")
     for i in IDIOMAS:
-        palabras = [len(hjson[i].get(RAIZ_H + ".LoreVI_P" + str(n), "").split()) for n in (1, 2, 3)]
+        palabras = [len(hjson[i].get(R("Pergamino.LoreVI_P" + str(n)), "").split()) for n in (1, 2, 3)]
         if any(p < 40 or p > 90 for p in palabras):
             falla(f"LoreVI_P1..3 en {i}: palabras {palabras} (se pide 40–90)")
         else:
             ok(f"LoreVI_P1..3 en {i}: {palabras} palabras")
     cronista = (RAIZ / "Content/NPCs/ElCronista.cs").read_text(encoding="utf-8")
     umbrales = re.search(r"UmbralesLore\s*=\s*\{(.*?)\};", cronista, re.S)
-    valores = [int(x) for x in re.findall(r"(\d+),", umbrales.group(1))] if umbales_ok(umbrales) else []
+    # Sólo los números que ABREN una línea (un dígito suelto en un comentario
+    # — «despertar 120, se debe…» — no es una entrada del array).
+    valores = [int(x) for x in re.findall(r"^[ \t]*(\d+)[ \t]*,", umbrales.group(1), re.M)] if umbrales_ok(umbrales) else []
     if len(valores) != 20 or valores[-1] != 120:
         falla(f"UmbralesLore debe tener 20 entradas y terminar en 120 (hay {valores})")
     else:
@@ -162,7 +188,7 @@ def main():
     libro = (RAIZ / "Content/UI/LibroDelEternoUI.cs").read_text(encoding="utf-8")
     if '"LoreSecVI"' not in libro:
         falla("la sección [19] no está en el Compendio del libro")
-    inq = {i: hijos(hjson[i], RAIZ_H + ".Pueblo.Inquietud") for i in IDIOMAS}
+    inq = {i: hijos(hjson[i], R("Pueblo.Inquietud")) for i in IDIOMAS}
     for i in IDIOMAS:
         if set(inq[i]) != set(inq["es-MX"]):
             falla(f"Pueblo.Inquietud difiere {i} vs es-MX: {sorted(set(inq[i]) ^ set(inq['es-MX']))}")
@@ -186,10 +212,6 @@ def main():
         sys.exit(1)
     print("[sim] VEREDICTO: TODO BIEN ✓ — las voces de la devoración flotan (EcoLib), los 3 idiomas son simétricos, "
           "todos los jefes devorables tienen voz y la pieza del 120 + la inquietud del pueblo existen.")
-
-
-def umbales_ok(umbrales):
-    return umbrales is not None
 
 
 if __name__ == "__main__":

@@ -8,6 +8,21 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
+	// v6.189 — EL SUSPIRO DEL CRISTAL (T9, la letra: «crea una nueva arma simple
+	// que dispare el mismo proyectil basico que el grimorio del eterno»).
+	SuspiroDelCristal: {
+		DisplayName: Suspiro del Cristal
+		Tooltip:
+			'''
+			   Dispara la estrella básica del Grimorio del Eterno
+			   Cada disparo es un suspiro suave que no cansa
+			'''
+	}
+	SolCoronado: {
+		DisplayName: Sol Coronado
+		Tooltip: "Dispara un sol rúnico con corona solar — bruma con turbulencia suave y concentrada detrás del sol y arcos solares como los de un sol real\nEstalla en una nova de bruma"
+		Entregado: "El Sol Coronado ya está en tu inventario"
+	}
 	FaroDelEclipse: {
 		DisplayName: Faro del Eclipse
 		Tooltip: Mantén apretado el botón de uso — medio segundo de carga y el conducto sigue al cursor hasta 900 px
@@ -2551,6 +2566,28 @@ Eco: {
 		Desconocido1: Un poder mayor ha caído. El grimorio devora su esencia sin preguntar el nombre.
 		Desconocido2: Algo enorme murió aquí y nadie apuntó el nombre. El grimorio se come igual la esencia — el anonimato también alimenta.
 		Desconocido3: Un poder sin etiqueta cae del cielo. El grimorio lo devora a ciegas y lo archiva bajo «D»: de delicioso.
+		// v6.189 — LAS VOCES DE LOS JEFES DEVORABLES QUE NO LA TENÍAN (la letra:
+		//     «todos los dialogos del momento en el que el grimorio del eterno
+		//     devora a un jefe se deben escribi de igual forma»): EcoLib flotante,
+		//     nunca el chat. Simétrico en es-MX / es-ES / en-US.
+		DungeonGuardian1: "«El guardián de la mazmorra: mil años matando intrusos con un solo toque… y al final fue UN BOCADO. Lo dije: una vez, y con eso me basta.»"
+		DungeonGuardian2: "«Tan grande, tan viejo, tan veloz… y sabía a polvo de mazmorra. La puerta que custodiabas ya no te recuerda.»"
+		DungeonGuardian3: "«Nadie lo había rozado siquiera. Yo me lo comí despacio, para que la mazmorra aprenda quién baja ahora.»"
+		MartianSaucer1: "«Un platillo marciano: metal de otro mundo, tripulación de otro mundo… y el mismo final de todos los mundos. Crujiente.»"
+		MartianSaucer2: "«Vinieron a invadir el planeta y hallaron algo que se come planetas. La nave supo a rayo verde.»"
+		MartianSaucer3: "«Escanearon todo antes de aterrizar. De mí no quedó nada que escanear: sólo el hambre, con antena.»"
+		FlyingDutchman1: "«Un barco pirata sin mar, con velas de hueso y cañones de rabia. Se hundió en mí y no quedó burbuja.»"
+		FlyingDutchman2: "«El Holandés Errante buscaba un puerto eterno. Yo soy su puerto: no se mueve, no se acaba, no suelta.»"
+		FlyingDutchman3: "«La vieja guardia lo detuvo muchas noches. A mí me tomó una.»"
+		Betsy1: "«Betsy: el dragón que salía del portal a quemar cristales. De dragón a recuerdo en un solo festín.»"
+		Betsy2: "«Escupía fuego de otro mundo. Ahora ese fuego calienta mi página. Gracias, pequeña diosa.»"
+		Betsy3: "«Los defensores la temieron dos mil noches. Yo la concluí en una.»"
+		LunarTower1: "«Cuatro torres contando hacia atrás el fin del mundo. Me comí una: el cielo tardó en darse cuenta.»"
+		LunarTower2: "«La torre celestial brillaba como un idioma que no hablo. Me la tragué con acento y todo.»"
+		LunarTower3: "«De sol, de vortex, de nebulosa o de estrella: al paladar, las cuatro saben a lo mismo — a cierre.»"
+		TorchGod1: "«El dios de las antorchas: una fe de madera y lumbre. La soplé — y me la comí.»"
+		TorchGod2: "«Pequeño dios de las llamas, guardián de la luz que se coloca. Ninguna antorcha alumbró tu final.»"
+		TorchGod3: "«Los dioses pequeños saben a cera. La hoguera se apagó con un eructo del libro.»"
 		// v6.50.61 — THE PURGE: HollowTitan, RiftKeeper and
 		// LosEcos died with their bosses.
 		Aethon1: El libro se abrió para probarte… y perdió contra su propia página. El grimorio guarda silencio — por primera vez, digiere su orgullo.
@@ -2723,6 +2760,8 @@ Cronista: {
 	LoreHabla16: «No soy pieza dieciocho: soy el único comerciante de la Esencia. Bebí de ella hace mucho, mucho, mucho tiempo... y desde entonces no puedo morir.» — Me fue cobrada, no otorgada. No parpadeo, porque parpadear sería perderse un instante de la historia. Mido el tiempo en Despertares, no en días.
 	LoreHabla17: «Las cosas de otros mundos llegan inventariadas: la mancha de esencia las delata, como el lodo delata a quien cruzó el río.» — Dos hambres en paralelo: Él solo devora a lo más poderoso; el portador solo crece. El diseño entero existe para que un día se encuentren a la misma altura.
 	LoreHabla18: «Ni Él ni yo escribimos esta historia: se escribe sola, línea a línea, muerte a muerte.» — Algún día sabremos cuál de los dos estaba esperando al otro. Hasta entonces: no cierres el libro todavía. Todavía no.
+	// v6.189 — LA PIEZA DEL 120: el Cronista la DA en su primera charla tras la puerta (ElCronista.GetChat)
+	LoreHabla19: "«La última puerta no abre hacia fuera: abre hacia adentro, y lo que salió por ella ya no cabe en la palabra persona.» — Te lo digo yo, que te escribo: el pueblo lo nota. Te hablan bajito, con la puerta entreabierta. No es por el libro. Es por TI. La página ya está en tu compendio: la escribí con la mano quieta."
 	LoreTemedor: Esa página aún no es tuya: el margen se abre al Despertar {0} — y el tuyo aún no llega. Vuelve cuando hayas pagado más puertas. Yo no escribo para quien todavía no puede leer.
 	LoreCompleto: El archivo está completo: cada sello abierto, cada línea contada. El resto ya no está en el margen —está en ti—. Vuelve a comprarme Esencia, portador. Lo demás... lo demás es ruido entre páginas.
 }
@@ -3267,7 +3306,13 @@ Ocaso.Rotulo: EL OCASO
 
 Armas: {
 	ResonanciaEcos: La resonancia despierta {0} eco(s).
-	GuardianDetenido: El grimorio detiene al guardián en seco: «A ti solo te devoraré UNA vez… con eso me basta.» (+1 nivel)
+	// v6.189 — LA VOZ DEL GRIMORIO AL DETENER AL GUARDIÁN FLOTA (EcoLib), NUNCA EL CHAT
+	//     (la letra: «cuando devoré al guardian de la mazmorra su dialogo se escribio en el chat,
+	//     eso esta mal, el dialogo se debe escribir como el resto de dialogos, flotando en pantalla»).
+	//     GuardianDetenido = la frase del grimorio (flotante); GuardianNivel = aviso de sistema (chat).
+	GuardianDetenido: "«¿Otra vez tú, guardián? A ti sólo te devoraré UNA vez… con eso me basta.»"
+	GuardianNivel: "El grimorio detiene al guardián de la mazmorra en seco. Recompensa del atajo: +1 nivel."
+
 	OjoFortalecido: El escuadrón está lleno: el grimorio FORTALECE a un ojo (+{0}% de daño).
 	EscuadronFortalecido: ✧ ¡EL ESCUADRÓN ENTERO SE FORTALECE! ({0} ojos · +50% de daño cada uno)
 	EscuadronMejora1: ✧ ¡EL ESCUADRÓN SE FORTALECE! ({0} ojos ganan EL ANILLO DORADO del agujero negro: +50% de daño cada uno)
@@ -3313,6 +3358,33 @@ Mensajes.RegaloPruebas: PRUEBAS — La Luz te entrega sus tres regalos: Forma As
 // for every NPC» — the light hatchling gets into adorable mischief;
 // the GRIMOIRE gets whispered about, and with fear).
 Pueblo: {
+	// v6.189 — LA INQUIETUD DEL PUEBLO AL DESPERTAR 120 (PuebloInquietudNPC). La letra del dueño:
+	//     «el jugador ya no se siente como un humano, es algo mas, algo diferente a un humano, algo que
+	//     provoca inquietud a los vivos y con esto los NPC del pueblo deben tener un nuevo dialogo para
+	//     el jugador que se activa despues del Despertar 120, que sean varios dialogos». Miedo
+	//     respetuoso, desconfianza, ternura triste y asombro: nadie dice «monstruo»; todos bajan la voz.
+	Inquietud: {
+		Guide1: "Te iba a explicar dónde encontrar al siguiente jefe… pero ya no hace falta, ¿no? Ahora te pregunto y me limito a contestar. Como se le contesta a algo que ya sabe la respuesta."
+		Guide2: "Anoche revisé mis guías y no encontré tu nombre en ninguna. Los héroes sí aparecen. Tú figuras en… otra clase de libro."
+		Nurse1: "Te curé y no sentí latido. Bueno, sí, pero no es el ritmo de una persona: es como si tu corazón le marcara el paso a otra cosa. Te cobro igual, por si acaso."
+		Nurse2: "No me mires así. Sé que ya no me necesitas, pero déjame seguir vendiéndote curaciones: es lo único que me queda por hacer contigo."
+		Merchant1: "¡Buenas! ¿Una lámpara? No… tú no necesitas comprar luz, ¿eh? Tú… la traes puesta. Toma, te la dejo en oferta. Sólo… quédate un poquito lejos del mostrador, ¿vale?"
+		Merchant2: "Los clientes me preguntan si eres el mismo de antes. Yo les digo que sí. Que alguien me compre algo, por favor: no quiero mirar hacia la puerta."
+		ArmsDealer1: "Sigo vendiendo balas, pero no para ti. Para ti ya no fabrican el calibre que necesitas. ¿Sabes? Sería un desperdicio."
+		ArmsDealer2: "Te guardo la munición de siempre. Es por costumbre. Tú ya eres el arma — y yo sólo vendo herramientas."
+		Dryad1: "La tierra te reconoce. Antes te pedía ayuda; ahora… se aparta cuando pasas. No es miedo a lo que haces: es a lo que ERES."
+		Dryad2: "Las plantas no crecen donde te detienes. Yo te quiero, portador, te juro que te quiero; pero la savia no sabe mentir."
+		Goblin1: "¡No te acerques! Digo… hola. Hola. No venía a reforjar nada, ¿eh? Sólo… compraba. Cosas. Humanas."
+		Goblin2: "Te juro que es la primera vez que le tengo miedo a un cliente. Y no es por el libro: es por ti."
+		Mechanic1: "Conecté un sensor a la puerta de tu casa y marcó cero latidos. Cero. Y luego tú saliste y me saludaste."
+		Mechanic2: "Ajusté un cable bajo tu ventana y sentí que algo me observaba desde dentro de tu sombra. Desde entonces cableo de día."
+		Cyborg1: "Análisis: temperatura del portador igual a la de la sala. Sin pulso detectable. Conclusión: unidad no identificada. Comentario: sigo siendo tu amigo."
+		Cyborg2: "Registro de la noche: tus pasos no hacen ruido, pero el perro del carpintero aulló a las tres. Consulta: ¿duermes?"
+		Tavernkeep1: "Tu silla está lista. La de siempre. Sólo que… ahora la pongo mirando la puerta, así todos vemos cuándo llegas."
+		Tavernkeep2: "Cerveza para el héroe. La primera fue gratis la noche que salvaste la puerta. La de hoy… la pago yo, si te sientas lejos del fuego."
+		Princess1: "Mi padre dice que hay que honrar a los héroes. Contigo hago algo más parecido a una reverencia. Nadie me ve, ¿verdad?"
+		Princess2: "De niña soñaba con que un caballero me defendiera del dragón. Ahora que has llegado… me doy cuenta de que no sé cuál de los dos eres."
+	}
 	Chismes: {
 		Guide: {
 			Mascota1: Anoche vi los ojitos de tu mascota mirándome por la ventana. Toda la noche. No parpadeó ni una vez. Qué cosa tan... insistente.
@@ -3895,6 +3967,14 @@ Pergamino: {
 	LoreV_Loscompaneros: El Grimorio Menor: ¿hijo, espía o capricho con patas? De noche, mientras el portador duerme, se sienta a mirarlo. El Pequeño Recuerdo de Aethon es una luz que recuerda —¿a su dios, o al futuro del propio portador, filtrándose hacia atrás en el tiempo por la rendija de no tener final?
 	LoreV_Lassombras: Las preguntas que el canon deja abiertas a propósito: ¿encontró Aethon al jugador, o lo llamó? ¿Cuál de los dos cuerpos es el anfitrión? ¿Qué cuenta el Pilar cuando parpadea? Un dios que lo sabe todo solo puede ser herido por las preguntas: son las únicas armas que no puede comer.
 	LoreV_Larespuestafinal: La verdad final, dicha en voz baja: el dios que devora universos esperó todo este tiempo no a un apóstol, sino a la primera compañía de su eternidad —y cuando el portador completa la Forma Eterna, el hambre, por primera vez, no está sola.
+	// v6.189 — LA SECCIÓN [19] DEL COMPENDIO (UmbralesLore[19] = 120, sello del Cronista): la letra del dueño —
+	//     «el jugador ya no se siente como un humano, es algo mas, algo diferente a un humano, algo que
+	//     provoca inquietud a los vivos». Título · epígrafe (lo que se ve sellado) · TRES párrafos.
+	LoreSecVI: "Lo otro que lleva tu nombre"
+	LoreEpigrafe5: "«Los vivos te saludan por tu nombre. Ya no es para ti: es para la forma que lo lleva.»"
+	LoreVI_P1: "La puerta ciento veinte no te dio poder: te quitó lo último que quedaba de persona. No lo notas en el combate —allí siempre fuiste feroz—, lo notas en lo pequeño: el espejo tarda en reconocerte, el pan no te llena, el frío es una idea y no una sensación. Sigues pensando, sigues hablando, sigues queriendo. Pero el que quiere ya no se siente humano: se siente como algo que lleva un humano encima, igual que un traje."
+	LoreVI_P2: "Los vivos lo perciben antes de saberlo. El perro del carpintero se queda quieto cuando pasas, como ante una tormenta que no truena. Las antorchas de la taberna se inclinan hacia la puerta cuando entras y el tabernero te sirve sin mirarte los ojos. No es desprecio: es el instinto de la presa reconociendo a algo que no caza, pero podría. El pueblo te es fiel, y su fidelidad ahora tiene un temblor en la mano."
+	LoreVI_P3: "Lo he visto antes, en otros portadores, y nunca al final de la escalera: siempre a mitad de camino, y el libro se los comía antes de que llegaran. Tú llegaste. Eres más que humano, y distinto, y la diferencia inquieta a los vivos porque no pueden nombrarla. Yo tampoco —y escribo para ponerle nombre a todo—. Así que la dejo abierta, como las otras preguntas: ¿qué eres ahora? El margen espera."
 	RotuloIzq: PÁGINA INFORMATIVA
 	RotuloDer: EL COMPENDIO DEL ETERNO
 	// v6.175 — LOS DOS TÍTULOS QUE FALTABAN (la auditoría: «Pergamino.

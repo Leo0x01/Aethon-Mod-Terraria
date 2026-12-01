@@ -1,0 +1,99 @@
+{
+ "pista": "AethonSellado",
+ "bpm": 96.0,
+ "tonalidad": "Re frigio/menor",
+ "muestras": 7938000,
+ "secciones": [
+  {
+   "nombre": "Intro",
+   "compases": [
+    0,
+    8
+   ],
+   "t0": 0.0,
+   "t1": 20.0
+  },
+  {
+   "nombre": "Tema A",
+   "compases": [
+    8,
+    24
+   ],
+   "t0": 20.0,
+   "t1": 60.0
+  },
+  {
+   "nombre": "Tema B",
+   "compases": [
+    24,
+    40
+   ],
+   "t0": 60.0,
+   "t1": 100.0
+  },
+  {
+   "nombre": "Clímax",
+   "compases": [
+    40,
+    60
+   ],
+   "t0": 100.0,
+   "t1": 150.0
+  },
+  {
+   "nombre": "Cierre→loop",
+   "compases": [
+    60,
+    72
+   ],
+   "t0": 150.0,
+   "t1": 180.0
+  }
+ ],
+ "buses": {
+  "bat": {
+   "Intro": -29.3,
+   "Tema A": -13.8,
+   "Tema B": -22.9,
+   "Clímax": -10.0,
+   "Cierre→loop": -35.8
+  },
+  "bajo": {
+   "Intro": -15.1,
+   "Tema A": -14.6,
+   "Tema B": -10.8,
+   "Clímax": -14.9,
+   "Cierre→loop": -20.8
+  },
+  "meta": {
+   "Intro": -240.0,
+   "Tema A": -1.7,
+   "Tema B": -240.0,
+   "Clímax": -1.2,
+   "Cierre→loop": -19.3
+  },
+  "cuer": {
+   "Intro": -240.0,
+   "Tema A": -17.5,
+   "Tema B": -0.2,
+   "Clímax": -5.9,
+   "Cierre→loop": -26.0
+  },
+  "coro": {
+   "Intro": -240.0,
+   "Tema A": -11.1,
+   "Tema B": -240.0,
+   "Clímax": -3.7,
+   "Cierre→loop": -10.7
+  },
+  "fx": {
+   "Intro": -27.3,
+   "Tema A": -31.8,
+   "Tema B": -20.4,
+   "Clímax": -22.9,
+   "Cierre→loop": -31.2
+  }
+ },
+ "true_peak_ogg_dbfs": -1.19,
+ "ogg_bytes": 4597139
+}

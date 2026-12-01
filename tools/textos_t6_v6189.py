@@ -154,7 +154,7 @@ INQUIETUD = {
 
 LORE = {
     "LoreHabla19": {
-        "es-MX": "«La última puerta no abre hacia fuera: abre hacia adentro, y lo que salió por ella ya no cabe en la palabra persona.» — Te lo digo yo, que te escribo: el pueblo lo nota. Te hablan bajito, con la puerta entreabierta. No es por el libro. Es por TI. La página ya está en tu compendium: la escribí con la mano quieta.",
+        "es-MX": "«La última puerta no abre hacia fuera: abre hacia adentro, y lo que salió por ella ya no cabe en la palabra persona.» — Te lo digo yo, que te escribo: el pueblo lo nota. Te hablan bajito, con la puerta entreabierta. No es por el libro. Es por TI. La página ya está en tu compendio: la escribí con la mano quieta.",
         "es-ES": "«La última puerta no abre hacia fuera: abre hacia adentro, y lo que salió por ella ya no cabe en la palabra persona.» — Te lo digo yo, que te escribo: el pueblo lo nota. Te hablan bajito, con la puerta entreabierta. No es por el libro. Es por TI. La página ya está en tu compendio: la escribí con la mano quieta.",
         "en-US": "“The last door does not open outward: it opens inward, and whatever stepped through it no longer fits the word person.” — I, who write you, tell you: the town has noticed. They speak to you softly, with the door half open. It isn't the book. It is YOU. The page is already in your compendium: I wrote it with a steady hand.",
     },

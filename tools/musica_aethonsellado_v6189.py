@@ -36,7 +36,7 @@
  USO: python3 tools/musica_aethonsellado_v6189.py [--q 8]
 =============================================================================
 """
-import os, sys, json, math, subprocess, argparse
+import os, sys, json, math, subprocess, argparse, time
 import numpy as np
 from scipy import signal as sps
 from scipy.ndimage import maximum_filter1d
@@ -83,6 +83,7 @@ def suavizar_circular(x, ancho_s):
     k = np.zeros(N)
     h = np.hanning(w + 2)[1:-1]
     k[:w] = np.roll(h, -(w // 2))
+    k /= k.sum()   # núcleo NORMALIZADO (ganancia unidad: la envolvente conserva su nivel)
     return np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(k, N), n=N)
 
 
@@ -94,6 +95,17 @@ def ruido_periodica(semilla, pendiente=0.5):
     X[0] = 0.0
     X[1:] *= f[1:] ** (-pendiente)
     return norm(np.fft.irfft(X, n=N), "rms")
+
+
+HIST = 8192   # muestras de HISTORIA (el final del loop) con las que arrancan los filtros de los lechos
+
+
+def fv_circular(r, F, octavas):
+    """filtro_variable con HIST muestras de historia previa (el final del loop): el filtro ya está
+    asentado cuando llega el seam → ninguna discontinuidad en el empalme. La cutoff viaja con la señal."""
+    rp = np.concatenate([r[-HIST:], r])
+    Fp = np.concatenate([F[-HIST:], F])
+    return filtro_variable(rp, "band", Fp, orden=2, octavas=octavas)[HIST:]
 
 
 def env_periodica(puntos, suavizado=0.6):
@@ -230,7 +242,7 @@ def gong(vel=1.0, f=55.0):
 def campana_inharmonica(f, dur=6.0, vel=1.0, dec=3.0):
     """La campana inharmónica de la Forja, índice 1,41 (la firma del vacío)."""
     n = int(dur * SR); t = np.arange(n) / SR
-    x = campana(f, t, inarmonic=1.41, decaimiento=dec)
+    x = campana(f, t, inarmonico=1.41, decaimiento=dec)
     x = pasa_bajos(x, 10000) * ventana(n, 0, dur, 0.002)
     return norm(x) * vel
 
@@ -322,8 +334,9 @@ TEMA = [  # el TEMA HEROICO (beat, dur_beats, MIDI) por compás — 15 compases 
     [(0, 1, 77), (1, 1, 76), (2, 2, 74)], [(0, 1, 75), (1, 1, 77), (2, 1, 79), (3, 1, 80)],
     [(0, 1, 82), (1, 1, 81), (2, 1, 79), (3, 1, 77)], [(0, 2, 79), (2, 1, 76), (3, 1, 72)],
     [(0, 4, 74)],
-    # la cadencia del clímax (16–19): Bb | A | Dm | Dm
-    [(0, 1, 82), (1, 1, 81), (2, 2, 79)], [(0, 1, 76), (1, 1, 73), (2, 2, 69)], [(0, 4, 74)], [(0, 4, 74)]]
+    # la cadencia del clímax (15–19): A | Bb | A (con el tritono Fa) | Dm | Dm  ← 20 compases
+    [(0, 1, 76), (1, 1, 73), (2, 2, 69)], [(0, 1, 82), (1, 1, 81), (2, 2, 79)],
+    [(0, 1.5, 77), (1.5, .5, 76), (2, 2, 73)], [(0, 4, 74)], [(0, 4, 74)]]
 OST = [0, 0, 12, 0, 7, 0, 12, 0, 0, 0, 12, 0, 7, 12, 7, 0]
 ACC = [1, .5, .8, .5, .9, .5, .8, .5, 1, .5, .8, .5, .9, .8, .9, .5]
 TAIKO_A = [(0, 1.0), (1.5, .75), (2, .9), (3, .6), (3.5, .8)]
@@ -385,7 +398,7 @@ def intro():
 def tema_a():
     for b in range(16):
         barra = 8 + b
-        acorde = PROG[b]
+        acorde = PROG[min(b, len(PROG) - 1)]   # b = 15 es EL QUIEBRE (sin acorde: no se usa)
         notas, raiz = ACORDES[acorde]
         if b == 15:   # EL QUIEBRE: el pulso se rompe, los clusters asoman, el redoble corre
             for k in range(16):
@@ -557,16 +570,19 @@ def lechos():
     sus = np.zeros((N, 2))
     for ch, semi in ((0, 11), (1, 12)):
         r = 0.7 * ruido_periodica(10) + 0.7 * ruido_periodica(semi)
-        s = 1.0 * filtro_variable(r, "band", F1, orden=2, octavas=0.5) + 0.5 * filtro_variable(r, "band", F2, orden=2, octavas=0.4)
-        s = s + 0.12 * pasa_banda(r, 2400, 4200)
+        s = 1.0 * fv_circular(r, F1, 0.5) + 0.5 * fv_circular(r, F2, 0.4)
+        s = s + 0.12 * pasa_banda(np.concatenate([r[-HIST:], r]), 2400, 4200)[HIST:]
         sus[:, ch] = norm(s, "rms") * env_silabica(semi + 20) * nivel_sus
     P.capa("fx", sus * 0.055, envio=0.9)
-    # LA BRUMA: ruido pardo periódico, paso bajo 320 Hz, respiración lenta
+    # LA BRUMA: ruido pardo periódico, paso bajo 320 Hz de 4.º orden EN EL DOMINIO DE LA FRECUENCIA
+    # (fase cero y circular: la respuesta del Butterworth de 2.º orden, 1/sqrt(1+(f/fc)^4), sin borde)
     bruma = np.zeros((N, 2))
     resp = 0.5 + 0.5 * np.sin(2 * np.pi * round(DUR / 11.0) * t / DUR) * np.sin(2 * np.pi * round(DUR / 7.0) * t / DUR + 0.7)
     niv = env_periodica([(0, .7), (20, .5), (60, .8), (100, .9), (150, 1.0), (165, .8), (180, .7)], 1.0)
+    ff = np.fft.rfftfreq(N, 1.0 / SR)
     for ch, semi in ((0, 21), (1, 22)):
-        bruma[:, ch] = pasa_bajos(ruido_periodica(semi, 1.0), 320, 2) * resp * niv
+        Xb = np.fft.rfft(ruido_periodica(semi, 1.0)) / np.sqrt(1 + (ff / 320.0) ** 4)
+        bruma[:, ch] = np.fft.irfft(Xb, n=N) * resp * niv
     P.capa("fx", bruma * 0.035, envio=0.6)
 
 
@@ -600,14 +616,23 @@ def limitador_circular(x, techo=0.72, mira=0.003, hold=0.04, release=0.09):
     return x * g[:, None]
 
 
-def true_peak_4x(x):
+def true_peak_4x(x, bloque=1 << 21, solape=1 << 14):
+    """Pico verdadero a 4×: interpolación ideal (espectro rellenado con ceros → señal 4× más larga),
+    en bloques con solape: la misma medida que la FFT completa, con poca memoria (equipo de 4 GB)."""
     peor = 0.0
+    n = x.shape[0]
     for ch in range(x.shape[1]):
-        X = np.fft.rfft(x[:, ch])
-        Y = np.zeros(2 * N + 1, dtype=complex)
-        Y[:len(X)] = X
-        peor = max(peor, float(np.abs(np.fft.irfft(Y, n=4 * N)).max()) * 4.0)
-        del Y
+        for i0 in range(0, n, bloque):
+            i1 = min(n, i0 + bloque)
+            a, b = max(0, i0 - solape), min(n, i1 + solape)
+            seg = np.ascontiguousarray(x[a:b, ch], dtype=np.float64)
+            m = len(seg)
+            Y = np.zeros(2 * m + 1, dtype=complex)
+            Y[:m // 2 + 1] = np.fft.rfft(seg)
+            y = np.fft.irfft(Y, n=4 * m)
+            del Y
+            peor = max(peor, float(np.abs(y[4 * (i0 - a): 4 * (i1 - a)]).max()) * 4.0)
+            del y
     return peor
 
 
@@ -620,7 +645,11 @@ def main():
     ap.add_argument("--q", default="8")
     a = ap.parse_args()
     print(f"«AETHON SELLADO» · {BPM} BPM · {N_BARS} compases · {DUR:.3f} s · {N} muestras")
-    intro(); tema_a(); tema_b(); climax(); cierre(); lechos()
+    for nombre, fn in (("intro", intro), ("tema A", tema_a), ("tema B", tema_b), ("clímax", climax),
+                       ("cierre", cierre), ("lechos", lechos)):
+        tini = time.time()
+        fn()
+        print(f"  {nombre:7s} sintetizado en {time.time() - tini:6.1f} s", flush=True)
     GAN = dict(bat=1.0, bajo=0.9, meta=0.75, cuer=0.55, coro=0.6, fx=1.0)
     informe = {"pista": "AethonSellado", "bpm": BPM, "tonalidad": "Re frigio/menor", "muestras": N,
                "secciones": [{"nombre": n, "compases": [b0, b1], "t0": tb(b0), "t1": tb(b1)} for n, b0, b1 in SECCIONES],

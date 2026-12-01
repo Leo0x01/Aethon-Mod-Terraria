@@ -113,9 +113,20 @@ namespace AethonMod.Content.Weapons
         //     libro: la baja acreditada (GlobalNPCXP.OnKill) y la presa
         //     que devora su sombra (AbsorberPresa). Con el reloj de la
         //     hora (.103): 5★ compra 3 min de apetito, un jefe 6. ===
-        /// <summary>v6.188 — la cuarentena de las sombras del despertar (10 min
-        /// tras una aparición — GameUpdateCount hasta la que no vuelven).</summary>
-        private static ulong _sombraCuarentenaHasta;
+        // v6.188 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR (la letra:
+        //     «una vez que aparece la sombra de la página del despertar 119
+        //     y 120, no volverá a aparecer hasta dentro de 10 minutos»).
+        // v6.189 — EL RELOJ QUE SÍ TERMINA (la letra: «despues de activarla
+        //     1 vez […] no vuelve a salir»): la v6.188 comparaba
+        //     Main.GameUpdateCount con un static de proceso — un reloj
+        //     ABSOLUTO que no viaja en el .plr y no era de ningún libro.
+        //     AHORA el REMANENTE en ticks vive en el ALMA de ESTE libro
+        //     (AlmaEternoGlobalItem.SombraCuarentenaRestante) y
+        //     UpdateInventory lo descuenta tick a tick: a 0 el disparador
+        //     vuelve a estar armado — en la misma sesión y tras guardar/cargar.
+        /// <summary>Lo que arranca el remanente al nacer una aparición: los
+        /// 300 ticks de vida de los brazos + 36.000 (10 min DESDE QUE TERMINAN).</summary>
+        internal const int CuarentenaSombraTicks = 300 + 36000;
 
         internal static float HambrePorPresa(NPC presa)
         {
@@ -484,6 +495,13 @@ namespace AethonMod.Content.Weapons
             try
             {
                 if (Item == null || Item.IsAir) return;
+                // v6.189 — EL RELOJ DE LA CUARENTENA DE LAS SOMBRAS (10 min): el
+                //     remanente baja UNO por tick; a 0 el disparador del 119/120
+                //     vuelve a estar armado. Un remanente, no un reloj absoluto:
+                //     sobrevive al guardar/cargar y a cualquier GameUpdateCount.
+                var almaCuarentena = global::AethonMod.Content.Globals.AlmaEternoGlobalItem.De(Item);
+                if (almaCuarentena != null && almaCuarentena.SombraCuarentenaRestante > 0)
+                    almaCuarentena.SombraCuarentenaRestante--;
                 if (Item.prefix != 0)
                     Item.ResetPrefix();     // la migración: fuera «(Ágil)»
                 var sl = GetShard(Item);
@@ -970,25 +988,53 @@ namespace AethonMod.Content.Weapons
             //     mismo calculo de daño anterior produciendo quemadura del
             //     vacio que durara 10 segundos mientras que estas sombras
             //     duran 5 segundos de vida») ===
+            // === LA SOMBRA DE LA PÁGINA (119/120 — la letra: «una posibilidad
+            //     del 3 % de que en vez del salir el proyectil […] lo que
+            //     salga sea un Sombra de la pagina con todo el daño acumulado
+            //     base del proyectil y su respectivo calculo con el daño del
+            //     grimorio» · 120: «5 % de que salgan 5 sombras […] con el
+            //     mismo calculo de daño anterior produciendo quemadura del
+            //     vacio que durara 10 segundos mientras que estas sombras
+            //     duran 5 segundos de vida») ===
             // v6.188 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR (la letra:
             //     «una vez que aparece la sombra de la página del despertar
-            //     119 y 120, no volverá a aparecer hasta dentro de 10 minutos»):
-            //     tras una aparición, 36.000 ticks (10 min) sin volver a salir.
-            bool cuarentenaSombra = Main.GameUpdateCount < _sombraCuarentenaHasta;
-            float probSombra = cuarentenaSombra ? 0f : Systems.DespertarGrimorio.ProbabilidadSombra(despertarBasico);
+            //     119 y 120, no volverá a aparecer hasta dentro de 10 minutos»).
+            // v6.189 — LA CUARENTENA QUE SÍ TERMINA (la letra: «al parecer
+            //     despues de activarla 1 vez la sombra de la pagina del
+            //     despertar 119 y 120 para el jugador no vuelve a salir»): el
+            //     remanente en ticks vive en el ALMA de ESTE libro y baja en
+            //     UpdateInventory; aquí SOLO se arma (300 de vida + 36.000
+            //     desde que terminan). Cumplido el plazo y la condición, la
+            //     sombra VUELVE A SALIR — misma sesión y tras guardar/cargar.
+            var almaSombra = global::AethonMod.Content.Globals.AlmaEternoGlobalItem.De(Item);
+            int cuarentenaRestante = almaSombra != null ? almaSombra.SombraCuarentenaRestante : 0;
+            float probSombra = cuarentenaRestante > 0 ? 0f
+                : Systems.DespertarGrimorio.ProbabilidadSombra(despertarBasico);
             if (probSombra > 0f && Main.rand.NextFloat() < probSombra)
             {
-                _sombraCuarentenaHasta = Main.GameUpdateCount + 36000ul;   // 10 minutos
+                if (almaSombra != null)
+                    almaSombra.SombraCuarentenaRestante = CuarentenaSombraTicks;   // 5 s de vida + 10 minutos
+                // v6.189 — LOS BRAZOS DEL DOCTOR OCTOPUS (la letra: «la sombra
+                //     de la página al aparecer debe ser como los brazos mecánicos
+                //     del Doctor Octopus, El Doctor Octopus (Dr. Otto Octavius),
+                //     de spiderman […] se quedan al rededor del jugador, justo
+                //     como los brazos del doctor octupus»): 119 → 4 brazos ·
+                //     120 → 6, colgados del HOMBRO del portador — la cadena
+                //     procedural vive en SombraPaginaProjectile (FASE_LATIGO)
                 int nSombras = Systems.DespertarGrimorio.SombrasDelDisparo(despertarBasico);
                 int vidaSombras = 300;   // v6.188: 5 s ancladas latigando (la letra)
                 int tipoSombra = ModContent.ProjectileType
                     <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
                 bool conQuemadura = Systems.DespertarGrimorio.QuemaduraDelVacio(despertarBasico);
+                int semillaBrazos = Main.rand.Next(1, 999999);   // UN dado de la manada (viaja por SendExtraAI)
+                Vector2 hombro = player.Center + new Vector2(-player.direction * 14f, -10f);
                 for (int i = 0; i < nSombras; i++)
                 {
-                    Vector2 r = rumbo.RotatedBy((i - (nSombras - 1) * 0.5f) * 0.35f);
-                    int idxS = Projectile.NewProjectile(source, pos, r, tipoSombra, damage, knockback,
-                        player.whoAmI, 0, 0);
+                    // v6.189: el brazo nace QUIETO en el hombro y la cadena lo
+                    //     despliega hacia su órbita (el rumbo en abanico de la
+                    //     v6.188 era del látigo suelto)
+                    int idxS = Projectile.NewProjectile(source, hombro, Vector2.Zero, tipoSombra, damage, knockback,
+                        player.whoAmI, 0, 0, 0);
                     if (idxS >= 0 && idxS < Main.maxProjectiles &&
                         Main.projectile[idxS].ModProjectile is
                             global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile sombra)
@@ -996,9 +1042,13 @@ namespace AethonMod.Content.Weapons
                         Main.projectile[idxS].timeLeft = vidaSombras;
                         sombra.DanoHeredado = damage;             // todo el daño acumulado del disparo
                         sombra.QuemaduraHeredada = conQuemadura;
-                        // v6.188: la del despertar nace en SU punto y se queda
+                        // v6.188: la del despertar nace del ANCLA del disparo y se queda
                         sombra.DeDespertar = true;
                         sombra.AnclaSombra = pos;
+                        // v6.189: SU sitio en la manada (ángulo de guardia + turno de latigazo)
+                        sombra.IndiceBrazo = i;
+                        sombra.TotalBrazos = nSombras;
+                        sombra.SemillaBrazos = semillaBrazos;
                         Main.projectile[idxS].netUpdate = true;
                     }
                 }
