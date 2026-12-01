@@ -1,0 +1,108 @@
+{
+ "linea_de_tiempo": {
+  "nace": 0.0,
+  "encoge": 5.0,
+  "frenesi": 6.0,
+  "ondas": 11.0,
+  "crece": 14.0,
+  "estalla": 14.433333333333334
+ },
+ "archivos": [
+  {
+   "archivo": "GiganteNace.wav",
+   "rotulo": "t = 0 · el parto",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/GiganteNace.wav",
+   "md5": "a69f4991d76164460a074560aea1e0f2",
+   "bytes": 493964,
+   "duracion": 2.8,
+   "marcas": [
+    [
+     0.0,
+     "nace"
+    ],
+    [
+     0.0,
+     "enciende"
+    ]
+   ]
+  },
+  {
+   "archivo": "GiganteEncoge.wav",
+   "rotulo": "t = T_VIDA · la implosión",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/GiganteEncoge.wav",
+   "md5": "1640b3ac4637fb847dfcbe7698a9fd0d",
+   "bytes": 423404,
+   "duracion": 2.4,
+   "marcas": [
+    [
+     0.0,
+     "inhala"
+    ],
+    [
+     1.0,
+     "chasquido"
+    ]
+   ]
+  },
+  {
+   "archivo": "GiganteFrenesi.wav",
+   "rotulo": "t = T_VIDA+T_ENCOGE · el frenesí",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/GiganteFrenesi.wav",
+   "md5": "72c6bdd5ceb86488ebbf41fe702b1310",
+   "bytes": 1129004,
+   "duracion": 6.4,
+   "marcas": [
+    [
+     0.0,
+     "arranque"
+    ]
+   ]
+  },
+  {
+   "archivo": "GiganteOnda.wav",
+   "rotulo": "t = 11 s → 14 s · una por onda",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/GiganteOnda.wav",
+   "md5": "d2792d4c31c73b96aa81d1ac06005c64",
+   "bytes": 88244,
+   "duracion": 0.5,
+   "marcas": [
+    [
+     0.0,
+     "golpe"
+    ]
+   ]
+  },
+  {
+   "archivo": "GiganteCrece.wav",
+   "rotulo": "t = 14 s · el crecimiento final",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/GiganteCrece.wav",
+   "md5": "927a055ffda0f16e302375adba5c5035",
+   "bytes": 97652,
+   "duracion": 0.5533,
+   "marcas": [
+    [
+     0.0,
+     "crece"
+    ]
+   ]
+  },
+  {
+   "archivo": "GiganteEstalla.wav",
+   "rotulo": "t = 14,433 s · la nova de bruma",
+   "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/GiganteEstalla.wav",
+   "md5": "8407a260023ccd2cf0409a252355d007",
+   "bytes": 705644,
+   "duracion": 4.0,
+   "marcas": [
+    [
+     0.0,
+     "estallido"
+    ],
+    [
+     0.25,
+     "bruma"
+    ]
+   ]
+  }
+ ]
+}

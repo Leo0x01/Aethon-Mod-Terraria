@@ -687,20 +687,32 @@ def qc_sonido(ruta, espec=None, silencioso=False):
             i1 = max(0, int((t_acto - tol_a) / paso))
             i2 = min(len(subida), int((t_acto + tol_a) / paso) + 1)
             if tipo == "hinchazon":
-                # la envolvente de ruido tiembla muestra a muestra: se valora sobre una media móvil de 20 ms
-                k = max(1, int(0.02 / paso))
+                # la envolvente tiembla muestra a muestra (ruido) y OSCILA con los subs (< 50 Hz: el
+                # período es más largo que la ventana) → media móvil de 60 ms (v6.189: 20 ms daba
+                # falsos negativos en el estallido de la Gigante, que lleva un sub de 28 Hz; una
+                # hinchazón es una TENDENCIA de ~0,5 s, 60 ms sigue siendo mucho más corta)
+                k = max(1, int(0.06 / paso))
                 suave = np.convolve(env, np.ones(k) / k, mode="same")
                 j = min(len(suave) - 1, int((t_acto + espec.get("hinchazon_s", 0.25)) / paso))
                 i0 = min(len(suave) - 1, max(0, int(t_acto / paso)))
                 # crece: al menos `hinchazon_min` (30 %) de su nivel final se ganó DENTRO de la ventana,
                 # y el nivel final es audible (≥ −40 dB del máximo del archivo)
                 crece = float(suave[j] - suave[i0])
-                positivas = float(np.mean(np.diff(suave[i0:j + 1]) > 0)) if j > i0 else 0.0
+                # la TENDENCIA es la correlación de la envolvente suavizada con el tiempo dentro
+                # de la ventana (una bruma de ruido tiembla muestra a muestra: contar subidas
+                # milimétricas daba 50 % aun con la hinchazón perfecta). ≥ 0,5 = sube de verdad.
+                tramo = suave[i0:j + 1]
+                if len(tramo) >= 4 and np.std(tramo) > 1e-9:
+                    positivas = float(np.corrcoef(np.arange(len(tramo)), tramo)[0, 1])
+                else:
+                    positivas = 0.0
+                if np.isnan(positivas):
+                    positivas = 0.0
                 ok = (crece >= espec.get("hinchazon_min", 0.3) * suave[j] and suave[j] >= 0.01 * float(env.max())
-                      and positivas >= 0.6)
-                informe_actos.append({"t": t_acto, "etiqueta": etiqueta, "tipo": tipo, "crece": round(crece, 4), "subidas_positivas": round(positivas, 2), "ok": ok})
+                      and positivas >= espec.get("hinchazon_tendencia", 0.5))
+                informe_actos.append({"t": t_acto, "etiqueta": etiqueta, "tipo": tipo, "crece": round(crece, 4), "tendencia": round(positivas, 2), "ok": ok})
                 if not ok:
-                    fallos.append("acto '%s' t=%.3f sin hinchazón (crece %.4f, subidas positivas %.2f)" % (etiqueta, t_acto, crece, positivas))
+                    fallos.append("acto '%s' t=%.3f sin hinchazón (crece %.4f, tendencia %.2f)" % (etiqueta, t_acto, crece, positivas))
                 continue
             local = float(np.max(subida[i1:i2])) if i2 > i1 else 0.0
             ok = local >= max(frac * ref, 10.0 ** (-45.0 / 20.0) * 0.05)
@@ -780,7 +792,7 @@ def _main(argv):
         for f_ in r["avisos"]:
             print("    ⚠ " + f_)
         for ac in r["actos"]:
-            print("    %s acto %-12s t=%6.3f s %s" % ("✔" if ac["ok"] else "✘", ac["etiqueta"], ac["t"], ("subida %.4f" % ac["subida"]) if "subida" in ac else ("crece %.4f · %.0f%% subidas" % (ac["crece"], 100 * ac["subidas_positivas"]))))
+            print("    %s acto %-12s t=%6.3f s %s" % ("✔" if ac["ok"] else "✘", ac["etiqueta"], ac["t"], ("subida %.4f" % ac["subida"]) if "subida" in ac else ("crece %.4f · tendencia %.2f" % (ac["crece"], ac["tendencia"]))))
         informe.append(r)
     if a.hoja:
         hoja_espectrogramas(a.qc, a.hoja)
