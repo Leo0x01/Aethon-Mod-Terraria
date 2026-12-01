@@ -4527,6 +4527,63 @@ Projectiles: {
 	EstrellaGrimorioProjectile.DisplayName: Estrella del Grimorio
 	GiganteRojaProjectile.DisplayName: Gigante Roja
 	BrumaNacimientoIraProjectile.DisplayName: Bruma del Nacimiento
+	SolCoronadoNovaProjectile: {
+		DisplayName: Nova del Sol Coronado
+	}
+	SolCoronadoProjectile: {
+		DisplayName: Sol Coronado
+	}
+	BrumaNovaGiganteProjectile: {
+		DisplayName: Nova de Bruma de la Gigante
+	}
+	ZonaEstallidoGiganteProjectile: {
+		DisplayName: Zona de Estallido de la Gigante
+	}
+	AnilloPruebasSelladoProjectile: {
+		DisplayName: Anillo de Pruebas del Sellado
+	}
+	ChispaSelladaProjectile: {
+		DisplayName: Chispa Sellada
+	}
+	ColumnaNebularSelladoProjectile: {
+		DisplayName: Columna Nebular del Sellado
+	}
+	CometaEclipseSelladoProjectile: {
+		DisplayName: Cometa del Eclipse Sellado
+	}
+	DimensionNegraSelladaProjectile: {
+		DisplayName: Dimensión Negra Sellada
+	}
+	EstrellaHijaSelladaProjectile: {
+		DisplayName: Estrella Hija Sellada
+	}
+	GiganteEsclavaSelladaProjectile: {
+		DisplayName: Gigante Esclava Sellada
+	}
+	MiradaSelladaProjectile: {
+		DisplayName: Mirada Sellada
+	}
+	OchoSelladoProjectile: {
+		DisplayName: Ojo Ocho Sellado
+	}
+	PaginaArrancadaSelladaProjectile: {
+		DisplayName: Página Arrancada del Sellado
+	}
+	RunaSpiralSelladaProjectile: {
+		DisplayName: Runa en Espiral Sellada
+	}
+	SelloInvertidoSelladoProjectile: {
+		DisplayName: Sello Invertido Sellado
+	}
+	SolNebularSelladoProjectile: {
+		DisplayName: Sol Nebular Sellado
+	}
+	TelegrafoSelladoProjectile: {
+		DisplayName: Telégrafo Sellado
+	}
+	TormentaSolarSelladoProjectile: {
+		DisplayName: Tormenta Solar del Sellado
+	}
 }
 
 Registro: {

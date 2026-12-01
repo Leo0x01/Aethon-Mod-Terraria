@@ -1,3 +1,36 @@
+## v6.189 — LA GIGANTE QUE MUERE AL ESTALLAR, LOS BRAZOS DEL DOCTOR OCTOPUS Y EL ARSENAL DEL SELLADO — la letra del usuario (sesión 41: «regenera toda la animación de la gigante roja… la sombra de la página como los brazos mecáticos del Doctor Octopus… regenera la coreografía del jefe de Aethon Sellado usando todo el arsenal»)
+
+**LAS ONCE TAREAS**, cada una con su loop, sobre la **v6.188 clonada de GitHub**.
+
+1. **LA GIGANTE ROJA ENTERA (T1)**: la secuencia de las SEIS estaciones (nace 5 s → encoge a ¼ → frenesí 5 s → onda por onda 3 s → crece a 7× → ESTALLA) con el **anillo rúnico escalando CON el cuerpo** (156→39→273 px, ya no es un aro diminuto clavado en el centro), la explosión de **BRUMA de verdad** (la receta de los soles rúnicos: BrumaNovaGiganteProjectile ×2 capas, no una textura), **el cuerpo MUERE al estallar** (ya no queda 96 t como casilla cuadrada semitransparente — el banco E3 lo exige), la **Quemadura del Vacío** morada (no quemadura normal) y las partículas del debuff como **estrellitas de 7 puntas** (PolvoEstrellaVacio — ya no círculos planos). **Los 6 sonidos regenerados desde cero** por la Forja sobre la línea de tiempo leída del .cs (nace 0 s · encoge 5 s · frenesí 6 s · onda 11-14 s · crece 14 s · estalla 14,43 s) + la nova de bruma nace **también en servidor** (en MP nadie la veía: era solo de cliente).
+2. **DEVORAR POR ECOLIB (T2)**: TODOS los diálogos de devoración (el **Guardián de la Mazmorra** incluido) y el del Devoramundo se dicen **flotando en pantalla** (EcoLib — la voz en la mente del jugador), ya nada al chat.
+3. **LA ESTRELLA FUGAZ CONSAGRADA (T3)**: exactamente la vanilla (misma animación — la «tira» era el `Main.Initialize()` del cliente borrándola: se re-registra al cargar el mundo) **+ una capa de brillo de soles rúnicos**; fuera la palabra «Consagrada» del nombre (la etiqueta basta) y **fuera los paquetes de 10/100 del Cronista** (las clases viven para las partidas viejas).
+4. **LA PROBABILIDAD DE LA GIGANTE (T4)**: la tabla EXACTA de la letra en enteros — **0,01 % por cada 10 soles** (no 0,1 %), <90 % → 1 %, 90 % → 5 %, **+5 % por cada punto pasado el 90** (91 % → 10 % … 99 % → 50 %), **100 % → SÍ O SÍ** con reinicio del contador a 1 %, y el **reloj del ocioso** (−1 punto por minuto sin soles). Sim 1:1 (misma lógica portada + Hash01).
+5. **EL LIBRO CONSAGRADO SIN RESTRICCIÓN (T5)**: se fabrica siempre que se desee (la restricción era de cuando había que ganarlo).
+6. **LA SOMBRA DE LA PÁGINA (T6)**: **re-nace** tras la cuarentena (la causa raíz: el reloj absoluto `Main.GameUpdateCount + 36000` no sobrevivía — ahora el **remanente persiste en el alma del libro** y baja tick a tick, 10 min exactos) y al aparecer es **los brazos del Doctor Octopus**: 5 nodos con cuencas que SIGUEN AL DUEÑO, despliegue del hombro en 20 t, latigazo de 1,4-2 s, vuelta en 10-16 t.
+7. **EL LORE DEL 120 Y EL PUEBLO INQUIETO (T2b)**: al llegar al Despertar 120 el Cronista revela la pieza nueva (el portador **ya no se siente humano**) y **20 diálogos nuevos del pueblo** (Inquietud ×3 idiomas) que salen tras el 120.
+8. **LA AUDITORÍA DE ESTADÍSTICAS 1-5000 (T7)**: Excel con las tablas por niveles de control + informe Word de 110 pp (17 tablas, la figura, espejo de fórmulas 12/12 contra el C# real).
+9. **LA COREOGRAFÍA DEL SELLADO (T8)**: FSM de **15 ataques** (10 del arsenal del grimorio — armas selladas no activadas para el jugador + el anillo de pruebas + la gigante esclava + la tormenta solar… — la lluvia de chispas NUEVA y los 4 existentes), telegrafos 45/36/30 t por fase, recuperación 48/36/24 t, **combo 0,65 en fase 3** (encadena sin telegrafo largo), transición de fase **invulnerable 90 t** con anillo carmín + onda y el ojo ARDIENDO, **nunca repite el último ataque** (ElegirAtaque — función pura espejada por el sim, 10 000 tiradas por fase); su **banda sonora épica de horror cósmico** (AethonSellado.ogg, cableada con MusicLoader) y **5 SFX propios** (telégrafo, latigazo, implosión, fase, rayo).
+10. **EL SUSPIRO DEL CRISTAL (T9)**: el arma nueva que dispara la MISMA estrella básica del grimorio con su sonido relajante por disparo (SuspiroDisparo.wav — anti-fatiga 5/5: 16 disparos seguidos con monotonía de envolvente 100 %, sin DC, sin pitidos).
+11. **EL SOL CORONADO (T11)**: el arma del arsenal NO activada para el jugador (la letra: «armas que existen en el mod que no serán activadas») — la bruma de corona DETRÁS del sol (RuneSunRenderer + BrumaFX), arcos solares + 2 sonidos propios; su entrega avisa por EcoLib y el eco de los jefes de evento (Guardián de la Mazmorra, platillos marcianos, Holandés, Betsy, torres lunares, Dios de las Antorchas).
+12. **LA FORJA DE SONIDO (T10)** mejorada primero: reverb por BLOQUES con hinchazón medida por TENDENCIA (correlación) y suavizado 60 ms, + el motor de música y el QC espectral.
+
+**Las lecciones del banco**: el E2 fallaba 6 veces seguidas — la estrella al 0 vuela RECTA con tileCollide y moría contra **una rampa** a 40 px del muñeco: `SolidTile` las ignora pero MATAN proyectiles; el corredor del banco limpia con **HasTile** (y el mundo del banco AethonBank nace con autocreate en cada sandbox). Y los DisplayName de los 19 proyectiles nuevos se escribieron SOLO en EN — el loop lo cazó (204→185, el histórico publicado).
+
+## VERIFICACIÓN
+
+| Gate | Resultado |
+| --- | --- |
+| Oráculo (483 .cs) | 0 errores / 0 avisos |
+| Build REAL | 0/0 + Packaging (md5 `ae9c4813…`) |
+| Guardián de texturas | TODO VIVE |
+| Guardián de las llaves | TODO VIVE (1965 ×3) |
+| Guardián de arranque | EL CLIENTE VIVE |
+| AUDIT v6.189 | TODO VERIFICADO (83 ✔) |
+| Headless | 0 excepciones |
+| **El banco** | **A ✔ B ✔ C ✔ E0 ✔ E1 ✔ E2 ✔ E3 ✔** (sobre el binario exacto publicado) |
+| Loop | Sin regresiones · sim coreografía ✔ |
+
 ## v6.188 — EL ARQUITO PERDIDO, LA VOZ DE CADA JEFE Y LA GIGANTE GARANTIZADA — la letra del usuario (sesión 40: «revisa bien el log, hay dos errores ahí, creo»)
 
 **LAS DOCE TAREAS**, cada una con su loop, sobre la **v6.187 clonada de GitHub**.
