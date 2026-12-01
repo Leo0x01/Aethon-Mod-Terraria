@@ -304,25 +304,28 @@ namespace AethonMod.Content.Systems
             return ImplosionDeLaTormenta(despertar, semilla, 0);
         }
 
-        /// <summary>v6.188 → v6.189 — LA PROBABILIDAD DE LA GIGANTE (la letra
-        /// nueva: «las probabilidades de que aparezca la gigante roja son muy
-        /// altas, reduce esa posibilidad; en vez de aumentar el contador en
-        /// 0,1 % que aumente en 0,01 %, y que la probabilidad se reduzca en
-        /// 1 % cada minuto; el contador es para contar la probabilidad: si el
-        /// contador está en 90 % la gigante tiene 5 % de salir, y cada 1 % a
-        /// partir del 90 % aumenta la probabilidad en 5 %: con 91 % → 10 %,
-        /// 92 % → 15 % … 99 % → 50 %; al llegar a 100 % la gigante sale sí o
-        /// sí y el contador se reinicia a 1 % con probabilidad de 1 %, que se
-        /// mantiene hasta el 89 %; al llegar a 90 % la probabilidad se vuelve
-        /// 5 %»).
+        /// <summary>v6.189 → v6.190 — LA PROBABILIDAD DE LA GIGANTE (la letra
+        /// nueva: «recuerda que por cada sol que salga y no es la gigante roja
+        /// su contador aumenta y con eso su probabilidad tambien cuando el
+        /// contador llegue a 90, esta vez cambialo para que la probabilidad
+        /// comience a aumentar cuando el contador llegue a 50 soles que
+        /// aparecen y no es la gigante roja»).
+        ///
+        /// EL CAMBIO v6.190: el umbral de la tabla BAJA del 90 % al 50 % del
+        /// contador (5 000 unidades de 0,01 %) con la MISMA pendiente de
+        /// siempre: 50 % → 5 %, +5 % por cada punto pasado el 50 (51 % → 10 %,
+        /// 52 % → 15 % … 68 % → 95 %), y del 69 % en adelante la fórmula
+        /// satura → 100 % (sí o sí; antes el sí o sí solo existía al 100 %
+        /// del contador). El contador ya no espera al 90 % para mover la
+        /// probabilidad.
         ///
         /// EL CONTADOR son los soles del básico desde la última Gigante: cada
         /// SolesPorPunto soles sube 0,01 % (arranca en 1 %, tope 100 %). Un
-        /// minuto SIN lanzar soles lo baja 1 punto (la letra: «se reduzca en
-        /// 1 % cada minuto» — solo cuando el jugador no está alimentándolo:
-        /// si bajara también luchando, con 0,01 % por cada 10 soles jamás
-        /// llegaría al 90 % y la tabla no serviría de nada; nunca baja de
-        /// 1 %).</summary>
+        /// minuto SIN lanzar soles lo baja 1 punto (la letra v6.189: «se
+        /// reduzca en 1 % cada minuto» — solo cuando el jugador no está
+        /// alimentándolo: si bajara también luchando, con 0,01 % por cada
+        /// 10 soles jamás llegaría al umbral y la tabla no serviría de nada;
+        /// nunca baja de 1 %).</summary>
         /// <summary>Un punto del contador (1 %) son 100 unidades de 0,01 %: 10 soles
         /// cada una. Cada 10 soles del básico suben el contador 0,01 %.</summary>
         public const int SolesPorPunto = 10;
@@ -330,8 +333,13 @@ namespace AethonMod.Content.Systems
         public const int UnidadesInicialGigante = 100;
         /// <summary>Tope del contador: 100 % (10 000 unidades de 0,01 %).</summary>
         public const int UnidadesTopeGigante = 10000;
-        /// <summary>El umbral de la tabla: 90 % (9 000 unidades).</summary>
-        public const int UnidadesUmbralGigante = 9000;
+        /// <summary>v6.190 — El umbral de la tabla BAJA del 90 % (9 000) al
+        /// 50 % del contador (5 000 unidades), la letra nueva: «esta vez
+        /// cambialo para que la probabilidad comience a aumentar cuando el
+        /// contador llegue a 50». Con la MISMA pendiente de +5 % por punto,
+        /// la probabilidad alcanza el 100 % (clamp) al 69 % del contador y el
+        /// sí o sí del 100 % queda de red de seguridad.</summary>
+        public const int UnidadesUmbralGigante = 5000;
         /// <summary>Un minuto SIN lanzar soles baja el contador 1 punto = 100
         /// unidades = 1 000 soles (la letra: «se reduzca en 1 % cada minuto»).</summary>
         public const int SolesPorPuntoDeOcioso = SolesPorPunto * 100;
@@ -367,16 +375,26 @@ namespace AethonMod.Content.Systems
             => UnidadesGigante(solesDesdeLaGigante) / (float)UnidadesTopeGigante;
 
         /// <summary>LA PROBABILIDAD de que la Gigante Roja nazca en la implosión
-        /// de la Tormenta, según el contador (la tabla de la letra): por debajo
-        /// del 90 % → 1 %; del 90 al 99 % → 5 % + 5 % por cada punto pasado el
-        /// 90 (90 → 5 %, 91 → 10 % … 99 → 50 %); al 100 % → 100 % (sí o sí).
+        /// de la Tormenta, según el contador (la tabla de la letra v6.190):
+        /// por debajo del 50 % → 1 %; del 50 % en adelante → 5 % + 5 % por
+        /// cada punto pasado el 50 (50 → 5 %, 51 → 10 % … 68 → 95 %); del
+        /// 69 % del contador la fórmula satura → 100 % (clamp; el sí o sí
+        /// anticipado — con el umbral a la mitad la MISMA pendiente llega
+        /// antes al tope) y el 100 % del contador es sí o sí por definición.
         /// Todo en enteros: el umbral no depende de redondeos de float.</summary>
         public static float ProbabilidadGigante(int solesDesdeLaGigante)
         {
             int unidades = UnidadesGigante(solesDesdeLaGigante);
             if (unidades >= UnidadesTopeGigante) return 1f;
             if (unidades >= UnidadesUmbralGigante)
-                return (5 + 5 * ((unidades - UnidadesUmbralGigante) / 100)) / 100f;
+            {
+                // v6.190 — el clamp: 5 + 5·puntos con el umbral al 50 % pasa de
+                // 100 % a partir del 69 % del contador (99 % → 250 % crudo);
+                // la probabilidad se corta en 1 (nadie da más que todo).
+                int puntos = (unidades - UnidadesUmbralGigante) / 100;
+                int pct = System.Math.Min(100, 5 + 5 * puntos);
+                return pct / 100f;
+            }
             return 0.01f;
         }
 

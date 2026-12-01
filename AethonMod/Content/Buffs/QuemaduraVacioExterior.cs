@@ -69,12 +69,15 @@ namespace AethonMod.Content.Buffs
                     Main.rand.NextBool(4))
                 {
                     // v6.189: las MISMAS estrellitas de 7 puntas que visten al enemigo.
+                    // v6.190 — LA LETRA: «cada particula individual es muy grande y
+                    // deben ser mas pequeñas, al menos un 50% mas pequeñas» — la
+                    // escala de nacimiento baja de 0.9 al rango 0.45-0.55 (la mitad).
                     Dust d = Dust.NewDustPerfect(
                         player.Center + new Vector2(
                             Main.rand.NextFloat(-player.width * 0.5f, player.width * 0.5f),
                             Main.rand.NextFloat(-player.height * 0.5f, 0f)),
                         ModContent.DustType<PolvoEstrellaVacio>(), new Vector2(0f, -1.6f), 0,
-                        PolvoEstrellaVacio.Tono(), 0.9f);
+                        PolvoEstrellaVacio.Tono(), Main.rand.NextFloat(0.45f, 0.55f));
                     d.noGravity = true;
                 }
             }
@@ -166,7 +169,10 @@ namespace AethonMod.Content.Buffs
                         ModContent.DustType<PolvoEstrellaVacio>(),
                         new Vector2(Main.rand.NextFloat(-0.3f, 0.3f),
                             -Main.rand.NextFloat(0.8f, 1.8f)),
-                        0, PolvoEstrellaVacio.Tono(), Main.rand.NextFloat(0.7f, 1.1f));
+                        // v6.190 — LA LETRA: «cada particula individual es muy grande y
+                        // deben ser mas pequeñas, al menos un 50% mas pequeñas» — la
+                        // escala de nacimiento baja del rango 0.7-1.1 al 0.45-0.55.
+                        0, PolvoEstrellaVacio.Tono(), Main.rand.NextFloat(0.45f, 0.55f));
                     d.noGravity = true;
 
                     // LA LUZ DE LA QUEMADURA: el violeta del vacío exterior.

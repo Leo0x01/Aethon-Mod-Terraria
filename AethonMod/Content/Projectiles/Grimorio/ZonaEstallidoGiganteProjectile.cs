@@ -90,7 +90,10 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 Dust d = Dust.NewDustPerfect(Projectile.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * r,
                     ModContent.DustType<global::AethonMod.Content.Dusts.PolvoEstrellaVacio>(),
                     new Vector2(Main.rand.NextFloat(-0.4f, 0.4f), -Main.rand.NextFloat(0.5f, 1.3f)), 0,
-                    global::AethonMod.Content.Dusts.PolvoEstrellaVacio.Tono(), Main.rand.NextFloat(0.8f, 1.4f));
+                    // v6.190 — LA LETRA: «cada particula individual es muy grande y
+                    // deben ser mas pequeñas, al menos un 50% mas pequeñas» — la
+                    // escala de nacimiento baja del rango 0.8-1.4 al 0.45-0.55.
+                    global::AethonMod.Content.Dusts.PolvoEstrellaVacio.Tono(), Main.rand.NextFloat(0.45f, 0.55f));
                 d.noGravity = true;
             }
         }

@@ -15,7 +15,7 @@ import sys
 SOLES_POR_PUNTO = 10
 UNIDADES_INICIAL = 100
 UNIDADES_TOPE = 10000
-UNIDADES_UMBRAL = 9000
+UNIDADES_UMBRAL = 5000  # v6.190: el umbral baja del 90 % (9 000) al 50 % (ver sim_gigante_umbral50_v6190.py)
 SOLES_POR_PUNTO_DE_OCIOSO = 1000
 TICKS_POR_MINUTO = 3600
 
@@ -31,7 +31,9 @@ def probabilidad(soles):
     if u >= UNIDADES_TOPE:
         return 1.0
     if u >= UNIDADES_UMBRAL:
-        return (5 + 5 * ((u - UNIDADES_UMBRAL) // 100)) / 100.0
+        # v6.190 — el clamp del .cs: con el umbral al 50 % la fórmula cruda
+        # supera el 100 % a partir del 69 % del contador (99 % → 250 %)
+        return min(1.0, (5 + 5 * ((u - UNIDADES_UMBRAL) // 100)) / 100.0)
     return 0.01
 
 
@@ -65,20 +67,21 @@ def main():
     prueba("0 soles → contador 1,00 % · probabilidad 1 %", unidades(0) == 100 and probabilidad(0) == 0.01)
     prueba("999 soles → 1,99 % · 1 %", unidades(999) == 199 and probabilidad(999) == 0.01)
     prueba("1 000 soles → 2,00 % · 1 %", unidades(1000) == 200 and probabilidad(1000) == 0.01)
-    prueba("88 999 soles → 89,99 % · 1 % (la probabilidad de 1 % se mantiene hasta el 89 %)", unidades(88999) == 8999 and probabilidad(88999) == 0.01)
-    prueba("89 000 soles → 90,00 % · 5 %", unidades(89000) == 9000 and probabilidad(89000) == 0.05)
-    prueba("90 000 soles → 91,00 % · 10 %", unidades(90000) == 9100 and probabilidad(90000) == 0.10)
-    prueba("91 000 soles → 92,00 % · 15 %", unidades(91000) == 9200 and probabilidad(91000) == 0.15)
-    prueba("98 000 soles → 99,00 % · 50 %", unidades(98000) == 9900 and probabilidad(98000) == 0.50)
-    prueba("98 990 soles → 99,99 % · 50 %", unidades(98990) == 9999 and probabilidad(98990) == 0.50)
+    prueba("48 999 soles → 49,99 % · 1 % (la probabilidad de 1 % se mantiene hasta el 49 %)", unidades(48999) == 4999 and probabilidad(48999) == 0.01)
+    prueba("49 000 soles → 50,00 % · 5 % (v6.190: el umbral bajó al 50 %)", unidades(49000) == 5000 and probabilidad(49000) == 0.05)
+    prueba("50 000 soles → 51,00 % · 10 %", unidades(50000) == 5100 and probabilidad(50000) == 0.10)
+    prueba("51 000 soles → 52,00 % · 15 %", unidades(51000) == 5200 and probabilidad(51000) == 0.15)
+    prueba("67 000 soles → 68,00 % · 95 %", unidades(67000) == 6800 and probabilidad(67000) == 0.95)
+    prueba("68 000 soles → 69,00 % · 100 % (la fórmula satura: clamp v6.190)", unidades(68000) == 6900 and probabilidad(68000) == 1.0)
+    prueba("98 990 soles → 99,99 % · 100 % (clamp)", unidades(98990) == 9999 and probabilidad(98990) == 1.0)
     prueba("99 000 soles → 100,00 % · 100 % (sí o sí)", unidades(99000) == 10000 and probabilidad(99000) == 1.0)
     prueba("después del tope se queda en 100 %", unidades(500000) == 10000 and probabilidad(500000) == 1.0)
-    # la probabilidad es monótona y sube de 5 en 5 desde el 90
+    # la probabilidad es monótona y sube de 5 en 5 desde el 50 (v6.190)
     monotona = all(probabilidad(s + 10) >= probabilidad(s) for s in range(0, 100000, 10))
     prueba("la probabilidad nunca baja al subir el contador", monotona)
     # ── el dado real de la Tormenta (Hash01 portado): la frecuencia empírica ──
     print("EL DADO REAL (VFXCore.Hash01 portado — 1 000 000 de tormentas):")
-    for soles in (0, 89000, 94000, 98000, 99000):
+    for soles in (0, 49000, 54000, 67000, 68000, 99000):
         n = 1000000
         salio = sum(1 for i in range(n) if nace_gigante(1000 + i * 7919, soles))
         print("   contador %6.2f %% · teórica %5.1f %% · medida %5.2f %%  %s" % (
@@ -93,9 +96,9 @@ def main():
     # ── una sesión: cuántos minutos de básico hasta cada tramo ──
     print("LO QUE CUESTA (soles del básico → minutos de disparo continuo):")
     for tasa in (6.0, 12.0):
-        for u in (9000, 10000):
+        for u in (5000, 10000):
             soles = (u - UNIDADES_INICIAL) * SOLES_POR_PUNTO
-            print("   a %.0f soles/s → %s: %d soles = %.1f min" % (tasa, "90 % (5 %%)" if u == 9000 else "100 % (sí o sí)", soles, soles / tasa / 60.0))
+            print("   a %.0f soles/s → %s: %d soles = %.1f min" % (tasa, "50 % (5 %%)" if u == 5000 else "100 % (sí o sí)", soles, soles / tasa / 60.0))
     print("VEREDICTO TABLA GIGANTE: %s" % ("✔ 1:1 con la letra" if ok else "✘ hay fallos"))
     return 0 if ok else 1
 

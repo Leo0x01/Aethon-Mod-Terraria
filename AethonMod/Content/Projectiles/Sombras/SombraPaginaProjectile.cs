@@ -186,6 +186,9 @@ namespace AethonMod.Content.Projectiles.Sombras
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 25;
             Projectile.extraUpdates = 2;
+            // (v6.189 N8: la vida verdadera del brazo se arma en el PRIMER
+            //  tick del AI — el Shoot asigna DeDespertar DESPUÉS de
+            //  NewProjectile, así que aquí todavía no se sabe)
         }
 
         /// <summary>
@@ -277,6 +280,18 @@ namespace AethonMod.Content.Projectiles.Sombras
 
         public override void AI()
         {
+            // v6.189 (N8) — LA VIDA VERDADERA DEL BRAZO, armada al nacer: el
+            //     Shoot pone timeLeft = 300 PERO el proyectil corre 3 pasos
+            //     de IA por tick (extraUpdates = 2 y timeLeft baja UNO por
+            //     PASO): los 300 se lo comían en 100 TICKS (1,67 s — el brazo
+            //     moría ANTES de desplegarse del todo: «parecen que no
+            //     aparecen mientras ataco»). Mientras siga naciendo (fase
+            //     EMERGER) el brazo del despertar lleva SUS 5 s de verdad
+            //     (900 pasos = 300 ticks — la letra: «duran 5 segundos de
+            //     vida»); el paso EMERGER→LATIGO lo hace el switch de siempre.
+            if (DeDespertar && Projectile.ai[1] < 0.5f && Projectile.timeLeft < 900)
+                Projectile.timeLeft = 900;
+
             Projectile.ai[2]++;
             float t = Projectile.ai[2];
             NPC presa = Presa;
@@ -765,6 +780,15 @@ namespace AethonMod.Content.Projectiles.Sombras
         {
             try
             {
+                // v6.189 (N8) — LOS BRAZOS DEL DESPERTAR JAMÁS DEVUELVEN
+                //     SOMBRAS: el brazo no salió del ALMA del libro (lo pare
+                //     el Shoot directamente) — devolverlo aquí le REGALABA
+                //     una sombra gratis al contador de cada muerte (4-6 por
+                //     aparición) y, con el contador en el tope, la siguiente
+                //     PUERTA se cerraba: el dueño veía que «no vuelve a
+                //     salir». Su vida es un préstamo del disparo, no un
+                //     gasto del alma.
+                if (DeDespertar) return;
                 bool deCaza = Projectile.localAI[1] >= 1f;
                 int n = SombrasConcentradas;
                 if (!deCaza && n <= 0) return;
@@ -946,8 +970,16 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// (R29) y cero Main.rand (R5/R22): la única variación es Hash01.</summary>
         private void DibujarBrazo(float tiempo, int semilla)
         {
-            // los últimos 15 ticks el brazo se apaga (timeLeft baja 1 por tick)
-            float alfa = MathHelper.Clamp(Projectile.timeLeft / 15f, 0f, 1f);
+            // v6.189 (N8) — VISIBLE DESDE EL TICK 1 y apagado SUAVE: el alpha
+            //     ya NO se lee del timeLeft crudo. FADE-IN de 10 TICKS al
+            //     nacer y apagado en los últimos 15 ticks de los 300 — ambos
+            //     por la EDAD de la manada (ai[2]/3), que baja igual en la
+            //     red entera, quede el timeLeft en pasos o en ticks. La
+            //     letra: «se quedan al rededor del jugador» — y se VEN.
+            float edadTicks = Projectile.ai[2] / 3f;
+            float nace = MathHelper.Clamp(edadTicks / 10f, 0f, 1f);
+            float muere = MathHelper.Clamp((300f - edadTicks) / 15f, 0f, 1f);
+            float alfa = MathHelper.Min(nace, muere);
             if (alfa <= 0.02f) return;
             Vector2 punta = _nodo[NodosBrazo - 1];
             Vector2 rumbo = (punta - _nodo[NodosBrazo - 3]).SafeNormalize(Vector2.UnitX);

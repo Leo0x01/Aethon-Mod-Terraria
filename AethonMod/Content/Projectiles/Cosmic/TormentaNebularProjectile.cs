@@ -302,7 +302,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 int solesDesde = cazadorDatos(duenoDados);
                 bool[] nace = global::AethonMod.Content.Systems.DespertarGrimorio
                     .ImplosionDeLaTormenta(DespertarHeredado, Projectile.identity, solesDesde);
-                if (nace[3] && cazadorDados != null) cazadorDados.SolesDesdeLaGigante = 0;   // la Gigante salió: el contador renace a 1 % (v6.189: la tabla de la letra)
+                if (nace[3] && cazadorDados != null) cazadorDados.SolesDesdeLaGigante = 0;   // la Gigante salió: el contador renace a 1 % (v6.189: la tabla de la letra; v6.190: el umbral de la tabla baja al 50 % — «la probabilidad comience a aumentar cuando el contador llegue a 50»)
                 for (int i = 0; i < nace.Length; i++)
                 {
                     if (!nace[i]) continue;

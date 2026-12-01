@@ -211,6 +211,15 @@ namespace AethonMod.Content.Globals
         // ==================================================================
         public class BarraJefeInterior : ModBossBar
         {
+            // v6.190 — EL PERSEGUIDOR DEL MÁXIMO (la cura del rebose: la
+            // letra «dentro del mundo interior el devoramundos tiene su
+            // barra de vida sin problemas, pero cuando destruyo una seccion
+            // y su barra de vida se actualiza esta se desborda por unos
+            // momentos»). El lifeMax del gusano seccionado que ESTE hook
+            // devuelve baja y sube SUELVE (lerp 0,15/t hacia el real).
+            private static float _maxPerseguido = -1f;
+            private static uint _ultimoCuadroBarra;
+
             public override bool? ModifyInfo(ref BigProgressBarInfo info,
                 ref float life, ref float lifeMax, ref float shield, ref float shieldMax)
             {
@@ -251,14 +260,47 @@ namespace AethonMod.Content.Globals
                     }
                     life = (float)suma;
                     lifeMax = (float)Math.Max(1.0, sumaMax);
+                    // ==========================================================
+                    // v6.190 — LA CURA DEL REBOSE MOMENTÁNEO (la letra:
+                    // «dentro del mundo interior el devoramundos tiene su
+                    // barra de vida sin problemas, pero cuando destruyo una
+                    // seccion y su barra de vida se actualiza esta se
+                    // desborda por unos momentos»). LA CAUSA: el clampeo de
+                    // abajo garantizaba vida ≤ lifeMax en NUESTROS números,
+                    // pero VANILLA suaviza/interpola la FRACCIÓN que dibuja
+                    // durante unos ticks tras cambiar el lifeMax — al morir
+                    // una sección el lifeMax caía DE GOLPO y la fracción
+                    // interpolada vieja (mayor) se dibujaba sobre el máximo
+                    // nuevo: el rebose de unos momentos. LA CURA: el lifeMax
+                    // que ESTE hook devuelve ya no cae de golpe — un
+                    // perseguidor suave (lerp 0,15/t) lo baja hacia el
+                    // máximo real, así el máximo NUNCA cae más rápido de lo
+                    // que la fracción dibujada se encoge, y la vida va
+                    // SIEMPRE clampeada contra el máximo perseguido (el
+                    // clampeo de abajo). El perseguidor SALTA (sin suavizar)
+                    // en el primer cuadro, si la barra estuvo oculta más de
+                    // 10 ticks (el jefe murió / nació otro) o si el máximo
+                    // real cambia de escala (otro jefe, no el mismo gusano
+                    // perdiendo una sección).
+                    // ==========================================================
+                    bool saltoPerseguidor = _maxPerseguido < 0f
+                        || Main.GameUpdateCount - _ultimoCuadroBarra > 10u
+                        || System.Math.Abs(lifeMax - _maxPerseguido) > _maxPerseguido * 0.6f;
+                    if (saltoPerseguidor) _maxPerseguido = lifeMax;
+                    else _maxPerseguido += (lifeMax - _maxPerseguido) * 0.15f;
+                    _ultimoCuadroBarra = Main.GameUpdateCount;
+                    lifeMax = _maxPerseguido;
                 }
                 else
                 {
                     life = n.life;
                     lifeMax = n.lifeMax;
                 }
-                // v6.176 — JAMÁS REBOSA: la fracción jamás pasa de 1 (el
-                // dibujo del rebose es matemáticamente imposible)
+                // v6.176/v6.190 — JAMÁS REBOSA: la fracción jamás pasa de 1
+                // en los números que devuelve este hook — y desde la v6.190
+                // el lifeMax del gusano ni siquiera cae de golpe (el
+                // perseguidor de arriba), así la fracción interpolada de
+                // vanilla tampoco puede rebasar el máximo nuevo.
                 if (lifeMax <= 0f) lifeMax = 1f;
                 if (life > lifeMax) life = lifeMax;
                 if (life < 0f) life = 0f;

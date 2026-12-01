@@ -126,14 +126,23 @@ namespace AethonMod.Content.Players
         public bool AvisoOjosMaxDado = false;
         public bool AvisoNoConsagradoDado = false;
 
-        /// <summary>v6.188 → v6.189 — EL CONTADOR INVISIBLE DE LA GIGANTE (la
-        /// letra v6.189: «en vez de aumentar el contador en 0,1 % que aumente
-        /// en 0,01 %, y que la probabilidad se reduzca en 1 % cada minuto…
-        /// al llegar a 100 % la gigante saldrá sí o sí y luego el contador se
-        /// reinicia otra vez, vuelve a 1 % con una probabilidad de 1 %»): los
-        /// soles del básico desde la última Gigante — cada 10 soles suben el
-        /// contador 0,01 % (DespertarGrimorio.ContadorGigante /
-        /// ProbabilidadGigante). Viaja con el jugador.</summary>
+        /// <summary>v6.188 → v6.190 — EL CONTADOR INVISIBLE DE LA GIGANTE (la
+        /// letra v6.190: «recuerda que por cada sol que salga y no es la
+        /// gigante roja su contador aumenta y con eso su probabilidad tambien
+        /// cuando el contador llegue a 90, esta vez cambialo para que la
+        /// probabilidad comience a aumentar cuando el contador llegue a 50
+        /// soles que aparecen y no es la gigante roja»): los soles del básico
+        /// desde la última Gigante — cada 10 soles suben el contador 0,01 %
+        /// (DespertarGrimorio.ContadorGigante / ProbabilidadGigante). Viaja
+        /// con el jugador.
+        ///
+        /// EL ANÁLISIS v6.190 (el umbral al 50 %): con el umbral a la mitad
+        /// y la MISMA pendiente (+5 % por punto), la probabilidad de la
+        /// Gigante alcanza el 100 % tras ~49 000-68 000 soles desde la
+        /// última vez (el 69 % del contador satura la tabla; el sí o sí del
+        /// 100 % queda de red de seguridad) — el contador YA NO ESPERA al
+        /// 90 % para mover la probabilidad: empieza a subir en el 50 %
+        /// (49 000 soles), 40 000 soles antes que en la tabla v6.189.</summary>
         public int SolesDesdeLaGigante = 0;
 
         /// <summary>v6.189 — EL RELOJ DEL OCIOSO: ticks desde el último sol del

@@ -1,0 +1,195 @@
+{
+ "version": "v6.190",
+ "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo.wav",
+ "diseno": {
+  "tipo": "gota de cristal invertida",
+  "f_ini_hz": 440.0,
+  "f_fin_hz": 330.0,
+  "tau_glissando_s": 0.12,
+  "parcial_inarmonico": 2.0,
+  "parcial_db": -8.0,
+  "fundamental_db": -5.0,
+  "aire": "rosa pasa-banda 700–2200 Hz orden 3, distinto en L y R, pico -13.0 dB",
+  "ataque_s": 0.03,
+  "taus_s": [
+   0.08,
+   0.16
+  ],
+  "cuerpo_s": 0.42,
+  "techo_dbfs": -10.0,
+  "corte_agudos_hz": 6500.0,
+  "sala": {
+   "mezcla": 0.08,
+   "cola": 0.22,
+   "t60": 0.55,
+   "predelay": 0.018,
+   "oscuridad": 2200.0,
+   "semilla": 3
+  }
+ },
+ "ficha_archivo": {
+  "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo.wav",
+  "md5": "f60d6189548094e42a0b3ce663865f0f",
+  "bytes": 74132,
+  "duracion": 0.42,
+  "marcas": [
+   [
+    0.0,
+    "gota"
+   ]
+  ]
+ },
+ "cadencia": {
+  "origen": "CadenciaTicks = 22",
+  "s": 0.3667
+ },
+ "espec": {
+  "duracion": 0.42,
+  "tol_duracion": 0.03,
+  "pico_min_db": -13.0,
+  "pico_max_db": -8.0,
+  "tono_puro_db": 26.0,
+  "max_agudos": 0.02,
+  "centroide_inicial": [
+   400,
+   2500
+  ],
+  "centroide_final": [
+   200,
+   2500
+  ],
+  "ataque_min_s": 0.012,
+  "actos": [
+   [
+    0.0,
+    "gota"
+   ]
+  ],
+  "descripcion": "El Suspiro del Cristal v2 — la gota de cristal invertida (v6.190)"
+ },
+ "qc": {
+  "ruta": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo.wav",
+  "ok": true,
+  "fallos": [],
+  "avisos": [],
+  "medidas": {
+   "duracion": 0.42,
+   "pico_db": -10.0,
+   "recortes": 0,
+   "dc": 0.0,
+   "clic_inicio": 0.0001,
+   "clic_fin": 0.0001,
+   "fundido_fin_db": -60.4,
+   "rms_db": -20.17,
+   "cresta_db": 10.17,
+   "ataque_s": 0.022,
+   "hueco_interior_s": 0.0,
+   "agudos_ratio": 0.0,
+   "tono_puro_db": 36.0,
+   "tono_puro_hz": 732.1,
+   "tono_puro_t": 0.093,
+   "tono_puro_sostenido": false,
+   "centroide_inicial_hz": 633,
+   "centroide_final_hz": 443,
+   "correlacion_estereo": 0.998
+  },
+  "actos": [
+   {
+    "t": 0.0,
+    "etiqueta": "gota",
+    "tipo": "ataque",
+    "subida": 0.0136,
+    "ok": true
+   }
+  ]
+ },
+ "umbrales_anti_fatiga": {
+  "rms_desviacion_db": 0.5,
+  "dc": 0.002,
+  "monotona": 0.95,
+  "centroide_hz": 2500.0,
+  "pico_db": -9.0
+ },
+ "anti_fatiga": {
+  "n_copias": 16,
+  "cadencia_s": 0.3667,
+  "duracion_serie_s": 5.92,
+  "instancias_solapadas": 2,
+  "rms_db": [
+   -19.602,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58,
+   -19.58
+  ],
+  "rms_desviacion_db": 0.022,
+  "dc": 0.0,
+  "monotona_por_copia": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "monotona_min": 1.0,
+  "monotona_media": 1.0,
+  "monotona_paso_ms": 10,
+  "monotona_informativa": {
+   "1 ms": 0.7017,
+   "5 ms": 1.0,
+   "10 ms": 1.0
+  },
+  "centroide_hz": 392.7,
+  "pico_db": -10.0,
+  "pico_por_copia_db": [
+   -10.0,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1,
+   -10.1
+  ],
+  "recortes": 0,
+  "ok": true
+ },
+ "hoja": {
+  "png": "/home/z/my-project/mod/tools/hoja_sonido_suspiro_v6190.png",
+  "tamano": [
+   880,
+   496
+  ],
+  "no_blanco": 0.7498
+ }
+}

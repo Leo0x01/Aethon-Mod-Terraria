@@ -238,6 +238,180 @@ namespace AethonMod.Content.Projectiles.Jefes
             k = MathHelper.Clamp(k, 0f, 1f);
             return k * k * (3f - 2f * k);
         }
+
+        // ==================================================================
+        //  v6.189 — EL OJO-VIVO (N7): las animaciones de CRIATURA que
+        //  comparten la Mirada y los Ocho. LA LETRA del dueño: «en
+        //  cualquier ataque donde aparecen un ojo de aethon sellado
+        //  este ojo debe ser un minion completamente animado». Todo
+        //  determinista por Hash01 (R5/R22: Main.rand JAMÁS en Draw) y
+        //  TODO por quads del búfer de la casa (mundo → FlushAdditive).
+        // ==================================================================
+
+        /// <summary>EL PARPADEO (a): el párpado de bruma cierra 8 t cada
+        /// ~2,4 s. Devuelve la APERTURA 0..1 (1 = del todo abierto). El
+        /// tempo nace del whoAmI: dos ojos jamás parpadean a la vez.</summary>
+        public static float ParpadeoOjo(int semilla, float tiempo)
+        {
+            float ciclo = 2.4f;                       // un parpadeo cada 2,4 s
+            float fase = VFXCore.Hash01(semilla, 11, 3) * ciclo;   // el tempo propio
+            float t = (tiempo + fase) % ciclo;
+            if (t < 0f) t += ciclo;
+            if (t < 0.133f) return 1f - t / 0.133f;       // 8 t bajando (cierra)
+            if (t < 0.266f) return 0f;                     // 8 t cerrado
+            if (t < 0.40f) return (t - 0.266f) / 0.133f;   // 8 t subiendo (abre)
+            return 1f;                                  // el resto: abierto
+        }
+
+        /// <summary>LA MIRADA VIVA (c): la sacada la resuelve el AI de
+        /// cada ojo con SU estado en localAI (el rumbo FIJADO salta cada
+        /// 20-40 t — nada de lerp continuo: los ojos no deslizan, FIJAN;
+        /// en la fase del rayo las sacadas se avivan a 4 t). El refijo
+        /// lleva su temblor propio (±0,15 rad por Hash01 — el micro-
+        /// movimiento del ojo que acaba de saltar).</summary>
+
+        /// <summary>LA ESTRELLA DE 7 PUNTAS (d): el iris ENOJADO de la
+        /// casa — la pupila se vuelve la estrella del sello (7 puntas,
+        /// quads del búfer, girando). Dibuja EN el búfer aditivo abierto
+        /// por el llamador (mundo). Copia la receta de la corona del
+        /// sello: 14 rayos alternos oro/violeta desde el centro.</summary>
+        public static void EstrellaSietePuntas(Vector2 centro, float radio, float giro,
+            float alfa, float tiempo)
+        {
+            if (alfa <= 0.02f || radio < 1f) return;
+            // LAS 7 PUNTAS: triángulos finos (quads estirados) — 7 largos
+            // + 7 cortos entre ellos (la silueta de la estrella de la casa)
+            for (int p = 0; p < 7; p++)
+            {
+                float ang = giro + p * (MathHelper.TwoPi / 7f);
+                Vector2 punta = centro + ang.ToRotationVector2() * radio;
+                VFXCore.Line(centro, punta, PuntaOro * (0.85f * alfa), radio * 0.16f);
+                // el valle entre puntas: el rayo corto que cierra la silueta
+                float angV = ang + MathHelper.Pi / 7f;
+                Vector2 valle = centro + angV.ToRotationVector2() * (radio * 0.45f);
+                VFXCore.Line(centro, valle, VioletaSello * (0.45f * alfa), radio * 0.10f);
+            }
+            // EL CORAZÓN de la estrella: late (1±0,08 a 1,1 Hz — respira con
+            // el iris, la firma del sello vivo)
+            float late = 1f + 0.08f * MathF.Sin(tiempo * MathHelper.TwoPi * 1.1f);
+            VFXCore.Quad(centro, PuntaOro * (0.9f * alfa), radio * 0.42f * late);
+        }
+
+        /// <summary>LOS TRENZAS DE BRUMA (e): las 3 colitas de niebla que
+        /// ondean DETRÁS del ojo (deterministas — la bruma de PANTALLA de
+        /// la casa: BrumaFX.Cloud dentro de SU lote BeginMass/End).</summary>
+        public static void TrenzasDeBruma(Vector2 centroMundo, float radio, Vector2 rumbo,
+            float alfa, float tiempo, int semilla)
+        {
+            if (alfa <= 0.02f) return;
+            BrumaFX.BeginMass();
+            try
+            {
+                Vector2 cs = centroMundo - Main.screenPosition;
+                Vector2 atras = -rumbo;
+                for (int k = 0; k < 3; k++)
+                {
+                    float lado = (k - 1) * 0.4f;   // las tres: una al centro, dos a los lados
+                    float ondula = MathF.Sin(tiempo * (1.7f + 0.4f * k) + VFXCore.Hash01(semilla, k, 13) * 6.28f);
+                    Vector2 dir = (atras + rumbo.RotatedBy(MathHelper.PiOver2) * (lado + 0.12f * ondula)).SafeNormalize(atras);
+                    Vector2 pos = cs + dir * (radio * (0.8f + 0.35f * k));
+                    float tam = radio * (0.8f - 0.16f * k) * (1f + 0.1f * ondula);
+                    BrumaFX.Cloud(pos, tam, new Color(52, 24, 84), semilla + k * 53,
+                        tiempo + k * 0.7f, 4, alpha: 0.5f * alfa);
+                }
+            }
+            finally
+            {
+                try { Main.spriteBatch.End(); }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Trenzas", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
+            }
+        }
+
+        /// <summary>EL RAYO CONCENTRADO DEL SELLO (N7b — la firma de la
+        /// casa copiada del RayoConcentradoDos): núcleo blanco + halo
+        /// dorado + bordes que CHISPEAN con quads jitterados a lo largo
+        /// de la línea (Hash01 determinista), ancho que PULSA
+        /// (anchoNominal ± 8 px). Origen y fin EXACTOS. Dibuja directo
+        /// al lote aditivo ABIERTO por el llamador (coords de PANTALLA —
+        /// el contrato de LumenLib.Ray). La receta: (1) LA FUNDA — el
+        /// velo ancho violeta (×1,7 del ancho, tenue); (2) EL CUERPO —
+        /// halo dorado (el LumenLib.Ray de la casa); (3) LAS CHISPAS del
+        /// borde — cápsulas cortas a lo largo con jitter perpendicular
+        /// Hash01 (los «bordes que chispean» de la letra); (4) EL NÚCLEO
+        /// blanco (×0,32) + LA BOCA cegadora en el origen.</summary>
+        public static void RayoConcentradoSellado(SpriteBatch batch, Vector2 origenPantalla,
+            Vector2 dir, float largo, float anchoNominal, float intensidad, float pulso,
+            int semilla, float tiempo)
+        {
+            if (batch == null || intensidad <= 0.02f || largo < 4f) return;
+            if (dir.LengthSquared() < 0.001f) dir = -Vector2.UnitY;
+            dir.Normalize();
+
+            // EL ANCHO QUE PULSA (26±8 px — la respiración del conducto):
+            // 0,7..1,15 del nominal, la fase la pone el llamador.
+            float thick = 0.7f + 0.45f * MathHelper.Clamp(pulso, 0f, 1f);
+            float ancho = anchoNominal * thick;
+
+            // (1) LA FUNDA — velo violeta ancho (×1,7 — la atmósfera del haz)
+            LumenLib.Ray(batch, origenPantalla, dir, largo, ancho * 1.7f,
+                VioletaSello, 0.28f * intensidad, pulso);
+
+            // (2) EL CUERPO — el rayo dorado de la casa (velo+cuerpo+núcleo
+            //     + la boca cegadora: TODO el paquete LumenLib.Ray)
+            LumenLib.Ray(batch, origenPantalla, dir, largo, ancho,
+                OroSello, 0.85f * intensidad, pulso);
+
+            // (3) LAS CHISPAS DEL BORDE — cápsulas cortas a lo largo de la
+            //     línea con JITTER perpendicular determinista (Hash01 por
+            //     segmento y por tick-4): el borde VIVO que chispea.
+            int flick = (int)(tiempo * 15f) & 0x3FF;
+            int chispas = (int)(largo / 46f);
+            if (chispas > 2)
+            {
+                for (int i = 0; i < chispas; i++)
+                {
+                    if (VFXCore.Hash01(semilla, i, flick) < 0.55f) continue;  // viva o muerta
+                    float f = (i + 0.5f) / chispas;
+                    Vector2 p = origenPantalla + dir * (largo * f);
+                    float lado = VFXCore.Hash01(semilla, i, flick + 7) < 0.5f ? -1f : 1f;
+                    float off = ancho * (0.5f + 0.35f * VFXCore.Hash01(semilla, i, flick + 13));
+                    Vector2 normal = new(-dir.Y, dir.X);
+                    float ang = (float)Math.Atan2(dir.Y, dir.X) + MathHelper.PiOver2;
+                    Vector2 c = p + normal * (lado * off);
+                    float len = 14f + 18f * VFXCore.Hash01(semilla, i, flick + 29);
+                    VFXCore.Capsule(c, len, 4.5f, ang,
+                        PuntaOro * (0.5f * intensidad * (1f - f * 0.5f)));
+                }
+            }
+
+            // (4) EL NÚCLEO BLANCO — la vena caliente de punta a punta (la
+            //     proporción ×0,32 del LumenLib.Ray, más larga: concentra)
+            LumenLib.Ray(batch, origenPantalla + dir * 2f, dir, largo * 0.98f,
+                ancho * 0.32f, PuntaOro, 0.95f * intensidad, pulso);
+        }
+
+        /// <summary>EL PUNTO DE IMPACTO del rayo (N7b): traza el haz
+        /// contra los tiles desde el origen (pasos de 16 px, tope el
+        /// largo) y devuelve dónde TERMINA de verdad el rayo (el primer
+        /// tile sólido) — para la onda OndaLib.Shock en el suelo.</summary>
+        public static Vector2 FinDelRayo(Vector2 origen, Vector2 dir, float largo)
+        {
+            if (dir.LengthSquared() < 0.001f) return origen;
+            dir.Normalize();
+            int pasos = (int)(largo / 16f);
+            for (int i = 1; i <= pasos; i++)
+            {
+                Vector2 p = origen + dir * (16f * i);
+                int tx = (int)(p.X / 16f), ty = (int)(p.Y / 16f);
+                if (tx < 20 || tx > Main.maxTilesX - 20 || ty < 20 || ty > Main.maxTilesY - 20)
+                    return p;
+                Tile tile = Main.tile[tx, ty];
+                if (tile != null && tile.HasTile && Main.tileSolid[tile.TileType]) return p;
+            }
+            return origen + dir * largo;
+        }
     }
 
     // ======================================================================
@@ -1771,6 +1945,27 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  RETÍCULA GIRATORIA acelerando (SigiloLib) y dispara un RAYO
     //  SOSTENIDO 20 t (LumenLib.Ray) que persigue al jugador.
     //  ai[1] = edad · ai[2] = fase (0 carga / 1 rayo / 2 disipa).
+    //
+    //  v6.189 — N7: EL OJO ES UN MINION COMPLETAMENTE ANIMADO (la letra:
+    //  «en cualquier ataque donde aparecen un ojo de aethon sellado este
+    //  ojo debe ser un minion completamente animado») y su rayo es EL
+    //  RAYO CONCENTRADO DE VERDAD (la letra: «parece intentar lanzar
+    //  algo asi como un rayo concentrado, pero no lo hace (…) es como un
+    //  intento de rayo concentrado y es patetico»). EL OJO-VIVO: párpado
+    //  que PARPADEA (8 t cada ~2,4 s por Hash01), iris que RESPIRA
+    //  (1±0,08 a 1,1 Hz — el iris-sol de RuneSunRenderer.DrawSunBody),
+    //  pupila que SIGUE con SACADAS (20-40 t por Hash01, no lerp), iris
+    //  DE 7 PUNTAS en la fase del rayo (la estrella del sello, quads),
+    //  3 TRENZAS de bruma detrás (BrumaFX, deterministas) y al MORIR se
+    //  cierra y se deshace en bruma. EL RAYO (la receta del arma de
+    //  verdad — RayoConcentradoDosProjectile): FASE CARGA 36 t (la
+    //  retícula + el PUNTO DE CONVERGENCIA que crece en la pupila —
+    //  quads que se acortan hacia el centro, sonido Sellado_Rayo), FASE
+    //  RAYO 20 t (RayoConcentradoSellado: núcleo blanco + halo dorado +
+    //  chispas en el borde, ancho 26±8 PULSANDO, origen en la PUPILA y
+    //  fin con OndaLib.Shock en el suelo si toca tiles), FASE APAGADO
+    //  (el quad se CONSUME desde el ojo — punta a punta). El daño por
+    //  línea (GolpeRayo) queda INTACTO.
     // ======================================================================
     public class MiradaSelladaProjectile : ModProjectile
     {
@@ -1778,6 +1973,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         private const float T_CARGA = 36f;      // 0,6 s
         private const float T_RAYO = 20f;
+        private const float ANCHO_RAYO = 26f;   // ±8 de pulso (la letra de la casa)
 
         public override void SetDefaults()
         {
@@ -1810,26 +2006,64 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Projectile.velocity *= 0.94f;   // flota: el ojo se queda mirando
                 Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
 
+                // === LA MIRADA VIVA (c): la SACADA — cada 20-40 t la pupila
+                //     SALTA al rumbo de la presa (localAI[0] = ticks desde la
+                //     última sacada · localAI[1] = el período de ESTA sacada;
+                //     en fase rayo se avivan a cada 4 t: el ojo ENOJADO no
+                //     deja de mirar) ===
+                if (presa != null)
+                {
+                    Vector2 hacia = presa.Center - Projectile.Center;
+                    if (hacia.LengthSquared() > 1f) hacia.Normalize(); else hacia = -Vector2.UnitY;
+                    int semilla = SelladoArsenalComun.Semilla(Projectile);
+                    float perSacada = Projectile.ai[2] >= 0.5f && Projectile.ai[2] < 1.5f
+                        ? 4f   // en el rayo: refijos continuos (la ira)
+                        : 20f + 20f * VFXCore.Hash01(semilla, 21, 5);
+                    Projectile.localAI[0]++;
+                    if (Projectile.localAI[0] >= Projectile.localAI[1] + perSacada ||
+                        Projectile.localAI[1] <= 0f)
+                    {
+                        Projectile.localAI[0] = 0f;
+                        Projectile.localAI[1] = perSacada;
+                        Projectile.localAI[2] = hacia.ToRotation();   // EL SALTO (fijado)
+                    }
+                }
+
                 if (Projectile.ai[2] < 0.5f)
                 {
                     if (Projectile.ai[1] >= T_CARGA)
                     {
                         Projectile.ai[2] = 1f;
                         Projectile.netUpdate = true;
+                        // v6.189 — EL RAYO CONCENTRADO SUENA como el arma de
+                        //     verdad: el Sellado_Rayo del FSM del jefe, AQUÍ en
+                        //     la boca del ojo (antes solo un Item12 apagado)
                         if (!Main.dedServ)
-                            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item12.WithPitchOffset(-0.5f), Projectile.Center);
+                        {
+                            Terraria.Audio.SoundEngine.PlaySound(
+                                new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Sellado_Rayo")
+                                { Volume = 0.85f, MaxInstances = 2 }, Projectile.Center);
+                            Pantalla.Sacudir(4f, 0.3f, "MiradaSellada-encendido");
+                        }
                     }
                 }
                 else if (Projectile.ai[2] < 1.5f)
                 {
-                    // EL RAYO: daña por línea cada tick (los i-frames mandan)
+                    // EL RAYO: daña por línea cada tick (los i-frames mandan) —
+                    // v6.189: origen en la PUPILA (donde nace de verdad) y fin
+                    // en el punto de impacto REAL (la traza de tiles)
                     if (presa != null)
                     {
                         Vector2 dir = presa.Center - Projectile.Center;
-                        float largo = dir.Length() + 50f;
-                        if (largo > 50f)
-                            SelladoArsenalComun.GolpeRayo(Projectile, Projectile.Center,
-                                dir, largo, 24f, Projectile.damage);
+                        if (dir.LengthSquared() > 1f)
+                        {
+                            dir.Normalize();
+                            float largo = Vector2.Distance(Projectile.Center, presa.Center) + 50f;
+                            Vector2 desdePupila = Projectile.Center + dir * 14f;
+                            Vector2 fin = SelladoArsenalComun.FinDelRayo(desdePupila, dir, largo);
+                            SelladoArsenalComun.GolpeRayo(Projectile, desdePupila, dir,
+                                Vector2.Distance(desdePupila, fin) + 24f, 26f, Projectile.damage);
+                        }
                     }
                     if (Projectile.ai[1] >= T_CARGA + T_RAYO)
                     {
@@ -1860,61 +2094,170 @@ namespace AethonMod.Content.Projectiles.Jefes
             float time = Main.GlobalTimeWrappedHourly;
             Vector2 c = Projectile.Center;
             Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center);
-            Vector2 mirada = presa != null && (presa.Center - c).LengthSquared() > 1f
-                ? Vector2.Normalize(presa.Center - c) : -Vector2.UnitY;
+            int semilla = SelladoArsenalComun.Semilla(Projectile);
             int fase = (int)Projectile.ai[2];
-            // EL PÁRPADO: el ojo SE ABRE durante la carga y se apaga al final
+            // LA MIRADA FIJADA por la sacada del AI (c) — con su temblor en
+            // los 3 t tras el salto (el micro-temblor del ojo vivo)
+            float rumboFijo = Projectile.localAI[2];
+            float temblor = Projectile.localAI[0] < 3f && Projectile.localAI[1] > 0f
+                ? (1f - Projectile.localAI[0] / 3f) * 0.12f : 0f;
+            float rumboSacada = rumboFijo + temblor * MathF.Sin(time * 40f + semilla);
+            Vector2 mirada = rumboSacada.ToRotationVector2();
+            if (mirada.LengthSquared() < 0.01f) mirada = -Vector2.UnitY;
+
+            // EL PÁRPADO (a): la apertura del ojo — se ABRE durante la carga,
+            // PARPADEA vivo mientras mira (Hash01: cada ~2,4 s, 8 t de cierre)
+            // y se CIERRA al morir; en el rayo el párpado es OJO ENOJADO:
+            // abierto del todo y sin un parpadeo (la ira no parpadea)
             float abierto = fase == 0
                 ? SelladoArsenalComun.Suavizado(Projectile.ai[1] / T_CARGA)
                 : fase == 1 ? 1f
                 : MathHelper.Clamp(Projectile.timeLeft / 14f, 0f, 1f);
+            if (fase == 0)
+                abierto *= SelladoArsenalComun.ParpadeoOjo(semilla, time);
             if (abierto <= 0.03f) return;
 
-            // === 1. LA RETÍCULA GIRATORIA (la carga): el aro rúnico de la
-            //     casa que gira MÁS RÁPIDO cuanto más cerca del disparo
+            // === 1. LA RETÍCULA GIRATORIA (la carga) + EL PUNTO DE
+            //     CONVERGENCIA: las líneas de carga SE ACORTAN hacia el
+            //     centro a medida que carga (quads que convergen — la
+            //     firma del RayoConcentradoDos) ===
             VFXCore.Begin();
             if (fase == 0)
             {
                 float giro = time * (1.2f + 2.5f * (Projectile.ai[1] / T_CARGA));
                 SigiloLib.AnilloRunico(c, 62f, 24f, -0.5f, giro, 6, 0.8f, time, 2,
                     SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro, 0.9f * abierto);
+                // EL PUNTO DE CONVERGENCIA: 8 líneas radiales que nacen en el
+                // aro (62 px) y SE ACORTAN hasta la pupila con la carga
+                float prog = Projectile.ai[1] / T_CARGA;
+                float desde = 62f, hasta = 6f;
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = giro * 1.6f + i * (MathHelper.TwoPi / 8f);
+                    float r0 = MathHelper.Lerp(desde, hasta, SelladoArsenalComun.Suavizado(prog));
+                    float r1 = MathHelper.Lerp(desde + 14f, hasta + 4f, SelladoArsenalComun.Suavizado(prog));
+                    Vector2 p0 = c + ang.ToRotationVector2() * r0;
+                    Vector2 p1 = c + ang.ToRotationVector2() * r1;
+                    VFXCore.Line(p0, p1, SelladoArsenalComun.PuntaOro * (0.65f * abierto), 2.5f);
+                }
+                // EL DESTELLO que CRECE en la pupila: el punto de convergencia
+                float brillo = 0.3f + 0.7f * SelladoArsenalComun.Suavizado(prog);
+                VFXCore.Quad(c + mirada * 12f, SelladoArsenalComun.PuntaOro * (brillo * abierto), 10f + 26f * prog);
             }
             VFXCore.FlushAdditive();
 
-            // === 2. EL OJO (círculo + iris — quads, como manda la casa)
+            // === 2. LAS TRENZAS DE BRUMA (e): 3 colitas que ondean DETRÁS —
+            //     la criatura tiene cola de niebla (pantalla, determinista) ===
+            SelladoArsenalComun.TrenzasDeBruma(c, 22f, mirada, abierto, time, semilla);
+
+            // === 3. EL OJO (círculo + iris — quads, como manda la casa) ===
+            //     EL IRIS RESPIRA (b): 1±0,08 a 1,1 Hz (el late del ojo vivo)
+            float lateIris = 1f + 0.08f * MathF.Sin(time * MathHelper.TwoPi * 1.1f);
             VFXCore.AbrirAdditive();
             try
             {
                 Vector2 cs = c - Main.screenPosition;
-                // la esclerótica: disco pálido
+                // LA ESCLERÓTICA: disco pálido (la cápsula vertical de la casa)
                 VFXCore.Capsule(cs, 6f, 44f, MathHelper.PiOver2, new Color(250, 244, 230) * (0.35f * abierto));
-                // el iris: sigue la mirada (violeta de sello)
-                VFXCore.Capsule(cs + mirada * 8f, 8f, 15f, mirada.ToRotation() + MathHelper.PiOver2,
-                    SelladoArsenalComun.VioletaSello * (0.95f * abierto));
-                // la pupila: el punto oscuro que taladra
-                VFXCore.Capsule(cs + mirada * 12f, 3f, 6f, mirada.ToRotation() + MathHelper.PiOver2,
-                    new Color(30, 8, 40) * abierto);
-                // el aro dorado: el párpado del sello
+                // EL IRIS-SOL (b+d): el cuerpo del sol de la casa EN la pupila —
+                //     DrawSunBody pinta el disco de plasma (iris violeta, dorado
+                //     el limbo); en la fase del rayo SE VUELVE LA ESTRELLA DE
+                //     7 PUNTAS (la pupila del dios ENOJADO — quads del búfer)
+                Vector2 posPupila = cs + mirada * 12f;
+                if (fase == 1)
+                {
+                    // el corazón de la pupila enojada: el blanco que TALADRA
+                    // (directo al lote — la ESTRELLA va por el búfer, en 3b)
+                    VFXCore.Capsule(posPupila, 3f, 14f * lateIris, 0f,
+                        Color.White * (0.9f * abierto));
+                }
+                else
+                {
+                    // el iris normal: sigue la mirada (violeta de sello) y RESPIRA
+                    VFXCore.Capsule(cs + mirada * (8f * lateIris), 8f, 15f * lateIris,
+                        mirada.ToRotation() + MathHelper.PiOver2,
+                        SelladoArsenalComun.VioletaSello * (0.95f * abierto));
+                    // la pupila: el punto oscuro que taladra
+                    VFXCore.Capsule(cs + mirada * 12f, 3f, 6f, mirada.ToRotation() + MathHelper.PiOver2,
+                        new Color(30, 8, 40) * abierto);
+                }
+                // EL ARO DORADO: el párpado del sello (gira lento, siempre)
                 VFXCore.RingQuad(cs, 26f, time * 0.4f, SelladoArsenalComun.OroSello * (0.7f * abierto));
+                // EL PÁRPADO DE BRUMA (a): la lámina que CUBRE según la
+                // apertura — dos medios-discos violetas desde arriba y abajo
+                float cierre = 1f - abierto;
+                if (cierre > 0.02f)
+                {
+                    float alto = 24f * cierre;
+                    VFXCore.Capsule(cs + new Vector2(0f, -22f + alto * 0.5f), alto, 46f, 0f,
+                        new Color(52, 24, 84) * (0.55f * cierre));
+                    VFXCore.Capsule(cs + new Vector2(0f, 22f - alto * 0.5f), alto, 46f, 0f,
+                        new Color(52, 24, 84) * (0.55f * cierre));
+                }
             }
             finally { VFXCore.CerrarLoteSiAbierto(); }
 
-            // === 3. EL RAYO SOSTENIDO (LumenLib.Ray — la firma ElOjoQueMira)
-            if (fase == 1 && presa != null)
+            // === 3b. LA ESTRELLA DE 7 PUNTAS (d): la pupila ENOJADA va por
+            //     el BÚFER de la casa (mundo → FlushAdditive — el contrato
+            //     de VFXCore.Line/Quad: jamás dentro del lote directo) ===
+            if (fase == 1)
+            {
+                VFXCore.Begin();
+                SelladoArsenalComun.EstrellaSietePuntas(c + mirada * 12f, 16f * lateIris,
+                    time * 1.4f, abierto, time);
+                VFXCore.FlushAdditive();
+            }
+
+            // === 4. EL RAYO CONCENTRADO DE VERDAD (la receta del arma) ===
+            if (fase >= 1 && presa != null)
             {
                 Vector2 dir = presa.Center - c;
-                float largo = dir.Length() + 50f;
                 if (dir.LengthSquared() > 1f)
                 {
-                    dir = Vector2.Normalize(dir);
-                    VFXCore.AbrirAdditive();
-                    try
+                    dir.Normalize();
+                    // EL ORIGEN ES LA PUPILA (la boca del ojo de verdad)
+                    Vector2 origenPupila = c + mirada * 12f;
+                    // v6.189 — FASE APAGADO (fase 2): el rayo se CONSUME desde
+                    //     el ojo — el quad se acorta punta a punta (el frente de
+                    //     apagado CORRE hacia el impacto)
+                    float consumido = 0f;
+                    if (fase == 2)
                     {
-                        float pulso = 0.5f + 0.5f * MathF.Sin(time * 11f);
-                        LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition, dir, largo,
-                            24f, SelladoArsenalComun.CarminSello, 0.95f, pulso);
+                        float k = 1f - MathHelper.Clamp(Projectile.timeLeft / 14f, 0f, 1f);
+                        consumido = SelladoArsenalComun.Suavizado(k);
                     }
-                    finally { VFXCore.CerrarLoteSiAbierto(); }
+                    float largoTotal = Vector2.Distance(origenPupila, presa.Center) + 50f;
+                    Vector2 finReal = SelladoArsenalComun.FinDelRayo(origenPupila, dir, largoTotal);
+                    float largoReal = Vector2.Distance(origenPupila, finReal) * (1f - consumido);
+                    if (largoReal > 6f)
+                    {
+                        Vector2 origenRayo = origenPupila + dir * (Vector2.Distance(origenPupila, finReal) * consumido);
+                        float pulso = 0.5f + 0.5f * MathF.Sin(time * 11f);
+                        VFXCore.AbrirAdditive();
+                        try
+                        {
+                            SelladoArsenalComun.RayoConcentradoSellado(Main.spriteBatch,
+                                origenRayo - Main.screenPosition, dir, largoReal, ANCHO_RAYO,
+                                0.95f, pulso, semilla, time);
+                        }
+                        finally { VFXCore.CerrarLoteSiAbierto(); }
+
+                        // LA ONDA DE IMPACTO: en el punto donde el rayo TOCA
+                        //     los tiles — el Shock de la casa en el suelo (solo
+                        //     mientras arde, no en el apagado)
+                        if (fase == 1)
+                        {
+                            VFXCore.AbrirAdditive();
+                            try
+                            {
+                                float prog = (Projectile.ai[1] - T_CARGA) / T_RAYO;
+                                OndaLib.Shock(Main.spriteBatch, finReal - Main.screenPosition,
+                                    prog, 120f, SelladoArsenalComun.CarminSello, 0.5f, semilla, 8f,
+                                    OndaFalloff.Quadratic, chromatic: true);
+                            }
+                            finally { VFXCore.CerrarLoteSiAbierto(); }
+                        }
+                    }
                 }
             }
         }
@@ -1931,6 +2274,13 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  los 36 t los OCHO sueltan sus rayos (LumenLib.Ray) SIMULTÁNEOS
     //  hacia dentro, 20 t. La edad de los ojos se lee del timeLeft común
     //  (84) — todos disparan a la vez.
+    //
+    //  v6.189 — N7: CADA OJO DEL CORO es un ojo-vivo completo (la misma
+    //  cura de la Mirada): parpadeo propio (Hash01(whoAmI+i)), iris que
+    //  respira, mirada con sacadas, la estrella de 7 puntas en la fase
+    //  del rayo y sus trenzas de bruma — y sus rayos son EL RAYO
+    //  CONCENTRADO nuevo (RayoConcentradoSellado: núcleo + halo +
+    //  chispas), con el punto de impacto real contra tiles.
     // ======================================================================
     public class OchoSelladoProjectile : ModProjectile
     {
@@ -1940,6 +2290,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         private const float RADIO = 210f;
         private const float T_RETICULA = 36f;
         private const float T_RAYOS = 20f;
+        private const float ANCHO_RAYO = 18f;   // la proporción del coro (más fino)
 
         public override void SetDefaults()
         {
@@ -2006,14 +2357,38 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float ang = Projectile.ai[1] / OJOS * MathHelper.TwoPi + edad * 0.018f;
                         Vector2 objetivo = presa.Center + ang.ToRotationVector2() * RADIO;
                         Projectile.velocity = objetivo - Projectile.Center;
-                        // LOS RAYOS (36 t → 56 t): daño por línea, cada ojo el suyo
-                        if (edad >= T_RETICULA && edad < T_RETICULA + T_RAYOS)
+
+                        // v6.189 — LA MIRADA VIVA del coro: la SACADA propia
+                        //     (localAI[2] = rumbo fijado · localAI[0]/[1] = el
+                        //     reloj de la sacada; en el rayo, refijos de 4 t)
+                        Vector2 hacia = presa.Center - Projectile.Center;
+                        if (hacia.LengthSquared() > 1f) hacia.Normalize(); else hacia = -Vector2.UnitY;
+                        int semilla = SelladoArsenalComun.Semilla(Projectile) + (int)Projectile.ai[1];
+                        bool enRayo = edad >= T_RETICULA && edad < T_RETICULA + T_RAYOS;
+                        float perSacada = enRayo ? 4f : 20f + 20f * VFXCore.Hash01(semilla, 21, 5);
+                        Projectile.localAI[0]++;
+                        if (Projectile.localAI[0] >= Projectile.localAI[1] + perSacada ||
+                            Projectile.localAI[1] <= 0f)
+                        {
+                            Projectile.localAI[0] = 0f;
+                            Projectile.localAI[1] = perSacada;
+                            Projectile.localAI[2] = hacia.ToRotation();
+                        }
+
+                        // LOS RAYOS (36 t → 56 t): daño por línea, cada ojo el
+                        //     suyo — v6.189: origen en la PUPILA y fin real
+                        //     (traza contra tiles) como en la Mirada
+                        if (enRayo)
                         {
                             Vector2 dir = presa.Center - Projectile.Center;
-                            float largo = dir.Length();
-                            if (largo > 20f)
-                                SelladoArsenalComun.GolpeRayo(Projectile, Projectile.Center,
-                                    dir, largo, 18f, Projectile.damage);
+                            if (dir.LengthSquared() > 400f)
+                            {
+                                dir.Normalize();
+                                Vector2 desdePupila = Projectile.Center + dir * 8f;
+                                Vector2 fin = SelladoArsenalComun.FinDelRayo(desdePupila, dir, RADIO);
+                                SelladoArsenalComun.GolpeRayo(Projectile, desdePupila, dir,
+                                    Vector2.Distance(desdePupila, fin) + 18f, 18f, Projectile.damage);
+                            }
                         }
                     }
                     else Projectile.velocity *= 0.9f;
@@ -2054,23 +2429,60 @@ namespace AethonMod.Content.Projectiles.Jefes
                 return;
             }
 
-            // EL OJO: miniatura del ojo de la Mirada (quads, no sprites)
+            // EL OJO-VIVO DEL CORO: miniatura COMPLETA de la Mirada (quads)
             float edad = 84 - Projectile.timeLeft;
             Vector2 c = Projectile.Center;
-            Vector2 mirada = presa != null && (presa.Center - c).LengthSquared() > 1f
-                ? Vector2.Normalize(presa.Center - c) : -Vector2.UnitY;
+            int semilla = SelladoArsenalComun.Semilla(Projectile) + (int)Projectile.ai[1];
+            bool enRayo = edad >= T_RETICULA && edad < T_RETICULA + T_RAYOS;
+            // LA MIRADA FIJADA por la sacada (con su temblor de 3 t)
+            float rumboSacada = Projectile.localAI[2];
+            if (Projectile.localAI[0] < 3f && Projectile.localAI[1] > 0f)
+                rumboSacada += (1f - Projectile.localAI[0] / 3f) * 0.12f * MathF.Sin(time * 40f + semilla);
+            Vector2 mirada = rumboSacada.ToRotationVector2();
+            if (mirada.LengthSquared() < 0.01f) mirada = -Vector2.UnitY;
             float fade = edad < T_RETICULA + T_RAYOS ? 1f
                 : MathHelper.Clamp((84 - edad) / 14f, 0f, 1f);
-            if (fade <= 0.03f) return;
+
+            // EL PARPADEO PROPIO (Hash01(whoAmI+i) — la letra del coro)
+            float abierto = fade * SelladoArsenalComun.ParpadeoOjo(semilla, time);
+            if (enRayo) abierto = fade;    // el coro ENOJADO no parpadea
+            if (abierto <= 0.03f) return;
+
+            // LAS TRENZAS (e): las mini-colitas del coro (más cortas)
+            SelladoArsenalComun.TrenzasDeBruma(c, 12f, mirada, abierto, time, semilla);
 
             VFXCore.AbrirAdditive();
             try
             {
                 Vector2 cs = c - Main.screenPosition;
-                VFXCore.Capsule(cs, 4f, 22f, MathHelper.PiOver2, new Color(250, 244, 230) * (0.3f * fade));
-                VFXCore.Capsule(cs + mirada * 5f, 5f, 9f, mirada.ToRotation() + MathHelper.PiOver2,
-                    SelladoArsenalComun.VioletaSello * (0.9f * fade));
-                VFXCore.RingQuad(cs, 14f, time * 0.5f, SelladoArsenalComun.OroSello * (0.7f * fade));
+                float lateIris = 1f + 0.08f * MathF.Sin(time * MathHelper.TwoPi * 1.1f);
+                VFXCore.Capsule(cs, 4f, 22f, MathHelper.PiOver2, new Color(250, 244, 230) * (0.3f * abierto));
+                if (enRayo)
+                {
+                    // el corazón de la pupila enojada (directo al lote — la
+                    // ESTRELLA va por el búfer, tras este bloque)
+                    VFXCore.Capsule(cs + mirada * 5f, 2f, 8f * lateIris, 0f,
+                        Color.White * (0.9f * abierto));
+                }
+                else
+                {
+                    VFXCore.Capsule(cs + mirada * (5f * lateIris), 5f, 9f * lateIris,
+                        mirada.ToRotation() + MathHelper.PiOver2,
+                        SelladoArsenalComun.VioletaSello * (0.9f * abierto));
+                    VFXCore.Capsule(cs + mirada * 7f, 2.5f, 5f, mirada.ToRotation() + MathHelper.PiOver2,
+                        new Color(30, 8, 40) * abierto);
+                }
+                VFXCore.RingQuad(cs, 14f, time * 0.5f, SelladoArsenalComun.OroSello * (0.7f * abierto));
+                // EL PÁRPADO DE BRUMA (a): los medios-discos del cierre
+                float cierre = 1f - abierto;
+                if (cierre > 0.02f)
+                {
+                    float alto = 12f * cierre;
+                    VFXCore.Capsule(cs + new Vector2(0f, -11f + alto * 0.5f), alto, 24f, 0f,
+                        new Color(52, 24, 84) * (0.55f * cierre));
+                    VFXCore.Capsule(cs + new Vector2(0f, 11f - alto * 0.5f), alto, 24f, 0f,
+                        new Color(52, 24, 84) * (0.55f * cierre));
+                }
 
                 // LA RETÍCULA (36 t): la línea de aviso de la casa hacia el
                 // jugador — el chillido antes del coro
@@ -2080,21 +2492,45 @@ namespace AethonMod.Content.Projectiles.Jefes
                         presa.Center - Main.screenPosition, edad / T_RETICULA,
                         SelladoArsenalComun.CarminSello, 2.2f);
                 }
-                // EL RAYO del coro (simultáneo — la letra)
-                if (edad >= T_RETICULA && edad < T_RETICULA + T_RAYOS && presa != null)
+            }
+            finally { VFXCore.CerrarLoteSiAbierto(); }
+
+            // LA ESTRELLA DE 7 PUNTAS del coro (la pupila enojada — por el
+            // BÚFER de la casa: mundo → FlushAdditive, su propio vuelco)
+            if (enRayo)
+            {
+                float lateEstrella = 1f + 0.08f * MathF.Sin(time * MathHelper.TwoPi * 1.1f);
+                VFXCore.Begin();
+                SelladoArsenalComun.EstrellaSietePuntas(c + mirada * 5f, 9f * lateEstrella,
+                    time * 1.4f + Projectile.ai[1], abierto, time);
+                VFXCore.FlushAdditive();
+            }
+
+            // EL RAYO DEL CORO — LA RECETA NUEVA (núcleo + halo + chispas):
+            //     origen en la PUPILA y fin real contra tiles
+            if (enRayo && presa != null)
+            {
+                Vector2 dir = presa.Center - c;
+                if (dir.LengthSquared() > 400f)
                 {
-                    Vector2 dir = presa.Center - c;
-                    float largo = dir.Length();
-                    if (dir.LengthSquared() > 1f)
+                    dir.Normalize();
+                    Vector2 origenPupila = c + mirada * 5f;
+                    Vector2 finReal = SelladoArsenalComun.FinDelRayo(origenPupila, dir, RADIO);
+                    float largoReal = Vector2.Distance(origenPupila, finReal);
+                    if (largoReal > 6f)
                     {
-                        dir = Vector2.Normalize(dir);
                         float pulso = 0.5f + 0.5f * MathF.Sin(time * 10f + Projectile.ai[1]);
-                        LumenLib.Ray(Main.spriteBatch, cs, dir, largo, 15f,
-                            SelladoArsenalComun.CarminSello, 0.9f * fade, pulso);
+                        VFXCore.AbrirAdditive();
+                        try
+                        {
+                            SelladoArsenalComun.RayoConcentradoSellado(Main.spriteBatch,
+                                origenPupila - Main.screenPosition, dir, largoReal, ANCHO_RAYO,
+                                0.9f * fade, pulso, semilla, time);
+                        }
+                        finally { VFXCore.CerrarLoteSiAbierto(); }
                     }
                 }
             }
-            finally { VFXCore.CerrarLoteSiAbierto(); }
         }
     }
 

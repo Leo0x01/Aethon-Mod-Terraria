@@ -376,7 +376,10 @@ namespace AethonMod.Content.Projectiles.Grimorio
                         ModContent.DustType<global::AethonMod.Content.Dusts.PolvoEstrellaVacio>(),
                         outward * Main.rand.NextFloat(2f, 5f), 0,
                         Main.rand.NextBool(3) ? new Color(224, 176, 255) : new Color(150, 84, 235),
-                        Main.rand.NextFloat(1.1f, 1.7f));
+                        // v6.190 — LA LETRA: «cada particula individual es muy grande y
+                        // deben ser mas pequeñas, al menos un 50% mas pequeñas» — la
+                        // escala de nacimiento baja del rango 1.1-1.7 al 0.45-0.55.
+                        Main.rand.NextFloat(0.45f, 0.55f));
                     v.noGravity = true;
                 }
             }

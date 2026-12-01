@@ -8,7 +8,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Dusts
 {
     /// <summary>
-    /// PolvoEstrellaVacio — v6.189 — LA ESTRELLITA DE 7 PUNTAS DE LA QUEMADURA
+    /// PolvoEstrellaVacio — v6.190 — LA ESTRELLITA DE 7 PUNTAS DE LA QUEMADURA
     /// DEL VACÍO.
     ///
     /// LA LETRA (v6.189): «a las partículas del debuff de quemadura del vacío
@@ -17,13 +17,23 @@ namespace AethonMod.Content.Dusts
     /// moradas con diferentes tonos de morado, según como sucede en el
     /// despertar 118».
     ///
+    /// LA LETRA (v6.190): «se ve un circulo plano con la estrellita de 7 puntas
+    /// dentro, debes quitar el circulo plano y solo dejar la estrellita de 7
+    /// puntas […] disminuye el tamaño de esas particulas […] cada particula
+    /// individual es muy grande y deben ser mas pequeñas, al menos un 50% mas
+    /// pequeñas». EL CÍRCULO PLANO era el HALO gaussiano de la textura
+    /// (gen_textura_estrella7_v6189.py): eliminado — la textura ahora es la
+    /// estrella AFILADA sola (solo las 7 puntas cruzan el radio 8). Y el
+    /// tamaño: el dibujo baja de scale*0.6f a scale*0.3f (el 50 % pedido) y
+    /// los spawns nacen a 0.45-0.55 en vez de 0.7-1.4.
+    ///
     /// El PolvoVacioInvertido de la casa (el núcleo negro + halo + perla) NO
     /// se toca: lo usan el tentáculo, el aura, el cronista y el muñeco. Este
     /// es su hermano pequeño: la textura blanca de 32×32 de SIETE puntas
-    /// (gen_textura_estrella7_v6189.py, con el halo en la propia textura)
-    /// teñida por el tono de morado del polvo. Flota hacia arriba girando
-    /// despacio (como si el vacío la fuera aspirando), frena suave, se
-    /// encoge y se apaga en poco más de un segundo.
+    /// SIN halo (gen_textura_estrella7_v6189.py) teñida por el tono de morado
+    /// del polvo. Flota hacia arriba girando despacio (como si el vacío la
+    /// fuera aspirando), frena suave, se encoge y se apaga en poco más de un
+    /// segundo.
     ///
     /// Tuberías de la casa: el Update devuelve FALSE (toda la física es
     /// manual — el patrón de PolvoExpulsionJuicio) y el PreDraw devuelve
@@ -96,8 +106,15 @@ namespace AethonMod.Content.Dusts
             // verdad; un color con A=0 dibujaría aditivo.
             Color tinte = new Color(dust.color.R, dust.color.G, dust.color.B, 255) * fade;
             Vector2 pos = dust.position - Main.screenPosition;
+            // v6.190 — LA LETRA: «disminuye el tamaño de esas particulas […] cada
+            // particula individual es muy grande y deben ser mas pequeñas, al
+            // menos un 50% mas pequeñas» — el dibujo pasa de scale*0.6f a
+            // scale*0.3f: EXACTAMENTE la mitad (el 50 % pedido). El que nace a
+            // escala 0.45-0.55 (los spawns de la quemadura y la zona) ahora
+            // pinta la estrellita a ~0.14-0.17 de escala efectiva: una chispa
+            // menuda, ya no un plato.
             Main.spriteBatch.Draw(tex, pos, null, tinte, dust.rotation,
-                new Vector2(LADO * 0.5f, LADO * 0.5f), dust.scale * 0.6f,
+                new Vector2(LADO * 0.5f, LADO * 0.5f), dust.scale * 0.3f,
                 SpriteEffects.None, 0f);
             return false;
         }

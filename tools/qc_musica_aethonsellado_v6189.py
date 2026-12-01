@@ -4,7 +4,8 @@
 qc_musica_aethonsellado_v6189.py — LA PUERTA DE CALIDAD de «AETHON SELLADO» (banda sonora del jefe).
 
 Mide el ARCHIVO EXPORTADO (el ogg del mod y el wav maestro), nunca la señal interna:
-  · duración exacta (180,000 ± 0,05 s)        · pico de muestra y PICO VERDADERO 4× (≤ −1 dBFS)
+  · duración exacta (90,000 ± 0,05 s)         · pico de muestra y PICO VERDADERO 4× (≤ −1 dBFS)
+  · ANTI-CHILLIDO (motor v6.190): energía > 5 kHz vs total por ventanas de 2 s < −18 dB (todas)
   · RMS por sección (tabla; clímax ≥ intro + 2 dB)  · cresta  · correlación L/R (> 0,2)
   · energía > 19 kHz (< −60 dB relativa)      · SALTO DEL LOOP (última muestra vs primera < 2 % del pico;
     RMS de los 50 ms alrededor del corte no cae > 3 dB respecto a la media local)
@@ -21,16 +22,18 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 RAIZ = os.path.dirname(AQUI)
 from forja_sonido_v6189 import SR, decodificar
+from motor_musica_v6190 import picos_agudos_db
 
-DUR, BPM = 180.0, 96.0
-SECCIONES = [("Intro", 0, 20), ("Tema A", 20, 60), ("Tema B", 60, 100), ("Clímax", 100, 150), ("Cierre→loop", 150, 180)]
+DUR, BPM = 90.0, 96.0
+SECCIONES = [("intro_ominosa", 0, 12.5), ("sujeto_epico", 12.5, 32.5), ("desarrollo_oscuro", 32.5, 60),
+             ("climax_epico", 60, 80), ("final_vacio", 80, 90)]
 OGG = os.path.join(RAIZ, "AethonMod/Music/AethonSellado.ogg")
-WAV = "/home/z/my-project/download/Musica_AethonSellado_v6.189.wav"
-PNG = os.path.join(AQUI, "hoja_musica_aethonsellado_v6189.png")
-PNG_DESCARGA = "/home/z/my-project/download/Musica_AethonSellado_espectrograma_v6.189.png"
+WAV = "/home/z/my-project/download/Musica_AethonSellado_v6.190.wav"
+PNG = os.path.join(AQUI, "hoja_musica_aethonsellado_v6190.png")
+PNG_DESCARGA = "/home/z/my-project/download/Musica_AethonSellado_espectrograma_v6.190.png"
 # los umbrales de la puerta
 TOL_DUR, TP_MAX_DB, CLIMAX_SOBRE_INTRO_DB, CORR_MIN, AGUDOS_MAX_DB = 0.05, -1.0, 2.0, 0.2, -60.0
-SALTO_FRACCION, CAIDA_MAX_DB = 0.02, 3.0
+SALTO_FRACCION, CAIDA_MAX_DB, PICOS_AGUDOS_MAX_DB, FINAL_MAX_DB = 0.02, 3.0, -18.0, -40.0
 
 
 def db(v):
@@ -88,6 +91,12 @@ def medir(x):
         f, P = sps.welch(x[:, ch], SR, nperseg=8192)
         agudos.append(db(P[f > 19000].sum() / P.sum()))
     m["agudos_db"] = max(agudos)
+    # EL ANTI-CHILLIDO (motor v6.190): energía > 5 kHz vs total por ventanas de 2 s
+    m["picos_agudos_db"], m["picos_agudos_t"], m["picos_agudos_ventanas"] = picos_agudos_db(x)
+    # los bordes de la pista finita (90 s): arranque suave y caída al vacío
+    m["rms_final_db"] = db(rms(x[-int(0.10 * SR):]))
+    m["max_inicio"] = float(np.abs(x[:int(0.005 * SR)]).max()) / max(m["pico"], 1e-12)
+    m["max_fin"] = float(np.abs(x[-int(0.005 * SR):]).max()) / max(m["pico"], 1e-12)
     # secciones
     m["secciones"] = [(nm, t0, t1, db(rms(x[int(t0 * SR):int(t1 * SR)]))) for nm, t0, t1 in SECCIONES]
     m["climax_intro_db"] = m["secciones"][3][3] - m["secciones"][0][3]
@@ -118,7 +127,7 @@ def informe(nombre, m, es_ogg):
             fallos.append(etiqueta)
 
     print(f"\n■ {nombre}")
-    chk(abs(m["duracion"] - DUR) <= TOL_DUR, "duración exacta (180,000 ± 0,05 s)",
+    chk(abs(m["duracion"] - DUR) <= TOL_DUR, "duración exacta (90,000 ± 0,05 s)",
         f"{m['duracion']:.4f} s · {m['muestras']} muestras")
     chk(m["tp_db"] <= TP_MAX_DB, "pico verdadero 4× (≤ −1 dBFS)", f"{m['tp_db']:+.2f} dBFS")
     print(f"    pico de muestra: {m['pico_db']:+.2f} dBFS · RMS global {m['rms_db']:.2f} dBFS · "
@@ -129,10 +138,13 @@ def informe(nombre, m, es_ogg):
         f"{m['climax_intro_db']:+.2f} dB")
     chk(m["salto_fraccion"] < SALTO_FRACCION, "salto del loop: |última − primera| < 2 % del pico",
         f"máx {m['salto_muestra']:.5f} = {100 * m['salto_fraccion']:.3f} % del pico ({m['salto_db']:+.1f} dBFS)")
-    chk(m["caida_corte_db"] >= -CAIDA_MAX_DB, "RMS 50 ms del corte no cae > 3 dB vs media local",
-        f"corte {m['rms_corte_50ms_db']:.2f} · local(±250 ms) {m['rms_local_500ms_db']:.2f} · "
-        f"±1 s {m['rms_local_1s_db']:.2f} dBFS → {m['caida_corte_db']:+.2f} dB · "
-        f"|Δ| p99,9 vecindad {m['delta_p999_vecindad']:.5f}")
+    chk(m["picos_agudos_db"] < PICOS_AGUDOS_MAX_DB, "anti-chillido: > 5 kHz por ventana de 2 s (< −18 dB)",
+        f"peor {m['picos_agudos_db']:+.2f} dB en t={m['picos_agudos_t']:.1f} s · "
+        f"{len(m['picos_agudos_ventanas'])} ventanas")
+    chk(m["rms_final_db"] <= FINAL_MAX_DB, "caída al vacío: RMS últimos 100 ms (≤ −40 dBFS)",
+        f"{m['rms_final_db']:.2f} dBFS")
+    chk(m["max_inicio"] < 0.02 and m["max_fin"] < 0.02, "sin clic en los bordes (5 ms < 2 % del pico)",
+        f"inicio {100 * m['max_inicio']:.3f} % · fin {100 * m['max_fin']:.3f} %")
     print("    RMS por sección (dBFS):")
     for nm, t0, t1, v in m["secciones"]:
         print(f"      {nm:12s} {t0:6.1f}–{t1:6.1f} s   {v:7.2f}")
@@ -172,7 +184,7 @@ def hoja(x, png):
                extent=[0, dur, 0, SR / 2], cmap="magma", vmin=-100, vmax=-20, interpolation="nearest")
     axs.set_ylim(0, 16000)
     axs.set_ylabel("Hz")
-    axs.set_xlabel("segundos · el loop vuelve a 0 s")
+    axs.set_xlabel("segundos")
     axs.set_title("Espectrograma (0–16 kHz)")
     for ax in (axw, axs):
         for nm, t0, t1 in SECCIONES:
@@ -183,7 +195,7 @@ def hoja(x, png):
                     bbox=dict(boxstyle="round,pad=0.3", fc="black", alpha=0.65, ec="none"))
     axs.set_xlim(0, dur)
     fig.suptitle(f"«Aethon Sellado» — banda sonora del jefe · hoja de control · {dur:.3f} s · {BPM:.0f} BPM · "
-                 f"Re frigio/menor · archivo exportado (OGG Vorbis, 44,1 kHz estéreo)", fontsize=12)
+                 f"Re frigio/menor · v6.190 · archivo exportado (OGG Vorbis, 44,1 kHz estéreo)", fontsize=12)
     fig.savefig(png, dpi=100)
     plt.close(fig)
     return png
