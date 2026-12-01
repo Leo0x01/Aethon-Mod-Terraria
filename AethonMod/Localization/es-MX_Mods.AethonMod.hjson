@@ -23,14 +23,13 @@ Items: {
 			'''
 			✦ Un libro con la misma forma que los de la mazmorra… pero NEGRO.
 			· Se consigue: CONSAGRANDO UN TOMO DE HECHIZOS (el que vende el Mago) en el Altar de la Consagración — la única fuente
-			· Solo 1 en el inventario — y el grimorio lo quiere EN EL SUELO
-			· Sin usarlo te pueden caer más — dejan de salir cuando lo USAS y tu grimorio llega al despertar 20
+			· Conságralo TODAS las veces que quieras — sin límite por jugador — el grimorio lo quiere EN EL SUELO
 			· Devorado por debajo del despertar 20: el Despertar 20 queda pago PARA SIEMPRE
 			'''
 	}
 
 	EstrellaFugazConsagrada: {
-		DisplayName: Estrella Fugaz Consagrada
+		DisplayName: Estrella Fugaz
 		Tooltip:
 			'''
 			Una estrella fugaz que fue consagrada para ser devorada por el grimorio del eterno
@@ -49,12 +48,12 @@ No desaparece por el día
 
 	Paquete10Estrellas: {
 		DisplayName: Paquete de 10 Estrellas Fugaces Consagradas
-		Tooltip: Abre con clic derecho: 10 Estrellas Fugaces Consagradas para la mesa del despertar.
+		Tooltip: LEGADO — ya no se vende. Ábrelo con clic derecho y te dará sus 10 estrellas fugaces consagradas.
 	}
 
 	Paquete100Estrellas: {
 		DisplayName: Paquete de 100 Estrellas Fugaces Consagradas
-		Tooltip: Abre con clic derecho: 100 Estrellas Fugaces Consagradas para la mesa del despertar.
+		Tooltip: LEGADO — ya no se vende. Ábrelo con clic derecho y te dará sus 100 estrellas fugaces consagradas.
 	}
 
 	BastonDeLaGiganteRoja: {

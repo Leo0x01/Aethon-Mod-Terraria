@@ -27,14 +27,13 @@ Items: {
 			'''
 			✦ Un libro con la misma forma que los de la mazmorra… pero NEGRO.
 			· Se consigue: CONSAGRANDO UN TOMO DE HECHIZOS (el que vende el Mago) en el Altar de la Consagración — la única fuente
-			· Solo 1 en el inventario — y el grimorio lo quiere EN EL SUELO
-			· Sin usarlo te pueden caer más — dejan de salir cuando lo USAS y tu grimorio llega al despertar 20
+			· Consecrate it as many times as you want — no per-player limit; the Grimoire wants it ON THE GROUND
 			· Devorado por debajo del despertar 20: la puerta del 20 queda paga PARA SIEMPRE
 			'''
 	}
 
 	EstrellaFugazConsagrada: {
-		DisplayName: Consecrated Falling Star
+		DisplayName: Falling Star
 		Tooltip:
 			'''
 			A falling star that was consecrated to be devoured by the Eternal Grimoire
@@ -44,12 +43,12 @@ Items: {
 
 	Paquete10Estrellas: {
 		DisplayName: Pack of 10 Consecrated Falling Stars
-		Tooltip: Right-click to open: 10 Consecrated Falling Stars for the awakening table.
+		Tooltip: LEGACY — no longer sold. Right-click to open and receive its 10 consecrated falling stars.
 	}
 
 	Paquete100Estrellas: {
 		DisplayName: Pack of 100 Consecrated Falling Stars
-		Tooltip: Right-click to open: 100 Consecrated Falling Stars for the awakening table.
+		Tooltip: LEGACY — no longer sold. Right-click to open and receive its 100 consecrated falling stars.
 	}
 
 	AltarOfrendasItem: {

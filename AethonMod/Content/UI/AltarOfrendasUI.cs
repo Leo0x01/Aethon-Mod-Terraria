@@ -523,25 +523,20 @@ namespace AethonMod.Content.UI
         /// <summary>v6.186 — CONSAGRAR EL TOMO: el Tomo de Hechizos (531) se
         /// consagra como cualquier ofrenda (su coste de esencias) y el Eterno
         /// lo TRANSFORMA en el LIBRO CONSAGRADO — la única fuente del libro
-        /// (todo loot murió). Reglas: el portador no puede llevar ya uno
-        /// (el límite de 1 por inventario) ni haberlo consumido (su puerta
-        /// del 20 ya nació paga). El libro entra al inventario con su
-        /// comentario de siempre y el sello del cazador.</summary>
+        /// (todo loot murió). El libro entra al inventario con su comentario
+        /// de siempre y el sello del cazador.
+        /// v6.189 — SIN RESTRICCIÓN (la letra: «debes quitar la restriccion
+        /// sobre el libro consagrado, actualmente como ahora hay que
+        /// fabricarlo, la restriccion sobre el es innecesaria, por lo tanto
+        /// se debe poder fabricar siempre que se dese»): las dos puertas —
+        /// «ya llevas uno» y «ya lo consumiste» — murieron. Se consagra
+        /// SIEMPRE que se quiera; solo queda pagar las esencias del Tomo.</summary>
         private static void ConsagrarElTomo(Player yo, Item tomo, bool prestada)
         {
             var cazador = yo.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>();
-            if (cazador != null && cazador.LibroUsado)
-            {
-                Decir("TomoYaConsumido", ChatRojo);
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
-                return;
-            }
-            if (global::AethonMod.Content.Items.Altar.LibroCorruptoGlobalItem.LlevaElLibroPublica(yo))
-            {
-                Decir("YaLlevasElLibro", ChatRojo);
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
-                return;
-            }
+            // v6.189 — LAS DOS PUERTAS MURIERON (la letra: «se debe poder
+            //     fabricar siempre que se dese»): ni «ya lo consumiste» ni
+            //     «ya llevas uno» frenan ya la consagración del Tomo.
             int coste = Corrupto.CosteCorrupcion(tomo);
             if (Corrupto.EsenciasEnLaBolsa(yo) < coste)
             {

@@ -34,6 +34,16 @@ namespace AethonMod.Content.Items.Altar
     //  criaturas, los cofres, los libros de la mazmorra y la víspera del 19.
     //  EL SELLO DEL INVENTARIO: OnPickup rebota el libro a quien ya lleva
     //  uno o ya consumió el suyo.
+    //
+    //  v6.189 — LA RESTRICCIÓN MURIÓ (la letra: «debes quitar la restriccion
+    //  sobre el libro consagrado, actualmente como ahora hay que fabricarlo,
+    //  la restriccion sobre el es innecesaria, por lo tanto se debe poder
+    //  fabricar siempre que se dese»). La «fabricación» del libro es
+    //  CONSAGRAR UN TOMO en el altar (AltarOfrendasUI.ConsagrarElTomo): sus
+    //  dos puertas — «ya llevas uno» y «ya lo consumiste» — y el rebote del
+    //  OnPickup murieron. El libro se consagra SIEMPRE que se quiera (el
+    //  coste de esencias del Tomo queda tal cual); el grimorio solo se come
+    //  el que le sirve (por debajo del 20 y sin haberlo devorado ya).
     // ======================================================================
     public class LibroCorrupto : ModItem
     {
@@ -52,18 +62,13 @@ namespace AethonMod.Content.Items.Altar
         // lo genera tools/gen_libro_corrupto_v686.py.
     }
 
-    /// <summary>LA RECOGIDA DEL LIBRO (v6.97 — la letra nueva: «el
-    /// libro consagrado solo debe caer 1 vez […] una vez que el jugador
-    /// consume el libro consagrado este deja de aparecer en el mundo
-    /// para siempre y solo aparece para el jugador que no lo ha
-    /// consumido en multijugador y el resto que lo consumio no lo
-    /// ven»): quien ya CONSUMIÓ el suyo NI LO VE (rebota), quien ya
-    /// RECIBIÓ el suyo tampoco (la única caída ya pasó) — SOLO puede
-    /// recogerlo quien no ha recibido ninguno… o SU PROPIETARIO
-    /// recogiéndolo del suelo (lo arrojó sin querer y el Eterno aún no
-    /// lo prueba). Apenas el libro ENTRA al inventario nuevo, el
-    /// sello de LA ÚNICA CAÍDA se pone y el grimorio HABLA.</summary>
-    public class LibroCorruptoGlobalItem : GlobalItem
+        /// <summary>v6.189 — LA RECOGIDA DEL LIBRO SIN SELLO (la letra: «se
+        /// debe poder fabricar siempre que se dese»): el libro se recoge
+        /// SIEMPRE — el rebote de las v6.86/v6.97/v6.185 (quien ya llevaba
+        /// uno o ya consumió el suyo) murió con la restricción. Lo que
+        /// queda: el sello del cazador (informativo) y la palabra del
+        /// grimorio cuando el libro entra al inventario.</summary>
+        public class LibroCorruptoGlobalItem : GlobalItem
     {
         /// <summary>El campo del dueño viaja POR INSTANCIA (la regla del
         /// tML para los GlobalItem con campos: cada ejemplar del libro,
@@ -83,24 +88,12 @@ namespace AethonMod.Content.Items.Altar
         {
             try
             {
-                // v6.91 — EL LÍMITE ES DE INVENTARIO: si ya llevas tu
-                // libro, este rebota.
-                if (LlevaElLibro(player)) return false;
-
+                // v6.189 — EL SELLO MURIÓ (la letra: «debes quitar la restriccion
+                //     sobre el libro consagrado […] se debe poder fabricar siempre
+                //     que se dese»): el libro ya NO rebota — ni a quien lleva uno
+                //     (v6.91), ni a quien ya devoró el suyo (v6.185). El altar lo
+                //     fabrica sin límite y este pickup lo recoge SIEMPRE.
                 var cazador = player.GetModPlayer<Players.CazaJefesPlayer>();
-                bool esDueno = !string.IsNullOrEmpty(RecibidoPor) &&
-                    RecibidoPor == player.name;
-
-                // v6.185 — LA REGLA DEL INVENTARIO (la letra: «si ya esta
-                //     en el inventario del jugador este no sale»): quien
-                //     ya consumió el suyo tampoco lo levanta; el sello del
-                //     «recibido» YA NO BLOQUEA la recogida (los jefes son
-                //     la fuente principal: quien perdió su libro vuelve a
-                //     tener derecho). El dueño recoge el suyo del suelo.
-                if (!esDueno && cazador != null && cazador.LibroUsado)
-                    return false;
-
-                // LA ÚNICA CAÍDA queda sellada con la recogida.
                 if (cazador != null) cazador.LibroRecibido = true;
                 RecibidoPor = player.name;
 
@@ -131,7 +124,10 @@ namespace AethonMod.Content.Items.Altar
             catch { RecibidoPor = null; }
         }
 
-        /// <summary>v6.186 — LA CONSULTA PÚBLICA del «ya lo lleva encima»
+        /// <summary>v6.189 — YA NO ES UNA PUERTA (la letra: «se debe poder
+        /// fabricar siempre que se dese»): el altar ya NO la pregunta; la
+        /// consulta se conserva como utilidad pública.
+        /// <br/>v6.186 — LA CONSULTA PÚBLICA del «ya lo lleva encima»
         /// (el altar la pregunta antes de consagrar el Tomo: no se paren dos
         /// libros al mismo portador — el límite de 1 por inventario).</summary>
         public static bool LlevaElLibroPublica(Player p) => LlevaElLibro(p);

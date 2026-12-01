@@ -796,22 +796,16 @@ namespace AethonMod.Content.NPCs
                 //  ataque básico: «estas estrellas se pueden comprar a El
                 //  Cronista por 10 esencias del eterno cada estrella»): los
                 //  peldaños que visten a la estrella las exigen (1 → 1.000).
-                //  Se venden SIEMPRE (el portador abastece): un paquete de
-                //  10 por 100 esencias y otro de 100 por 1.000 — el precio
-                //  EXACTO de 10 por estrella en los dos.
+                //  v6.189 — SOLO LA ESTRELLA SUELTA A 10 (la letra: «no es
+                //  necesario que se vendan paquetes de 10 o 100 estrellas
+                //  consagradas asi que borra esos paquetes de el cronista»):
+                //  los paquetes de la v6.188 murieron de la tienda (sus
+                //  clases viven como LEGADO para las partidas guardadas).
                 // ========================================================
                 int tipoEstrella = global::AethonMod.Content.Systems.DespertarGrimorio.TipoEstrellaFugaz();
                 if (tipoEstrella > 0)
                 {
-                    // v6.188 — LA ESTRELLA SUELTA A 10 (la letra) y los PAQUETES
-                    //     como ítems (la tienda de vanilla vende 1 unidad por clic:
-                    //     «10 estrellas · 100 esencias» daba UNA — ahora el paquete
-                    //     de 10 cuesta 100 y el de 100 cuesta 1.000).
                     Poner(tipoEstrella, 10L, 1);
-                    int tipoPaquete10 = ModContent.ItemType<global::AethonMod.Content.Items.Paquete10Estrellas>();
-                    int tipoPaquete100 = ModContent.ItemType<global::AethonMod.Content.Items.Paquete100Estrellas>();
-                    Poner(tipoPaquete10, 100L, 1);     // 10 estrellas · 100 esencias
-                    Poner(tipoPaquete100, 1000L, 1);  // 100 estrellas · 1.000 esencias
                 }
 
                 // ========================================================

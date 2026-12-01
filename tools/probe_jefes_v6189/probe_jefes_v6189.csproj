@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- probe_jefes_v6189 — LA SONDA DE VERDAD: lee NPCID.Sets.ShouldBeCountedAsBoss
+       del Terraria.dll REAL de este tML (sin adivinar la lista de jefes) y la
+       imprime como tabla «NombreNPCID = id». La usa tools/sim_dialogos_devorar_v6189.py
+       para verificar la cobertura de Eco.VozJefe.* (TAREA T2, v6.189). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>probe_jefes_v6189</AssemblyName>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn></NoWarn>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="tModLoader"><HintPath>/tmp/tml/tModLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Terraria"><HintPath>/tmp/tml/Terraria.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ReLogic"><HintPath>/tmp/tml/Libraries/ReLogic/1.0.0/ReLogic.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FNA"><HintPath>/tmp/tml/Libraries/FNA/1.0.0/FNA.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

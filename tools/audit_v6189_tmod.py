@@ -101,7 +101,8 @@ firmas = [
     "DeDespertar", "AnclaSombra", "FASE_LATIGO", "TickAnio", "_sombraCuarentenaHasta",
     "ProbabilidadGigante", "AnillosDeSolDe", "EsEstrellaHija", "ContarSolLanzado",
     "SolesDesdeLaGigante", "AnillosSolaresHijosGlobalProjectile", "AvisoOjosMaxDado",
-    "AvisoNoConsagradoDado", "PaqueteDeEstrellas", "GiganteEstalla", "BrumaNovaGiganteProjectile", "ZonaEstallidoGiganteProjectile", "PolvoEstrellaVacio",
+    "AvisoNoConsagradoDado", "PaqueteDeEstrellas",  # v6.189 — LEGADO: las clases de los paquetes viven para las partidas viejas (ya NO se venden)
+    "GiganteEstalla", "BrumaNovaGiganteProjectile", "ZonaEstallidoGiganteProjectile", "PolvoEstrellaVacio",
     "BarraInteriorGlobal", "Compacto", "tomoDeEntrada",
     # LO QUE VIVE DE SIEMPRE (no-regresión)
     "FaucesGlobalNPC", "ArrancarPrimeraCena", "PrimeraCenaPendiente",
@@ -219,8 +220,8 @@ chk("Una estrella fugaz que fue consagrada para ser devorar por el grimorio del 
     or "Una estrella fugaz que fue consagrada para ser devorada por el grimorio del eterno" in es_txt, "EL TOOLTIP DE LA ESTRELLA")
 chk("★ Estrella del Grimorio (Despertar {0}): {1}" in es_txt and "★ Proxima Forma (Despertar {0}): {1}" in es_txt,
     "LA ★ EN LA TIPOGRAFÍA DE LOS HITOS (la letra: «no tienen la estrellita»)")
-chk("Abre con clic derecho: 10 Estrellas Fugaces Consagradas" in es_txt and "Abre con clic derecho: 100 Estrellas" in es_txt,
-    "LOS PAQUETES DE LA TIENDA (10 y 100 — la letra: «ambas compras solo dan 1»)")
+chk("LEGADO — ya no se vende" in es_txt and "Abre con clic derecho: 10 Estrellas Fugaces Consagradas" not in es_txt,
+    "LOS PAQUETES SON LEGADO (la letra v6.189: «no es necesario que se vendan paquetes de 10 o 100»)")
 chk("El Eterno ya te acompaña, portador" in es_txt, "LA TINTA CON GRIMORIO (la clave nueva)")
 
 # ════════════════════════════════════════════════════════════════
@@ -290,9 +291,9 @@ alma = leo("Content/Globals/AlmaEternoGlobalItem.cs")
 chk('tag["almaOfrendaEstrellas"]' in alma and "writer.Write(OfrendaEstrellas);" in alma,
     "LA PERSISTENCIA DE LAS ESTRELLAS (.plr + red)")
 cron = leo("Content/NPCs/ElCronista.cs")
-chk("Poner(tipoEstrella, 10L, 1);" in cron and "Poner(tipoPaquete10, 100L, 1);" in cron
-    and "Poner(tipoPaquete100, 1000L, 1);" in cron,
-    "LA TIENDA: la estrella a 10 y los paquetes de 10 y 100")
+chk("Poner(tipoEstrella, 10L, 1);" in cron and "tipoPaquete10" not in cron
+    and "tipoPaquete100" not in cron and "Paquete10Estrellas" not in cron,
+    "LA TIENDA: la estrella a 10 — los paquetes de 10 y 100 YA NO (la letra v6.189)")
 tor = leo("Content/Projectiles/Cosmic/TormentaNebularProjectile.cs")
 chk("bool[] nace = global::AethonMod.Content.Systems.DespertarGrimorio" in tor
     and "TipoDeLaEstrellaHija(i)" in tor, "LA IMPLOSIÓN: CADA ESTRELLA TIRA SU DADO (10 % · la gigante 1 %)")
@@ -308,9 +309,11 @@ chk("_arcosAnillo = d >= 75;" in est and "return !npc.friendly && !npc.dontTakeD
     and est.count("if (_arcosAnillo)") >= 3,
     "LOS ARCOS DESDE EL 75 (el bloque perdido v6.186 volvió bajo su if) + la PUERTA DE VANILLA (muñeco y critters)")
 efs = leo("Content/Items/EstrellaFugazConsagrada.cs")
-chk("RegisterItemAnimation" not in efs and "VFXCore.Quad" in efs and "AnilloRunico" not in efs
-    and "VFXCore.RestaurarLoteVanilla();" in efs and "Main.GlobalTimeWrappedHourly * 60f / 80f" in efs,
-    "LA ESTRELLA FUGAZ: UN FRAME · EL BRILLO DE SOLES RÚNICOS · EL TITILADO VANILLA")
+chk("RegisterItemAnimation" not in efs and "Main.itemAnimations[ItemID.FallenStar]" in efs
+    and "Main.itemFrameCounter[whoAmI]" in efs and "new Color(50, 50, 255, 50)" in efs
+    and "GetItemDrawFrame(ItemID.FallenStar" in efs and "VFXCore.Quad" in efs and "AnilloRunico" not in efs
+    and "VFXCore.RestaurarLoteVanilla();" in efs and "Main.GlobalTimeWrappedHourly * 60f / 80f" not in efs,
+    "LA ESTRELLA FUGAZ: EL ASSET DE VANILLA CON SU ANIMACIÓN (8 frames · 5 t · ping-pong por slot) · SUS 7 COPIAS · EL BRILLO DE SOLES RÚNICOS")
 import glob, os as _os
 for wav in ["GiganteNace","GiganteEncoge","GiganteFrenesi","GiganteOnda","GiganteEstalla"]:
     ruta = f"{FUENTE}/Content/Sounds/{wav}.wav"
@@ -338,8 +341,8 @@ cjp = leo("Content/Players/CazaJefesPlayer.cs")
 chk("AvisoOjosMaxDado" in cjp and "AvisoNoConsagradoDado" in cjp and "SolesDesdeLaGigante" in cjp,
     "LOS AVISOS DE UNA VEZ + EL CONTADOR (persistidos)")
 cro = leo("Content/NPCs/ElCronista.cs")
-chk("Poner(tipoEstrella, 10L, 1);" in cro and "Paquete10Estrellas" in cro and "Paquete100Estrellas" in cro,
-    "LA TIENDA: la estrella a 10 y los paquetes de 10 y 100")
+chk("Poner(tipoEstrella, 10L, 1);" in cro and "Paquete10Estrellas" not in cro and "Paquete100Estrellas" not in cro,
+    "LA TIENDA: la estrella a 10 — los paquetes YA NO (legado)")
 jef = leo("Content/Globals/JefeInteriorGlobalNPC.cs")
 chk("class BarraInteriorGlobal : GlobalBossBar" in jef and "BigProgressBarSystem.ShowText = false;" in jef
     and "Compacto(drawParams.Life)" in jef, "LA BARRA DEL INTERIOR CON TEXTO COMPACTO (GlobalBossBar)")

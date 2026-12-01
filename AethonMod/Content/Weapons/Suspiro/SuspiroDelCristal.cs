@@ -1,0 +1,106 @@
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ID;
+using Terraria.ModLoader;
+using AethonMod.Content.Projectiles.Grimorio;
+
+namespace AethonMod.Content.Weapons.Suspiro
+{
+    /// <summary>
+    /// SuspiroDelCristal — v6.189 — EL ARMA SIMPLE CON EL SONIDO RELAJANTE (T9).
+    ///
+    /// LA LETRA: «crea una nueva arma simple que dispare el mismo proyectil
+    /// basico que el grimorio del eterno, pero para esta nueva arma crea un
+    /// efecto de sonido al dispaarar, el efecto de sonido debe ser uno que a
+    /// la larga no sea molesto, ni tedioso, ni aburrido, y debe ser relajanta,
+    /// es un efecto de sonido que se debe escuchar con cada disparo de esta
+    /// nueva arma».
+    ///
+    /// EL PROYECTIL: EXACTAMENTE EstrellaGrimorioProjectile, el básico del
+    /// Grimorio — el mismo cable que GrimoireEternal.Shoot: ai[0] = 0 (el
+    /// despertar 0: la estrella violeta de corazón claro, sin anillo, sin
+    /// estallido, sin arcos), ai[1] = la semilla del disparo, velocidad 12,
+    /// cadencia 22 ticks. El proyectil NO se toca: solo se le dispara.
+    ///
+    /// EL DAÑO: fijo. El Grimorio nace en 7 y crece con el nivel, el despertar
+    /// y la reforja (ModifyWeaponDamage); esta arma NO tiene ese árbol, así que
+    /// su número es el de un arma mágica de pre-hardmode (Báculo de Agua 17,
+    /// Bastón de Rubí 17) ajustado a su cadencia más lenta y a que su única
+    /// estrella muere en la pared o en el primer enemigo: 16 cada 22 ticks.
+    ///
+    /// EL SONIDO: SuspiroDisparo.wav (la Forja, tools/sonido_suspiro_v6189.py):
+    /// una campana FM grave (220 Hz, índice bajo que se apaga) y un soplo de
+    /// ruido rosa filtrado (600–2400 Hz), ataque suave de 18 ms, cola de
+    /// 0,42 s — probada contra la fatiga (16 disparos seguidos a la cadencia
+    /// real: energía estable, sin DC, sin batidos, centroide bajo).
+    /// PitchVariance 0,03: la variación mínima que quita el «metrónomo» sin
+    /// desafinar; MaxInstances 3: la lección de la v6.152 (sin saturar).
+    /// </summary>
+    public class SuspiroDelCristal : ModItem
+    {
+        /// <summary>La cadencia del Grimorio (useTime 22). El sonido y su prueba
+        /// anti-fatiga la leen de aquí (tools/sonido_suspiro_v6189.py).</summary>
+        public const int CadenciaTicks = 22;
+
+        /// <summary>El daño fijo de la estrella.</summary>
+        public const int DanoFijo = 16;
+
+        /// <summary>La velocidad de la estrella: la del Grimorio (12).</summary>
+        public const float VelocidadEstrella = 12f;
+
+        public override string Texture => "AethonMod/Content/Weapons/Suspiro/SuspiroDelCristal";
+
+        public override void SetDefaults()
+        {
+            Item.damage = DanoFijo;
+            Item.DamageType = DamageClass.Magic;
+            Item.width = 26;
+            Item.height = 30;
+            Item.useTime = CadenciaTicks;
+            Item.useAnimation = CadenciaTicks;
+            Item.useStyle = ItemUseStyleID.HoldUp;      // como el Grimorio
+            Item.knockBack = 3f;
+            Item.noMelee = true;
+            Item.autoReuse = true;
+            Item.mana = 4;
+            Item.rare = ItemRarityID.Blue;
+            Item.value = Item.buyPrice(0, 50, 0, 0);
+            Item.shoot = ModContent.ProjectileType<EstrellaGrimorioProjectile>();
+            Item.shootSpeed = VelocidadEstrella;
+            Item.UseSound = new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/SuspiroDisparo", Terraria.Audio.SoundType.Sound)
+            {
+                Volume = 0.9f,
+                PitchVariance = 0.03f,
+                MaxInstances = 3,
+            };
+        }
+
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo fuente,
+            Vector2 posicion, Vector2 velocidad, int tipo, int dano, float retroceso)
+        {
+            if (tipo <= 0) return false;
+            // El rumbo de vanilla ya trae la velocidad (dirección × shootSpeed); sin
+            // ella (un disparo sin puntero) sale hacia el cursor a la velocidad del Grimorio.
+            Vector2 rumbo = velocidad.LengthSquared() > 0.01f
+                ? velocidad
+                : player.DirectionTo(Main.MouseWorld) * VelocidadEstrella;
+            // LA ESTRELLA BÁSICA DEL GRIMORIO (GrimoireEternal.Shoot — el cable del paquete 27):
+            // ai[0] = el nivel de despertar (0 = la básica) · ai[1] = la semilla · ai[2] = libre.
+            Projectile.NewProjectile(fuente, posicion, rumbo, tipo, dano, retroceso,
+                player.whoAmI, 0f, Main.rand.Next(1, 999999), 0f);
+            return false;   // el spawn es nuestro: UNA estrella por uso
+        }
+
+        public override void AddRecipes()
+        {
+            // LA RECETA SENCILLA (la letra: madera + esencias/estrellas): madera, cristal
+            // (el nombre) y estrellas fugaces — todo pre-hardmode, sin mesa (como los soles).
+            CreateRecipe()
+                .AddIngredient(ItemID.Wood, 10)
+                .AddIngredient(ItemID.Glass, 8)
+                .AddIngredient(ItemID.FallenStar, 6)
+                .Register();
+        }
+    }
+}

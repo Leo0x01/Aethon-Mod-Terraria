@@ -9,7 +9,7 @@
 set -u
 MOD=/home/z/my-project/mod/AethonMod
 TML=/tmp/tml
-OUT=/home/z/.verify
+OUT="${ORACULO_OUT:-/home/z/.verify}"
 mkdir -p "$OUT"
 LIB=$TML/Libraries
 f() { ls "$LIB"/$1/*/*.dll 2>/dev/null | head -1; }
@@ -58,13 +58,13 @@ if [ "${1:-}" = "--solo-csproj" ]; then exit 0; fi
 cd "$OUT"
 rm -rf obj bin
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
-/tmp/sdk/dotnet build -nologo -v:q -clp:"NoSummary;NoItemAndPropertyList" verify.csproj > /tmp/oraculo_v6189.log 2>&1
+/tmp/sdk/dotnet build -nologo -v:q -clp:"NoSummary;NoItemAndPropertyList" verify.csproj > "$OUT/oraculo.log" 2>&1
 RC=$?
-ERRORES=$(grep -c -E "error CS|error MSB" /tmp/oraculo_v6189.log)
-AVISOS=$(grep -c -E "warning CS|warning MSB" /tmp/oraculo_v6189.log)
+ERRORES=$(grep -c -E "error CS|error MSB" "$OUT/oraculo.log")
+AVISOS=$(grep -c -E "warning CS|warning MSB" "$OUT/oraculo.log")
 echo "[oráculo] rc=$RC · errores=$ERRORES · avisos=$AVISOS"
 if [ "$ERRORES" != "0" ] || [ "$AVISOS" != "0" ]; then
-  grep -E "error CS|warning CS|error MSB|warning MSB" /tmp/oraculo_v6189.log | sed -E 's#/home/z/my-project/mod/AethonMod/##' | sort -u | head -60
+  grep -E "error CS|warning CS|error MSB|warning MSB" "$OUT/oraculo.log" | sed -E 's#/home/z/my-project/mod/AethonMod/##' | sort -u | head -60
   exit 1
 fi
 echo "[oráculo] 0 ERRORES / 0 AVISOS ✔"

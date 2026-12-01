@@ -5,8 +5,8 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.UI;
 using AethonMod.Content.VFX;
-using ReLogic.Content;
 
 namespace AethonMod.Content.Items
 {
@@ -19,79 +19,150 @@ namespace AethonMod.Content.Items
     //
     //  v6.187 — EL SPRITE DE UN SOLO FRAME (la letra: «la estrella fugaz
     //  está mal: cuando la creaste usaste una tira de sprite y lo que se ve
-    //  es la tira yendo de arriba haciaabajo… además la estrella fugaz
-    //  consagrada no debe tener anillo de sol rúnico: en el suelo tiene que
-    //  verse igual que la estrella de Terraria con su mismo efecto, pero
-    //  con el borde morado y con el BRILLO DE SOLES RÚNICOS, brillo no
-    //  anillo»): el sprite REAL de Terraria (la wiki, 22×24 — su frame más
-    //  encendido) con LA SILUETA dilatada 1 px en morado oscuro DETRÁS,
-    //  centrados — UN frame, sin tira ni animación registrada. En el suelo:
-    //  el brillo del Brillo de los Soles Rúnicos (las motas de
-    //  BrilloSolarHalo) titilando lento alrededor de la estrella — sin
-    //  anillo.
+    //  es la tira yendo de arriba haciaabajo…): UN frame, sin tira ni
+    //  animación registrada (el banco E0 lo vigila).
     //
-    //  · SE COMPRA en El Cronista (10 esencias del Eterno cada una).
+    //  v6.189 — LA ESTRELLA DE VANILLA, EXACTA (la letra: «la estrella fugaz
+    //  consagrada en el suelo debe ser exactamente igual que la estrella
+    //  fugas normal de terraria incluso con su misma animacion, solo debes
+    //  añadir una capa extra de efeceto con el brillo de los soles runicos
+    //  ademas»). LOS NÚMEROS DE VANILLA (decompile del tML 2026.09.3.1):
+    //   · Main registra la animación del 75: DrawAnimationVertical(5, 8)
+    //     { PingPong = true }) — 8 frames, 5 t por frame, ping-pong.
+    //   · Main.DrawItem_GetBasics case 75: el reloj del MUNDO es el contador
+    //     POR SLOT (DrawItem_AnimateSlot(slot, 5, 8*2-1) → 75 t por ciclo:
+    //     0→7→1) y el frame sale de GetFrame(textura, itemFrameCounter[slot]).
+    //   · Main.DrawItem case 75: SIETE copias de la estrella orbitando — 4 a
+    //     8 px cada 0.25 de vuelta, color (50,50,255,50); 3 a 4 px cada
+    //     0.34, color (120,120,255,127) — con un pulso triangular de 5 s
+    //     (0.5→1.0) y la fase timeSinceItemSpawned/240 + GlobalTime*0.04;
+    //     después la estrella, con Item.GetAlpha case 75 = BLANCO PURO (es
+    //     LUZ: ignora la oscuridad) e ItemSlot.GetItemLight SIN pulso.
+    //   · Sonda por reflexión (scripts/vanilla_probe_v6189): el 75 NO está
+    //     en ItemIconPulse ni en AnimatesAsSoul — su «pulso» ES la tira.
+    //   · Item.SetDefaults1 case 75: hitbox 18×18 (la casa usaba 22×24).
+    //  Por eso el dibujo usa el ASSET de vanilla y SU animación — es la
+    //  misma por construcción — y la ÚNICA capa extra es el brillo de los
+    //  soles rúnicos (PostDrawInWorld, el de la v6.187, intacto). El PNG
+    //  propio sigue siendo de UN frame (sin tira registrada: el banco E0).
+    //
+    //  · SE COMPRA en El Cronista (10 esencias del Eterno cada una — la
+    //    letra v6.189: «no es necesario que se vendan paquetes de 10 o 100»).
     //  · ES UNA OFRENDA: se ARROJA al suelo delante del grimorio y el libro
-    //    come SOLO LAS QUE FALTAN del peldaño vivo. Nace consagrada: no pasa
-    //    por el altar.
+    //    come SOLO LAS QUE FALTAN del peldaño vivo. Nace consagrada.
     //  · NO DESAPARECE POR EL DÍA: vanilla mata al FallenStar al alba por
     //    TIPO (Item.UpdateItem: type == 75) — esta es OTRO tipo de item.
     // ======================================================================
     public class EstrellaFugazConsagrada : ModItem
     {
-        // v6.187 — SIN TIRA NI ANIMACIÓN REGISTRADA (la letra: «cuando la
-        //  creaste usaste una tira de sprite y lo que se ve es la tira yendo
-        //  de arriba hacia abajo»): el sprite es UN solo frame — la estrella
-        //  fugaz real de Terraria con su borde morado — y el titilado vive
-        //  en el suelo, por código.
         public override void SetDefaults()
         {
-            // el tamaño de vanilla (Item 75: 22×24)
-            Item.width = 22;
-            Item.height = 24;
+            // v6.189 — LA HITBOX DE VANILLA (decompile Item.SetDefaults1 case
+            // 75: width = 18; height = 18): con la misma caja, el sprite se
+            // apoya en el suelo EXACTAMENTE donde la estrella de Terraria.
+            Item.width = 18;
+            Item.height = 18;
             Item.maxStack = 9999;
             Item.rare = ItemRarityID.Quest;
             Item.value = 0;
         }
 
-        // EL BRILLO DE LOS SOLES RÚNICOS en el suelo (la letra: «en el suelo
-        // tiene que verse igual que la estrella de Terraria con su mismo
-        // efecto, pero con el borde morado y con el BRILLO DE SOLES RÚNICOS,
-        // brillo no anillo»): la receta EXACTA del BrilloSolarHalo (El
-        // Brillo de los Soles Rúnicos) — las motas cruzadas que nacen, arden
-        // y mueren alrededor del centro, titilando LENTO — alrededor de la
-        // estrella caída. Todo por el cauce de VFXCore (Quad → Flush → el
-        // lote vanilla restaurado): ningún Draw directo sin Begin (el error
-        // del client.log v6.186).
+        /// <summary>v6.189 — LA ESTRELLA DE VANILLA EN EL SUELO: dibuja el
+        /// asset de vanilla (Item_75) con SU reloj por slot, SUS siete copias
+        /// orbitando y SU luz blanca — el case 75 de Main.DrawItem, línea por
+        /// línea — y devuelve false (vanilla no dibuja nuestro PNG). Se dibuja
+        /// en el lote de vanilla, que está ABIERTO aquí (vanilla dibuja justo
+        /// después en su PreDrawInWorld): ningún End antes, ningún Begin a
+        /// mano — R21 se cumple por construcción.</summary>
+        public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor,
+            ref float rotation, ref float scale, int whoAmI)
+        {
+            if (Main.netMode == NetmodeID.Server || Main.dedServ) return false;
+            try
+            {
+                DrawAnimation animacion = Main.itemAnimations[ItemID.FallenStar];
+                if (animacion == null) return true;   // sin la animación de vanilla: que vanilla dibuje nuestro PNG
+                // R29: el asset de vanilla es LAZY — GetItemDrawFrame lo carga.
+                Main.GetItemDrawFrame(ItemID.FallenStar, out Texture2D tex, out _);
+
+                // EL RELOJ DE VANILLA (DrawItem_AnimateSlot(slot, TicksPerFrame,
+                // FrameCount*2-1) sobre el contador POR SLOT): 5 × 15 = 75 t.
+                if (++Main.itemFrameCounter[whoAmI] >= animacion.TicksPerFrame * (animacion.FrameCount * 2 - 1))
+                    Main.itemFrameCounter[whoAmI] = 0;
+                Rectangle frame = animacion.GetFrame(tex, Main.itemFrameCounter[whoAmI]);
+
+                // LA GEOMETRÍA DE Main.DrawItem (mismo origen, mismo apoyo)
+                Vector2 origen = frame.Size() / 2f;
+                Vector2 pos = Item.position - Main.screenPosition + origen
+                    + new Vector2(Item.width / 2 - origen.X, Item.height - frame.Height);
+
+                // LA LUZ: Item.GetAlpha case 75 = blanco puro + GetItemLight(75)
+                Color color = new Color(255, 255, 255, 255);
+                float esc = 1f;
+                ItemSlot.GetItemLight(ref color, ref esc, ItemID.FallenStar);
+
+                // LAS SIETE COPIAS ORBITANDO (Main.DrawItem case 75)
+                float fase = Item.timeSinceItemSpawned / 240f + Main.GlobalTimeWrappedHourly * 0.04f;
+                float pulso = Main.GlobalTimeWrappedHourly % 5f / 2.5f;
+                if (pulso >= 1f) pulso = 2f - pulso;
+                pulso = pulso * 0.5f + 0.5f;
+                for (float k = 0f; k < 1f; k += 0.25f)
+                    spriteBatch.Draw(tex, pos + new Vector2(0f, 8f).RotatedBy((k + fase) * MathHelper.TwoPi) * pulso,
+                        frame, new Color(50, 50, 255, 50), rotation, origen, scale, SpriteEffects.None, 0f);
+                for (float k = 0f; k < 1f; k += 0.34f)
+                    spriteBatch.Draw(tex, pos + new Vector2(0f, 4f).RotatedBy((k + fase) * MathHelper.TwoPi) * pulso,
+                        frame, new Color(120, 120, 255, 127), rotation, origen, scale, SpriteEffects.None, 0f);
+
+                // LA ESTRELLA — el frame animado de vanilla
+                spriteBatch.Draw(tex, pos, frame, color, rotation, origen, scale, SpriteEffects.None, 0f);
+            }
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("EstrellaFugaz.Vanilla", exRegistro);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>v6.189 — LA ESTRELLA DE VANILLA EN EL INVENTARIO: el mismo
+        /// frame animado de vanilla (el reloj del UI, GetItemDrawFrame) en
+        /// lugar de nuestro PNG estático — «el inventario debe verse también
+        /// como la estrella vanilla, salvo su etiqueta» (el tooltip dice
+        /// CONSAGRADA). El lote del UI está abierto aquí (vanilla dibuja justo
+        /// después en ItemSlot.Draw).</summary>
+        public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame,
+            Color drawColor, Color itemColor, Vector2 origin, float scale)
+        {
+            if (Main.netMode == NetmodeID.Server || Main.dedServ) return true;
+            try
+            {
+                if (Main.itemAnimations[ItemID.FallenStar] == null) return true;
+                Main.GetItemDrawFrame(ItemID.FallenStar, out Texture2D tex, out Rectangle frameVanilla);
+                spriteBatch.Draw(tex, position, frameVanilla, drawColor, 0f, frameVanilla.Size() / 2f, scale,
+                    SpriteEffects.None, 0f);
+                return false;
+            }
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("EstrellaFugaz.Inventario", exRegistro);
+                return true;
+            }
+        }
+
+        // EL BRILLO DE LOS SOLES RÚNICOS en el suelo (la letra v6.187: «en el
+        // suelo tiene que verse igual que la estrella de Terraria con su mismo
+        // efecto, pero … con el BRILLO DE SOLES RÚNICOS, brillo no anillo»):
+        // la receta EXACTA del BrilloSolarHalo — las motas cruzadas que nacen,
+        // arden y mueren alrededor del centro, titilando LENTO. v6.189: es LA
+        // ÚNICA capa extra (la letra: «solo debes añadir una capa extra de
+        // efeceto con el brillo de los soles runicos») — el titilado por código
+        // de la v6.188 murió: el titileo vive en los 8 frames de vanilla.
+        // Todo por el cauce de VFXCore (Quad → Flush → el lote vanilla
+        // restaurado): ningún Draw directo sin Begin (R21/R49).
         public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor,
             float rotation, float scale, int whoAmI)
         {
             if (Main.netMode == NetmodeID.Server || Main.dedServ) return;
-            VFXCore.CerrarLoteSiAbierto();
-            // ============================================================
-            //  v6.188 — EL TITILADO DE LA ESTRELLA DE TERRARIA (la letra: «la
-            //  estrella fugaz consagrada debe tener también el mismo brillo y
-            //  efecto que la estrella fugaz junto a su efecto brillo»): vanilla
-            //  anima su icono con 5 frames a 8 t en ping-pong (80 t ≈ 1,3 s):
-            //  la estrella se ENCIENDE y se apaga. Sin tira de sprite (la
-            //  v6.187 la retiró): el mismo titilado por código — la propia
-            //  textura de la estrella dibujada ADITIVA con un alfa que sube y
-            //  baja en ese mismo período (el brillo de la estrella caída).
-            // ============================================================
-            try
-            {
-                var texEstrella = Terraria.GameContent.TextureAssets.Item[Item.type].Value;
-                Vector2 centroP = Item.Center - Main.screenPosition;
-                float ciclo = Main.GlobalTimeWrappedHourly * 60f / 80f;   // 80 t como vanilla
-                float brillo = 0.5f + 0.5f * MathF.Sin(ciclo * MathHelper.TwoPi);
-                VFXCore.AbrirAdditive();
-                spriteBatch.Draw(texEstrella, centroP, null,
-                    new Color(255, 244, 200) * (0.55f * brillo), 0f,
-                    texEstrella.Size() * 0.5f, scale * 1.04f, SpriteEffects.None, 0f);
-                VFXCore.CerrarLoteSiAbierto();
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EstrellaFugaz.Titilado", exRegistro); }
             VFXCore.CerrarLoteSiAbierto();
             try
             {
