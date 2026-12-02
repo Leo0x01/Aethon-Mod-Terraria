@@ -442,7 +442,7 @@ chk("PixelX" not in fx and "PixelY" not in fx,
     "N9: la rejilla pixel-art MUERTA en el .fx (era la mitad del rayo)")
 fxc_vivo = next(b for k, b in bl.items() if k.endswith("HazConcentradoShader.fxc"))
 chk(len(fxc_vivo) > 7000, f"N9: el .fxc del RC2 recompilado ({len(fxc_vivo):,} B > 7.000)")
-chk(any("SuspiroDisparo.wav" in k for k in bl) and any("AethonSellado.ogg" in k for k in bl),
+chk(any("SuspiroDisparo1.wav" in k for k in bl) and any("SuspiroDisparo5.wav" in k for k in bl) and any("AethonSellado.ogg" in k for k in bl),
     "N2/N4: el suspiro nuevo + la banda sonora regenerada viven en el .tmod")
 sol = leo("Content/Projectiles/Cosmic/SolCoronadoProjectile.cs")
 chk("NubesExtra" in sol and "RadioLatente" in sol and "RuneSunRenderer.DrawSunBody" in sol,
