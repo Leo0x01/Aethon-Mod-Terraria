@@ -45,6 +45,18 @@ namespace AethonMod.Content.Projectiles.Sombras
     /// escalonados. La sombra de caza del arma sigue EXACTA (la letra de
     /// la v6.188 tocaba solo a la del despertar). La causa raíz del «no
     /// vuelve a salir» estaba en el guardián de la caza (ver AI).
+    ///
+    /// v6.191 (N7) — LA MANADA VUELVE A SALIR (la letra: «las Sombras de la
+    /// página del despertar 119 y 120 no aparecen mejora sus probabilidades
+    /// a 5% por cada ataque y recordar como debe ser su animacion y daño de
+    /// ataque, ademas revisa si tienen algun bug, ya que no aparecen»): la
+    /// manada es UN ataque — el 2 % fijo por segundo lo reparte el PRIMER
+    /// brazo (zona de 260 px) y todos rematan con el latigazo (el enemigo
+    /// que toca la cadena recibe el mismo golpe, sin repetir en el mismo
+    /// segundo); el golpe SE VE (texto de combate); el brazo nace al 45 %
+    /// de alfa (antes invisible 10 t), el doble de grueso, con anillo de
+    /// nacimiento; el latigazo dura 22-34 t (antes 10-16: un parpadeo) y
+    /// deja estela. El espejo: tools/sim_sombras_v6191.py.
     /// </summary>
     public class SombraPaginaProjectile : ModProjectile
     {
@@ -89,7 +101,8 @@ namespace AethonMod.Content.Projectiles.Sombras
         //  HOMBRO del portador. La cabeza persigue un objetivo que ORBITA al
         //  jugador (70–110 px, «respirando» ±0,9 rad) y cada 1,4–2 s —
         //  escalonado por Hash01 — LATIGA hacia el enemigo más cercano en
-        //  600 px (o hacia delante) a 320–420 px y vuelve en 10–16 ticks. La
+        //  600 px (o hacia delante) a 320–420 px y vuelve en 22–34 ticks (v6.191:
+        //  antes 10–16, un parpadeo). La
         //  cadena se resuelve por sigue-al-líder + restricción de distancia
         //  desde el hombro. EL ESPEJO 1:1 en Python (misma aritmética):
         //  tools/sim_sombra_brazos_v6189.py.
@@ -118,8 +131,8 @@ namespace AethonMod.Content.Projectiles.Sombras
         internal const float SuavizaLatigo = 0.35f;    // el suavizado 0,35 del látigo
         internal const int LatigoMinTicks = 84;        // 1,4 s …
         internal const int LatigoRangoTicks = 36;      // … hasta 2,0 s
-        internal const int LatigoVueltaMin = 10;       // vuelve en 10 …
-        internal const int LatigoVueltaRango = 6;      // … a 16 ticks
+        internal const int LatigoVueltaMin = 22;       // v6.191 (N7): vuelve en 22 …
+        internal const int LatigoVueltaRango = 12;     // … a 34 ticks (antes 10-16: un parpadeo)
         internal const int LatigoNaceEn = 20;          // el primer latigazo, no antes de 0,33 s
         internal const float AlcancePresaBrazo = 600f; // el enemigo más cercano en 600 px
         internal const float LatigoDistMin = 320f;     // el objetivo salta a 320 …
@@ -131,10 +144,27 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// como un látigo»). En false: brazo RÍGIDO a lo Doc Ock (chasquido de 88 px).</summary>
         internal const bool BrazoSeExtiendeEnElLatigazo = true;
 
+        // === v6.191 (N7) — EL DAÑO FIJO DE LA LETRA Y EL LIBRO DEL LATIGAZO ===
+        internal const int PulsoCadaTicks = 60;        // «hace daño fijo en cada segundo»
+        internal const float RadioPulso = 260f;        // … a todo enemigo a ≤260 px del portador
+        internal const float PorcentajePulso = 0.02f;  // «el 2 % de la vida máxima del enemigo»
+        internal const float AnchoTajo = 18f;          // el grosor de prueba del latigazo (px)
+        internal const int EstelaLatigoTicks = 14;     // la estela que deja el tajo al volver
+
         private readonly Vector2[] _nodo = new Vector2[NodosBrazo];
         private Vector2 _cabezaLibre;
         private bool _latigazoActivo;
         private bool _cadenaNacio;
+        private bool _latigoPrev;                      // v6.191: el latigazo del tick anterior (libro)
+        private Vector2 _rumboLatigo = Vector2.UnitX;  // v6.191: hacia dónde y hasta dónde latió
+        private float _distLatigo;
+        private int _finLatigo = -999;                 // v6.191: el tick en que volvió el último latigazo
+        /// <summary>v6.191 — EL RELOJ DE LA MANADA: en qué tick de juego recibió cada
+        /// enemigo, por última vez, el golpe fijo de ESTE dueño ([npc, dueño] →
+        /// tick). Un enemigo jamás cobra dos veces el 2 % en el mismo segundo, ni
+        /// por el pulso de zona y el latigazo a la vez, ni por dos brazos que lo
+        /// latiguen en el mismo tick (la manada es UN ataque: 2 %/s en total).</summary>
+        private static readonly int[,] _pulsoManada = new int[Main.maxNPCs, 255];
 
         public override void SendExtraAI(System.IO.BinaryWriter writer)
         {
@@ -643,6 +673,8 @@ namespace AethonMod.Content.Projectiles.Sombras
                 objetivo = dueño.Center + dir * dist;
                 suaviza = SuavizaLatigo;
                 rumboLatigo = dir;
+                _rumboLatigo = dir;                    // v6.191: el libro del latigazo (la estela)
+                _distLatigo = dist;
                 if (BrazoSeExtiendeEnElLatigazo)
                 {
                     // una CAMPANA: el segmento crece hasta (objetivo + 48)/4 y al
@@ -689,38 +721,109 @@ namespace AethonMod.Content.Projectiles.Sombras
             Projectile.Center = _nodo[NodosBrazo - 1];
             Projectile.rotation = (_nodo[NodosBrazo - 1] - _nodo[NodosBrazo - 3]).ToRotation();
 
-            // === EL DAÑO FIJO DE LA CASA (v6.188, INTACTO): cada 60 ticks (1 s
-            //     de verdad) el 2 % de la vida MÁXIMA a todo enemigo a ≤260 px
-            //     del ancla; a los 120, la QUEMADURA DEL VACÍO de 10 s (la
-            //     letra del 120: «quemadura del vacio que durara 10 segundos») ===
+            // === EL DAÑO FIJO DE LA LETRA (v6.188 · v6.191 N7) ===
+            //     «su ataque dura 5 segundos y hace daño fijo en cada segundo, el
+            //     2 % de la vida máxima del enemigo». LA MANADA ES UN SOLO ATAQUE:
+            //     el PRIMER brazo reparte el 2 % a todo enemigo a ≤260 px del
+            //     portador (pulsos en 60·120·180·240·300 = cinco = el 10 % de la
+            //     vida máxima por aparición) y TODOS los brazos rematan con el
+            //     latigazo: el enemigo cuya caja toca la cadena mientras latiga
+            //     recibe el MISMO golpe fijo — sin pasar dos veces por el mismo
+            //     enemigo en el mismo segundo (el reloj _pulsoManada, por dueño).
+            //     La v6.190 daba a cada brazo SU 2 % (4-6 brazos = 8-12 %/s, algo
+            //     que nadie llegó a ver) y el latigazo atravesaba al enemigo sin
+            //     tocarlo: de ahí el «recordar cómo debe ser su daño de ataque».
+            //     A los 120, la QUEMADURA DEL VACÍO de 10 s con cada golpe (la
+            //     letra del 120: «quemadura del vacio que durara 10 segundos»).
             TickAnio++;
-            if (TickAnio >= 60)
+            bool autoridad = Main.netMode != NetmodeID.MultiplayerClient;
+            int quemadura = QuemaduraHeredada
+                ? ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>() : 0;
+            if (IndiceBrazo == 0 && TickAnio >= PulsoCadaTicks)
             {
                 TickAnio = 0;
-                if (Main.netMode != NetmodeID.MultiplayerClient)
+                if (autoridad)
                 {
-                    int quemadura = QuemaduraHeredada
-                        ? ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>() : 0;
-                    foreach (NPC n in Main.ActiveNPCs)
+                    for (int j = 0; j < Main.maxNPCs; j++)
                     {
-                        if (n.lifeMax <= 0 || n.friendly || n.dontTakeDamage) continue;
-                        if (Vector2.DistanceSquared(n.Center, hombro) > 260f * 260f) continue;
-                        int dmg = System.Math.Max(1, (int)(n.lifeMax * 0.02f));
-                        n.life -= dmg;
-                        n.netUpdate = true;
-                        n.life = System.Math.Max(0, n.life);
-                        if (quemadura != 0) n.AddBuff(quemadura, 600);
-                        if (n.life <= 0) n.checkDead();
+                        NPC n = Main.npc[j];
+                        if (!EsHerible(n)) continue;
+                        if (Vector2.DistanceSquared(n.Center, hombro) > RadioPulso * RadioPulso) continue;
+                        GolpeFijoDeLaSombra(n, quemadura);
                     }
                 }
                 if (!Main.dedServ)
                     Sonar(SoundID.NPCHit9.WithPitchOffset(-0.25f).WithVolumeScale(0.6f), Projectile.Center);
             }
+            if (_latigazoActivo && autoridad)
+                TajoDelLatigazo(quemadura);
+
+            // === v6.191 (N7) — EL LIBRO DEL LATIGAZO: el chasquido suena UNA vez al
+            //     arrancar y, al volver, queda el tick para la ESTELA del dibujo ===
+            if (_latigazoActivo && !_latigoPrev && !Main.dedServ)
+                Sonar(SoundID.Item122.WithPitchOffset(0.18f).WithVolumeScale(0.4f), Projectile.Center);
+            if (!_latigazoActivo && _latigoPrev)
+                _finLatigo = t;   // la estela del dibujo parte de aquí (el rumbo quedó guardado arriba)
+            _latigoPrev = _latigazoActivo;
 
             // LOS 5 SEGUNDOS DE LA CASA: el pulso de los 300 corre primero
             //     (cinco pulsos = 10 %) y el brazo se apaga (timeLeft = 300
             //     también lo corta — R23: nada vive más de lo que debe)
             if (t >= 300) Projectile.Kill();
+        }
+
+        /// <summary>v6.191 (N7) — ¿Este NPC recibe el golpe fijo de la sombra? Los
+        /// mismos filtros de la casa de siempre (vida máxima, hostil, que pueda
+        /// recibir daño) más <c>immortal</c>: el muñeco de pruebas y las
+        /// criaturas de estatua inmortales no se vacían tick a tick.</summary>
+        private static bool EsHerible(NPC n)
+            => n != null && n.active && n.lifeMax > 0 && !n.friendly && !n.dontTakeDamage && !n.immortal;
+
+        /// <summary>v6.191 (N7) — EL GOLPE FIJO DE LA SOMBRA DEL DESPERTAR (la letra
+        /// de la v6.188: «hace daño fijo en cada segundo, el 2 % de la vida máxima
+        /// del enemigo»): daño directo en la autoridad — NO pasa por
+        /// Projectile.Damage ni por StrikeNPC, así que la defensa no lo recorta
+        /// y no hay inmunidad que se lo coma; un mismo enemigo no lo recibe dos
+        /// veces en <see cref="PulsoCadaTicks"/> por el mismo dueño. El número
+        /// aparece como texto de combate: sin él el golpe parecía no existir.</summary>
+        private void GolpeFijoDeLaSombra(NPC n, int quemadura)
+        {
+            int ranuraDueño = Projectile.owner & 255;
+            int ahora = unchecked((int)Main.GameUpdateCount);
+            int ultimo = _pulsoManada[n.whoAmI, ranuraDueño];
+            if (ultimo != 0 && ahora - ultimo < PulsoCadaTicks) return;   // ya cobró este segundo
+            _pulsoManada[n.whoAmI, ranuraDueño] = ahora == 0 ? -1 : ahora;
+
+            int dmg = System.Math.Max(1, (int)(n.lifeMax * PorcentajePulso));
+            n.life -= dmg;
+            n.netUpdate = true;
+            n.life = System.Math.Max(0, n.life);
+            if (quemadura != 0) n.AddBuff(quemadura, 600);
+            if (n.life <= 0) n.checkDead();
+            if (!Main.dedServ && n.active)
+                CombatText.NewText(n.Hitbox, new Color(196, 130, 255), dmg);
+        }
+
+        /// <summary>v6.191 (N7) — EL LATIGAZO GOLPEA (la letra: «recordar cómo debe
+        /// ser su animación y daño de ataque»): mientras el brazo latiga, su cadena
+        /// es una vara rígida de 320–420 px — todo enemigo cuya caja cruza uno de
+        /// sus cuatro segmentos recibe el golpe fijo. Así el brazo no vuelve a
+        /// atravesar al enemigo sin tocarlo, y alcanza lo que la zona de 260 px
+        /// no cubre: el que está a 300–400 px y ve venir el tajo, lo siente.</summary>
+        private void TajoDelLatigazo(int quemadura)
+        {
+            float punto = 0f;
+            for (int j = 0; j < Main.maxNPCs; j++)
+            {
+                NPC n = Main.npc[j];
+                if (!EsHerible(n)) continue;
+                Rectangle caja = n.Hitbox;
+                bool tocado = false;
+                for (int k = 1; k < NodosBrazo && !tocado; k++)
+                    tocado = Collision.CheckAABBvLineCollision(caja.TopLeft(), caja.Size(),
+                        _nodo[k - 1], _nodo[k], AnchoTajo, ref punto);
+                if (tocado) GolpeFijoDeLaSombra(n, quemadura);
+            }
         }
 
         /// <summary>v6.189 — el enemigo más cercano a <c>desde</c> dentro de
@@ -741,7 +844,11 @@ namespace AethonMod.Content.Projectiles.Sombras
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (DeDespertar) return false;   // v6.188: su daño es el pulso del 2 %
+            // v6.188/v6.191 (N7): el daño de la del despertar es el GOLPE FIJO del
+            //     2 %/s (GolpeFijoDeLaSombra, directo en la autoridad) — el daño
+            //     del proyectil NO se aplica por el conducto de vanilla, que lo
+            //     recortaría por defensa e inmunidad. Por eso aquí devuelve false.
+            if (DeDespertar) return false;
             if (Projectile.ai[1] != FASE_CAZA) return base.Colliding(projHitbox, targetHitbox);
             Player dueño = Main.player[Projectile.owner];
             Vector2 raiz = RaizDeSombra(dueño);
@@ -762,7 +869,14 @@ namespace AethonMod.Content.Projectiles.Sombras
 
             VFXCore.CerrarLoteSiAbierto();
             try { DrawTodo(); }
-            catch { VFXCore.CerrarLoteSiAbierto(); }
+            catch (System.Exception exDibujo)
+            {
+                // v6.191 (N7) — EL ERROR SE CUENTA: antes este catch se tragaba la
+                //     excepción en silencio y, si el dibujo fallaba, la sombra «no
+                //     aparecía» sin dejar rastro. Ahora queda en el registro.
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("SombraPagina.Dibujo", exDibujo);
+                VFXCore.CerrarLoteSiAbierto();
+            }
             VFXCore.ReabrirLoteVanilla();
             return false;
         }
@@ -967,7 +1081,16 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// SombrasLib.Alfa): el halo violeta profundo y la viva; (3) la GARRA
         /// de 3 púas — Capsule directo tras AbrirAdditive. Se sale con
         /// RestaurarLoteVanilla: jamás un End a mano. Cero sprites nuevos
-        /// (R29) y cero Main.rand (R5/R22): la única variación es Hash01.</summary>
+        /// (R29) y cero Main.rand (R5/R22): la única variación es Hash01.
+        ///
+        /// v6.191 (N7) — QUE SE VEA (la letra: «recordar cómo debe ser su
+        /// animación […] ya que no aparecen»): nace al 45 % de alfa (antes
+        /// arrancaba en 0 y era invisible los primeros ticks), el doble de
+        /// grueso (20 → 10 px), con la TINTA SALPICANDO del hombro y un
+        /// ANILLO violeta al nacer; mientras latiga el filo brilla casi al
+        /// doble y, al volver, el tajo deja una ESTELA de 14 ticks. La
+        /// disciplina de lotes es la de siempre: RingQuad dibuja DIRECTO, así
+        /// que vive en el tramo (3), con el lote aditivo ya abierto.</summary>
         private void DibujarBrazo(float tiempo, int semilla)
         {
             // v6.189 (N8) — VISIBLE DESDE EL TICK 1 y apagado SUAVE: el alpha
@@ -976,17 +1099,30 @@ namespace AethonMod.Content.Projectiles.Sombras
             //     por la EDAD de la manada (ai[2]/3), que baja igual en la
             //     red entera, quede el timeLeft en pasos o en ticks. La
             //     letra: «se quedan al rededor del jugador» — y se VEN.
+            // v6.191 (N7) — el fade-in arranca en 0,45: el brazo ya SE VE en su
+            //     primer tick y termina de encenderse en 10.
             float edadTicks = Projectile.ai[2] / 3f;
-            float nace = MathHelper.Clamp(edadTicks / 10f, 0f, 1f);
+            float nace = 0.45f + 0.55f * MathHelper.Clamp(edadTicks / 10f, 0f, 1f);
             float muere = MathHelper.Clamp((300f - edadTicks) / 15f, 0f, 1f);
             float alfa = MathHelper.Min(nace, muere);
             if (alfa <= 0.02f) return;
             Vector2 punta = _nodo[NodosBrazo - 1];
             Vector2 rumbo = (punta - _nodo[NodosBrazo - 3]).SafeNormalize(Vector2.UnitX);
+            Vector2 hombro = _nodo[0];
+
+            // v6.191 — EL LATIGAZO SE VE: el filo brilla mientras latiga (1 → 0
+            //     no hace falta: es un interruptor) y, al volver, el tajo deja
+            //     una ESTELA que se apaga en 14 ticks (1 → 0).
+            float latigo = _latigazoActivo ? 1f : 0f;
+            float estela = 0f;
+            float desdeFin = edadTicks - (float)_finLatigo;
+            if (!_latigazoActivo && _finLatigo > -900 && desdeFin >= 0f && desdeFin < EstelaLatigoTicks)
+                estela = 1f - desdeFin / EstelaLatigoTicks;
+            float nacimiento = MathHelper.Clamp(1f - edadTicks / (float)NaceBrazoEn, 0f, 1f);   // 1 → 0
 
             // LA GARRA: 3 púas que se abren y cierran — respiración DETERMINISTA
             float abre = 0.5f + 0.12f * MathF.Sin(tiempo * 3.1f + VFXCore.Hash01(semilla, 1, 9) * 6.28f);
-            float[] largoPua = { 15f, 23f, 15f };
+            float[] largoPua = { 20f, 30f, 20f };
             Vector2[] pua = new Vector2[3];
             for (int p = 0; p < 3; p++)
                 pua[p] = punta + rumbo.RotatedBy((p - 1) * abre) * largoPua[p];
@@ -997,26 +1133,50 @@ namespace AethonMod.Content.Projectiles.Sombras
             for (int k = 1; k < NodosBrazo; k++)
             {
                 float f = k / (float)(NodosBrazo - 1);
-                float grosor = MathHelper.Lerp(8f, 2.5f, f) + 4f;
+                float grosor = MathHelper.Lerp(15f, 5f, f) + 5f;   // v6.191: 20 → 10 px (antes 12 → 6,5)
                 VFXCore.Line(_nodo[k - 1], _nodo[k], tinta, grosor);
                 VFXCore.Quad(_nodo[k], tinta, grosor);   // la articulación: el tope redondo
             }
             for (int p = 0; p < 3; p++)
-                VFXCore.Line(punta, pua[p], tinta, 4.5f);
+                VFXCore.Line(punta, pua[p], tinta, 6f);
+            // v6.191 — LA TINTA SALPICA DEL HOMBRO mientras el brazo se despliega
+            if (nacimiento > 0f)
+            {
+                float pn = 1f - nacimiento;   // 0 → 1
+                for (int s = 0; s < 6; s++)
+                {
+                    float ang = VFXCore.Hash01(semilla, s, 21) * 6.28f;
+                    float lejos = 12f + 54f * pn;
+                    VFXCore.Quad(hombro + ang.ToRotationVector2() * lejos, tinta, 16f * nacimiento + 4f);
+                }
+            }
             VFXCore.FlushAlpha();   // vuelca y CIERRA su lote
 
             // === (2) EL FILO MORADO — lote ADITIVO: halo violeta + viva ===
-            Color halo = SombrasLib.Alfa(SombrasLib.Violeta, 0.20f * alfa);
-            Color viva = SombrasLib.Alfa(SombrasLib.Violeta, 0.55f * alfa);
+            float brillo = 1f + 0.8f * latigo;
+            Color halo = SombrasLib.Alfa(SombrasLib.Violeta, 0.24f * brillo * alfa);
+            Color viva = SombrasLib.Alfa(SombrasLib.Violeta, 0.62f * brillo * alfa);
             VFXCore.Begin();
             for (int k = 1; k < NodosBrazo; k++)
             {
                 float f = k / (float)(NodosBrazo - 1);
-                VFXCore.Line(_nodo[k - 1], _nodo[k], halo, MathHelper.Lerp(14f, 6f, f));
-                VFXCore.Line(_nodo[k - 1], _nodo[k], viva, MathHelper.Lerp(2.4f, 1.2f, f));
+                VFXCore.Line(_nodo[k - 1], _nodo[k], halo, MathHelper.Lerp(28f, 12f, f) * (1f + 0.35f * latigo));
+                VFXCore.Line(_nodo[k - 1], _nodo[k], viva, MathHelper.Lerp(4f, 2f, f));
             }
             for (int p = 0; p < 3; p++)
-                VFXCore.Line(punta, pua[p], viva, 2f);
+                VFXCore.Line(punta, pua[p], viva, 2.6f);
+            // v6.191 — LA ESTELA DEL TAJO: la vara de luz que el latigazo deja al volver
+            if (estela > 0f)
+            {
+                Vector2 finTajo = hombro + _rumboLatigo * _distLatigo;
+                Color estelaHalo = SombrasLib.Alfa(SombrasLib.Violeta, 0.45f * estela * alfa);
+                Color estelaViva = SombrasLib.Alfa(SombrasLib.Violeta, 0.95f * estela * alfa);
+                VFXCore.Line(hombro, finTajo, estelaHalo, 26f * estela + 4f);
+                VFXCore.Line(hombro, finTajo, estelaViva, 3f * estela + 1f);
+                for (int p = 0; p < 3; p++)
+                    VFXCore.Line(finTajo, finTajo + _rumboLatigo.RotatedBy((p - 1) * 0.5f) * 34f * estela,
+                        estelaViva, 2.5f);
+            }
             VFXCore.FlushAdditive();   // vuelca y CIERRA su lote
 
             // === (3) LAS GARRAS — dibujo DIRECTO: abre SU lote aditivo ===
@@ -1025,9 +1185,14 @@ namespace AethonMod.Content.Projectiles.Sombras
             {
                 Vector2 mid = (punta + pua[p]) * 0.5f;
                 float len = (pua[p] - punta).Length();
-                VFXCore.Capsule(mid, len * 0.6f, 5f, rumbo.RotatedBy((p - 1) * abre).ToRotation(), viva);
-                VFXCore.Capsule(pua[p], 6f, 7f, 0f, halo);
+                VFXCore.Capsule(mid, len * 0.6f, 7f, rumbo.RotatedBy((p - 1) * abre).ToRotation(), viva);
+                VFXCore.Capsule(pua[p], 9f, 9f, 0f, halo);
             }
+            // v6.191 — EL ANILLO DEL NACIMIENTO (los primeros 20 t): RingQuad dibuja
+            //     DIRECTO al lote, por eso vive aquí, con el aditivo ya abierto.
+            if (nacimiento > 0f)
+                VFXCore.RingQuad(hombro, 14f + 70f * (1f - nacimiento), 0f,
+                    SombrasLib.Alfa(SombrasLib.Violeta, 0.80f * nacimiento * alfa));
             VFXCore.RestaurarLoteVanilla();   // R49: Cerrar + Reabrir — jamás un End a mano
         }
 

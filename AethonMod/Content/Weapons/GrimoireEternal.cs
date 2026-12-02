@@ -125,8 +125,16 @@ namespace AethonMod.Content.Weapons
         //     UpdateInventory lo descuenta tick a tick: a 0 el disparador
         //     vuelve a estar armado — en la misma sesión y tras guardar/cargar.
         /// <summary>Lo que arranca el remanente al nacer una aparición: los
-        /// 300 ticks de vida de los brazos + 36.000 (10 min DESDE QUE TERMINAN).</summary>
-        internal const int CuarentenaSombraTicks = 300 + 36000;
+        /// 300 ticks de vida de los brazos + 60 (un segundo de respiro).
+        /// v6.191 (N7) — LA LETRA MANDA SOBRE LOS 10 MINUTOS («las Sombras de
+        /// la página del despertar 119 y 120 no aparecen mejora sus
+        /// probabilidades a 5% por cada ataque»): con la cuarentena de 36.300
+        /// ticks de la v6.188, «un 5 % POR CADA ATAQUE» era mentira 10 minutos
+        /// de cada 10 — tras la primera aparición NINGÚN ataque podía sacarlas.
+        /// Era la causa principal del «no aparecen». Ahora la puerta vuelve a
+        /// armarse un segundo después de que los brazos se apaguen: cada
+        /// ataque vuelve a tener de verdad su 5 %.</summary>
+        internal const int CuarentenaSombraTicks = 300 + 60;
 
         internal static float HambrePorPresa(NPC presa)
         {
@@ -495,11 +503,17 @@ namespace AethonMod.Content.Weapons
             try
             {
                 if (Item == null || Item.IsAir) return;
-                // v6.189 — EL RELOJ DE LA CUARENTENA DE LAS SOMBRAS (10 min): el
-                //     remanente baja UNO por tick; a 0 el disparador del 119/120
-                //     vuelve a estar armado. Un remanente, no un reloj absoluto:
-                //     sobrevive al guardar/cargar y a cualquier GameUpdateCount.
+                // v6.189 — EL RELOJ DE LA CUARENTENA DE LAS SOMBRAS: el remanente
+                //     baja UNO por tick; a 0 el disparador del 119/120 vuelve a
+                //     estar armado. Un remanente, no un reloj absoluto: sobrevive
+                //     al guardar/cargar y a cualquier GameUpdateCount.
+                // v6.191 (N7) — LOS SAVES DE LA v6.190 TRAÍAN 36.300: el libro
+                //     cargaba con 10 minutos de cerradura vieja y el dueño veía
+                //     «no aparecen» nada más entrar. El remanente se recorta aquí
+                //     a la cuarentena de la casa (una sola vez, al primer tick).
                 var almaCuarentena = global::AethonMod.Content.Globals.AlmaEternoGlobalItem.De(Item);
+                if (almaCuarentena != null && almaCuarentena.SombraCuarentenaRestante > CuarentenaSombraTicks)
+                    almaCuarentena.SombraCuarentenaRestante = CuarentenaSombraTicks;
                 if (almaCuarentena != null && almaCuarentena.SombraCuarentenaRestante > 0)
                     almaCuarentena.SombraCuarentenaRestante--;
                 if (Item.prefix != 0)
@@ -1003,17 +1017,24 @@ namespace AethonMod.Content.Weapons
             //     despues de activarla 1 vez la sombra de la pagina del
             //     despertar 119 y 120 para el jugador no vuelve a salir»): el
             //     remanente en ticks vive en el ALMA de ESTE libro y baja en
-            //     UpdateInventory; aquí SOLO se arma (300 de vida + 36.000
-            //     desde que terminan). Cumplido el plazo y la condición, la
-            //     sombra VUELVE A SALIR — misma sesión y tras guardar/cargar.
+            //     UpdateInventory; aquí SOLO se arma. Cumplido el plazo y la
+            //     condición, la sombra VUELVE A SALIR — misma sesión y tras
+            //     guardar/cargar.
+            // v6.191 (N7) — LA PUERTA SE ARMA SOLO SI LA MANADA NACIÓ (la letra:
+            //     «revisa si tienen algun bug, ya que no aparecen»). BUG REAL de
+            //     la v6.190: la cuarentena se armaba ANTES del bucle de
+            //     nacimiento; si el motor no tenía hueco (los 1000 slots de
+            //     Main.projectile llenos: NewProjectile devuelve 1000) la
+            //     puerta quedaba cerrada el plazo ENTERO sin que hubiera nacido
+            //     UN brazo — y el disparo devolvía false sin estrella: un clic
+            //     perdido. Ahora: se cuentan los brazos nacidos; con cero NO hay
+            //     cuarentena y el disparo sigue con la estrella.
             var almaSombra = global::AethonMod.Content.Globals.AlmaEternoGlobalItem.De(Item);
             int cuarentenaRestante = almaSombra != null ? almaSombra.SombraCuarentenaRestante : 0;
             float probSombra = cuarentenaRestante > 0 ? 0f
                 : Systems.DespertarGrimorio.ProbabilidadSombra(despertarBasico);
             if (probSombra > 0f && Main.rand.NextFloat() < probSombra)
             {
-                if (almaSombra != null)
-                    almaSombra.SombraCuarentenaRestante = CuarentenaSombraTicks;   // 5 s de vida + 10 minutos
                 // v6.189 — LOS BRAZOS DEL DOCTOR OCTOPUS (la letra: «la sombra
                 //     de la página al aparecer debe ser como los brazos mecánicos
                 //     del Doctor Octopus, El Doctor Octopus (Dr. Otto Octavius),
@@ -1028,6 +1049,7 @@ namespace AethonMod.Content.Weapons
                 bool conQuemadura = Systems.DespertarGrimorio.QuemaduraDelVacio(despertarBasico);
                 int semillaBrazos = Main.rand.Next(1, 999999);   // UN dado de la manada (viaja por SendExtraAI)
                 Vector2 hombro = player.Center + new Vector2(-player.direction * 14f, -10f);
+                int nacidos = 0;
                 for (int i = 0; i < nSombras; i++)
                 {
                     // v6.189: el brazo nace QUIETO en el hombro y la cadena lo
@@ -1050,10 +1072,17 @@ namespace AethonMod.Content.Weapons
                         sombra.TotalBrazos = nSombras;
                         sombra.SemillaBrazos = semillaBrazos;
                         Main.projectile[idxS].netUpdate = true;
+                        nacidos++;
                     }
                 }
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.2f), pos);
-                return false;
+                if (nacidos > 0)
+                {
+                    // v6.191 (N7): la cuarentena SOLO con la manada viva (los 300 t de vida + 60)
+                    if (almaSombra != null) almaSombra.SombraCuarentenaRestante = CuarentenaSombraTicks;
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.2f), pos);
+                    return false;
+                }
+                // (ningún brazo nació: sin cuarentena y el disparo sigue abajo)
             }
 
             // === LA ESTRELLA (una por disparo — la letra habla de «el

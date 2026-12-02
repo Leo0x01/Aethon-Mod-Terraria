@@ -458,10 +458,14 @@ namespace AethonMod.Content.Systems
         /// <summary>v6.185 — ¿Todo aplica QUEMADURA DEL VACÍO? (118+).</summary>
         public static bool QuemaduraDelVacio(int despertar) => despertar >= 118;
 
-        /// <summary>El porcentaje de SOMBRA DE LA PÁGINA: 119 → 3 % (4 brazos, 5 s) ·
-        /// 120 → 5 % (6 brazos, 5 s, quemadura 10 s).</summary>
+        /// <summary>v6.191 (N7) — EL PORCENTAJE DE LA SOMBRA DE LA PÁGINA (la letra:
+        /// «las Sombras de la página del despertar 119 y 120 no aparecen mejora
+        /// sus probabilidades a 5% por cada ataque»): 5 % en AMBOS peldaños, por
+        /// CADA disparo del grimorio. El 119 se había quedado en el 3 % de la
+        /// v6.185 (3 % → 120 → 5 %) y la puerta, además, seguía cerrada 10
+        /// minutos tras cada aparición: de ahí el «no aparecen».</summary>
         public static float ProbabilidadSombra(int despertar)
-            => despertar >= 120 ? 0.05f : despertar >= 119 ? 0.03f : 0f;
+            => despertar >= 119 ? 0.05f : 0f;
 
         /// <summary>v6.189 — LOS BRAZOS DEL DESPERTAR (la letra: «debe ser como los
         /// brazos mecánicos del Doctor Octopus […] se quedan al rededor del jugador»):

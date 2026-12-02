@@ -947,7 +947,13 @@ namespace AethonMod.Content.Globals
                     tag.GetInt("almaDespertar")));
                 ManifestacionVivida = tag.GetBool("almaManifestacion");
                 // v6.189 — el remanente de la cuarentena de las sombras (saves viejos: 0)
-                SombraCuarentenaRestante = System.Math.Max(0, tag.GetInt("almaSombraCuarentena"));
+                // v6.191 (N7) — RECORTADO AL PLAZO DE LA CASA: los .plr de la v6.190
+                //     traen hasta 36.300 ticks (los 10 minutos viejos); sin este
+                //     recorte el libro cargaba con 10 minutos de cerradura y las
+                //     sombras del despertar «no aparecían» nada más entrar.
+                SombraCuarentenaRestante = System.Math.Max(0, System.Math.Min(
+                    Content.Weapons.GrimoireEternal.CuarentenaSombraTicks,
+                    tag.GetInt("almaSombraCuarentena")));
                 // v6.150 — LA FORMA ETERNA DEL LIBRO (saves viejos sin las
                 // claves: el grimorio nace sin partes — la migración del
                 // jugador la rellena una sola vez).

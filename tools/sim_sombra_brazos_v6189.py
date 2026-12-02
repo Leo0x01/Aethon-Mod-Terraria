@@ -82,6 +82,7 @@ class Brazo:
         self.inicio = -1
         self.segmento = SEGMENTO
         self.nacio = False
+        self.presa = None       # v6.191 (N7): centro del enemigo más cercano en 600 px (o None: hacia delante)
         self.nodo = [jugador] * NODOS
         self.cabeza = jugador
 
@@ -107,7 +108,11 @@ class Brazo:
         rigidez, rumbo_l = 0.0, (1.0, 0.0)
         if self.latiga:
             dist = D_MIN + D_RANGO * hash01(s, i, 6)          # sin enemigos: hacia delante del jugador
-            ang2 = (0.0 if direccion > 0 else math.pi) + (hash01(s, i, 7) - 0.5) * 0.6
+            if self.presa is not None:                        # v6.191: PresaMasCercana → hacia ELLA
+                rp = norm((self.presa[0] - centro[0], self.presa[1] - centro[1]), (1.0, 0.0))
+                ang2 = math.atan2(rp[1], rp[0])
+            else:
+                ang2 = (0.0 if direccion > 0 else math.pi) + (hash01(s, i, 7) - 0.5) * 0.6
             obj = (centro[0] + math.cos(ang2) * dist, centro[1] + math.sin(ang2) * dist)
             suav = SUAV_LATIGO
             rumbo_l = (math.cos(ang2), math.sin(ang2))
