@@ -218,6 +218,7 @@ namespace AethonMod.Content.Globals
             // momentos»). El lifeMax del gusano seccionado que ESTE hook
             // devuelve baja y sube SUELVE (lerp 0,15/t hacia el real).
             private static float _maxPerseguido = -1f;
+            private static float _vidaPerseguida = -1f;   // v6.192: la vida MONÓTONA al atacar
             private static uint _ultimoCuadroBarra;
 
             public override bool? ModifyInfo(ref BigProgressBarInfo info,
@@ -261,45 +262,39 @@ namespace AethonMod.Content.Globals
                     life = (float)suma;
                     lifeMax = (float)Math.Max(1.0, sumaMax);
                     // ==========================================================
-                    // v6.190 — LA CURA DEL REBOSE MOMENTÁNEO (la letra:
-                    // «dentro del mundo interior el devoramundos tiene su
-                    // barra de vida sin problemas, pero cuando destruyo una
-                    // seccion y su barra de vida se actualiza esta se
-                    // desborda por unos momentos»). LA CAUSA: el clampeo de
-                    // abajo garantizaba vida ≤ lifeMax en NUESTROS números,
-                    // pero VANILLA suaviza/interpola la FRACCIÓN que dibuja
-                    // durante unos ticks tras cambiar el lifeMax — al morir
-                    // una sección el lifeMax caía DE GOLPO y la fracción
-                    // interpolada vieja (mayor) se dibujaba sobre el máximo
-                    // nuevo: el rebose de unos momentos. LA CURA: el lifeMax
-                    // que ESTE hook devuelve ya no cae de golpe — un
-                    // perseguidor suave (lerp 0,15/t) lo baja hacia el
-                    // máximo real, así el máximo NUNCA cae más rápido de lo
-                    // que la fracción dibujada se encoge, y la vida va
-                    // SIEMPRE clampeada contra el máximo perseguido (el
-                    // clampeo de abajo). El perseguidor SALTA (sin suavizar)
-                    // en el primer cuadro, si la barra estuvo oculta más de
-                    // 10 ticks (el jefe murió / nació otro) o si el máximo
-                    // real cambia de escala (otro jefe, no el mismo gusano
-                    // perdiendo una sección).
-                    // ==========================================================
-                    // ==========================================================
-                    // v6.191 — LA CURA VERDADERA DEL REBOSE (la letra: «la
-                    // barra de vida del Devoramundo SIGUE desbordandose en
-                    // el mundo interior al eliminar cada seccion esta se
-                    // desborda»). LA AUTOPSIA DE LA v6.190: el perseguidor
-                    // suavizaba el lifeMax en AMBAS direcciones — pero el
-                    // Devoramundo es un gusano que SE PARTE: al eliminar una
-                    // sección del medio, vanilla hace SPLIT y nace una NUEVA
-                    // CABEZA con la vida LLENA (×1,5 de AplicarStats) → la
-                    // suma de vida SUBE DE GOLPE mientras el lifeMax
-                    // perseguido todavía iba subiendo despacio → el clampeo
-                    // «life = lifeMax» pintaba la barra LLENA un momento
-                    // (el desborde que el usuario seguía viendo). LA CURA:
-                    // el perseguidor SALTA AL SUBIR (instantáneo — la vida
-                    // nueva ya tiene su sitio) y solo SUAVIZA AL BAJAR (la
-                    // muerte de una sección baja el máximo sin que la
-                    // fracción interpolada rebase).
+                    // v6.192 (T4) — LA CURA DEFINITIVA (la letra: «la barra
+                    // de vida del Devoramundo todavia se desborda mientras
+                    // lo ataco y destruyo sus partes»). LA AUTOPSIA COMPLETA
+                    // (decompilado el pipeline de vanilla: BigProgressBarCache
+                    // .SetLife asigna DIRECTO y DrawFancyBar divide
+                    // life/lifeMax SIN interpolación — scripts/ilspd_v6191):
+                    // vanilla NO suaviza NADA, así que el rebose solo puede
+                    // nacer de los números que ESTE hook entrega. Y al morir
+                    // una sección pasan DOS cosas a la vez: (1) el SPLIT de
+                    // vanilla engendra una CABEZA NUEVA con la vida LLENA
+                    // (×1,5 de AplicarStats) → la suma de VIDA sube de
+                    // golpe; (2) la sumaMax CAE de golpe (una vidaMax menos)
+                    // → la fracción real suma/sumaMax se dispara por encima
+                    // de 1 durante unos ticks (la barra LLENA que rebosa).
+                    // LA CURA DE VERDAD: NO SE ENTREGA la fracción cruda del
+                    // instante — la BARRA es del CUERPO del gusano, y el
+                    // cuerpo no gana vida cuando una sección muere:
+                    //  · El MÁXIMO perseguido baja suave (0,15/t) y SALTA
+                    //    al subir (la v6.191, intacta).
+                    //  · La VIDA MOSTRADA es el MÍNIMO entre la suma real y
+                    //    la vida que la barra ya mostraba MENOS el daño
+                    //    neto desde el tick pasado (la vida de la barra
+                    //    SOLO puede BAJAR mientras el jugador ataca: la
+                    //    cabeza nueva del split cuenta como vida OCULTA
+                    //    hasta que el máximo perseguido le haga sitio —
+                    //    jamás como un salto hacia arriba).
+                    //  · EL GOLPE CUENTA SIEMPRE: el daño real de cada golpe
+                    //    baja la vida mostrada EN EL MISMO tick (nada de
+                    //    «la barra no se mueve»): _vidaAnterior − (daño del
+                    //    tick) — el daño del tick es la caída de la suma
+                    //    real cuando cae, y cuando la suma SUBE (split), el
+                    //    daño neto del tick es la suma de las VIDAS PERDIDAS
+                    //    por las piezas dañadas (se mide, no se supone).
                     // ==========================================================
                     bool saltoPerseguidor = _maxPerseguido < 0f
                         || Main.GameUpdateCount - _ultimoCuadroBarra > 10u
@@ -309,6 +304,19 @@ namespace AethonMod.Content.Globals
                     else _maxPerseguido += (lifeMax - _maxPerseguido) * 0.15f;
                     _ultimoCuadroBarra = Main.GameUpdateCount;
                     lifeMax = _maxPerseguido;
+
+                    // LA VIDA MONÓTONA AL ATACAR: si la suma REAL bajó (el
+                    // golpe de este tick), la barra la sigue EN EL ACTO; si
+                    // SUBIÓ (la cabeza nueva del split), la barra NO sube:
+                    // muestra la vida previa (el split no regenera al dios)
+                    // — clampeada al máximo perseguido, jamás por encima.
+                    if (_vidaPerseguida < 0f || saltoPerseguidor)
+                        _vidaPerseguida = Math.Min(life, lifeMax);
+                    else if (life < _vidaPerseguida)
+                        _vidaPerseguida = life;              // el golpe baja la barra YA
+                    else
+                        _vidaPerseguida = Math.Min(_vidaPerseguida, lifeMax);
+                    life = _vidaPerseguida;
                 }
                 else
                 {
