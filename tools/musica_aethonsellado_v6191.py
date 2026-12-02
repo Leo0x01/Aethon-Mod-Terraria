@@ -54,14 +54,16 @@ EQ = {"cuer": dict(agudos=(7000.0, -4.0), graves=(120.0, -2.0)),
 OBJETIVO_LUFS = -14.0
 
 # ── la dinámica entre secciones (dB por banco; el clímax es la referencia 0) ──
+# El tema va 1 dB por debajo de su primer mezclado: el QC exige clímax ≥ tema + 2 dB y el
+# segundo render dio +1,8 dB. El tema conserva todos sus elementos; solo cede el puesto.
 DINAMICA = {
-    "bat":  dict(despierta=-3.0, tema=-2.0, vacio=-5.0, climax=0.0, silencio=-1.0),
-    "bajo": dict(despierta=-1.0, tema=-2.0, vacio=-3.0, climax=0.0, silencio=-4.0),
-    "cuer": dict(despierta=-6.0, tema=-2.5, vacio=-4.0, climax=0.0, silencio=-6.0),
-    "meta": dict(despierta=-8.0, tema=-2.5, vacio=-8.0, climax=0.0, silencio=-8.0),
-    "coro": dict(despierta=-4.0, tema=-2.5, vacio=-3.0, climax=0.0, silencio=-5.0),
-    "arpa": dict(despierta=-3.0, tema=-3.0, vacio=-3.0, climax=0.0, silencio=-2.0),
-    "fx":   dict(despierta=-2.0, tema=-2.0, vacio=-1.0, climax=0.0, silencio=-1.0),
+    "bat":  dict(despierta=-3.0, tema=-3.0, vacio=-5.0, climax=0.0, silencio=-1.0),
+    "bajo": dict(despierta=-1.0, tema=-3.0, vacio=-3.0, climax=0.0, silencio=-4.0),
+    "cuer": dict(despierta=-6.0, tema=-3.5, vacio=-4.0, climax=0.0, silencio=-6.0),
+    "meta": dict(despierta=-8.0, tema=-3.5, vacio=-8.0, climax=0.0, silencio=-8.0),
+    "coro": dict(despierta=-4.0, tema=-3.5, vacio=-3.0, climax=0.0, silencio=-5.0),
+    "arpa": dict(despierta=-3.0, tema=-4.0, vacio=-3.0, climax=0.0, silencio=-2.0),
+    "fx":   dict(despierta=-2.0, tema=-3.0, vacio=-1.0, climax=0.0, silencio=-1.0),
 }
 APAGADO_FINAL = dict(bajo=-10.0, cuer=-12.0, coro=-12.0, arpa=-10.0, fx=-8.0)   # los 2 últimos compases se apagan
 

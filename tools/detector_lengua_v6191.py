@@ -267,7 +267,8 @@ def _seguir(Mdb, C, N):
     cts = np.take_along_axis(vecC, idx[..., None], axis=2)[..., 0]
     base = fk[1:kmax - 1].copy()
     base[0] = fk[1]                        # el bin 1 se mide contra sí mismo: sin log2(1/0)
-    rel = 1200.0 * np.log2((fk[kb] * 2.0 ** (cts / 1200.0)) / base[None, :])
+    with np.errstate(divide="ignore"):     # el vecino más fuerte puede ser el bin 0 (0 Hz): rel = −inf
+        rel = 1200.0 * np.log2((fk[kb] * 2.0 ** (cts / 1200.0)) / base[None, :])   # = «no quieto»; mismos valores, sin aviso
     return (np.pad(lvl, ((0, 0), (1, 1))).astype(np.float32),
             np.pad(rel, ((0, 0), (1, 1))).astype(np.float32))
 

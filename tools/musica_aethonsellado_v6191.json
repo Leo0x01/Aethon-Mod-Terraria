@@ -2870,65 +2870,65 @@
  "dur_s": 76.8,
  "sonoridad": {
   "lufs": -14.3,
-  "lra": 6.8,
+  "lra": 6.7,
   "pico_real_db": -0.8
  },
  "master": {
-  "lufs": -14.3,
+  "lufs": -14.2,
   "lra": 7.6,
-  "pico_real_db": -0.9999999999999976,
+  "pico_real_db": -1.0000000000000007,
   "pasadas": 3,
   "muestras_recortadas": 0,
   "reduccion_compresor_db": 6.303906916599924,
-  "reduccion_limitador_db": 2.410418451639031,
-  "tiempo_limitado_pct": 0.4505815593235636
+  "reduccion_limitador_db": 2.610418451470684,
+  "tiempo_limitado_pct": 0.5741699664940603
  },
  "dinamica": {
   "bat": {
    "despierta": -3.0,
-   "tema": -2.0,
+   "tema": -3.0,
    "vacio": -5.0,
    "climax": 0.0,
    "silencio": -1.0
   },
   "bajo": {
    "despierta": -1.0,
-   "tema": -2.0,
+   "tema": -3.0,
    "vacio": -3.0,
    "climax": 0.0,
    "silencio": -4.0
   },
   "cuer": {
    "despierta": -6.0,
-   "tema": -2.5,
+   "tema": -3.5,
    "vacio": -4.0,
    "climax": 0.0,
    "silencio": -6.0
   },
   "meta": {
    "despierta": -8.0,
-   "tema": -2.5,
+   "tema": -3.5,
    "vacio": -8.0,
    "climax": 0.0,
    "silencio": -8.0
   },
   "coro": {
    "despierta": -4.0,
-   "tema": -2.5,
+   "tema": -3.5,
    "vacio": -3.0,
    "climax": 0.0,
    "silencio": -5.0
   },
   "arpa": {
    "despierta": -3.0,
-   "tema": -3.0,
+   "tema": -4.0,
    "vacio": -3.0,
    "climax": 0.0,
    "silencio": -2.0
   },
   "fx": {
    "despierta": -2.0,
-   "tema": -2.0,
+   "tema": -3.0,
    "vacio": -1.0,
    "climax": 0.0,
    "silencio": -1.0
@@ -2943,8 +2943,8 @@
  },
  "ogg": {
   "ruta": "AethonMod/Music/AethonSellado.ogg",
-  "md5": "5d9bd552752e2cb5cdb826753b84c0c3",
-  "bytes": 1265291
+  "md5": "6b258b3b4d44951f2b7216c78ea433a1",
+  "bytes": 1265711
  },
  "buses": {
   "bat": 0.2427968680858612,

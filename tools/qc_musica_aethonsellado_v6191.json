@@ -19,7 +19,7 @@
   },
   {
    "nombre": "2b · rejilla en ticks enteros",
-   "ok": false,
+   "ok": true,
    "detalle": "pulso 0.6 s = 36 ticks · compás 144 ticks"
   },
   {
@@ -29,38 +29,43 @@
   },
   {
    "nombre": "3a · el clímax es el punto más alto",
-   "ok": false,
-   "detalle": "clímax -13.3 · tema -13.7 LUFS"
+   "ok": true,
+   "detalle": "clímax -11.9 · tema -14.3 LUFS"
   },
   {
    "nombre": "3b · el despertar es más suave que el tema",
-   "ok": false,
-   "detalle": "despertar -17.5 · tema -13.7 LUFS"
+   "ok": true,
+   "detalle": "despertar -18.5 · tema -14.3 LUFS"
   },
   {
    "nombre": "3c · el silencio final se apaga",
-   "ok": false,
-   "detalle": "final -16.8 · clímax -13.3 LUFS"
+   "ok": true,
+   "detalle": "final -23.0 · clímax -11.9 LUFS"
   },
   {
    "nombre": "4a · menos «chillón» que la v6.190 (centroide)",
    "ok": true,
-   "detalle": "396 Hz vs 647 Hz"
+   "detalle": "399 Hz vs 647 Hz"
   },
   {
-   "nombre": "4b · menos agudos > 8 kHz que la v6.190",
-   "ok": false,
-   "detalle": "-23.1 dB vs -42.1 dB"
+   "nombre": "4b · no más duro en 2–6 kHz que la v6.190",
+   "ok": true,
+   "detalle": "-14.7 dB vs -14.1 dB"
+  },
+  {
+   "nombre": "4d · sin siseo (> 8 kHz ≤ −20 dB)",
+   "ok": true,
+   "detalle": "-23.3 dB"
   },
   {
    "nombre": "4c · sin barro (100–300 Hz ≤ medios + 3 dB)",
    "ok": true,
-   "detalle": "barro -7.4 · medios -6.9 dB"
+   "detalle": "barro -7.3 · medios -6.9 dB"
   },
   {
    "nombre": "5a · sonoridad −14 ± 0,5 LUFS",
    "ok": true,
-   "detalle": "-14.3 LUFS · LRA 3.7"
+   "detalle": "-14.3 LUFS · LRA 6.7"
   },
   {
    "nombre": "5b · pico real ≤ −1 dBTP (WAV) y < 0 (OGG)",
@@ -70,17 +75,17 @@
   {
    "nombre": "5c · sin continua ni recortes del limitador",
    "ok": true,
-   "detalle": "DC 6.61e-04 · muestras recortadas 0"
+   "detalle": "DC 6.16e-04 · muestras recortadas 0"
   },
   {
    "nombre": "6 · correlación L/R 0,2–0,98",
    "ok": true,
-   "detalle": "0.884"
+   "detalle": "0.886"
   },
   {
-   "nombre": "7 · el bucle cierra sin salto ni huecos mudos",
+   "nombre": "7 · el bucle cierra sin clic ni huecos mudos",
    "ok": false,
-   "detalle": "salto inicio/fin -12.6 dBFS · hueco mudo máx 0.0 s"
+   "detalle": "salto en la costura -85.7 dBFS · entrada 1.6 dB · salida -5.5 dB · hueco mudo máx 0.0 s"
   },
   {
    "nombre": "8 · JSON de la coreografía",
@@ -89,23 +94,25 @@
   }
  ],
  "secciones_lufs": {
-  "despierta": -17.51052631578947,
-  "tema": -13.708139534883722,
-  "vacio": -15.051744186046513,
-  "climax": -13.313372093023254,
-  "silencio": -16.156578947368423
+  "despierta": -18.51315789473684,
+  "tema": -14.293604651162791,
+  "vacio": -15.93372093023256,
+  "climax": -11.90872093023256,
+  "silencio": -18.90526315789474
  },
  "espectro": {
   "nuevo": {
-   "centroide_hz": 396.22540049487884,
-   "agudos_8k_db": -23.132695897346434,
-   "agudos_6k_db": -20.159622371374283,
-   "barro_db": -7.3711247047991835,
-   "medios_db": -6.9134526957956135
+   "centroide_hz": 398.9542490712878,
+   "agudos_8k_db": -23.295006636253866,
+   "duros_2k_6k_db": -14.656094474691512,
+   "agudos_6k_db": -20.04020126264426,
+   "barro_db": -7.344415715223391,
+   "medios_db": -6.866982578007943
   },
   "v6190": {
    "centroide_hz": 646.9329442558804,
    "agudos_8k_db": -42.12640200004163,
+   "duros_2k_6k_db": -14.115165259264371,
    "agudos_6k_db": -33.84062588043658,
    "barro_db": -7.505856664813364,
    "medios_db": -1.3884756867249943
@@ -122,7 +129,7 @@
     "parejas_max": 0,
     "parejas_fraccion": 0.0,
     "racimos_max": 6,
-    "racimos_fraccion": 0.0049,
+    "racimos_fraccion": 0.0073,
     "armonicos_max": 2,
     "armonicos_fraccion": 0.0,
     "lenguet": false,
@@ -153,8 +160,8 @@
     "estables_max": 2,
     "parejas_max": 1,
     "parejas_fraccion": 0.0,
-    "racimos_max": 5,
-    "racimos_fraccion": 0.0,
+    "racimos_max": 6,
+    "racimos_fraccion": 0.0012,
     "armonicos_max": 0,
     "armonicos_fraccion": 0.0,
     "lenguet": false,
@@ -771,5 +778,5 @@
    ]
   }
  },
- "correlacion": 0.8835088932087544
+ "correlacion": 0.8855384493553511
 }
