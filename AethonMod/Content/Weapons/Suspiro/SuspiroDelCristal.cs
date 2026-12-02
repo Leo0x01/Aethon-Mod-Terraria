@@ -76,12 +76,38 @@ namespace AethonMod.Content.Weapons.Suspiro
             Item.value = Item.buyPrice(0, 50, 0, 0);
             Item.shoot = ModContent.ProjectileType<EstrellaGrimorioProjectile>();
             Item.shootSpeed = VelocidadEstrella;
-            Item.UseSound = new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/SuspiroDisparo", Terraria.Audio.SoundType.Sound)
+            // v6.192 (T3) — LAS CINCO VOCES DEL SUSPIRO (la letra: «es raro y
+            //     aburrido, ademas siempre es el mismo, hacer que esa arma
+            //     tenga al menos 5 sonidos diferentes que vaya siendo usados
+            //     de forma aleatoria»): el UseSound FIJO de UN archivo MUERE
+            //     — el sonido se elige AL AZAR en cada disparo (UseItem,
+            //     abajo). SuspiroDisparo1..5.wav: la cuerda, la campana de
+            //     hielo, el arpa eólica, la gota y la triada rota — TODAS
+            //     pasaron el mismo QC y la anti-fatiga de la casa (tools/
+            //     sonido_suspiro_v6192.py: TODO VERDE, 5 voces distintas).
+        }
+
+        /// <summary>v6.192 (T3) — LA VOZ DE ESTE DISPARO: una de las CINCO al
+        /// azar (cada disparo puede sonar distinto — la cadencia es 22 t y el
+        /// oido descansa; PitchVariance pequeño porque la voz YA es suya).</summary>
+        public override bool? UseItem(Player player)
+        {
+            if (Main.dedServ) return null;
+            try
             {
-                Volume = 0.9f,
-                PitchVariance = 0.03f,
-                MaxInstances = 3,
-            };
+                Terraria.Audio.SoundStyle voz = new Terraria.Audio.SoundStyle(
+                    "AethonMod/Content/Sounds/SuspiroDisparo" + (1 + Main.rand.Next(5)),
+                    Terraria.Audio.SoundType.Sound)
+                {
+                    Volume = 0.9f,
+                    PitchVariance = 0.03f,
+                    MaxInstances = 3,
+                };
+                Terraria.Audio.SoundEngine.PlaySound(voz, player.Center);
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SuspiroDelCristal", exRegistro); }
+            return null;
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo fuente,

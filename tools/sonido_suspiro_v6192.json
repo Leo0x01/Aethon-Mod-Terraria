@@ -1,0 +1,41 @@
+{
+ "suspiro_v6192": "las cinco voces",
+ "voces": [
+  {
+   "voz": "cuerda",
+   "ruta": "SuspiroDisparo1.wav",
+   "duracion_s": 0.42,
+   "qc_ok": true,
+   "anti_fatiga_ok": true
+  },
+  {
+   "voz": "campana",
+   "ruta": "SuspiroDisparo2.wav",
+   "duracion_s": 0.42,
+   "qc_ok": true,
+   "anti_fatiga_ok": true
+  },
+  {
+   "voz": "eolica",
+   "ruta": "SuspiroDisparo3.wav",
+   "duracion_s": 0.42,
+   "qc_ok": true,
+   "anti_fatiga_ok": true
+  },
+  {
+   "voz": "gota",
+   "ruta": "SuspiroDisparo4.wav",
+   "duracion_s": 0.42,
+   "qc_ok": true,
+   "anti_fatiga_ok": true
+  },
+  {
+   "voz": "triada",
+   "ruta": "SuspiroDisparo5.wav",
+   "duracion_s": 0.42,
+   "qc_ok": true,
+   "anti_fatiga_ok": true
+  }
+ ],
+ "diversidad_ok": true
+}
