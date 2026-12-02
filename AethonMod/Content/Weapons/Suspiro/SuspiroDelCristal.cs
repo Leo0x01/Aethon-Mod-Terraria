@@ -29,18 +29,26 @@ namespace AethonMod.Content.Weapons.Suspiro
     /// Bastón de Rubí 17) ajustado a su cadencia más lenta y a que su única
     /// estrella muere en la pared o en el primer enemigo: 16 cada 22 ticks.
     ///
-    /// EL SONIDO: SuspiroDisparo.wav (la Forja, tools/sonido_suspiro_v6189.py):
-    /// una campana FM grave (220 Hz, índice bajo que se apaga) y un soplo de
-    /// ruido rosa filtrado (600–2400 Hz), ataque suave de 18 ms, cola de
-    /// 0,42 s — probada contra la fatiga (16 disparos seguidos a la cadencia
-    /// real: energía estable, sin DC, sin batidos, centroide bajo).
+    /// EL SONIDO: SuspiroDisparo.wav, TERCERA versión (v6.191, la letra:
+    /// «cambia el sonido de suspiro de cristal» — la Forja,
+    /// tools/sonido_suspiro_v6191.py): LA CUERDA DE CRISTAL, un arpa de hielo
+    /// — cuerda pulsada a 300 Hz con 10 armónicos exactos cuyo brillo se apaga
+    /// en ~70 ms (τ_n = τ₁/n^1,25), una quinta abierta a 450 Hz a −9 dB (solo
+    /// armónicos impares), vibrato tardío (4,6 Hz, ±0,5 %, entra de 60 a
+    /// 200 ms) y un aliento cálido (rosa 300–1.200 Hz a −16 dB); ataque de
+    /// coseno 30 ms, cuerpo 0,42 s, pico −10 dBFS, sin sala. Distinto de los
+    /// dos anteriores (v6.189: campana FM 220 Hz + soplo · v6.190: gota
+    /// 440→330 con glissando + octava): sin glissando y sin parciales
+    /// inarmónicos. Puertas: QC del archivo + timbre (tono fijo, brillo que
+    /// cae ≥ 12 dB, ninguna línea no armónica sostenida) + anti-fatiga (16
+    /// disparos a la cadencia real: monotonía 100 %, centroide 338 Hz).
     /// PitchVariance 0,03: la variación mínima que quita el «metrónomo» sin
     /// desafinar; MaxInstances 3: la lección de la v6.152 (sin saturar).
     /// </summary>
     public class SuspiroDelCristal : ModItem
     {
         /// <summary>La cadencia del Grimorio (useTime 22). El sonido y su prueba
-        /// anti-fatiga la leen de aquí (tools/sonido_suspiro_v6189.py).</summary>
+        /// anti-fatiga la leen de aquí (tools/sonido_suspiro_v6191.py).</summary>
         public const int CadenciaTicks = 22;
 
         /// <summary>El daño fijo de la estrella.</summary>
