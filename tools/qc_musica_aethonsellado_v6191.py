@@ -153,14 +153,12 @@ def main():
     check("6 · correlación L/R 0,2–0,98", 0.2 <= c <= 0.98, f"{c:.3f}")
     # ── 7) el bucle ──
     # Un clic es un SALTO entre la última muestra y la primera: se mide ese salto (y se
-    # compara con el paso propio de la señal), no el nivel a 5 ms, donde la rampa ya subió.
+    # compara con el paso propio de la señal) y el nivel de las muestras del borde. La pista
+    # arranca con un golpe seco (el despertar del sello: −12,7 dBFS en los primeros 20 ms),
+    # así que una «rampa relativa» no mide nada ahí: diagnostica_bordes_v6191.py lo confirmó.
     salto = float(np.max(np.abs(x[0] - x[-1])))
+    borde = float(max(np.max(np.abs(x[0])), np.max(np.abs(x[-1]))))
     paso = float(np.percentile(np.abs(np.diff(x, axis=0)), 99.0))
-
-    def _rms(y):
-        return float(np.sqrt(np.mean(y ** 2)) + 1e-12)
-    entra = 20 * np.log10(_rms(x[:240]) / _rms(x[:9600]))      # los primeros 5 ms vs los primeros 200 ms
-    sale = 20 * np.log10(_rms(x[-2880:]) / _rms(x[-9600:]))    # los últimos 60 ms vs los últimos 200 ms
     huecos = 0
     mono = np.abs(x).max(axis=1)
     w = int(0.1 * SR)
@@ -170,9 +168,10 @@ def main():
         corrida = corrida + 1 if s_ else 0
         mejor = max(mejor, corrida)
     check("7 · el bucle cierra sin clic ni huecos mudos",
-          salto < 10 ** (-40 / 20) and salto < 0.1 * paso and entra <= -3.0 and sale <= -3.0 and mejor <= 5,
-          f"salto en la costura {20 * np.log10(salto + 1e-12):.1f} dBFS · entrada {entra:.1f} dB · "
-          f"salida {sale:.1f} dB · hueco mudo máx {mejor * 0.1:.1f} s")
+          salto < 10 ** (-40 / 20) and borde < 10 ** (-40 / 20) and salto < 0.1 * paso and mejor <= 5,
+          f"salto en la costura {20 * np.log10(salto + 1e-12):.1f} dBFS · muestras del borde "
+          f"{20 * np.log10(borde + 1e-12):.1f} dBFS · paso propio p99 {20 * np.log10(paso + 1e-12):.1f} dBFS · "
+          f"hueco mudo máx {mejor * 0.1:.1f} s")
     # ── 8) el JSON de la coreografía ──
     g = doc["golpes"]
     bien = all(isinstance(h["tick"], int) and h["tick"] % 1 == 0 for h in g) and all(s["tick0"] < s["tick1"] for s in S)
