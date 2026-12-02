@@ -241,6 +241,7 @@ namespace AethonMod.Content.NPCs
         private int _tickRebaño;
         private bool _iraUno;                  // ¿ya lanzó la primera Ira?
         private bool _iraDos;                 // ¿y la segunda?
+        private int _cadenas;                 // v6.191: los combos SEGUIDOS (la cadena doble)
         private int _ojoParpadeo;             // el compás del propio ojo
         private int _estallidoCuenta;          // v6.184 — el compás de la explosión canónica
 
@@ -298,8 +299,14 @@ namespace AethonMod.Content.NPCs
 
         /// <summary>v6.189 — la probabilidad de ENCADENAR en la fase 3:
         /// tras la recuperación, PROB_COMBO engancha otro ataque con
-        /// telegrafo corto (18 t) — el frenesí del grimorio.</summary>
-        private const float PROB_COMBO = 0.65f;
+        /// telegrafo corto (18 t) — el frenesí del grimorio.
+        /// v6.191 (N10, la letra: «mas combos»): el combo YA NO es solo
+        /// de la fase 3 — la fase 2 también encadena (0,45) y la fase 3
+        /// sube a 0,75 con la CADENA DOBLE (dos combos seguidos, el
+        /// tercero encadena a la mitad del telegrafo: el estilo Deidad
+        /// sin nombre — ciclos fijos que NO dejan respirar).</summary>
+        private const float PROB_COMBO = 0.75f;
+        private const float PROB_COMBO_F2 = 0.45f;
 
         // ═══ v6.189 — LA ELECCIÓN (FUNCIÓN PURA — la MISMA lógica porta
         //     el espejo tools/sim_coreografia_sellado_v6189.py): pesos
@@ -335,14 +342,19 @@ namespace AethonMod.Content.NPCs
             return AtaqueSellado.GiganteEsclava;   // la deriva del float
         }
 
-        /// <summary>El aviso por fase coreográfica (45/36/30 t — ≥ 0,5 s:
-        /// la casa exige el telegrafo honesto).</summary>
+        /// <summary>El aviso por fase coreográfica — v6.191 (N5): CUANTIZADO
+        /// AL PULSO (1 pulso = 36 t = 0,6 s · PartituraSellado.TickPorPulso):
+        /// 45/36/30 t → 36/36/18 t (1/1/½ pulso). El telegrafo honesto
+        /// vive (≥ 0,3 s), y ahora el AVISO y el GOLPE de la percusión
+        /// respiran juntos.</summary>
         private static int TelegrafoPorFase(int fase)
-            => fase >= 3 ? 30 : fase == 2 ? 36 : 45;
+            => fase >= 3 ? 18 : 36;
 
-        /// <summary>El aliento por fase (48/36/24 t).</summary>
+        /// <summary>El aliento por fase — v6.191 (N5): al pulso (48/36/24 →
+        /// 72/36/36 t = 2/1/1 pulsos: la fase 1 respira DOS pulsos porque
+        /// la sección «El Sello Despierta» es quieta, brío 0,15).</summary>
         private static int RecuperacionPorFase(int fase)
-            => fase >= 3 ? 24 : fase == 2 ? 36 : 48;
+            => fase >= 3 ? 36 : fase == 2 ? 36 : 72;
 
         /// <summary>La duración de la EJECUCIÓN por ataque (documentada
         /// en la tabla documental de la cabecera).</summary>
@@ -354,7 +366,10 @@ namespace AethonMod.Content.NPCs
                 case AtaqueSellado.EstrellaHija: return 75;
                 case AtaqueSellado.TormentaSolar: return 100;
                 case AtaqueSellado.AnilloPruebas: return 70;
-                case AtaqueSellado.Mirada: return 85;
+                // v6.191 (N10): la Mirada ahora es EL RC2 — carga encuadrada
+                // al golpe (180±72 t) + 360 t de láser + el cierre: el
+                // ataque VIVE lo que vive la sentencia (755 t ≈ 12,6 s)
+                case AtaqueSellado.Mirada: return 755;
                 case AtaqueSellado.LluviaChispas: return 75;
                 case AtaqueSellado.DimensionNegra: return 90;
                 case AtaqueSellado.CometaEclipse: return 100;
@@ -379,7 +394,18 @@ namespace AethonMod.Content.NPCs
             // EL DIOS PEQUEÑO: el cuerpo del grimorio normal — un libro.
             NPC.width = 44;
             NPC.height = 58;
-            NPC.lifeMax = 70_000;
+            // v6.191 (N10) — MÁS VIDA (la letra: «ademas ponle mas vida,
+            //     tiene muy poca vida»): 70 000 → 150 000. El dios sellado
+            //     es el FINAL del mundo interior: con 70 000 un portador
+            //     con el grimorio a tope lo derretía en ~40 s — antes de
+            //     ver el clímax de SU propia banda (la sección 4 del
+            //     PartituraSellado arranca en el tick 2880 = 48 s). Con
+            //     150 000 la pelea vive lo que vive la pista: DESPIERTA →
+            //     TEMA → VACÍO → CLÍMAX, y la tercera fase (el 33 % de
+            //     vida) cae EN el clímax musical. El sim de la
+            //     coreografía (tools/sim_coreografia_sellado_v6191.py)
+            //     comprueba la cuenta.
+            NPC.lifeMax = 150_000;
             NPC.damage = 95;
             NPC.defense = 42;
             NPC.knockBackResist = 0f;
@@ -503,10 +529,52 @@ namespace AethonMod.Content.NPCs
             }
         }
 
+        // ═══ v6.191 (N5) — EL RELOJ MUSICAL: la coreografía respira con la
+        //     banda. El IL de Main.UpdateAudio (2026.09.3.1,
+        //     scripts/reloj_musical_v6191.py) lo verificó: curMusic =
+        //     newMusic y AudioTracks[i].Play() ocurren EN EL MISMO TICK —
+        //     el primer tick en que Main.curMusic == NUESTRO slot ES el
+        //     tick 0 de la pista. En servidor dedicado UpdateAudio no
+        //     corre (return dedServ): el reloj nace con el dios ═══
+        private int _musicaT0 = -1;          // el tick 0 de la pista (-1: sin reloj)
+        private static int _slotMusica = -1; // el slot de Music/AethonSellado
+
+        /// <summary>El reloj de la música: los ticks desde que la pista
+        /// arrancó (mod la vuelta). -1 si todavía no arrancó (usa el
+        /// reloj del dios en su lugar — la coreografía NUNCA se para).</summary>
+        private int RelojMusical
+        {
+            get
+            {
+                if (_musicaT0 < 0)
+                {
+                    // LA SINCRONÍA: el primer tick en que suena NUESTRA
+                    // pista es el tick 0 (verificado en el IL). El slot se
+                    // cachea (una sola llamada a GetMusicSlot).
+                    if (_slotMusica < 0)
+                        _slotMusica = MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");
+                    if (Main.dedServ || Main.curMusic == _slotMusica)
+                        _musicaT0 = (int)NPC.ai[1];   // dedServ: nace con el dios
+                    else return -1;
+                }
+                return (int)(NPC.ai[1] - _musicaT0);
+            }
+        }
+
+        /// <summary>El reloj de la coreografía: la MÚSICA si ya arrancó;
+        /// el nacimiento del dios mientras tanto (el FSM nunca se para).</summary>
+        private int RelojCoreo => RelojMusical >= 0 ? RelojMusical : (int)NPC.ai[1];
+
         // ── LA PELEA: los tres actos + el rebaño + las fases ──
         private void Pelear(Player presa)
         {
-            float rapidez = 7.4f + Fase * 1.4f;   // el libro PEQUEÑO vuela RÁPIDO
+            // v6.191 (N10, la letra: «en cada fase una IA mejor») — LA
+            // RAPIDEZ VIVE CON LA MÚSICA: el brío de la sección
+            // (PartituraSellado: 0,15 el despertar · 1,00 el clímax)
+            // empuja el vuelo del dios — en el clímax musical el libro
+            // vuela AL MÁXIMO, aunque la vida todavía no haya quebrado.
+            float brio = PartituraSellado.BrioEn(RelojCoreo);
+            float rapidez = (7.4f + Fase * 1.4f) * (0.82f + 0.35f * brio);
 
             // ── EL REBAÑO DE SOMBRAS (la furia manda) ──
             if (++_tickRebaño >= 60)
@@ -628,18 +696,43 @@ namespace AethonMod.Content.NPCs
                         MoverElFlanco(presa, rapidez, 0.45f);
                         if (++_ataqueTimer >= RecuperacionPorFase(faseCoreo))
                         {
-                            // F3: EL COMBO (la creatividad de la letra):
-                            // tras el aliento, PROB_COMBO encadena OTRO
-                            // ataque sin telegrafo largo (solo 18 t)
-                            bool combo = faseCoreo >= 3
-                                && Main.rand.NextFloat() < PROB_COMBO;
+                            // v6.191 (N10) — EL COMBO POR FASES (la letra:
+                            // «mas combos»): F2 también encadena (0,45) y
+                            // F3 encadena MÁS (0,75) y con CADENA DOBLE (el
+                            // segundo combo seguido entra a ½ telegrafo —
+                            // el estilo Deidad sin nombre: ciclos que no
+                            // dejan respirar).
+                            bool combo = (faseCoreo >= 3 && Main.rand.NextFloat() < PROB_COMBO)
+                                      || (faseCoreo == 2 && Main.rand.NextFloat() < PROB_COMBO_F2);
+                            if (faseCoreo >= 3 && _cadenas >= 2)
+                            {
+                                combo = false;      // la cadena doble MUERE a los dos
+                                _cadenas = 0;
+                            }
+                            else if (combo) _cadenas++;
+                            else _cadenas = 0;
                             if (_ataqueActual != AtaqueSellado.Ninguno)
                                 _ultimoAtaque = _ataqueActual;   // NUNCA repite el último
                             _ataqueActual = ElegirAtaque(faseCoreo, _ultimoAtaque,
                                 Main.rand.NextFloat());
                             _faseAtaque = FaseAtaque.Telegrafiado;
                             _ataqueTimer = 0;
-                            _telegrafoTicks = combo ? 18 : TelegrafoPorFase(faseCoreo);
+                            _telegrafoTicks = combo ? (faseCoreo >= 3 && _cadenas >= 2 ? 9 : 18)
+                                : TelegrafoPorFase(faseCoreo);
+                            // v6.191 (N5) — EL IMPACTO EN LA MÚSICA: el fin
+                            // del telegrafo se ENCUADRA al golpe de percusión
+                            // más cercano si cae a ≤ ½ pulso; si el próximo
+                            // golpe está lejos (el silencio entre frases), se
+                            // encuadra al PULSO — el impacto SIEMPRE cae en
+                            // la rejilla de la música, nunca entre dos.
+                            int reloj = RelojCoreo + _telegrafoTicks;
+                            if (PartituraSellado.BrioEn(RelojCoreo) > 0f)
+                            {
+                                int golpe = PartituraSellado.ProximoGolpe(reloj);
+                                int d = golpe - reloj;
+                                int alPulso = (PartituraSellado.TickPorPulso - reloj % PartituraSellado.TickPorPulso) % PartituraSellado.TickPorPulso;
+                                _telegrafoTicks += 0 <= d && d <= 18 ? d : alPulso;
+                            }
                             LanzarElAviso(_telegrafoTicks);
                         }
                         break;
@@ -651,6 +744,54 @@ namespace AethonMod.Content.NPCs
             // se inclina hacia donde va y su ojo SIGUE a la presa.
             NPC.rotation = NPC.velocity.X * 0.010f;
             NPC.netUpdate = _ataqueTimer % 30 == 0;
+        }
+
+        // ── v6.191 (N10) — EL RAYO DEL OJO: parte UN OJO-MINION de la
+        //    corona (ES un minion: OjoSelladoMinion con su parpadeo y su
+        //    iris — la letra: «usa a un ojo en vez de un minion» ya no:
+        //    el ojo ES el minion) y ese ojo dispara EL RAYO CONCENTRADO
+        //    2 REAL (RayoConcentradoDelDiosProjectile: el shader, la
+        //    corona, los soles, el cono — no una línea) ──
+        private void LanzarElRayoDelOjo(Player presa)
+        {
+            try
+            {
+                if (Main.netMode == NetmodeID.MultiplayerClient) return;
+
+                _ojoHablante = (_ojoHablante + 1) % OJOS;
+                Vector2 cuna = PosicionDelOjo(_ojoHablante, Main.GlobalTimeWrappedHourly);
+
+                // EL OJO NACE (un minion de verdad — el soldado de la mirada)
+                int tipoMinion = ModContent.NPCType<OjoSelladoMinion>();
+                NPC ojo = null;
+                for (int i = 0; i < Main.maxNPCs; i++)
+                {
+                    NPC n = Main.npc[i];
+                    if (n != null && n.active && n.type == tipoMinion) { ojo = n; break; }
+                }
+                if (ojo == null)
+                {
+                    int idx = NPC.NewNPC(NPC.GetSource_FromAI(),
+                        (int)cuna.X, (int)cuna.Y, tipoMinion,
+                        0, NPC.whoAmI, 0f, 0f, NPC.target);
+                    if (idx >= 0 && idx < Main.maxNPCs)
+                    {
+                        ojo = Main.npc[idx];
+                        ojo.target = NPC.target;
+                        ojo.netUpdate = true;
+                    }
+                }
+                if (ojo == null) return;   // el mundo está lleno: no hay rayo
+
+                // EL RAYO CONCENTRADO DEL DIOS — el RC2 real, hostil, y su
+                // encendido ENCUADRADO AL GOLPE de la percusión
+                Projectiles.Jefes.RayoConcentradoDelDiosProjectile.Spawn(
+                    NPC, ojo, ojo.Center, (int)(NPC.damage * 1.30f), RelojCoreo);
+
+                _ojoArde = Math.Max(_ojoArde, 180);   // el ojo ARDE mientras vive la sentencia
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
         }
 
         // ── LA PAREJA DORADA/VIOLETA ×3 — PROPIA DEL DIOS (la letra:
@@ -914,22 +1055,26 @@ namespace AethonMod.Content.NPCs
                         break;
                     }
 
-                    // ══ LA MIRADA (0,48): el ojo del dios DETONA su rayo
-                    //    (Sellado_Rayo al disparar); F3: la segunda
-                    //    mirada a los 48 t ══
+                    // ══ v6.191 (N10) — LA MIRADA ES EL RAYO CONCENTRADO 2
+                    //    DE VERDAD (la letra: «usa a un ojo en vez de un
+                    //    minion y e intenta lanzar un rayo pero solo lanza
+                    //    una linea, en esa animacion de ataque lo que debe
+                    //    lanzar es el rayo concentrado 2»): el ataque
+                    //    PARTE UN OJO-MINION de la corona (OjoSelladoMinion
+                    //    — ES un minion, con su parpadeo y su iris) y ESE
+                    //    ojo dispara RayoConcentradoDelDiosProjectile — el
+                    //    RC2 real: su shader de plasma, su corona rúnica que
+                    //    encoge con la carga, sus soles rúnicos
+                    //    implosionando, su cono de colisión y su temblor.
+                    //    La línea de 26 px MUERE. La carga se encuadra al
+                    //    GOLPE de la percusión (el dios dispara con la
+                    //    música — Spawn lo cuantiza). F2: el segundo ojo a
+                    //    los 72 t (2 pulsos). F3: TRES ojos (72/144 t) ══
                     case AtaqueSellado.Mirada:
                     {
-                        if (t == 0 || (faseCoreo >= 3 && t == 48))
-                        {
-                            Projectiles.Jefes.MiradaSelladaProjectile.Spawn(
-                                NPC, NPC.Center, NPC.damage * 0.48f);
-                            _ojoArde = Math.Max(_ojoArde, 40);   // el ojo ARDE mirando
-                            if (!Main.dedServ)
-                                Terraria.Audio.SoundEngine.PlaySound(
-                                    new Terraria.Audio.SoundStyle(
-                                        "AethonMod/Content/Sounds/Sellado_Rayo")
-                                    { Volume = 0.85f, MaxInstances = 2 }, NPC.Center);
-                        }
+                        if (t == 0) LanzarElRayoDelOjo(presa);
+                        if (faseCoreo >= 2 && t == 72) LanzarElRayoDelOjo(presa);
+                        if (faseCoreo >= 3 && t == 144) LanzarElRayoDelOjo(presa);
                         break;
                     }
 
@@ -1161,12 +1306,20 @@ namespace AethonMod.Content.NPCs
         {
             try
             {
+                // v6.191 (N10) — LA IRA TAMBIÉN ES EL RAYO DE VERDAD: el ojo
+                // colosal que ceremoniaba y perseguía (IraSelladoProjectile)
+                // sigue VIVO (la ceremonia es el CINE de la fase), pero su
+                // sentencia ahora la firma EL RAYO CONCENTRADO DEL DIOS —
+                // el RC2 real disparado por un ojo-minion, encuadrado al
+                // golpe de la percusión. La letra: «lo que debe lanzar es
+                // el rayo concentrado 2».
                 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                     NPC.Center, Vector2.Zero,
                     ModContent.ProjectileType<IraSelladoProjectile>(),
                     (int)(NPC.damage * 0.85f), 0f, presa.whoAmI,
                     NPC.whoAmI, numero);
                 if (idx >= 0) Main.projectile[idx].timeLeft = 900;
+                LanzarElRayoDelOjo(presa);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.7f), NPC.Center);
                 Main.NewText(Language.GetTextValue(
                     "Mods.AethonMod.PilarInterior.IraSellado" + (numero + 1)),
