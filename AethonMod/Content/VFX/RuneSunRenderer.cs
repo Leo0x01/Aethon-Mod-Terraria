@@ -1153,7 +1153,8 @@ namespace AethonMod.Content.VFX
         public static void DrawSunBody(Vector2 drawPos, float R, float rotation, float time,
             Color mainColor, Color darkerColor, Color accentColor,
             Color backHot, Color backRed, Color shineColor,
-            float spinMul = 0.9f, float alphaMul = 1f, bool conAura = true)
+            float spinMul = 0.9f, float alphaMul = 1f, bool conAura = true,
+            bool conBackglow = true)
         {
             if (R < 1f || alphaMul <= 0.02f) return;
             LoadShaders();
@@ -1161,7 +1162,13 @@ namespace AethonMod.Content.VFX
             try
             {
                 // === 1. BACKGLOW (pase ALFA — el resplandor profundo): las
-                //     proporciones EXACTAS del sol (0.95 y 1.61 × R/BodyPx). ===
+                //     proporciones EXACTAS del sol (0.95 y 1.61 × R/BodyPx).
+                //     v6.194 (T4): conBackglow=false lo salta — el Sol
+                //     Coronado NO lleva envolvente esférica (la letra:
+                //     «todavia tiene esa esfera azul rara»): su presencia
+                //     la hacen SU corona de bruma, SU anillo rúnico y SUS
+                //     chorros — un disco limpio. ===
+                if (conBackglow)
                 BeginAlpha();
                 Texture2D bloom = (_bloom ??= ModContent.Request<Texture2D>(
                     "AethonMod/Content/Effects/Textures/ResplandorChico")).Value;
@@ -1172,6 +1179,7 @@ namespace AethonMod.Content.VFX
                 Color glowRed = backRed; glowRed.A = 0;
                 Main.spriteBatch.Draw(bloom, drawPos, null, glowRed * (0.45f * alphaMul), 0f,
                     bloom.Size() * 0.5f, bScale * 1.61f, SpriteEffects.None, 0f);
+                if (conBackglow)
                 Main.spriteBatch.End();
 
                 // === 2. AURA (RadialShineShader — el ruido de energía):

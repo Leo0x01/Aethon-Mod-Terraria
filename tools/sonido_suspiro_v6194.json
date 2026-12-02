@@ -1,0 +1,41 @@
+{
+ "version": "v6.194",
+ "familia": "EL VIENTO ENTRE CRISTALES",
+ "voces": [
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo1.wav",
+   "diseno": "el silbido de la grieta",
+   "ms": 460,
+   "dbfs": -10.0,
+   "centroide_hz": 2664
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo2.wav",
+   "diseno": "la lámina que canta",
+   "ms": 440,
+   "dbfs": -10.0,
+   "centroide_hz": 1517
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo3.wav",
+   "diseno": "la caverna traga",
+   "ms": 500,
+   "dbfs": -10.5,
+   "centroide_hz": 1285
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo4.wav",
+   "diseno": "el vapor frío",
+   "ms": 520,
+   "dbfs": -10.0,
+   "centroide_hz": 3488
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo5.wav",
+   "diseno": "la astilla final",
+   "ms": 380,
+   "dbfs": -10.0,
+   "centroide_hz": 5059
+  }
+ ]
+}

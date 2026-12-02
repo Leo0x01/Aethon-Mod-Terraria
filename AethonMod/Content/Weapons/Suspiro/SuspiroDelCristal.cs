@@ -29,8 +29,18 @@ namespace AethonMod.Content.Weapons.Suspiro
     /// Bastón de Rubí 17) ajustado a su cadencia más lenta y a que su única
     /// estrella muere en la pared o en el primer enemigo: 16 cada 22 ticks.
     ///
-    /// EL SONIDO: SuspiroDisparo.wav, TERCERA versión (v6.191, la letra:
-    /// «cambia el sonido de suspiro de cristal» — la Forja,
+    /// EL SONIDO: SuspiroDisparo1..5.wav, CUARTA generación (v6.194, T8,
+    /// la letra: «Suspiro del Cristal regenera esos sonidos y cambialos por
+    /// otros» — la Forja, tools/sonido_suspiro_v6194.py): LA FAMILIA DEL
+    /// VIENTO ENTRE CRISTALES — el silbido de la grieta (banda que baja
+    /// 1700→900 Hz), la lámina que canta (dos láminas 620/930 en batido de
+    /// 8 Hz), la caverna que traga (aire grave 145 Hz con campanilla
+    /// interna), el vapor frío (soplo alto en tres olas de exhalar) y la
+    /// astilla final (6 astillas en escalera descendente) — TODO VERDE en
+    /// el QC y la anti-fatiga (centroides 1285–5059 Hz: cinco voces que el
+    /// oído DISTINGUE). Las cinco voces de la v6.192 (cuerda, campana,
+    /// arpa, gota, triada) murieron TODAS.
+    /// (HISTÓRICO — la TERCERA versión de la v6.191 era:
     /// tools/sonido_suspiro_v6191.py): LA CUERDA DE CRISTAL, un arpa de hielo
     /// — cuerda pulsada a 300 Hz con 10 armónicos exactos cuyo brillo se apaga
     /// en ~70 ms (τ_n = τ₁/n^1,25), una quinta abierta a 450 Hz a −9 dB (solo

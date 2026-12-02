@@ -410,6 +410,10 @@ namespace AethonMod.Content.Projectiles.Jefes
             return AnchoCuerpo(progress) * Definitivas.RayoConcentradoDosProjectile.ExpansionResplandor;
         }
 
+        /// <summary>v6.194 (T5) — el cache de los PUNTOS DEL BORDE (los dos
+        /// strips paralelos del glow lateral).</summary>
+        private Vector2[] _cachePuntosBorde = new Vector2[64];
+
         private static float[] ArraySemis(float[] perfil, float k, float[] destino)
         {
             for (int i = 0; i < perfil.Length; i++) destino[i] = perfil[i] * k;

@@ -686,7 +686,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition, radioLatente / DiscoSobreR, Projectile.rotation, t,
                 new Color(255, 214, 110), new Color(255, 140, 40), new Color(255, 100, 30),
                 new Color(255, 210, 120), new Color(255, 120, 50), new Color(150, 136, 95),
-                0.45f, alphaMul, conAura: false);
+                0.45f, alphaMul, conAura: false, conBackglow: false);
 
             // EL ANILLO RÚNICO — el lote aditivo de la casa (Begin/FlushAdditive),
             // centro en MUNDO como las estrellas hijas (AnillosSolaresHijos).
