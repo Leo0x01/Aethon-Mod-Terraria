@@ -1,0 +1,2981 @@
+{
+ "version": "v6.191",
+ "rejilla": {
+  "bpm": 100.0,
+  "beat_s": 0.6,
+  "beat_ticks": 36,
+  "compas_beats": 4,
+  "compas_ticks": 144,
+  "compases": 32,
+  "dur_s": 76.8,
+  "dur_ticks": 4608
+ },
+ "secciones": [
+  {
+   "nombre": "El Sello Despierta",
+   "clave": "despierta",
+   "beat0": 0.0,
+   "beat1": 16.0,
+   "t0": 0.0,
+   "t1": 9.6,
+   "tick0": 0,
+   "tick1": 576,
+   "color": [
+    128,
+    96,
+    255
+   ],
+   "animo": 0.15
+  },
+  {
+   "nombre": "El Tema del Grimorio",
+   "clave": "tema",
+   "beat0": 16.0,
+   "beat1": 48.0,
+   "t0": 9.6,
+   "t1": 28.799999999999997,
+   "tick0": 576,
+   "tick1": 1728,
+   "color": [
+    255,
+    176,
+    64
+   ],
+   "animo": 0.45
+  },
+  {
+   "nombre": "El Vacío Mira",
+   "clave": "vacio",
+   "beat0": 48.0,
+   "beat1": 80.0,
+   "t0": 28.799999999999997,
+   "t1": 48.0,
+   "tick0": 1728,
+   "tick1": 2880,
+   "color": [
+    96,
+    200,
+    255
+   ],
+   "animo": 0.65
+  },
+  {
+   "nombre": "El Clímax del Sello",
+   "clave": "climax",
+   "beat0": 80.0,
+   "beat1": 112.0,
+   "t0": 48.0,
+   "t1": 67.2,
+   "tick0": 2880,
+   "tick1": 4032,
+   "color": [
+    255,
+    80,
+    80
+   ],
+   "animo": 1.0
+  },
+  {
+   "nombre": "El Silencio Sellado",
+   "clave": "silencio",
+   "beat0": 112.0,
+   "beat1": 128.0,
+   "t0": 67.2,
+   "t1": 76.8,
+   "tick0": 4032,
+   "tick1": 4608,
+   "color": [
+    205,
+    205,
+    225
+   ],
+   "animo": 0.2
+  }
+ ],
+ "golpes": [
+  {
+   "t": 0.0,
+   "tick": 0,
+   "beat": 0.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.55
+  },
+  {
+   "t": 1.2,
+   "tick": 72,
+   "beat": 2.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 2.4,
+   "tick": 144,
+   "beat": 4.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.65
+  },
+  {
+   "t": 3.6,
+   "tick": 216,
+   "beat": 6.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 4.8,
+   "tick": 288,
+   "beat": 8.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.75
+  },
+  {
+   "t": 6.0,
+   "tick": 360,
+   "beat": 10.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.7
+  },
+  {
+   "t": 7.2,
+   "tick": 432,
+   "beat": 12.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.8500000000000001
+  },
+  {
+   "t": 7.2,
+   "tick": 432,
+   "beat": 12.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.25
+  },
+  {
+   "t": 7.35,
+   "tick": 441,
+   "beat": 12.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.2833333333333333
+  },
+  {
+   "t": 7.5,
+   "tick": 450,
+   "beat": 12.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.31666666666666665
+  },
+  {
+   "t": 7.65,
+   "tick": 459,
+   "beat": 12.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.35
+  },
+  {
+   "t": 7.8,
+   "tick": 468,
+   "beat": 13.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.3833333333333333
+  },
+  {
+   "t": 7.95,
+   "tick": 477,
+   "beat": 13.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.41666666666666663
+  },
+  {
+   "t": 8.1,
+   "tick": 486,
+   "beat": 13.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.45
+  },
+  {
+   "t": 8.25,
+   "tick": 495,
+   "beat": 13.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.48333333333333334
+  },
+  {
+   "t": 8.4,
+   "tick": 504,
+   "beat": 14.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.8
+  },
+  {
+   "t": 8.4,
+   "tick": 504,
+   "beat": 14.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.5166666666666666
+  },
+  {
+   "t": 8.55,
+   "tick": 513,
+   "beat": 14.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.55
+  },
+  {
+   "t": 8.7,
+   "tick": 522,
+   "beat": 14.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.5833333333333333
+  },
+  {
+   "t": 8.85,
+   "tick": 531,
+   "beat": 14.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6166666666666667
+  },
+  {
+   "t": 9.0,
+   "tick": 540,
+   "beat": 15.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.65
+  },
+  {
+   "t": 9.15,
+   "tick": 549,
+   "beat": 15.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6833333333333333
+  },
+  {
+   "t": 9.3,
+   "tick": 558,
+   "beat": 15.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.7166666666666667
+  },
+  {
+   "t": 9.45,
+   "tick": 567,
+   "beat": 15.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 9.6,
+   "tick": 576,
+   "beat": 16.0,
+   "inst": "gong",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 9.6,
+   "tick": 576,
+   "beat": 16.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 9.6,
+   "tick": 576,
+   "beat": 16.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 9.6,
+   "tick": 576,
+   "beat": 16.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 10.2,
+   "tick": 612,
+   "beat": 17.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 10.5,
+   "tick": 630,
+   "beat": 17.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 10.8,
+   "tick": 648,
+   "beat": 18.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 10.8,
+   "tick": 648,
+   "beat": 18.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 11.4,
+   "tick": 684,
+   "beat": 19.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 11.4,
+   "tick": 684,
+   "beat": 19.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 11.7,
+   "tick": 702,
+   "beat": 19.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 12.0,
+   "tick": 720,
+   "beat": 20.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 12.0,
+   "tick": 720,
+   "beat": 20.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 12.0,
+   "tick": 720,
+   "beat": 20.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 12.6,
+   "tick": 756,
+   "beat": 21.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 12.9,
+   "tick": 774,
+   "beat": 21.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 13.2,
+   "tick": 792,
+   "beat": 22.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 13.2,
+   "tick": 792,
+   "beat": 22.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 13.8,
+   "tick": 828,
+   "beat": 23.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 13.8,
+   "tick": 828,
+   "beat": 23.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 14.1,
+   "tick": 846,
+   "beat": 23.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 14.4,
+   "tick": 864,
+   "beat": 24.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 14.4,
+   "tick": 864,
+   "beat": 24.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 14.4,
+   "tick": 864,
+   "beat": 24.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 15.0,
+   "tick": 900,
+   "beat": 25.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 15.3,
+   "tick": 918,
+   "beat": 25.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 15.6,
+   "tick": 936,
+   "beat": 26.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 15.6,
+   "tick": 936,
+   "beat": 26.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 16.2,
+   "tick": 972,
+   "beat": 27.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 16.2,
+   "tick": 972,
+   "beat": 27.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 16.5,
+   "tick": 990,
+   "beat": 27.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 16.8,
+   "tick": 1008,
+   "beat": 28.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 16.8,
+   "tick": 1008,
+   "beat": 28.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 16.8,
+   "tick": 1008,
+   "beat": 28.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 17.4,
+   "tick": 1044,
+   "beat": 29.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 17.7,
+   "tick": 1062,
+   "beat": 29.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 18.0,
+   "tick": 1080,
+   "beat": 30.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 18.0,
+   "tick": 1080,
+   "beat": 30.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 18.6,
+   "tick": 1116,
+   "beat": 31.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 18.6,
+   "tick": 1116,
+   "beat": 31.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 18.6,
+   "tick": 1116,
+   "beat": 31.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 18.675,
+   "tick": 1120,
+   "beat": 31.125,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.5571428571428572
+  },
+  {
+   "t": 18.75,
+   "tick": 1125,
+   "beat": 31.25,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6142857142857143
+  },
+  {
+   "t": 18.825,
+   "tick": 1130,
+   "beat": 31.375,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6714285714285715
+  },
+  {
+   "t": 18.9,
+   "tick": 1134,
+   "beat": 31.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 18.9,
+   "tick": 1134,
+   "beat": 31.5,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7285714285714286
+  },
+  {
+   "t": 18.975,
+   "tick": 1138,
+   "beat": 31.625,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7857142857142857
+  },
+  {
+   "t": 19.05,
+   "tick": 1143,
+   "beat": 31.75,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.842857142857143
+  },
+  {
+   "t": 19.125,
+   "tick": 1148,
+   "beat": 31.875,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 19.2,
+   "tick": 1152,
+   "beat": 32.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 19.2,
+   "tick": 1152,
+   "beat": 32.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 19.2,
+   "tick": 1152,
+   "beat": 32.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 19.8,
+   "tick": 1188,
+   "beat": 33.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 20.1,
+   "tick": 1206,
+   "beat": 33.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 20.4,
+   "tick": 1224,
+   "beat": 34.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 20.4,
+   "tick": 1224,
+   "beat": 34.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 21.0,
+   "tick": 1260,
+   "beat": 35.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 21.0,
+   "tick": 1260,
+   "beat": 35.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 21.3,
+   "tick": 1278,
+   "beat": 35.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 21.6,
+   "tick": 1296,
+   "beat": 36.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 21.6,
+   "tick": 1296,
+   "beat": 36.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 21.6,
+   "tick": 1296,
+   "beat": 36.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 22.2,
+   "tick": 1332,
+   "beat": 37.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 22.5,
+   "tick": 1350,
+   "beat": 37.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 22.8,
+   "tick": 1368,
+   "beat": 38.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 22.8,
+   "tick": 1368,
+   "beat": 38.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 23.4,
+   "tick": 1404,
+   "beat": 39.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 23.4,
+   "tick": 1404,
+   "beat": 39.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 23.7,
+   "tick": 1422,
+   "beat": 39.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 24.0,
+   "tick": 1440,
+   "beat": 40.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 24.0,
+   "tick": 1440,
+   "beat": 40.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 24.0,
+   "tick": 1440,
+   "beat": 40.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 24.6,
+   "tick": 1476,
+   "beat": 41.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 24.9,
+   "tick": 1494,
+   "beat": 41.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 25.2,
+   "tick": 1512,
+   "beat": 42.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 25.2,
+   "tick": 1512,
+   "beat": 42.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 25.8,
+   "tick": 1548,
+   "beat": 43.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 25.8,
+   "tick": 1548,
+   "beat": 43.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 26.1,
+   "tick": 1566,
+   "beat": 43.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 26.4,
+   "tick": 1584,
+   "beat": 44.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 26.4,
+   "tick": 1584,
+   "beat": 44.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 26.4,
+   "tick": 1584,
+   "beat": 44.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 27.0,
+   "tick": 1620,
+   "beat": 45.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 27.3,
+   "tick": 1638,
+   "beat": 45.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 27.6,
+   "tick": 1656,
+   "beat": 46.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 27.6,
+   "tick": 1656,
+   "beat": 46.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 28.2,
+   "tick": 1692,
+   "beat": 47.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 28.2,
+   "tick": 1692,
+   "beat": 47.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 28.2,
+   "tick": 1692,
+   "beat": 47.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 28.275,
+   "tick": 1696,
+   "beat": 47.125,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.5571428571428572
+  },
+  {
+   "t": 28.35,
+   "tick": 1701,
+   "beat": 47.25,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6142857142857143
+  },
+  {
+   "t": 28.425,
+   "tick": 1706,
+   "beat": 47.375,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6714285714285715
+  },
+  {
+   "t": 28.5,
+   "tick": 1710,
+   "beat": 47.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 28.5,
+   "tick": 1710,
+   "beat": 47.5,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7285714285714286
+  },
+  {
+   "t": 28.575,
+   "tick": 1714,
+   "beat": 47.625,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7857142857142857
+  },
+  {
+   "t": 28.65,
+   "tick": 1719,
+   "beat": 47.75,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.842857142857143
+  },
+  {
+   "t": 28.725,
+   "tick": 1724,
+   "beat": 47.875,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 28.8,
+   "tick": 1728,
+   "beat": 48.0,
+   "inst": "impacto_sub",
+   "bus": "fx",
+   "vel": 1.0
+  },
+  {
+   "t": 28.8,
+   "tick": 1728,
+   "beat": 48.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 28.8,
+   "tick": 1728,
+   "beat": 48.0,
+   "inst": "gong",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 30.0,
+   "tick": 1800,
+   "beat": 50.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 31.2,
+   "tick": 1872,
+   "beat": 52.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 32.4,
+   "tick": 1944,
+   "beat": 54.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 32.7,
+   "tick": 1962,
+   "beat": 54.5,
+   "inst": "yunque",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 33.6,
+   "tick": 2016,
+   "beat": 56.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 34.8,
+   "tick": 2088,
+   "beat": 58.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 36.0,
+   "tick": 2160,
+   "beat": 60.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 37.2,
+   "tick": 2232,
+   "beat": 62.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 37.5,
+   "tick": 2250,
+   "beat": 62.5,
+   "inst": "yunque",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 38.4,
+   "tick": 2304,
+   "beat": 64.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 38.4,
+   "tick": 2304,
+   "beat": 64.0,
+   "inst": "gong",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 39.6,
+   "tick": 2376,
+   "beat": 66.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 40.8,
+   "tick": 2448,
+   "beat": 68.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 42.0,
+   "tick": 2520,
+   "beat": 70.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 42.3,
+   "tick": 2538,
+   "beat": 70.5,
+   "inst": "yunque",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 43.2,
+   "tick": 2592,
+   "beat": 72.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 44.4,
+   "tick": 2664,
+   "beat": 74.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 45.6,
+   "tick": 2736,
+   "beat": 76.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.6
+  },
+  {
+   "t": 45.6,
+   "tick": 2736,
+   "beat": 76.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.3
+  },
+  {
+   "t": 45.75,
+   "tick": 2745,
+   "beat": 76.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.33999999999999997
+  },
+  {
+   "t": 45.9,
+   "tick": 2754,
+   "beat": 76.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.38
+  },
+  {
+   "t": 46.05,
+   "tick": 2763,
+   "beat": 76.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.42
+  },
+  {
+   "t": 46.2,
+   "tick": 2772,
+   "beat": 77.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.45999999999999996
+  },
+  {
+   "t": 46.35,
+   "tick": 2781,
+   "beat": 77.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 46.5,
+   "tick": 2790,
+   "beat": 77.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.5399999999999999
+  },
+  {
+   "t": 46.65,
+   "tick": 2799,
+   "beat": 77.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.5800000000000001
+  },
+  {
+   "t": 46.8,
+   "tick": 2808,
+   "beat": 78.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 46.8,
+   "tick": 2808,
+   "beat": 78.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.62
+  },
+  {
+   "t": 46.95,
+   "tick": 2817,
+   "beat": 78.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6599999999999999
+  },
+  {
+   "t": 47.1,
+   "tick": 2826,
+   "beat": 78.5,
+   "inst": "yunque",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 47.1,
+   "tick": 2826,
+   "beat": 78.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 47.25,
+   "tick": 2835,
+   "beat": 78.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.74
+  },
+  {
+   "t": 47.4,
+   "tick": 2844,
+   "beat": 79.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.7799999999999999
+  },
+  {
+   "t": 47.55,
+   "tick": 2853,
+   "beat": 79.25,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8200000000000001
+  },
+  {
+   "t": 47.7,
+   "tick": 2862,
+   "beat": 79.5,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8600000000000001
+  },
+  {
+   "t": 47.85,
+   "tick": 2871,
+   "beat": 79.75,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.8999999999999999
+  },
+  {
+   "t": 48.0,
+   "tick": 2880,
+   "beat": 80.0,
+   "inst": "plato",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 48.0,
+   "tick": 2880,
+   "beat": 80.0,
+   "inst": "plato",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 48.0,
+   "tick": 2880,
+   "beat": 80.0,
+   "inst": "gong",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 48.0,
+   "tick": 2880,
+   "beat": 80.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 48.0,
+   "tick": 2880,
+   "beat": 80.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 48.0,
+   "tick": 2880,
+   "beat": 80.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 48.45,
+   "tick": 2907,
+   "beat": 80.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 48.6,
+   "tick": 2916,
+   "beat": 81.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 48.6,
+   "tick": 2916,
+   "beat": 81.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 48.6,
+   "tick": 2916,
+   "beat": 81.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 48.9,
+   "tick": 2934,
+   "beat": 81.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 49.2,
+   "tick": 2952,
+   "beat": 82.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 49.2,
+   "tick": 2952,
+   "beat": 82.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 49.2,
+   "tick": 2952,
+   "beat": 82.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 49.5,
+   "tick": 2970,
+   "beat": 82.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 49.8,
+   "tick": 2988,
+   "beat": 83.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 49.8,
+   "tick": 2988,
+   "beat": 83.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 49.8,
+   "tick": 2988,
+   "beat": 83.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 50.1,
+   "tick": 3006,
+   "beat": 83.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 50.25,
+   "tick": 3015,
+   "beat": 83.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 50.4,
+   "tick": 3024,
+   "beat": 84.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 50.4,
+   "tick": 3024,
+   "beat": 84.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 50.4,
+   "tick": 3024,
+   "beat": 84.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 50.85,
+   "tick": 3051,
+   "beat": 84.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 51.0,
+   "tick": 3060,
+   "beat": 85.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 51.0,
+   "tick": 3060,
+   "beat": 85.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 51.0,
+   "tick": 3060,
+   "beat": 85.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 51.3,
+   "tick": 3078,
+   "beat": 85.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 51.6,
+   "tick": 3096,
+   "beat": 86.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 51.6,
+   "tick": 3096,
+   "beat": 86.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 51.6,
+   "tick": 3096,
+   "beat": 86.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 51.9,
+   "tick": 3114,
+   "beat": 86.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 52.2,
+   "tick": 3132,
+   "beat": 87.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 52.2,
+   "tick": 3132,
+   "beat": 87.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 52.2,
+   "tick": 3132,
+   "beat": 87.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 52.5,
+   "tick": 3150,
+   "beat": 87.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 52.65,
+   "tick": 3159,
+   "beat": 87.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 52.8,
+   "tick": 3168,
+   "beat": 88.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 52.8,
+   "tick": 3168,
+   "beat": 88.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 52.8,
+   "tick": 3168,
+   "beat": 88.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 53.25,
+   "tick": 3195,
+   "beat": 88.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 53.4,
+   "tick": 3204,
+   "beat": 89.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 53.4,
+   "tick": 3204,
+   "beat": 89.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 53.4,
+   "tick": 3204,
+   "beat": 89.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 53.7,
+   "tick": 3222,
+   "beat": 89.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 54.0,
+   "tick": 3240,
+   "beat": 90.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 54.0,
+   "tick": 3240,
+   "beat": 90.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 54.0,
+   "tick": 3240,
+   "beat": 90.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 54.3,
+   "tick": 3258,
+   "beat": 90.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 54.6,
+   "tick": 3276,
+   "beat": 91.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 54.6,
+   "tick": 3276,
+   "beat": 91.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 54.6,
+   "tick": 3276,
+   "beat": 91.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 54.9,
+   "tick": 3294,
+   "beat": 91.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 55.05,
+   "tick": 3303,
+   "beat": 91.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 55.2,
+   "tick": 3312,
+   "beat": 92.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 55.2,
+   "tick": 3312,
+   "beat": 92.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 55.2,
+   "tick": 3312,
+   "beat": 92.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 55.65,
+   "tick": 3339,
+   "beat": 92.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 55.8,
+   "tick": 3348,
+   "beat": 93.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 55.8,
+   "tick": 3348,
+   "beat": 93.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 55.8,
+   "tick": 3348,
+   "beat": 93.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 56.1,
+   "tick": 3366,
+   "beat": 93.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 56.4,
+   "tick": 3384,
+   "beat": 94.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 56.4,
+   "tick": 3384,
+   "beat": 94.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 56.4,
+   "tick": 3384,
+   "beat": 94.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 56.7,
+   "tick": 3402,
+   "beat": 94.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 57.0,
+   "tick": 3420,
+   "beat": 95.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 57.0,
+   "tick": 3420,
+   "beat": 95.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 57.0,
+   "tick": 3420,
+   "beat": 95.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 57.0,
+   "tick": 3420,
+   "beat": 95.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 57.075,
+   "tick": 3424,
+   "beat": 95.125,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6571428571428571
+  },
+  {
+   "t": 57.15,
+   "tick": 3429,
+   "beat": 95.25,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7142857142857143
+  },
+  {
+   "t": 57.225,
+   "tick": 3434,
+   "beat": 95.375,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7714285714285715
+  },
+  {
+   "t": 57.3,
+   "tick": 3438,
+   "beat": 95.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 57.3,
+   "tick": 3438,
+   "beat": 95.5,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.8285714285714285
+  },
+  {
+   "t": 57.375,
+   "tick": 3442,
+   "beat": 95.625,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.8857142857142857
+  },
+  {
+   "t": 57.45,
+   "tick": 3447,
+   "beat": 95.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 57.45,
+   "tick": 3447,
+   "beat": 95.75,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.9428571428571428
+  },
+  {
+   "t": 57.525,
+   "tick": 3452,
+   "beat": 95.875,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 57.6,
+   "tick": 3456,
+   "beat": 96.0,
+   "inst": "plato",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 57.6,
+   "tick": 3456,
+   "beat": 96.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 57.6,
+   "tick": 3456,
+   "beat": 96.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 57.6,
+   "tick": 3456,
+   "beat": 96.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 58.05,
+   "tick": 3483,
+   "beat": 96.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 58.2,
+   "tick": 3492,
+   "beat": 97.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 58.2,
+   "tick": 3492,
+   "beat": 97.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 58.2,
+   "tick": 3492,
+   "beat": 97.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 58.5,
+   "tick": 3510,
+   "beat": 97.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 58.8,
+   "tick": 3528,
+   "beat": 98.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 58.8,
+   "tick": 3528,
+   "beat": 98.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 58.8,
+   "tick": 3528,
+   "beat": 98.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 59.1,
+   "tick": 3546,
+   "beat": 98.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 59.4,
+   "tick": 3564,
+   "beat": 99.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 59.4,
+   "tick": 3564,
+   "beat": 99.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 59.4,
+   "tick": 3564,
+   "beat": 99.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 59.7,
+   "tick": 3582,
+   "beat": 99.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 59.85,
+   "tick": 3591,
+   "beat": 99.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 60.0,
+   "tick": 3600,
+   "beat": 100.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 60.0,
+   "tick": 3600,
+   "beat": 100.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 60.0,
+   "tick": 3600,
+   "beat": 100.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 60.45,
+   "tick": 3627,
+   "beat": 100.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 60.6,
+   "tick": 3636,
+   "beat": 101.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 60.6,
+   "tick": 3636,
+   "beat": 101.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 60.6,
+   "tick": 3636,
+   "beat": 101.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 60.9,
+   "tick": 3654,
+   "beat": 101.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 61.2,
+   "tick": 3672,
+   "beat": 102.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 61.2,
+   "tick": 3672,
+   "beat": 102.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 61.2,
+   "tick": 3672,
+   "beat": 102.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 61.5,
+   "tick": 3690,
+   "beat": 102.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 61.8,
+   "tick": 3708,
+   "beat": 103.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 61.8,
+   "tick": 3708,
+   "beat": 103.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 61.8,
+   "tick": 3708,
+   "beat": 103.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 62.1,
+   "tick": 3726,
+   "beat": 103.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 62.25,
+   "tick": 3735,
+   "beat": 103.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 62.4,
+   "tick": 3744,
+   "beat": 104.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 62.4,
+   "tick": 3744,
+   "beat": 104.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 62.4,
+   "tick": 3744,
+   "beat": 104.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 62.85,
+   "tick": 3771,
+   "beat": 104.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 63.0,
+   "tick": 3780,
+   "beat": 105.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 63.0,
+   "tick": 3780,
+   "beat": 105.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 63.0,
+   "tick": 3780,
+   "beat": 105.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 63.3,
+   "tick": 3798,
+   "beat": 105.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 63.6,
+   "tick": 3816,
+   "beat": 106.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 63.6,
+   "tick": 3816,
+   "beat": 106.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 63.6,
+   "tick": 3816,
+   "beat": 106.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 63.9,
+   "tick": 3834,
+   "beat": 106.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 64.2,
+   "tick": 3852,
+   "beat": 107.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 64.2,
+   "tick": 3852,
+   "beat": 107.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 64.2,
+   "tick": 3852,
+   "beat": 107.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 64.5,
+   "tick": 3870,
+   "beat": 107.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 64.65,
+   "tick": 3879,
+   "beat": 107.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 64.8,
+   "tick": 3888,
+   "beat": 108.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 64.8,
+   "tick": 3888,
+   "beat": 108.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 64.8,
+   "tick": 3888,
+   "beat": 108.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 65.25,
+   "tick": 3915,
+   "beat": 108.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 65.4,
+   "tick": 3924,
+   "beat": 109.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 65.4,
+   "tick": 3924,
+   "beat": 109.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 65.4,
+   "tick": 3924,
+   "beat": 109.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 65.7,
+   "tick": 3942,
+   "beat": 109.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.75
+  },
+  {
+   "t": 66.0,
+   "tick": 3960,
+   "beat": 110.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.9
+  },
+  {
+   "t": 66.0,
+   "tick": 3960,
+   "beat": 110.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 66.0,
+   "tick": 3960,
+   "beat": 110.0,
+   "inst": "timbal",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 66.3,
+   "tick": 3978,
+   "beat": 110.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 66.6,
+   "tick": 3996,
+   "beat": 111.0,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 66.6,
+   "tick": 3996,
+   "beat": 111.0,
+   "inst": "bombo",
+   "bus": "bat",
+   "vel": 0.85
+  },
+  {
+   "t": 66.6,
+   "tick": 3996,
+   "beat": 111.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7
+  },
+  {
+   "t": 66.6,
+   "tick": 3996,
+   "beat": 111.0,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6
+  },
+  {
+   "t": 66.675,
+   "tick": 4000,
+   "beat": 111.125,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.6571428571428571
+  },
+  {
+   "t": 66.75,
+   "tick": 4005,
+   "beat": 111.25,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7142857142857143
+  },
+  {
+   "t": 66.825,
+   "tick": 4010,
+   "beat": 111.375,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.7714285714285715
+  },
+  {
+   "t": 66.9,
+   "tick": 4014,
+   "beat": 111.5,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.8
+  },
+  {
+   "t": 66.9,
+   "tick": 4014,
+   "beat": 111.5,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.8285714285714285
+  },
+  {
+   "t": 66.975,
+   "tick": 4018,
+   "beat": 111.625,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.8857142857142857
+  },
+  {
+   "t": 67.05,
+   "tick": 4023,
+   "beat": 111.75,
+   "inst": "taiko",
+   "bus": "bat",
+   "vel": 0.5
+  },
+  {
+   "t": 67.05,
+   "tick": 4023,
+   "beat": 111.75,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 0.9428571428571428
+  },
+  {
+   "t": 67.125,
+   "tick": 4028,
+   "beat": 111.875,
+   "inst": "caja",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 67.2,
+   "tick": 4032,
+   "beat": 112.0,
+   "inst": "plato",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 67.2,
+   "tick": 4032,
+   "beat": 112.0,
+   "inst": "gong",
+   "bus": "bat",
+   "vel": 1.0
+  },
+  {
+   "t": 67.2,
+   "tick": 4032,
+   "beat": 112.0,
+   "inst": "impacto_sub",
+   "bus": "fx",
+   "vel": 1.0
+  },
+  {
+   "t": 67.2,
+   "tick": 4032,
+   "beat": 112.0,
+   "inst": "sello",
+   "bus": "fx",
+   "vel": 1.0
+  },
+  {
+   "t": 68.4,
+   "tick": 4104,
+   "beat": 114.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.5
+  },
+  {
+   "t": 70.8,
+   "tick": 4248,
+   "beat": 118.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.4
+  },
+  {
+   "t": 73.2,
+   "tick": 4392,
+   "beat": 122.0,
+   "inst": "latido",
+   "bus": "fx",
+   "vel": 0.3
+  }
+ ],
+ "instrumentos": [
+  {
+   "nombre": "cuerdas",
+   "familia": "cuerda frotada",
+   "vibrato": [
+    0.06,
+    0.22
+   ],
+   "sostiene": true,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "cuerdas_marcato",
+   "familia": "cuerda frotada",
+   "vibrato": [
+    0.03,
+    0.1
+   ],
+   "sostiene": true,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "metales",
+   "familia": "metal",
+   "vibrato": [
+    0.08,
+    0.18
+   ],
+   "sostiene": true,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "coro",
+   "familia": "voz",
+   "vibrato": [
+    0.08,
+    0.22
+   ],
+   "sostiene": true,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "contrabajo",
+   "familia": "bajo",
+   "vibrato": [
+    0.06,
+    0.2
+   ],
+   "sostiene": true,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "arpa",
+   "familia": "cuerda pulsada",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "campana_tubular",
+   "familia": "campana",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "nota",
+   "ok": true
+  },
+  {
+   "nombre": "taiko",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "bombo",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "caja",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "timbal",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "gong",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "plato",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "yunque",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "latido",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "dron_sub",
+   "familia": "drón",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "efecto",
+   "ok": true
+  },
+  {
+   "nombre": "riser",
+   "familia": "efecto",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "efecto",
+   "ok": true
+  },
+  {
+   "nombre": "platillo_invertido",
+   "familia": "efecto",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "efecto",
+   "ok": true
+  },
+  {
+   "nombre": "viento_del_vacio",
+   "familia": "efecto",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "efecto",
+   "ok": true
+  },
+  {
+   "nombre": "impacto_sub",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  },
+  {
+   "nombre": "sello",
+   "familia": "percusión",
+   "vibrato": null,
+   "sostiene": false,
+   "tipo": "golpe",
+   "ok": true
+  }
+ ],
+ "notas": 633,
+ "pista": "AethonSellado v6.191",
+ "bpm": 100.0,
+ "compases": 32,
+ "dur_s": 76.8,
+ "sonoridad": {
+  "lufs": -14.3,
+  "lra": 3.7,
+  "pico_real_db": -0.8
+ },
+ "master": {
+  "lufs": -14.3,
+  "lra": 4.6,
+  "pico_real_db": -1.0000000000000029,
+  "pasadas": 3,
+  "muestras_recortadas": 0
+ },
+ "ogg": {
+  "ruta": "AethonMod/Music/AethonSellado.ogg",
+  "md5": "de5686e27438e7211974eae48c17e786",
+  "bytes": 1275423
+ },
+ "buses": {
+  "bat": 0.2427968680858612,
+  "bajo": 0.24003082513809204,
+  "cuer": 0.34639284014701843,
+  "meta": 0.16125541925430298,
+  "coro": 0.2267862856388092,
+  "arpa": 0.13526736199855804,
+  "fx": 0.2963602542877197
+ },
+ "ganancias": {
+  "bat": 0.85,
+  "bajo": 0.78,
+  "cuer": 0.58,
+  "meta": 0.52,
+  "coro": 0.46,
+  "arpa": 0.42,
+  "fx": 0.62
+ },
+ "envios": {
+  "bat": 0.12,
+  "bajo": 0.04,
+  "cuer": 0.3,
+  "meta": 0.3,
+  "coro": 0.45,
+  "arpa": 0.38,
+  "fx": 0.55
+ },
+ "eq": {
+  "cuer": {
+   "agudos": [
+    7000.0,
+    -4.0
+   ],
+   "graves": [
+    120.0,
+    -2.0
+   ]
+  },
+  "meta": {
+   "medios": [
+    1200.0,
+    1.5,
+    1.2
+   ],
+   "agudos": [
+    8000.0,
+    -3.0
+   ],
+   "graves": [
+    90.0,
+    -3.0
+   ]
+  },
+  "coro": {
+   "medios": [
+    320.0,
+    1.5,
+    1.0
+   ],
+   "agudos": [
+    6000.0,
+    -3.0
+   ]
+  },
+  "bat": {
+   "graves": [
+    45.0,
+    -2.0
+   ],
+   "medios": [
+    350.0,
+    -2.0,
+    1.0
+   ],
+   "agudos": [
+    9000.0,
+    -4.0
+   ]
+  },
+  "arpa": {
+   "agudos": [
+    6000.0,
+    -3.0
+   ]
+  },
+  "bajo": {
+   "graves": [
+    50.0,
+    -1.5
+   ]
+  }
+ },
+ "objetivo_lufs": -14.0
+}
