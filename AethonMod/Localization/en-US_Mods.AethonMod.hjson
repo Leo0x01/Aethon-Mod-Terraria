@@ -4562,6 +4562,7 @@ Projectiles: {
 	SolNebularSelladoProjectile.DisplayName: Sol Nebular Sellado Projectile
 	TelegrafoSelladoProjectile.DisplayName: Telegrafo Sellado Projectile
 	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar Sellado Projectile
+	RayoConcentradoDelDiosProjectile.DisplayName: Rayo Concentrado Del Dios Projectile
 }
 
 Registro: {

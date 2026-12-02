@@ -17,17 +17,17 @@
 | Gate | Resultado |
 | --- | --- |
 | Oráculo (485+ .cs) | 0 errores / 0 avisos |
-| Build REAL | {BUILD_REAL} |
-| Guardián de texturas | {GUARDIAN_TEX} |
-| Guardián de las llaves | {GUARDIAN_LLAVES} |
-| Guardián de arranque | {GUARDIAN_ARRANQUE} |
-| AUDIT v6.191 | {AUDIT} |
-| Headless (banco) | {HEADLESS} |
-| Loop | {LOOP} |
+| Build REAL | 0/0 + Packaging (23.916.583 B) |
+| Guardián de texturas | TODO VIVE ✔ |
+| Guardián de las llaves | TODO VIVE ✔ (1965 ×3) |
+| Guardián de arranque | EL CLIENTE VIVE ✔ |
+| AUDIT v6.191 | TODO VERIFICADO ✔ (111 comprobaciones) |
+| Headless (banco) | 0 excepciones (v6.191 cargada: Sandboxing → Finalizing → Recipes) |
+| Loop | SIN REGRESIONES ✔ |
 | QC banda v6.191 | 18/18 ✔ TODO VERDE |
 | Sim coreografía v6.191 | 23/23 ✔ (partitura 1:1) |
 
-**md5: `{MD5}`** — reemplaza el AethonMod.tmod viejo de tu carpeta Mods.
+**md5: `aa8c333c1f70127a10b1669585dcbc66`** — reemplaza el AethonMod.tmod viejo de tu carpeta Mods.
 
 ---
 ## v6.190 — LAS OCHO CURAS DE LA LETRA + EL SOL CORONADO VIVO Y EL RAYO PIXEL — la letra del usuario (sesión 42: «mejora las particulas de la quemadura del vacío… el efecto de sonido del suspiro cámbialo por otro… la barra del devoramundo se desborda… la banda sonora del Sellado se siente muy chillona a mitad… la probabilidad de la gigante roja cuando el contador llegue a 50… el grimorio daña al guardián de la mazmorra ignorando la defensa… el ojo debe ser un minion completamente animado… las sombras de la página no aparecen… mejora el Sol Coronado… el rayo concentrado 2 con resplandor en los bordes exteriores y filtro pixelart»)
