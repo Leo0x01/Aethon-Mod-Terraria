@@ -19,10 +19,18 @@ MIDE (las puertas numéricas de la casa):
       envolvente del cuerpo (envV < 0.5 de su borde) — el borde GLOWEA.
   (3) EL NÚCLEO SIGUE: el corazón blanco-violeta no se movió (el pico
       central sigue en el centro ±2 %).
+
+HISTÓRICO (v6.191): la letra siguiente («quita el filtro de pixeles…»)
+mató la rejilla y este sim la busca en el .fx — así que ya no lee el archivo
+de trabajo sino el .fx DE LA v6.190 en su commit (bb7d2e36), para seguir
+sirviendo como el retrato de lo que aquella versión hizo. El sim vivo del
+haz es tools/sim_rc2_v6191.py (las tres versiones, medida a lo ancho Y a lo
+largo de la vida del láser — allí se vio que esta rejilla apagaba el haz).
 """
 import math
 import os
 import re
+import subprocess
 import sys
 
 import numpy as np
@@ -30,12 +38,12 @@ from PIL import Image
 
 AQUÍ = os.path.dirname(os.path.abspath(__file__))
 RAÍZ = os.path.join(AQUÍ, "..")
-FX = os.path.join(RAÍZ, "AethonMod", "Content", "Effects", "Shaders", "HazConcentradoShader.fx")
+RUTA_FX = "AethonMod/Content/Effects/Shaders/HazConcentradoShader.fx"
 CARNE = os.path.join(RAÍZ, "AethonMod", "Content", "Effects", "Procedural", "CarnePlasma.png")
 RAMPA = os.path.join(RAÍZ, "AethonMod", "Content", "Effects", "Procedural", "RampaGlow.png")
 
 # ── LAS CONSTANTES DEL .fx REAL (la ley: nunca copiadas a mano) ──
-fx = open(FX, encoding="utf-8").read()
+fx = subprocess.check_output(["git", "-C", RAÍZ, "show", f"bb7d2e36:{RUTA_FX}"], text=True)
 
 
 def cte(nombre, defecto=None):

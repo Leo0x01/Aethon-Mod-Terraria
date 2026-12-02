@@ -70,6 +70,23 @@ namespace AethonMod.Content.Projectiles.Definitivas
     //  debe temblar un poco»), el sonido de carga + el bucle grave, la
     //  música al −30 %, el vuelo infinito del dueño, la mira en MP, los
     //  pozos cero-GC y la exclusión de un solo RC2 a la vez.
+    //
+    //  v6.191 — «SOLO APARECE LA MITAD DEL RAYO» (la letra: «quita el filtro
+    //  de pixeles y revisa bien el codigo… compara con la version de commit
+    //  anteriores el 6.188»). EL DIFF lo clavó: entre la v6.188 y la v6.190
+    //  este C# NO cambió — solo el HazConcentradoShader.fx, que apretó la
+    //  envolvente del cuerpo del 56 % al 40 % del strip para darle sitio a
+    //  la corona exterior, y cuantizó las UV a la rejilla pixel-art. LA
+    //  MITAD la causaba LA REJILLA: su deriva temporal vivía dentro del
+    //  floor() y arrastraba el muestreo de la RampaGlow fuera de su centro,
+    //  así el haz se APAGABA a medida que el láser corría (tools/
+    //  sim_rc2_v6191.py: 87 % → 51 % → 18 % del brillo de la v6.188). LA
+    //  CURA: la rejilla muere; el cuerpo vuelve a ser el shader de la v6.188
+    //  AL PÍXEL (misma envolvente, mismo ancho, mismo brillo tick a tick);
+    //  y para que el resplandor exterior siga existiendo SIN costarle
+    //  grosor, el strip del shader se dibuja ExpansionResplandor (2.4) veces
+    //  más ancho y la falda vive en el ancho extra. La colisión, el fallback
+    //  y los tiempos no cambian.
     // =====================================================================
     public class RayoConcentradoDosProjectile : ModProjectile
     {
@@ -630,7 +647,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     rotations[i] = Projectile.rotation;
                 }
 
-                _strip.PrepareStripWithProceduralPadding(positions, rotations, StripColor, StripWidth, -Main.screenPosition, true);
+                // v6.191 — EL STRIP DEL SHADER LLEVA LA EXPANSIÓN DE LA FALDA
+                // (StripWidthShader): el cuerpo sigue midiendo el StripWidth de
+                // la v6.188 y la falda exterior vive en el ancho extra. El
+                // shader hace la cuenta (yb = 0.5 + (y − 0.5)·K).
+                _strip.PrepareStripWithProceduralPadding(positions, rotations, StripColor, StripWidthShader, -Main.screenPosition, true);
 
                 Effect lightningEffect = ObtenerShader();
                 if (lightningEffect != null)
@@ -746,6 +767,25 @@ namespace AethonMod.Content.Projectiles.Definitivas
             float start = (float)Math.Pow(progress, 0.8f);
             float cap = (float)Math.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progress, true));
             return start * cap * realSize * 3500f * (1.1f + (float)Math.Cos(Time) * (0.08f - progress * 0.06f));
+        }
+
+        // v6.191 — LA EXPANSIÓN DEL STRIP DEL SHADER (la letra: «quita el
+        // filtro de pixeles y revisa bien el codigo ya que solo aparece la
+        // mitad del rayo concentrado 2, compara con la version de commit
+        // anteriores el 6.188»). El CUERPO del haz vuelve a medir lo de la
+        // v6.188 (el shader lo lee en yb = 0.5 + (y − 0.5)·K, con K este
+        // número) y el polígono se dibuja K veces más ancho SOLO para que la
+        // falda de resplandor exterior viva FUERA del cuerpo sin robarle un
+        // píxel de grosor. tools/sim_rc2_v6191.py comprueba que este K y el
+        // del HazConcentradoShader.fx sean el mismo. El fallback de tiras
+        // no se expande: no tiene falda.
+        internal const float ExpansionResplandor = 2.4f;
+
+        /// <summary>EL ANCHO DEL STRIP DEL SHADER: el cuerpo de la v6.188 ×
+        /// la expansión de la falda exterior (v6.191).</summary>
+        public float StripWidthShader(float progress)
+        {
+            return StripWidth(progress) * ExpansionResplandor;
         }
 
         /// <summary>Escala un perfil de semianchos (escribe en el pozo del
