@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""audit_v6191_tmod.py — AUDITORÍA DEL .TMOD v6.191 (el patrón de la casa: extiende la v6.190).
+"""audit_v6192_tmod.py — AUDITORÍA DEL .TMOD v6.191 (el patrón de la casa: extiende la v6.190).
 
 Las FIRMAS VIVAS de la versión:
   · LA ESTRELLA DEL GRIMORIO (el ataque básico por nivel de despertar 0-120:
@@ -43,8 +43,8 @@ mp_spec.loader.exec_module(mp)
 d = open(TMOD, "rb").read()
 tmlver, name, ver, entries, tend, fsize = mp.parse(TMOD)
 print(f"(0) {name} v{ver} · tML {tmlver} · {len(entries)} entradas · {fsize:,} B")
-if ver != "6.191":
-    print("VERSIÓN MAL — no es la 6.191"); sys.exit(1)
+if ver != "6.192":
+    print("VERSIÓN MAL — no es la 6.192"); sys.exit(1)
 if len(entries) < 500:
     print(f"¡CÁSCARA VACÍA! solo {len(entries)} entradas"); sys.exit(1)
 
@@ -488,7 +488,7 @@ for herramienta in ("motor_musica_v6191.py", "musica_aethonsellado_v6191.py",
 # ════════════════════════════════════════════════════════════════
 print()
 if TODAS:
-    print("AUDIT v6.191: TODO VERIFICADO ✔")
+    print("AUDIT v6.192: TODO VERIFICADO ✔")
 else:
-    print("AUDIT v6.191: HAY COSAS MAL — revisar arriba")
+    print("AUDIT v6.192: HAY COSAS MAL — revisar arriba")
     sys.exit(1)
