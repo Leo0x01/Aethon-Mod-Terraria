@@ -339,7 +339,7 @@ chk("RegisterItemAnimation" not in efs and "Main.itemAnimations[ItemID.FallenSta
     "LA ESTRELLA FUGAZ: EL ASSET DE VANILLA CON SU ANIMACIÓN (8 frames · 5 t · ping-pong por slot) · SUS 7 COPIAS · EL BRILLO DE SOLES RÚNICOS")
 import glob, os as _os
 for wav in ["GiganteNace","GiganteEncoge","GiganteFrenesi","GiganteOnda","GiganteEstalla",
-            "SuspiroDisparo","SolCoronadoDisparo","SolCoronadoNova",
+            "SuspiroDisparo1","SuspiroDisparo5","SolCoronadoDisparo","SolCoronadoNova",
             "Sellado_Telegrafo","Sellado_Latigazo","Sellado_Implosion","Sellado_Fase","Sellado_Rayo"]:
     ruta = f"{FUENTE}/Content/Sounds/{wav}.wav"
     chk(_os.path.exists(ruta) and _os.path.getsize(ruta) > 1000, f"EL SONIDO {wav}.wav existe y pesa")
@@ -406,7 +406,7 @@ chk("NubesCorona" in somx and "Arcos" in somx and "BrumaFX" in somx
     and "RuneSunRenderer.DrawSunBody" in somx,
     "EL SOL CORONADO: la bruma de la corona DETRÁS del sol + los arcos solares")
 sus = leo("Content/Weapons/Suspiro/SuspiroDelCristal.cs")
-chk("EstrellaGrimorioProjectile" in sus and "SuspiroDisparo" in sus,
+chk("EstrellaGrimorioProjectile" in sus and "SuspiroDisparo1" in sus,
     "EL SUSPIRO DISPARA LA ESTRELLA BÁSICA DEL GRIMORIO CON SU SONIDO")
 for nuevo in ("SuspiroDelCristal", "SolCoronado"):
     nn = [k for k in bl if nuevo in k and k.endswith(".rawimg")]
