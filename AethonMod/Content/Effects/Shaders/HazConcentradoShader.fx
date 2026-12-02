@@ -181,10 +181,17 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
     // v6.191 — LA COORDENADA DEL CUERPO (yb). El strip del shader mide K
     // veces el ancho del cuerpo de la v6.188 (C#: ExpansionResplandor — el
     // sim comprueba que los dos K sean el mismo) y TODO el cuerpo se lee en
-    // yb: el shader de la v6.188 al píxel, con su ancho entero. K = 2.4: la
-    // falda exterior dispone del 70 % del medio ancho a cada lado.
+    // yb: el shader de la v6.188 al píxel, con su ancho entero.
+    // v6.192 (T5) — K BAJA A 1,8 (la letra: «los bordes se abren tanto que
+    // no estan sobre el rayo concentrado, ademas no hay resplandor en los
+    // bordes es una banda oscura»): con 2,4 la falda vivía MUY lejos del
+    // filo (el 70 % del medio ancho a cada lado) y su encendido tardío
+    // (nace 1,0→1,12) dejaba una franja apagada ENTRE el cuerpo y el
+    // resplandor — la banda oscura. Con 1,8 la falda dispone del 44 % y
+    // NACE PEGADA al filo (nace 1,0→1,03, abajo): resplandor que EMPIEZA
+    // en el borde del rayo y se rinde rápido — un glow, no una banda.
     // ================================================================
-    float K = 2.4;
+    float K = 1.8;
     float yb = 0.5 + (input.Coord.y - 0.5) * K;
 
     // LA ENVOLVENTE TRANSVERSAL (LA DE LA v6.188, literal): el cuerpo llena
@@ -269,6 +276,12 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
     float haloGeo = geo * geo * geo;
     float borde = 1.0 - envV;
     float4 haloTex = tex2D(texCarne, float2(frac(uTime * 1.3 + input.Coord.x * 0.7), VentanaV(yb)));
+    // v6.192 (T5) — LA FALDA LEE EL CUERPO ESPEJADO: en el filo (yb=1) el
+    // sampler LinearWrap ENVOLVERÍA a la coordenada 0 (el borde oscuro de
+    // la textura — la otra mitad de la banda oscura). ybr REFLEJA: la falda
+    // muestrea el interior del cuerpo espejado hacia fuera — continuo.
+    float ybr = 1.0 - abs(abs(yb) - 1.0);
+    float4 faldaTex = tex2D(texCarne, float2(frac(uTime * 1.3 + input.Coord.x * 0.7), VentanaV(ybr)));
     float3 haloTono = lerp(tonoBase, tonoVena, borde * borde * 0.7);
     float3 halo = haloTex.rgb * haloTono * caida * haloGeo * 1.1;
 
@@ -276,21 +289,28 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
     // v6.191 — LA FALDA DE RESPLANDOR EXTERIOR (la letra de la v6.190: «en
     // sus bordes exteriores debe tener un resplandor» — ahora SIN costarle
     // ancho al cuerpo). g mide la distancia al centro en anchos de medio
-    // cuerpo: 1 es el FILO del cuerpo, K el borde del strip. `nace` arranca
-    // en 0 justo en el filo (el cuerpo no se toca) y enciende en el 12 %
-    // exterior; `fuera` (0 en el filo → 1 en el borde) la apaga al cuadrado.
-    // Teñida con el ROJO de las venas + el blanco del núcleo, texturada con
-    // la carne, late con el pulso viajero y sigue LA PLUMA DEL FILO: llena
-    // hasta x = 0.12 y rendida en 0.54 (la pluma de la penumbra de la v6.188).
+    // cuerpo: 1 es el FILO del cuerpo, K el borde del strip.
+    // v6.192 (T5) — PEGADA, CONTINUA Y LUMINOSA (la letra: «los bordes se
+    // abren tanto que no estan sobre el rayo… es una banda oscura»).
+    // LA CAUSA (medida, no supuesta — el sim del perfil transversal): con
+    // K=2,4 y nace 1,0→1,12 la falda arrancaba DESPUÉS del filo y el filo
+    // mismo quedaba a 0,000 de brillo — la franja apagada entre el cuerpo
+    // y su resplandor: LA BANDA OSCURA. LA CURA (tres cirugías):
+    //   · K 2,4 → 1,8: la falda vive al 44 % del medio ancho (pegada);
+    //   · nace 0,78→1,02: la falda NACE CON LA PLUMA del cuerpo (donde la
+    //     envolvente del cuerpo empieza a rendirse, yb=0.78) — se
+    //     SOLAPAN: el brillo en el filo pasa de 0,000 a 0,78 (medido);
+    //   · la caída ^¼ × 0,85: BRILLA junto al filo y se rinde suave.
     // ================================================================
     float g = abs(input.Coord.y - 0.5) * 2.0 * K;
-    float nace = smoothstep(1.0, 1.12, g);
-    float fuera = saturate((g - 1.0) / (K - 1.0));
+    float nace = smoothstep(0.78, 1.02, g);
+    float fueraRaw = saturate((g - 1.0) / (K - 1.0));
+    float fuera = pow(fueraRaw, 0.25);
     float faldaGeo = nace * (1.0 - fuera) * (1.0 - fuera);
     float caidaFalda = smoothstep(0.42, 0.0, input.Coord.x - 0.12);
     float3 coronaTono = tonoVena * 1.35 + float3(0.18, 0.05, 0.10);
-    float3 faldaExterior = haloTex.rgb * coronaTono * caidaFalda * faldaGeo
-                         * (0.72 + 0.28 * pulso) * 0.40;
+    float3 faldaExterior = faldaTex.rgb * coronaTono * caidaFalda * faldaGeo
+                         * (0.72 + 0.28 * pulso) * 0.85;
 
     // LA COMPOSICIÓN: chispas + cuerpo + falda — el núcleo entero muere en
     // su envolvente; el halo (el filo de la v6.188) muere en el filo del

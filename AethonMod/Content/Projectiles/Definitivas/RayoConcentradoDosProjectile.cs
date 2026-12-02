@@ -779,7 +779,13 @@ namespace AethonMod.Content.Projectiles.Definitivas
         // píxel de grosor. tools/sim_rc2_v6191.py comprueba que este K y el
         // del HazConcentradoShader.fx sean el mismo. El fallback de tiras
         // no se expande: no tiene falda.
-        internal const float ExpansionResplandor = 2.4f;
+        // v6.192 (T5) — K BAJA A 1,8 (la letra: «los bordes se abren tanto
+        // que no estan sobre el rayo concentrado, ademas no hay resplandor
+        // en los bordes es una banda oscura»): con 2,4 la falda vivía
+        // demasiado lejos del filo y su encendido tardío dejaba la franja
+        // oscura entre el cuerpo y el resplandor. Con 1,8 y el nace pegado
+        // (1,0→1,03) del shader, el resplandor ABRAZA al rayo.
+        internal const float ExpansionResplandor = 1.8f;
 
         /// <summary>EL ANCHO DEL STRIP DEL SHADER: el cuerpo de la v6.188 ×
         /// la expansión de la falda exterior (v6.191).</summary>

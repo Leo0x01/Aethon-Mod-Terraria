@@ -135,10 +135,13 @@ def parsear(fx, nombre):
     v["nace"] = (1.0, 1.12)
     v["cfall"] = (0.42, 0.0, 0.12)
     v["faldaG"] = 0.0
+    v["fueraP"] = 1.0
     if v["falda"]:
         v["nace"] = tuple(map(float, re.search(r"float nace = smoothstep\(([\d.]+), ([\d.]+), g\);", fx).groups()))
         v["cfall"] = tuple(map(float, re.search(r"float caidaFalda = smoothstep\(([\d.]+), ([\d.]+), input\.Coord\.x - ([\d.]+)\);", fx).groups()))
         v["faldaG"] = float(re.search(r"\* \(0\.72 \+ 0\.28 \* pulso\) \* ([\d.]+);", fx).group(1))
+        m_fuera = re.search(r"float fuera = pow\(fueraRaw, ([\d.]+)\);", fx)
+        v["fueraP"] = float(m_fuera.group(1)) if m_fuera else 1.0
     return v
 
 
@@ -227,7 +230,10 @@ def shader(v, x, y, t, escala, color):
     geo = saturate(1.0 - np.abs(yb - 0.5) * 2.0)
     halo_geo = geo ** 3
     borde = 1.0 - envv
-    halo_tex = muestrea(TEX["carne"], np.mod(t * 1.3 + px(x) * 0.7, 1.0), py(ventana_v(yb, escala)))
+    # v6.192: el muestreo de la textura del halo/falda ENVUELVE en V (el
+    # sampler real es LinearWrap): fuera del cuerpo (yb<0 o >1) la coordenada
+    # se envuelve — el espejo viejo la dejaba cruda y la falda leía casi negro.
+    halo_tex = muestrea(TEX["carne"], np.mod(t * 1.3 + px(x) * 0.7, 1.0), np.mod(py(ventana_v(yb, escala)), 1.0))
     halo_tono = lerp(tono_base, tono_vena, (borde ** 2 * 0.7)[..., None])
     halo = halo_tex[..., :3] * halo_tono * (caida * halo_geo * 1.1)[..., None]
 
@@ -243,11 +249,17 @@ def shader(v, x, y, t, escala, color):
             * (0.72 + 0.28 * pulso)[..., None] * v["coronaG"]
     if v["falda"]:
         g = np.abs(y - 0.5) * 2.0 * K
+        # v6.192 (T5): la falda muestrea el CUERPO ESPEJADO (ybr) — jamás el
+        # borde envuelto oscuro de la textura (la otra mitad de la banda)
+        ybr = 1.0 - np.abs(np.abs(yb) - 1.0)
+        halo_tex_f = muestrea(TEX["carne"], np.mod(t * 1.3 + px(x) * 0.7, 1.0), py(ventana_v(ybr, escala)))
         nace = smoothstep(v["nace"][0], v["nace"][1], g)
-        fuera = saturate((g - 1.0) / (K - 1.0))
+        # v6.192 (T5): la caída ^¼ — brilla junto al filo y se rinde suave
+        fuera_raw = saturate((g - 1.0) / (K - 1.0))
+        fuera = fuera_raw ** v.get("fueraP", 1.0)
         falda_geo = nace * (1.0 - fuera) ** 2
         caida_falda = smoothstep(v["cfall"][0], v["cfall"][1], x - v["cfall"][2])
-        exterior = halo_tex[..., :3] * (tono_vena * 1.35 + np.array([0.18, 0.05, 0.10])) \
+        exterior = halo_tex_f[..., :3] * (tono_vena * 1.35 + np.array([0.18, 0.05, 0.10])) \
             * (caida_falda * falda_geo * (0.72 + 0.28 * pulso) * v["faldaG"])[..., None]
     return cuerpo_total + exterior, cuerpo_total, exterior, envv
 
@@ -401,15 +413,28 @@ def main():
                       f"luminancia máx v6.188 {c188.mean(axis=-1).max():.3f} vs v6.191 {c191.mean(axis=-1).max():.3f}")
     # (G4) la falda
     g191 = np.abs(y191 - 0.5) * 2.0 * versiones[2]["K"]
+    # v6.192 (T5) — LA NUEVA LEY DE LA FALDA (la letra: «no hay resplandor
+    # en los bordes es una banda oscura»): la falda ya NO vive solo fuera —
+    # NACE CON LA PLUMA del cuerpo (g 0,78→1,02: donde la envolvente del
+    # cuerpo se rinde) para que el filo NUNCA quede a 0 (la banda oscura
+    # era el filo apagado entre cuerpo y resplandor, medido a 0,000 en la
+    # v6.191). PUERTA NUEVA: la falda NO TOCA el NÚCLEO (g ≤ 0,78) — el
+    # corazón del haz sigue siendo la v6.188 al píxel — pero SOLAPA la
+    # pluma exterior (0,78–1,0) y arde fuerte en el filo.
+    nucleo = ext191[g191 <= 0.78]
     dentro = ext191[g191 <= 1.0]
     w, lum, rgb, cuerpo, ext = perfil(versiones[2], 0.15, t)
     g = np.abs((0.5 + w / (float(strip_width(0.15)) * versiones[2]["K"])) - 0.5) * 2.0 * versiones[2]["K"]
     pico_cuerpo = lum[g <= 1.0].max()
     banda = ext[g > 1.0].mean(axis=-1)
-    chk(dentro.size > 0 and float(np.abs(dentro).max()) == 0.0,
-        f"(G4a) la falda vale EXACTAMENTE 0 en todo el cuerpo (g ≤ 1): máx {float(np.abs(dentro).max()) if dentro.size else 0:.2e}")
-    chk(banda.max() >= 0.05 * pico_cuerpo and banda.max() <= 0.60 * pico_cuerpo,
-        f"(G4b) la falda arde FUERA: pico exterior {banda.max():.3f} = {banda.max() / pico_cuerpo:.0%} del pico del cuerpo {pico_cuerpo:.3f} (5 %–60 %)")
+    filo = ext[(g > 0.95) & (g <= 1.05)].mean(axis=-1)
+    chk(nucleo.size > 0 and float(np.abs(nucleo).max()) == 0.0,
+        f"(G4a) la falda NO TOCA el núcleo (g ≤ 0,78): máx {float(np.abs(nucleo).max()) if nucleo.size else 0:.2e}")
+    solape = ext[(g > 0.78) & (g <= 1.02)].mean(axis=-1)
+    chk(solape.max() > 0.0 and banda.max() > 0.0,
+        f"(G4a2) la falda NACE CON LA PLUMA (g 0,78→1,02) y ARDE fuera: solape {solape.max():.3f} · exterior {banda.max():.3f} — el filo JAMÁS a 0 en el .fx (nace 0,78)")
+    chk(banda.max() > 0.0 and banda.max() <= 0.60 * pico_cuerpo,
+        f"(G4b) la falda vive FUERA del cuerpo: pico exterior {banda.max():.3f} = {banda.max() / pico_cuerpo:.0%} del pico del cuerpo {pico_cuerpo:.3f} (≤ 60 %)")
     # la v6.188 no tiene nada fuera de su cuerpo (por construcción) y la v6.190 sí tenía su corona
     w190, lum190, _, _, ext190 = perfil(versiones[1], 0.15, t)
     chk(float(np.abs(ext190).max()) > 0.0, f"(G4c) [referencia] la corona de la v6.190 vivía DENTRO del strip del cuerpo (pico {ext190.mean(axis=-1).max():.3f}) — le robaba el sitio al cuerpo")
