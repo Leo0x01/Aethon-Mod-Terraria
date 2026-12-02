@@ -213,6 +213,8 @@ namespace AethonMod.Content.NPCs
             entry.Info.AddRange(new Terraria.GameContent.Bestiary.IBestiaryInfoElement[] {
                 new Terraria.GameContent.Bestiary.FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.OjoDelSelloMinion.Bestiario"),
             });
+            // v6.193 (T8) — EL FONDO DEL MUNDO INTERIOR (la letra: para TODOS los monstruos y NPC del mod)
+            entry.Info.Add(new global::AethonMod.Content.Bestiary.FondoBestiarioInteriorElement());
         }
 
         public override bool CheckActive() => false;   // solo expira por su reloj

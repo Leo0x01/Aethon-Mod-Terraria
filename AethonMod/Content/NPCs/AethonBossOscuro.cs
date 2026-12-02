@@ -120,6 +120,8 @@ namespace AethonMod.Content.NPCs
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.AethonBoss.Bestiary"),
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.AethonBossOscuro.Bestiary"),
             });
+            // v6.193 (T8) — EL FONDO DEL MUNDO INTERIOR (la letra: para TODOS los monstruos y NPC del mod)
+            global::AethonMod.Content.Bestiary.FondoBestiarioInterior.PonerEn(bestiaryEntry);
         }
 
         /// <summary>

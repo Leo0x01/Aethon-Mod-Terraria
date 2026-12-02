@@ -584,6 +584,8 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             {
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.AethonBoss.Bestiary"),
             });
+            // v6.193 (T8) — EL FONDO DEL MUNDO INTERIOR (la letra: para TODOS los monstruos y NPC del mod)
+            global::AethonMod.Content.Bestiary.FondoBestiarioInterior.PonerEn(bestiaryEntry);
         }
 
         // ==================================================================

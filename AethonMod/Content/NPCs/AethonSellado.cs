@@ -436,6 +436,26 @@ namespace AethonMod.Content.NPCs
                 // vigila: tools/audit_claves_codigo_v6183.py.
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.AethonSellado.Bestiario"),
             });
+            // v6.193 (T8) — CENTRADO DE VERDAD (la letra: «en el bestiario
+            //     Aethon Sellado esta descentrado tanto en su casilla como
+            //     en el panel de informacion»): le faltaba lo que los demás
+            //     jefes del mod YA tienen — SU POSE de bestiario propia
+            //     (AethonSellado_PoseBestiario.png, 112×112, centrada por
+            //     construcción: gen_pose_bestiario_sellado_v6193.py mide
+            //     desviación −0,1 px) y su NPCBestiaryDrawOffset. Antes
+            //     vanilla escalaba el sprite del juego (50×66) con sus
+            //     offsets por defecto: el retrato caía descentrado en la
+            //     casilla Y en el panel.
+            NPCID.Sets.NPCBestiaryDrawOffset[Type] =
+                new NPCID.Sets.NPCBestiaryDrawModifiers()
+                {
+                    CustomTexturePath = "AethonMod/Content/NPCs/AethonSellado_PoseBestiario",
+                    Scale = 0.42f,
+                    PortraitScale = 0.95f,
+                    Position = new Microsoft.Xna.Framework.Vector2(0f, 0f),
+                };
+            // y EL FONDO DEL MUNDO INTERIOR (el panel ya no es azul pelado)
+            global::AethonMod.Content.Bestiary.FondoBestiarioInterior.PonerEn(entry);
         }
 
         public override bool? CanBeHitByProjectile(Projectile projectile)

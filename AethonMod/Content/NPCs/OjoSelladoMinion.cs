@@ -76,6 +76,8 @@ namespace AethonMod.Content.NPCs
             entry.Info.AddRange(new IBestiaryInfoElement[] {
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.OjoSelladoMinion.Bestiario"),
             });
+            // v6.193 (T8) — EL FONDO DEL MUNDO INTERIOR (la letra: para TODOS los monstruos y NPC del mod)
+            entry.Info.Add(new global::AethonMod.Content.Bestiary.FondoBestiarioInteriorElement());
         }
 
         public override bool? CanBeHitByProjectile(Projectile projectile)

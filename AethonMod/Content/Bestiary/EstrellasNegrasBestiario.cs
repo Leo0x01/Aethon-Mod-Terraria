@@ -119,4 +119,24 @@ namespace AethonMod.Content.Bestiary
             }
         }
     }
+
+    /// <summary>LA CASA (v6.193 · T8): el helper que pone EL FONDO DEL
+    /// MUNDO INTERIOR (FondoBestiarioInteriorElement) en cualquier
+    /// entrada del bestiario del mod — un solo sitio, un solo criterio
+    /// (idempotente) y la auditoría puede buscarlo.</summary>
+    public static class FondoBestiarioInterior
+    {
+        public static void PonerEn(BestiaryEntry entry)
+        {
+            try
+            {
+                if (entry == null) return;
+                foreach (IBestiaryInfoElement e in entry.Info)
+                    if (e is FondoBestiarioInteriorElement) return;   // ya está
+                entry.Info.Add(new FondoBestiarioInteriorElement());
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("FondoBestiario", exRegistro); }
+        }
+    }
 }
