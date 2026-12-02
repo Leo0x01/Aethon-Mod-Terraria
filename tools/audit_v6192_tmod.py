@@ -43,8 +43,8 @@ mp_spec.loader.exec_module(mp)
 d = open(TMOD, "rb").read()
 tmlver, name, ver, entries, tend, fsize = mp.parse(TMOD)
 print(f"(0) {name} v{ver} · tML {tmlver} · {len(entries)} entradas · {fsize:,} B")
-if ver != "6.193":
-    print("VERSIÓN MAL — no es la 6.193"); sys.exit(1)
+if ver != "6.194":
+    print("VERSIÓN MAL — no es la 6.194"); sys.exit(1)
 if len(entries) < 500:
     print(f"¡CÁSCARA VACÍA! solo {len(entries)} entradas"); sys.exit(1)
 
@@ -350,9 +350,14 @@ chk("DecirLoDelJefe(npc, _cenaPortador);" in fau and "DecirLoDelDevoramundo" not
 eco = leo("Content/Systems/EcoSistema.cs")
 chk("Eco.VozJefe." in eco, "LA VOZ PROPIA DE CADA JEFE VIVE EN EL ECO (Eco.VozJefe.{Jefe})")
 som = leo("Content/Projectiles/Sombras/SombraPaginaProjectile.cs")
-chk("DeDespertar" in som and "FASE_LATIGO" in som and "PorcentajePulso = 0.02f" in som
-    and "if (t >= 300) Projectile.Kill();" in som and "Projectile.ai[2] % 3f != 0f" in som,
-    "LAS SOMBRAS DEL 119/120: ancladas 5 s · 2 % de la vida máxima por segundo · el paso UNA VEZ POR TICK (v6.189)")
+# v6.194 (T1) — EL CONTRATO NUEVO: la manada del despertar ataca CON LA
+# FORMA DEL ARMA (emerge del suelo → CAZA → MUERDE → re-emerge): la
+# guardia octopus y el 2 % fijo MURIERON (la letra de la v6.194).
+chk("FASE_LATIGO" in som and "FASE_MORDISCO" in som
+    and "DeDespertar" in som
+    and "Projectile.ai[1] = (byte)FASE_CAZA;   // v6.194 (T1): TODAS cazan" in som
+    and "if (DeDespertar && Projectile.timeLeft > 90)" in som,
+    "LAS SOMBRAS DEL 119/120: LA FORMA DEL ARMA — emergen del suelo, CAZAN, MUERDEN y re-emergen hasta sus 5 s (v6.194)")
 sl = leo("Content/VFX/SombrasLib.cs")
 chk("bool reiniciar = Main.GameUpdateCount - esp.UltimoFrame > 2" in sl, "LA ESPINA VIEJA MUERE (el nacimiento estirado)")
 gri = leo("Content/Weapons/GrimoireEternal.cs")

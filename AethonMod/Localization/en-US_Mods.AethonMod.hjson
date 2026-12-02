@@ -2526,8 +2526,10 @@ NPCs: {
 		Bestiario: The colossal eye the sealed god tears from its crown when the music ignites. It swells through its ceremony, blinks almost like a human, and its fixed iris never lets you go; its sentence is a concentrated beam, never a line. As long as it exists, the seal is watching.
 	}
 
-	ElCronista.DisplayName: El Cronista
-	ElCronista.Bestiario: The scribe who cannot die. He watched the grimoire being born and will keep chronicling it long after your name is a footnote. He walks among the world's pages with ink up to his elbows: ask, and he will tell you the whole chronicle — if the book lets you live long enough to ask.
+	ElCronista: {
+		DisplayName: El Cronista
+		Bestiario: The scribe who cannot die. He watched the grimoire being born and will keep chronicling it long after your name is a footnote. He walks among the world's pages with ink up to his elbows: ask, and he will tell you the whole chronicle — if the book lets you live long enough to ask.
+	}
 }
 
 Common: {
@@ -4570,6 +4572,7 @@ Projectiles: {
 	TelegrafoSelladoProjectile.DisplayName: Telegrafo Sellado Projectile
 	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar Sellado Projectile
 	RayoConcentradoDelDiosProjectile.DisplayName: Rayo Concentrado Del Dios Projectile
+	SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
 }
 
 Registro: {

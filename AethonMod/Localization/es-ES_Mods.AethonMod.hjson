@@ -2510,8 +2510,10 @@ NPCs: {
 		Bestiario: El ojo colosal que el dios sellado desgaja de su corona cuando la música se enciende. Se hincha en su ceremonia, parpadea casi como un humano y su iris clavado no te suelta; su sentencia es un rayo concentrado, nunca una línea. Mientras exista, el sello observa.
 	}
 
-	ElCronista.DisplayName: El Cronista
-	ElCronista.Bestiario: El escriba que no muere. Vio nacer el grimorio y seguirá contándolo cuando tu nombre sea una nota al pie. Camina entre las páginas del mundo con la tinta hasta el codo: pregúntale y te contará la crónica entera — si el libro te deja llegar a preguntar.
+	ElCronista: {
+		DisplayName: El Cronista
+		Bestiario: El escriba que no muere. Vio nacer el grimorio y seguirá contándolo cuando tu nombre sea una nota al pie. Camina entre las páginas del mundo con la tinta hasta el codo: pregúntale y te contará la crónica entera — si el libro te deja llegar a preguntar.
+	}
 }
 
 Common: {
@@ -4554,6 +4556,7 @@ Projectiles: {
 	TelegrafoSelladoProjectile.DisplayName: Telégrafo Sellado
 	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar del Sellado
 	// RayoConcentradoDelDiosProjectile.DisplayName: Rayo Concentrado Del Dios Projectile
+	// SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
 }
 
 Registro: {
