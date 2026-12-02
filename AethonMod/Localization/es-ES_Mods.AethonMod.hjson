@@ -3322,6 +3322,7 @@ Armas: {
 	//     (la letra: «cuando devoré al guardian de la mazmorra su dialogo se escribio en el chat,
 	//     eso esta mal, el dialogo se debe escribir como el resto de dialogos, flotando en pantalla»).
 	//     GuardianDetenido = la frase del grimorio (flotante); GuardianNivel = aviso de sistema (chat).
+	GuardianEspiral: «Te devoré una vez. Ahora cada vez que te veo, mis páginas te envuelven.» — LA ESPIRAL DE LA SOMBRA DE LA PÁGINA cae sobre el Guardián.
 	GuardianDetenido: «¿Otra vez tú, guardián? A ti sólo te devoraré UNA vez… con eso me basta.»
 	GuardianNivel: El grimorio detiene al guardián de la mazmorra en seco. Recompensa del atajo: +1 nivel.
 	OjoFortalecido: El escuadrón está lleno: el grimorio FORTALECE a un ojo (+{0}% de daño).

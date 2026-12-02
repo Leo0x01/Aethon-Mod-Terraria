@@ -448,10 +448,16 @@ namespace AethonMod.Content.Projectiles.Jefes
             Projectile.velocity = Vector2.Zero;
         }
 
-        public static int Spawn(NPC jefe, Vector2 origen, int ticks, int estilo)
+        public static int Spawn(NPC jefe, Vector2 origen, int ticks, int estilo, float rumbo = 0f)
         {
-            return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
+            int idx = SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
                 ModContent.ProjectileType<TelegrafoSelladoProjectile>(), 0f, ticks, estilo);
+            if (idx >= 0 && idx < Main.maxProjectiles)
+            {
+                Main.projectile[idx].localAI[0] = rumbo;   // v6.194 (T3): la LÍNEA de visión
+                Main.projectile[idx].netUpdate = true;
+            }
+            return idx;
         }
 
         public override void AI()
@@ -489,7 +495,55 @@ namespace AethonMod.Content.Projectiles.Jefes
                 : 1f;
             float fade = (1f - progreso) * 0.2f + 0.8f;
 
-            if (estilo == 0)
+            if (estilo == 5)
+            {
+                // v6.194 (T3) — LA LÍNEA DE VISIÓN (la letra: «sin aviso o
+                //     linea de vision»): el RAYO que viene se DIBUJA ANTES
+                //     de nacer — el haz completo, del jefe a la presa, con
+                //     la intensidad creciendo hasta el golpe. Tres fundas
+                //     (la ancha tenue, la media y el núcleo) + el latido
+                //     final del chillido: el jugador VE por dónde vendrá
+                //     la sentencia y la esquiva ANTES de que exista.
+                float rumbo = Projectile.localAI[0];
+                Vector2 desde = Projectile.Center - Main.screenPosition;
+                Vector2 hasta = desde + rumbo.ToRotationVector2() * 900f;
+                VFXCore.Begin();
+                try
+                {
+                    for (int capa = 0; capa < 3; capa++)
+                    {
+                        float ancho = capa == 0 ? 40f : capa == 1 ? 22f : 9f;
+                        Color c = capa == 0 ? new Color(108, 56, 184)
+                            : capa == 1 ? new Color(176, 118, 255)
+                            : new Color(248, 240, 255);
+                        float alfa = (capa == 0 ? 0.20f : capa == 1 ? 0.34f : 0.55f)
+                            * fade * late * (0.35f + 0.65f * progreso);
+                        Vector2 centro = (desde + hasta) * 0.5f;
+                        float largo = Vector2.Distance(desde, hasta);
+                        var glow = VFXCore.SoftGlow;
+                        if (glow != null)
+                            Main.spriteBatch.Draw(glow, centro, null, c * alfa, rumbo,
+                                glow.Size() * 0.5f,
+                                new Vector2(largo / glow.Width, ancho / glow.Height),
+                                SpriteEffects.None, 0f);
+                    }
+                    // y EL OJO QUE LO LANZA (la fuente del rayo, ardiendo)
+                    var glow2 = VFXCore.SoftGlow;
+                    if (glow2 != null)
+                        Main.spriteBatch.Draw(glow2, desde, null,
+                            new Color(200, 150, 255) * (0.5f * fade * late), rumbo,
+                            glow2.Size() * 0.5f, new Vector2(0.5f, 0.5f), SpriteEffects.None, 0f);
+                }
+                finally { VFXCore.FlushAdditive(); }
+                // el anillo rúnico del estilo 0 también (el sello que cuenta)
+                VFXCore.Begin();
+                float aR = MathHelper.Lerp(96f, 40f, SelladoArsenalComun.Suavizado(progreso));
+                SigiloLib.AnilloRunico(Projectile.Center, aR, aR * 0.4f, -0.45f, t * 0.9f,
+                    6, 0.8f, t, 0, SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro,
+                    0.9f * fade * late);
+                VFXCore.FlushAdditive();
+            }
+            else if (estilo == 0)
             {
                 // EL ANILLO RÚNICO que se cierra sobre el aviso (búfer: mundo)
                 VFXCore.Begin();
@@ -512,6 +566,61 @@ namespace AethonMod.Content.Projectiles.Jefes
                         OndaFalloff.Quadratic, chromatic: true);
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
+            }
+            else if (estilo == 2)
+            {
+                // v6.194 (T3) — LA FRANJA DE LA LLUVIA: los ataques que
+                //     caen del cielo avisan SOBRE la presa — la franja
+                //     vertical (170 px de ancho, del cielo al suelo) con
+                //     sus gotas de tinta cayendo DENTRO: se ve DÓNDE va
+                //     a llover la tormenta y el jugador sale de la franja.
+                VFXCore.Begin();
+                try
+                {
+                    float rumbo = Projectile.localAI[0];
+                    Vector2 base_ = Projectile.Center - Main.screenPosition;
+                    // la franja: sobre la PRESA (el rumbo apunta a ella) —
+                    // 400 px por delante del jefe, 130 de ancho, 480 de alto
+                    Vector2 centro = base_ + rumbo.ToRotationVector2() * 400f;
+                    var glow = VFXCore.SoftGlow;
+                    if (glow != null)
+                        Main.spriteBatch.Draw(glow, centro, null,
+                            new Color(120, 60, 200) * (0.16f * fade * late), 0f,
+                            glow.Size() * 0.5f,
+                            new Vector2(130f / glow.Width, 480f / glow.Height),
+                            SpriteEffects.None, 0f);
+                    // LAS GOTAS de tinta cayendo (deterministas: 7 gotas)
+                    int sem = SelladoArsenalComun.Semilla(Projectile);
+                    for (int g = 0; g < 7; g++)
+                    {
+                        float gx = centro.X - 60f + VFXCore.Hash01(sem, g, 1) * 120f;
+                        float caida = ((t * (2.2f + VFXCore.Hash01(sem, g, 2) * 2.0f)
+                            + VFXCore.Hash01(sem, g, 3) * 480f) % 480f);
+                        float gy = centro.Y - 240f + caida;
+                        if (glow != null)
+                            Main.spriteBatch.Draw(glow, new Vector2(gx, gy), null,
+                                new Color(196, 140, 255) * (0.5f * fade * late), 0f,
+                                glow.Size() * 0.5f, new Vector2(0.08f, 0.30f),
+                                SpriteEffects.None, 0f);
+                    }
+                }
+                finally { VFXCore.FlushAdditive(); }
+                // y la bruma de siempre engordando en el jefe (el clima que se arma)
+                VFXCore.RestaurarLoteVanilla();
+                BrumaFX.BeginMass();
+                try
+                {
+                    Vector2 c = Projectile.Center - Main.screenPosition;
+                    BrumaFX.Cloud(c, 30f + 50f * progreso, new Color(52, 24, 84),
+                        SelladoArsenalComun.Semilla(Projectile), t, 4, alpha: 0.5f * fade * late);
+                }
+                finally
+                {
+                    try { Main.spriteBatch.End(); }
+                    catch (System.Exception exRegistro)
+                    { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.Telegrafo.Bruma", exRegistro); }
+                    VFXCore.CerrarLoteSiAbierto();
+                }
             }
             else
             {

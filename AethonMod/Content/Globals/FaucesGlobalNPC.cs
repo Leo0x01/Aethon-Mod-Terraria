@@ -975,6 +975,17 @@ namespace AethonMod.Content.Globals
                 Main.netMode != NetmodeID.MultiplayerClient)
             {
                 IntentarDetenerGuardian(npc);
+                // v6.194 (T10) — LA ESPIRAL DE LAS OTRAS VECES (la letra:
+                //     «despues de que se cumpla la animacion de ser
+                //     devorado, las otras veces que sea visto por el
+                //     grimorio del eterno, el grimorio del eterno lanzara
+                //     su ataque de tentaculos negros que se llaman la
+                //     sombra de la pagina hacia el guardian de la
+                //     mazmorra»): quien ya lo devoró una vez YA no cena
+                //     otra vez (IntentarDetenerGuardian se salta) — pero
+                //     el libro LO VE y le lanza la ESPIRAL: cinco sombras
+                    // del ARMA envolviéndolo (parálisis + 10 %/s por sombra).
+                LanzarLaEspiralAlGuardian(npc);
             }
 
             // === v6.50.110 — EL GATILLO DE LA PRIMERA CENA: el jefe llegó
@@ -1254,6 +1265,44 @@ namespace AethonMod.Content.Globals
         /// anillos lo aprisionan encima del portador, el libro a un
         /// costado, la sombra de la página lo devora, loot íntegro).
         /// </summary>
+        /// <summary>v6.194 (T10) — LA ESPIRAL DE LA SOMBRA DE LA PÁGINA al
+        /// guardián que YA fue devorado una vez (la letra: «las otras
+        /// veces que sea visto por el grimorio del eterno […] este quedara
+        /// paralizado y sin moverse, las sombras de las paginas no iran en
+        /// linea recta hacia el guardian lo que haran es como una
+        /// coreografia iendo en forma espiral, enredando al guardian,
+        /// paralizandolo y comiendo su vida a 10% por segundo por cada
+        /// sombra de la pagina»). UNA espiral viva a la vez por guardián;
+        /// sin portador devorador no hay espiral (la primera vez es la
+        /// CENA de siempre).</summary>
+        private static void LanzarLaEspiralAlGuardian(NPC npc)
+        {
+            try
+            {
+                if (npc == null || !npc.active || npc.life <= 0) return;
+                // ¿ya hay una espiral VIVA sobre ESTE guardián? (una sola)
+                int tipoEspiral = ModContent.ProjectileType
+                    <global::AethonMod.Content.Projectiles.Sombras.SombraEspiralGuardianProjectile>();
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile pe = Main.projectile[i];
+                    if (pe != null && pe.active && pe.type == tipoEspiral &&
+                        pe.ai[0] == npc.whoAmI) return;   // ya está enredado
+                }
+                for (int i = 0; i < Main.maxPlayers; i++)
+                {
+                    Player p = Main.player[i];
+                    if (p == null || !p.active || p.dead) continue;
+                    if (!TieneEternoEnInventario(p)) continue;
+                    var sp = p.GetModPlayer<Players.ShardPlayer>();
+                    if (sp == null || !sp.GuardianMazmorraDevorado) continue;   // solo quien ya devoró
+                    global::AethonMod.Content.Projectiles.Sombras.SombraEspiralGuardianProjectile.Spawn(npc, p);
+                    return;
+                }
+            }
+            catch (System.Exception exRegistro) { RegistroSistema.Fallo("FaucesGlobalNPC.Espiral", exRegistro); }
+        }
+
         private static void IntentarDetenerGuardian(NPC npc)
         {
             if (_cenaActiva >= 0) return;               // la mesa está servida: UNA cena

@@ -1058,8 +1058,19 @@ namespace AethonMod.Content.NPCs
                         new Terraria.Audio.SoundStyle(
                             "AethonMod/Content/Sounds/Sellado_Telegrafo")
                         { Volume = 0.8f, MaxInstances = 2 }, NPC.Center);
+                // v6.194 (T3) — EL AVISO CON LÍNEA DE VISIÓN (la letra:
+                //     «no hay coreografia solo un monton de ataques
+                //     aleatorios sin sentido y sin aviso o linea de
+                //     vision»): el telegrafo ya no es solo un símbolo en
+                //     el jefe — LLEVA EL RUMBO del ataque (el ángulo a la
+                //     presa viaja en localAI[0]) y el estilo nuevo pinta
+                //     LA TRAYECTORIA REAL: la línea del rayo, la franja
+                //     de la lluvia, el ancho de la zona.
+                Player presaAviso = Main.player[NPC.target >= 0 && NPC.target < Main.maxPlayers ? NPC.target : 0];
+                float rumboAviso = presaAviso != null && presaAviso.active
+                    ? (presaAviso.Center - NPC.Center).ToRotation() : NPC.rotation;
                 Projectiles.Jefes.TelegrafoSelladoProjectile.Spawn(
-                    NPC, NPC.Center, ticks, EstiloDelAviso(_ataqueActual));
+                    NPC, NPC.Center, ticks, EstiloDelAviso(_ataqueActual), rumboAviso);
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Aviso", exRegistro); }
@@ -1069,9 +1080,12 @@ namespace AethonMod.Content.NPCs
         /// telegrafo pinta el LINAJE del ataque que viene).</summary>
         private static int EstiloDelAviso(AtaqueSellado a) => a switch
         {
-            AtaqueSellado.Mirada or AtaqueSellado.OchoSellado => 1,        // rayo
+            // v6.194 (T3) — LOS RAYOS AVISAN CON SU LÍNEA (el haz que viene,
+            //     del jefe a la presa: la línea de visión de la letra)
+            AtaqueSellado.Mirada => 5,                                     // rayo con LÍNEA
+            AtaqueSellado.OchoSellado => 5,                                // el ocho: línea doble (su estilo dibuja las dos)
             AtaqueSellado.TormentaSolar or AtaqueSellado.CometaEclipse
-                or AtaqueSellado.LluviaChispas => 2,                       // lluvia del cielo
+                or AtaqueSellado.LluviaChispas => 2,                       // lluvia: la franja del cielo
             AtaqueSellado.DimensionNegra or AtaqueSellado.SelloInvertido
                 or AtaqueSellado.AnilloPruebas => 3,                       // sello y zona
             AtaqueSellado.RuedaSolar or AtaqueSellado.CoroDeLosOnce => 4,  // la corona gira
