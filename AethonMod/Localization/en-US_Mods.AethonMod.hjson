@@ -4584,6 +4584,9 @@ PilarInterior: {
 	YaDespierto: The seal is already awake — the grimoire waits.
 	IraSellado1: ✦ FIVE SHADOWS — THE WRATH OF AN OUTER BEING opens its eye and hunts you. Run, bearer: slowness kills too.
 	IraSellado2: ✦ TEN SHADOWS — THE SECOND EYE wakes. You no longer run from it: you run between two.
+	FaseCoreo1: The seal sings: THE CATECHISM. The choreography can be learned, bearer.
+	FaseCoreo2: The seal opens: THE JUDGEMENT. The cycle quickens.
+	FaseCoreo3: The seal BURNS: THE ARIA. The final trial, to the beat of the climax.
 }
 
 Mapa: {

@@ -263,6 +263,66 @@ namespace AethonMod.Content.NPCs
         //     arrancadas mandan). EL ESPEJO — tools/
         //     sim_coreografia_sellado_v6189.py — LEE esta tabla por
         //     regex y grita si alguien la toca ═══
+        // ═══ v6.193 (T9) — LOS CICLOS FIJOS (la letra: «mejora la
+        //     coreografia de Aethon sellado teniendo en cuenta y como
+        //     referencia a la deidad sin nombre de WoTG»): LA FIRMA de la
+        //     Deidad sin nombre NO es el azar — cada fase tiene UN CICLO
+        //     DE ATAQUES CON ORDEN PREESTABLECIDO que se repite al
+        //     terminar (la wiki: «cada fase tiene un ciclo de ataques
+        //     con orden preestablecido»). El jugador APRENDE la
+        //     coreografía, la anticipa y la baila — el azar de los
+        //     pesos de la v6.189 muere en la ELECCIÓN (la tabla PESOS
+        //     queda como documento del arsenal; ElegirAtaque ya no la
+        //     consulta). Diseño de los ciclos:
+        //       F1 — EL CATECISMO (7 tiempos): el aviso del ojo abre y
+        //            cierra (Mirada en 1 y 5), la tormenta y las hijas
+        //            alternan, el anillo marca el centro, la pareja
+        //            golpea y la bruma lo mueve — la lección que se
+        //            aprende.
+        //       F2 — EL JUICIO (8 tiempos): la dimensión y el eclipse
+        //            entran YA, el ocho y las páginas escalonan, el coro
+        //            de los once responde a la gigante — el test.
+        //       F3 — EL ARIA (9 tiempos): el frenesí ORDENADO — la
+        //            rueda solar abre, la mirada TRIPLICA, el sello
+        //            invertido y las páginas cierran — la prueba final
+        //            que la wiki llama «Moment of Creation»: el clímax
+        //            musical (brío 1,0) con TODO el arsenal encima.
+        // ═══
+        private static readonly AtaqueSellado[][] CICLOS = new AtaqueSellado[][]
+        {
+            // F1 — EL CATECISMO
+            new[]
+            {
+                AtaqueSellado.Mirada, AtaqueSellado.TormentaSolar,
+                AtaqueSellado.EstrellaHija, AtaqueSellado.AnilloPruebas,
+                AtaqueSellado.Mirada, AtaqueSellado.LaPareja,
+                AtaqueSellado.Teletransporte,
+            },
+            // F2 — EL JUICIO
+            new[]
+            {
+                AtaqueSellado.DimensionNegra, AtaqueSellado.CometaEclipse,
+                AtaqueSellado.Mirada, AtaqueSellado.OchoSellado,
+                AtaqueSellado.PaginaArrancada, AtaqueSellado.GiganteEsclava,
+                AtaqueSellado.CoroDeLosOnce, AtaqueSellado.Teletransporte,
+            },
+            // F3 — EL ARIA
+            new[]
+            {
+                AtaqueSellado.RuedaSolar, AtaqueSellado.Mirada,
+                AtaqueSellado.CometaEclipse, AtaqueSellado.PaginaArrancada,
+                AtaqueSellado.OchoSellado, AtaqueSellado.SelloInvertido,
+                AtaqueSellado.Mirada, AtaqueSellado.TormentaSolar,
+                AtaqueSellado.Teletransporte,
+            },
+        };
+
+        /// <summary>v6.193 (T9) — el PUESTO en el ciclo de la fase (el
+        /// cursor de la coreografía: avanza UNO por ataque terminado y
+        /// VUELTA A EMPEZAR al agotar la lista — el ciclo se repite).</summary>
+        private int _puestoCiclo;
+        private int _faseCoreoAnterior = 1;   // v6.193: para el número entre fases
+
         private static readonly float[,] PESOS = new float[,]
         {
             // 0  GiganteEsclava  — la esclava colosal que implota
@@ -312,34 +372,22 @@ namespace AethonMod.Content.NPCs
         //     el espejo tools/sim_coreografia_sellado_v6189.py): pesos
         //     por fase, EXCLUYE el último ataque (nunca se repite),
         //     normaliza y tira el dado ═══
-        public static AtaqueSellado ElegirAtaque(int fase, AtaqueSellado ultimo, float dado)
+        public static AtaqueSellado ElegirAtaque(int fase, AtaqueSellado ultimo, float dado,
+            int puestoCiclo = -1)
         {
-            // Math.Clamp de enteros (MathHelper.Clamp de FNA solo tiene float → CS0266)
-            int col = Math.Clamp(fase, 1, 3) - 1;   // fase 1/2/3 → col 0/1/2
-            int filas = PESOS.GetLength(0);
-            // EL DADO vive en [0,1): la tirada cae dentro de la mesa
-            float tirada = MathHelper.Clamp(dado, 0f, 0.999999f);
-            float total = 0f;
-            for (int i = 1; i <= filas; i++)
-                if ((AtaqueSellado)i != ultimo) total += PESOS[i - 1, col];
-            // LA CERRADURA DE EMERGENCIA (mesa vacía — con la tabla de la
-            // casa no ocurre, pero la función es PURA y debe ser total)
-            if (total <= 0f)
-            {
-                for (int i = 1; i <= filas; i++)
-                    if ((AtaqueSellado)i != ultimo && PESOS[i - 1, col] > 0f)
-                        return (AtaqueSellado)i;
-                return AtaqueSellado.GiganteEsclava;
-            }
-            tirada *= total;
-            float acumulado = 0f;
-            for (int i = 1; i <= filas; i++)
-            {
-                if ((AtaqueSellado)i == ultimo) continue;
-                acumulado += PESOS[i - 1, col];
-                if (tirada < acumulado) return (AtaqueSellado)i;
-            }
-            return AtaqueSellado.GiganteEsclava;   // la deriva del float
+            // v6.193 (T9) — EL CICLO MANDA: la Deidad sin nombre NO tira
+            // dados — el ataque es el SIGUIENTE del ciclo de la fase (el
+            // cursor lo lleva el jefe; `dado` ya solo desempata cuando el
+            // ciclo intentaría repetir el último ataque: avanza un puesto
+            // más — la coreografía se respeta, la regla de casa también).
+            AtaqueSellado[] ciclo = CICLOS[Math.Clamp(fase, 1, 3) - 1];
+            int puesto = puestoCiclo < 0 ? 0 : puestoCiclo % ciclo.Length;
+            if (ciclo[puesto] == ultimo && ciclo.Length > 1)
+                puesto = (puesto + 1) % ciclo.Length;
+            return ciclo[puesto];
+            // (v6.193: la mesa de PESOS y el dado quedan ARRIBA como documento
+            // del arsenal de la v6.189 — la elección ya no los consulta: el
+            // CICLO de la Deidad manda; el cuerpo por pesos murió)
         }
 
         /// <summary>El aviso por fase coreográfica — v6.191 (N5): CUANTIZADO
@@ -641,6 +689,31 @@ namespace AethonMod.Content.NPCs
             int faseCoreo = NPC.life * 100 > 66 * NPC.lifeMax ? 1
                 : NPC.life * 100 > 33 * NPC.lifeMax ? 2 : 3;
 
+            // v6.193 (T9) — LA TRANSICIÓN CINEMATOGRÁFICA (la letra: la
+            //     referencia es la Deidad sin nombre — sus cambios de fase
+            //     son NÚMEROS audiovisuales: destello, fondo, el jefe se
+            //     retira un momento). Aquí: al cambiar la fase coreográfica
+            //     el cursor del ciclo SE RESETEA (la fase nueva abre por su
+            //     PRIMER tiempo — el catecismo/juicio/aria SIEMPRE abre
+            //     igual: se aprende), el dios DESTELLEA (el fogonazo de la
+            //     casa) y la pelea ENTRA con el brío de la sección nueva.
+            if (faseCoreo != _faseCoreoAnterior)
+            {
+                _faseCoreoAnterior = faseCoreo;
+                _puestoCiclo = 0;   // la fase abre por su primer tiempo
+                if (!Main.dedServ)
+                {
+                    Pantalla.Sacudir(7f, 0.5f, "Sellado-cambio-de-fase");
+                    for (int i = 0; i < 10; i++)
+                        SombrasLib.Bruma(NPC.Center + new Vector2(-45f + i * 10f, 0f),
+                            30f, 0.6f, Main.GlobalTimeWrappedHourly, NPC.whoAmI * 7 + i);
+                }
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.5f), NPC.Center);
+                // EL ANUNCIO (el número de la Deidad): la fase dice su nombre
+                Main.NewText(Language.GetTextValue(
+                    "Mods.AethonMod.PilarInterior.FaseCoreo" + faseCoreo),
+                    new Color(200, 150, 255));
+            }
             if (_transicionT > 0)
             {
                 // ══ LA TRANSICIÓN DE FASE (el cruce del 66 %/33 % de la
@@ -734,7 +807,12 @@ namespace AethonMod.Content.NPCs
                             if (_ataqueActual != AtaqueSellado.Ninguno)
                                 _ultimoAtaque = _ataqueActual;   // NUNCA repite el último
                             _ataqueActual = ElegirAtaque(faseCoreo, _ultimoAtaque,
-                                Main.rand.NextFloat());
+                                Main.rand.NextFloat(), _puestoCiclo);
+                            // v6.193 (T9) — EL CURSOR AVANZA: el ataque
+                            // terminó — el ciclo sigue su orden y VUELTA A
+                            // EMPEZAR al agotar la lista (el ciclo se
+                            // repite: la coreografía que se aprende)
+                            _puestoCiclo = (_puestoCiclo + 1) % CICLOS[Math.Clamp(faseCoreo, 1, 3) - 1].Length;
                             _faseAtaque = FaseAtaque.Telegrafiado;
                             _ataqueTimer = 0;
                             _telegrafoTicks = combo ? (faseCoreo >= 3 && _cadenas >= 2 ? 9 : 18)
