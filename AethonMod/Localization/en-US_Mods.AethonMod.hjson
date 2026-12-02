@@ -2527,6 +2527,7 @@ NPCs: {
 	}
 
 	ElCronista.DisplayName: El Cronista
+	ElCronista.Bestiario: The scribe who cannot die. He watched the grimoire being born and will keep chronicling it long after your name is a footnote. He walks among the world's pages with ink up to his elbows: ask, and he will tell you the whole chronicle — if the book lets you live long enough to ask.
 }
 
 Common: {

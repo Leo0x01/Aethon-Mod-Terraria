@@ -116,6 +116,29 @@ namespace AethonMod.Content.NPCs
         }
 
         // ================================================================
+        //  v6.194 (T7) — EL CRONISTA EN EL BESTIARIO (la letra: «el
+        //  cronista es un NPC en el bestiario pero no tiene imagen ni
+        //  nada, arregla eso poniendolo correctamente en el bestiario»):
+        //  al ser un NPC de PUEBLO su retrato nace de SU sprite (la
+        //  primera fila — el guardián de texturas R38 ya está), PERO le
+        //  faltaba la ENTRADA DE SABOR completa y el FONDO del mundo
+        //  interior que llevan todos los demás del mod. El bestiario de
+        //  vanilla pide para los pueblos: FlavorText + el bioma (The
+        //  Purity) + el clima + la personalidad — el retrato con SU
+        //  pose de tinta y SU fondo.
+        // ================================================================
+        public override void SetBestiary(Terraria.GameContent.Bestiary.BestiaryDatabase database,
+            Terraria.GameContent.Bestiary.BestiaryEntry entry)
+        {
+            entry.Info.AddRange(new Terraria.GameContent.Bestiary.IBestiaryInfoElement[] {
+                new Terraria.GameContent.Bestiary.FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.ElCronista.Bestiario"),
+                Terraria.GameContent.Bestiary.BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
+            });
+            // y EL FONDO DEL MUNDO INTERIOR (como todos los del mod)
+            entry.Info.Add(new global::AethonMod.Content.Bestiary.FondoBestiarioInteriorElement());
+        }
+
+        // ================================================================
         //  v6.154 — LA INMORTALIDAD (la letra del lore: «desde entonces
         //  no puedo morir» + «recuerda que el cronista es inmortal»):
         //  NADIE lo golpea, NADIE lo mata. Su vida jamás baja.

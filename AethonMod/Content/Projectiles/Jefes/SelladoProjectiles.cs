@@ -91,6 +91,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float largo = 15f + 3f * MathF.Sin(Main.GlobalTimeWrappedHourly * 9f + i);
                     pts[i] = pos + ang.ToRotationVector2() * largo;
                 }
+                // v6.194 (T12, del client.log) — LA CURA DEL LOTE MUERTO: el
+                //     crash «Draw was called, but Begin has not yet been
+                //     called» ×2400 nacía AQUÍ — VFXCore.Quad gestiona lotes
+                //     propios (abre aditivo, cierra al salir) y dejaba el
+                //     lote de vanilla CERRADO: el glow del núcleo (un Draw
+                //     directo) reventaba TODO cuadro. AHORA: los Quads en SU
+                //     lote (Quad ya lo hace), y el glow se dibuja con el
+                //     lote vanilla REABIERTO ANTES — cero Draw sin Begin.
                 for (int i = 0; i < 4; i++)
                 {
                     Vector2 a = pts[i];
@@ -100,9 +108,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                     VFXCore.Quad(medio + Main.screenPosition, halo * 0.55f,
                         new Vector2(largo, 3.6f), (b - a).ToRotation());
                 }
-                // EL NÚCLEO BLANCO (la punta del filo)
+                // EL VOLCADO PROPIO: los Quads se dibujan AQUÍ y AHORA (el
+                // filo no espera al flush de otro), y su lote queda CERRADO
+                VFXCore.FlushAdditive();
+                // EL NÚCLEO BLANCO (la punta del filo) — con el lote VIVO
+                VFXCore.ReabrirLoteVanilla();
                 var glow = VFXCore.SoftGlow;
-                if (glow != null)
+                if (glow != null && VFXCore.LoteAbierto)
                     Main.spriteBatch.Draw(glow, pos, null,
                         Nucleo * 0.85f, 0f, glow.Size() * 0.5f,
                         new Vector2(0.68f, 0.68f), SpriteEffects.None, 0f);

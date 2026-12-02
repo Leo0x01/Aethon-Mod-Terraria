@@ -75,35 +75,19 @@ namespace AethonMod.Content.Globals
     /// </summary>
     public class AnatemaGuardianGlobalNPC : GlobalNPC
     {
-        /// <summary>LA LISTA del arsenal del grimorio (los tipos, armados
-        /// una sola vez — cero alocaciones por golpe).</summary>
-        private static int[] _arsenal = null;
-
-        private static bool EsDelGrimorio(int tipo)
+        /// <summary>v6.194 (T6) — LA CURA DE VERDAD: la LISTA de 13 tipos
+        /// de la v6.191 quedó VIEJA (las armas nuevas — el Suspiro del
+        /// Cristal y las que vengan — NO estaban: por eso al guardián se
+        /// le seguía haciendo 1). La regla ahora es el LINAJE: TODO
+        /// proyectil del MOD es del grimorio (ModProjectile != null) —
+        /// el arsenal ya no se enumera, se ES.</summary>
+        private static bool EsDelGrimorio(Projectile p)
         {
-            if (_arsenal == null)
+            try
             {
-                _arsenal = new int[]
-                {
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.TormentaNebularProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.PalabraCortadaProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.PortalTrioProjectile>(),
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.TrioRescoldoProjectile>(),
-                };
+                return p != null && p.active && p.ModProjectile != null;
             }
-            // 13 tipos: lineal sin alocación es más rápido que HashSet aquí
-            for (int i = 0; i < _arsenal.Length; i++)
-                if (_arsenal[i] == tipo) return true;
-            return false;
+            catch (System.Exception exRegistro) { RegistroSistema.Fallo("AnatemaGuardian.Linaje", exRegistro); return false; }
         }
 
         /// <summary>LA CURA: el golpe de un proyectil DEL GRIMORIO al
@@ -117,7 +101,7 @@ namespace AethonMod.Content.Globals
             {
                 if (target.type != NPCID.DungeonGuardian) return;   // SOLO el Guardián
                 if (projectile == null || !projectile.active) return;
-                if (!EsDelGrimorio(projectile.type)) return;        // SOLO el grimorio
+                if (!EsDelGrimorio(projectile)) return;             // SOLO el grimorio (el linaje)
                 // la defensa del Guardián (9999) deja de existir para ESTE golpe
                 modifiers.DefenseEffectiveness *= 0f;
                 modifiers.ScalingArmorPenetration += 1f;
@@ -156,7 +140,12 @@ namespace AethonMod.Content.Globals
                 // la letra dice SOLO los ataques del grimorio.
                 if (!global::AethonMod.Content.Systems.GolpeMotor.HayGolpeEnCurso) return;
                 int tipoEnCurso = global::AethonMod.Content.Systems.GolpeMotor.TipoDelProyectilEnCurso;
-                if (tipoEnCurso >= 0 && !EsDelGrimorio(tipoEnCurso)) return;
+                // v6.194 — el linaje por INSTANCIA: el whoAmI del golpe lo
+                //     expone el motor (cero barridos: una lectura)
+                int who = global::AethonMod.Content.Systems.GolpeMotor.WhoAmIProyectilEnCurso;
+                Projectile proyCurso = who >= 0 && who < Main.maxProjectiles
+                    ? Main.projectile[who] : null;
+                if (proyCurso != null && proyCurso.active && !EsDelGrimorio(proyCurso)) return;
                 modifiers.Defense.Base = 0f;          // los 9999 YA NO EXISTEN
                 modifiers.Defense.Flat = 0f;
                 modifiers.DefenseEffectiveness *= 0f; // y el ratio, a cero

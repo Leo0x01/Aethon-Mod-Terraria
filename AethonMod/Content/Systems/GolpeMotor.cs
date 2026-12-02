@@ -102,6 +102,11 @@ namespace AethonMod.Content.Systems
         /// exactamente la ventana de p.Damage()).</summary>
         public static bool HayGolpeEnCurso => _proyActivo >= 0;
 
+        /// <summary>v6.194 — el whoAmI del proyectil del golpe en curso
+        /// (para los cerrojos por LINAJE: el Anatema pregunta «¿es del
+        /// mod?» mirando la INSTANCIA, no el tipo).</summary>
+        public static int WhoAmIProyectilEnCurso => _proyActivo;
+
         /// <summary>v6.191 — ¿El proyectil del golpe en curso es de ESTE
         /// tipo? (el Anatema pregunta «¿es del arsenal del grimorio?» sin
         /// ver el proyectil — ModifyIncomingHit no lo lleva).</summary>

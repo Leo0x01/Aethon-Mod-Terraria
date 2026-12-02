@@ -81,8 +81,6 @@ namespace AethonMod.Content.Globals
         /// segundo… hasta que la quemadura se acabe o la defensa llegue a
         /// 100»). La defensa BASE antes de la primera mordida (-1 = sin
         /// morder): al apagarse la quemadura, la defensa se RESTAURA.</summary>
-        public int DefensaBaseVacio = -1;
-        private ushort _tickMordida;
 
         /// <summary>v6.124 — ¿está DENTRO del radio del aura AHORA MISMO?
         /// Lo escribe el ancla cada tick (true = el aura lo está
@@ -118,28 +116,12 @@ namespace AethonMod.Content.Globals
                 if (CercaniaLocal > 0f && Main.netMode != NetmodeID.MultiplayerClient)
                     npc.velocity *= 1f - 0.45f * CercaniaLocal;
 
-                // v6.192 (T7) — EL VACÍO COME LA DEFENSA: cada 60 t de
-                // quemadura con defensa ≥ 1000, la defensa cae un 10 % (de
-                // la base), con piso 100. Al apagarse la quemadura se
-                // RESTAURA la base (la letra: «la reduccion se mantiene
-                // hasta que el efecto de quemadura del vacio se acabe»).
-                if (Main.netMode != NetmodeID.MultiplayerClient)
-                {
-                    if (DefensaBaseVacio < 0 && npc.defense >= 1000)
-                        DefensaBaseVacio = npc.defense;
-                    if (DefensaBaseVacio >= 1000)
-                    {
-                        _tickMordida++;
-                        if (_tickMordida >= 60)
-                        {
-                            _tickMordida = 0;
-                            int nueva = (int)(DefensaBaseVacio * 0.90f);
-                            if (nueva < 100) nueva = 100;
-                            npc.defense = System.Math.Min(npc.defense, nueva);
-                            npc.netUpdate = true;
-                        }
-                    }
-                }
+                // v6.194 (T9) — EL VACÍO YA NO COME LA DEFENSA (la letra:
+                //     «quita eso de que Aura del vacío come la defensa, ya
+                //     que realmente no lo hace»): el bloque v6.192 que la
+                //     roía un 10 % por minuto MURIÓ ENTERO — la quemadura
+                //     del vacío solo ARDE (daño por cercanía) y frena: la
+                //     defensa del impío queda intacta.
             }
             else
             {

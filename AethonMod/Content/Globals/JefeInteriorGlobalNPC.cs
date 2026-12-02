@@ -230,6 +230,14 @@ namespace AethonMod.Content.Globals
                 if (n == null || !n.active) return false;
                 if (!n.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var g) || !g.EsInterior)
                     return false;   // sin sello: la barra de vanilla
+                // v6.194 (T2) — EL SEGMENTO APUNTADO MURIÓ ESTE TICK: la
+                //     suma entrega (0,0) mientras vanilla re-apunta a la
+                //     cabeza viva del split — y el perseguidor caía a 0 →
+                //     vanilla pintaba vida LLENA sobre máximo 1 (la barra
+                //     «rebosando» de la letra). Con (0,0) NO se dibuja
+                //     NADA este tick (return false: vanilla busca al vivo
+                //     al siguiente); el perseguidor queda INTACTO.
+                if (n.life <= 0 && n.lifeMax <= 0) return false;
                 // LA VIDA VIVA (el cacheo de vanilla muere aquí)
                 // v6.176 — EL GUSANO ENTERO (la letra: «la barra de vida
                 // se desborda»): para los jefes SECCIONADOS (EoW y el
@@ -302,6 +310,17 @@ namespace AethonMod.Content.Globals
                         || System.Math.Abs(lifeMax - _maxPerseguido) > _maxPerseguido * 0.6f;
                     if (saltoPerseguidor) _maxPerseguido = lifeMax;
                     else _maxPerseguido += (lifeMax - _maxPerseguido) * 0.15f;
+                    // v6.194 (T2) — EL PISO DEL PERSEGUIDOR: en los ticks de
+                    //     transición del split la suma puede entregar un
+                    //     máximo casi vacío (una sola cabeza con poca vida):
+                    //     el perseguidor NO persigue por debajo del máximo
+                    //     real de NINGÚN instante sano (1.000 de piso — el
+                    //     Devoramundo del interior arranca en millones, y el
+                    //     hueco de un split dura ticks) ni por debajo de la
+                    //     VIDA que muestra la barra (el máximo jamás es menor
+                    //     que la vida que cuelga de él).
+                    _maxPerseguido = Math.Max(_maxPerseguido, 1000f);
+                    _maxPerseguido = Math.Max(_maxPerseguido, Math.Min(life, 60000f * 1000f));
                     _ultimoCuadroBarra = Main.GameUpdateCount;
                     lifeMax = _maxPerseguido;
 

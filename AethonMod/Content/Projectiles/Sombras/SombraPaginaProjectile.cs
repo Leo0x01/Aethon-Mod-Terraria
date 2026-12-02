@@ -320,7 +320,11 @@ namespace AethonMod.Content.Projectiles.Sombras
             //     EMERGER) el brazo del despertar lleva SUS 5 s de verdad
             //     (900 pasos = 300 ticks — la letra: «duran 5 segundos de
             //     vida»); el paso EMERGER→LATIGO lo hace el switch de siempre.
-            if (DeDespertar && Projectile.ai[1] < 0.5f && Projectile.timeLeft < 900)
+            // v6.194 (T1) — los 5 s de la letra son de CAZA: mientras
+            // nace o caza, el reloj no la mata antes de tiempo (en la
+            // mordida el reloj corre normal: la fauce saborea y suelta)
+            if (DeDespertar && (Projectile.ai[1] == (byte)FASE_EMERGER || Projectile.ai[1] == (byte)FASE_CAZA)
+                && Projectile.timeLeft < 900)
                 Projectile.timeLeft = 900;
 
             Projectile.ai[2]++;
@@ -337,54 +341,38 @@ namespace AethonMod.Content.Projectiles.Sombras
             //     es el pulso del 2 %) y este guardián de la caza la mandaba
             //     a DISIPAR en su PRIMER tick de IA: jamás llegaba al látigo.
             //     El brazo no caza: vive de su hombro y no pasa por aquí.
-            if (!DeDespertar && fase != FASE_DISIPAR && !presaValida)
+            // v6.194 (T1) — TODAS CAZAN (la letra: «su forma de ataque es
+            //     la Sombras 119/120, los tentáculos que el jugador tiene
+            //     ahora no son correctos, la referencia es el arma la
+            //     sombra de la página»): si la presa murió (o la sombra
+            //     nació sin una), RE-BUSCA la viva más cercana al portador
+            //     y SIGUE CAZANDO — la caza no se rinde (v6.167), para el
+            //     arma, la de caza Y la del despertar por igual.
+            if (fase != FASE_DISIPAR && fase != FASE_MORDISCO && !presaValida &&
+                Main.netMode != NetmodeID.MultiplayerClient)
             {
-                // v6.167 — LA CAZA NO SE RINDE (la letra: «el grimorio en
-                // modo caza no esta cazando»): la CAUSA — la sombra
-                // nacía, EMERGÍA (26 t), PERSIGUÍA… y mientras tanto el
-                // jugador (o los discos del 931) mataban a la presa: la
-                // sombra se disipaba SIN MORDER NUNCA. En la v6.157 el
-                // hilillo viejo mordía PLANO al contacto — cazaba
-                // siempre. LA CURA MODERNA: la sombra de CAZA (la de
-                // localAI[1], nacida del flotante) NO se disipa —
-                // RE-BUSCA la presa viva más cercana al dueño y sigue
-                // cazando (el libro hambriento no se rinde). Las
-                // sombras del ARMA (las concentradas) conservan su
-                // comportamiento de siempre: su presa ES la que el
-                // jugador señaló.
-                bool esCaza = Projectile.localAI[1] >= 1f;
-                if (esCaza && Main.netMode != NetmodeID.MultiplayerClient)
+                NPC nueva = null;
+                float mejorD = 1250f * 1250f;
+                Vector2 desde = dueño != null && dueño.active ? dueño.Center : Projectile.Center;
+                for (int i = 0; i < Main.maxNPCs; i++)
                 {
-                    NPC nueva = null;
-                    float mejorD = 1250f * 1250f;
-                    Vector2 desde = dueño != null && dueño.active ? dueño.Center : Projectile.Center;
-                    for (int i = 0; i < Main.maxNPCs; i++)
+                    NPC n = Main.npc[i];
+                    if (n == null || !n.active || n.life <= 0 || n.friendly ||
+                        n.townNPC || n.dontTakeDamage) continue;
+                    float d = Vector2.DistanceSquared(n.Center, desde);
+                    if (d < mejorD) { mejorD = d; nueva = n; }
+                }
+                if (nueva != null)
+                {
+                    Projectile.ai[0] = nueva.whoAmI + 1;
+                    presa = nueva;
+                    presaValida = true;
+                    if (fase == FASE_EMERGER && t > 8)
                     {
-                        NPC n = Main.npc[i];
-                        if (n == null || !n.active || n.life <= 0 || n.friendly ||
-                            n.townNPC || n.dontTakeDamage) continue;
-                        float d = Vector2.DistanceSquared(n.Center, desde);
-                        if (d < mejorD) { mejorD = d; nueva = n; }
-                    }
-                    if (nueva != null)
-                    {
-                        Projectile.ai[0] = nueva.whoAmI + 1;
-                        presa = nueva;
-                        presaValida = true;
-                        if (fase == FASE_EMERGER && t > 8)
-                        {
-                            // ya emergió lo suficiente: directo a CAZA
-                            Projectile.ai[1] = FASE_CAZA;
-                            fase = FASE_CAZA;
-                            Projectile.ai[2] = 0;
-                            t = 0;
-                        }
-                    }
-                    else
-                    {
-                        Projectile.ai[1] = FASE_DISIPAR;
+                        // ya emergió lo suficiente: directo a CAZA
+                        Projectile.ai[1] = FASE_CAZA;
+                        fase = FASE_CAZA;
                         Projectile.ai[2] = 0;
-                        fase = FASE_DISIPAR;
                         t = 0;
                     }
                 }
@@ -401,11 +389,16 @@ namespace AethonMod.Content.Projectiles.Sombras
             {
                 case FASE_EMERGER:
                 {
-                    // v6.189 — el brazo del despertar NO emerge como el látigo
-                    //     viejo: nace plegado en el HOMBRO y pasa a GUARDIA
-                    //     (FASE_LATIGO despliega la cadena; ai[2] sigue
-                    //     contando: es el reloj de la manada, sin reseteo)
-                    if (DeDespertar) { Projectile.ai[1] = FASE_LATIGO; break; }
+                    // v6.194 (T1) — LA FORMA DEL ARMA (la letra: «su forma de
+                    //     ataque es la Sombras 119/120, los tentáculos que el
+                    //     jugador tiene ahora no son correctos, la referencia
+                    //     es el arma la sombra de la página […] solo toma su
+                    //     forma de atacar y dasela al jugador»): la sombra del
+                    //     despertar EMERGE como el arma — de la SOMBRA DEL
+                    //     SUELO del portador, rumbo al enemigo — y pasa a
+                    //     CAZA (la persecución del arma), no a la guardia de
+                    //     los brazos-octopus (la FASE_LATIGO muere para el
+                    //     despertar; el ARMA no se toca).
                     Vector2 raiz = RaizDeSombra(dueño);
                     Vector2 rumbo = presa != null
                         ? (presa.Center - raiz).SafeNormalize(-Vector2.UnitY)
@@ -417,20 +410,20 @@ namespace AethonMod.Content.Projectiles.Sombras
                     // v6.188 — la del despertar, tras nacer, se queda en SU ancla
                     if (t >= 26)
                     {
-                        Projectile.ai[1] = DeDespertar ? FASE_LATIGO : (byte)FASE_CAZA;
+                        Projectile.ai[1] = (byte)FASE_CAZA;   // v6.194 (T1): TODAS cazan
                         Projectile.ai[2] = 0;
                     }
                     break;
                 }
                 case FASE_LATIGO:
                 {
-                    // v6.189 — LOS BRAZOS EN GUARDIA: UN paso por TICK de juego.
-                    //     El proyectil lleva extraUpdates = 2: su IA corre 3 veces
-                    //     por tick. La v6.188 contaba 300 y 60 en pasos de IA
-                    //     (= 1,7 s y 0,33 s): los 5 s y el 2 % por segundo de la
-                    //     letra son TICKS — ai[2] % 3 == 0 cae UNA vez por tick.
-                    if (Projectile.ai[2] % 3f != 0f) break;
-                    PasoDelBrazo(dueño, (int)(Projectile.ai[2] / 3f));
+                    // v6.194 (T1) — LA GUARDIA OCTOPUS MURIÓ para el despertar
+                    //     (la letra: la referencia es EL ARMA — emergen del
+                    //     suelo, PERSIGUEN y MUERDEN). Este case ya solo existe
+                    //     para re-encauzar sombras VIEJAS en tránsito por la red:
+                    //     a la caza, como todas.
+                    Projectile.ai[1] = (byte)FASE_CAZA;
+                    Projectile.ai[2] = 0;
                     break;
                 }
                 case FASE_CAZA:
@@ -581,8 +574,21 @@ namespace AethonMod.Content.Projectiles.Sombras
                                             dueñoPool.netUpdate = true;
                                         }
                                     }
-                                    Projectile.ai[1] = FASE_DISIPAR;
-                                    Projectile.ai[2] = 0;
+                                    // v6.194 (T1) — la del despertar NO se
+                                    // disipa tras morder: si le quedan sus 5 s,
+                                    // RE-EMERGE y caza otra presa (la forma del
+                                    // arma en BUCLE hasta agotar el reloj)
+                                    if (DeDespertar && Projectile.timeLeft > 90)
+                                    {
+                                        Projectile.ai[1] = (byte)FASE_EMERGER;
+                                        Projectile.ai[2] = 0;
+                                        Projectile.ai[0] = 0;   // sin presa: la re-búsqueda encuentra la siguiente
+                                    }
+                                    else
+                                    {
+                                        Projectile.ai[1] = FASE_DISIPAR;
+                                        Projectile.ai[2] = 0;
+                                    }
                                     break;
                                 }
                                 dueñoPool.life -= (int)quitar;
@@ -593,6 +599,10 @@ namespace AethonMod.Content.Projectiles.Sombras
                         }
                     }
                     else { Projectile.ai[1] = FASE_DISIPAR; Projectile.ai[2] = 0; }
+                    // v6.194 (T1) — el reloj manda también en la mordida: la
+                    //     del despertar suelta la presa al agotar sus 5 s
+                    if (DeDespertar && Projectile.timeLeft <= 2)
+                    { Projectile.ai[1] = FASE_DISIPAR; Projectile.ai[2] = 0; }
                     break;
                 }
                 case FASE_DISIPAR:
@@ -845,11 +855,10 @@ namespace AethonMod.Content.Projectiles.Sombras
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            // v6.188/v6.191 (N7): el daño de la del despertar es el GOLPE FIJO del
-            //     2 %/s (GolpeFijoDeLaSombra, directo en la autoridad) — el daño
-            //     del proyectil NO se aplica por el conducto de vanilla, que lo
-            //     recortaría por defensa e inmunidad. Por eso aquí devuelve false.
-            if (DeDespertar) return false;
+            // v6.194 (T1) — LA DEL DESPERTAR ES UNA CAZADORA del arma: su
+            //     daño llega por el MISMO conducto que la del arma (la
+            //     columna al vuelo + el MORDISCO con el daño heredado).
+            //     (El viejo false del 2 % fijo murió con la guardia octopus.)
             if (Projectile.ai[1] != FASE_CAZA) return base.Colliding(projHitbox, targetHitbox);
             Player dueño = Main.player[Projectile.owner];
             Vector2 raiz = RaizDeSombra(dueño);
