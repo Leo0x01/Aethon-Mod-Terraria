@@ -100,23 +100,27 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// en 0,72 R). Se le pasa Radio/DiscoSobreR: el disco mide Radio.</summary>
         public const float DiscoSobreR = 0.72f;
 
-        // ── LA CORONA DE BRUMA (v6.189 / v6.190, sin cambio) ─────────────────
-        public const int NubesCorona = 10;
-        public const float NubeRadioMin = 0.35f;
-        public const float NubeRadioMax = 0.46f;
-        public const float NubeDistMin = 1.05f;
-        public const float NubeDistMax = 1.45f;
-        public const float NubeAlfaMin = 0.11f;
-        public const float NubeAlfaMax = 0.20f;
+        // ── LA CORONA DE BRUMA — v6.192 (T2): el aura genérica murió y LA
+        //    CORONA PROPIA ES LA REINA de la zona exterior: más nubes (14),
+        //    más gruesas, más presentes (alfa 0,14–0,30) y MÁS CERCA del
+        //    limbo (1,02–1,34 R — abrazando el disco, sin dejar el hueco
+        //    donde antes vivía la esfera) ──────────────────────────────
+        public const int NubesCorona = 14;
+        public const float NubeRadioMin = 0.38f;
+        public const float NubeRadioMax = 0.52f;
+        public const float NubeDistMin = 1.02f;
+        public const float NubeDistMax = 1.34f;
+        public const float NubeAlfaMin = 0.14f;
+        public const float NubeAlfaMax = 0.30f;
         public const float NubePeriodoMin = 1.5f;
         public const float NubePeriodoMax = 3f;
         public const float NubeGiroMin = 0.08f;
         public const float NubeGiroMax = 0.14f;
 
         // ── v6.190 (la corona que hierve, las estrellitas, el nacimiento) ────
-        public const int NubesExtra = 4;
-        public const float NubeExtraRadioMax = 0.30f;
-        public const float NubeExtraAlfaMax = 0.12f;
+        public const int NubesExtra = 6;
+        public const float NubeExtraRadioMax = 0.34f;
+        public const float NubeExtraAlfaMax = 0.16f;
         public const float TurbDist = 0.09f;
         public const float TurbRadio = 0.14f;
         /// <summary>El cuerpo RESPIRA: v6.191 lo baja a ±1,5 % a 0,4 Hz — el
@@ -124,9 +128,11 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// hacía «bombear». Lo rígido del anillo rúnico sigue sin latir.</summary>
         public const float LatidoAmplitud = 0.015f;
         public const float LatidoHz = 0.4f;
-        public const int Estrellitas = 7;
-        public const float EstrellitaPxMin = 3f;
-        public const float EstrellitaPxMax = 5f;
+        // v6.192 (T2): 5 estrellitas (eran 7 — el presupuesto de quads se
+        // lo quedó la corona, que es la reina de la zona exterior ahora)
+        public const int Estrellitas = 5;
+        public const float EstrellitaPxMin = 3.5f;
+        public const float EstrellitaPxMax = 6f;
         public const int NacimientoTicks = 20;
         public const int NacimientoTrazos = 6;
         public const float NacimientoDesde = 2.6f;
@@ -181,6 +187,10 @@ namespace AethonMod.Content.Projectiles.Cosmic
         public const float UmbraAlfa = 0.62f;
         public const float PenumbraAlfa = 0.28f;
         public const int Faculas = 6;
+
+        // v6.192 (T2) — EL ANILLO DE FÁCULAS DEL LIMBO: 8 destellos
+        // tangentes al borde del disco (la transición luminosa disco→corona)
+        public const int FaculasLimbo = 8;
         public const float FaculaPx = 4.5f;
         public const float FaculaAlfa = 0.38f;
         /// <summary>LA FULGURACIÓN (UCAR: «explosiones de radiación»): un
@@ -216,7 +226,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// <summary>LAS ESPÍCULAS (Wikipedia «Spicule»): pelillos del limbo que
         /// suben rápido (apogeo al 35 % del ciclo), frenan y caen; alto
         /// 0,10–0,16 R (5–8 px; el real 0,2–0,7 px), ciclo 1,2–2,5 s.</summary>
-        public const int Espiculas = 48;
+        // v6.192 (T2): 40 espículas (eran 48 — el presupuesto de quads se
+        // lo quedó la corona; 40 sigue leyéndose PELUDO en el limbo)
+        public const int Espiculas = 40;
         public const float EspiculaPeriodoMin = 1.2f;
         public const float EspiculaPeriodoMax = 2.5f;
         public const float EspiculaAltoMin = 0.10f;
@@ -239,7 +251,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         private const float EjeCorona = -0.55f;           // el ecuador del sol: el plano del anillo rúnico
         private const int PuntosLazo = 22;                // los puntos de cada hebra
         private const int PuntosChorro = 14;              // los puntos de cada tallo
-        private const int BrumaPuffs = 3;                 // cúmulos por nube: pequeña y concentrada
+        private const int BrumaPuffs = 2;                 // v6.192: 2 puffs por nube (eran 3 — más nubes, menos puffs cada una)
 
         /// <summary>v6.190 — LA FRECUENCIA IRRACIONAL por nube (i → 1+√2·i,
         /// truncado): la clave de la turbulencia inconmensurable. Dos senos
@@ -661,11 +673,20 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // El giro del plasma baja a 0,45 (el sol está quieto para mirarlo:
             // el plasma sigue vivo, pero no «corre»), y el resplandor de energía
             // se atenúa porque el disco es 2,1× más ancho que en v6.190.
+            // v6.192 (T2) — SIN EL AURA GENÉRICA (la letra: «tiene como una
+            //     esfera azul que lo rodea, no deberia tener una esfera azul
+            //     rodeandolo»): el pase 2 de DrawSunBody (el ruido de energía
+            //     a 2,72× el cuerpo con RadialShineShader) era la envolvente
+            //     esférica alrededor del sol — sobre el fondo del mundo
+            //     interior esa capa tenue aditiva se lee AZUL. El Sol Coronado
+            //     tiene SU corona de bruma y SU anillo rúnico: el aura
+            //     genérica muere aquí (los demás soles no cambian) y la
+            //     CORONA PROPIA gana la presencia que queda libre.
             float radioLatente = RadioLatente;
             RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition, radioLatente / DiscoSobreR, Projectile.rotation, t,
                 new Color(255, 214, 110), new Color(255, 140, 40), new Color(255, 100, 30),
                 new Color(255, 210, 120), new Color(255, 120, 50), new Color(150, 136, 95),
-                0.45f, alphaMul);
+                0.45f, alphaMul, conAura: false);
 
             // EL ANILLO RÚNICO — el lote aditivo de la casa (Begin/FlushAdditive),
             // centro en MUNDO como las estrellas hijas (AnillosSolaresHijos).
@@ -815,6 +836,36 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         Vector2 pos = centro + _regionCentro[i] + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * dist;
                         VFXCore.Quad(pos, VFXCore.Tint(facula, FaculaAlfa * late * fade), new Vector2(px, px));
                     }
+                }
+
+                // v6.192 (T2) — EL ANILLO DE FÁCULAS DEL LIMBO (la mejora
+                //     visual de la letra: «investiga mas para mejorar aun mas
+                //     el aspecto visual»): 8 destellos ALARGADOS y TANGENTES
+                //     al borde del disco (la firma de las fotos NASA del
+                //     limbo solar — granos brillantes justo donde el disco
+                //     se apaga). Es la transición LUMINOSA entre el disco y
+                //     la corona: el borde deja de ser un corte duro y ARDE
+                //     por puntos. Cada fácula: SU ángulo (reparto sesgado
+                //     por hash, no uniforme — el limbo real no es una
+                //     pulsera), SU largo (0,16–0,34 R), SU latido lento y su
+                //     respiración de alfa. Con el aura genérica muerta, ESTE
+                //     es el borde que mira el jugador.
+                for (int f = 0; f < FaculasLimbo; f++)
+                {
+                    float ang = VFXCore.Hash01(semilla, 810, 130 + f) * MathHelper.TwoPi
+                        + Projectile.rotation * 0.6f;
+                    float largo = MathHelper.Lerp(0.16f, 0.34f, VFXCore.Hash01(semilla, 810, 140 + f)) * R;
+                    float per = MathHelper.Lerp(1.6f, 3.4f, VFXCore.Hash01(semilla, 810, 150 + f));
+                    float late = 0.5f + 0.5f * MathF.Sin(MathHelper.TwoPi * t / per
+                        + VFXCore.Hash01(semilla, 810, 160 + f) * MathHelper.TwoPi);
+                    // EL DESTECHO TANGENTE: un quad FINO girado al ángulo+90°
+                    // (pegado al borde, mirando de largo a lo largo del limbo)
+                    Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (R * 0.985f);
+                    float rot = ang + MathHelper.PiOver2;
+                    VFXCore.Quad(pos, VFXCore.Tint(facula, 0.42f * late * fade),
+                        new Vector2(largo, MathF.Max(2.5f, R * 0.055f)), rot);
+                    // su corazón: un punto brillante en el CENTRO del destello
+                    VFXCore.Quad(pos, VFXCore.Tint(facula, 0.30f * late * fade), R * 0.07f);
                 }
                 VFXCore.FlushAdditive();
             }

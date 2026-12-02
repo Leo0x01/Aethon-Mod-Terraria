@@ -1146,10 +1146,14 @@ namespace AethonMod.Content.VFX
         /// <param name="shineColor">El tinte del aura de energía.</param>
         /// <param name="spinMul">Velocidad de giro de la esfera (0.9 = sol; 0.35 = gigante lenta).</param>
         /// <param name="alphaMul">Multiplicador global de intensidad (fundidos).</param>
+        /// <param name="conAura">v6.192 (T2): false SALTA el pase del aura de
+        /// ruido (2,72× el cuerpo) — para cuerpos celestes con corona PROPIA
+        /// (el Sol Coronado), donde esa envolvente genérica se lee como una
+        /// esfera ajena alrededor. Por defecto true: los demás no cambian.</param>
         public static void DrawSunBody(Vector2 drawPos, float R, float rotation, float time,
             Color mainColor, Color darkerColor, Color accentColor,
             Color backHot, Color backRed, Color shineColor,
-            float spinMul = 0.9f, float alphaMul = 1f)
+            float spinMul = 0.9f, float alphaMul = 1f, bool conAura = true)
         {
             if (R < 1f || alphaMul <= 0.02f) return;
             LoadShaders();
@@ -1171,10 +1175,16 @@ namespace AethonMod.Content.VFX
                 Main.spriteBatch.End();
 
                 // === 2. AURA (RadialShineShader — el ruido de energía):
-                //     la proporción del sol, 2.72 × el ANCHO (2R) del cuerpo. ===
+                //     la proporción del sol, 2.72 × el ANCHO (2R) del cuerpo.
+                //     v6.192 (T2): conConAura=false la SALTA — el Sol Coronado
+                //     tiene SU corona de bruma y SU anillo rúnico: el aura
+                //     genérica de ruido a 2,72× el cuerpo se leía como UNA
+                //     ESFERA que lo envolvía (la letra: «tiene como una
+                //     esfera azul que lo rodea, no deberia») — los demás
+                //     soles la conservan (es SU respiración de energía). ===
                 Texture2D wavyBlotch = (_wavy ??= ModContent.Request<Texture2D>(
                     "AethonMod/Content/Effects/Textures/RuidoManchas")).Value;
-                if (_shineShader != null && _shineShader.Value != null)
+                if (conAura && _shineShader != null && _shineShader.Value != null)
                 {
                     Effect shine = _shineShader.Value;
                     shine.Parameters["globalTime"].SetValue(time);

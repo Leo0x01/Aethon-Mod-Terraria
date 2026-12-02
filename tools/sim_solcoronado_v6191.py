@@ -848,11 +848,14 @@ def main():
         angulos.sort()
         hueco_max = max(hueco_max, max([angulos[j + 1] - angulos[j] for j in range(len(angulos) - 1)]
                                        + [angulos[0] + 2 * math.pi - angulos[-1]]))
-    puerta("G6 espículas", int(K["Espiculas"]) == 48 and min(per) >= K["EspiculaPeriodoMin"] and max(per) <= K["EspiculaPeriodoMax"]
+    # v6.192 (T2): 40 espículas (eran 48 — el presupuesto de quads se lo quedó
+    # la corona de bruma, la reina de la zona exterior desde que el aura
+    # genérica murió): el hueco uniforme es 9° y la tolerancia sigue 1,5×.
+    puerta("G6 espículas", int(K["Espiculas"]) == 40 and min(per) >= K["EspiculaPeriodoMin"] and max(per) <= K["EspiculaPeriodoMax"]
            and min(alt) >= K["EspiculaAltoMin"] and max(alt) <= K["EspiculaAltoMax"] and forma_ok
            and hueco_max <= 1.5 * 2 * math.pi / int(K["Espiculas"]),
-           f"48 · período {min(per):.2f}–{max(per):.2f} s · alto {min(alt):.3f}–{max(alt):.3f} R · parábola 0 → 1 en el 35 % → 0 · "
-           f"hueco máx. {math.degrees(hueco_max):.1f}° (reparto uniforme: 7,5°)")
+           f"{int(K['Espiculas'])} · período {min(per):.2f}–{max(per):.2f} s · alto {min(alt):.3f}–{max(alt):.3f} R · parábola 0 → 1 en el 35 % → 0 · "
+           f"hueco máx. {math.degrees(hueco_max):.1f}° (reparto uniforme: 9°)")
 
     # ── G7: LOS CHORROS DE CORONA ─────────────────────────────────────────────
     print("\nG7  LOS CHORROS DE CORONA")
