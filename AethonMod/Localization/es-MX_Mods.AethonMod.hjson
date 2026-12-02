@@ -2502,6 +2502,11 @@ NPCs: {
 		Bestiario: Un ojo de la corona del dios sellado, desprendido para cazar: parpadea a su propio compás y su iris nunca deja de mirarte. Se disuelve en tinta cuando su turno termina.
 	}
 
+	OjoDelSelloMinion: {
+		DisplayName: Ira del Sello
+		Bestiario: El ojo colosal que el dios sellado arranca de su corona cuando la música se enciende. Se hincha en su ceremonia, parpadea casi como un humano y su iris clavado no te suelta; su sentencia es un rayo concentrado, nunca una línea. Mientras exista, el sello observa.
+	}
+
 	ElCronista.DisplayName: El Cronista
 }
 

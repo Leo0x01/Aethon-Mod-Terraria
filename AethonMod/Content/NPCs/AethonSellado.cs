@@ -1313,12 +1313,26 @@ namespace AethonMod.Content.NPCs
                 // el RC2 real disparado por un ojo-minion, encuadrado al
                 // golpe de la percusión. La letra: «lo que debe lanzar es
                 // el rayo concentrado 2».
-                int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                    NPC.Center, Vector2.Zero,
-                    ModContent.ProjectileType<IraSelladoProjectile>(),
-                    (int)(NPC.damage * 0.85f), 0f, presa.whoAmI,
-                    NPC.whoAmI, numero);
-                if (idx >= 0) Main.projectile[idx].timeLeft = 900;
+                // v6.193 (T6) — LA IRA ES UN MINION DE VERDAD (la letra:
+                // «si ataca con un ojo siempre debe ser un minion, si ataca
+                // con un rayo siempre debe ser un rayo concentrado»). La
+                // vieja IraSelladoProjectile — un OJO PROYECTIL con su
+                // propia LÍNEA de 860 px bajo la pupila — MUERE: en su
+                // lugar, el OJO DEL SELLO COLOSAL (OjoDelSelloMinion: la
+                // ceremonia, el parpadeo y el IRIS clavado del escuadrón,
+                // a escala colosal) y SU sentencia la firma EL RAYO
+                // CONCENTRADO DEL DIOS (el RC2 real, encuadrado a la
+                // percusión) desde su propio LanzarElRayoDelOjo — el
+                // episodio de sombras de la fase sigue igual.
+                int idxIra = NPC.NewNPC(NPC.GetSource_FromAI(),
+                    (int)NPC.Center.X, (int)(NPC.Center.Y - 90f),
+                    ModContent.NPCType<OjoDelSelloMinion>(),
+                    0, NPC.whoAmI, 0f, 0f, NPC.target);
+                if (idxIra >= 0 && idxIra < Main.maxNPCs)
+                {
+                    Main.npc[idxIra].target = NPC.target;
+                    Main.npc[idxIra].netUpdate = true;
+                }
                 LanzarElRayoDelOjo(presa);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.7f), NPC.Center);
                 Main.NewText(Language.GetTextValue(
@@ -1476,12 +1490,14 @@ namespace AethonMod.Content.NPCs
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.8f), NPC.Center);
             if (T >= 74f)
             {
-                // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo)
-                int tipoIra = ModContent.ProjectileType<IraSelladoProjectile>();
-                for (int i = 0; i < Main.maxProjectiles; i++)
+                // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo) —
+                // v6.193: la ira es el MINION colosal (la proyectil murió)
+                int tipoIra = ModContent.NPCType<OjoDelSelloMinion>();
+                for (int i = 0; i < Main.maxNPCs; i++)
                 {
-                    Projectile p = Main.projectile[i];
-                    if (p != null && p.active && p.type == tipoIra) p.Kill();
+                    NPC n = Main.npc[i];
+                    if (n != null && n.active && n.type == tipoIra)
+                    { n.life = 0; n.checkDead(); n.active = false; }
                 }
                 NPC.life = 0;
                 NPC.checkDead();
@@ -1807,232 +1823,11 @@ namespace AethonMod.Content.NPCs
     //  PERSIGUIÓN LENTA (~10 s): el ojo se suelta y PERSIGUE al jugador
     //  DESPACIO (velocidad de sonámbulo — se esquiva, pero no se
     //  abandona), escupiendo EL HAZ de su pupila: un rayo colosal que
-    //  gira hacia el jugador con una lentitud de sentencia. (3) LA
-    //  DISOLUCIÓN: el ser se cansa del mundo y se va.
-    //
-    //  ai[0] = whoAmI del dios que la lanzó · ai[1] = número (0/1) ·
-    //  ai[2] = edad · localAI[0] = el ángulo del haz.
-    // ======================================================================
-    public class IraSelladoProjectile : ModProjectile
-    {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
-
-        private const int T_CEREMONIA = 150;
-        private const int T_PERSECUCION = 600;
-
-        /// <summary>El ojo del ser exterior (radio en px).</summary>
-        private const float RADIO = 54f;
-        /// <summary>La velocidad de la persecución LENTA (la letra).</summary>
-        private const float LENTITUD = 2.3f;
-        /// <summary>El largo del haz.</summary>
-        private const float LARGO_HAZ = 860f;
-
-        private NPC Dios => Projectile.ai[0] >= 0 && Projectile.ai[0] < Main.npc.Length
-            ? Main.npc[(int)Projectile.ai[0]] : null;
-
-        private float Edad => Projectile.ai[2];
-
-        public override void SetStaticDefaults() { }
-
-        public override void SetDefaults()
-        {
-            Projectile.width = (int)(RADIO * 2f);
-            Projectile.height = (int)(RADIO * 2f);
-            Projectile.tileCollide = false;
-            Projectile.friendly = false;
-            Projectile.hostile = true;
-            Projectile.penetrate = -1;
-            Projectile.timeLeft = T_CEREMONIA + T_PERSECUCION + 40;
-            Projectile.netImportant = true;
-            Projectile.Opacity = 0f;
-        }
-
-        public override void AI()
-        {
-            try
-            {
-                Projectile.ai[2]++;
-                float t = Edad;
-                Player presa = Main.player[Projectile.owner < Main.maxPlayers
-                    ? Projectile.owner : 0];
-                if (presa == null || !presa.active || presa.dead) { Projectile.Kill(); return; }
-
-                // ══ LA CEREMONIA: nace sobre el dios y SE HINCHA ══
-                if (t < T_CEREMONIA)
-                {
-                    NPC dios = Dios;
-                    if (dios != null && dios.active)
-                        Projectile.Center = Vector2.Lerp(Projectile.Center,
-                            dios.Center + new Vector2(0f, -90f), 0.22f);
-                    else Projectile.velocity *= 0.9f;
-                    Projectile.Opacity = Math.Min(1f, t / 50f);
-                    if (t % 30f == 0f && !Main.dedServ)
-                        Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.6f), Projectile.Center);
-                    return;
-                }
-
-                // ══ LA PERSECUCIÓN LENTA ══
-                Projectile.Opacity = 1f;
-                if (t == T_CEREMONIA && !Main.dedServ)
-                    Terraria.Audio.SoundEngine.PlaySound(
-                        SoundID.Item122.WithPitchOffset(-0.9f).WithVolumeScale(0.9f), Projectile.Center);
-
-                // EL OJO PERSIGUE DESPACIO (se esquiva, no se abandona)
-                Vector2 hacia = presa.Center - Projectile.Center;
-                float dist = hacia.Length();
-                if (dist > 26f)
-                    Projectile.velocity = Vector2.Lerp(Projectile.velocity,
-                        hacia.SafeNormalize(Vector2.UnitY) * LENTITUD, 0.018f);
-                else Projectile.velocity *= 0.94f;
-
-                // EL HAZ gira hacia la presa CON LENTITUD DE SENTENCIA
-                float angActual = Projectile.localAI[0] == 0f
-                    ? (presa.Center - Projectile.Center).ToRotation() : Projectile.localAI[0];
-                float angMeta = (presa.Center - Projectile.Center).ToRotation();
-                float delta = MathHelper.WrapAngle(angMeta - angActual);
-                float giroMax = 0.016f;   // radianes por tick — LENTO
-                angActual += MathHelper.Clamp(delta, -giroMax, giroMax);
-                Projectile.localAI[0] = angActual;
-
-                // EL DAÑO DEL HAZ (la línea bajo la pupila)
-                if (Main.netMode != NetmodeID.MultiplayerClient && t > T_CEREMONIA + 30f)
-                {
-                    Vector2 dir = angActual.ToRotationVector2();
-                    Vector2 rel = presa.Center - Projectile.Center;
-                    float proyeccion = Vector2.Dot(rel, dir);
-                    if (proyeccion > RADIO * 0.6f && proyeccion < LARGO_HAZ)
-                    {
-                        Vector2 punto = Projectile.Center + dir * proyeccion;
-                        if (presa.Center.DistanceSQ(punto) < 30f * 30f)
-                            presa.Hurt(Terraria.DataStructures.PlayerDeathReason.ByProjectile(
-                                presa.whoAmI, Projectile.whoAmI),
-                                (int)(Projectile.damage * 0.35f), 0, false, false, -1, false);
-                    }
-                }
-
-                // LAS CHISPAS DEL HAZ (la firma de la casa — deterministas)
-                if (!Main.dedServ && Main.rand.NextBool(3))
-                {
-                    Vector2 dir = angActual.ToRotationVector2();
-                    Vector2 chispa = Projectile.Center + dir * Main.rand.NextFloat(80f, LARGO_HAZ);
-                    var d = Dust.NewDustPerfect(chispa, DustID.Shadowflame,
-                        new Vector2(0f, -0.8f), 130, new Color(150, 60, 210), 0.9f);
-                    d.noGravity = true;
-                }
-
-                // ══ LA DISOLUCIÓN (el ser se cansa del mundo) ══
-                if (t > T_CEREMONIA + T_PERSECUCION) Projectile.Kill();
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("IraSellado", exRegistro); }
-        }
-
-        public override bool PreDraw(ref Color lightColor)
-        {
-            if (Main.netMode == NetmodeID.Server) return false;
-            VFXCore.CerrarLoteSiAbierto();
-            try
-            {
-                float t = Edad;
-                Vector2 pos = Projectile.Center - Main.screenPosition;
-                float nacer = Math.Min(1f, t / 50f);
-                float hinchazon = t < T_CEREMONIA
-                    ? MathHelper.Lerp(0.35f, 1f, t / T_CEREMONIA)
-                    : 1f;
-
-                Texture2D ojoA = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Projectiles/OjoEterno_Abierto").Value;
-                Texture2D ojoM = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Projectiles/OjoEterno_Medio").Value;
-                var glow = VFXCore.SoftGlow;
-
-                // ══ v6.182 — LA CORONA DE CONJURO DEL SER (el halo plano
-                //    MURIÓ — la regla de la casa: nada de círculos planos;
-                //    era un SoftGlow redondo estirado a 3,6×): la TRIPLE
-                //    CORONA de los agujeros negros de la casa (OrbitaLib.
-                //    CoronaConjuro — el círculo dorado de 8 + el violeta
-                //    de 6 + el blanco íntimo de 6, las runas DE PIE con
-                //    sus perlas) girando alrededor del ojo colosal ══
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,
-                    SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
-                    null, Main.GameViewMatrix.TransformationMatrix);
-                try
-                {
-                    OrbitaLib.CoronaConjuro(pos, RADIO * 1.5f * hinchazon, t,
-                        0.95f * nacer * Projectile.Opacity, 1.30f);
-                }
-                finally { Main.spriteBatch.End(); }
-
-                // ══ EL HAZ (después de la ceremonia) ══
-                VFXCore.ReabrirLoteVanilla();
-                if (t >= T_CEREMONIA)
-                {
-                    float vivo = Math.Min(1f, (t - T_CEREMONIA) / 30f);
-                    float morir = Math.Min(1f, (T_CEREMONIA + T_PERSECUCION - t) / 40f);
-                    float alfaH = vivo * morir * Projectile.Opacity;
-                    Vector2 dir = Projectile.localAI[0].ToRotationVector2();
-                    float largo = LARGO_HAZ;
-                    // EL CUERPO DEL HAZ: tres fundas (la ancha, la media y el núcleo)
-                    for (int capa = 0; capa < 3; capa++)
-                    {
-                        float ancho = capa == 0 ? 46f : capa == 1 ? 26f : 12f;
-                        Color c = capa == 0 ? new Color(120, 46, 190)
-                            : capa == 1 ? new Color(190, 96, 235)
-                            : new Color(255, 240, 250);
-                        if (glow != null)
-                        {
-                            // EL CONDUCTO: el glow estirado a lo largo del haz
-                            Vector2 a = pos + dir * (RADIO * 0.6f);
-                            Vector2 b = pos + dir * largo;
-                            float ang = Projectile.localAI[0];
-                            Vector2 centro = (a + b) * 0.5f;
-                            float largoPx = Vector2.Distance(a, b);
-                            Main.spriteBatch.Draw(glow, centro, null, c * (0.30f * alfaH),
-                                ang, glow.Size() * 0.5f,
-                                new Vector2(largoPx / glow.Width, ancho / glow.Height),
-                                SpriteEffects.None, 0f);
-                        }
-                    }
-                    // LA BOCA DEL HAZ (la estrella que muerde el aire)
-                    VFXCore.CerrarLoteSiAbierto();
-                    Vector2 boca = pos + dir * (RADIO * 0.6f + 26f);
-                    VFXCore.Quad(boca, new Color(255, 240, 250) * (0.75f * alfaH),
-                        new Vector2(34f, 34f), Projectile.localAI[0] + Main.GlobalTimeWrappedHourly);
-                    VFXCore.FlushAdditive();
-                    VFXCore.ReabrirLoteVanilla();
-                }
-
-                // ══ EL OJO COLOSAL ══
-                float escOjo = (RADIO * 2f * hinchazon) / ojoA.Width;
-                // EL PARPADEO LENTO DEL SER (casi humano — más aterrador)
-                int fase = (int)t % 240;
-                Texture2D texOjo = fase > 228 ? ojoM : ojoA;
-                Main.spriteBatch.Draw(texOjo, pos, null,
-                    Color.White * (nacer * Projectile.Opacity), 0f,
-                    texOjo.Size() * 0.5f, escOjo, SpriteEffects.None, 0f);
-
-                // ══ LOS ONCE OJOS CONVERGENTES (la ceremonia: la corona
-                //    del dios se reza hacia el coloso) ══
-                if (t < T_CEREMONIA + 40f)
-                {
-                    float converge = MathHelper.Clamp(t / T_CEREMONIA, 0f, 1f);
-                    float radio = MathHelper.Lerp(230f, 78f, converge);
-                    for (int i = 0; i < 11; i++)
-                    {
-                        float ang = Main.GlobalTimeWrappedHourly * 1.4f + i * (MathHelper.TwoPi / 11f);
-                        Vector2 pc = pos + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.8f) * radio;
-                        Main.spriteBatch.Draw(ojoA, pc, null,
-                            Color.White * (0.65f * nacer * (1f - converge * 0.35f)), 0f,
-                            ojoA.Size() * 0.5f, 0.55f, SpriteEffects.None, 0f);
-                    }
-                }
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("IraSellado", exRegistro); }
-            VFXCore.ReabrirLoteVanilla();
-            return false;
-        }
-    }
+// v6.193 (T6) — LA CLASE IraSelladoProjectile MURIÓ: el ojo colosal es
+// AHORA el minion OjoDelSelloMinion (la ceremonia y la persecución) y su
+// sentencia es EL RAYO CONCENTRADO DEL DIOS — la letra: «si ataca con un
+// ojo siempre debe ser un minion, si ataca con un rayo siempre debe ser
+// un rayo concentrado».
 
     // ======================================================================
     //  v6.183 — RAYO SOLAR DEL SELLO (la letra: «el hara que el anillo

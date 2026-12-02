@@ -2521,6 +2521,11 @@ NPCs: {
 		Bestiario: An eye torn from the sealed god's crown, sent to hunt: it blinks to its own rhythm and its iris never stops watching you. It dissolves into ink when its turn is over.
 	}
 
+	OjoDelSelloMinion: {
+		DisplayName: Wrath of the Seal
+		Bestiario: The colossal eye the sealed god tears from its crown when the music ignites. It swells through its ceremony, blinks almost like a human, and its fixed iris never lets you go; its sentence is a concentrated beam, never a line. As long as it exists, the seal is watching.
+	}
+
 	ElCronista.DisplayName: El Cronista
 }
 
