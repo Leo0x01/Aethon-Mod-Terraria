@@ -4606,9 +4606,9 @@ Devorador.Pedacito: «Esto es asqueroso, un pedacito es suficiente. No volveré 
 PilarInterior.YaDespierto: El sello ya está despierto — el grimorio espera.
 PilarInterior.IraSellado1: ✦ CINCO SOMBRAS — LA IRA DE UN SER EXTERIOR abre su ojo y lo persigue. Corre, portador: la lentitud también mata.
 PilarInterior.IraSellado2: ✦ DIEZ SOMBRAS — EL SEGUNDO OJO despierta. Ya no corres de él: corres entre dos.
-	FaseCoreo1: El sello canta: EL CATECISMO. La coreografía se aprende, portador.
-	FaseCoreo2: El sello se abre: EL JUICIO. El ciclo se acelera.
-	FaseCoreo3: El sello ARDE: EL ARIA. La prueba final, al compás del clímax.
+	PilarInterior.FaseCoreo1: El sello canta: EL CATECISMO. La coreografía se aprende, portador.
+	PilarInterior.FaseCoreo2: El sello se abre: EL JUICIO. El ciclo se acelera.
+	PilarInterior.FaseCoreo3: El sello ARDE: EL ARIA. La prueba final, al compás del clímax.
 
 Mapa: {
 	Altar: El Altar de la Consagración

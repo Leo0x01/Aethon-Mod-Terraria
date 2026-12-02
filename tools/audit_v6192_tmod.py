@@ -43,8 +43,8 @@ mp_spec.loader.exec_module(mp)
 d = open(TMOD, "rb").read()
 tmlver, name, ver, entries, tend, fsize = mp.parse(TMOD)
 print(f"(0) {name} v{ver} · tML {tmlver} · {len(entries)} entradas · {fsize:,} B")
-if ver != "6.192":
-    print("VERSIÓN MAL — no es la 6.192"); sys.exit(1)
+if ver != "6.193":
+    print("VERSIÓN MAL — no es la 6.193"); sys.exit(1)
 if len(entries) < 500:
     print(f"¡CÁSCARA VACÍA! solo {len(entries)} entradas"); sys.exit(1)
 

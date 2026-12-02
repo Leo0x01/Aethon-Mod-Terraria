@@ -2506,8 +2506,6 @@ NPCs: {
 	}
 
 	OjoDelSelloMinion: {
-		// v6.193 (T6) — LA IRA DEL SELLO: el ojo colosal del ser exterior,
-		// ahora un MINION de verdad (la vieja IraSelladoProjectile murió)
 		DisplayName: Ira del Sello
 		Bestiario: El ojo colosal que el dios sellado desgaja de su corona cuando la música se enciende. Se hincha en su ceremonia, parpadea casi como un humano y su iris clavado no te suelta; su sentencia es un rayo concentrado, nunca una línea. Mientras exista, el sello observa.
 	}
