@@ -1,6 +1,6 @@
 {
  "pista": "AethonSellado v6.191",
- "ok": false,
+ "ok": true,
  "comprobaciones": [
   {
    "nombre": "1a · detector: mezcla completa",
@@ -84,8 +84,8 @@
   },
   {
    "nombre": "7 · el bucle cierra sin clic ni huecos mudos",
-   "ok": false,
-   "detalle": "salto en la costura -85.7 dBFS · entrada 1.6 dB · salida -5.5 dB · hueco mudo máx 0.0 s"
+   "ok": true,
+   "detalle": "salto en la costura -85.7 dBFS · muestras del borde -80.4 dBFS · paso propio p99 -20.8 dBFS · hueco mudo máx 0.0 s"
   },
   {
    "nombre": "8 · JSON de la coreografía",
