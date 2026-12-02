@@ -74,6 +74,16 @@ namespace AethonMod.Content.Globals
         /// el calentamiento aerodinámico.</summary>
         public float CercaniaLocal;
 
+        /// <summary>v6.192 (T7) — LA DEFENSA COMIDA POR EL VACÍO (la letra:
+        /// «cuando el aura del vacio afecta a un enemigo con quemadura del
+        /// vacio y el enemigo tiene una defensa de 1000 o superior, quemadura
+        /// del vacio pasa a reducir la defensa del enemigo en un 10% cada
+        /// segundo… hasta que la quemadura se acabe o la defensa llegue a
+        /// 100»). La defensa BASE antes de la primera mordida (-1 = sin
+        /// morder): al apagarse la quemadura, la defensa se RESTAURA.</summary>
+        public int DefensaBaseVacio = -1;
+        private ushort _tickMordida;
+
         /// <summary>v6.124 — ¿está DENTRO del radio del aura AHORA MISMO?
         /// Lo escribe el ancla cada tick (true = el aura lo está
         /// tocando: el DAÑO POR CERCANÍA de la letra; false = salió:
@@ -107,6 +117,29 @@ namespace AethonMod.Content.Globals
                 // fantasmal).
                 if (CercaniaLocal > 0f && Main.netMode != NetmodeID.MultiplayerClient)
                     npc.velocity *= 1f - 0.45f * CercaniaLocal;
+
+                // v6.192 (T7) — EL VACÍO COME LA DEFENSA: cada 60 t de
+                // quemadura con defensa ≥ 1000, la defensa cae un 10 % (de
+                // la base), con piso 100. Al apagarse la quemadura se
+                // RESTAURA la base (la letra: «la reduccion se mantiene
+                // hasta que el efecto de quemadura del vacio se acabe»).
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    if (DefensaBaseVacio < 0 && npc.defense >= 1000)
+                        DefensaBaseVacio = npc.defense;
+                    if (DefensaBaseVacio >= 1000)
+                    {
+                        _tickMordida++;
+                        if (_tickMordida >= 60)
+                        {
+                            _tickMordida = 0;
+                            int nueva = (int)(DefensaBaseVacio * 0.90f);
+                            if (nueva < 100) nueva = 100;
+                            npc.defense = System.Math.Min(npc.defense, nueva);
+                            npc.netUpdate = true;
+                        }
+                    }
+                }
             }
             else
             {
