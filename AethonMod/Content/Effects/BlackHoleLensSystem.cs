@@ -350,9 +350,22 @@ namespace AethonMod.Content.Effects
                         RenderTarget2D lensado = RenderPasesDeDistorsion(screenTarget1, screenSize);
                         if (lensado != null)
                         {
+                            // v6.194 (T11) — LA MISMA CÁMARA (el stack
+                            //     unificado aceptado: «bloom suave propio →
+                            //     aberración → viñeta leve del interior»):
+                            //     el pase ÚNICO de PostProcessStack sobre el
+                            //     mundo YA distorsionado, aquí dentro (la
+                            //     lección v6.78: UN solo hook) — el interior
+                            //     del grimorio a tope, el mundo real con el
+                            //     filo suave.
+                            PostProcessStack.ModoInterior(
+                                global::AethonMod.Content.Systems.SubmundoGrimorio.Activo);
+                            RenderTarget2D conStack = PostProcessStack.Aplicar(
+                                Main.graphics.GraphicsDevice, lensado, screenTarget2);
                             // LA ENTREGA: la cadena de filtros de vanilla se
-                            // aplica SOBRE el mundo ya distorsionado.
-                            orig(self, finalTexture, lensado, screenTarget2, clearColor);
+                            // aplica SOBRE el mundo distorsionado Y con la
+                            // cámara de la casa.
+                            orig(self, finalTexture, conStack, screenTarget2, clearColor);
                             intercambiado = true;
                             _compuestoEnEndCapture = true;
                         }
