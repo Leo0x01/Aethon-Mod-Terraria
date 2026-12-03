@@ -41,7 +41,9 @@ float4 PSMismaCamara(float2 coords : TEXCOORD0) : COLOR0
     // ══ 2. LA ABERRACIÓN CROMÁTICA (primero en el pipeline de muestreo:
     //    cada canal se lee de SU sitio) ══
     float2 alCentro = coords - 0.5;
-    float plano = uAberracion / uTamano;   // el desfase en UV (px → fracción)
+    // el desfase en UV por eje (px → fracción de CADA eje: isótropo —
+    // v6.195: antes era un float único y el eje Y quedaba al radio de aspecto)
+    float2 plano = uAberracion / uTamano;
     float r = tex2D(uPantalla, coords + alCentro * plano).r;
     float g = tex2D(uPantalla, coords).g;
     float b = tex2D(uPantalla, coords - alCentro * plano).b;
@@ -91,6 +93,9 @@ technique MismaCamara
 {
     pass P0
     {
-        PixelShader = compile ps_2_0 PSMismaCamara();
+        // v6.195: el perfil REAL del binario que vive en el .fxc (la cadena
+        // de la casa compila ps_3_0 — los cuatro muestreos del bloom más
+        // los tres de la aberración no caben en ps_2_0)
+        PixelShader = compile ps_3_0 PSMismaCamara();
     }
 }

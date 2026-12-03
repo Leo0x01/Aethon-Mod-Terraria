@@ -95,24 +95,45 @@ namespace AethonMod.Content.Weapons
             // SU reloj de UNA HORA (1/216000; el minuto del Nervioso
             // de prueba es la demo acelerada), SU ojo rojo (la rampa
             // 20%→80%), SU inquietud (50%+), SU caza propia (25%+) y
-            // SU festín (HambrePorPresa: 0,1%→5% por rareza, el jefe
-            // 10% entero). EL OJO ROJO E INQUIETO ES EL ÚNICO
-            // INDICADOR DE HAMBRE.
+            // SU festín (CambioHambrePorPresa: la criatura −1%, el jefe
+            // −10%, la presa de estatua +1%…+5% — v6.195). EL OJO ROJO E
+            // INQUIETO ES EL ÚNICO INDICADOR DE HAMBRE.
             TasaHambre = 1f / 216000f,
         };
         protected override EstadoGrimorio Estado => _estadoEterno;
         internal static EstadoGrimorio EstadoEterno => _estadoEterno;
 
-        // === v6.50.104 — LA DIETA POR RAREZA (la letra: «el hambre
-        //     deberia bajar usando la rareza de las criaturas como
-        //     fuente… y el hambre se reduce de 0.1% a 5% dependiendo de
-        //     la rareza del monstruo»): la MISMA fuente que la XP — las
-        //     ESTRELLAS del bestiario (ShardLevelSystem.EstrellasDe).
-        //     Escalera LINEAL 1★→5★: 0,1% · 1,3% · 2,6% · 3,8% · 5%;
-        //     el JEFE vale 10% entero. La come TODO lo que alimenta al
-        //     libro: la baja acreditada (GlobalNPCXP.OnKill) y la presa
-        //     que devora su sombra (AbsorberPresa). Con el reloj de la
-        //     hora (.103): 5★ compra 3 min de apetito, un jefe 6. ===
+        // === v6.195 (T8) — LA REGLA ÚNICA DEL HAMBRE. La letra del usuario
+        //     (transcripción literal, sin tildes en el original): «todas
+        //     las criaturas disminuyen el hambre del grimorio en 1% y los
+        //     jefes en 10%, pero si la criatura sale de una estatua estas
+        //     le dan hambre o sea vuelven al grimorio del eterno mas
+        //     hambriento, cada criatura aumenta su hambre de 1% a 5%,
+        //     dandole mas hambre al grimorio y de esa forma activando mas
+        //     rapido las oleadas de hambre, es la forma que tiene el mod
+        //     para farmear esencias del eterno».
+        //     UNA sola función para TODOS los caminos que alimentan al libro
+        //     — la baja acreditada del portador (GlobalNPCXP.OnKill, con
+        //     cualquier ataque del grimorio o de sus criaturas) y la presa
+        //     que devora su propia sombra (GrimorioHambrientoNervioso.
+        //     AbsorberPresa) —: la cifra ya no puede discrepar entre
+        //     caminos (antes la sombra comía plano y la baja acreditada
+        //     comía por rareza: 0,1%…5%).
+        //     LA ESCALA DE LA ESTATUA: las ESTRELLAS del bestiario
+        //     (ShardLevelSystem.EstrellasDe, 1★…5★) — +1% la chusma de
+        //     estatua (zombi, esqueleto, murciélago: 1★), +2%…+5% las
+        //     criaturas más raras que salgan de una estatua. La letra no
+        //     dice qué decide entre 1% y 5%: INTERPRETO que es la rareza de
+        //     la criatura, medida con su rareza de bestiario (la misma
+        //     fuente que ya usa la XP).
+        //     UN JEFE, UN FESTÍN: las partes en cascada (cuerpo/cola de los
+        //     gusanos, ojo del Muro, manos/cabeza del Señor de la Luna,
+        //     cabeza del Golem — ShardLevelSystem.EsParteDeJefe) y todo
+        //     segmento encadenado cuyo principal es OTRO NPC no mueven el
+        //     hambre: los −10% los cobra la pieza que mata al jefe (la
+        //     misma regla que la XP desde la v6.46: una derrota, un cobro).
+        //     Hasta la v6.194 cada segmento del Devorador cobraba su 10%
+        //     (67 segmentos = 670% de un solo jefe).
         // v6.188 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR (la letra:
         //     «una vez que aparece la sombra de la página del despertar 119
         //     y 120, no volverá a aparecer hasta dentro de 10 minutos»).
@@ -136,22 +157,91 @@ namespace AethonMod.Content.Weapons
         /// ataque vuelve a tener de verdad su 5 %.</summary>
         internal const int CuarentenaSombraTicks = 300 + 60;
 
-        internal static float HambrePorPresa(NPC presa)
+        /// <summary>EL CAMBIO DE HAMBRE DE UNA PRESA, CON SIGNO (v6.195):
+        /// negativo = el libro sacia su hambre, positivo = la presa le DA
+        /// hambre, 0 = no mueve el medidor (partes en cascada de un jefe).
+        /// La letra: criatura −1% · jefe −10% · criatura de estatua +1%…+5%
+        /// según su rareza de bestiario. Se llama con el NPC ANTES de
+        /// apagarlo o en OnKill. cadenaEntera = true sólo cuando la sombra
+        /// del libro devora un jefe multi-segmento de UN bocado (su
+        /// principal es el festín: nadie corona a nadie en esa muerte).</summary>
+        internal static float CambioHambrePorPresa(NPC presa, bool cadenaEntera = false)
         {
-            if (presa == null || !presa.active)
+            if (presa == null)
                 return 0f;
-            // v6.50.116 — EL SELLO VERDADERO: los jefes de oleada mueren
-            //     AISLADOS de vanilla (tipo/netID en 0 — OleadaNPC.
-            //     AislarJefeDeOleada) pero para el LIBRO siguen siendo
-            //     jefes: el festín de la oleada alimenta al Eterno igual
-            //     (la letra: los jefes de oleada «solo afectan al
-            //     grimorio… y al hambre»).
-            if (presa.boss || Globals.OleadaNPC.JefeVerdadero(presa))
-                return 0.10f;                        // EL JEFE: 10% entero
-            int estrellas = ShardLevelSystem.EstrellasDe(presa);
-            if (estrellas < 1) estrellas = 1;        // la chusma más común: el piso de la 1★
-            if (estrellas > 5) estrellas = 5;
-            return 0.001f + (estrellas - 1) * (0.05f - 0.001f) / 4f;   // 0,1% → 5% lineal
+            // LA LEY DE LAS ESTATUAS PRIMERO: la ilusión NO alimenta, da
+            // hambre — aunque sea rara o (en otro mod) un jefe de estatua.
+            // La marca es la de vanilla (NPC.SpawnedFromStatue: la enciende
+            // Wiring.HitWireSingle al nacer de la estatua y la apaga sólo
+            // SetDefaults/Transform/ReleaseNPC — leído en el IL de este tML).
+            bool deEstatua = false;
+            try { deEstatua = presa.SpawnedFromStatue; }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimoireEternal", exRegistro); }
+            if (deEstatua)
+            {
+                int estrellas = ShardLevelSystem.EstrellasDe(presa);
+                if (estrellas < 1) estrellas = 1;
+                if (estrellas > 5) estrellas = 5;
+                return 0.01f * estrellas;              // +1% (1★) … +5% (5★)
+            }
+            // ================================================================
+            //  v6.195 — EL DEVORADOR DE MUNDOS MANDA APARTE (leído en el IL
+            //  de este tML, no de memoria): en 1.4.4 NINGUNA de sus piezas
+            //  nace con boss = true (NPC.SetDefaults: tipos 13, 14 y 15 no
+            //  encienden la bandera), el gusano se PARTE pieza a pieza
+            //  (cada una con SU vida) y vanilla corona con boss = true a LA
+            //  ÚLTIMA PIEZA QUE MUERE, sea cabeza, cuerpo o cola
+            //  (NPC.DropEoWLoot, justo antes de NPCLoot → OnKill). Así que
+            //  «la cabeza es el jefe» era falso: la cabeza moría sin corona
+            //  y pagaba como criatura, y la pieza coronada era un segmento
+            //  que la regla de partes ponía a cero — el jefe entero bajaba
+            //  1 % (o 50 % antes del primer parche de esta versión).
+            //  LA REGLA: manda LA CORONA DE VANILLA — la pieza coronada es
+            //  el festín (−10 %); las demás, nada. Y cuando la sombra del
+            //  libro se traga LA CADENA ENTERA (AbsorberPresa apaga las
+            //  piezas sin pasar por checkDead: nadie corona a nadie), el
+            //  principal de la cadena ES el festín (cadenaEntera = true).
+            // ================================================================
+            bool delDevorador = presa.type == Terraria.ID.NPCID.EaterofWorldsHead
+                || presa.type == Terraria.ID.NPCID.EaterofWorldsBody
+                || presa.type == Terraria.ID.NPCID.EaterofWorldsTail;
+            if (delDevorador)
+            {
+                if (cadenaEntera) return -0.10f;       // LA CADENA ENTERA: un solo festín
+                return presa.boss ? -0.10f : 0f;       // sueltas: sólo la pieza coronada
+            }
+            // LOS ESLABONES DE CUALQUIER GUSANO (los de otros mods enlazan
+            // sus segmentos con realLife apuntando a OTRO npc): una pieza
+            // enlazada no es una criatura — es un trozo del jefe.
+            if (presa.realLife >= 0 && presa.realLife != presa.whoAmI)
+                return 0f;                              // EL ESLABÓN: nada
+            // Las piezas en cascada de vanilla (cuerpo y cola del
+            // Destructor, ojo del Muro, cabeza y manos del Señor de la
+            // Luna, cabezas del Golem): una derrota, un festín.
+            if (ShardLevelSystem.EsParteDeJefe(presa))
+                return 0f;                              // LA PARTE: nada
+            // EL SELLO VERDADERO (v6.50.116): los jefes de oleada mueren
+            //  AISLADOS de vanilla (tipo/netID en 0, boss = false — OleadaNPC.
+            //  AislarJefeDeOleada) pero para el LIBRO siguen siendo jefes.
+            //  LOS GEMELOS: vanilla les QUITA la corona al primero que cae
+            //  (DoDeathEvents_BeforeLoot: boss = false si el otro sigue
+            //  vivo — es para el botín, no para lo que SON). Cada gemelo es
+            //  un jefe con vida propia y cobra SU festín.
+            bool gemelo = presa.type == Terraria.ID.NPCID.Retinazer
+                || presa.type == Terraria.ID.NPCID.Spazmatism;
+            bool jefe = gemelo || presa.boss || Globals.OleadaNPC.JefeVerdadero(presa);
+            if (jefe)
+                return -0.10f;                          // EL JEFE: −10% entero
+            return -0.01f;                              // LA CRIATURA: −1%
+        }
+
+        /// <summary>Aplica un cambio CON SIGNO al medidor de un libro,
+        /// sin salirse de 0…1 (v6.195).</summary>
+        internal static void SumarHambre(EstadoGrimorio libro, float cambio)
+        {
+            if (libro == null || cambio == 0f || float.IsNaN(cambio) || float.IsInfinity(cambio))
+                return;
+            libro.Hambre = Math.Clamp(libro.Hambre + cambio, 0f, 1f);
         }
 
         // === LA IDENTIDAD EN EL REGISTRO DE LA FAMILIA: el espíritu y su
@@ -1002,60 +1092,68 @@ namespace AethonMod.Content.Weapons
             //     mismo calculo de daño anterior produciendo quemadura del
             //     vacio que durara 10 segundos mientras que estas sombras
             //     duran 5 segundos de vida») ===
-            // === LA SOMBRA DE LA PÁGINA (119/120 — la letra: «una posibilidad
-            //     del 3 % de que en vez del salir el proyectil […] lo que
-            //     salga sea un Sombra de la pagina con todo el daño acumulado
-            //     base del proyectil y su respectivo calculo con el daño del
-            //     grimorio» · 120: «5 % de que salgan 5 sombras […] con el
-            //     mismo calculo de daño anterior produciendo quemadura del
-            //     vacio que durara 10 segundos mientras que estas sombras
-            //     duran 5 segundos de vida») ===
             // v6.188 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR (la letra:
             //     «una vez que aparece la sombra de la página del despertar
             //     119 y 120, no volverá a aparecer hasta dentro de 10 minutos»).
-            // v6.189 — LA CUARENTENA QUE SÍ TERMINA (la letra: «al parecer
-            //     despues de activarla 1 vez la sombra de la pagina del
-            //     despertar 119 y 120 para el jugador no vuelve a salir»): el
-            //     remanente en ticks vive en el ALMA de ESTE libro y baja en
-            //     UpdateInventory; aquí SOLO se arma. Cumplido el plazo y la
-            //     condición, la sombra VUELVE A SALIR — misma sesión y tras
-            //     guardar/cargar.
-            // v6.191 (N7) — LA PUERTA SE ARMA SOLO SI LA MANADA NACIÓ (la letra:
-            //     «revisa si tienen algun bug, ya que no aparecen»). BUG REAL de
-            //     la v6.190: la cuarentena se armaba ANTES del bucle de
-            //     nacimiento; si el motor no tenía hueco (los 1000 slots de
-            //     Main.projectile llenos: NewProjectile devuelve 1000) la
-            //     puerta quedaba cerrada el plazo ENTERO sin que hubiera nacido
-            //     UN brazo — y el disparo devolvía false sin estrella: un clic
-            //     perdido. Ahora: se cuentan los brazos nacidos; con cero NO hay
-            //     cuarentena y el disparo sigue con la estrella.
+            // v6.189 — LA CUARENTENA QUE SÍ TERMINA: el remanente en ticks
+            //     vive en el ALMA de ESTE libro y baja en UpdateInventory;
+            //     aquí SOLO se arma.
+            // v6.191 (N7) — LA PUERTA SE ARMA SOLO SI LA MANADA NACIÓ (si el
+            //     motor no tenía hueco — los 1000 slots de Main.projectile
+            //     llenos — la puerta quedaba cerrada el plazo ENTERO sin que
+            //     hubiera nacido UN brazo: un clic perdido). Ahora: se cuentan
+            //     los brazos nacidos; con cero NO hay cuarentena y el disparo
+            //     sigue con la estrella.
+            // ================================================================
+            //  v6.195 (T1) — EL CONTADOR INVISIBLE DE LAS SOMBRAS (la letra de
+            //  la v6.195, parafraseada): un contador invisible de 0 a 100 que
+            //  se llena 0,1 por cada ataque básico del Grimorio del Eterno en
+            //  el que las sombras NO salen; con el contador entre 0 y 50 la
+            //  probabilidad de que salgan es del 1 %; a partir de 51 sube
+            //  (51 → 2 %, un punto más por cada punto del contador) hasta
+            //  que a 100 salen seguro; al usarse, el contador vuelve a 0; y
+            //  el jugador pierde 1 punto cada 10 segundos sin atacar con el
+            //  básico — el mismo patrón que el contador de la Gigante Roja,
+            //  y se guarda con el personaje. El 5 % fijo de la v6.191 muere:
+            //  la probabilidad la manda el contador
+            //  (DespertarGrimorio.ProbabilidadSombra) y el contador vive en
+            //  el jugador (CazaJefesPlayer, viaja en el .plr).
+            //  v6.195 (T2) — LAS SOMBRAS DEL PORTADOR (la letra de la v6.195,
+            //  parafraseada): las sombras de la página del despertar 119 y
+            //  120 salen del jugador; es algo especial, distinto de las
+            //  sombras de página del grimorio; al despertar 120 el jugador
+            //  deja de ser humano y se convierte en la entidad: en el 120
+            //  tiene 5 sombras de página y en el 119 una sola. Nacen DEL
+            //  CUERPO del portador (RaizDeSombra: su centro, nunca el ancla
+            //  del disparo ni el libro flotante), 1 en el 119 y 5 en el 120
+            //  (antes 4 y 6). El ARMA Sombra de la Página no se toca.
+            // ================================================================
             var almaSombra = global::AethonMod.Content.Globals.AlmaEternoGlobalItem.De(Item);
             int cuarentenaRestante = almaSombra != null ? almaSombra.SombraCuarentenaRestante : 0;
-            float probSombra = cuarentenaRestante > 0 ? 0f
-                : Systems.DespertarGrimorio.ProbabilidadSombra(despertarBasico);
-            if (probSombra > 0f && Main.rand.NextFloat() < probSombra)
+            var cazadorSombras = player.GetModPlayer<global::AethonMod.Content.Players.CazaJefesPlayer>();
+            bool despiertaSombras = despertarBasico >= 119;
+            // CADA básico del libro (119/120) reinicia el reloj del ocioso
+            if (despiertaSombras && cazadorSombras != null) cazadorSombras.AtacarConElBasico();
+            float probSombra = !despiertaSombras || cuarentenaRestante > 0 ? 0f
+                : Systems.DespertarGrimorio.ProbabilidadSombra(cazadorSombras != null ? cazadorSombras.DecimasSombra : 0);
+            bool salenLasSombras = probSombra > 0f && Main.rand.NextFloat() < probSombra;
+            int nacidos = 0;
+            if (salenLasSombras)
             {
-                // v6.189 — LOS BRAZOS DEL DOCTOR OCTOPUS (la letra: «la sombra
-                //     de la página al aparecer debe ser como los brazos mecánicos
-                //     del Doctor Octopus, El Doctor Octopus (Dr. Otto Octavius),
-                //     de spiderman […] se quedan al rededor del jugador, justo
-                //     como los brazos del doctor octupus»): 119 → 4 brazos ·
-                //     120 → 6, colgados del HOMBRO del portador — la cadena
-                //     procedural vive en SombraPaginaProjectile (FASE_LATIGO)
+                // El 119 → 1 sombra · el 120 → 5 (la letra de la v6.195; la
+                // manada-octopus de 4 y 6 brazos de la v6.189 muere)
                 int nSombras = Systems.DespertarGrimorio.SombrasDelDisparo(despertarBasico);
-                int vidaSombras = 300;   // v6.188: 5 s ancladas latigando (la letra)
+                int vidaSombras = 300;   // v6.188: 5 s de caza (la letra)
                 int tipoSombra = ModContent.ProjectileType
                     <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
                 bool conQuemadura = Systems.DespertarGrimorio.QuemaduraDelVacio(despertarBasico);
-                int semillaBrazos = Main.rand.Next(1, 999999);   // UN dado de la manada (viaja por SendExtraAI)
-                Vector2 hombro = player.Center + new Vector2(-player.direction * 14f, -10f);
-                int nacidos = 0;
+                int semillaBrazos = Main.rand.Next(1, 999999);   // UN dado de la camada (viaja por SendExtraAI)
+                // SALEN DEL JUGADOR: del centro de SU cuerpo (la entidad que
+                // despierta), no del punto donde nace la estrella
+                Vector2 cuerpo = player.MountedCenter;
                 for (int i = 0; i < nSombras; i++)
                 {
-                    // v6.189: el brazo nace QUIETO en el hombro y la cadena lo
-                    //     despliega hacia su órbita (el rumbo en abanico de la
-                    //     v6.188 era del látigo suelto)
-                    int idxS = Projectile.NewProjectile(source, hombro, Vector2.Zero, tipoSombra, damage, knockback,
+                    int idxS = Projectile.NewProjectile(source, cuerpo, Vector2.Zero, tipoSombra, damage, knockback,
                         player.whoAmI, 0, 0, 0);
                     if (idxS >= 0 && idxS < Main.maxProjectiles &&
                         Main.projectile[idxS].ModProjectile is
@@ -1064,10 +1162,8 @@ namespace AethonMod.Content.Weapons
                         Main.projectile[idxS].timeLeft = vidaSombras;
                         sombra.DanoHeredado = damage;             // todo el daño acumulado del disparo
                         sombra.QuemaduraHeredada = conQuemadura;
-                        // v6.188: la del despertar nace del ANCLA del disparo y se queda
-                        sombra.DeDespertar = true;
-                        sombra.AnclaSombra = pos;
-                        // v6.189: SU sitio en la manada (ángulo de guardia + turno de latigazo)
+                        sombra.DeDespertar = true;                // la del despertar: nace, caza y muerde como el arma
+                        sombra.AnclaSombra = Vector2.Zero;       // SIN ancla: la raíz es el CUERPO del portador
                         sombra.IndiceBrazo = i;
                         sombra.TotalBrazos = nSombras;
                         sombra.SemillaBrazos = semillaBrazos;
@@ -1077,13 +1173,18 @@ namespace AethonMod.Content.Weapons
                 }
                 if (nacidos > 0)
                 {
-                    // v6.191 (N7): la cuarentena SOLO con la manada viva (los 300 t de vida + 60)
+                    // EL CONTADOR VUELVE A 0 al usarse (la letra)
+                    if (cazadorSombras != null) cazadorSombras.GastarSombra();
+                    // la cuarentena SOLO con la camada viva (los 300 t de vida + 60)
                     if (almaSombra != null) almaSombra.SombraCuarentenaRestante = CuarentenaSombraTicks;
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.2f), pos);
                     return false;
                 }
-                // (ningún brazo nació: sin cuarentena y el disparo sigue abajo)
+                // (ninguna sombra nació: sin cuarentena, sin gasto y el
+                //  disparo sigue abajo — el básico cuenta como «no salieron»)
             }
+            if (despiertaSombras && cazadorSombras != null) cazadorSombras.AlimentarSombra();   // +0,1
+
 
             // === LA ESTRELLA (una por disparo — la letra habla de «el
             //     proyectil»): el nivel de despertar viaja en ai[0] y la

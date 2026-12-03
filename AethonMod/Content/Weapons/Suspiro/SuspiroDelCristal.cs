@@ -29,17 +29,23 @@ namespace AethonMod.Content.Weapons.Suspiro
     /// Bastón de Rubí 17) ajustado a su cadencia más lenta y a que su única
     /// estrella muere en la pared o en el primer enemigo: 16 cada 22 ticks.
     ///
-    /// EL SONIDO: SuspiroDisparo1..5.wav, CUARTA generación (v6.194, T8,
-    /// la letra: «Suspiro del Cristal regenera esos sonidos y cambialos por
-    /// otros» — la Forja, tools/sonido_suspiro_v6194.py): LA FAMILIA DEL
-    /// VIENTO ENTRE CRISTALES — el silbido de la grieta (banda que baja
-    /// 1700→900 Hz), la lámina que canta (dos láminas 620/930 en batido de
-    /// 8 Hz), la caverna que traga (aire grave 145 Hz con campanilla
-    /// interna), el vapor frío (soplo alto en tres olas de exhalar) y la
-    /// astilla final (6 astillas en escalera descendente) — TODO VERDE en
-    /// el QC y la anti-fatiga (centroides 1285–5059 Hz: cinco voces que el
-    /// oído DISTINGUE). Las cinco voces de la v6.192 (cuerda, campana,
-    /// arpa, gota, triada) murieron TODAS.
+    /// EL SONIDO: SuspiroDisparo1..5.wav, QUINTA generación (v6.195, T6,
+    /// la letra: «regenera esos sonidos y cámbialos por otros, pero que
+    /// todos sean cercanos entre sí» — la Forja, tools/
+    /// sonido_suspiro_v6195.py): LA FAMILIA DEL CRISTAL QUE EXHALA — UNA
+    /// SOLA VOZ en cinco alturas vecinas (784 · 831 · 880 · 932 · 988 Hz,
+    /// de sol5 a si5): un tono vítreo que SE VA (la altura baja 2-4 %
+    /// mientras el cuerpo se apaga), cinco parciales armónicos que se
+    /// apagan antes cuanto más agudos, un aliento rosa cálido por debajo
+    /// (500-2600 Hz, a −14 dB) y una campanilla breve en el ataque. Las
+    /// cinco comparten timbre (centroides 2256-2364 Hz, banda del 5 %;
+    /// perfil de parciales idéntico) y se distinguen por la altura y el
+    /// aliento: son la MISMA voz respirando distinto. TODO VERDE en el QC
+    /// de la casa (pico −10 dBFS · 420-460 ms), el de la familia y el de
+    /// la diferencia (cinco archivos distintos, alturas a un semitono).
+    /// Las cinco voces de la v6.194 (el viento entre cristales: silbido,
+    /// lámina, caverna, vapor, astilla — centroides 1285-5059 Hz, cinco
+    /// familias distintas) murieron TODAS.
     /// (HISTÓRICO — la TERCERA versión de la v6.191 era:
     /// tools/sonido_suspiro_v6191.py): LA CUERDA DE CRISTAL, un arpa de hielo
     /// — cuerda pulsada a 300 Hz con 10 armónicos exactos cuyo brillo se apaga
@@ -57,8 +63,8 @@ namespace AethonMod.Content.Weapons.Suspiro
     /// </summary>
     public class SuspiroDelCristal : ModItem
     {
-        /// <summary>La cadencia del Grimorio (useTime 22). El sonido y su prueba
-        /// anti-fatiga la leen de aquí (tools/sonido_suspiro_v6191.py).</summary>
+        /// <summary>La cadencia del Grimorio (useTime 22). El sonido y su
+        /// anti-fatiga la leen de aquí (tools/sonido_suspiro_v6195.py).</summary>
         public const int CadenciaTicks = 22;
 
         /// <summary>El daño fijo de la estrella.</summary>

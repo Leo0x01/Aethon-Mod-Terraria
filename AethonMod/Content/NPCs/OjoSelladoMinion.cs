@@ -207,6 +207,10 @@ namespace AethonMod.Content.NPCs
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OjoSelladoMinion.Draw", exRegistro); }
+            // v6.195 — el contrato de la casa en TODAS las salidas: si algo
+            // lanza entre el cierre del lote y su reapertura, el catch de
+            // arriba solo registraba el fallo y vanilla quedaba sin Begin.
+            VFXCore.ReabrirLoteVanilla();
             return false;   // el dibujo es TODO nuestro
         }
     }

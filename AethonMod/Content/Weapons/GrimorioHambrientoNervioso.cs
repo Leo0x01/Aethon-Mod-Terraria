@@ -728,37 +728,21 @@ namespace AethonMod.Content.Weapons
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioHambrientoNervioso", exRegistro); }
         }
 
-        /// <summary>v6.50.104 — LA DIETA POR LIBRO: cuánto hambre quita
-        /// comerse a ESTA presa. 
-        /// v6.50.113 — EL PLANO DEL AUTÓCTONO (la letra: «si el libro se
-        /// alimenta por si solo, cada muerte que el libro haga por si
-        /// mismo debe reducir 1 de hambre, actualmente solo lo hace en
-        /// 0%»): cuando el Eterno cazó POR SÍ MISMO (la sombra de la
-        /// página lo devora ENTERO), la dieta de la .104 (1★=0,1% —
-        /// para la chusma común, casi NADA: el medidor ni se movía)
-        /// muere para ESTE camino y cada presa devorada baja UN PUNTO
-        /// PLANO de hambre (0.01f = 1% — «cada muerte… debe reducir 1
-        /// de hambre»). La dieta POR RAREZA sigue viva en el otro camino
-        /// (la baja ACREDITADA del jugador: GlobalNPCXP.OnKill) — la
-        /// letra de la .104 no se toca ahí; el Nervioso de prueba ya
-        /// comía plano (−1% de demo) y sigue igual.</summary>
-        internal static float ReduccionHambre(NPC presa, int tipoLibro)
-        {
-            // v6.50.113 — LA SOMBRA COME PLANO: 1% por presa devorada
-            // por sí mismo (Eterno y Nervioso por igual — el festín
-            // del autóctono no mira estrellas).
-            return 0.01f;
-        }
+        /// <summary>v6.195 (T8) — LA DIETA YA NO VIVE AQUÍ: la regla única
+        /// del hambre es GrimoireEternal.CambioHambrePorPresa (la criatura
+        /// −1%, el jefe −10%, la presa de estatua +1%…+5% por rareza), y la
+        /// comparten la sombra que devora y la baja acreditada del portador.
+        /// ReduccionHambre (el «−1% plano» de la v6.50.113) murió aquí.</summary>
 
         /// <summary>LA ABSORCIÓN (v6.50.91) — la presa muere COMIDA por el
         /// libro: «esta muerte no cuenta como que la hizo el jugador y la
         /// criatura no deja loot, pero si cuenta como exp ya que el mismo
         /// libro la mato». Sin checkDead: la criatura se APAGA bajo la
-        /// sombra (sin loot, sin gore, sin crédito) y el hambre baja LO
-        /// QUE ESA PRESA VALE (v6.50.104 — LA DIETA POR RAREZA: el Eterno
-        /// cobra 1★=0,1% … 5★=5% y un jefe 10%; el Nervioso de prueba su
-        /// −1% de demo). La llama la sombra (SombraPaginaCaza) en la
-        /// AUTORIDAD con el último mordisco.
+        /// sombra (sin loot, sin gore, sin crédito) y el hambre se mueve LO
+        /// QUE ESA PRESA VALE (v6.195 — LA REGLA ÚNICA: la criatura −1%, el
+        /// jefe −10%, la presa de estatua +1%…+5%; hasta la v6.194 la
+        /// sombra comía plano −1% y la estatua +0,1%). La llama la sombra
+        /// (SombraPaginaCaza) en la AUTORIDAD con el último mordisco.
         /// v6.50.94 — SIN GRACIA Y SIN MARCA DE DIGESTIÓN: el bocado ya no
         /// congela el reloj del apetito (la letra: «el hambre se pausa» —
         /// la gracia de la .92 moría aquí) y el compás de la sombra ya no
@@ -804,15 +788,17 @@ namespace AethonMod.Content.Weapons
                     NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, n.whoAmI);
             }
 
-            // EL APETITO: v6.50.113 — LA SOMBRA COME PLANO (la letra:
-            // «cada muerte que el libro haga por si mismo debe reducir
-            // 1 de hambre»): la dieta por rareza de la .104 (1★=0,1%
-            // — la chusma común no movía el medidor) murió para el
-            // festín del autóctono: 1% PLANO por presa devorada — y
-            // el reloj SIGUE corriendo (v6.50.94: sin gracia, el
-            // hambre sube SIEMPRE)
+            // EL APETITO: v6.195 (T8) — LA REGLA ÚNICA (GrimoireEternal.
+            // CambioHambrePorPresa): la criatura devorada baja 1% de hambre,
+            // el jefe 10%; la presa nacida de una estatua ENGRE al libro
+            // (+1%…+5% según su rareza). El reloj SIGUE corriendo (v6.50.94:
+            // sin gracia, el hambre sube SIEMPRE).
+            // APAGA toda la cadena de UN bocado (sin checkDead: vanilla no
+            // corona a la última pieza del Devorador de Mundos) — el
+            // principal ES el festín (cadenaEntera).
             EstadoGrimorio festin = EstadoDeLibro(tipoLibro);
-            float quita = ReduccionHambre(paraXP, tipoLibro);
+            float cambio = GrimoireEternal.CambioHambrePorPresa(paraXP, cadenaEntera: true);
+            GrimoireEternal.SumarHambre(festin, cambio);
 
             // ============================================================
             //  v6.85 — LA LEY DE LAS ESTATUAS (la letra de la sesión):
@@ -822,40 +808,43 @@ namespace AethonMod.Content.Weapons
             //  generado por una estatua en vez de quitarle el hambre
             //  este le dara un 1% de hambre y el grimorio dira algo
             //  como, esto es solo una ilusion, me da mas hambre».
-            //  LA MARCA DE VANILLA: npc.spawnedFromStatue — el sello de
+            //  LA MARCA DE VANILLA: npc.SpawnedFromStatue — el sello de
             //  las presas de granja. La ilusión NO alimenta: ENGRE.
-            //  v6.93 — LA LETRA NUEVA (la cifra): «debes hacer que
-            //  cualquier criatura que aparezca de una estatua aumente
-            //  el hambre del grimorio en 0,1%» — la ilusión que ENGRE
-            //  pasa del 1% al 0,1% POR PRESA de estatua devorada por
-            //  el grimorio (la escala de la .85 engordaba al libro
-            //  demasiado rápido: la granja de estatuas es un CHINERO,
-            //  no un banquete). El diálogo del grimorio y la cifra en
-            //  CombatText siguen vivos (el «−+1% hambre» roto de la
-            //  .85 también muere: la clave Absorbe ya no trae el
-            //  signo pegado — cada caso pone el suyo).
+            //  v6.93 — la cifra bajó a +0,1% por presa de estatua (la
+            //  escala de la .85 engordaba al libro demasiado rápido).
+            //  v6.195 (T8) — LA LETRA NUEVA MANDA: la estatua vuelve a ser
+            //  LA GRANJA DE ESENCIAS («cada criatura aumenta su hambre de
+            //  1% a 5% dependiendo de la criatura […] es la forma que tiene
+            //  el mod para farmear esencias del eterno»): +1% (1★) … +5%
+            //  (5★) por presa de estatua, la misma regla que en la baja
+            //  acreditada. El diálogo del grimorio y la cifra en CombatText
+            //  siguen vivos; el signo lo pone cada caso (el «−+1% hambre»
+            //  roto de la .85 no vuelve: aquí SÓLO se imprime el bocado que
+            //  ENGRE — antes la presa de estatua imprimía «+0,1%» Y, debajo,
+            //  un «−1» que era mentira).
             // ============================================================
-            if (presa.SpawnedFromStatue)
+            bool deEstatua = cambio > 0f;
+            if (deEstatua && dueño != null && dueño.active && Main.netMode != NetmodeID.MultiplayerClient)
             {
-                festin.Hambre = Math.Min(1f, festin.Hambre + 0.001f);   // +0,1% de hambre (la letra de la v6.93)
-                if (dueño != null && dueño.active && Main.netMode != NetmodeID.MultiplayerClient)
+                try
                 {
-                    try
-                    {
-                        // LA VOZ DEL LIBRO (solo al portador — el patrón EcoRed).
-                        EcoRed.HablarAlPortador(dueño, "Mods.AethonMod.Hambre.Estatua",
-                            new Color(235, 70, 55));
-                        // LA CIFRA EN ROJO (el bocado que ENGRE: +0,1%).
-                        CombatText.NewText(presa.Hitbox, new Color(235, 70, 55),
-                            string.Format(Language.GetTextValue(
-                                "Mods.AethonMod.Hambre.Nervioso.Absorbe"), "+0,1%"));
-                    }
-                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioHambrientoNervioso", exRegistro); }
+                    // LA VOZ DEL LIBRO (solo al portador — el patrón EcoRed).
+                    EcoRed.HablarAlPortador(dueño, "Mods.AethonMod.Hambre.Estatua",
+                        new Color(235, 70, 55));
+                    // LA CIFRA EN ROJO (el bocado que ENGRE: +1%…+5%; la
+                    // clave Absorbe ya trae el «% hambre»).
+                    CombatText.NewText(presa.Hitbox, new Color(235, 70, 55),
+                        string.Format(Language.GetTextValue(
+                            "Mods.AethonMod.Hambre.Nervioso.Absorbe"),
+                            "+" + (cambio * 100f).ToString("0.##")));
                 }
+                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioHambrientoNervioso", exRegistro); }
             }
-            else
+            // v6.195 — la barra del portador remoto, YA (no-op fuera del servidor)
+            if (dueño != null)
             {
-                festin.Hambre = Math.Max(0f, festin.Hambre - quita);
+                try { EcoRed.SincronizarHambre(dueño); }
+                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioHambrientoNervioso", exRegistro); }
             }
 
             // v6.50.94 — EL FESTÍN EGOÍSTA (la letra: «el festin compartido
@@ -867,18 +856,17 @@ namespace AethonMod.Content.Weapons
             // jugador no recibe NADA.
             CobrarXPLibro(dueño, paraXP, tipoLibro);
 
-            // el grito silencioso del apetito satisfecho — CON LA CIFRA
-            // REAL del bocado (v6.50.104: la dieta por rareza hace que
-            // cada presa pese distinto: «{0}% hambre» — v6.93: el signo
-            // lo pone CADA caso (el normal RESTA «−1»; el de estatua
-            // SUMA «+0,1%»): la clave ya no trae el menos pegado.
-            if (Main.netMode != NetmodeID.MultiplayerClient)
+            // el grito silencioso del apetito saciado — CON LA CIFRA REAL
+            // del bocado («{0}% hambre»): sólo cuando el hambre BAJA (la
+            // presa de estatua ya imprimió su «+» arriba; las piezas en
+            // cascada de un jefe no imprimen nada).
+            if (cambio < 0f && Main.netMode != NetmodeID.MultiplayerClient)
             {
                 try
                 {
                     CombatText.NewText(presa.Hitbox, new Color(235, 70, 55),
                         string.Format(Language.GetTextValue("Mods.AethonMod.Hambre.Nervioso.Absorbe"),
-                            "−" + (quita * 100f).ToString("0.##")));
+                            "−" + ((-cambio) * 100f).ToString("0.##")));
                 }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioHambrientoNervioso", exRegistro); }
             }
@@ -914,8 +902,11 @@ namespace AethonMod.Content.Weapons
                 if (!hayLibro)
                     return;
 
+                // v6.195 — la cadena se comió ENTERA de un bocado: el
+                // principal paga como jefe (el Devorador de Mundos no
+                // pasa por checkDead aquí y nadie corona a su última pieza)
                 int xp = ShardLevelSystem.ApplyXPMultiplier(
-                    ShardLevelSystem.XPForNPC(presa, nivelLibro));
+                    ShardLevelSystem.XPForNPC(presa, nivelLibro, cadenaEntera: true));
                 if (xp <= 0)
                     return;
 

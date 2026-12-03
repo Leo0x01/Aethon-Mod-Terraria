@@ -38,7 +38,8 @@ namespace AethonMod.Content.Projectiles.Sombras
     ///  · AL ENREDARLO: esta clase (el DIRECTOR de la espiral) mantiene
     ///    al guardián PARALIZADO (velocity = 0, aiStyle congelado vía
     ///    FaucesGlobalNPC.EnFauces — el festín ya sabe congelar) y come
-    ///    su vida un 10 % POR SEGUNDO POR CADA SOMBRA viva enredada.
+    ///    su vida un 1 % POR SEGUNDO POR CADA SOMBRA viva enredada
+    ///    (v6.195: era el 10 % — se lo comía en dos segundos).
     ///  · VISUAL: las sombras del arma dibujan su cadena de tinta (la
     ///    columna de SombrasLib) — nada nuevo que inventar: la espiral
     ///    ES la coreografía de las fauces del arma envolviéndolo.
@@ -48,7 +49,13 @@ namespace AethonMod.Content.Projectiles.Sombras
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
 
         private const int SOMBRAS = 5;        // las cinco sombras de la espiral
-        private const float DRENAJE = 0.10f;  // 10 % de vida MÁXIMA por segundo por sombra
+        // v6.195 (la letra: «ahora el guardian de la mazmorra muere muy
+        //     rapido, que cada sombra de la pagina solo le haga 1% de daño
+        //     por segundo al guardian»): era 0,10 — con las cinco sombras
+        //     enredadas se lo comía en 2 s. Ahora 1 % de la vida MÁXIMA por
+        //     segundo POR sombra: 5 %/s con la espiral completa (la espiral
+        //     de 10 s le quita como máximo la mitad de la vida).
+        private const float DRENAJE = 0.01f;   // 1 % de vida MÁXIMA por segundo por sombra
         private const int DURACION = 600;     // 10 s de espiral (luego el guardián escapa)
 
         private NPC Guardian => Projectile.ai[0] >= 0 && Projectile.ai[0] < Main.npc.Length
@@ -156,9 +163,9 @@ namespace AethonMod.Content.Projectiles.Sombras
                     p.netUpdate = true;
                 }
 
-                // ══ EL DRENAJE (la letra: «comiendo su vida a 10% por
-                //    segundo por cada sombra de la pagina»): cada 60 t,
-                //    10 % de la vida MÁXIMA × las sombras VIVAS enredadas ══
+                // ══ EL DRENAJE (la letra de la v6.195: «que cada sombra de la
+                //    pagina solo le haga 1% de daño por segundo al guardian»):
+                //    cada 60 t, 1 % de la vida MÁXIMA × las sombras VIVAS ══
                 if (Main.netMode != NetmodeID.MultiplayerClient && t > 130f && t % 60f == 0f)
                 {
                     int vivas = 0;
@@ -229,7 +236,7 @@ namespace AethonMod.Content.Projectiles.Sombras
                 if (p.ModProjectile is SombraPaginaProjectile sombra)
                 {
                     sombra.DeDespertar = false;
-                    sombra.DanoHeredado = 0;   // el drenaje es el 10 %/s del director
+                    sombra.DanoHeredado = 0;   // el drenaje es el 1 %/s del director
                 }
             }
             catch (System.Exception exRegistro)

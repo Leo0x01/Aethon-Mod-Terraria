@@ -101,6 +101,49 @@ namespace AethonMod.Content.Globals
         private int _tickAtaque = 0;
         private int _tickRefrescoStats = 0;
 
+        // v6.195 (T4) — EL REGISTRO DE SELLOS POR RANURA. Vanilla MUTA las
+        // piezas del Devorador de Mundos (AI_006_Worms: «type = 13;
+        // SetDefaultsKeepPlayerInteraction(type)» cuando muere la pieza de
+        // delante o de detrás) y NPC.SetDefaults borra BossBar y los
+        // globals de la pieza. El hook de SetDefaults recibe una instancia
+        // FRESCA que no sabe que ESA pieza ya era nuestra. Aquí queda la
+        // memoria: por ranura, el OBJETO sellado y su nivel. La clave es la
+        // identidad del objeto (ReferenceEquals): NPC.NewNPC reemplaza el
+        // objeto de la ranura (la entrada vieja deja de aplicar) y la
+        // mutación de vanilla reusa el MISMO objeto (la entrada aplica).
+        private static NPC[] _selladoObjeto = new NPC[Main.maxNPCs];
+        private static int[] _selladoNivel = new int[Main.maxNPCs];
+
+        /// <summary>La ranura de ESTE objeto NPC (−1 si no está en Main.npc,
+        /// como el NPC de referencia que la barra de vanilla crea cada
+        /// frame).</summary>
+        private static int RanuraDe(NPC n)
+        {
+            if (n == null) return -1;
+            for (int i = 0; i < Main.maxNPCs; i++)
+                if (ReferenceEquals(Main.npc[i], n)) return i;
+            return -1;
+        }
+
+        private static void RegistrarSello(NPC n, int nivel)
+        {
+            int r = RanuraDe(n);
+            if (r < 0) return;
+            _selladoObjeto[r] = n;
+            _selladoNivel[r] = nivel;
+        }
+
+        /// <summary>El nivel con el que ESTE objeto fue sellado (−1 si no es
+        /// una pieza sellada por nosotros).</summary>
+        private static int NivelSelladoDe(NPC n)
+        {
+            if (n == null) return -1;
+            int r = RanuraDe(n);
+            if (r < 0) return -1;
+            if (!ReferenceEquals(_selladoObjeto[r], n)) return -1;
+            return _selladoNivel[r] > 0 ? _selladoNivel[r] : -1;
+        }
+
         // ================================================================
         //  v6.175 — EL MOTOR DE COMBATE DE LA ARENA (la letra: jefes
         //  interiores con «nuevos ataques y combos de movimientos, con
@@ -182,6 +225,7 @@ namespace AethonMod.Content.Globals
             // para TODO jefe interior que pinta VIDA y lifeMax VIVOS.
             n.BossBar = ModContent.GetInstance<BarraJefeInterior>();
             g.AplicarStats(n);
+            RegistrarSello(n, g.NivelIA);   // v6.195: la memoria del sello (ver el registro)
             n.netUpdate = true;
         }
 
@@ -230,13 +274,12 @@ namespace AethonMod.Content.Globals
                 if (n == null || !n.active) return false;
                 if (!n.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var g) || !g.EsInterior)
                     return false;   // sin sello: la barra de vanilla
-                // v6.194 (T2) — EL SEGMENTO APUNTADO MURIÓ ESTE TICK: la
-                //     suma entrega (0,0) mientras vanilla re-apunta a la
-                //     cabeza viva del split — y el perseguidor caía a 0 →
-                //     vanilla pintaba vida LLENA sobre máximo 1 (la barra
-                //     «rebosando» de la letra). Con (0,0) NO se dibuja
-                //     NADA este tick (return false: vanilla busca al vivo
-                //     al siguiente); el perseguidor queda INTACTO.
+                // Guardia de sanidad (v6.194): una pieza apuntada sin vida NI
+                // máximo no alimenta la barra este tick (return false: tML
+                // vuelve a buscar al vivo en el siguiente Update). NOTA
+                // v6.195: el comentario anterior hablaba de una «suma (0,0)»
+                // — falso: una pieza muerta ya devuelve false arriba por
+                // !n.active, y la suma de un gusano vivo jamás es (0,0).
                 if (n.life <= 0 && n.lifeMax <= 0) return false;
                 // LA VIDA VIVA (el cacheo de vanilla muere aquí)
                 // v6.176 — EL GUSANO ENTERO (la letra: «la barra de vida
@@ -270,23 +313,22 @@ namespace AethonMod.Content.Globals
                     life = (float)suma;
                     lifeMax = (float)Math.Max(1.0, sumaMax);
                     // ==========================================================
-                    // v6.192 (T4) — LA CURA DEFINITIVA (la letra: «la barra
-                    // de vida del Devoramundo todavia se desborda mientras
-                    // lo ataco y destruyo sus partes»). LA AUTOPSIA COMPLETA
-                    // (decompilado el pipeline de vanilla: BigProgressBarCache
-                    // .SetLife asigna DIRECTO y DrawFancyBar divide
-                    // life/lifeMax SIN interpolación — scripts/ilspd_v6191):
-                    // vanilla NO suaviza NADA, así que el rebose solo puede
-                    // nacer de los números que ESTE hook entrega. Y al morir
-                    // una sección pasan DOS cosas a la vez: (1) el SPLIT de
-                    // vanilla engendra una CABEZA NUEVA con la vida LLENA
-                    // (×1,5 de AplicarStats) → la suma de VIDA sube de
-                    // golpe; (2) la sumaMax CAE de golpe (una vidaMax menos)
-                    // → la fracción real suma/sumaMax se dispara por encima
-                    // de 1 durante unos ticks (la barra LLENA que rebosa).
-                    // LA CURA DE VERDAD: NO SE ENTREGA la fracción cruda del
-                    // instante — la BARRA es del CUERPO del gusano, y el
-                    // cuerpo no gana vida cuando una sección muere:
+                    // v6.192 (T4) — EL PERSEGUIDOR DEL MÁXIMO (la letra de esa
+                    // versión: «la barra de vida del Devoramundo todavia se
+                    // desborda mientras lo ataco y destruyo sus partes»).
+                    // OJO (v6.195): este perseguidor suaviza los NÚMEROS de
+                    // NUESTRA barra; el rebose del RELLENO ROJO venía de la
+                    // barra de VANILLA tomando piezas sin sello (ver el
+                    // SetDefaults de abajo: la memoria del sello). Lo que sí
+                    // es real: vanilla NO suaviza nada (BigProgressBarCache
+                    // .SetLife asigna directo y DrawFancyBar divide
+                    // life/lifeMax sin interpolación), y al morir una sección
+                    // del Devorador de Mundos la pieza vecina se vuelve
+                    // CABEZA («type = 13; SetDefaultsKeepPlayerInteraction»,
+                    // misma base 150 y misma fracción de vida en clásico) y
+                    // la sumaMax del gusano cambia de golpe (una vidaMax
+                    // menos): la fracción cruda suma/sumaMax daría saltos.
+                    // LO QUE HACE:
                     //  · El MÁXIMO perseguido baja suave (0,15/t) y SALTA
                     //    al subir (la v6.191, intacta).
                     //  · La VIDA MOSTRADA es el MÍNIMO entre la suma real y
@@ -354,6 +396,29 @@ namespace AethonMod.Content.Globals
                 // el aumento de vida»): al devolver NULL la base PISABA
                 // nuestra suma con la vida de UNA pieza — ahora la vida
                 // y el total que venimos calculando SON los que se dibujan.
+                return true;
+            }
+
+            /// <summary>v6.195 (T4) — EL ÚLTIMO FILTRO, sobre lo que REALMENTE
+            /// se pinta. El decompile de BossBarLoader.PreDraw: primero corren
+            /// los GlobalBossBar.PreDraw de TODOS los mods cargados y DESPUÉS
+            /// el PreDraw del ModBossBar; tML dibuja con
+            /// (int)(456 · Life / LifeMax). Este hook corre el último y vuelve
+            /// a clampear: con LifeMax ≥ 1 y 0 ≤ Life ≤ LifeMax el relleno no
+            /// puede pasar de 456 px (el marco) ni ser negativo, aunque otro
+            /// mod reescriba los valores en su propio PreDraw.</summary>
+            public override bool PreDraw(SpriteBatch spriteBatch, NPC npc, ref BossBarDrawParams drawParams)
+            {
+                try
+                {
+                    if (float.IsNaN(drawParams.LifeMax) || float.IsInfinity(drawParams.LifeMax) || drawParams.LifeMax < 1f)
+                        drawParams.LifeMax = 1f;
+                    if (float.IsNaN(drawParams.Life) || float.IsInfinity(drawParams.Life))
+                        drawParams.Life = 0f;
+                    if (drawParams.Life > drawParams.LifeMax) drawParams.Life = drawParams.LifeMax;
+                    if (drawParams.Life < 0f) drawParams.Life = 0f;
+                }
+                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("BarraInterior.PreDraw", exRegistro); }
                 return true;
             }
 
@@ -440,6 +505,29 @@ namespace AethonMod.Content.Globals
         private static bool EsGusanoSeccionadoONo(int tipo) => EsPiezaDeGusano(tipo)
             || tipo == NPCID.EaterofWorldsHead || tipo == NPCID.TheDestroyer;
 
+        /// <summary>v6.195 (T4) — ¿Hay ALGUNA pieza sellada del MISMO gusano
+        /// (Devorador de Mundos o Destructor) en juego? Es la señal de que
+        /// una pieza sin sello de esa familia pertenece a la pelea del
+        /// interior — la red de seguridad de la barra lo usa para no
+        /// tocar la barra de vanilla de un gusano del mundo real.</summary>
+        public static bool GusanoDelArenaEnJuego(int tipo)
+        {
+            if (!EsGusanoSeccionadoONo(tipo)) return false;
+            bool destructor = tipo == NPCID.TheDestroyer || tipo == NPCID.TheDestroyerBody || tipo == NPCID.TheDestroyerTail;
+            int h = destructor ? NPCID.TheDestroyer : NPCID.EaterofWorldsHead;
+            int c = destructor ? NPCID.TheDestroyerBody : NPCID.EaterofWorldsBody;
+            int t = destructor ? NPCID.TheDestroyerTail : NPCID.EaterofWorldsTail;
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC s = Main.npc[i];
+                if (s == null || !s.active) continue;
+                if (s.type != h && s.type != c && s.type != t) continue;
+                if (!s.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var gs) || !gs.EsInterior) continue;
+                return true;
+            }
+            return false;
+        }
+
         public override void SetDefaults(NPC npc)
         {
             // v6.176 — LA ADOPCIÓN DE LOS SEGMENTOS (la letra: «algo
@@ -448,25 +536,53 @@ namespace AethonMod.Content.Globals
             // vanilla engendra sobre la marcha hereda el sello de SU
             // cabeza (stats del arena + la barra propia). Como
             // SEGMENTO: sin aura, sin motor, sin regen, sin kills.
+            // v6.195 (T4) — LA CAUSA REAL DEL REBOSE DEL RELLENO ROJO (la
+            // letra: «lo que se desborda es el relleno rojo de la barra de
+            // vida»). El decompile de BigProgressBarSystem.TryTracking:
+            // la barra se elige POR NPC — si BossBar es null usa la de
+            // vanilla del Diccionario (13/14/15 → EaterOfWorldsProgressBar).
+            // Vanilla muta la pieza cuya vecina murió («type = 13;
+            // SetDefaultsKeepPlayerInteraction(type)»): SetDefaults pone
+            // BossBar = null y crea globals frescos. La adopción de abajo
+            // solo re-sellaba si quedaba una CABEZA sellada viva: en cuanto
+            // la cabeza original moría, cada pieza mutada quedaba SIN
+            // sello — y la barra de vanilla suma la vida REAL de todas las
+            // piezas (inflada por el interior) contra un máximo calculado
+            // con stats BASE de vanilla (su NPC de referencia): vida ≫
+            // máximo → (int)(456 · vida / máximo) ≫ 456 → el relleno rojo
+            // sale del marco. Al moverse el gusano, la pieza más cercana
+            // alterna entre sellada (nuestra barra, correcta) y sin sello
+            // (la de vanilla, rebosada): «se desborda por unos momentos».
+            // LA CURA: la memoria del sello por ranura (NivelSelladoDe) —
+            // la pieza mutada se re-sella con SU nivel, siempre.
             try
             {
                 if (!EsInterior && EsPiezaDeGusano(npc.type))
                 {
                     int tipoH = npc.type == NPCID.TheDestroyerBody || npc.type == NPCID.TheDestroyerTail
                         ? NPCID.TheDestroyer : NPCID.EaterofWorldsHead;
-                    for (int i = 0; i < Main.maxNPCs; i++)
+                    int nivelHerencia = NivelSelladoDe(npc);   // la pieza YA era nuestra (vanilla la mutó)
+                    if (nivelHerencia < 0)
                     {
-                        NPC h = Main.npc[i];
-                        if (h == null || !h.active || h.type != tipoH) continue;
-                        if (!h.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var gh) || !gh.EsInterior)
-                            continue;
+                        for (int i = 0; i < Main.maxNPCs; i++)
+                        {
+                            NPC h = Main.npc[i];
+                            if (h == null || !h.active || h.type != tipoH) continue;
+                            if (!h.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var gh) || !gh.EsInterior)
+                                continue;
+                            nivelHerencia = gh.NivelIA;
+                            break;
+                        }
+                    }
+                    if (nivelHerencia > 0)
+                    {
                         EsInterior = true;
                         EsSegmento = true;
                         TipoOriginal = npc.type;
-                        NivelIA = gh.NivelIA;
+                        NivelIA = nivelHerencia;
                         AplicarStats(npc);
                         npc.BossBar = ModContent.GetInstance<BarraJefeInterior>();
-                        break;
+                        RegistrarSello(npc, NivelIA);
                     }
                 }
             }
@@ -589,16 +705,16 @@ namespace AethonMod.Content.Globals
             // MOTOR de combate viven SOLO en la cabeza: 67 piezas
             // dashando y disparando voleas sería el caos (y la mitad de
             // la vida del jefe regenerándose por segundo, el apagón).
-            if (EsSegmento)
-            {
-                try
+                if (EsSegmento)
                 {
-                    if (++_tickRefrescoStats >= 30)
+                    try
                     {
-                        _tickRefrescoStats = 0;
-                        if (_vidaBase > 0) AplicarStats(npc);
+                        if (++_tickRefrescoStats >= 30)
+                        {
+                            _tickRefrescoStats = 0;
+                            if (_vidaBase > 0) AplicarStats(npc);
+                        }
                     }
-                }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeInteriorGlobalNPC", exRegistro); }
                 return;
             }
@@ -1193,7 +1309,25 @@ namespace AethonMod.Content.Globals
         {
             _aplicado = false;
             if (npc == null || !npc.active) return true;
-            if (!npc.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var g) || !g.EsInterior) return true;
+            bool sellado = npc.TryGetGlobalNPC<JefeInteriorGlobalNPC>(out var g) && g.EsInterior;
+            if (!sellado)
+            {
+                // v6.195 (T4) — LA RED DE SEGURIDAD: una pieza de gusano SIN
+                // sello mientras su gusano pelea en el interior cae en la
+                // barra de vanilla (vida real contra máximo base). Aquí se
+                // clampea lo que se va a pintar: el relleno jamás pasa del
+                // marco. La de un gusano del mundo real no se toca.
+                if (JefeInteriorGlobalNPC.GusanoDelArenaEnJuego(npc.type))
+                {
+                    if (float.IsNaN(drawParams.LifeMax) || float.IsInfinity(drawParams.LifeMax) || drawParams.LifeMax < 1f)
+                        drawParams.LifeMax = 1f;
+                    if (float.IsNaN(drawParams.Life) || float.IsInfinity(drawParams.Life))
+                        drawParams.Life = 0f;
+                    if (drawParams.Life > drawParams.LifeMax) drawParams.Life = drawParams.LifeMax;
+                    if (drawParams.Life < 0f) drawParams.Life = 0f;
+                }
+                return true;
+            }
             _previo = BigProgressBarSystem.ShowText;
             _aplicado = true;
             BigProgressBarSystem.ShowText = false;   // el texto largo de vanilla NO

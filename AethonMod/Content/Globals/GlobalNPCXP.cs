@@ -1,5 +1,7 @@
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using AethonMod.Content.Players;
 using AethonMod.Content.Systems;
@@ -187,26 +189,47 @@ namespace AethonMod.Content.Globals
                         }
                     }
 
-                    // v6.50.104 — LA NUEVA DIETA DEL ETERNO (la letra:
-                    // «el hambre en el grimorio del eterno no baja, el
-                    // hambre deberia bajar usando la rareza de las
-                    // criaturas como fuente, cada criatura de 1 estrella
-                    // solo quita el 0.1% de hambre los jefes quitan 10%
-                    // de hambre…»): cada baja que PAGA XP también alimenta
-                    // el reloj nervioso del libro — mismo crédito, misma
-                    // moneda: la RAREZA del bestiario (1★=0,1% … 5★=5%
-                    // lineal; un jefe, 10%). Como AbsorberPresa, corre en
-                    // la AUTORIDAD (en SP es la MISMA máquina del tooltip:
-                    // la bolsa del hambre lo muestra al instante; la
-                    // chusma nocturna natural y la comida de la oleada
-                    // TAMBIÉN alimentan aquí — la letra no pide excepciones).
-                    if (xp > 0)
+                    // v6.50.104 — LA DIETA DEL ETERNO nació aquí (la dieta
+                    // por rareza: 1★=0,1% … 5★=5%; un jefe, 10%).
+                    // v6.195 (T8) — LA REGLA ÚNICA DEL HAMBRE (la letra,
+                    // aclarada por el usuario: «todas las criaturas
+                    // disminuyen el hambre del grimorio en 1% y los jefes en
+                    // 10%, pero si la criatura sale de una estatua estas le
+                    // dan hambre […] cada criatura aumenta su hambre de 1% a
+                    // 5% dependiendo de la criatura […] es la forma que tiene
+                    // el mod para farmear esencias del eterno»): la baja
+                    // acreditada del portador (cualquier ataque del grimorio
+                    // o de sus criaturas) y la presa que devora su sombra
+                    // (AbsorberPresa) usan LA MISMA función —
+                    // GrimoireEternal.CambioHambrePorPresa: criatura −1%,
+                    // jefe −10% (una derrota, un festín: las piezas en
+                    // cascada no cuentan), presa de estatua +1%…+5% por su
+                    // rareza de bestiario. Corre en la AUTORIDAD (en SP es la
+                    // MISMA máquina del tooltip); ya no depende de que la
+                    // baja pague XP (la regla es del hambre, no de la XP).
+                    // El HAMBRE del libro que come es la del Eterno
+                    // (EstadoEterno); la sincronización con el portador
+                    // remoto sigue viajando dentro de RegistrarKill.
+                    float cambioHambre = Weapons.GrimoireEternal.CambioHambrePorPresa(npc);
+                    if (cambioHambre != 0f)
                     {
-                        float quita = Weapons.GrimoireEternal.HambrePorPresa(npc);
-                        if (quita > 0f)
+                        Weapons.GrimoireEternal.SumarHambre(
+                            Weapons.GrimoireEternal.EstadoEterno, cambioHambre);
+                        // LA GRANJA SE VE: la ilusión de estatua ENGRE al
+                        // libro y el libro lo dice (la voz y la cifra roja,
+                        // las mismas de AbsorberPresa).
+                        if (cambioHambre > 0f && Main.netMode != NetmodeID.MultiplayerClient)
                         {
-                            var et = Weapons.GrimoireEternal.EstadoEterno;
-                            et.Hambre = System.Math.Max(0f, et.Hambre - quita);
+                            try
+                            {
+                                EcoRed.HablarAlPortador(player, "Mods.AethonMod.Hambre.Estatua",
+                                    new Color(235, 70, 55));
+                                CombatText.NewText(npc.Hitbox, new Color(235, 70, 55),
+                                    string.Format(Language.GetTextValue(
+                                        "Mods.AethonMod.Hambre.Nervioso.Absorbe"),
+                                        "+" + (cambioHambre * 100f).ToString("0.##")));
+                            }
+                            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GlobalNPCXP", exRegistro); }
                         }
                     }
 

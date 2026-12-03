@@ -79,11 +79,36 @@ namespace AethonMod.Content.Systems
         /// Tabla de XP por kill. nivelGrimorio = el de la PRIMERA copia
         /// del libro en la barra rápida del jugador (la misma que manda
         /// en las stats) — solo lo usa la fórmula de los jefes.
+        /// cadenaEntera = true cuando la sombra del libro devora un jefe
+        /// multi-segmento de UN bocado (v6.195).
         /// </summary>
-        public static int XPForNPC(NPC npc, int nivelGrimorio)
+        public static int XPForNPC(NPC npc, int nivelGrimorio, bool cadenaEntera = false)
         {
             if (npc == null || !npc.active) return 0;
             if (npc.friendly || npc.townNPC) return 0;
+
+            // ============================================================
+            //  v6.195 — EL DEVORADOR DE MUNDOS PAGA COMO JEFE (leído en el
+            //  IL de este tML): en 1.4.4 ninguna de sus piezas nace con
+            //  boss = true (SetDefaults: tipos 13/14/15), el gusano se
+            //  parte pieza a pieza y vanilla corona con boss = true a LA
+            //  ÚLTIMA PIEZA QUE MUERE, sea cabeza, cuerpo o cola
+            //  (DropEoWLoot → NPCLoot → OnKill). Con la regla vieja la
+            //  cabeza (sin corona) pagaba XP de MOB y la pieza coronada
+            //  era un segmento que EsParteDeJefe ponía a cero: el
+            //  Devorador jamás pagaba la fórmula de jefe. AHORA: la pieza
+            //  coronada cobra; las demás nada; y si la sombra se tragó la
+            //  cadena entera (nadie corona a nadie), cobra el principal.
+            // ============================================================
+            bool delDevorador = npc.type == NPCID.EaterofWorldsHead
+                || npc.type == NPCID.EaterofWorldsBody
+                || npc.type == NPCID.EaterofWorldsTail;
+            if (delDevorador)
+            {
+                if (cadenaEntera || npc.boss)
+                    return XPDeJefe(npc, nivelGrimorio, esLaCorona: true);
+                return 0;
+            }
 
             // v6.50.10 — FIX (las partes en cascada valen cero en TODAS
             // las ramas): cuerpo/cola de los gusanos, ojo del Muro,
@@ -95,6 +120,9 @@ namespace AethonMod.Content.Systems
             // rama de jefes (v6.46); ahora valen cero SIEMPRE — una
             // derrota, un cobro (la cabeza/fase final paga la fórmula).
             if (EsParteDeJefe(npc)) return 0;
+            // v6.195 — LOS ESLABONES DE LOS GUSANOS DE OTROS MODS (realLife
+            // apunta a OTRO npc): un trozo de jefe tampoco es un mob.
+            if (npc.realLife >= 0 && npc.realLife != npc.whoAmI) return 0;
 
             // === JEFES: XP FIJA, la fuente gorda del libro ===
             // v6.50.116 — EL SELLO VERDADERO: el jefe de oleada muere
@@ -103,7 +131,13 @@ namespace AethonMod.Content.Systems
             // «solo afecta al grimorio… y su propia progresión» — la
             // fórmula de jefe se cobra IGUAL (lifeMax intacto: el
             // escalado ×(k+1) del festín sigue pagando su fórmula).
-            if (npc.boss || Globals.OleadaNPC.JefeVerdadero(npc))
+            // v6.195 — LOS GEMELOS SIEMPRE COBRAN: vanilla les quita la
+            // corona al primero que cae (DoDeathEvents_BeforeLoot: boss =
+            // false si el otro sigue vivo — es para el botín). El primer
+            // gemelo pagaba XP de MOB; la regla de la casa es «cada uno
+            // cobra su fórmula» (ver EsParteDeJefe).
+            bool gemelo = npc.type == NPCID.Retinazer || npc.type == NPCID.Spazmatism;
+            if (gemelo || npc.boss || Globals.OleadaNPC.JefeVerdadero(npc))
                 return XPDeJefe(npc, nivelGrimorio);
 
             // === MOBS: las ESTRELLAS del bestiario (0–5) valen la XP ===
@@ -121,11 +155,14 @@ namespace AethonMod.Content.Systems
         /// Base: Moon Lord (núcleo) 100.000 · jefe de vida alta (>20.000)
         /// 25.000 · resto 5.000 — la tabla v6.45 intacta.
         /// </summary>
-        private static int XPDeJefe(NPC npc, int nivelGrimorio)
+        private static int XPDeJefe(NPC npc, int nivelGrimorio, bool esLaCorona = false)
         {
             // Las partes que mueren en cascada o como fase no pagan:
-            // una derrota, un cobro (ver EsParteDeJefe).
-            if (EsParteDeJefe(npc)) return 0;
+            // una derrota, un cobro (ver EsParteDeJefe). La excepción
+            // (v6.195): la pieza del Devorador de Mundos que vanilla
+            // CORONÓ (boss = true en su muerte) o el principal de la
+            // cadena que la sombra comió entera — ESA pieza es la derrota.
+            if (EsParteDeJefe(npc) && !npc.boss && !esLaCorona) return 0;
 
             int baseXP;
             if (npc.type == NPCID.MoonLordCore)

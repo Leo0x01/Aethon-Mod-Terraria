@@ -58,6 +58,14 @@ namespace AethonMod.Content.Projectiles.Sombras
     /// de alfa (antes invisible 10 t), el doble de grueso, con anillo de
     /// nacimiento; el latigazo dura 22-34 t (antes 10-16: un parpadeo) y
     /// deja estela. El espejo: tools/sim_sombras_v6191.py.
+    ///
+    /// v6.195 (T2) — LAS SOMBRAS DEL PORTADOR: salen DEL JUGADOR (la raíz es
+    /// su cuerpo), 1 en el despertar 119 y 5 en el 120, y VUELVEN A VERSE:
+    /// el cuerpo de tinta del arma vestido con la tira de página (en la
+    /// v6.194 la caza nueva se dibujaba con la cadena vieja del
+    /// brazo-octopus, que ya nadie actualizaba: la sombra cazaba sin
+    /// verse). La probabilidad de que salgan la manda el contador invisible
+    /// del portador (GrimoireEternal.Shoot + CazaJefesPlayer).
     /// </summary>
     public class SombraPaginaProjectile : ModProjectile
     {
@@ -230,8 +238,14 @@ namespace AethonMod.Content.Projectiles.Sombras
         /// </summary>
         private Vector2 RaizDeSombra(Player dueño)
         {
-            // v6.188 — la sombra del despertar nace y vive en SU ancla
-            if (DeDespertar && AnclaSombra != Vector2.Zero) return AnclaSombra;
+            // v6.195 (T2) — LAS SOMBRAS DEL PORTADOR SALEN DEL JUGADOR: su
+            //     raíz es el CUERPO del portador (el que despertó 120 ya no
+            //     es humano: sus sombras nacen de él), nunca el ancla del
+            //     disparo ni el libro flotante en caza.
+            if (DeDespertar) return dueño.MountedCenter;
+            // v6.188 — la sombra del despertar nacía y vivía en SU ancla
+            //     (desde la v6.195 el disparo ya no la arma: queda a cero)
+            if (AnclaSombra != Vector2.Zero) return AnclaSombra;
             // v6.165 — LA RAÍZ ES EL LIBRO EN CAZA (la letra: «cuando
             // el grimorio esta en fase de caza, todos los ataques
             // deben salir del grimorio pero no lo hacen, salen del
@@ -947,11 +961,18 @@ namespace AethonMod.Content.Projectiles.Sombras
             // sutil, viva, pero decorado ===
             SombrasLib.Charco(SombraProyectada(dueño), 44f, 0.55f, tiempo, semilla);
 
-            // v6.189 — EL BRAZO DEL DESPERTAR SE DIBUJA COMO CADENA (cápsulas de
-            //     tinta + filo morado + garra de 3 púas — R29: cero sprites)
+            // v6.195 (T2) — LA SOMBRA DEL PORTADOR SE DIBUJA (la cura de un
+            //     fallo real heredado de la v6.194): la forma de ataque pasó
+            //     a la CAZA del arma, pero el dibujo del despertar seguía
+            //     siendo el del brazo-octopus — una cadena que ya nadie
+            //     actualizaba (PasoDelBrazo no se llama desde la v6.194) —
+            //     y la sombra cazaba y mordía SIN VERSE: sólo quedaba su
+            //     charco. Ahora: el cuerpo de tinta del arma (la columna que
+            //     caza) vestido con LA TIRA DE PÁGINA de la v6.192 (son
+            //     sombras de PÁGINA) — distintas de las del arma.
             if (DeDespertar)
             {
-                if (_cadenaNacio) DibujarBrazo(tiempo, semilla);
+                DibujarSombraDelPortador(tiempo, semilla, raiz, presa, fase, t);
                 return;
             }
 
@@ -1082,73 +1103,119 @@ namespace AethonMod.Content.Projectiles.Sombras
             }
         }
 
-        /// <summary>v6.192 (T1) — EL BRAZO ES UNA PÁGINA (la letra: «esas
-        /// Sombras 119/120, deben ser sombras de la pagina»). El brazo del
-        /// despertar ya NO es tinta genérica de cápsulas: es LA TIRA DE
-        /// PÁGINA arrancada del grimorio — papel pergamino con su borde
-        /// RASGADO (TiraPagina.png: 8 bandas con su desgarro propio, la
-        /// escritura violeta del libro y manchas de haber vivido), la
-        /// SOMBRA de tinta que el papel proyecta (lote alfa: el papel y su
-        /// sombra son EL MISMO brazo — por eso es una SOMBRA de página) y
-        /// la punta rasgada en TRES PICOS de papel (la garra es el
-        /// desgarro, no hueso). El latigazo ENCARNA la escritura: al
-        /// latigar, la tinta ARDE violeta y el tajo deja renglones de
-        /// tinta en el aire. La disciplina de lotes es la de la casa:
-        /// Begin/Flush por tramo, RingQuad solo con el aditivo abierto,
-        /// salida por RestaurarLoteVanilla.</summary>
-        private void DibujarBrazo(float tiempo, int semilla)
-        {
-            float edadTicks = Projectile.ai[2] / 3f;
-            float nace = 0.45f + 0.55f * MathHelper.Clamp(edadTicks / 10f, 0f, 1f);
-            float muere = MathHelper.Clamp((300f - edadTicks) / 15f, 0f, 1f);
-            float alfa = MathHelper.Min(nace, muere);
-            if (alfa <= 0.02f) return;
-            Vector2 punta = _nodo[NodosBrazo - 1];
-            Vector2 rumbo = (punta - _nodo[NodosBrazo - 3]).SafeNormalize(Vector2.UnitX);
-            Vector2 hombro = _nodo[0];
+        /// <summary>Los puntos con que se viste la tira de página (16 tramos:
+        /// en una caza larga la banda de papel no se estira).</summary>
+        private const int NodosTira = 17;
+        private readonly Vector2[] _tira = new Vector2[NodosTira];
 
-            float latigo = _latigazoActivo ? 1f : 0f;
-            float estela = 0f;
-            float desdeFin = edadTicks - (float)_finLatigo;
-            if (!_latigazoActivo && _finLatigo > -900 && desdeFin >= 0f && desdeFin < EstelaLatigoTicks)
-                estela = 1f - desdeFin / EstelaLatigoTicks;
-            float nacimiento = MathHelper.Clamp(1f - edadTicks / (float)NaceBrazoEn, 0f, 1f);   // 1 → 0
+        /// <summary>La edad de dibujo de la sombra del portador, en PASOS de
+        /// IA (3 por tick): las fases de la caza ponen ai[2] a cero y no
+        /// sirven como reloj de nacimiento.</summary>
+        private int _edadDibujo;
+
+        /// <summary>v6.195 (T2) — LA SOMBRA DEL PORTADOR (la letra: salen del
+        /// jugador, es algo especial, distinto de las sombras de página del
+        /// grimorio). Se dibuja como lo que ES: el cuerpo de tinta del arma
+        /// (la columna viva que caza desde el cuerpo del portador) vestido
+        /// con LA TIRA DE PÁGINA de la v6.192 — la sombra de página de
+        /// verdad, con su sombra de tinta, su filo violeta que ARDE al
+        /// morder y su garra de tres picos de papel. La disciplina de lotes
+        /// es la de la casa: los cuerpos abren y cierran los suyos, la tira
+        /// termina con RestaurarLoteVanilla y el PreDraw reabrirá el lote
+        /// vanilla.</summary>
+        private void DibujarSombraDelPortador(float tiempo, int semilla, Vector2 raiz, NPC presa, byte fase, float t)
+        {
+            _edadDibujo++;
+            float nace = MathHelper.Clamp(_edadDibujo / 30f, 0f, 1f);           // 10 ticks
+            // timeLeft baja UNO por paso de IA: 135 pasos = 45 ticks de fundido
+            float muere = MathHelper.Clamp(Projectile.timeLeft / 135f, 0f, 1f);
+            float disipa = fase == FASE_DISIPAR ? MathHelper.Clamp(1f - t / 44f, 0f, 1f) : 1f;
+            float alfa = nace * muere * disipa;
+            if (alfa <= 0.02f) return;
+
+            float tiempoPropio = tiempo + (Projectile.whoAmI % 97) * 0.83f
+                + MathF.Sin(tiempo * 0.31f + Projectile.whoAmI) * 0.45f;
+            Vector2[] col = SombrasLib.ColumnaViva(raiz, Projectile.Center, tiempoPropio, semilla, 20, 0.24f, gancho: 0.5f);
+            int ultimo = col.Length - 1;
+
+            // === (1) EL CUERPO DE TINTA — el mismo del arma (la referencia) ===
+            SombrasLib.Masa(col, 9f, 13f, 0.95f * alfa, semilla, tiempo, grosorCentro: 44f, lisa: true);
+            SombrasLib.BrumaColumna(col, 46f, 0.62f * alfa, tiempo, semilla, 16);
+            SombrasLib.BrumaColumna(col, 30f, 0.46f * alfa, tiempo, semilla + 97, 12);
+
+            // === (2) LA PÁGINA QUE LA VISTE — muestreada sobre la columna ===
+            for (int k = 0; k < NodosTira; k++)
+                _tira[k] = col[k * ultimo / (NodosTira - 1)];
+            DibujarTiraDePagina(_tira, alfa, fase == FASE_MORDISCO ? 1f : 0f, _edadDibujo / 3f, tiempo, semilla);
+
+            // === (3) LA PUNTA — la cabeza de bruma (y el devorador en la mordida) ===
+            Vector2 punta = col[ultimo];
+            Vector2 rumbo = (col[ultimo] - col[Math.Max(ultimo - 3, 0)]).SafeNormalize(Projectile.rotation.ToRotationVector2());
+            float vigor = fase switch
+            {
+                FASE_EMERGER => 0.35f + 0.55f * SombrasLib.DeGolpe(t / 26f),
+                FASE_CAZA => 0.85f + 0.15f * MathF.Sin(tiempo * 8f),
+                _ => 0.5f * disipa,
+            };
+            if (fase == FASE_MORDISCO && presa != null && presa.active)
+                SombrasLib.Devorador(punta, presa, MathHelper.Clamp(t / 26f, 0f, 1f), disipa, tiempo, semilla, col);
+            SombrasLib.CabezaDeBruma(punta, rumbo, vigor * alfa, alfa, tiempo, semilla);
+            SombrasLib.Bruma(punta, 40f, 0.5f * alfa, tiempo, semilla + 31,
+                new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
+        }
+
+        /// <summary>v6.192 (T1) — EL BRAZO ES UNA PÁGINA (la letra: «esas
+        /// Sombras 119/120, deben ser sombras de la pagina»). No es tinta
+        /// genérica de cápsulas: es LA TIRA DE PÁGINA arrancada del grimorio
+        /// — papel pergamino con su borde RASGADO (TiraPagina.png: 8 bandas
+        /// con su desgarro propio, la escritura violeta del libro y manchas
+        /// de haber vivido), la SOMBRA de tinta que el papel proyecta (lote
+        /// alfa: el papel y su sombra son EL MISMO brazo — por eso es una
+        /// SOMBRA de página) y la punta rasgada en TRES PICOS de papel (la
+        /// garra es el desgarro, no hueso). La escritura CORRE por la tira.
+        /// v6.195 (T2) — recibe los PUNTOS ya resueltos (la columna de caza
+        /// de la sombra del portador): ya no lee la cadena del
+        /// brazo-octopus.</summary>
+        private void DibujarTiraDePagina(Vector2[] nodo, float alfa, float latigo, float edadTicks, float tiempo, int semilla)
+        {
+            int nodos = nodo.Length;
+            Vector2 punta = nodo[nodos - 1];
+            Vector2 rumbo = (nodo[nodos - 1] - nodo[Math.Max(nodos - 3, 0)]).SafeNormalize(Vector2.UnitX);
 
             // LA TEXTURA DE LA PÁGINA (cacheada por DefinitivasLib.Tex)
             Texture2D papel = DefinitivasLib.Tex("AethonMod/Content/Effects/Procedural/TiraPagina");
             if (papel == null)
             {
-                DibujarBrazoTintaVieja(alfa, latigo);
+                DibujarBrazoTintaVieja(nodo, alfa, latigo);
                 return;
             }
 
             // === (1) LA SOMBRA DE LA PÁGINA — lote ALFA: la tinta que el
             //     papel PROYECTA, desplazada del cuerpo (una página tiene
-            //     sombra — es lo que la lee como papel y no como tira
-            //     plana) ===
+            //     sombra — es lo que la lee como papel y no como tira plana)
             Color sombraTinta = SombrasLib.Alfa(SombrasLib.HumoNegro, 0.62f * alfa);
             Vector2 despl = new Vector2(5f, 7f);   // la sombra cae abajo-derecha (la luz del mundo interior)
             VFXCore.Begin();
-            for (int k = 1; k < NodosBrazo; k++)
+            for (int k = 1; k < nodos; k++)
             {
-                float f = k / (float)(NodosBrazo - 1);
+                float f = k / (float)(nodos - 1);
                 float grosor = MathHelper.Lerp(15f, 5f, f) + 5f;
-                VFXCore.Line(_nodo[k - 1] + despl, _nodo[k] + despl, sombraTinta, grosor * 1.5f);
+                VFXCore.Line(nodo[k - 1] + despl, nodo[k] + despl, sombraTinta, grosor * 1.5f);
             }
             VFXCore.FlushAlpha();
 
             // === (2) LA TIRA DE PAPEL — lote ALFA con QuadSrc: cada
             //     segmento muestrea SU banda de TiraPagina (8 bandas: el
             //     desgarro es DISTINTO en cada tramo). El renglón VIAJA:
-            //     la banda avanza 1/8 cada 40 t (la escritura CORRE por
-            //     el brazo, como si la página se leyera sola). ===
+            //     la banda avanza 1/8 cada 40 t (la escritura CORRE por la
+            //     tira, como si la página se leyera sola). ===
             int correrBanda = (int)(edadTicks / 40f) % 8;
             VFXCore.Begin();
-            for (int k = 1; k < NodosBrazo; k++)
+            for (int k = 1; k < nodos; k++)
             {
-                Vector2 a = _nodo[k - 1], b = _nodo[k];
+                Vector2 a = nodo[k - 1], b = nodo[k];
                 float lenSeg = Vector2.Distance(a, b);
-                float f = k / (float)(NodosBrazo - 1);
+                float f = k / (float)(nodos - 1);
                 float ancho = MathHelper.Lerp(26f, 13f, f) * (1f + 0.18f * latigo);
                 int banda = ((k + correrBanda) % 8 + 8) % 8;
                 Rectangle src = new Rectangle(banda * 32, 0, 32, 64);
@@ -1161,18 +1228,18 @@ namespace AethonMod.Content.Projectiles.Sombras
             }
             VFXCore.FlushAlpha();
 
-            // === (3) EL FILDE DE TINTA — lote ADITIVO: el borde violeta
-            ///    fino del papel que ARDE al latigar (la letra del
-            //     grimorio se enciende cuando el brazo golpea) ===
+            // === (3) EL FILO DE TINTA — lote ADITIVO: el borde violeta fino
+            //     del papel que ARDE al morder (la letra del grimorio se
+            //     enciende cuando la sombra muerde) ===
             float brillo = 1f + 0.8f * latigo;
             Color halo = SombrasLib.Alfa(SombrasLib.Violeta, 0.24f * brillo * alfa);
             Color viva = SombrasLib.Alfa(SombrasLib.Violeta, 0.62f * brillo * alfa);
             VFXCore.Begin();
-            for (int k = 1; k < NodosBrazo; k++)
+            for (int k = 1; k < nodos; k++)
             {
-                float f = k / (float)(NodosBrazo - 1);
-                VFXCore.Line(_nodo[k - 1], _nodo[k], halo, MathHelper.Lerp(30f, 14f, f) * (1f + 0.35f * latigo));
-                VFXCore.Line(_nodo[k - 1], _nodo[k], viva, MathHelper.Lerp(3f, 1.6f, f));
+                float f = k / (float)(nodos - 1);
+                VFXCore.Line(nodo[k - 1], nodo[k], halo, MathHelper.Lerp(30f, 14f, f) * (1f + 0.35f * latigo));
+                VFXCore.Line(nodo[k - 1], nodo[k], viva, MathHelper.Lerp(3f, 1.6f, f));
             }
             VFXCore.FlushAdditive();
 
@@ -1193,9 +1260,8 @@ namespace AethonMod.Content.Projectiles.Sombras
             }
             VFXCore.FlushAlpha();
 
-            // === (5) LOS ADITIVOS DE LA PUNTA — lote aditivo directo:
-            //     el filo de las púas, el anillo del nacimiento, la
-            //     estela de renglones y la salpicadura de tinta ===
+            // === (5) LOS ADITIVOS DE LA PUNTA — lote aditivo directo: el
+            //     filo de las púas y la salpicadura de tinta del desgarro ===
             VFXCore.AbrirAdditive();
             for (int p = 0; p < 3; p++)
             {
@@ -1203,53 +1269,36 @@ namespace AethonMod.Content.Projectiles.Sombras
                 VFXCore.Line(punta, pua, halo, 9f);
                 VFXCore.Line(punta, pua, viva, 1.8f);
             }
-            if (nacimiento > 0f)
-                VFXCore.RingQuad(hombro, 14f + 70f * (1f - nacimiento), 0f,
-                    SombrasLib.Alfa(SombrasLib.Violeta, 0.80f * nacimiento * alfa));
-            if (estela > 0f)
-            {
-                Vector2 finTajo = hombro + _rumboLatigo * _distLatigo;
-                VFXCore.Line(hombro, finTajo, SombrasLib.Alfa(SombrasLib.Violeta, 0.95f * estela * alfa), 3f * estela + 1f);
-                for (int p = 0; p < 3; p++)
-                    VFXCore.Line(finTajo, finTajo + _rumboLatigo.RotatedBy((p - 1) * 0.5f) * 34f * estela,
-                        SombrasLib.Alfa(SombrasLib.Violeta, 0.7f * estela * alfa), 2.2f);
-            }
-            if (nacimiento > 0f)
-                for (int s = 0; s < 6; s++)
-                {
-                    float ang = VFXCore.Hash01(semilla, s, 21) * 6.28f;
-                    float lejos = 12f + 54f * (1f - nacimiento);
-                    VFXCore.Quad(hombro + ang.ToRotationVector2() * lejos,
-                        SombrasLib.Alfa(SombrasLib.Violeta, 0.5f * nacimiento * alfa), 10f * nacimiento + 3f);
-                }
             VFXCore.RestaurarLoteVanilla();   // R49: Cerrar + Reabrir — jamás un End a mano
         }
 
         /// <summary>v6.192 (T1) — EL RESPALDO DE TINTA: si la textura de la
         /// página no cargara (vive en el .tmod: no debería pasar), el brazo
         /// cae al dibujo de tinta de la v6.191 — el brazo NUNCA desaparece.
-        /// Mismo lote alfa + aditivo, sin textura.</summary>
-        private void DibujarBrazoTintaVieja(float alfa, float latigo)
+        /// Mismo lote alfa + aditivo, sin textura. v6.195 (T2): dibuja los
+        /// puntos que recibe (la columna de caza).</summary>
+        private void DibujarBrazoTintaVieja(Vector2[] nodo, float alfa, float latigo)
         {
+            int nodos = nodo.Length;
             Color tinta = SombrasLib.Alfa(SombrasLib.HumoNegro, 0.95f * alfa);
             VFXCore.Begin();
-            for (int k = 1; k < NodosBrazo; k++)
+            for (int k = 1; k < nodos; k++)
             {
-                float f = k / (float)(NodosBrazo - 1);
+                float f = k / (float)(nodos - 1);
                 float grosor = MathHelper.Lerp(15f, 5f, f) + 5f;
-                VFXCore.Line(_nodo[k - 1], _nodo[k], tinta, grosor);
-                VFXCore.Quad(_nodo[k], tinta, grosor);
+                VFXCore.Line(nodo[k - 1], nodo[k], tinta, grosor);
+                VFXCore.Quad(nodo[k], tinta, grosor);
             }
             VFXCore.FlushAlpha();
             float brillo = 1f + 0.8f * latigo;
             Color halo = SombrasLib.Alfa(SombrasLib.Violeta, 0.24f * brillo * alfa);
             Color viva = SombrasLib.Alfa(SombrasLib.Violeta, 0.62f * brillo * alfa);
             VFXCore.Begin();
-            for (int k = 1; k < NodosBrazo; k++)
+            for (int k = 1; k < nodos; k++)
             {
-                float f = k / (float)(NodosBrazo - 1);
-                VFXCore.Line(_nodo[k - 1], _nodo[k], halo, MathHelper.Lerp(28f, 12f, f) * (1f + 0.35f * latigo));
-                VFXCore.Line(_nodo[k - 1], _nodo[k], viva, MathHelper.Lerp(4f, 2f, f));
+                float f = k / (float)(nodos - 1);
+                VFXCore.Line(nodo[k - 1], nodo[k], halo, MathHelper.Lerp(28f, 12f, f) * (1f + 0.35f * latigo));
+                VFXCore.Line(nodo[k - 1], nodo[k], viva, MathHelper.Lerp(4f, 2f, f));
             }
             VFXCore.FlushAdditive();
         }

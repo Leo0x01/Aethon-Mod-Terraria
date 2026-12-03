@@ -1,0 +1,53 @@
+{
+ "version": "v6.195",
+ "familia": "EL CRISTAL QUE EXHALA",
+ "voces": [
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo1.wav",
+   "altura_hz": 784.0,
+   "ms": 440,
+   "dbfs": -10.0,
+   "centroide_hz": 2256,
+   "md5": "ffb64ad508"
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo2.wav",
+   "altura_hz": 830.6,
+   "ms": 420,
+   "dbfs": -10.0,
+   "centroide_hz": 2364,
+   "md5": "c3737974d3"
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo3.wav",
+   "altura_hz": 880.0,
+   "ms": 460,
+   "dbfs": -10.0,
+   "centroide_hz": 2322,
+   "md5": "fd027c7cb2"
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo4.wav",
+   "altura_hz": 932.3,
+   "ms": 430,
+   "dbfs": -10.0,
+   "centroide_hz": 2347,
+   "md5": "d3d7f8f9a4"
+  },
+  {
+   "archivo": "/home/z/my-project/mod/AethonMod/Content/Sounds/SuspiroDisparo5.wav",
+   "altura_hz": 987.8,
+   "ms": 450,
+   "dbfs": -10.0,
+   "centroide_hz": 2313,
+   "md5": "3e3cede617"
+  }
+ ],
+ "familia_qc": {
+  "centroide_min_hz": 2256,
+  "centroide_max_hz": 2364,
+  "banda": 0.046,
+  "peor_correlacion": 1.0,
+  "racha_maxima_16_disparos": 2
+ }
+}

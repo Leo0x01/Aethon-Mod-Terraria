@@ -137,6 +137,9 @@ namespace AethonMod.Content.Effects
             float paso = _activo ? (1f / 145f) : (1f / 90f);
             _alpha = MathHelper.Clamp(_alpha + MathF.Sign(objetivo - _alpha) * paso, 0f, 1f);
             _pintadoEsteFrame = false;
+            // v6.195 (T9) — LOS RECUERDOS DEL LIBRO: se hornea UNA silueta de
+            // jefe devorado por tick (en el hilo principal, fuera del dibujo).
+            if (_activo) RecuerdosDelLibro.Precalentar();
         }
 
         // ==================================================================
@@ -355,6 +358,22 @@ namespace AethonMod.Content.Effects
                             0f, _chispa.Size() * 0.5f, tam / 64f, SpriteEffects.None, 0f);
                     }
                 }
+                finally { VFXCore.CerrarLoteSiAbierto(); }
+
+                // ============================================================
+                //  (1b) LOS RECUERDOS DEL LIBRO (v6.195, T9 — la letra: la
+                //      silueta de cada jefe devorado, a lo lejos en el fondo
+                //      del mundo interior, viajando como un recuerdo). Van
+                //      ENTRE la lejanía y la niebla de paralaje: los brazos
+                //      medios y los titanes cercanos pasan POR DELANTE — el
+                //      recuerdo vive al fondo del cuerpo del dios. Su propio
+                //      lote (la lección v6.122: el que dibuja, abre su lote).
+                // ============================================================
+                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                    SamplerState.LinearClamp, DepthStencilState.None,
+                    Main.Rasterizer, null, m);
+                try { RecuerdosDelLibro.Dibujar(sb, w, h, camX, t, a); }
+                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RecuerdosDelLibro", exRegistro); }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
@@ -777,6 +796,8 @@ namespace AethonMod.Content.Effects
         {
             CieloInteriorEterno.Descargado = true;
             Terraria.On_Main.DrawSunAndMoon -= BrumaDelSolInterior;
+            try { RecuerdosDelLibro.Descargar(); }   // v6.195: las siluetas horneadas mueren con el mod
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RecuerdosDelLibro", exRegistro); }
             try { _cielo?.Reset(); }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
             _cielo = null;

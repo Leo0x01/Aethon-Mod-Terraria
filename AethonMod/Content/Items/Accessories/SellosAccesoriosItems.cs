@@ -7,6 +7,38 @@ using Terraria.ModLoader;
 namespace AethonMod.Content.Items.Accessories
 {
     /// <summary>
+    /// v6.195 (T10) — LA AUDITORÍA DE LA FORMA ETERNA (la letra: «La Forma
+    /// Eterna es el único accesorio del mod, se obtiene al completar el
+    /// despertar 120»). El mod NO tiene un solo ítem con accesorio: tiene
+    /// LA FORMA ETERNA (la definitiva: los dos sellos + el aura + las
+    /// alas), los DOS SELLOS originales que ella fusiona, el Aura del
+    /// Vacío original, los cosméticos y las alas. Lo que la hace «la
+    /// única» en juego es que NADA SE ACUMULA CON ELLA: sus stats ya
+    /// traen los de los dos sellos (FormaEternaItem.UpdateAccessory), así
+    /// que un sello puesto A LA VEZ que la Forma Eterna se apaga —
+    /// vestirlo sólo tiene sentido sin ella (la bolsa de la Forma Eterna
+    /// los trae «por si el portador quiere vestirlos por separado»).
+    /// El aura del vacío ya no se acumulaba (un solo ancla por jugador).
+    /// </summary>
+    internal static class SellosDeLaCasa
+    {
+        /// <summary>¿El portador lleva LA FORMA ETERNA puesta en un hueco
+        /// funcional? (armor[3..9]: los siete huecos de accesorio; los de
+        /// vanidad van detrás y no cuentan).</summary>
+        internal static bool LlevaLaFormaEterna(Player player)
+        {
+            if (player == null) return false;
+            int forma = ModContent.ItemType<Cosmetics.FormaEternaItem>();
+            for (int i = 3; i < 10 && i < player.armor.Length; i++)
+            {
+                Item it = player.armor[i];
+                if (it != null && !it.IsAir && it.type == forma) return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
     /// SelloGenesisItem — EL SELLO DEL GÉNESIS (v6.35).
     ///
     /// EL PRIMER ACCESORIO DE LOS SIGNOS MÁGICOS: los sellos de
@@ -35,6 +67,9 @@ namespace AethonMod.Content.Items.Accessories
 
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
+            // v6.195 (T10): sus stats ya viven DENTRO de La Forma Eterna —
+            // puestos juntos no se suman (la Forma es el accesorio único).
+            if (SellosDeLaCasa.LlevaLaFormaEterna(player)) return;
             player.statManaMax2 += 40;
             player.GetDamage(DamageClass.Magic) += 0.08f;
             player.GetCritChance(DamageClass.Magic) += 4f;
@@ -89,6 +124,9 @@ namespace AethonMod.Content.Items.Accessories
 
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
+            // v6.195 (T10): sus stats ya viven DENTRO de La Forma Eterna —
+            // puestos juntos no se suman (la Forma es el accesorio único).
+            if (SellosDeLaCasa.LlevaLaFormaEterna(player)) return;
             player.lifeRegen += 2;
             player.GetDamage(DamageClass.Melee) += 0.08f;
             player.GetCritChance(DamageClass.Melee) += 3f;

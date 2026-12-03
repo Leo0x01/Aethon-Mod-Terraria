@@ -3917,7 +3917,7 @@ Pergamino: {
 	Oleadas1: • The grimoire's hunger runs THE GRIMORIO HAMBRIENTO NERVIOSO MACHINE at NORMAL speed: 0 to 100% in ONE HOUR if unfed. The book's red, restless eye is THE ONLY INDICATOR.
 	Oleadas2: • THE WAVE erupts at 90% hunger (possible) — and at 100% ALWAYS, with the grimoire's call. At normal pace: 90% at 54 min, 100% at the hour sharp.
 	Oleadas3: • Beating the wave raises its level (the next brings MORE waves); dying freezes it.
-	Oleadas4: • The feast: each devoured kill lowers hunger (0.1%→5% by rarity; bosses, a full 10%). From 25% the book HUNTS ON ITS OWN if you idle — the spirit and its shadow devour alone.
+	Oleadas4: • The feast: each devoured creature lowers hunger by 1% and each boss by 10% (one defeat, one feast). STATUE creatures do not feed: they GIVE hunger, 1% to 5% by creature — the essence farm. From 25% the book HUNTS ON ITS OWN if you idle — the spirit and its shadow devour alone.
 	SecGrimorio: THE GRIMOIRE AND ITS MECHANICS
 	Grimorio1: • THE DEVOURING: the first death of every boss belongs to the BOOK — it stops at 100 life and the feast digests it (cinema and loot included).
 	Grimorio2: • THE SHADOWS OF THE PAGE: tomes I-V, the awakening's magic arsenal. Each door of the awakening forges them stronger.
@@ -4176,7 +4176,7 @@ Altar: {
 	ComoCriaturas: • Toda criatura puede soltar 1 al morir (0,1% de probabilidad)
 	ComoJefes: • Los jefes sueltan de 1 a 10 (casi siempre 1)
 	ComoOleadas: • ¡Las OLEADAS DE HAMBRE suben la probabilidad!
-	ComoEstatuas: • STATUES do not feed: hunger RISES +0.1%
+	ComoEstatuas: • STATUES do not feed: hunger RISES +1% to +5% (by creature) — that is how you farm!
 	ComoNota: (essences drop after the grimoire's ARRIVAL)
 	// v6.91 — LA LETRA: «no es necesario llevar la cuenta en el chat,
 	// para eso dejarlo en el altar» — el chat SOLO AVISA.

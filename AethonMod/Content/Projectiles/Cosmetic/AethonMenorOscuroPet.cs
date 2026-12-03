@@ -330,6 +330,10 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                     VFXCore.ReabrirLoteVanilla();
                     return false;
                 }
+                // v6.195 — el contrato de la casa TAMBIÉN sin cuadros: el
+                // volcado alfa de arriba ya cerró el lote del juego; salir
+                // aquí sin reabrirlo dejaba a vanilla dibujando sin Begin.
+                VFXCore.ReabrirLoteVanilla();
                 return false;
             }
             catch

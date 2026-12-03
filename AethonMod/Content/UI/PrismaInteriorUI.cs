@@ -253,8 +253,10 @@ namespace AethonMod.Content.UI
                     : new Vector2(tileX * 16f + 8f, (_tileY + 2) * 16f);
 
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item74);
+                // v6.195 — el Target es el 9.º argumento (el antiguo llamado
+                // dejaba whoAmI en ai1: en SP es 0 y no dolía).
                 int idx = NPC.NewNPC(yo.GetSource_FromThis(), (int)ancla.X, (int)ancla.Y,
-                    tipoJefe, 0, 0f, yo.whoAmI);
+                    tipoJefe, 0, 0f, 0f, 0f, 0f, yo.whoAmI);
                 if (idx >= 0 && idx < Main.maxNPCs && Main.npc[idx].active)
                 {
                     Globals.JefeInteriorGlobalNPC.Sellar(Main.npc[idx], nivelIA);

@@ -458,20 +458,60 @@ namespace AethonMod.Content.Systems
         /// <summary>v6.185 — ¿Todo aplica QUEMADURA DEL VACÍO? (118+).</summary>
         public static bool QuemaduraDelVacio(int despertar) => despertar >= 118;
 
-        /// <summary>v6.191 (N7) — EL PORCENTAJE DE LA SOMBRA DE LA PÁGINA (la letra:
-        /// «las Sombras de la página del despertar 119 y 120 no aparecen mejora
-        /// sus probabilidades a 5% por cada ataque»): 5 % en AMBOS peldaños, por
-        /// CADA disparo del grimorio. El 119 se había quedado en el 3 % de la
-        /// v6.185 (3 % → 120 → 5 %) y la puerta, además, seguía cerrada 10
-        /// minutos tras cada aparición: de ahí el «no aparecen».</summary>
-        public static float ProbabilidadSombra(int despertar)
-            => despertar >= 119 ? 0.05f : 0f;
+        // ================================================================
+        //  v6.195 (T1) — EL CONTADOR INVISIBLE DE LAS SOMBRAS DEL PORTADOR
+        //  (el espejo del contador de la Gigante Roja de la v6.190/v6.191:
+        //  un contador que alimenta cada ataque, una probabilidad plana
+        //  hasta el umbral, +1 % por punto pasado el umbral y la garantía
+        //  en el tope).
+        //  LA TABLA (en PUNTOS, 0…100; el contador se guarda en DÉCIMAS
+        //  para que el +0,1 de cada ataque no pierda nada en un float):
+        //    · 0…50 puntos  → 1 %  (la probabilidad plana de siempre)
+        //    · 51…99 puntos → (puntos − 49) %  (51 → 2 %, 52 → 3 % … 99 → 50 %)
+        //    · 100 puntos   → 100 % (salen seguro)
+        //  Cada ataque básico del libro sin sombras suma 0,1 punto (10
+        //  décimas): del 0 al 51 hay 510 ataques y al 100, 1 000. Cada 10 s
+        //  (600 t) sin atacar se pierde 1 punto. Al salir las sombras el
+        //  contador vuelve a 0.
+        // ================================================================
+        /// <summary>Tope del contador, en puntos.</summary>
+        public const int SombraTopePuntos = 100;
+        /// <summary>El umbral donde la probabilidad empieza a crecer.</summary>
+        public const int SombraUmbralPuntos = 50;
+        /// <summary>Lo que suma cada ataque básico sin sombras, en décimas de punto.</summary>
+        public const int SombraDecimasPorAtaque = 1;
+        /// <summary>Lo que se pierde cada 10 s sin atacar, en décimas de punto.</summary>
+        public const int SombraDecimasPorOcioso = 10;
+        /// <summary>El reloj del ocioso: 10 s.</summary>
+        public const int SombraTicksDeOcioso = 600;
+        /// <summary>Tope del contador, en décimas (para clamp al guardar).</summary>
+        public const int SombraTopeDecimas = SombraTopePuntos * 10;
 
-        /// <summary>v6.189 — LOS BRAZOS DEL DESPERTAR (la letra: «debe ser como los
-        /// brazos mecánicos del Doctor Octopus […] se quedan al rededor del jugador»):
-        /// 119 → 4 brazos (los cuatro del Doctor) · 120 → 6 brazos. La v6.188 daba
-        /// 1 y 5: látigos sueltos, sin manada.</summary>
-        public static int SombrasDelDisparo(int despertar) => despertar >= 120 ? 6 : 4;
+        /// <summary>LA PROBABILIDAD de que las sombras del portador salgan en
+        /// un ataque básico, según el contador (v6.195). Recibe las DÉCIMAS
+        /// de punto del contador (CazaJefesPlayer.DecimasSombra). Todo en
+        /// enteros: el umbral no depende de redondeos de float.</summary>
+        public static float ProbabilidadSombra(int decimasDelContador)
+        {
+            int puntos = System.Math.Max(0, decimasDelContador) / 10;
+            if (puntos >= SombraTopePuntos) return 1f;                     // 100: salen seguro
+            if (puntos > SombraUmbralPuntos)
+            {
+                // 51 → 2 %, 52 → 3 % … 99 → 50 % (un punto más por cada punto)
+                int pct = System.Math.Min(100, puntos - SombraUmbralPuntos + 1);
+                return pct / 100f;
+            }
+            return 0.01f;                                                  // 0…50: 1 %
+        }
+
+        /// <summary>v6.195 (T2) — CUÁNTAS SOMBRAS DE LA PÁGINA TIENE EL
+        /// PORTADOR (la letra, parafraseada: en el despertar 120 el jugador
+        /// tiene 5 sombras de página y en el 119 una sola): 119 → 1 ·
+        /// 120 → 5. (La v6.189 daba 4 y 6 — los brazos del Doctor Octopus.)</summary>
+        public static int SombrasDelDisparo(int despertar) => despertar >= 120 ? 5 : 1;
+
+        /// <summary>¿El despertar tiene sombras del portador? (119+).</summary>
+        public static bool TieneSombrasDelPortador(int despertar) => despertar >= 119;
 
         public static int VidaDeLasSombras(int despertar) => despertar >= 120 ? 300 : 120;
 

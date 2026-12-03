@@ -155,6 +155,40 @@ namespace AethonMod.Content.Players
         /// (lo llama DespertarGrimorio.ContarSolLanzado).</summary>
         public void AlimentarGigante() { _ticksSinSol = 0; }
 
+        // ================================================================
+        //  v6.195 (T1) — EL CONTADOR INVISIBLE DE LAS SOMBRAS DEL PORTADOR
+        //  (el espejo del contador de la Gigante: la tabla vive en
+        //  DespertarGrimorio.ProbabilidadSombra). Se guarda en DÉCIMAS de
+        //  punto (0…1000 = 0…100 puntos) para que el +0,1 de cada ataque no
+        //  pierda nada en un float. Lo alimenta cada ataque básico del
+        //  Grimorio del Eterno en el que las sombras NO salen, lo vacía la
+        //  aparición de las sombras y lo desgasta el reloj del ocioso (un
+        //  punto cada 10 s sin atacar). Viaja con el jugador.
+        // ================================================================
+        /// <summary>El contador de las sombras, en décimas de punto (0…1000).</summary>
+        public int DecimasSombra = 0;
+
+        /// <summary>El reloj del ocioso de las sombras: ticks desde el último
+        /// ataque básico del grimorio (no se guarda: arranca en cero).</summary>
+        private int _ticksSinBasico;
+
+        /// <summary>El contador en puntos (0…100), para mostrar.</summary>
+        public float PuntosSombra => DecimasSombra / 10f;
+
+        /// <summary>Un ataque básico del grimorio: el reloj del ocioso vuelve a cero.</summary>
+        public void AtacarConElBasico() { _ticksSinBasico = 0; }
+
+        /// <summary>Un ataque básico en el que las sombras NO salieron: +0,1
+        /// punto (tope: 100 puntos).</summary>
+        public void AlimentarSombra()
+        {
+            DecimasSombra = Math.Min(Content.Systems.DespertarGrimorio.SombraTopeDecimas,
+                DecimasSombra + Content.Systems.DespertarGrimorio.SombraDecimasPorAtaque);
+        }
+
+        /// <summary>Las sombras salieron: el contador vuelve a 0.</summary>
+        public void GastarSombra() { DecimasSombra = 0; }
+
         public override void PostUpdate()
         {
             try
@@ -168,6 +202,22 @@ namespace AethonMod.Content.Players
                 SolesDesdeLaGigante = System.Math.Max(0, SolesDesdeLaGigante - 1);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CazaJefesPlayer.Ocioso", exRegistro); }
+        }
+
+        /// <summary>v6.195 (T1) — EL RELOJ DEL OCIOSO DE LAS SOMBRAS: cada 10 s
+        /// (600 t) sin un ataque básico del grimorio el contador pierde 1
+        /// punto; nunca por debajo de 0. Corre en cada cliente dueño de su
+        /// jugador (el contador es suyo).</summary>
+        public override void PostUpdateEquips()
+        {
+            try
+            {
+                if (DecimasSombra <= 0 || Player.dead) { _ticksSinBasico = 0; return; }
+                if (++_ticksSinBasico < Content.Systems.DespertarGrimorio.SombraTicksDeOcioso) return;
+                _ticksSinBasico = 0;
+                DecimasSombra = System.Math.Max(0, DecimasSombra - Content.Systems.DespertarGrimorio.SombraDecimasPorOcioso);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CazaJefesPlayer.OciosoSombras", exRegistro); }
         }
 
         // ================================================================
@@ -190,6 +240,7 @@ namespace AethonMod.Content.Players
                 tag["avisoOjosMax"] = AvisoOjosMaxDado;
                 tag["avisoNoConsagrado"] = AvisoNoConsagradoDado;
                 tag["solesGigante"] = SolesDesdeLaGigante;
+                tag["sombrasDecimas"] = DecimasSombra;   // v6.195 (T1): el contador de las sombras viaja
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CazaJefesPlayer", exRegistro); }
         }
@@ -214,6 +265,9 @@ namespace AethonMod.Content.Players
                 AvisoOjosMaxDado = tag.GetBool("avisoOjosMax");
                 AvisoNoConsagradoDado = tag.GetBool("avisoNoConsagrado");
                 SolesDesdeLaGigante = tag.GetInt("solesGigante");
+                // v6.195 (T1): el contador de las sombras (0…1000 décimas)
+                DecimasSombra = Math.Max(0, Math.Min(Content.Systems.DespertarGrimorio.SombraTopeDecimas,
+                    tag.GetInt("sombrasDecimas")));
             }
             catch { PuertasPagas.Clear(); }
         }

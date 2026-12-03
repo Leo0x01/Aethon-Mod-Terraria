@@ -253,6 +253,10 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 finally { VFXCore.RestaurarLoteVanilla(); }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MiradaDelEterno", exRegistro); }
+            // v6.195 — el contrato de la casa en TODAS las salidas: si algo
+            // lanza entre el cierre del lote aditivo y su reapertura, el catch
+            // de arriba solo registra el fallo y vanilla quedaba sin Begin.
+            VFXCore.ReabrirLoteVanilla();
             return false;
         }
     }

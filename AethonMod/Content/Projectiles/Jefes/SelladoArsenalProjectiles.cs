@@ -504,6 +504,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                 //     (la ancha tenue, la media y el núcleo) + el latido
                 //     final del chillido: el jugador VE por dónde vendrá
                 //     la sentencia y la esquiva ANTES de que exista.
+                //     v6.195 — EL ARREGLO DEL LOTE: en la v6.194 estas tres
+                //     fundas y el ojo se dibujaban con Main.spriteBatch.Draw
+                //     DIRECTO tras VFXCore.Begin() — pero Begin() solo vacía
+                //     el BÚFER de cuadros (no abre ningún SpriteBatch) y el
+                //     PreDraw entra con el lote CERRADO: el mismo «Draw was
+                //     called, but Begin has not yet been called» del Sol
+                //     Coronado. Ahora son cuadros del búfer (coords de MUNDO)
+                //     y FlushAdditive abre, dibuja y cierra SU lote.
                 float rumbo = Projectile.localAI[0];
                 Vector2 desde = Projectile.Center - Main.screenPosition;
                 Vector2 hasta = desde + rumbo.ToRotationVector2() * 900f;
@@ -520,19 +528,16 @@ namespace AethonMod.Content.Projectiles.Jefes
                             * fade * late * (0.35f + 0.65f * progreso);
                         Vector2 centro = (desde + hasta) * 0.5f;
                         float largo = Vector2.Distance(desde, hasta);
-                        var glow = VFXCore.SoftGlow;
-                        if (glow != null)
-                            Main.spriteBatch.Draw(glow, centro, null, c * alfa, rumbo,
-                                glow.Size() * 0.5f,
-                                new Vector2(largo / glow.Width, ancho / glow.Height),
-                                SpriteEffects.None, 0f);
+                        // la funda: SoftGlow estirado a (largo × ancho) px, girado
+                        VFXCore.Quad(centro + Main.screenPosition, c * alfa,
+                            new Vector2(largo, ancho), rumbo);
                     }
                     // y EL OJO QUE LO LANZA (la fuente del rayo, ardiendo)
                     var glow2 = VFXCore.SoftGlow;
                     if (glow2 != null)
-                        Main.spriteBatch.Draw(glow2, desde, null,
-                            new Color(200, 150, 255) * (0.5f * fade * late), rumbo,
-                            glow2.Size() * 0.5f, new Vector2(0.5f, 0.5f), SpriteEffects.None, 0f);
+                        VFXCore.Quad(desde + Main.screenPosition,
+                            new Color(200, 150, 255) * (0.5f * fade * late),
+                            glow2.Size() * 0.5f);
                 }
                 finally { VFXCore.FlushAdditive(); }
                 // el anillo rúnico del estilo 0 también (el sello que cuenta)
@@ -574,6 +579,12 @@ namespace AethonMod.Content.Projectiles.Jefes
                 //     vertical (170 px de ancho, del cielo al suelo) con
                 //     sus gotas de tinta cayendo DENTRO: se ve DÓNDE va
                 //     a llover la tormenta y el jugador sale de la franja.
+                //     v6.195 — EL ARREGLO DEL LOTE (dos fallos de la v6.194):
+                //     la franja y las gotas iban con Main.spriteBatch.Draw
+                //     directo sobre el lote CERRADO (Begin() solo vacía el
+                //     búfer), y la bruma llamaba RestaurarLoteVanilla() ANTES
+                //     de BrumaFX.BeginMass() — un Begin sobre otro Begin. Ahora
+                //     son cuadros del búfer y la bruma abre su lote ella sola.
                 VFXCore.Begin();
                 try
                 {
@@ -582,31 +593,27 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // la franja: sobre la PRESA (el rumbo apunta a ella) —
                     // 400 px por delante del jefe, 130 de ancho, 480 de alto
                     Vector2 centro = base_ + rumbo.ToRotationVector2() * 400f;
-                    var glow = VFXCore.SoftGlow;
-                    if (glow != null)
-                        Main.spriteBatch.Draw(glow, centro, null,
-                            new Color(120, 60, 200) * (0.16f * fade * late), 0f,
-                            glow.Size() * 0.5f,
-                            new Vector2(130f / glow.Width, 480f / glow.Height),
-                            SpriteEffects.None, 0f);
+                    VFXCore.Quad(centro + Main.screenPosition,
+                        new Color(120, 60, 200) * (0.16f * fade * late), new Vector2(130f, 480f));
                     // LAS GOTAS de tinta cayendo (deterministas: 7 gotas)
                     int sem = SelladoArsenalComun.Semilla(Projectile);
-                    for (int g = 0; g < 7; g++)
+                    var glow = VFXCore.SoftGlow;
+                    if (glow != null)
                     {
-                        float gx = centro.X - 60f + VFXCore.Hash01(sem, g, 1) * 120f;
-                        float caida = ((t * (2.2f + VFXCore.Hash01(sem, g, 2) * 2.0f)
-                            + VFXCore.Hash01(sem, g, 3) * 480f) % 480f);
-                        float gy = centro.Y - 240f + caida;
-                        if (glow != null)
-                            Main.spriteBatch.Draw(glow, new Vector2(gx, gy), null,
-                                new Color(196, 140, 255) * (0.5f * fade * late), 0f,
-                                glow.Size() * 0.5f, new Vector2(0.08f, 0.30f),
-                                SpriteEffects.None, 0f);
+                        Vector2 gota = glow.Size() * new Vector2(0.08f, 0.30f);
+                        for (int g = 0; g < 7; g++)
+                        {
+                            float gx = centro.X - 60f + VFXCore.Hash01(sem, g, 1) * 120f;
+                            float caida = ((t * (2.2f + VFXCore.Hash01(sem, g, 2) * 2.0f)
+                                + VFXCore.Hash01(sem, g, 3) * 480f) % 480f);
+                            float gy = centro.Y - 240f + caida;
+                            VFXCore.Quad(new Vector2(gx, gy) + Main.screenPosition,
+                                new Color(196, 140, 255) * (0.5f * fade * late), gota);
+                        }
                     }
                 }
                 finally { VFXCore.FlushAdditive(); }
                 // y la bruma de siempre engordando en el jefe (el clima que se arma)
-                VFXCore.RestaurarLoteVanilla();
                 BrumaFX.BeginMass();
                 try
                 {

@@ -502,7 +502,11 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoConvergenteProjectile", exRegistro); }
                 finally
                 {
-                    try { Main.spriteBatch.End(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoConvergenteProjectile", exRegistro); }
+                    // v6.195 — el `try { End } catch` crudo se retira: si la
+                    // bruma lanza ANTES de su Begin, ese End disparaba una
+                    // excepción de primero orden (la que tML registra como
+                    // «excepción silenciosa»). CerrarLoteSiAbierto hace lo
+                    // mismo sin lanzar nunca.
                     VFXCore.CerrarLoteSiAbierto();
                 }
 
@@ -628,8 +632,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoConvergenteProjectile", exRegistro); }
                     finally
                     {
-                        try { Main.spriteBatch.End(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoConvergenteProjectile", exRegistro); }
-                        VFXCore.CerrarLoteSiAbierto();
+                        VFXCore.CerrarLoteSiAbierto();   // v6.195 — sin el `try { End } catch` crudo (ver arriba)
                     }
                 }
 

@@ -3901,7 +3901,7 @@ Pergamino: {
 	Oleadas1: • El hambre del grimorio corre LA MÁQUINA DEL GRIMORIO HAMBRIENTO NERVIOSO a velocidad NORMAL: de 0 a 100% en UNA HORA si no come. El ojo rojo e inquieto del libro es EL ÚNICO INDICADOR.
 	Oleadas2: • LA OLEADA estalla al 90% de hambre (posible) — y al 100% SIEMPRE, con el llamado del grimorio. Al ritmo normal: 90% a los 54 min, 100% a la hora exacta.
 	Oleadas3: • Vencer la oleada sube su nivel (la siguiente trae MÁS oleadas); morir la congela.
-	Oleadas4: • El festín: cada presa comida baja el hambre (0,1%→5% por rareza; el jefe, 10% entero). Desde el 25% el libro CAZA POR SU CUENTA si te ausentas — el espíritu y su sombra devoran solos.
+	Oleadas4: • El festín: cada criatura comida baja el hambre 1% y cada jefe 10% (una derrota, un festín). Las criaturas de ESTATUA no alimentan: le DAN hambre, de 1% a 5% según la criatura — la granja de esencias. Desde el 25% el libro CAZA POR SU CUENTA si te ausentas — el espíritu y su sombra devoran solos.
 	SecGrimorio: EL GRIMORIO Y SUS MECÁNICAS
 	Grimorio1: • LA DEVORACIÓN: la primera muerte de cada jefe es del LIBRO — se detiene a 100 de vida y el festín lo digiere (con su cine y su loot).
 	Grimorio2: • LAS SOMBRAS DE LA PÁGINA: los tomos I-V, el arsenal mágico del despertar. Cada puerta del despertar los forja más fuertes.
@@ -4160,7 +4160,7 @@ Altar: {
 	ComoCriaturas: • Toda criatura puede soltar 1 al morir (0,1% de probabilidad)
 	ComoJefes: • Los jefes sueltan de 1 a 10 (casi siempre 1)
 	ComoOleadas: • ¡Las OLEADAS DE HAMBRE suben la probabilidad!
-	ComoEstatuas: • Las ESTATUAS no alimentan: su hambre SUBE +0,1%
+	ComoEstatuas: • Las ESTATUAS no alimentan: su hambre SUBE +1% a +5% (según la criatura) — ¡así se provoca la granja!
 	ComoNota: (las esencias caen tras LA LLEGADA del grimorio)
 	// v6.91 — LA LETRA: «no es necesario llevar la cuenta en el chat,
 	// para eso dejarlo en el altar» — el chat SOLO AVISA.

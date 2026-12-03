@@ -1168,19 +1168,27 @@ namespace AethonMod.Content.VFX
                 //     «todavia tiene esa esfera azul rara»): su presencia
                 //     la hacen SU corona de bruma, SU anillo rúnico y SUS
                 //     chorros — un disco limpio. ===
+                //     v6.195 — EL ARREGLO DEL ERROR DEL SOL CORONADO: en la
+                //     v6.194 este bloque solo protegía el Begin/End y los dos
+                //     Draw del resplandor corrían SIEMPRE → con conBackglow=
+                //     false se dibujaba sin lote abierto («Draw was called, but
+                //     Begin has not yet been called», client.log 2/12 20:20:22)
+                //     y el catch del proyectil abortaba el cuerpo entero. El
+                //     pase completo —Begin, dos Draw, End— va DENTRO del guard.
                 if (conBackglow)
-                BeginAlpha();
-                Texture2D bloom = (_bloom ??= ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Textures/ResplandorChico")).Value;
-                float bScale = R / BodyPx;
-                Color glowHot = backHot; glowHot.A = 0;
-                Main.spriteBatch.Draw(bloom, drawPos, null, glowHot * (0.7f * alphaMul), 0f,
-                    bloom.Size() * 0.5f, bScale * 0.95f, SpriteEffects.None, 0f);
-                Color glowRed = backRed; glowRed.A = 0;
-                Main.spriteBatch.Draw(bloom, drawPos, null, glowRed * (0.45f * alphaMul), 0f,
-                    bloom.Size() * 0.5f, bScale * 1.61f, SpriteEffects.None, 0f);
-                if (conBackglow)
-                Main.spriteBatch.End();
+                {
+                    BeginAlpha();
+                    Texture2D bloom = (_bloom ??= ModContent.Request<Texture2D>(
+                        "AethonMod/Content/Effects/Textures/ResplandorChico")).Value;
+                    float bScale = R / BodyPx;
+                    Color glowHot = backHot; glowHot.A = 0;
+                    Main.spriteBatch.Draw(bloom, drawPos, null, glowHot * (0.7f * alphaMul), 0f,
+                        bloom.Size() * 0.5f, bScale * 0.95f, SpriteEffects.None, 0f);
+                    Color glowRed = backRed; glowRed.A = 0;
+                    Main.spriteBatch.Draw(bloom, drawPos, null, glowRed * (0.45f * alphaMul), 0f,
+                        bloom.Size() * 0.5f, bScale * 1.61f, SpriteEffects.None, 0f);
+                    Main.spriteBatch.End();
+                }
 
                 // === 2. AURA (RadialShineShader — el ruido de energía):
                 //     la proporción del sol, 2.72 × el ANCHO (2R) del cuerpo.

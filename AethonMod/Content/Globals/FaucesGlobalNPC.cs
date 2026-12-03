@@ -984,7 +984,7 @@ namespace AethonMod.Content.Globals
                 //     mazmorra»): quien ya lo devoró una vez YA no cena
                 //     otra vez (IntentarDetenerGuardian se salta) — pero
                 //     el libro LO VE y le lanza la ESPIRAL: cinco sombras
-                    // del ARMA envolviéndolo (parálisis + 10 %/s por sombra).
+                    // del ARMA envolviéndolo (parálisis + 1 %/s por sombra — v6.195).
                 LanzarLaEspiralAlGuardian(npc);
             }
 
@@ -1272,6 +1272,7 @@ namespace AethonMod.Content.Globals
         /// linea recta hacia el guardian lo que haran es como una
         /// coreografia iendo en forma espiral, enredando al guardian,
         /// paralizandolo y comiendo su vida a 10% por segundo por cada
+        /// [v6.195: la letra nueva lo bajó a 1 % por sombra y segundo]
         /// sombra de la pagina»). UNA espiral viva a la vez por guardián;
         /// sin portador devorador no hay espiral (la primera vez es la
         /// CENA de siempre).</summary>

@@ -43,8 +43,8 @@ mp_spec.loader.exec_module(mp)
 d = open(TMOD, "rb").read()
 tmlver, name, ver, entries, tend, fsize = mp.parse(TMOD)
 print(f"(0) {name} v{ver} · tML {tmlver} · {len(entries)} entradas · {fsize:,} B")
-if ver != "6.194":
-    print("VERSIÓN MAL — no es la 6.194"); sys.exit(1)
+if ver != "6.195":
+    print("VERSIÓN MAL — no es la 6.195"); sys.exit(1)
 if len(entries) < 500:
     print(f"¡CÁSCARA VACÍA! solo {len(entries)} entradas"); sys.exit(1)
 
@@ -350,14 +350,14 @@ chk("DecirLoDelJefe(npc, _cenaPortador);" in fau and "DecirLoDelDevoramundo" not
 eco = leo("Content/Systems/EcoSistema.cs")
 chk("Eco.VozJefe." in eco, "LA VOZ PROPIA DE CADA JEFE VIVE EN EL ECO (Eco.VozJefe.{Jefe})")
 som = leo("Content/Projectiles/Sombras/SombraPaginaProjectile.cs")
-# v6.194 (T1) — EL CONTRATO NUEVO: la manada del despertar ataca CON LA
+# v6.195 (T1) — EL CONTRATO NUEVO: la manada del despertar ataca CON LA
 # FORMA DEL ARMA (emerge del suelo → CAZA → MUERDE → re-emerge): la
-# guardia octopus y el 2 % fijo MURIERON (la letra de la v6.194).
+# guardia octopus y el 2 % fijo MURIERON (la letra de la v6.195).
 chk("FASE_LATIGO" in som and "FASE_MORDISCO" in som
     and "DeDespertar" in som
-    and "Projectile.ai[1] = (byte)FASE_CAZA;   // v6.194 (T1): TODAS cazan" in som
+    and "Projectile.ai[1] = (byte)FASE_CAZA;   // v6.195 (T1): TODAS cazan" in som
     and "if (DeDespertar && Projectile.timeLeft > 90)" in som,
-    "LAS SOMBRAS DEL 119/120: LA FORMA DEL ARMA — emergen del suelo, CAZAN, MUERDEN y re-emergen hasta sus 5 s (v6.194)")
+    "LAS SOMBRAS DEL 119/120: LA FORMA DEL ARMA — emergen del suelo, CAZAN, MUERDEN y re-emergen hasta sus 5 s (v6.195)")
 sl = leo("Content/VFX/SombrasLib.cs")
 chk("bool reiniciar = Main.GameUpdateCount - esp.UltimoFrame > 2" in sl, "LA ESPINA VIEJA MUERE (el nacimiento estirado)")
 gri = leo("Content/Weapons/GrimoireEternal.cs")
