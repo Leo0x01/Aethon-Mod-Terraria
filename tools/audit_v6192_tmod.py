@@ -133,7 +133,7 @@ firmas = [
     "NubesExtra", "RadioLatente",        # N9: el Sol Coronado VIVO
     # v6.191 — LA PARTITURA · EL RAYO DEL DIOS · EL RELOJ MUSICAL
     "PartituraSellado", "TickPorPulso", "GolpeTick", "SeccionBrio", "ProximoGolpe",
-    "RayoConcentradoDelDiosProjectile", "RelojMusical", "_musicaT0", "PROB_COMBO_F2",
+    "RayoConcentradoDelDiosProjectile", "RelojMusical", "_musicaT0", "PasoDelMutante",
 ]
 faltan = [f for f in firmas if not vive(f)]
 chk(not faltan, f"firmas vivas {len(firmas) - len(faltan)}/{len(firmas)}"
@@ -398,9 +398,19 @@ chk("heredada ? 600f : 420f" in wd and "if (Projectile.ai[2] > 0f)" in ds,
 #  v6.189 (lote 2): EL SELLADO · LAS DOS ARMAS NUEVAS · LOS BRAZOS
 # ════════════════════════════════════════════════════════════════
 sel = leo("Content/NPCs/AethonSellado.cs")
-chk('MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");' in sel and "ElegirAtaque(" in sel
-    and "PROB_COMBO = 0.75f" in sel and "AtaqueSellado" in sel and "_ojoArde" in sel,
-    "LA COREOGRAFÍA DEL SELLADO: FSM (ElegirAtaque · combo 0,75 · nunca repite) + SU MÚSICA + el ojo que arde")
+# v6.195 (T12) — EL MOTOR DEL MUTANTE (la copia exacta de Fargo con Maso Real
+# + GFB + Eternity): el FSM de la coreografía murió.
+selIA = leo("Content/NPCs/AethonSelladoIaMutante.cs")
+selF3 = leo("Content/NPCs/AethonSelladoIaMutanteFase3.cs")
+selP = leo("Content/Projectiles/Jefes/MutanteSelladoProjectiles.cs")
+chk('MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");' in sel
+    and "VidaTotalDeidad()" in sel and "ApplyDifficultyAndPlayerScaling" in selIA
+    and "_ojoArde" in sel,
+    "T12: EL MOTOR DEL MUTANTE + LA VIDA DE LA DEIDAD + SU MÚSICA + el ojo que arde")
+chk("private bool Cuerpo(Player presa)" in selF3 and "case -1: return EstadoM1TransicionFase3(presa);" in selF3,
+    "T12: el switch de los 59 estados (Cuerpo) con las tres fases")
+chk("Punta = 29f" in selP and "Aviso = 30f" in selP and "EsferaChica" in selP,
+    "T12: las familias del Mutante (31 · con Punta y Aviso)")
 chk(any("AethonSellado.ogg" in k for k in bl), "LA BANDA SONORA DEL SELLADO vive en el .tmod")
 chk("HablarAlPortador" in fauces and 'Armas.GuardianDetenido"), color)' not in fauces,
     "EL GUARDIÁN DE LA MAZMORRA HABLA FLOTANDO (EcoLib — la letra: nunca el chat)")
@@ -468,26 +478,29 @@ chk(vive("PartituraSellado") and vive("TickPorPulso") and vive("GolpeTick"),
 jef = leo("Content/NPCs/AethonSellado.cs")
 chk("RelojMusical" in jef and "Main.curMusic" in jef and "_musicaT0" in jef,
     "N5: el reloj musical del jefe (t0 el primer tick de curMusic)")
-chk("PartituraSellado.ProximoGolpe(reloj)" in jef and "TickPorPulso" in jef,
-    "N5: el impacto encuadrado al golpe o al pulso (la rejilla)")
+# v6.195 (T12) — la rejilla del telegrafo murió con el FSM; la partitura
+# vive en SU archivo y el reloj musical sigue siendo del jefe.
+chk("RelojMusical" in jef and "RelojCoreo" in jef,
+    "N5: el reloj del jefe sigue vivo para la música (la rejilla del FSM murió con el Mutante)")
 chk(vive("RayoConcentradoDelDiosProjectile"),
     "N10: EL RAYO CONCENTRADO DEL DIOS vive en la DLL")
 rc2d = leo("Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs")
 chk("HazConcentradoShader" in rc2d and "DefinitivasLib.Cono" in rc2d
     and "SolesRunicosCarga" in rc2d,
     "N10: el rayo del dios con el shader + el cono + los soles rúnicos del RC2")
-chk("LanzarElRayoDelOjo" in jef and "OjoSelladoMinion" in jef,
-    "N10: la Mirada parte un OJO-MINION que dispara el rayo")
-chk("NPC.lifeMax = 150_000" in jef, "N10: la vida nueva 150.000")
-chk("PROB_COMBO_F2" in jef and "PROB_COMBO = 0.75f" in jef,
-    "N10: los combos por fase (F2 0,45 · F3 0,75 + cadena doble)")
+# v6.195 (T12) — la Mirada/combos del FSM viejo murieron con el motor del
+# Mutante; la vida es la de la Deidad (arriba) y el ojo-minion vive en las Iras.
+chk("OjoDelSelloMinion" in jef and "LanzarLaIra" in jef,
+    "N10: las Iras del rebaño parten el OJO-MINION colosal")
 # la vieja línea de la Mirada ya no se dispara desde el FSM
 chk("MiradaSelladaProjectile.Spawn" not in jef,
     "N10: la vieja LÍNEA (MiradaSelladaProjectile) ya no se dispara")
 # las hojas y los sims de la v6.191 en tools/
+# v6.195 (T12) — sim_coreografia_sellado_v6191.py se RETIRÓ (el FSM murió);
+# el sim del motor del Mutante es el nuevo espejo.
 for herramienta in ("motor_musica_v6191.py", "musica_aethonsellado_v6191.py",
                     "qc_musica_aethonsellado_v6191.py", "detector_lengua_v6191.py",
-                    "sim_coreografia_sellado_v6191.py", "gen_partitura_sellado_v6191.py"):
+                    "sim_ia_mutante_sellado_v6195.py", "gen_partitura_sellado_v6191.py"):
     chk((REPO / "tools" / herramienta).exists(), f"la herramienta {herramienta} vive en tools/")
 
 # ════════════════════════════════════════════════════════════════

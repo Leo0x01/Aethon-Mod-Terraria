@@ -4576,6 +4576,8 @@ PilarInterior: {
 	FaseCoreo1: El sello canta: EL CATECISMO. La coreografía se aprende, portador.
 	FaseCoreo2: El sello se abre: EL JUICIO. El ciclo se acelera.
 	FaseCoreo3: El sello ARDE: EL ARIA. La prueba final, al compás del clímax.
+	MutanteFase2: EL SELLO SE ABRE A MEDIAS. Lo que viene ya no es el baile del grimorio: es SUYO.
+	MutanteFase3: LA ÚLTIMA PÁGINA. Ya no defiende el libro: lo GASTA.
 }
 
 Mapa: {
