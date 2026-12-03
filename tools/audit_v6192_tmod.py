@@ -296,7 +296,7 @@ chk("damage.Flat += Systems.DespertarGrimorio.AtaqueBaseEstrella(" in grim,
     "EL ATAQUE BASE SE SUMA AL FINAL (Flat)")
 chk("ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>()" in grim
     and "LanzarPareja" not in grim, "EL BÁSICO ES LA ESTRELLA (LanzarPareja murió)")
-chk("sombra.DanoHeredado = damage;" in grim and "ProbabilidadSombra(despertarBasico)" in grim,
+chk("sombra.DanoHeredado = damage;" in grim and "DespertarGrimorio.ProbabilidadSombra(cazadorSombras != null ? cazadorSombras.DecimasSombra : 0)" in grim,
     "LAS SOMBRAS DEL 119/120 (daño acumulado)")
 chk("AgregarHitosDeLaEstrella(tooltips, despertar);" in grim and grim.count("AgregarHitosDeLaEstrella(tooltips, despertar);") == 2,
     "LOS HITOS DE LA ESTRELLA EN EL APARTADO DE HITOS (y en la cima)")
@@ -355,13 +355,13 @@ som = leo("Content/Projectiles/Sombras/SombraPaginaProjectile.cs")
 # guardia octopus y el 2 % fijo MURIERON (la letra de la v6.195).
 chk("FASE_LATIGO" in som and "FASE_MORDISCO" in som
     and "DeDespertar" in som
-    and "Projectile.ai[1] = (byte)FASE_CAZA;   // v6.195 (T1): TODAS cazan" in som
+    and "Projectile.ai[1] = (byte)FASE_CAZA;   // v6.194 (T1): TODAS cazan" in som
     and "if (DeDespertar && Projectile.timeLeft > 90)" in som,
-    "LAS SOMBRAS DEL 119/120: LA FORMA DEL ARMA — emergen del suelo, CAZAN, MUERDEN y re-emergen hasta sus 5 s (v6.195)")
+    "LAS SOMBRAS DEL 119/120: LA FORMA DEL ARMA — nacen del CUERPO del portador (v6.195, T2), CAZAN, MUERDEN y re-emergen hasta sus 5 s")
 sl = leo("Content/VFX/SombrasLib.cs")
 chk("bool reiniciar = Main.GameUpdateCount - esp.UltimoFrame > 2" in sl, "LA ESPINA VIEJA MUERE (el nacimiento estirado)")
 gri = leo("Content/Weapons/GrimoireEternal.cs")
-chk("SombraCuarentenaRestante = CuarentenaSombraTicks;" in gri and "sombra.AnclaSombra = pos;" in gri
+chk("SombraCuarentenaRestante = CuarentenaSombraTicks;" in gri and "sombra.AnclaSombra = Vector2.Zero;" in gri
     and "int vidaSombras = 300;" in gri,
     "LA CUARENTENA DE 10 MIN PERSISTIDA (remanente en el alma — la letra: «no vuelve a salir») · EL ANCLA DE LAS SOMBRAS")
 tor = leo("Content/Projectiles/Cosmic/TormentaNebularProjectile.cs")

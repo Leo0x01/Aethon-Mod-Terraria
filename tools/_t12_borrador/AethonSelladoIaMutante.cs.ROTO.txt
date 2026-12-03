@@ -1,0 +1,238 @@
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.Audio;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
+using AethonMod.Content.Projectiles.Jefes;
+using AethonMod.Content.Systems;
+
+namespace AethonMod.Content.NPCs
+{
+    // ======================================================================
+    //  v6.195 (T12) — LA IA DEL MUTANTE «GET FIXED BOI».
+    //
+    //  LA LETRA: «una copia exacta de la IA de combate del jefe de
+    //  referencia» — el Mutante de Fargo's Souls en su versión «Get fixed
+    //  boi» con el Modo Masoquista Real. Esta_partial_ es la MÁQUINA DE
+    //  ESTADOS del jefe (MutantBoss.cs de Fargo, líneas 948–3826): mismos
+    //  estados, mismos números, mismas reglas de elección. Los CUERPOS de
+    //  los ataques son la familia de la casa (ProyectilMutanteProjectile).
+    //
+    //  QUÉ SE INTERPRETA (declarado en el informe):
+    //   · «Get fixed boi version» = Main.zenithWorld (la semilla) + el Modo
+    //     Real siempre encendido: el Mutante de Fargo NO fuerza el Modo
+    //     Real con la semilla — es uninterruptor guardado del mundo.
+    //   · la fase 2 se cruza al 66 % de la vida en TODOS los modos (la
+    //     referencia exige Main.expertMode; el dueño juega en clásico).
+    //   · el jefe NO rehúsa pelear bajo tierra (la referencia sí; la pelea
+    //     de la casa vive en el mundo interior).
+    //   · los clones-ilusión del Cuelgue de pilares son pilares que nacen
+    //     en el sitio espejo de cada clon; el láser de la muerte es la
+    //     explosión de luz canónica de la casa.
+    //
+    //  EL ESTADO: _mAtaque es el AttackChoice de la referencia; _mA1.._mA3
+    //  y _mL0.._mL3 son sus ai[1..3] y localAI[0..3]. LA CASA conserva
+    //  NPC.ai[0] (el estado de vida: nacer / pelear / morir) y NPC.ai[1]
+    //  (el reloj global).
+    // ======================================================================
+    public partial class AethonSellado
+    {
+        // ── LAS CONSTANTES DE LA VERSIÓN ──────────────────────────────────
+        public const bool ModoReal = true;        // el Modo Masoquista Real
+        public const bool SemillaGFB = true;      // la semilla «Get fixed boi»
+        public const int HyperMax = 5;            // MutantBoss.HyperMax
+
+        // ── EL ESTADO DEL MUTANTE ─────────────────────────────────────────
+        private float _mAtaque;                  // AttackChoice
+        private float _mA1, _mA2, _mA3;           // ai[1], ai[2], ai[3]
+        private float _mL0, _mL1, _mL2, _mL3;     // localAI[0..3]
+        private float _mVarianza;                 // endTimeVariance
+        private readonly Queue<float> _mHistorial = new();   // attackHistory
+        private int _mCuentaAtaques;              // attackCount
+        private int _mHyper;                      // hyper
+        private bool _mNacio;                     // spawned
+        private bool _ruedaPedida;                // el arco de espadas pide el anillo solar de la casa
+        private int _tipoMutante = -1;            // el tipo de ProyectilMutanteProjectile
+
+        // ── LO QUE LA FAMILIA LEE (se reescribe CADA t de pelea) ─────────
+        internal static Vector2 ArenaMutante;     // el centro del ritual (fase 2 en adelante)
+        internal static float GiroDeEspadas;      // ai[3]: el ángulo del arco y del rayo final
+        internal static bool EspadasValidas;      // MutantSword: validSwordState
+        internal static bool ArmaGirando;         // MutantSpearSpin: estados 4 / 13 / 21
+
+        private bool EsHost => Main.netMode != NetmodeID.MultiplayerClient;
+
+        // ==================================================================
+        //  LA VIDA — «la misma vida que la deidad sin nombre de WotG +
+        //  (vida total + maná total) × defensa total ÷ nivel actual»
+        // ==================================================================
+
+        /// <summary>LA VIDA BASE: la de la Deidad sin nombre (Wrath of the
+        /// Gods, NamelessDeityAIValues.json · TotalHP) con SU regla de
+        /// elección y SU ajuste de dificultad (Initialization.cs:378–407):
+        /// Normal 9 600 000 · Experto 11 000 000 · Venganza 12 000 000 ·
+        /// Muerte 13 767 256 · «Get fixed boi» 100 000 000; y
+        /// Round(vida × ajusteDelJefe ÷ (maestro ? 3 : 2)).</summary>
+        public static int VidaBaseDeidad()
+        {
+            float vida = 9_600_000f;                                   // NormalValue
+            if (Main.zenithWorld) vida = 100_000_000f;                 // GFBValue
+            else if (CalamityDice("Death")) vida = 13_767_256f;        // DeathValue
+            else if (CalamityDice("Revengeance")) vida = 12_000_000f;  // RevengeanceValue
+            else if (Main.expertMode) vida = 11_000_000f;              // ExpertValue
+            float ajuste = Main.masterMode ? 3f : (Main.expertMode ? 2f : 1f);
+            return (int)System.Math.Round(vida * ajuste / (Main.masterMode ? 3f : 2f));
+        }
+
+        /// <summary>La dificultad de Calamity por SU ModCall (el mismo que
+        /// usa WotG: CommonCalamityVariables): «GetDifficulty», "Revengeance"
+        /// o "Death". Sin Calamity, o si la llamada falla: false.</summary>
+        private static bool CalamityDice(string dificultad)
+        {
+            try
+            {
+                if (!ModLoader.TryGetMod("CalamityMod", out Mod calamity) || calamity == null) return false;
+                object respuesta = calamity.Call("GetDifficulty", dificultad);
+                return respuesta is bool b && b;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>EL INCREMENTO DEL DUEÑO: (vida total + maná total) ×
+        /// defensa total ÷ nivel actual, del JUGADOR que pelea. «Vida
+        /// total» y «maná total» son sus máximos ya aplicados
+        /// (statLifeMax2 / statManaMax2), «defensa total» su statDefense, y
+        /// «nivel actual» el nivel de despertar de SU grimorio (mínimo 1).</summary>
+        public static int IncrementoDeVida(Player presa)
+        {
+            if (presa == null) return 0;
+            int nivel = System.Math.Max(1, DespertarGrimorio.NivelDe(presa));
+            return (presa.statLifeMax2 + presa.statManaMax2) * presa.statDefense / nivel;
+        }
+
+        // La vida se CIERRA en el primer t de pelea (el bloque `spawned`
+        // de la referencia): el ajuste del dueño se suma a la base y la
+        // vida nace llena — pisa cualquier escalado posterior.
+        private void AplicarLaVidaDelMutante(Player presa)
+        {
+            if (!EsHost) return;
+            int baseVida = VidaBaseDeidad();
+            int extra = System.Math.Max(0, IncrementoDeVida(presa));
+            NPC.lifeMax = baseVida + extra;
+            NPC.life = NPC.lifeMax;
+            try { NetMessage.SendData(MessageID.NPCHealth, -1, -1, null, NPC.whoAmI); }
+            catch { /* un mensaje de red que no exista no tumba la pelea */ }
+        }
+
+        // ==================================================================
+        //  EL PASO DEL MUTANTE (ManageAurasAndPreSpawn + AI)
+        // ==================================================================
+        private void PasoDelMutante(Player presa)
+        {
+            if (!_mNacio)
+            {
+                _mNacio = true;
+                AplicarLaVidaDelMutante(presa);
+            }
+            if (_mL3 == 0)
+            {
+                // EL RUGIDO: la pelea empieza cuando la presa está a menos
+                // de 1500 px (localAI[3] = 1 de la referencia)
+                if (NPC.timeLeft < 30) NPC.timeLeft = 30;
+                if (presa != null && NPC.Distance(presa.Center) < 1500f)
+                {
+                    _mL3 = 1;
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+                }
+                else return;
+            }
+            if (_transicionT > 0)
+            {
+                _transicionT--;
+                _ojoArde = _transicionT;
+            }
+
+            NPC.dontTakeDamage = _mAtaque < 0;
+            bool drena = Cuerpo(presa);
+
+            // EL DRENAJE DE LA DESPERACIÓN: en la fase 3 la vida se cae
+            // sola — lifeMax ÷ 5000 por t (Modo Real + GFB)
+            if (_mAtaque < 0 && NPC.life > 1 && drena)
+            {
+                const int tiempo = 5000;
+                int drenaje = NPC.lifeMax / tiempo;
+                NPC.life -= drenaje;
+                if (NPC.life < 1) NPC.life = 1;
+            }
+
+            // EL HYPER de la semilla: cada séptimo t la IA corre DOS veces
+            if (++_mHyper > HyperMax + 1)
+            {
+                _mHyper = 0;
+                _mHyperPaso = true;
+                PasoDelMutante(presa);
+                _mHyperPaso = false;
+            }
+            else if (_transicionT > 0 || true)
+            {
+                // lo que la familia lee se reescribe al final del paso
+            }
+
+            // LO QUE LA FAMILIA LEE (al final: el estado de ESTE t)
+            GiroDeEspadas = _mA3;
+            ArmaGirando = _mAtaque == 4 || _mAtaque == 13 || _mAtaque == 21;
+            EspadasValidas = (_mAtaque == 9 && !(_mL2 == 2 && _mA1 > 20))
+                          || (_mAtaque == 45 && _mA2 != 0)
+                          || (_mAtaque == 4 && false)
+                          || (_mAtaque == 46 && _mA1 <= 20);
+        }
+
+        private bool _mHyperPaso;
+
+        // ════════════════════════════════════════════════════════════════
+        //  EL CUERPO: el switch de AttackChoice (MutantBoss.cs:~490)
+        // ════════════════════════════════════════════════════════════════
+        private bool Cuerpo(Player presa)
+        {
+            switch ((int)_mAtaque)
+            {
+                // ── FASE 1 ──
+                case 0: LanzaDirectaP1(presa); break;
+                case 1: EsferasP1(); break;
+                case 2: PrepararZambullidaP1(presa); break;
+                fase1_3: case 3: ZambullidaDeOjos(presa); break;
+                case 4: PrepararEstocadaDirectaP1(presa); break;
+                case 4 + 1: EstocadaDirectaP1(presa); break;
+                case 4 + 2: MientrasEstocaP1(presa); break;
+                case 7: AcercarseP1(presa); case 7 + 1: RayosDelVacio(true); break;
+                case 9: FronteraYEspadaP1(presa); break;
+                // ── FASE 2 ──
+                case 10: TransicionP2(presa); break;
+                case 11: AcercarseP2(presa); break;
+                case 12: RayosDelVacio(false); break;
+                case 13: PrepararEstocadaPredictivaP2(presa); break;
+                case : EstocadaPredictivaP2(presa); break;
+                case 15: MientrasEstocaP2(presa); break;
+                case 7 + 9: goto case 11;    // 16: vuelve a acercarse
+                case 17: FronteraP2(presa); break;
+                case 18: _mAtaque++; break;
+                case 19: CuelgueDePilares(presa); break;
+                case 20: CuchillasEstrellaEOC(presa); break;
+                case 21: Preparar invalid: ; break;
+                case 22: EstocadaDirectaP2(presa); break;
+                case 23:
+                    if (_mA1 % 3f == 0f) _mA1++;
+                    MientrasEstocaP2(presa);
+                    break;
+                case 7 + 17: GusanosParaLaLanzaPredictiva(presa); break;
+                case 25: LanzaPredictivaP2(p登陆 } break;
+                case 25 + 1: PrepararAbanicoDeRayos(presa); break;
+        }
+        return true;
+    }
+}
