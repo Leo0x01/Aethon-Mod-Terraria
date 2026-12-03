@@ -629,18 +629,28 @@ namespace AethonMod.Content.NPCs
 
         private void SoltarSombra(Player presa)
         {
+            // v6.200 — LA CURA DEL REBAÑO: la sombra del rebaño era el
+            // proyectil del ARMA prestado (SombraPaginaProjectile — el
+            // MISMO bug de la inversión: su IA caza NPCs y mordía al
+            // propio jefe). AHORA el rebaño son los TENTÁCULOS PROPIOS
+            // (TentaculoSelladoProjectile): nacen del jefe, persiguen
+            // al JUGADOR y jamás tocan a un NPC.
             try
             {
                 int idxS = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                     NPC.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>(),
-                    (int)(NPC.damage * 0.55f), 3f, NPC.target, presa.whoAmI + 1);
-                if (idxS >= 0)
+                        <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>(),
+                    (int)(NPC.damage * 0.55f), 0f, Main.myPlayer);
+                if (idxS >= 0 && Main.projectile[idxS].ModProjectile is
+                    global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile tent)
                 {
-                    // el dios manda: la sombra persigue a SU presa
-                    Main.projectile[idxS].friendly = false;
-                    Main.projectile[idxS].hostile = true;
+                    // el dios manda: el tentáculo del rebaño orbita y caza
+                    tent.Indice = Main.rand.Next(1000);
+                    tent.Total = 1;
+                    tent.DueñoJefe = NPC.whoAmI;
+                    tent.Semilla = Main.rand.Next(1, 999999);
+                    Main.projectile[idxS].netUpdate = true;
                 }
             }
             catch (System.Exception exRegistro)
@@ -670,7 +680,7 @@ namespace AethonMod.Content.NPCs
             try
             {
                 int tipo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                    <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>();
                 int vivas = 0;
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {

@@ -4558,6 +4558,7 @@ Projectiles: {
 	// RayoConcentradoDelDiosProjectile.DisplayName: Rayo Concentrado Del Dios Projectile
 	// SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
 	// ProyectilDivinoProjectile.DisplayName: Proyectil Divino Projectile
+	// TentaculoSelladoProjectile.DisplayName: Tentaculo Sellado Projectile
 }
 
 Registro: {

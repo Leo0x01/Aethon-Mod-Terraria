@@ -1,47 +1,53 @@
 // ============================================================================
-//  AethonSelladoMotorDivino — v6.199 — EL MOTOR NUEVO: LA COREOGRAFÍA
-//  GEOMÉTRICA DE LAS SOMBRAS DE LA PÁGINA.
+//  AethonSelladoMotorDivino — v6.200 — EL MOTOR DE LAS TRES REFERENCIAS.
 //
-//  LA LETRA (la carta de la v6.199, textual en lo esencial):
-//  «borra la coreografia actual ya que se ve horrible y tiene muchos
-//   errores en sus proyectiles, entonces hagamos algo nuevo, deberia
-//   tener varias fases, estas se activaran cuando su vida llega al 66%
-//   de su vida maxima y al 33%»
-//  «en cada fase debe tener una animacion donde la camara se centra en
-//   el jefe y de su centro salen varias sombras de la pagina»
-//  «al llegar al 66% salen 5 sombras de la pagina, con su centro en el
-//   propio jefe y sus puntas moviendose como tentaculos, las usara para
-//   atacar al jugador formando espirales para atacarlo, lanzando sus
-//   sombras de la pagina y con una coreografia que sea geometrica»
-//  «al llegar al 33% de vida Aethon sellado tendra otra cinematica y
-//   animacion donde la camra se centra en el, ruge con ondas espansivas
-//   color morado y distorsionando con ondas de distorcion de un 5% el
-//   ambiente hasta terminar el rugido que dura 3 segundos y de su
-//   cuerpo salen todos los tentaculos sombra de la pagina que el
-//   jugador haya desbloqueado sumandose asi a los primeros 5 de la fase
-//   anterior, sus ataques seran mas agresivos y erraticos»
-//  «el jefe Aethon Sellado al aparecer debe hacerlo en un cumulo de
-//   bruma con los colores de la casa, morado y negro en diferentes
-//   tonos»
-//  «la IA que debe usar para ataque sera una combinacion de la IA y
-//   coreografia de [los tres jefes de referencia] […] une y mezcla las
-//   3 coreografias y las IAs con sus ataques combinados» (los PATRONES
-//   de la casa: la rueda geométrica que gira, el barrido de rayos
-//   telegráficos y la estocada predicciva — SIN nombres ajenos)
-//  «el jefe nunca puede alejarse mucho del jugador […] siempre se
-//   movera lo suficientemente rapido como para siempre estar como
-//   minimo al borde de la pantalla, el jefe nunca debe salir de la
-//   vista del jugador»
+//  LA CARTA (parafraseada): la IA de ataque debe ser la COMBINACIÓN de
+//  la IA y coreografía de LAS TRES REFERENCIAS investigadas (la wiki de
+//  cada una — el detalle con fuentes vive en
+//  tools/investigacion_referencias_v6200.md, FUERA del mod): unir y
+//  mezclar las tres coreografías con sus ataques combinados, borrar la
+//  IA actual, regenerar los proyectiles con las herramientas de la
+//  casa y vestirlo todo de NEGRO y MORADO (los colores de la casa).
 //
-//  QUÉ MUERE (la coreografía vieja, BORRADA por la carta): los 59
-//  estados del motor de la v6.195 (Estado0..Estado58), su FSM de tres
-//  archivos parciales, el drenaje de P3 y el hyper de la semilla.
+//  LA INVESTIGACIÓN (las tres fuentes, el detalle completo vive en
+//  tools/investigacion_referencias_v6200.md):
+//   · LA REFERENCIA 1 — EL CAMALEÓN SUPREMO: fase 1 con CICLO FIJO (la lanza
+//     predictiva con línea telegráfica → la espiral con puntos
+//     seguros → los 3 ojos-esbirro → las 5 embestidas → el anillo que
+//     barre un rayo → la espada); al 66,6% la TRANSICIÓN (limpia
+//     proyectiles, el sello, el aura); fase 2 con POOL ALEATORIO de 17
+//     ataques; a 1 HP la desesperación (solo rayos giratorios).
+//   · LA REFERENCIA 2 — EL DRAGÓN DE FUEGO: embestidas lentas/rápidas
+//     telegrafiadas por RUGIDO, ráfagas de bolas con homing débil, el
+//     cono de aliento + bengalas con gravedad que predicen el FUTURO,
+//     los bullet hell en patrones de estrella con el jefe
+//     INVULNERABLE teletransportado sobre la presa, los 3 anillos
+//     masivos con homing tras delay, teleport+dash; al 15% solo
+//     dashes+bullet hell para siempre.
+//   · LA REFERENCIA 3 — EL JEFE DE LA ESTRELLA: lo público es mínimo (un jefe
+//     único post-Luna EXTREMADAMENTE difícil, un arma multimodo, del
+//     autor de los jefes divinos cinematográficos) — de ahí toma la
+//     PRESENTACIÓN (cada ataque se ANUNCIA con elegancia) y el RITMO
+//     (sin respiro, todo telegrafiado pero veloz).
 //
-//  QUÉ VIVE: la vida de la tabla (VidaTotalDeidad + el incremento del
-//  grimorio), el rebaño de sombras y las iras de la casa (en
-//  AethonSellado.cs), el Arsenal Divino (los proyectiles del dios —
-//  AHORA al servicio de la coreografía geométrica) y el dibujo entero
-//  del cuerpo (el libro con su anillo solar, en AethonSellado.cs).
+//  LA MEZCLA (la IA ÚNICA que une las tres):
+//   · FASE 1 (100→66%): el CICLO FIJO de la referencia 1 con los ataques del
+//     dragón — lanza predictiva telegráfica, la ráfaga homing, la
+//     espiral con puntos seguros, los 3 ojos, el aliento con bengalas.
+//   · FASE 2 (66→33%): la transición cinematográfica (los tentáculos
+//     del 66% de la carta) y el POOL ALEATORIO de la referencia 1 con los
+//     ataques mezclados: las 5 embestidas, el anillo con el rayo, el
+//     bullet hell de estrella (invulnerable, teleport), los
+//     tentáculos que cierran, la estrella de 8 puntas.
+//   · FASE 3 (33→0%): la desesperación combinada — el rugido de la
+//     carta (3 s, ondas moradas, distorsión 5%), TODOS los tentáculos
+//     que el jugador haya desbloqueado, y el final de las referencias 1+2:
+//     teleport+dash, el bullet hell de estrella, los anillos masivos,
+//     el rayo giratorio — TODO más rápido y errático, hasta el final.
+//  Todo NEGRO y MORADO (los colores de la casa): los proyectiles del
+//  Arsenal con SU tinte ya morado + los tentáculos propios
+//  (TentaculoSelladoProjectile — la cura del bug: nacen DEL JEFE,
+//  persiguen AL JUGADOR, jamás al revés).
 // ============================================================================
 
 using Microsoft.Xna.Framework;
@@ -54,62 +60,51 @@ namespace AethonMod.Content.NPCs
 {
     public partial class AethonSellado
     {
-        /// <summary>¿ESTE extremo manda la lógica? (host o SP — la casa)</summary>
-        private static bool EsHost => Main.netMode != NetmodeID.MultiplayerClient;
+        // ════════════════════════════════════════════════════════════
+        //  LOS ATAQUES DE LA MEZCLA (la numeración del pool)
+        // ════════════════════════════════════════════════════════════
+        private const byte A_LANZA_PREDICTIVA = 0;   // ref. 1: la lanza al punto FUTURO con línea telegráfica
+        private const byte A_RAFAGA_HOMING = 1;      // dragón: la ráfaga de esferas con homing débil
+        private const byte A_ESPIRAL_SEGURA = 2;     // ref. 1: la espiral con los puntos seguros
+        private const byte A_TRES_OJOS = 3;          // ref. 1: 3/6 ojos-esbirro que persiguen
+        private const byte A_ALIENTO_BENGALAS = 4;   // dragón: el cono + las bengalas con gravedad que predicen
+        private const byte A_CINCO_EMBESTIDAS = 5;   // refs. 1+2: 5 (7 en f3) embestidas anunciadas
+        private const byte A_ANILLO_RAYO = 6;        // ref. 1: el anillo de esferas que barre el rayo
+        private const byte A_BULLET_ESTRELLA = 7;    // dragón: teleport + invulnerable + estrella que se abre
+        private const byte A_TENTACULOS_CIERRAN = 8; // la carta: los tentáculos se lanzan en hélice sobre la presa
+        private const byte A_ESTRELLA_OCHO = 9;      // ref. 1: la estrella de 8 puntas que converge
+        private const byte A_ANILLOS_MASIVOS = 10;   // dragón: 3 anillos masivos con homing tras delay
+        private const byte A_TELEPORT_DASH = 11;     // dragón: teleport + la embestida rápida
+        private const byte A_RAYO_GIGANTE = 12;      // ref. 1 (f3): el rayo que persigue girando
+        private const byte A_REPOSO = 13;            // la pausa elegante (la referencia 3) que anuncia
 
-        // ── EL CONTRATO PÚBLICO CON EL ARSENAL (el dibujo de los
-        //    proyectiles del dios los lee — la coreografía nueva los
-        //    mantiene vivos con SU semántica) ──
-        /// <summary>La semilla suprema: SIEMPRE (la casa juega a tope).</summary>
+        // ── EL ESTADO ──
+        private byte _mAtaque = A_REPOSO;
+        private int _mPaso;
+        private int _mFaseVida = 1;        // 1 · 2 · 3
+        private int _mRugido;
+        private int _mTentaculos;
+        private int _mGolpeActual;         // el contador de las 5 embestidas
+        private Vector2 _mPuntoFuturo;
+        private float _mAnguloEspiral;
+
+        // ── EL CONTRATO PÚBLICO CON EL ARSENAL (su dibujo lo lee) ──
         public const bool SemillaSecreta = true;
-        /// <summary>El tope del hyper (la aceleración de la fase 3).</summary>
         public const int HyperMax = 5;
-        /// <summary>El centro de la arena (el jefe mismo — la rueda).</summary>
         public static Vector2 ArenaDivina = Vector2.Zero;
-        /// <summary>El giro de las espadas del anillo (el dibujo del Arsenal).</summary>
         public static float GiroDeEspadas = 0f;
-        /// <summary>¿Hay anillo de espadas vivo? (el dibujo).</summary>
         public static bool EspadasValidas = false;
-        /// <summary>¿El arma del anillo está girando? (el dibujo).</summary>
         public static bool ArmaGirando = false;
-        /// <summary>El estado actual del motor (el modo nuevo: 0 rueda ·
-        /// 1 telégrafo · 2 estocada · 3 espiral · 4 reposo — el Arsenal
-        /// lo lee para SUS ceremonias).</summary>
         public static int EstadoDivino = 0;
 
-        // ════════════════════════════════════════════════════════════
-        //  LOS PATRONES DE LOS TRES JEFES DE REFERENCIA (mezclados)
-        //  — sin nombres ajenos: son los TRES MODOS que la nueva IA
-        //  combina y encadena (la letra: «une y mezcla las 3
-        //  coreografias y las IAs usadas en esos 3 jefes»):
-        //   · RUEDA:  el jefe orbita a la presa en un círculo perfecto
-        //     disparando su arsenal por las ranuras de la rueda (la
-        //     geometría pura — ataques en abanico a cada 30°).
-        //   · TELÉGRAFO: líneas finas de aviso que se engrosan en
-        //     muros de rayos (el barrido sectorial del haz).
-        //   · ESTOCADA: el jefe marca el PUNTO FUTURO de la presa
-        //     (posición + velocidad × anticipación) y se lanza en
-        //     línea recta atravesándolo (la predicción).
-        //  El encadenado es GEOMÉTRICO: rueda → telégrafo → estocada →
-        //  (fase 2+) espiral de sombras → rueda… con pausas de
-        //  reposicionamiento SIEMPRE a la vista de la presa.
-        // ════════════════════════════════════════════════════════════
-        private const byte MODO_RUEDA = 0;
-        private const byte MODO_TELEGRAFO = 1;
-        private const byte MODO_ESTOCADA = 2;
-        private const byte MODO_ESPIRAL = 3;      // (fase 2+): lanza SUS sombras de la página
-        private const byte MODO_REPOSICIONAR = 4; // el reposo geométrico: SIEMPRE visible
+        /// <summary>La señal de distorsión del rugido (0..0.05 — la pantalla ondula).</summary>
+        public static float RugidoSelladoDistorsion;
+        /// <summary>El reloj del rugido vivo (la válvula de seguridad lo lee).</summary>
+        public static int RugidoSelladoActivo;
 
-        // ── EL ESTADO DEL MOTOR NUEVO (todo por el campo _mDato y ai[1]) ──
-        private byte _mModo = MODO_RUEDA;
-        private int _mPaso;                // el reloj del modo actual
-        private int _mFaseVida = 1;        // 1 (100-66%) · 2 (66-33%) · 3 (33-0%)
-        private int _mRugido;              // el reloj del rugido del 33%
-        private Vector2 _mPuntoEstocada;
-        private float _mAnguloRueda;
-        private int _mTentaculos = 0;      // los tentáculos del jefe (5 en f2 · +los del jugador en f3)
+        private static bool EsHost => Main.netMode != NetmodeID.MultiplayerClient;
 
-        // ── LA VIDA (la tabla de la casa — sin tocar) ──
+        // ── LA VIDA (la tabla de la casa — intacta) ──
         private int VidaTotalDeidad()
         {
             if (SemillaSecreta && Main.zenithWorld) return 100_000_000;
@@ -132,80 +127,119 @@ namespace AethonMod.Content.NPCs
         }
 
         // ════════════════════════════════════════════════════════════
-        //  EL PASO NUEVO — el corazón que reemplaza a PasoDelDivino
+        //  EL PASO — el corazón (reemplaza TODO el motor de la v6.199)
         // ════════════════════════════════════════════════════════════
         private void PasoDelDivino(Player presa)
         {
-            if (!EsHost) { PasoCliente(presa); return; }
+            // el contrato con el Arsenal (su dibujo)
+            EstadoDivino = _mAtaque;
+            ArenaDivina = NPC.Center;
+            GiroDeEspadas += 0.06f;
+            EspadasValidas = _mTentaculos > 0;
+            ArmaGirando = _mAtaque == A_CINCO_EMBESTIDAS || _mAtaque == A_TELEPORT_DASH;
+            RugidoSelladoActivo = _mRugido;
 
-            // (1) LA FASE POR VIDA (la letra: 66% y 33%)
+            // (1) LOS UMBRALES DE LA CARTA: 66% y 33% — cada cine UNA vez
             float frac = NPC.lifeMax > 0 ? (float)NPC.life / NPC.lifeMax : 1f;
             if (_mFaseVida == 1 && frac <= 0.66f) { _mFaseVida = 2; EntrarCineFase(presa, 2); return; }
             if (_mFaseVida == 2 && frac <= 0.33f) { _mFaseVida = 3; EntrarCineFase(presa, 3); return; }
 
-            // (2) EL RUGIDO DEL 33% (la letra: dura 3 segundos, ondas
-            //     moradas + distorsión 5% — el jefe NO ataca mientras ruge)
-            RugidoSelladoActivo = _mRugido;
-            if (_mRugido > 0)
-            {
-                _mRugido--;
-                PasoRugido(presa);
-                return;
-            }
+            // (2) EL RUGIDO DEL 33% (la carta: 3 segundos exactos)
+            if (_mRugido > 0) { PasoRugido(presa); return; }
 
-            // (3) EL MODO ACTUAL
+            // (3) EL CUERPO
             NPC.dontTakeDamage = false;
             NPC.direction = NPC.spriteDirection = NPC.Center.X < presa.Center.X ? 1 : -1;
-            // el contrato con el Arsenal: el estado vivo (el dibujo lee)
-            EstadoDivino = _mModo;
-            ArenaDivina = NPC.Center;
-            GiroDeEspadas += 0.06f;      // el anillo gira SIEMPRE (su dibujo)
-            EspadasValidas = _mTentaculos > 0;
-            ArmaGirando = _mModo == MODO_RUEDA;
-            switch (_mModo)
+            switch (_mAtaque)
             {
-                case MODO_RUEDA: PasoRueda(presa); break;
-                case MODO_TELEGRAFO: PasoTelegrafo(presa); break;
-                case MODO_ESTOCADA: PasoEstocada(presa); break;
-                case MODO_ESPIRAL: PasoEspiralSombras(presa); break;
-                case MODO_REPOSICIONAR: PasoReposicionar(presa); break;
+                case A_LANZA_PREDICTIVA: PasoLanzaPredictiva(presa); break;
+                case A_RAFAGA_HOMING: PasoRafagaHoming(presa); break;
+                case A_ESPIRAL_SEGURA: PasoEspiralSegura(presa); break;
+                case A_TRES_OJOS: PasoTresOjos(presa); break;
+                case A_ALIENTO_BENGALAS: PasoAlientoBengalas(presa); break;
+                case A_CINCO_EMBESTIDAS: PasoCincoEmbestidas(presa); break;
+                case A_ANILLO_RAYO: PasoAnilloRayo(presa); break;
+                case A_BULLET_ESTRELLA: PasoBulletEstrella(presa); break;
+                case A_TENTACULOS_CIERRAN: PasoTentaculosCierran(presa); break;
+                case A_ESTRELLA_OCHO: PasoEstrellaOcho(presa); break;
+                case A_ANILLOS_MASIVOS: PasoAnillosMasivos(presa); break;
+                case A_TELEPORT_DASH: PasoTeleportDash(presa); break;
+                case A_RAYO_GIGANTE: PasoRayoGigante(presa); break;
+                case A_REPOSO: PasoReposo(presa); break;
             }
             _mPaso++;
 
-            // (4) LA LEY DE LA VISTA (la letra: el jefe JAMÁS sale de la
-            //     pantalla de la presa): tras el paso del modo, si quedó
-            //     más allá del borde, se CALZA al borde con velocidad
-            //     suficiente — siempre visible, siempre alcanzable.
+            // (4) LA LEY DE LA VISTA (la carta: jamás fuera de pantalla)
             MantenerseVisible(presa);
 
-            // (5) LOS TENTÁCULOS VIVEN (los de la cinemática: les marcan
-            //     el ritmo y el rumbo a la presa)
+            // (5) LA CORONA VIVE (los tentáculos propios — renace si cayó)
             DirigirTentaculos(presa);
-        }
-
-        // ── EL CLIENTE (solo sigue: el host manda) ──
-        private void PasoCliente(Player presa)
-        {
-            // el cliente no corre la lógica: dibuja lo que la red dicta
-            DirigirTentaculos(presa);
-            MantenerseVisible(presa);
         }
 
         // ════════════════════════════════════════════════════════════
-        //  LA CINEMÁTICA DE FASE (la letra: la cámara se centra en el
-        //  jefe y de su centro salen las sombras de la página)
+        //  EL ENCADENADO — el orden de las tres referencias
+        // ════════════════════════════════════════════════════════════
+        private void SiguienteAtaque(Player presa)
+        {
+            _mPaso = 0;
+            _mGolpeActual = 0;
+            byte eleccion;
+            if (_mFaseVida == 1)
+            {
+                // EL CICLO FIJO (la referencia 1 en fase 1, con los ataques del dragón)
+                eleccion = _mAtaque switch
+                {
+                    A_REPOSO => A_LANZA_PREDICTIVA,
+                    A_LANZA_PREDICTIVA => A_RAFAGA_HOMING,
+                    A_RAFAGA_HOMING => A_ESPIRAL_SEGURA,
+                    A_ESPIRAL_SEGURA => A_TRES_OJOS,
+                    A_TRES_OJOS => A_ALIENTO_BENGALAS,
+                    A_ALIENTO_BENGALAS => A_CINCO_EMBESTIDAS,
+                    A_CINCO_EMBESTIDAS => A_ANILLO_RAYO,
+                    _ => A_REPOSO,
+                };
+            }
+            else if (_mFaseVida == 2)
+            {
+                // EL POOL ALEATORIO (la referencia 1 en fase 2 + el dragón)
+                byte[] pool = _mTentaculos > 0
+                    ? new byte[] { A_LANZA_PREDICTIVA, A_RAFAGA_HOMING, A_ESPIRAL_SEGURA, A_TRES_OJOS,
+                        A_ALIENTO_BENGALAS, A_CINCO_EMBESTIDAS, A_ANILLO_RAYO, A_BULLET_ESTRELLA,
+                        A_TENTACULOS_CIERRAN, A_ESTRELLA_OCHO, A_ANILLOS_MASIVOS, A_TELEPORT_DASH }
+                    : new byte[] { A_LANZA_PREDICTIVA, A_RAFAGA_HOMING, A_ESPIRAL_SEGURA, A_TRES_OJOS,
+                        A_ALIENTO_BENGALAS, A_CINCO_EMBESTIDAS, A_ANILLO_RAYO, A_BULLET_ESTRELLA,
+                        A_ESTRELLA_OCHO, A_ANILLOS_MASIVOS, A_TELEPORT_DASH };
+                do { eleccion = pool[Main.rand.Next(pool.Length)]; }
+                while (eleccion == _mAtaque && pool.Length > 1);
+            }
+            else
+            {
+                // LA DESESPERACIÓN (la referencia 2 al 15% + la referencia 1 a 1 HP):
+                // solo lo letal, todo más rápido (errático — la carta)
+                byte[] pool = _mTentaculos > 0
+                    ? new byte[] { A_TELEPORT_DASH, A_BULLET_ESTRELLA, A_ANILLOS_MASIVOS,
+                        A_RAYO_GIGANTE, A_TENTACULOS_CIERRAN, A_CINCO_EMBESTIDAS }
+                    : new byte[] { A_TELEPORT_DASH, A_BULLET_ESTRELLA, A_ANILLOS_MASIVOS,
+                        A_RAYO_GIGANTE, A_CINCO_EMBESTIDAS };
+                do { eleccion = pool[Main.rand.Next(pool.Length)]; }
+                while (eleccion == _mAtaque && pool.Length > 1);
+            }
+            _mAtaque = eleccion;
+            NPC.netUpdate = true;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        //  LOS CINES DE FASE (la carta) — cámara, bruma, tentáculos, rugido
         // ════════════════════════════════════════════════════════════
         private void EntrarCineFase(Player presa, int fase)
         {
-            _mModo = MODO_REPOSICIONAR; _mPaso = 0;
+            _mAtaque = A_REPOSO; _mPaso = 0;
             NPC.velocity = Vector2.Zero;
             NPC.netUpdate = true;
-            AnunciarFaseDivina(fase);   // el anuncio de la casa (texto + rugido + telón)
+            AnunciarFaseDivina(fase);
             if (!Main.dedServ)
             {
-                // LA CÁMARA EN EL JEFE (la casa: CamaraCine.Enfocar)
                 global::AethonMod.Content.Coreografia.CamaraCine.Enfocar(NPC.Center, fase == 2 ? 2.2f : 3.4f);
-                // LA BRUMA DE LA CASA (morado y negro en distintos tonos)
                 for (int k = 0; k < (fase == 2 ? 30 : 46); k++)
                     global::AethonMod.Content.VFX.SombrasLib.Bruma(NPC.Center + new Vector2(
                         Main.rand.NextFloat(-90f, 90f), Main.rand.NextFloat(-110f, 60f)),
@@ -215,326 +249,478 @@ namespace AethonMod.Content.NPCs
 
             if (fase == 2)
             {
-                // EL 66%: CINCO SOMBRAS DE LA PÁGINA del centro del jefe
-                // (la letra) — nacen como brazos del CUERPO del dios
+                // EL 66%: LOS 5 TENTÁCULOS (la carta) — nacen del CENTRO del jefe
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
             }
             else
             {
-                // EL 33%: EL RUGIDO (3 s) — al terminar salen TODOS los
-                // tentáculos de la página que el jugador haya
-                // desbloqueado (los 5 de la fase 2 se conservan)
-                _mRugido = 180;   // 3 segundos
+                // EL 33%: EL RUGIDO (3 s) — al terminar nacen TODOS
+                _mRugido = 180;
             }
         }
 
-        // ── EL RUGIDO: ondas expansivas moradas + distorsión 5% ──
         private void PasoRugido(Player presa)
         {
             NPC.velocity *= 0.90f;
-            NPC.Center = Vector2.Lerp(NPC.Center,
-                presa.Center + new Vector2(0f, -260f), 0.03f);
+            NPC.Center = Vector2.Lerp(NPC.Center, presa.Center + new Vector2(0f, -260f), 0.03f);
             if (!Main.dedServ)
             {
-                // LAS ONDAS EXPANSIVAS MORADAS (una cada 20 t, creciendo)
                 if (_mRugido % 20 == 0)
                 {
                     int generacion = 9 - _mRugido / 20;
-                    global::AethonMod.Content.VFX.SombrasLib.Bruma(NPC.Center, 70f + generacion * 46f, 0.8f,
-                        Main.GlobalTimeWrappedHourly, 700 + generacion);
-                    // LA SACUDIDA crece con el rugido
+                    global::AethonMod.Content.VFX.SombrasLib.Bruma(NPC.Center,
+                        70f + generacion * 46f, 0.8f, Main.GlobalTimeWrappedHourly, 700 + generacion);
                     Main.screenPosition += new Vector2(
                         Main.rand.NextFloat(-6f, 6f), Main.rand.NextFloat(-6f, 6f))
                         * (1f - _mRugido / 180f);
                 }
-                // LA DISTORSIÓN DEL 5%: el tinte violáceo del ambiente
-                // (el PostProcessStack del agujero ya tiñe; aquí la señal
-                // de rugido la profundiza — la casa reusa su motor)
-                // crece CON el rugido (0 → 5% en la mitad) y decae al final
-                float avance = 1f - _mRugido / 180f;   // 0 → 1
-                RugidoSelladoDistorsion = 0.05f * (avance < 0.5f
-                    ? avance * 2f                      // la subida
-                    : (1f - avance) * 2f);             // la bajada (a 0 al terminar)
+                // LA CAMPANA (sube a 5% y baja a 0 — la cura del bug de la v6.199)
+                float avance = 1f - _mRugido / 180f;
+                RugidoSelladoDistorsion = 0.05f * (avance < 0.5f ? avance * 2f : (1f - avance) * 2f);
             }
-            if (_mRugido == 1)
+            _mRugido--;
+            if (_mRugido == 0)
             {
-                // AL TERMINAR EL RUGIDO: todos los tentáculos que el
-                // jugador haya desbloqueado (la letra)
+                // AL TERMINAR: todos los tentáculos desbloqueados (la carta)
                 int nivel = Systems.DespertarGrimorio.NivelDe(presa);
-                int extra = System.Math.Max(0, System.Math.Min(nivel - 5, 10));  // hasta 10 más
+                int extra = System.Math.Max(0, System.Math.Min(nivel - 5, 10));
                 _mTentaculos = 5 + extra;
                 NacerTentaculos(presa, _mTentaculos);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
-                // y la pelea se vuelve AGRESIVA y ERRÁTICA (fase 3):
-                // el encadenado elige modo AL AZAR con pausas cortas
                 NPC.netUpdate = true;
             }
         }
 
-        /// <summary>La señal de distorsión del rugido (la lee el dibujo:
-        /// el tinte violáceo del ambiente — 5% al pico, 0 al terminar).
-        /// El OndaSystem la decae sola si el jefe se apaga.</summary>
-        public static float RugidoSelladoDistorsion;
-
-        /// <summary>¿El rugido está sonando ahora? (el reloj vivo — la
-        /// válvula del OndaSystem lo lee para apagar la distorsión si el
-        /// dios desaparece a mitad del rugido).</summary>
-        public static int RugidoSelladoActivo;
-
-        // ── EL NACIMIENTO DE LOS TENTÁCULOS (sombras de la página del
-        //    CENTRO del jefe — la letra: «con su centro en el propio
-        //    jefe y sus puntas moviendose como tentaculos») ──
+        // ── LOS TENTÁCULOS PROPIOS (TentaculoSelladoProjectile — la
+        //    cura del bug de la v6.199: NACEN DEL JEFE, PERSIGUEN AL
+        //    JUGADOR — el proyectil del arma prestado NO se usa más) ──
         private void NacerTentaculos(Player presa, int cuantos)
         {
             if (!EsHost) return;
             int tipo = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>();
             int semilla = Main.rand.Next(1, 999999);
             for (int i = 0; i < cuantos; i++)
             {
                 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                    NPC.Center, Vector2.Zero, tipo,
-                    (int)(NPC.damage * 0.45f), 3f, NPC.target, 0f, 0f, 0f);
+                    NPC.Center, Vector2.Zero, tipo, DañoDivino(0.45f), 0f, Main.myPlayer);
                 if (idx >= 0 && idx < Main.maxProjectiles &&
                     Main.projectile[idx].ModProjectile is
-                        global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile sombra)
+                        global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile tent)
                 {
-                    Main.projectile[idx].hostile = true;
-                    Main.projectile[idx].friendly = false;
-                    sombra.DanoHeredado = 0;         // la mordida del dios (su daño propio)
-                    sombra.DeDespertar = false;
-                    sombra.AnclaSombra = NPC.Center;  // la raíz: el CENTRO del jefe
-                    sombra.IndiceBrazo = i;
-                    sombra.TotalBrazos = cuantos;
-                    sombra.SemillaBrazos = semilla;
-                    Main.projectile[idx].timeLeft = 60 * 60 * 20;   // viven con la fase
+                    tent.Indice = i;
+                    tent.Total = cuantos;
+                    tent.DueñoJefe = NPC.whoAmI;
+                    tent.Semilla = semilla;
                     Main.projectile[idx].netUpdate = true;
                 }
             }
         }
 
-        // ── EL MANDO DE LOS TENTÁCULOS: sus puntas se mueven como
-        //    tentáculos (hélice alrededor del jefe) y ATRAPAN a la
-        //    presa (la letra: formando espirales para atacarlo) ──
         private void DirigirTentaculos(Player presa)
         {
             if (_mTentaculos <= 0) return;
+            // la corona la lleva cada tentáculo (su IA orbital propia);
+            // aquí solo el RENACIMIENTO si la corona murió sola
             int tipo = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
-            int N = _mTentaculos;
-            float agresivo = _mFaseVida >= 3 ? 1.35f : 1f;   // f3: erráticos y agresivos
+                <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>();
+            int vivos = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p == null || !p.active || p.type != tipo || !p.hostile) continue;
-                if (p.ModProjectile is not
-                    global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile sombra) continue;
-                if (sombra.TotalBrazos != N) continue;   // no son los del jefe
-                // LA PUNTA: órbita helicoidal alrededor del jefe que
-                // RESPIRA hacia la presa (geometría: ángulo i·2π/N girando)
-                float k = System.Math.Clamp(sombra.IndiceBrazo, 0, N - 1);
-                float ang = k * 6.2831853f / N + Main.GlobalTimeWrappedHourly * 0.9f * agresivo;
-                float radio = (150f + 60f * System.MathF.Sin(Main.GlobalTimeWrappedHourly * 0.7f + k))
-                    * agresivo;
-                Vector2 punta = NPC.Center + new Vector2(System.MathF.Cos(ang), System.MathF.Sin(ang)) * radio;
-                // la presa ATRAE la punta (el tentáculo cae sobre ella)
-                Vector2 hacia = presa.Center - punta;
-                punta += hacia * (_mFaseVida >= 3 ? 0.35f : 0.22f);
-                // pisa SUAVEMENTE (el proyectil dibuja su cadena de tinta
-                // del ancla a la punta — su propio motor)
-                p.Center = Vector2.Lerp(p.Center, punta, 0.12f);
-                p.rotation = (presa.Center - p.Center).ToRotation();
-                sombra.AnclaSombra = NPC.Center;   // la raíz sigue al jefe
+                if (p != null && p.active && p.type == tipo) vivos++;
             }
+            if (vivos == 0 && _mRugido == 0 && NPC.life > NPC.lifeMax * 0.10f && EsHost)
+                NacerTentaculos(presa, _mTentaculos);
         }
 
         // ════════════════════════════════════════════════════════════
-        //  LOS MODOS (los patrones de los tres jefes, mezclados)
+        //  LOS ATAQUES (la mezcla — cada uno con su referencia)
         // ════════════════════════════════════════════════════════════
 
-        // ── LA RUEDA: orbita a la presa y dispara el arsenal en abanico ──
-        private void PasoRueda(Player presa)
-        {
-            float duracion = _mFaseVida >= 3 ? 240 : 300;
-            float radio = 420f;
-            _mAnguloRueda += (_mFaseVida >= 3 ? 0.030f : 0.022f);
-            Vector2 anillo = presa.Center + new Vector2(
-                System.MathF.Cos(_mAnguloRueda), System.MathF.Sin(_mAnguloRueda) * 0.62f) * radio;
-            NPC.velocity = (anillo - NPC.Center) * 0.10f;
-            // EL ABANICO: cada 60 t, 12 proyectiles en círculo (geometría)
-            if (_mPaso > 40 && _mPaso % 60 == 0 && EsHost)
-            {
-                Engendrar(NPC.Center, Vector2.Zero,
-                    global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Esfera, DañoDivino(0.8f), 0f, 0f);
-                int rayos = _mFaseVida >= 3 ? 16 : 12;
-                for (int a = 0; a < rayos; a++)
-                {
-                    float ang = a * 6.2831853f / rayos + _mPaso * 0.02f;
-                    Vector2 vel = ang.ToRotationVector2() * 11f;
-                    Engendrar(NPC.Center, vel, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica,
-                        DañoDivino(0.6f), 0f, 0f);
-                }
-            }
-            if (_mPaso >= duracion) SiguienteModo(presa);
-        }
-
-        // ── EL TELÉGRAFO: líneas de aviso que se vuelven muros de rayos ──
-        private void PasoTelegrafo(Player presa)
-        {
-            // (a) el aviso: QUIETO, lejos, marcando 3 rumbos
-            if (_mPaso < 60)
-            {
-                Vector2 puesto = presa.Center + new Vector2(
-                    NPC.Center.X < presa.Center.X ? -520f : 520f, -160f);
-                NPC.velocity = (puesto - NPC.Center) * 0.08f;
-                if (_mPaso == 30 && EsHost)
-                    Engendrar(NPC.Center, Vector2.Zero, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Rayo,
-                        DañoDivino(1f), 0f, 0f);   // el rayo telegráfico (su motor dibuja el aviso)
-            }
-            // (b) EL BARRIDO: 3 muros de esferas en sectores de 30°
-            else if (_mPaso < 150 && _mPaso % 15 == 0 && EsHost)
-            {
-                int sector = (_mPaso - 60) / 15;
-                for (int s = 0; s < 5; s++)
-                {
-                    float ang = (sector * 0.16f) + s * 6.2831853f / 12;
-                    Vector2 vel = ang.ToRotationVector2() * (13f + _mFaseVida * 2f);
-                    Engendrar(NPC.Center, vel, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica,
-                        DañoDivino(0.55f), 0f, 0f);
-                }
-            }
-            else if (_mPaso >= 150) SiguienteModo(presa);
-        }
-
-        // ── LA ESTOCADA: marca el punto FUTURO de la presa y la atraviesa ──
-        private void PasoEstocada(Player presa)
-        {
-            if (_mPaso == 0)
-            {
-                // LA PREDICCIÓN: posición + velocidad × anticipación
-                _mPuntoEstocada = presa.Center + presa.velocity * 26f;
-                NPC.velocity *= 0.5f;
-            }
-            else if (_mPaso < 36)
-            {
-                // la carga: retrocede mirando el punto
-                Vector2 atras = _mPuntoEstocada + (_mPuntoEstocada - NPC.Center).SafeNormalize(-Vector2.UnitY) * -140f;
-                NPC.velocity = Vector2.Lerp(NPC.velocity, (atras - NPC.Center) * 0.05f, 0.2f);
-            }
-            else if (_mPaso == 36)
-            {
-                Vector2 rumbo = (_mPuntoEstocada - NPC.Center).SafeNormalize(Vector2.UnitX);
-                NPC.velocity = rumbo * (_mFaseVida >= 3 ? 34f : 26f);
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.ForceRoarPitched.WithPitchOffset(-0.3f), NPC.Center);
-                if (EsHost)
-                    for (int s = 0; s < 4; s++)
-                    {
-                        Vector2 vel = NPC.velocity.RotatedBy((s - 1.5f) * 0.14f) * 0.85f;
-                        Engendrar(NPC.Center, vel, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Lanza,
-                            DañoDivino(0.9f), 0f, 0f);
-                    }
-            }
-            else if (_mPaso > 36)
-            {
-                NPC.velocity *= 0.985f;
-                if (_mPaso >= 100) SiguienteModo(presa);
-            }
-        }
-
-        // ── LA ESPIRAL DE SOMBRAS (fase 2+): LANZA sus tentáculos como
-        //    látigos en espiral contra la presa (la letra: «formando
-        //    espirales para atacarlo, lanzando sus sombras de la pagina») ──
-        private void PasoEspiralSombras(Player presa)
-        {
-            if (_mPaso == 20 && EsHost)
-            {
-                // LOS TENTÁCULOS SE LANZAN: cada uno con su ángulo, en
-                // hélice hacia la presa (la geometría de la espiral)
-                int tipo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
-                int N = System.Math.Max(1, _mTentaculos);
-                int lanzados = 0;
-                for (int i = 0; i < Main.maxProjectiles && lanzados < N; i++)
-                {
-                    Projectile p = Main.projectile[i];
-                    if (p == null || !p.active || p.type != tipo || !p.hostile) continue;
-                    if (p.ModProjectile is not
-                        global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile sombra) continue;
-                    if (sombra.TotalBrazos != _mTentaculos) continue;
-                    // el látigo: la punta se suelta hacia la presa en espiral
-                    float ang = lanzados * 6.2831853f / N;
-                    Vector2 destino = presa.Center + ang.ToRotationVector2() * 130f;
-                    p.velocity = (destino - p.Center).SafeNormalize(Vector2.UnitX)
-                        * (16f + 6f * _mFaseVida);
-                    // tras el látigo, DirigirTentaculos los re-ordena
-                    lanzados++;
-                }
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.2f), NPC.Center);
-            }
-            if (_mPaso >= 90) SiguienteModo(presa);
-        }
-
-        // ── EL REPOSO GEOMÉTRICO: flota sobre la presa, SIEMPRE a la vista ──
-        private void PasoReposicionar(Player presa)
+        // ── EL REPOSO ELEGANTE (la referencia 3): flota, respira, anuncia ──
+        private void PasoReposo(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(
                 System.MathF.Sin(Main.GlobalTimeWrappedHourly * 0.6f) * 180f, -280f);
             NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.06f, 0.15f);
-            if (_mPaso >= (_mFaseVida >= 3 ? 45 : 70)) SiguienteModo(presa);
+            if (_mPaso >= (_mFaseVida >= 3 ? 40 : 66)) SiguienteAtaque(presa);
         }
 
-        // ── EL ENCADENADO: geométrico y determinista en f1/f2, ERRÁTICO
-        //    (al azar) en f3 (la letra: «mas agresivos y erraticos») ──
-        private void SiguienteModo(Player presa)
+        // ── LA LANZA PREDICTIVA (ref. 1): la línea fina que anuncia,
+        //    luego 2-4 lanzas al punto FUTURO de la presa ──
+        private void PasoLanzaPredictiva(Player presa)
         {
-            _mPaso = 0;
-            if (_mFaseVida >= 3)
+            if (_mPaso == 0)
             {
-                // f3: el azar manda (errático) — pero JAMÁS dos modos iguales seguidos
-                byte[] opciones = _mTentaculos > 0
-                    ? new byte[] { MODO_RUEDA, MODO_TELEGRAFO, MODO_ESTOCADA, MODO_ESPIRAL }
-                    : new byte[] { MODO_RUEDA, MODO_TELEGRAFO, MODO_ESTOCADA };
-                byte eleccion;
-                do { eleccion = opciones[Main.rand.Next(opciones.Length)]; }
-                while (eleccion == _mModo && opciones.Length > 1);
-                _mModo = eleccion;
+                _mPuntoFuturo = presa.Center + presa.velocity * 26f;
+                NPC.velocity *= 0.4f;
+                // EL TELEGRAPH: la línea fina (nuestra Marca del Arsenal)
+                Engendrar(NPC.Center, (_mPuntoFuturo - NPC.Center).SafeNormalize(Vector2.UnitX),
+                    global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Marca, DañoDivino(0.5f), 90f);
+            }
+            else if (_mPaso > 30 && _mPaso % 22 == 0 && _mPaso < 30 + 22 * 4)
+            {
+                _mPuntoFuturo = presa.Center + presa.velocity * 26f;   // re-predice
+                Vector2 vel = (_mPuntoFuturo - NPC.Center).SafeNormalize(Vector2.UnitX) * 15f;
+                Engendrar(NPC.Center, vel, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Lanza, DañoDivino(1f), 0f);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.2f), NPC.Center);
+            }
+            else if (_mPaso >= 130) SiguienteAtaque(presa);
+        }
+
+        // ── LA RÁFAGA HOMING (dragón): ráfagas de esferas con giro que
+        //    se apaga (el homing débil del Arsenal) ──
+        private void PasoRafagaHoming(Player presa)
+        {
+            Vector2 puesto = presa.Center + new Vector2(
+                NPC.Center.X < presa.Center.X ? -460f : 460f, -140f);
+            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.07f, 0.12f);
+            if (_mPaso > 20 && _mPaso % 40 == 0 && _mPaso < 160)
+            {
+                for (int k = 0; k < 7; k++)
+                {
+                    float ang = (presa.Center - NPC.Center).ToRotation() + (k - 3) * 0.14f;
+                    // la Esfera del Arsenal: rapidez + modificador de giro con signo
+                    Engendrar(NPC.Center, ang.ToRotationVector2() * 9f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Esfera, DañoDivino(0.6f), 9f, 0.030f * ((k % 2 == 0) ? 1f : -1f));
+                }
+            }
+            if (_mPaso >= 200) SiguienteAtaque(presa);
+        }
+
+        // ── LA ESPIRAL SEGURA (ref. 1): espirales de esferas con los
+        //    PUNTOS SEGUROS que rotan ──
+        private void PasoEspiralSegura(Player presa)
+        {
+            NPC.velocity *= 0.94f;
+            _mAnguloEspiral += 0.055f;
+            if (_mPaso > 15 && _mPaso % 9 == 0 && _mPaso < 150)
+            {
+                int brazos = 4;
+                for (int b = 0; b < brazos; b++)
+                {
+                    float ang = _mAnguloEspiral + b * 6.2831853f / brazos;
+                    // el hueco entre brazos = el punto seguro (la geometría de la referencia 1)
+                    Engendrar(NPC.Center, ang.ToRotationVector2() * 8.5f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.5f), 8.5f, 0.02f);
+                }
+            }
+            if (_mPaso >= 180) SiguienteAtaque(presa);
+        }
+
+        // ── LOS TRES OJOS (ref. 1): 3 (f1) / 6 (f2+) ojos-esbirro ──
+        private void PasoTresOjos(Player presa)
+        {
+            NPC.velocity *= 0.92f;
+            int cuantos = _mFaseVida >= 2 ? 6 : 3;
+            if (_mPaso == 10)
+            {
+                for (int o = 0; o < cuantos; o++)
+                {
+                    float ang = o * 6.2831853f / cuantos;
+                    // el Ojo cazador del Arsenal (ai[1]=1: persigue)
+                    Engendrar(NPC.Center + ang.ToRotationVector2() * 60f,
+                        ang.ToRotationVector2() * 6f, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Ojo, DañoDivino(0.55f), 1f);
+                }
+            }
+            if (_mPaso >= 120) SiguienteAtaque(presa);
+        }
+
+        // ── EL ALIENTO CON BENGALAS (dragón): el cono + las bengalas
+        //    con gravedad que predicen la posición FUTURA ──
+        private void PasoAlientoBengalas(Player presa)
+        {
+            Vector2 puesto = presa.Center + new Vector2(-220f * NPC.direction, -240f);
+            if (_mPaso < 30)
+                NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.09f, 0.15f);
+            else
+                NPC.velocity *= 0.96f;
+            if (_mPaso > 30 && _mPaso % 5 == 0 && _mPaso < 110)
+            {
+                // EL CONO (las esferas chicas en abanico)
+                float baseAng = (presa.Center - NPC.Center).ToRotation();
+                for (int c = -2; c <= 2; c++)
+                    Engendrar(NPC.Center, (baseAng + c * 0.16f).ToRotationVector2() * 11f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.5f), 11f);
+                // LA BENGALA (cada 15 t): sube y cae hacia el FUTURO
+                if (_mPaso % 15 == 0)
+                {
+                    Vector2 futuro = presa.Center + presa.velocity * 40f;
+                    Vector2 vel = (futuro - NPC.Center) * 0.020f;
+                    vel.Y -= 6.5f;   // el arco: sube y cae
+                    Engendrar(NPC.Center, vel, global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Bomba, DañoDivino(0.7f), 0.8f);
+                }
+            }
+            if (_mPaso >= 150) SiguienteAtaque(presa);
+        }
+
+        // ── LAS CINCO EMBESTIDAS (refs. 1+2): cada una anunciada
+        //    por el rugido, dejando esferas homing a su paso ──
+        private void PasoCincoEmbestidas(Player presa)
+        {
+            int telegrafo = 26;
+            int duracion = telegrafo + 34;
+            int t = _mPaso - _mGolpeActual * duracion;
+            if (t < 0) { SiguienteAtaque(presa); return; }
+            if (t == 0)
+            {
+                _mPuntoFuturo = presa.Center + presa.velocity * 20f;
+                NPC.velocity *= 0.3f;
+            }
+            else if (t < telegrafo)
+            {
+                // EL RUGIDO que anuncia (la referencia 2): frena mirando el punto
+                Vector2 atras = _mPuntoFuturo + (_mPuntoFuturo - NPC.Center)
+                    .SafeNormalize(-Vector2.UnitY) * -120f;
+                NPC.velocity = Vector2.Lerp(NPC.velocity, (atras - NPC.Center) * 0.05f, 0.2f);
+            }
+            else if (t == telegrafo)
+            {
+                Vector2 rumbo = (_mPuntoFuturo - NPC.Center).SafeNormalize(Vector2.UnitX);
+                NPC.velocity = rumbo * (_mFaseVida >= 3 ? 32f : 25f);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.ForceRoarPitched.WithPitchOffset(-0.3f), NPC.Center);
+            }
+            else if (t < duracion)
+            {
+                NPC.velocity *= 0.978f;
+                // DEJA esferas homing a su paso (el rastro de la referencia 1) —
+                // con velocidad mínima (la Esfera con Dato=0 y velocity
+                // cero se queda MUERTA en el sitio: el bug del rastro)
+                if (t % 12 == 0 && EsHost)
+                    Engendrar(NPC.Center, NPC.velocity.SafeNormalize(Vector2.UnitX) * 2f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Esfera,
+                        DañoDivino(0.45f), 2f, 0.02f);
+                if (t == duracion - 1)
+                {
+                    _mGolpeActual++;
+                    if (_mGolpeActual >= (_mFaseVida >= 3 ? 7 : 5)) SiguienteAtaque(presa);
+                }
+            }
+        }
+
+        // ── EL ANILLO CON EL RAYO (ref. 1): el anillo de esferas
+        //    alrededor de la presa y el rayo que las barre ──
+        private void PasoAnilloRayo(Player presa)
+        {
+            NPC.velocity *= 0.93f;
+            if (_mPaso == 20)
+            {
+                // EL ANILLO: 14 esferas alrededor de la presa (la jaula)
+                for (int a = 0; a < 14; a++)
+                {
+                    float ang = a * 6.2831853f / 14;
+                    Vector2 pos = presa.Center + ang.ToRotationVector2() * 380f;
+                    Engendrar(pos, -ang.ToRotationVector2() * 1.6f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.5f), 1.6f);
+                }
+            }
+            if (_mPaso == 60)
+            {
+                // EL RAYO que barre: dos rayos opuestos girando — la receta
+                // BUENA del Arsenal (ai[1] = vida · ai[2] = giro por t ·
+                // a3 = 1 el modo abanico) — LA CURA DEL CONGELAMIENTO
+                float rumbo = (presa.Center - NPC.Center).ToRotation();
+                Engendrar(NPC.Center, rumbo.ToRotationVector2(),
+                    global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Rayo, DañoDivino(0.9f), 240f, 0.020f, 1f);
+                Engendrar(NPC.Center, (rumbo + System.MathF.PI).ToRotationVector2(),
+                    global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Rayo, DañoDivino(0.9f), 240f, 0.020f, 1f);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.NPCDeath13, NPC.Center);
+            }
+            if (_mPaso >= 240) SiguienteAtaque(presa);
+        }
+
+        // ── EL BULLET HELL DE ESTRELLA (dragón): teleport sobre la
+        //    presa, INVULNERABLE, la estrella que se abre ──
+        private void PasoBulletEstrella(Player presa)
+        {
+            if (_mPaso == 0)
+            {
+                // EL TELEPORT: desaparece en bruma y reaparece ENCIMA
+                if (!Main.dedServ)
+                    for (int k = 0; k < 16; k++)
+                        global::AethonMod.Content.VFX.SombrasLib.Bruma(NPC.Center + new Vector2(
+                            Main.rand.NextFloat(-50f, 50f), Main.rand.NextFloat(-50f, 50f)),
+                            40f, 0.7f, Main.GlobalTimeWrappedHourly, k);
+                NPC.Center = presa.Center + new Vector2(0f, -320f);
+                NPC.velocity = Vector2.Zero;
+                NPC.netUpdate = true;
+            }
+            NPC.dontTakeDamage = _mPaso < 130;   // INVULNERABLE mientras llueve (la referencia 2)
+            NPC.velocity *= 0.90f;
+            if (_mPaso > 20 && _mPaso % 14 == 0 && _mPaso < 130)
+            {
+                // LA ESTRELLA: puntas alternadas que se abren desde el centro
+                int puntas = _mFaseVida >= 3 ? 10 : 8;
+                float giro = _mPaso * 0.045f;
+                for (int s = 0; s < puntas; s++)
+                {
+                    float ang = s * 6.2831853f / puntas + giro;
+                    float rapidez = 7f + (s % 2) * 4f;
+                    Engendrar(NPC.Center, ang.ToRotationVector2() * rapidez,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.55f), rapidez, 0.015f);
+                }
+            }
+            if (_mPaso >= 170) SiguienteAtaque(presa);
+        }
+
+        // ── LOS TENTÁCULOS CIERRAN (la carta): la corona se lanza en
+        //    hélice sobre la presa ──
+        private void PasoTentaculosCierran(Player presa)
+        {
+            Vector2 puesto = presa.Center + new Vector2(0f, -300f);
+            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.15f);
+            if (_mPaso == 30 && EsHost)
+            {
+                // EL LATIGAZO EN HÉLICE: todos los tentáculos a la vez
+                int tipo = ModContent.ProjectileType
+                    <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>();
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p == null || !p.active || p.type != tipo) continue;
+                    if (p.ModProjectile is
+                        global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile tent)
+                        tent.LanzarLatigazo();
+                }
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.35f), NPC.Center);
+                // y la lluvia morada que acompaña
+                for (int k = 0; k < 8; k++)
+                {
+                    float ang = k * 6.2831853f / 8;
+                    Engendrar(NPC.Center, ang.ToRotationVector2() * 7f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.5f), 7f, 0.02f);
+                }
+            }
+            if (_mPaso >= 120) SiguienteAtaque(presa);
+        }
+
+        // ── LA ESTRELLA DE OCHO PUNTAS (ref. 1): las puntas convergen
+        //    al centro y luego salen (el centro es el punto seguro) ──
+        private void PasoEstrellaOcho(Player presa)
+        {
+            NPC.velocity *= 0.93f;
+            if (_mPaso == 20)
+            {
+                // LAS PUNTAS: nacen lejos y CONVERGEN al centro de la presa
+                for (int s = 0; s < 8; s++)
+                {
+                    float ang = s * 6.2831853f / 8;
+                    Vector2 pos = presa.Center + ang.ToRotationVector2() * 640f;
+                    Engendrar(pos, -ang.ToRotationVector2() * 9f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.5f), 9f);
+                }
+            }
+            if (_mPaso == 80)
+            {
+                // LA SALIDA: el anillo que se abre desde el jefe
+                for (int s = 0; s < 12; s++)
+                {
+                    float ang = s * 6.2831853f / 12 + 0.26f;
+                    Engendrar(NPC.Center, ang.ToRotationVector2() * 8f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.EsferaChica, DañoDivino(0.5f), 8f);
+                }
+            }
+            if (_mPaso >= 140) SiguienteAtaque(presa);
+        }
+
+        // ── LOS ANILLOS MASIVOS (dragón): 3 anillos enormes con homing
+        //    que llega tarde (el delay del dragón) ──
+        private void PasoAnillosMasivos(Player presa)
+        {
+            NPC.velocity *= 0.94f;
+            if (_mPaso == 20 || _mPaso == 50 || _mPaso == 80)
+            {
+                int anillo = _mPaso / 30;
+                int cuenta = 20 + anillo * 6;
+                for (int a = 0; a < cuenta; a++)
+                {
+                    float ang = a * 6.2831853f / cuenta + anillo * 0.3f;
+                    Engendrar(NPC.Center, ang.ToRotationVector2() * (3f + anillo),
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Esfera, DañoDivino(0.55f), 3f + anillo, 0.012f);
+                }
+            }
+            if (_mPaso >= 170) SiguienteAtaque(presa);
+        }
+
+        // ── EL TELEPORT + DASH (dragón): desaparece y embiste ──
+        private void PasoTeleportDash(Player presa)
+        {
+            int telegrafo = 20;
+            if (_mPaso == 0)
+            {
+                if (!Main.dedServ)
+                    for (int k = 0; k < 14; k++)
+                        global::AethonMod.Content.VFX.SombrasLib.Bruma(NPC.Center + new Vector2(
+                            Main.rand.NextFloat(-40f, 40f), Main.rand.NextFloat(-40f, 40f)),
+                            36f, 0.7f, Main.GlobalTimeWrappedHourly, k + 300);
+                // teleport a una diagonal al azar alrededor de la presa
+                float ang = Main.rand.NextFloat(0f, 6.2831853f);
+                NPC.Center = presa.Center + ang.ToRotationVector2() * 560f;
+                _mPuntoFuturo = presa.Center + presa.velocity * 18f;
+                NPC.velocity = Vector2.Zero;
+                NPC.netUpdate = true;
+            }
+            else if (_mPaso < telegrafo)
+            {
+                NPC.velocity *= 0.8f;   // el aire quieto antes del golpe
+            }
+            else if (_mPaso == telegrafo)
+            {
+                Vector2 rumbo = (_mPuntoFuturo - NPC.Center).SafeNormalize(Vector2.UnitX);
+                NPC.velocity = rumbo * 34f;
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.ForceRoarPitched.WithPitchOffset(-0.45f), NPC.Center);
             }
             else
             {
-                // f1/f2: el ciclo geométrico (rueda → telégrafo → estocada
-                // → [espiral si hay tentáculos] → reposo → …)
-                _mModo = _mModo switch
-                {
-                    MODO_RUEDA => MODO_TELEGRAFO,
-                    MODO_TELEGRAFO => MODO_ESTOCADA,
-                    MODO_ESTOCADA => (_mTentaculos > 0 ? MODO_ESPIRAL : MODO_REPOSICIONAR),
-                    MODO_ESPIRAL => MODO_REPOSICIONAR,
-                    _ => MODO_RUEDA,
-                };
+                NPC.velocity *= 0.972f;
+                if (_mPaso % 10 == 0 && EsHost)
+                    Engendrar(NPC.Center, NPC.velocity.SafeNormalize(Vector2.UnitX) * 2f,
+                        global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.Esfera,
+                        DañoDivino(0.4f), 2f, 0.025f);
+                if (_mPaso >= telegrafo + 60) SiguienteAtaque(presa);
             }
-            NPC.netUpdate = true;
+        }
+
+        // ── EL RAYO GIGANTE (ref. 1, f3): el rayo que persigue girando ──
+        private void PasoRayoGigante(Player presa)
+        {
+            if (_mPaso == 30)
+            {
+                NPC.velocity *= 0.95f;
+                // EL RAYO GIGANTE del Arsenal (sigue al jefe): la receta
+                // buena — vida 780 (ai[1])
+                float rumbo = (presa.Center - NPC.Center).ToRotation();
+                Engendrar(NPC.Center, rumbo.ToRotationVector2(),
+                    global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile.RayoGigante, DañoDivino(1f), 780f);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.NPCDeath13.WithPitchOffset(-0.4f), NPC.Center);
+            }
+            // mientras vive, el jefe gira alrededor de la presa (el rayo barre)
+            if (_mPaso > 30 && _mPaso < 420)
+            {
+                _mAnguloEspiral += 0.012f;
+                Vector2 anillo = presa.Center + new Vector2(
+                    System.MathF.Cos(_mAnguloEspiral), System.MathF.Sin(_mAnguloEspiral)) * 340f;
+                NPC.velocity = (anillo - NPC.Center) * 0.08f;
+            }
+            else if (_mPaso >= 30)
+                NPC.velocity *= 0.95f;
+            if (_mPaso >= 460) SiguienteAtaque(presa);
         }
 
         // ════════════════════════════════════════════════════════════
-        //  LA LEY DE LA VISTA (la letra: «el jefe nunca puede alejarse
-        //  mucho del jugador […] siempre estar como minimo al borde de
-        //  la pantalla, el jefe nunca debe salir de la vista del
-        //  jugador») — el jefe que corre más que la presa.
+        //  LA LEY DE LA VISTA (la carta: jamás fuera de la pantalla)
         // ════════════════════════════════════════════════════════════
         private void MantenerseVisible(Player presa)
         {
             if (presa == null || !presa.active) return;
-            // el rectángulo de la pantalla de la presa (con margen de 60 px
-            // para que el borde JAMÁS lo corte del todo)
             Vector2 sup = Main.screenPosition;
             Vector2 inf = sup + new Vector2(Main.screenWidth, Main.screenHeight);
             Vector2 margen = new Vector2(60f, 60f);
             bool fuera = NPC.Center.X < sup.X - margen.X || NPC.Center.X > inf.X + margen.X ||
                          NPC.Center.Y < sup.Y - margen.Y || NPC.Center.Y > inf.Y + margen.Y;
             if (!fuera) return;
-            // EL CALCE: el punto más cercano DEL BORDE — y una velocidad
-            // que SIEMPRE alcanza (la de la presa × 2 + 6: corre más)
             Vector2 clavado = new Vector2(
                 MathHelper.Clamp(NPC.Center.X, sup.X + margen.X, inf.X - margen.X),
                 MathHelper.Clamp(NPC.Center.Y, sup.Y + margen.Y, inf.Y - margen.Y));
@@ -546,9 +732,9 @@ namespace AethonMod.Content.NPCs
         }
 
         // ════════════════════════════════════════════════════════════
-        //  EL ARSENAL AL SERVICIO DE LA GEOMETRÍA (los proyectiles del
-        //  dios — el Arsenal Divino de la casa, SIN errores nuevos: el
-        //  Engendrar de siempre con su daño escalado)
+        //  EL ARSENAL — la receta BUENA del FSM viejo (la cura del
+        //  congelamiento de la v6.199: los ai correctos por familia +
+        //  FijarDato para el cuarto dato + la fórmula LITERAL del daño)
         // ════════════════════════════════════════════════════════════
         private int Engendrar(Vector2 origen, Vector2 velocidad, float familia, float daño,
             float a1 = 0f, float a2 = 0f, float a3 = 0f)
@@ -567,33 +753,37 @@ namespace AethonMod.Content.NPCs
             return idx;
         }
 
-        // LA FÓRMULA DE LA CASA (el daño del dios escalado por modo):
-        // el contacto del jefe al 100%, los proyectiles su fracción.
-        private float DañoDivino(float fraccion) =>
-            NPC.damage * fraccion;
+        // LA FÓRMULA LITERAL (como TODAS las llamadas del FSM viejo):
+        // defDamage ÷ 2 ÷ máx(2, el multiplicador del mundo)
+        private int DañoDivino(float modificador)
+        {
+            float mundo = Main.GameModeInfo.EnemyDamageMultiplier;
+            return (int)(modificador * NPC.defDamage / 2f / System.Math.Max(2f, mundo));
+        }
 
         // ════════════════════════════════════════════════════════════
-        //  LA RED — el estado del motor nuevo viaja por ExtraAI (el
-        //  patrón Dato de la casa: los clientes ven el mismo baile).
+        //  LA RED — el estado del motor viaja entero
         // ════════════════════════════════════════════════════════════
         public override void SendExtraAI(BinaryWriter writer)
         {
-            writer.Write(_mModo);
+            writer.Write(_mAtaque);
             writer.Write(_mPaso);
             writer.Write(_mFaseVida);
             writer.Write(_mTentaculos);
-            writer.Write(_mAnguloRueda);
             writer.Write(_mRugido);
+            writer.Write(_mGolpeActual);
+            writer.Write(_mAnguloEspiral);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            _mModo = reader.ReadByte();
+            _mAtaque = reader.ReadByte();
             _mPaso = reader.ReadInt32();
             _mFaseVida = reader.ReadInt32();
             _mTentaculos = reader.ReadInt32();
-            _mAnguloRueda = reader.ReadSingle();
             _mRugido = reader.ReadInt32();
+            _mGolpeActual = reader.ReadInt32();
+            _mAnguloEspiral = reader.ReadSingle();
         }
     }
 }
