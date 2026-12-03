@@ -487,7 +487,7 @@ namespace AethonMod.Content.Weapons
             //     de las primeras armas inciales y ponle la media de
             //     daño de las primeras armas de cada clase, ya sabes
             //     las primeras armas son aquellas con el daño mas bajo
-            //     de cada clase»): LA INVESTIGACIÓN (wiki.gg, PC 1.4.4
+            //     de cada clase»): LA INVESTIGACIÓN (el manual del juego, PC 1.4.4
             //     — las de daño MÁS BAJO de cada clase): espada corta
             //     de cobre 5 (melee) · arco de madera 4 (ranged) ·
             //     vara de chispas 14 (magic) · flor de Abigail 6

@@ -193,8 +193,15 @@ namespace AethonMod.Content.NPCs
         }
 
         // ── LOS ACCESOS CORTOS a los campos del motor ──
-        private bool _mL3EsCero() => NPC.localAI[3] == 0f;
-        private void _mA3Local(float v) => NPC.localAI[3] = v;
+        // v6.198 — LA CURA DE LOS 8047 FALLOS DEL LOG: NPC.localAI es
+        // float[maxAI] con maxAI=3 en este tML (la misma lección de la
+        // v6.197 con Projectile.ai) — localAI[3] lanzaba IndexOutOfRange
+        // en cada tick del motor (8047× en el client.log del usuario).
+        // El cuarto dato vive AHORA en _mDato (campo de la casa) y viaja
+        // por SendExtraAI/ReceiveExtraAI (el patrón Dato).
+        private float _mDato;
+        private bool _mL3EsCero() => _mDato == 0f;
+        private void _mA3Local(float v) => _mDato = v;
 
         // ==================================================================
         //  EL CUERPO — el switch de los 59 estados. Vive en la fase 3
@@ -245,7 +252,7 @@ namespace AethonMod.Content.NPCs
         private bool Vivo(Player presa)
         {
             bool mal = !presa.active || presa.dead || NPC.Distance(presa.Center) > 3000f;
-            if (mal && NPC.localAI[3] > 0f)
+            if (mal && _mDato > 0f)
             {
                 NPC.TargetClosest(true);
                 presa = Main.player[NPC.target];
@@ -299,7 +306,7 @@ namespace AethonMod.Content.NPCs
             _mL0 = _mL1 = _mL2 = 0f;
             NPC.netUpdate = true;
 
-            bool usarAzar = NPC.localAI[3] >= 3f;   // ModoReal: la condición Maso se cumple sola
+            bool usarAzar = _mDato >= 3f;   // ModoReal: la condición Maso se cumple sola
             if (EsHost)
             {
                 Queue<float> recientes = new Queue<float>(_mHistorial);
@@ -463,6 +470,7 @@ namespace AethonMod.Content.NPCs
             writer.Write(NPC.localAI[1]);
             writer.Write(NPC.localAI[2]);
             writer.Write(_mVarianza);
+            writer.Write(_mDato);   // v6.198: el cuarto dato del motor (antes localAI[3])
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -471,6 +479,7 @@ namespace AethonMod.Content.NPCs
             NPC.localAI[1] = reader.ReadSingle();
             NPC.localAI[2] = reader.ReadSingle();
             _mVarianza = reader.ReadSingle();
+            _mDato = reader.ReadSingle();   // v6.198: el cuarto dato del motor
         }
     }
 }

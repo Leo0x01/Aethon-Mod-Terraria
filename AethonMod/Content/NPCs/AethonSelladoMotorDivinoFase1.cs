@@ -28,7 +28,7 @@ namespace AethonMod.Content.NPCs
             Vector2 destino = presa.Center;
             destino.X += 500f * (NPC.Center.X < destino.X ? -1f : 1f);
             if (NPC.Distance(destino) > 50f)
-                Movimiento(destino, NPC.localAI[3] > 0f ? 0.5f : 2f, true, NPC.localAI[3] > 0f);
+                Movimiento(destino, _mDato > 0f ? 0.5f : 2f, true, _mDato > 0f);
 
             if (_mA3 == 0f)
             {
@@ -36,7 +36,7 @@ namespace AethonMod.Content.NPCs
                 NPC.netUpdate = true;
             }
 
-            if (NPC.localAI[3] > 0f) _mA1++;
+            if (_mDato > 0f) _mA1++;
 
             if (_mA1 < 145f)
                 _mL0 = (presa.Center + presa.velocity * 30f - NPC.Center).SafeNormalize(Vector2.UnitX).ToRotation();

@@ -190,7 +190,11 @@ namespace AethonMod.Content.Projectiles.Sombras
                             SombrasLib.Bruma(guardian.Center, 40f, 0.7f,
                                 Main.GlobalTimeWrappedHourly, (int)t);
                         }
-                        if (guardian.life <= 0) guardian.checkDead();
+                        // v6.198 — SIN checkDead() DIRECTO: la muerte del
+                        // guardián pasa por el cauce del juego (hitCallback/
+                        // StrikeNPC al tick siguiente), no por la ejecución
+                        // sumaria del proyectil — la cura de la «muerte al
+                        // instante» de la v6.197 sin matar la espiral.
                     }
                 }
 

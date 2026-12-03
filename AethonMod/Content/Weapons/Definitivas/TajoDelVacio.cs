@@ -192,6 +192,15 @@ namespace AethonMod.Content.Weapons.Definitivas
                 finally { HazLib.Cerrar(); }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TajoDelVacio", exRegistro); }
+            finally
+            {
+                // v6.198 — EL CONTRATO DEL LOTE (R21/R49): TODA
+                // salida del PreDraw deja el lote de vanilla ABIERTO y
+                // válido (el diagnóstico del barrido marcaba esta salida
+                // con el lote CERRADO: el siguiente dibujo de vanilla
+                // reventaba sin Begin).
+                VFXCore.ReabrirLoteVanilla();
+            }
             return false;
         }
 

@@ -1,17 +1,17 @@
-# SNAPSHOT ESTABLE — v6.190 — LAS OCHO CURAS DE LA LETRA + EL SOL CORONADO VIVO Y EL RAYO PIXEL
+# SNAPSHOT ESTABLE — v6.198 — LA ESPIRAL EN TODAS PARTES + LOS 8047 FALLOS DEL NPC + LAS TEXTURAS DEL DIOS
 
-> **PUBLICADA — release de GitHub 465000598 — md5 58452ec72a74feb71b9df2eb652b5ace (CDN verificado byte a byte) — AethonMod_v6.190.tmod · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub · md5 50f7bdcfd8a5ce8958b4b9d63dccf094 — AethonMod_v6.198.tmod · tML 2026.09.3.1**
 
-## LOS DIEZ PUNTOS DE LA SESIÓN 42 (v6.190)
+## LOS SEIS PUNTOS DE LA SESIÓN 45 (v6.198)
 
-1. La quemadura del vacío: estrellita de 7 puntas SIN halo (−50 % tamaño, 4 spawns). 2. Suspiro: la gota de cristal invertida (anti-fatiga 5/5, monotonía 100 %). 3. Barra del interior: lifeMax perseguidor (sin rebose). 4. Banda sonora del Sellado regenerada (picos agudos −26 dB) + motor de música v6.190. 5. Gigante: umbral al 50 % con clamp al 100 %. 6. Grimorio vs Guardián (DefenseEffectiveness 0, solo él). 7. Ojo-minion animado + rayo concentrado real (referencia: Nameless Deity). 8. Brazos del Doctor Octopus vivos (timeLeft 900 por extraUpdates). 9. Sol Coronado VIVO (turbulencia, latido, plasma, estrellitas, nova, implosión — sim 6/6). 10. RC2: resplandor exterior + pixel-art (.fxc recompilado con vkd3d 2.1 revivido — MojoShader ✓, GLSL ✓, sim 2/2).
+1. La espiral de sombras invocable EN CUALQUIER LUGAR Y MOMENTO (el gate del interior murió; el drenaje ya no hace checkDead directo). 2. LOS 8047 FALLOS DEL LOG: NPC.localAI es float[3] en este tML (verificado al IL) — el cuarto dato del motor vive en _mDato + SendExtraAI. 3. LOS 18 PREDRAW MAL: CERO (8 finally + 2 bugs reales del LlegadaBruma + el gate mismo con la semántica finally de C#, volcar_y_abrir y el Apply de GraphicsDevice). 4. LAS TEXTURAS PROPIAS DEL DIOS: NucleoDivino/PuntaDivina/OjoDivino/AnilloDivino por código, cableadas al Arsenal. 5. CERO REFERENCIAS EXTERNAS (wiki.gg y AlchemistNPC limpiados). 6. El sandbox murió a mitad de sesión: todo reconstruido desde GitHub con el PROMPT-RETOMAR.
 
 ## GATES
 
-oráculo 0/0 (485 .cs) · build REAL 0/0 (24.746.278 B, md5 58452ec72a74feb71b9df2eb652b5ace) · GUARDIÁN TODO VIVE · ARRANQUE EL CLIENTE VIVE · LLAVES TODO VIVE (1965×3) · AUDIT v6.190 TODO VERIFICADO · headless 0 excepciones · loop SIN REGRESIONES.
+oráculo 0/0 (497 .cs) · build REAL 0/0 (24.069.433 B, md5 50f7bdcfd8a5ce8958b4b9d63dccf094) · headless 0 excepciones (Sandboxing v6.198 · Server started) · AUDIT v6.198 TODO VERIFICADO · barrido de lotes 0 MAL · referencias externas 0.
 
 ---
-# (histórico) v6.189
+ (histórico) v6.189
 
 ---
 # (histórico) v6.188

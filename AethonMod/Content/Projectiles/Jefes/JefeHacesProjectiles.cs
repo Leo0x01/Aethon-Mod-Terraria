@@ -294,6 +294,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                 finally { HazLib.Cerrar(); }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeHacesProjectiles", exRegistro); }
+            finally
+            {
+                // v6.198 — EL CONTRATO DEL LOTE (R21/R49): TODA
+                // salida del PreDraw deja el lote de vanilla ABIERTO y
+                // válido (el diagnóstico del barrido marcaba esta salida
+                // con el lote CERRADO: el siguiente dibujo de vanilla
+                // reventaba sin Begin).
+                VFXCore.ReabrirLoteVanilla();
+            }
             return false;
         }
     }
@@ -593,6 +602,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeHacesProjectiles", exRegistro); }
+            finally
+            {
+                // v6.198 — EL CONTRATO DEL LOTE (R21/R49): si la
+                // excepción salta tras un HazLib.Abrir() (el pozo cierra
+                // el lote vivo), la salida dejaba el lote CERRADO — el
+                // finally del pozo no alcanza a correr en esa ruta. TODA
+                // salida del PreDraw reabre el lote de vanilla.
+                VFXCore.ReabrirLoteVanilla();
+            }
             return false;
         }
     }

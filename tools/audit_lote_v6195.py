@@ -82,10 +82,21 @@ REGISTRO = [
     (r"^VFXCore\.CerrarLoteSiAbierto\(\)", "cerrar"),
     (r"^VFXCore\.RestaurarLoteVanilla\(\)", "restaurar"),
     (r"^VFXCore\.ReabrirLoteVanilla\(\)", "reabrir"),
+    # v6.198 — EL ALIAS DEL AURA: mismo contrato (reabre solo si no hay
+    # lote abierto) — otra pendiente de registro de la carta.
+    (r"^AuraLib\.ReabrirLoteVanilla\(\)", "reabrir"),
     (r"^VFXCore\.Abrir(Additive|Alpha)\(\)", "abrir"),
     (r"^VFXCore\.(Capsule|RingQuad)\(", "draw"),
     (r"^BrumaFX\.Begin(Mass|Glow)\(\)", "begin"),
     (r"^BrumaFX\.Cloud\(", "draw"),
+    # v6.198 — LAS PENDIENTES DE REGISTRO (la carta): SombrasLib.Bruma/
+    # BrumaColumna/BrumaGigante corren TODO dentro de LoteDeBruma — cierra
+    # el lote vivo, abre SU BeginMass, dibuja, cierra y REABRE el lote de
+    # vanilla (su finally, v6.196 T5b): al volver, el lote está COMO
+    # ESTABA. Semántica «volcar_y_abrir»: dibuja en SU lote y devuelve el
+    # lote de vanilla ABIERTO.
+    (r"^SombrasLib\.(Bruma|BrumaColumna|BrumaGigante|BrumaLento)\(", "volcar_y_abrir"),
+    (r"^SombrasLib\.(AlientoVioleta|Aliento)\(", "encolar"),
     (r"^OndaLib\.Shock\(Main\.spriteBatch,", "draw"),
     (r"^SigiloLib\.AnilloRunico\(", "encolar"),
     # v6.196 (T5b) — EL PATRÓN DE VOLCADO POR GraphicsDevice: las librerías
@@ -107,7 +118,7 @@ REGISTRO = [
     # v6.196 (T5b) — los DIBUJOS del haz van al POZO de RayoStrip
     # (DrawUserPrimitives por GraphicsDevice), NO al SpriteBatch:
     # nunca abren ni cierran lote — se encolan y vuelcan con el par.
-    (r"^HazLib\.(?:PrepararPar|Preparar|Dibujar|DibujarFaja)\(", "encolar"),
+    (r"^HazLib\.(?:PrepararPar|Preparar|PrepararCono|Dibujar|DibujarFaja)\(", "encolar"),
     (r"^AuraLib\.DibujarJugador\(", "volcar"),
     (r"^RiftLib\.(Star|Tear|HeridaElectrica|OjoEspacial|PortalAnillos|GargantaVacio|LeviatanEspectral|UmbralRoto)\(", "volcar"),
     (r"^AlasAuroraLib\.(Dibujar|DibujarRunas)\(", "volcar"),
@@ -570,8 +581,22 @@ class Gate:
         elif ev == "volcar":
             if st.cuadros > 0:
                 st.abierto, st.apply, st.cuadros = False, False, 0
+        elif ev == "volcar_y_abrir":
+            # v6.198 — las librerías que DEVUELVEN el lote de vanilla
+            # ABIERTO (SombrasLib.Bruma y su LoteDeBruma): cierra lo que
+            # haya, dibuja en SU lote, cierra y REABRE vanilla (v6.196
+            # T5b): el llamador nunca pierde su lote.
+            st.abierto, st.apply, st.cuadros = True, False, 0
         elif ev == "apply":
-            if not st.abierto:
+            # v6.198 — EL APPLY DE GRAPHICSDEVICE: tras un cierre VOLUNTARIO
+            # (CerrarLoteSiAbierto explícito) o tras OTRO Apply (el
+            # pixelShader de vanilla que restaura el pase), el Apply dibuja
+            # por GraphicsDevice (DrawUserPrimitives — el patrón de
+            # RayoStrip y del RayoConcentrado: «pass.Apply con lote
+            # CERRADO es LEGAL — no es SpriteBatch»). Solo es MAL un Apply
+            # con el lote cerrado SIN ese cierre voluntario previo.
+            # OJO: la traza ya lleva ESTE apply encima → se mira traza[-2].
+            if not st.abierto and (len(st.traza) < 2 or st.traza[-2] not in ("cerrar", "apply")):
                 self.falla(donde, "EffectPass.Apply SIN lote abierto", st.traza)
             st.apply = True
 
@@ -685,11 +710,46 @@ class Gate:
             marcos.append(self.marco(stc[2], 0, nivel, "bucle", 1))
             return True
         if tipo == "return":
+            # v6.198 — LA SEMÁNTICA DEL finally AL VOLVER (la cura del falso
+            # MAL): en C# un `return` dentro de un try/catch con finally
+            # EJECUTA el finally antes de salir — el simulador saltaba los
+            # finally al hacer pop y marcaba contratos rotos que el juego
+            # real NO rompe. Los finally de los marcos try/catch que el
+            # return CRUZA se ejecutan EN LÍNEA (sus efectos de lote se
+            # aplican al estado AHORA, en orden del más interno al más
+            # externo — los finally de la casa son lineales: reabrir,
+            # cerrar, volcar).
+            pend = []
+            k = len(marcos) - 1
+            while k >= 0 and marcos[k][2] >= nivel:
+                mk = marcos[k]
+                if mk[3] == "try" and mk[5] is not None and mk[5][1] is not None:
+                    pend.append(mk)
+                # el return escrito DENTRO de un catch con finally también
+                # suelta SU finally al volver (en C# corre siempre)
+                elif mk[3] == "catch" and mk[5] is not None:
+                    pend.append((mk[0], 0, mk[2], "final-catch", 0, mk[5]))
+                k -= 1
+            marcos[:] = marcos[:k + 1]
+            if not pend:
+                if nivel == 0:
+                    self.salir(st, "return")
+                    return False
+                return bool(marcos)
+            for m in reversed(pend):
+                bloque = m[5] if m[3] == "final-catch" else m[5][1]
+                if bloque is None:
+                    continue
+                clase_final = self.clase_de.get(id(m[0]), self.clase_actual)
+                vieja = self.clase_actual
+                self.clase_actual = clase_final
+                try:
+                    self.recorre_en_linea(bloque, st)
+                finally:
+                    self.clase_actual = vieja
             if nivel == 0:
                 self.salir(st, "return")
                 return False
-            while marcos and marcos[-1][2] >= nivel:   # vuelve al llamador
-                marcos.pop()
             return bool(marcos)
         if tipo == "lanza":
             m2 = self.propagar(marcos, st)
@@ -729,6 +789,33 @@ class Gate:
             if m2 is not None:
                 pendientes.append((m2, st.copia()))
         return True
+
+    def recorre_en_linea(self, stmts, st: Estado):
+        """v6.198 — ejecuta un bloque finally EN LÍNEA (sin marcos): sus
+        llamadas de lote aplican sus efectos al estado AHORA. Los finally
+        de la casa son lineales (reabrir/cerrar/volcar) — si apareciera un
+        return o un lanza dentro, se ignora (el finally ya no devuelve
+        nada que importe al contrato de salida)."""
+        pila = [stmts]
+        while pila:
+            s = pila.pop()
+            for stc in s:
+                tipo = stc[0]
+                if tipo == "simple":
+                    ev = self.efecto(stc[1])
+                    if isinstance(ev, str):
+                        self.aplicar(ev, stc[1], st, self.donde_actual)
+                elif tipo == "bloque":
+                    pila.append(stc[1])
+                elif tipo == "try":
+                    pila.append(stc[3] if stc[3] is not None else stc[2])
+                elif tipo == "if":
+                    pila.append(stc[2])
+                    if stc[3] is not None:
+                        pila.append(stc[3])
+                elif tipo == "bucle":
+                    pila.append(stc[2])
+                    pila.append(stc[3] if len(stc) > 3 else stc[2])
 
     def auditar(self):
         raiz = self.marco(self.arbol, 0, 0)

@@ -188,6 +188,9 @@ namespace AethonMod.Content.Projectiles.V20
             {
                 VFXCore.CerrarLoteSiAbierto();
                 try { AuraLib.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PlasmaStormProjectile", exRegistro); } // restore del pase de entidades (v6.50.2)
+                // v6.198 — EL CONTRATO DEL HOOK: el PreDraw sale con el
+                // LOTE DE VANILLA ABIERTO (R21/R49).
+                VFXCore.ReabrirLoteVanilla();
             }
             return false;
         }

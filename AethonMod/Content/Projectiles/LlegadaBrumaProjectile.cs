@@ -210,6 +210,13 @@ namespace AethonMod.Content.Projectiles
                     //     geometría. ===
                     try
                     {
+                        // v6.198 — LA CURA DEL «Begin YA abierto»: las
+                        // SombrasLib.Bruma de arriba DEVUELVEN el lote de
+                        // vanilla ABIERTO (su finally lo reabre) — el
+                        // BeginMass de aquí arrancaba SOBRE ese lote vivo
+                        // y reventaba. Se cierra antes: el par de la casa
+                        // (igual que LoteDeBruma).
+                        VFXCore.CerrarLoteSiAbierto();
                         BrumaFX.BeginMass();
                         BrumaFX.Cloud(centro - Main.screenPosition,
                             RADIO * (0.62f + 0.5f * crecimiento),
@@ -224,7 +231,10 @@ namespace AethonMod.Content.Projectiles
                     catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LlegadaBrumaProjectile", exRegistro); }
                     finally
                     {
-                        try { Main.spriteBatch.End(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LlegadaBrumaProjectile", exRegistro); }
+                        // v6.198 — EL CIERRE IDEMPOTENTE: el End ciego reventaba
+        // si el BeginMass no llegó a abrir (la ruta de excepción).
+        // CerrarLoteSiAbierto hace lo mismo sin poder fallar.
+        VFXCore.CerrarLoteSiAbierto();
                         VFXCore.CerrarLoteSiAbierto();
                     }
                 }
@@ -234,6 +244,15 @@ namespace AethonMod.Content.Projectiles
                 return false;
             }
             catch { return false; }
+            finally
+            {
+                // v6.198 — EL CONTRATO DEL LOTE (R21/R49): TODA
+                // salida del PreDraw deja el lote de vanilla ABIERTO y
+                // válido (el diagnóstico del barrido marcaba esta salida
+                // con el lote CERRADO: el siguiente dibujo de vanilla
+                // reventaba sin Begin).
+                VFXCore.ReabrirLoteVanilla();
+            }
         }
     }
 }

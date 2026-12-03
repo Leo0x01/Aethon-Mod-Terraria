@@ -92,7 +92,7 @@ namespace AethonMod.Content.NPCs
         private bool EstadoM1TransicionFase3(Player presa)
         {
             bool retval = true;
-            NPC.localAI[3] = 3f;
+            _mA3Local(3f);
 
             if (_mA1 == 0f)
             {

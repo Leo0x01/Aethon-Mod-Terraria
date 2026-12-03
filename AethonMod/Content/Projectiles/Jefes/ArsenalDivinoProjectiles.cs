@@ -1327,6 +1327,36 @@ namespace AethonMod.Content.Projectiles.Jefes
                 SpriteEffects.None, 0f);
         }
 
+        // v6.198 — LAS TEXTURAS PROPIAS DEL ARSENAL (la carta: «texturas
+        // propias para los proyectiles del jefe — sprites regenerados por
+        // código»): cuatro texturas de la casa (blancas con alfa, el juego
+        // las tiñe; generadas por tools/gen_texturas_dios_v6198.py):
+        //   NucleoDivino — el corazón con corona de agujas (las esferas)
+        //   PuntaDivina  — el rombo afilado (la lanza)
+        //   OjoDivino    — la almendra con iris y pupila (los ojos)
+        //   AnilloDivino — el aro con muescas (las marcas del sello)
+        private static Texture2D _texNucleo, _texPunta, _texOjo, _texAnillo;
+        private static Texture2D TexPropia(ref Texture2D cache, string nombre)
+        {
+            if (cache == null || cache.IsDisposed)
+                cache = ModContent.Request<Texture2D>(
+                    "AethonMod/Content/Effects/Procedural/" + nombre,
+                    ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+            return cache;
+        }
+
+        // El resplandor con TEXTURA PROPIA: mismo contrato que Resplandor
+        // (si la textura faltara, cae al glow — jamás un hueco).
+        private static void ResplandorTex(Texture2D tex, Vector2 centroPantalla,
+            float largo, float ancho, float rot, Color color)
+        {
+            if (tex == null) { Resplandor(centroPantalla, largo, ancho, rot, color); return; }
+            Main.spriteBatch.Draw(tex, centroPantalla, null, color, rot,
+                new Vector2(tex.Width, tex.Height) * 0.5f,
+                new Vector2(largo, ancho) / new Vector2(tex.Width, tex.Height),
+                SpriteEffects.None, 0f);
+        }
+
         private void DibujarLigero()
         {
             Vector2 pos = Pantalla(Projectile.Center);
@@ -1339,12 +1369,19 @@ namespace AethonMod.Content.Projectiles.Jefes
             switch ((int)Projectile.ai[0])
             {
                 case (int)Lanza:
-                    Resplandor(pos, 46f, 9f, rumbo, oro * 0.9f);
-                    Resplandor(pos, 22f, 5f, rumbo, punta);
+                    // v6.198 — LA PUNTA PROPIA: el rombo afilado (el
+                    // resplandor era un glow estirado sin forma).
+                    ResplandorTex(TexPropia(ref _texPunta, "PuntaDivina"), pos,
+                        52f, 12f, rumbo, oro * 0.95f);
+                    ResplandorTex(TexPropia(ref _texPunta, "PuntaDivina"), pos,
+                        26f, 7f, rumbo, punta);
                     break;
                 case (int)Marca:
                 case (int)Marca2:
-                    Resplandor(pos, 52f, 52f, Projectile.rotation, violeta * 0.8f);
+                    // v6.198 — EL ANILLO PROPIO: el aro con muescas del
+                    // sello (gira con la marca).
+                    ResplandorTex(TexPropia(ref _texAnillo, "AnilloDivino"), pos,
+                        64f, 64f, Projectile.rotation, violeta * 0.85f);
                     Resplandor(pos, 14f, 14f, 0f, punta);
                     break;
                 case (int)Ojo:
@@ -1357,23 +1394,29 @@ namespace AethonMod.Content.Projectiles.Jefes
                     }
                     else
                     {
-                        float tam = Projectile.ai[1] == 1f ? 34f : 24f;
-                        Resplandor(pos, tam, tam, 0f, violeta * 0.9f);
-                        Resplandor(pos, tam * 0.42f, tam * 0.42f, 0f, Color.White * (0.85f * opacidad));
+                        // v6.198 — EL OJO PROPIO: la almendra con iris y
+                        // pupila vertical (mira hacia donde viaja).
+                        float tam = Projectile.ai[1] == 1f ? 40f : 28f;
+                        ResplandorTex(TexPropia(ref _texOjo, "OjoDivino"), pos,
+                            tam, tam, rumbo, violeta * 0.95f);
                         Resplandor(pos, tam * 0.2f, tam * 0.2f, 0f, punta);
                     }
                     break;
                 case (int)Esfera:
                     {
                         float tam = 48f * Projectile.scale;
-                        Resplandor(pos, tam, tam, 0f, violeta * 0.9f);
+                        ResplandorTex(TexPropia(ref _texNucleo, "NucleoDivino"), pos,
+                            tam * 1.1f, tam * 1.1f, Projectile.rotation, violeta * 0.95f);   // v6.198: núcleo propio
                         Resplandor(pos, tam * 0.3f, tam * 0.3f, 0f, Color.White * (0.8f * opacidad));
                     }
                     break;
                 case (int)EsferaChica:
                     {
                         float tam = 40f * Projectile.scale;
-                        Resplandor(pos, tam, tam, 0f, violeta * 0.9f);
+                        // v6.198 — EL NÚCLEO PROPIO: el corazón con su
+                        // corona de agujas (la firma del dios).
+                        ResplandorTex(TexPropia(ref _texNucleo, "NucleoDivino"), pos,
+                            tam * 1.15f, tam * 1.15f, Projectile.rotation, violeta * 0.95f);
                         Resplandor(pos, tam * 0.3f, tam * 0.3f, 0f, punta);
                     }
                     break;

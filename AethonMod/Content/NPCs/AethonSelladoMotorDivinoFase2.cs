@@ -44,7 +44,7 @@ namespace AethonMod.Content.NPCs
             }
             else if (_mA1 > 150f)
             {
-                NPC.localAI[3] = 3f;
+                _mA3Local(3f);
             }
 
             if (++_mA1 > 270f)
@@ -1191,7 +1191,7 @@ namespace AethonMod.Content.NPCs
             if (NPC.Distance(destino) > 200f)
                 Movimiento(destino, 0.3f);
 
-            if (++_mA1 > 60f || (NPC.Distance(destino) < 200f && _mA1 > (NPC.localAI[3] >= 3f ? 15f : 30f)))
+            if (++_mA1 > 60f || (NPC.Distance(destino) < 200f && _mA1 > (_mDato >= 3f ? 15f : 30f)))
             {
                 NPC.velocity *= ModoReal ? 0.25f : 0.75f;
                 _mAtaque = (int)_mA2;

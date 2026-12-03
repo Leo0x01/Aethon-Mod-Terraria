@@ -133,6 +133,12 @@ namespace AethonMod.Content.Globals
                 AuraLib.ReabrirLoteVanilla();
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestAdvancedFX", exRegistro); }
+            finally
+            {
+                // v6.198 — EL CONTRATO DEL LOTE (R21/R49): aun con
+                // excepción, el lote de vanilla vuelve ABIERTO.
+                VFXCore.ReabrirLoteVanilla();
+            }
         }
     }
 }

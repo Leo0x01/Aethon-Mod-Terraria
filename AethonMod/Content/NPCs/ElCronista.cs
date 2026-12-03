@@ -542,7 +542,7 @@ namespace AethonMod.Content.NPCs
             // frágil (un Player fuera de mundo → invisible) y jamás
             // fue «un NPC de Terraria». El Cronista vive AHORA en SU
             // PROPIA HOJA de 25 marcos (ElCronista.png, el layout
-            // AlchemistNPC-Lite/Guide: idle+parpadeo 0-3 · caminar
+            // el aldeano de referencia: idle+parpadeo 0-3 · caminar
             // 4-7 · uso del brazo 8-13/14-19 · resto 20-24) y el
             // framer de vanilla lo anima SOLO (AnimationType = Guide).
             // Esta función solo deja pasar el dibujo VANILLA y firma

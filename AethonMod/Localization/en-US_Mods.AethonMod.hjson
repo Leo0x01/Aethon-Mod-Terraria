@@ -4573,6 +4573,7 @@ Projectiles: {
 	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar Sellado Projectile
 	RayoConcentradoDelDiosProjectile.DisplayName: Rayo Concentrado Del Dios Projectile
 	SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
+	ProyectilDivinoProjectile.DisplayName: Proyectil Divino Projectile
 }
 
 Registro: {
