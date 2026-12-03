@@ -69,21 +69,14 @@ namespace AethonMod.Content.NPCs
         // ==================================================================
         private int VidaTotalDeidad()
         {
-            // La tabla de la Deidad, en su orden de prioridad.
+            // La tabla de la Deidad, en su orden de prioridad. SIN
+            // referencias a otros mods (la regla de la casa: el proyecto no
+            // depende de nada): los peldaños de Calamity (Venganza 12 M ·
+            // Muerte 13 767 256) quedan documentados aquí como referencia y
+            // NO se consultan — el mod no llama a Calamity ni a ningún otro.
             if (SemillaGFB && Main.zenithWorld) return 100_000_000;
-            if (CalamityDice("Death")) return 13_767_256;
-            if (CalamityDice("Revengeance")) return 12_000_000;
-            if (Main.expertMode) return 11_000_000;
+            if (Main.expertMode) return 11_000_000;   // maestro también es experto
             return 9_600_000;
-        }
-
-        // «GetDifficulty» de Calamity, preguntado igual que WotG
-        // (CommonCalamityVariables.cs: «Calamity.Call("GetDifficulty", …)»).
-        private static bool CalamityDice(string dificultad)
-        {
-            if (!ModLoader.TryGetMod("CalamityMod", out Mod calamity) || calamity == null) return false;
-            object respuesta = calamity.Call("GetDifficulty", dificultad);
-            return respuesta is bool b && b;
         }
 
         // LA PARTE DEL GRIMORIO: «(vida total + maná total) × defensa total

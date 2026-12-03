@@ -322,7 +322,11 @@ namespace AethonMod.Content.NPCs
             catch
             {
                 // el dibujo JAMÁS tumba el frame — si algo falla, el
-                // sprite crudo sale por el return true.
+                // sprite crudo sale por el return true. v6.196 (T5b): y
+                // el lote de vanilla SIEMPRE vuelve (antes esta salida
+                // dejaba el lote cerrado y el dibujador siguiente
+                // reventaba).
+                VFXCore.ReabrirLoteVanilla();
                 return true;
             }
             VFXCore.ReabrirLoteVanilla();

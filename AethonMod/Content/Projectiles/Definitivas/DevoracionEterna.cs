@@ -499,14 +499,19 @@ namespace AethonMod.Content.Projectiles.Definitivas
             {
                 if (!AsegurarTexturas()) return false;
                 VFXCore.CerrarLoteSiAbierto();
-                try
-                {
-                    DrawFestin();
-                }
-                catch { VFXCore.CerrarLoteSiAbierto(); }
+                // v6.196 (T5b) — EL CATCH YA NO CIERRA: una excepción dentro
+                // del festín dejaba una ruta «reabrir → cerrar» (el catch
+                // apagaba el lote de vanilla que el finally de abajo acababa
+                // de reabrir). El lote SIEMPRE queda como estaba al salir:
+                // lo reabre el flujo normal (y el catch externo también).
+                DrawFestin();
                 VFXCore.ReabrirLoteVanilla();
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DevoracionEterna", exRegistro); }
+            catch (System.Exception exRegistro)
+            {
+                VFXCore.ReabrirLoteVanilla();
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("DevoracionEterna", exRegistro);
+            }
             return false;
         }
 

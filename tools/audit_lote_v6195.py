@@ -88,11 +88,41 @@ REGISTRO = [
     (r"^BrumaFX\.Cloud\(", "draw"),
     (r"^OndaLib\.Shock\(Main\.spriteBatch,", "draw"),
     (r"^SigiloLib\.AnilloRunico\(", "encolar"),
+    # v6.196 (T5b) — EL PATRÓN DE VOLCADO POR GraphicsDevice: las librerías
+    # de la casa cierran el lote que haya (CerrarLoteSiAbierto), vuelcan sus
+    # triángulos con su BasicEffect (pass.Apply con lote CERRADO es LEGAL —
+    # no es SpriteBatch) y su finally REABRE el lote de vanilla: al volver,
+    # el lote del llamador está como estaba. Se modela como «volcar» (cierra
+    # lo que haya, dibuja en su propio estado y devuelve el lote ABIERTO).
+    (r"^RayoStrip\.VolcarTriangulos\(\)", "volcar"),
+    (r"^RayoStrip\.FajaTexturadaEnLote\(", "encolar"),
+    # v6.196 (T5b) — EL PAR DE GUARDIA DE RayoStrip (HazLib lo envuelve):
+    # Abrir() cierra el lote vivo (el del switch que lo llama) y sube la
+    # profundidad; los Dibujar van al POZO de RayoStrip (no tocan
+    # SpriteBatch); Cerrar() vuelca el pozo por GraphicsDevice y, a
+    # profundidad 0, ABRE el lote Additive si no hay ninguno. El modelo:
+    # Abrir = cierra (el pozo no es SpriteBatch), Cerrar = abre.
+    (r"^(?:HazLib|RayoStrip)\.(?:Abrir|AbrirLote)\(\)", "cerrar"),
+    (r"^(?:HazLib|RayoStrip)\.(?:Cerrar|CerrarLote)\(\)", "abrir"),
+    # v6.196 (T5b) — los DIBUJOS del haz van al POZO de RayoStrip
+    # (DrawUserPrimitives por GraphicsDevice), NO al SpriteBatch:
+    # nunca abren ni cierran lote — se encolan y vuelcan con el par.
+    (r"^HazLib\.(?:PrepararPar|Preparar|Dibujar|DibujarFaja)\(", "encolar"),
+    (r"^AuraLib\.DibujarJugador\(", "volcar"),
+    (r"^RiftLib\.(Star|Tear|HeridaElectrica|OjoEspacial|PortalAnillos|GargantaVacio|LeviatanEspectral|UmbralRoto)\(", "volcar"),
+    (r"^AlasAuroraLib\.(Dibujar|DibujarRunas)\(", "volcar"),
 ]
 # llamadas de la casa que NO tocan el lote (consultas, azar, matemáticas)
 SIN_LOTE = [
     r"^VFXCore\.(Hash01|TintAlfa|Tint|Breathe|Sway|RingQuadSize)\(",
     r"^SelladoArsenalComun\.(Semilla|Suavizado)\(",
+    # v6.196 (T5b) — los patrones que el barrido completo destapó:
+    # una ASIGNACIÓN de intensidad (HazLib.IntensidadGlobal = Rampa(...)) es
+    # un float en una variable estática: no toca NINGÚN lote.
+    r"^HazLib\.IntensidadGlobal\s*=",
+    r"^HacesVida\.Rampa\(",
+    r"^DefinitivasLib\.Alfa\(",
+    r"^ColorPrisma\(",
 ]
 LIBRERIAS = re.compile(r"^(?:global::)?(?:[\w.]+\.)?(VFXCore|BrumaFX|\w+Lib|RayoStrip|ParticleManager|"
                        r"VFXCoreSystem|OndaSystem|PulsoSistema)\b\.")

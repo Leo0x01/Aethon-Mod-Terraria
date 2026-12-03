@@ -534,12 +534,22 @@ namespace AethonMod.Content.Projectiles.Jefes
                             }
                             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtaqueFusionProjectile", exRegistro); }
 
-                            // (2) LOS BROCHES (las puntas del láser — el
-                            //     corazón brillante de cada extremo).
+                            // v6.196 (T5b) — LOS BROCHES, DESPUÉS del par:
+                            // HazLib.Cerrar() deja el lote Additive ABIERTO
+                            // (a profundidad 0 lo abre), así que los broches
+                            // dibujan con el lote vivo — antes lo hacían
+                            // justo después de un CerrarLoteSiAbierto que
+                            // dejaba TODO cerrado («Draw was called, but
+                            // Begin has not yet been called»). Y si el pozo
+                            // lanzó (el catch de arriba), el Reabrir aquí
+                            // abajo los salva igual.
+                            VFXCore.ReabrirLoteVanilla();
+                            VFXCore.AbrirAdditive();
                             Vector2 dirB = new Vector2(MathF.Cos(rot), MathF.Sin(rot));
                             for (int e = -1; e <= 1; e += 2)
                                 LumenLib.Bloom(Main.spriteBatch, pos + dirB * (len * 0.5f * e),
                                     activa ? 34f : 16f, c, alfa, 2);
+                            VFXCore.RestaurarLoteVanilla();
                             break;
                         }
 
@@ -597,7 +607,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                         }
                     }
                 }
-                finally { Main.spriteBatch.End(); }
+                // v6.196 (T5b) — EL End DEL FINALLY ES CONDICIONAL: si un
+                // dibujo del switch lanzó, el catch de abajo ya cerró el
+                // lote y un End a ciegas reventaba («End was called, but
+                // Begin has not yet been called» — la excepción silenciosa
+                // del client.log). CerrarLoteSiAbierto hace End SOLO si
+                // hay un lote vivo: idempotente y a prueba de catch.
+                finally { VFXCore.CerrarLoteSiAbierto(); }
             }
             catch
             {

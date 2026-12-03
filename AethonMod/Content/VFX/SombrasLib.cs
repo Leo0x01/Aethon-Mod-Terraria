@@ -992,6 +992,12 @@ namespace AethonMod.Content.VFX
             {
                 try { Main.spriteBatch.End(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SombrasLib", exRegistro); }
                 VFXCore.CerrarLoteSiAbierto();
+                // v6.196 (T5b) — EL LOTE DE VANILLA VUELVE: esta librería se
+                // llama con el lote del juego ABIERTO (desde cualquier
+                // PreDraw) y lo dejaba CERRADO — todo dibujo posterior al
+                // brumoso reventaba («Draw was called, but Begin has not
+                // yet been called»). La casa SIEMPRE devuelve el lote.
+                VFXCore.ReabrirLoteVanilla();
             }
         }
 

@@ -606,7 +606,12 @@ namespace AethonMod.Content.NPCs
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ElCronista", exRegistro); }
 
-            // LA CAJA DE DIÁLOGO SIGUE VIENDO AL NPC (la tira no se
+            // v6.196 (T5b) — EL LOTE DE VANILLA VUELVE: la bruma (SombrasLib)
+            // cierra el lote del juego y este PreDraw no lo reabría — todo
+            // dibujo posterior reventaba. La casa SIEMPRE devuelve el lote.
+            VFXCore.ReabrirLoteVanilla();
+
+            // LA CAJA DE DIÁLOGOS SIGUE VIENDO AL NPC (la tira no se
             // dibuja pero el NPC vive: el retrato del chat usa su
             // head icon — ElCronista_Head.png — y la bruma no lo toca)
             return false;   // v6.171 — LA TIRA MUERE: solo queda el ser de bruma
