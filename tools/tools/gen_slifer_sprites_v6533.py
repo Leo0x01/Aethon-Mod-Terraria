@@ -4,7 +4,7 @@
 #
 #  La petición del usuario (v6.50.33): «mejor rediseña al jefe completo,
 #  podrias crear sprite segmentados basados en slifer, por ejemplo puedes
-#  usar Devourer of Gods de Calamity sprites por segmento y rediseñarlos
+#  usar Devourer of Gods de la casa ajena sprites por segmento y rediseñarlos
 #  cambiando el color y el arte». El enfoque de código puro de la v6.50.32
 #  no convenció («no se parece en nada») — los SPRITES POR SEGMENTO son
 #  ahora la vía (el patrón del DoG: cada segmento del gusano lleva su

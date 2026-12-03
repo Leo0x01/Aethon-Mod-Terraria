@@ -23,7 +23,7 @@ LO QUE HACE:
         · Globals/Investigaciones/InvestigacionesGlobalNPC.cs (las pilas)
   (2) LAVA las menciones de los archivos que se quedan:
         · BolsasCategorias.cs (el bloque v6.124/v6.133 + los 2 l.Add)
-        · CetroDagasEterno.cs (RestOffsetAngle DEL STABBER (Calamity) + la
+        · CetroDagasEterno.cs (RestOffsetAngle DEL STABBER (la casa ajena) + la
           secuencia del stabber)
         · DagaEternaMinion.cs (la cita v6.133 del staff ajeno)
         · LA-SUPERFORJA.md (la palabra prestada del estilo del cristal)
@@ -114,12 +114,12 @@ print('=== (2) LAS MENCIONES DE LOS QUE SE QUEDAN ===')
 BOLSAS = os.path.join(RAIZ, 'Content/Items/Bolsas/BolsasCategorias.cs')
 reemplaza(BOLSAS, '''            // v6.124/v6.133 — LAS ARMAS DE INVESTIGACIÓN de la letra de
             // la sesión (el Arbitrador II y el Principio y el Fin,
-            // fichas del wiki de Calamity Entropy: la jabalina que
+            // fichas del wiki de la casa ajena Entropy: la jabalina que
             // atraviesa muros y estalla con su sigilosa que SE CLAVA y
             // detona la X, y las dagas de oro y azul con sus marcas de
             // 8 capas y el canje de almas). EL DAZZLING STABBER STAFF
             // cayó con su arma en la v6.133 (la letra: «puedes borrar
-            // Dazzling Stabber Staff de Calamity Mod del codigo y
+            // Dazzling Stabber Staff de la casa ajena Mod del codigo y
             // cualquier referencia» — su máquina ya vive entera en las
             // CUCHILLAS DEL ETERNO).
             l.Add((ModContent.ItemType<Weapons.Investigaciones.ArbitradorII>(), 1));
@@ -143,7 +143,7 @@ reemplaza(CETRO,
             // secuencia de las cuchillas: el set se mantiene COMPLETO)''')
 reemplaza(CETRO,
           '''                // v6.132 — ai[1] ES EL RestOffsetAngle DEL STABBER
-                // (Calamity): el ángulo del puesto de descanso en el
+                // (la casa ajena): el ángulo del puesto de descanso en el
                 // abanico — las cinco repartidas (k/5 · 2π − π/2: la''',
           '''                // v6.132 — ai[1] ES EL RestOffsetAngle: el ángulo del
                 // puesto de descanso en el abanico — las cinco
@@ -154,7 +154,7 @@ MINION = os.path.join(RAIZ, 'Content/Projectiles/DagaEternaMinion.cs')
 reemplaza(MINION,
           '''        // v6.133 — LA MÁQUINA DEL STABBER ES DE LA CASA (la letra:
         // «con el comportamiento ya creado de las cuchillas, puedes
-        // borrar Dazzling Stabber Staff de Calamity Mod del codigo y
+        // borrar Dazzling Stabber Staff de la casa ajena Mod del codigo y
         // cualquier referencia»): EL ARMA DE INVESTIGACIÓN murió con sus
         // sprites y su buff — la MÁQUINA VIVE porque ya es nuestra: la
         // casa la forjó en la v6.132 para curar el ataque muerto (LAS''',
@@ -189,7 +189,7 @@ for lang in ('es-ES', 'es-MX', 'en-US'):
 # el comentario huérfano de es-MX (la copia local de los efectos…)
 reemplaza(os.path.join(RAIZ, 'Localization/es-MX_Mods.AethonMod.hjson'),
           '''	// v6.124 — LOS BUFFS DE LAS INVESTIGACIONES (la copia local de los
-	// efectos de Calamity y Calamity Entropy).
+	// efectos de la casa ajena y la casa ajena Entropy).
 ''', '')
 
 # los tooltips del muñeco (ya no es el de Terraria — es de la casa)

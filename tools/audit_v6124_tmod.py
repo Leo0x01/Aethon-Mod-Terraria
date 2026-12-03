@@ -24,7 +24,7 @@ INVESTIGACIONES Y LA FORMA ORIGINAL (la letra del usuario, sesión 7):
   · «el grimorio tendra un nuevo set de dialogos solo dentro del mundo
     interior, esto hara que los dialogos anteriores no se activen y
     solo se activen los nuevos dialogos exclusivos del mundo interior»
-  · «copia el arma Dazzling Stabber Staff de Calamity Mod y crea una
+  · «copia el arma Dazzling Stabber Staff de la casa ajena Mod y crea una
     version con su codigo, sprite y textura al 100% como investigacion,
     luego daselas al jugador»
   · «copia el arma the beginning and the end de CALAMITY ENTROPY y crea
@@ -49,7 +49,7 @@ LO QUE ESTA AUDITORÍA VERIFICA (la obra de la v6.124):
     (seno^0.75: fino en los extremos, lleno al centro) y los colores
     negro/morado.
   · LAS INVESTIGACIONES: DazzlingStabberStaff (con los sprites
-    ORIGINALES de Calamity dentro del .tmod) + ArbitradorII +
+    ORIGINALES de la casa ajena dentro del .tmod) + ArbitradorII +
     ElPrincipioYElFin + sus 6 buffs + el sigilo ratero, TODO dentro.
   · LOS DIÁLOGOS DEL INTERIOR: Eco.Interior1..8 ×3 idiomas; el
     silencio de las voces viejas DENTRO (VozInteriorActiva en las 4
@@ -244,7 +244,7 @@ check("el PNG del tajo en el .tmod (44×44)",
 # ================================================================
 # 5) LAS INVESTIGACIONES
 # ================================================================
-print("── LAS INVESTIGACIONES (Calamity + Calamity Entropy) ──")
+print("── LAS INVESTIGACIONES (la casa ajena + la casa ajena Entropy) ──")
 for ruta in ("Content/Weapons/Investigaciones/DazzlingStabberStaff.rawimg",
              "Content/Weapons/Investigaciones/DazzlingStabberStaffGlow.rawimg",
              "Content/Projectiles/Investigaciones/DazzlingStabber.rawimg",
@@ -260,7 +260,7 @@ for ruta in ("Content/Weapons/Investigaciones/DazzlingStabberStaff.rawimg",
              "Content/Buffs/Investigaciones/Servidumbre.rawimg"):
     check(f"el sprite {ruta.split('/')[-1]} en el .tmod", ruta in entradas)
 
-# los sprites ORIGINALES de Calamity: md5 contra el repo descargado
+# los sprites ORIGINALES de la casa ajena: md5 contra el repo descargado
 originales = {
     "Content/Weapons/Investigaciones/DazzlingStabberStaff.rawimg":
         "/tmp/cala/Items/Weapons/Summon/DazzlingStabberStaff.png",

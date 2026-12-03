@@ -11,11 +11,11 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Jefes
 {
     // ======================================================================
-    //  v6.195 (T12) — LA FAMILIA DEL MUTANTE.
+    //  v6.195 (T12) — LA FAMILIA DEL DIVINO.
     //
     //  LA LETRA: «una copia exacta de la IA de combate del jefe de
-    //  referencia». La IA del jefe vive en AethonSelladoIaMutante.cs; este
-    //  proyectil es SU arsenal: las familias que el Mutante de Fargo lanza,
+    //  referencia». La IA del jefe vive en AethonSelladoMotorDivino.cs; este
+    //  proyectil es SU arsenal: las familias que el Divino de la casa ajena lanza,
     //  con la misma geometría, cadencia, vida y rapidez que su fuente (las
     //  líneas están en la tabla de correspondencias del informe). Los
     //  CUERPOS son de la casa: el oro y el violeta del sello
@@ -26,9 +26,27 @@ namespace AethonMod.Content.Projectiles.Jefes
     //
     //  ai[0] = LA FAMILIA. El resto de ai depende de cada familia (abajo).
     // ======================================================================
-    public class ProyectilMutanteProjectile : ModProjectile
+    public class ProyectilDivinoProjectile : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+
+        // v6.197 — EL CUARTO DATO (la cura del client.log): Projectile.ai y
+        // Projectile.localAI son float[3] (maxAI = 3, verificado al IL — el
+        // mismo hallazgo que BocadoDelSuelo v6.52.2). El cuarto valor que el
+        // motor necesita (el rumbo del estallido, el lado del ojo, la clase
+        // del rayo) vive AQUÍ: un array estático por whoAmI, sincronizado
+        // por red con Send/ReceiveExtraAI. Escribir ai[3] lanzaba
+        // IndexOutOfRange en cada tick — los 70 fallos del log.
+        private static readonly float[] _dato = new float[Main.maxProjectiles];
+        public static void FijarDato(int whoAmI, float valor)
+        {
+            if (whoAmI >= 0 && whoAmI < Main.maxProjectiles) _dato[whoAmI] = valor;
+        }
+        public float Dato => _dato[Projectile.whoAmI];
+        public override void SendExtraAI(System.IO.BinaryWriter writer)
+            => writer.Write(_dato[Projectile.whoAmI]);
+        public override void ReceiveExtraAI(System.IO.BinaryReader reader)
+            => _dato[Projectile.whoAmI] = reader.ReadSingle();
 
         // ── LAS FAMILIAS ──────────────────────────────────────────────────
         public const float Lanza = 0f;          // ai[1] = daño de las gotas (0 = sin gotas) · ai[2] = vida (0 = 180)
@@ -60,8 +78,8 @@ namespace AethonMod.Content.Projectiles.Jefes
         public const float Ritual = 26f;        // el aura de la Nuke: 320×320, anillo dañino alrededor del jefe
         public const float Hoja = 27f;          // la hoja de cristal: orbita a 100 px de su marca · ai[1] = ángulo · ai[2] = su marca (whoAmI + 1)
         public const float EspadaOla = 28f;     // la lanza de la Emperatriz: flota 30 t y sale a 40 · ai[1] = rumbo
-        public const float Punta = 29f;        // el puntero de la lanza (MutantSpearAim): 16×16, daño real, apunta a la presa
-        public const float Aviso = 30f;        // el aviso brillante (MutantGlowything): 18×18, sin daño, crece y se apaga
+        public const float Punta = 29f;        // el puntero de la lanza (la lanza apuntada): 16×16, daño real, apunta a la presa
+        public const float Aviso = 30f;        // el aviso brillante (el aviso brillante): 18×18, sin daño, crece y se apaga
 
         private static int _tipoJefe;
         private static NPC _jefeVivo;
@@ -141,7 +159,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     vida = Projectile.ai[1] > 0f ? Projectile.ai[1] : 1f;
                     Projectile.width = (int)(400 * vida);
                     Projectile.height = (int)(400 * vida);
-                    // MutantBomb real: la tira de fotogramas (frame cada 3 t)
+                    // el diosBomb real: la tira de fotogramas (frame cada 3 t)
                     // manda — el paso la mata al acabar (~15 t), el 60 aquí
                     // es solo el techo de red.
                     Projectile.timeLeft = 60;
@@ -258,7 +276,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Projectile.timeLeft = 360;
                     break;
                 case (int)Punta:
-                    // MutantSpearAim: 16×16 hostil; la vida la ajusta su paso
+                    // la lanza apuntada: 16×16 hostil; la vida la ajusta su paso
                     // (60 + el extra por modo: −1 → +120 · 1 → −30 · 3 → +30 · 4 → +20).
                     Projectile.width = 16;
                     Projectile.height = 16;
@@ -266,7 +284,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Projectile.timeLeft = 60;
                     break;
                 case (int)Aviso:
-                    // MutantGlowything: 18×18 SIN daño, escala 0,5 creciendo.
+                    // el aviso brillante: 18×18 SIN daño, escala 0,5 creciendo.
                     Projectile.width = 18;
                     Projectile.height = 18;
                     Projectile.scale = 0.5f;
@@ -286,7 +304,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Paso();
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MutanteSellado.Proyectil", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoDivino.Proyectil", exRegistro); }
         }
 
         // EL JEFE VIVO (una búsqueda por tick: la familia entera comparte el resultado)
@@ -305,10 +323,10 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
 
         // EL DESPRECIO DE LA ARENA: lo que se aleja más de 1200 px del centro
-        // del ritual muere (la regla de MutantEye / MutantSphereRing).
+        // del ritual muere (la regla de el ojo del dios / el anillo de esferas).
         private void MuereFueraDeArena()
         {
-            Vector2 arena = AethonSellado.ArenaMutante;
+            Vector2 arena = AethonSellado.ArenaDivina;
             if (arena == Vector2.Zero) return;
             if (Projectile.Distance(arena) > 1200f) Projectile.timeLeft = 0;
         }
@@ -333,7 +351,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 padre.damage, 4f, Main.myPlayer, ai0: Estallido, ai1: generaciones, ai2: clase);
             if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].active)
             {
-                Main.projectile[idx].ai[3] = rumbo;
+                FijarDato(Main.projectile[idx].whoAmI, rumbo);   // v6.197: el cuarto dato ya no es ai[3]
                 Main.projectile[idx].netUpdate = true;
             }
         }
@@ -347,7 +365,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             switch ((int)k)
             {
                 case (int)Lanza:
-                    // EL GOTE (MutantSpearThrown en Modo Real): cada 3
+                    // EL GOTE (la lanza arrojada en Modo Real): cada 3
                     // actualizaciones DOS esferas perpendiculares a 8 px/t
                     // con vida 15 y EL DAÑO DE LA LANZA (siempre: el original
                     // gotea con Maso activo, sin mirar ai[1]).
@@ -363,7 +381,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Punta:
-                    // EL PUNTERO (MutantSpearAim): pegado al jefe, apuntando
+                    // EL PUNTERO (la lanza apuntada): pegado al jefe, apuntando
                     // a la presa — predictivo (velocidad × 30) si ai[1] > 1.
                     {
                         NPC jefeP = JefeVivo();
@@ -389,7 +407,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Aviso:
-                    // EL AVISO BRILLANTE (MutantGlowything): gira con su
+                    // EL AVISO BRILLANTE (el aviso brillante): gira con su
                     // ángulo, vive a 96·escala px del jefe por su rumbo y
                     // crece 0,2 por t hasta 4 (2 si ai[2] = 1); al llegar
                     // se apaga (alfa +10) y muere.
@@ -428,12 +446,12 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // EL GIRO QUE SE APAGA: el ángulo por t es rapidez ÷ (2π ·
                     // modificador · n) con n creciendo — la esfera se enrosca al
                     // nacer y luego va recta.
-                    if (Projectile.localAI[3] == 0f) Projectile.localAI[3] = Projectile.velocity.Length();
+                    if (Dato == 0f) FijarDato(Projectile.whoAmI, Projectile.velocity.Length());   // v6.197: localAI[3] no existe
                     Projectile.localAI[0] += 1f;
                     if (MathF.Abs(Projectile.ai[2]) > 0.0001f)
                     {
                         float giro = Projectile.ai[1] / (MathHelper.TwoPi * Projectile.ai[2] * Projectile.localAI[0]);
-                        Projectile.velocity = Projectile.localAI[3] * Projectile.velocity.SafeNormalize(Vector2.UnitY).RotatedBy(giro);
+                        Projectile.velocity = Dato * Projectile.velocity.SafeNormalize(Vector2.UnitY).RotatedBy(giro);
                     }
                     if (Projectile.alpha > 0) Projectile.alpha = Math.Max(0, Projectile.alpha - 20);
                     Projectile.scale = 1f - Projectile.alpha / 255f;
@@ -478,13 +496,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Estocada:
-                    // LA LANZA DE LA EMBESTIDA (MutantSpearDash): vive mientras
+                    // LA LANZA DE LA EMBESTIDA (la lanza de la embestida): vive mientras
                     // el jefe embiste (estados 6 / 15 / 23) y, en Modo Real,
                     // suelta DOS esferas cada 2 t a 8 px/t (cada t a 16 en la
                     // última embestida predictiva).
                     jefe = JefeVivo();
                     {
-                        int estado = AethonSellado.EstadoMutante;
+                        int estado = AethonSellado.EstadoDivino;
                         if (jefe == null || !(estado == 6 || estado == 15 || estado == 23))
                         {
                             Projectile.Kill();
@@ -574,8 +592,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Nuke:
-                    // la bomba con gravedad — y en GFB se acelera DOS veces cada
-                    // séptimo t (el hyper del Mutante)
+                    // la bomba con gravedad — y en la semilla secreta se acelera DOS veces cada
+                    // séptimo t (el hyper del Divino)
                     if (++Projectile.localAI[2] > AethonSellado.HyperMax + 1)
                     {
                         Projectile.localAI[2] = 0;
@@ -586,7 +604,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Bomba:
-                    // LA BOMBA REAL (MutantBomb/MutantBombSmall): la tira de
+                    // LA BOMBA REAL (el diosBomb/el diosBombSmall): la tira de
                     // fotogramas manda — un frame cada 3 t y MUERE al acabar
                     // la tira (~15 t con 5 frames), no a los 60 t. La
                     // colisión la lleva el círculo (abajo, Colliding).
@@ -627,7 +645,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                 case (int)Bola:
                     Projectile.rotation = Projectile.velocity.ToRotation() - MathHelper.PiOver2;
-                    Vector2 centroArena = AethonSellado.ArenaMutante;
+                    Vector2 centroArena = AethonSellado.ArenaDivina;
                     if (++Projectile.localAI[1] > 10f && centroArena != Vector2.Zero)
                     {
                         float despY = Projectile.Center.Y - centroArena.Y;
@@ -652,15 +670,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float contador = Projectile.localAI[1] * 4f;
                         float rot = rumbo + MathHelper.PiOver4 * MathF.Sin(MathHelper.TwoPi * contador / Projectile.ai[2]) * Projectile.ai[1];
                         Projectile.velocity = rapidezOnda * rot.ToRotationVector2();
-                        if (Projectile.localAI[3] != 0f)
-                            Projectile.Center = jefe.Center + (Projectile.Center - jefe.Center).RotatedBy(rumbo - Projectile.localAI[3]);
-                        Projectile.localAI[3] = rumbo;
+                        if (Dato != 0f)
+                            Projectile.Center = jefe.Center + (Projectile.Center - jefe.Center).RotatedBy(rumbo - Dato);
+                        FijarDato(Projectile.whoAmI, rumbo);
                         Projectile.localAI[1] += 0.25f;
                     }
                     break;
 
                 case (int)EsferaChica:
-                    // el desvanecer del original: alfa −20 por t (MutantSphereSmall)
+                    // el desvanecer del original: alfa −20 por t (la esfera chica)
                     if (Projectile.alpha > 0) Projectile.alpha = Math.Max(0, Projectile.alpha - 20);
                     Projectile.scale = (1f - Projectile.alpha / 255f) * 0.75f;
                     break;
@@ -731,7 +749,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)OjoEsfera:
-                    // LAS ESFERAS DEL OJO CON ESFERAS (MutantTrueEyeSphere): los
+                    // LAS ESFERAS DEL OJO CON ESFERAS (el diosTrueEyeSphere): los
                     // primeros 65 t repiten la velocidad de su ojo (si el ojo
                     // perdió a la presa se detienen), luego se quedan quietas;
                     // nacen opacas, se recortan a 200 y pierden 5 por t.
@@ -785,16 +803,16 @@ namespace AethonMod.Content.Projectiles.Jefes
                         if (++Projectile.localAI[0] == 6f && Projectile.ai[1] > 0f)
                         {
                             Projectile.ai[1] -= 1f;
-                            Vector2 rumboBase = Projectile.ai[3].ToRotationVector2();
+                            Vector2 rumboBase = Dato.ToRotationVector2();
                             const float azar = MathHelper.Pi / 12f;
                             if (Projectile.ai[2] != 2f)
                                 NacerEstallido(Projectile, Projectile.Center + Main.rand.NextVector2Circular(20f, 20f),
-                                    Math.Min(5f, Projectile.ai[1]), 1f, Projectile.ai[3]);
+                                    Math.Min(5f, Projectile.ai[1]), 1f, Dato);
                             if (Projectile.ai[2] != 1f)
                             {
                                 float largo = Projectile.width / Projectile.scale * 10f / 7f;
                                 Vector2 desp = largo * rumboBase.RotatedBy(Main.rand.NextFloat(-azar, azar));
-                                NacerEstallido(Projectile, Projectile.Center + desp, Projectile.ai[1], Projectile.ai[2], Projectile.ai[3]);
+                                NacerEstallido(Projectile, Projectile.Center + desp, Projectile.ai[1], Projectile.ai[2], Dato);
                             }
                         }
                         Projectile.hostile = Projectile.damage > 0 && (Projectile.localAI[2] == 3f || Projectile.localAI[2] == 4f);
@@ -802,14 +820,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Ritual:
-                    // EL AURA DE LA NUKE (MutantFishronRitual): mientras el
+                    // EL AURA DE LA NUKE (el diosFishronRitual): mientras el
                     // jefe prepara la Nuke (estado 34) se ciñe a él y se
                     // aclara 7 por t; luego se apaga 17 por t y muere. Daña
                     // solo del todo visible y con bombas vivas: su anillo de
                     // 320 px no muerde dentro de los 150 px del centro.
                     {
                         jefe = JefeVivo();
-                        bool activo = jefe != null && jefe.active && AethonSellado.EstadoMutante == 34;
+                        bool activo = jefe != null && jefe.active && AethonSellado.EstadoDivino == 34;
                         if (activo)
                         {
                             Projectile.alpha -= 7;
@@ -834,7 +852,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     break;
 
                 case (int)Hoja:
-                    // LA HOJA DE CRISTAL (MutantCrystalLeaf): gira a 100 px de
+                    // LA HOJA DE CRISTAL (el diosCrystalLeaf): gira a 100 px de
                     // su marca; cuanto más cerca está la marca de embestir, más
                     // rápido gira (hasta 0,15 rad por t). Sin marca, quieta.
                     if (Projectile.ai[2] > 0f)
@@ -871,7 +889,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
 
         // ════════════════════════════════════════════════════════════════
-        //  LOS RAYOS (BaseDeathray y sus tres hijos del Mutante)
+        //  LOS RAYOS (BaseDeathray y sus tres hijos del Divino)
         // ════════════════════════════════════════════════════════════════
         private void PasoDelRayo(bool gigante)
         {
@@ -880,7 +898,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             float t = ++Projectile.localAI[0];
             if (gigante)
             {
-                // EL RAYO DE LA CHISPA FINAL (MutantGiantDeathray2): escala
+                // EL RAYO DE LA CHISPA FINAL (el diosGiantDeathray2): escala
                 // mín(10, seno · 35); nace a 175 · escala ÷ 10 px del jefe; solo
                 // muerde con escala ≥ 5 (medio haz de 22 · escala).
                 NPC jefe = JefeVivo();
@@ -897,11 +915,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 return;
             }
 
-            int clase = (int)Projectile.ai[3];
+            int clase = (int)Dato;
             float vida = Projectile.ai[1] > 0f ? Projectile.ai[1] : 180f;
             if (clase == 1)
             {
-                // EL RAYO DEL ABANICO (MutantDeathray3): su giro frena (× 0,9716)
+                // EL RAYO DEL ABANICO (el rayo del abanico): su giro frena (× 0,9716)
                 // del t 45 al 150; su brillo sigue el seno de su propia vida.
                 if (t == 1f) Projectile.localAI[1] = Math.Min(270f, Projectile.timeLeft + 2f);
                 if (t > 45f && t < 150f) Projectile.ai[2] *= 0.9716f;
@@ -910,14 +928,14 @@ namespace AethonMod.Content.Projectiles.Jefes
             }
             else if (clase == 2)
             {
-                // EL RAYO DEL OJO (MutantTrueEyeDeathray): escala mín(0,4, seno · 10 · 0,4)
+                // EL RAYO DEL OJO (el diosTrueEyeDeathray): escala mín(0,4, seno · 10 · 0,4)
                 // y gira sin frenar.
                 Projectile.scale = MathF.Min(0.4f, MathF.Sin(t * MathHelper.Pi / vida) * 10f * 0.4f);
                 if (t >= vida) { Projectile.Kill(); return; }
             }
             else
             {
-                // EL RAYO DE LA PAREJA (MutantDeathray2): escala mín(0,7, seno · 2,5 · 0,7).
+                // EL RAYO DE LA PAREJA (el diosDeathray2): escala mín(0,7, seno · 2,5 · 0,7).
                 Projectile.scale = MathF.Min(0.7f, MathF.Sin(t * MathHelper.Pi / vida) * 2.5f * 0.7f);
                 if (t >= vida) { Projectile.Kill(); return; }
             }
@@ -932,7 +950,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
 
         // ════════════════════════════════════════════════════════════════
-        //  LOS TRES OJOS VERDADEROS DE LA ZAMBULLIDA (MutantTrueEyeL/S/R)
+        //  LOS TRES OJOS VERDADEROS DE LA ZAMBULLIDA (los tres ojos verdaderos)
         // ════════════════════════════════════════════════════════════════
         private void PasoDelOjoVerdadero()
         {
@@ -940,7 +958,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             if (presa == null) return;
             Projectile.localAI[0] += 1f;
             float t = Projectile.localAI[0];
-            float lado = Projectile.ai[3];
+            float lado = Dato;
             int tamano = (int)Projectile.ai[1];
             switch ((int)Projectile.ai[2])
             {
@@ -1017,7 +1035,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                             int idx = SelladoArsenalComun.LanzarHijo(Projectile,
                                 Projectile.Center - Vector2.UnitY * 6f,
                                 -Vector2.UnitX.RotatedBy(Projectile.localAI[0]), Projectile.type, Projectile.damage, Rayo, 90f, giro);
-                            Fijar(idx, 3, 2f);
+                            FijarDato(Main.projectile[idx].whoAmI, 2f);   // v6.197: la clase del rayo del ojo
                             Projectile.localAI[1] = giro;
                             Projectile.netUpdate = true;
                         }
@@ -1078,7 +1096,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p != null && p.active && p.type == ModContent.ProjectileType<ProyectilMutanteProjectile>()
+                if (p != null && p.active && p.type == ModContent.ProjectileType<ProyectilDivinoProjectile>()
                     && p.ai[0] == Bomba && p.damage > 0 && p.ai[1] <= 1f)
                     return true;
             }
@@ -1103,7 +1121,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             }
         }
 
-        // EL OJO CAZADOR (MutantEyeHoming): huye de la presa mientras su
+        // EL OJO CAZADOR (el ojo del diosHoming): huye de la presa mientras su
         // contador vive, luego acelera hacia ella hasta 15 px/t.
         private void Cazar()
         {
@@ -1129,7 +1147,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Projectile.velocity *= 0.96f;
         }
 
-        // LA CUCHILLA (MutantScythe1): gira quieta los primeros 180 t de su
+        // LA CUCHILLA (el diosScythe1): gira quieta los primeros 180 t de su
         // vida y el resto acelera un 3 % por t por su rumbo (1,03ⁿ).
         private void GirarCuchilla()
         {
@@ -1234,7 +1252,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         // ==================================================================
         //  EL DIBUJO
         // ==================================================================
-        // LA BOMBA ES UN CÍRCULO (MutantBomb): su caja de 400 px era una
+        // LA BOMBA ES UN CÍRCULO (el diosBomb): su caja de 400 px era una
         // esquina que mordía de lejos — el original golpea al JUGADOR dentro
         // del radio, no por el rectángulo.
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
@@ -1269,7 +1287,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             catch (System.Exception exRegistro)
             {
                 VFXCore.CerrarLoteSiAbierto();
-                global::AethonMod.Content.Systems.RegistroSistema.Fallo("MutanteSellado.Proyectil.Dibujo", exRegistro);
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("DivinoSellado.Proyectil.Dibujo", exRegistro);
             }
             VFXCore.RestaurarLoteVanilla();
             return false;
@@ -1465,7 +1483,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         // el haz mide 48 px por unidad de escala (la textura de
                         // los rayos de la referencia) y su brillo es su escala
                         bool gigante = Projectile.ai[0] == RayoGigante;
-                        int clase = gigante ? -1 : (int)Projectile.ai[3];
+                        int clase = gigante ? -1 : (int)Dato;
                         float tope = gigante ? 10f : (clase == 1 ? 1f : (clase == 2 ? 0.4f : 0.7f));
                         float k = MathHelper.Clamp(Projectile.scale / tope, 0f, 1f);
                         Vector2 dir = Projectile.velocity.SafeNormalize(-Vector2.UnitY);

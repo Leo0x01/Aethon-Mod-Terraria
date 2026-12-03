@@ -744,8 +744,17 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Color penumbra = new Color(70, 22, 10);
 
             // ═══ EL PASE ALFA: lo que OSCURECE ═══
+            // v6.197 — LA ESFERA «AZUL» ERA EL LIMBO NEGRO (la letra:
+            //     «el sol coronado sigue teniando una esfera azul, esa
+            //     esfera debe ser del mismo color que el sol coronado»):
+            //     los 24 anillos del limbo y las calles usaban NEGRO crudo
+            //     — sobre el cielo del mundo real ese velo oscuro esférico
+            //     se lee como una ESFERA AZUL que envuelve al sol. La cura:
+            //     lo que oscurece lleva el TONO DEL SOL (el naranja profundo
+            //     del cuerpo), no negro — el limbo sigue oscureciendo como
+            //     el Sol real, pero con SU color.
             VFXCore.Begin();
-            Color negro = new Color(0, 0, 0);
+            Color negro = new Color(60, 22, 4);   // el «negro» del sol: naranja quemado
             try
             {
                 // 1. EL LIMBO OSCURO: 24 anillos de Ring desde 0,76 R al borde

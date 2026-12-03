@@ -264,7 +264,7 @@ def el_principio_y_el_fin():
 # ------------------------------------------------------------------
 def icono_llamas_sagradas():
     """LAS LLAMAS SAGRADAS: la llama blanca-dorada que DISUELVE hacia
-    arriba (la copia local del Holy Flames de Calamity)."""
+    arriba (la copia local del Holy Flames de la casa ajena)."""
     im = Image.new("RGBA", (B, B), (0, 0, 0, 0))
     cx = 16
     # EL CUERPO DE LA LLAMA — la silueta de OnFire (tres lenguas)

@@ -93,10 +93,22 @@ namespace AethonMod.Content.Effects
             }
         }
 
-        /// <summary>EL PASE: copia la pantalla fuente al destino con el
-        /// stack aplicado (UN draw full-screen — lo llama
-        /// BlackHoleLensSystem dentro de SU hook, con la cadena de
-        /// vanilla intacta después).</summary>
+        /// <summary>EL PASE: copia la pantalla fuente a SU PROPIO buffer con
+        /// el stack aplicado (UN draw full-screen — lo llama
+        /// BlackHoleLensSystem dentro de SU hook, con la cadena de vanilla
+        /// intacta después).</summary>
+        /// <remarks>v6.197 — LA CURA DE LA PANTALLA NEGRA DE LOS AGUJEROS:
+        /// antes el caller pasaba <c>screenTarget2</c> (el buffer de trabajo
+        /// de la cadena de filtros de vanilla) como destino y luego
+        /// <c>orig(..., conStack, screenTarget2, ...)</c> — la cadena leía y
+        /// escribía EL MISMO render target y componía sobre NEGRO (solo el
+        /// agujero y la UI sobrevivían — la letra: «toda la pantalla se
+        /// vuelve negra y solo se ve el agujero negro y la interfaz»).
+        /// AHORA el stack vive en SU PROPIO target (el mismo tamaño que la
+        /// pantalla, recreado al redimensionar) y vanilla recibe dos
+        /// buffers DISTINTOS, como en la v6.188.</remarks>
+        private static RenderTarget2D _propio;
+
         public static RenderTarget2D Aplicar(GraphicsDevice gd, RenderTarget2D fuente,
             RenderTarget2D destino)
         {
@@ -105,9 +117,28 @@ namespace AethonMod.Content.Effects
                 if (!Activo || gd == null || fuente == null || fuente.IsDisposed ||
                     destino == null || destino.IsDisposed) return fuente;
 
-                // el binding del pase: hacia el DESTINO (el buffer de
-                // trabajo — la fuente NUNCA se re-bindea: la lección
-                // v6.79 de la pantalla negra)
+                // v6.197 — NUNCA el buffer de vanilla: si el destino que
+                // llega es el buffer de trabajo de la cadena (o ya se usó),
+                // el stack dibuja a SU PROPIO target del mismo tamaño.
+                if (ReferenceEquals(destino, fuente) || destino.Tag as string == "vanilla")
+                {
+                    destino = null;
+                }
+                if (destino == null)
+                {
+                    if (_propio == null || _propio.IsDisposed ||
+                        _propio.Width != fuente.Width || _propio.Height != fuente.Height)
+                    {
+                        _propio?.Dispose();
+                        _propio = new RenderTarget2D(gd, fuente.Width, fuente.Height,
+                            false, SurfaceFormat.Color, DepthFormat.None, 0,
+                            RenderTargetUsage.DiscardContents);
+                    }
+                    destino = _propio;
+                }
+
+                // el binding del pase: hacia el DESTINO (la fuente NUNCA se
+                // re-bindea: la lección v6.79 de la pantalla negra)
                 gd.SetRenderTarget(destino);
                 gd.Clear(Color.Transparent);
 

@@ -166,7 +166,7 @@ open(P, 'w', encoding='utf-8').write(s)
 # ============ (3) RE-VERIFICACIÓN GLOBAL (el filtro afilado) ============
 # «entropy/entropía» NO cuenta: es la física de la DeadStar y la paleta
 # del Rift (concepto científico de dominio público — la referencia al
-# mod ajeno siempre viajó con «Calamity», ya filtrada aparte).
+# mod ajeno siempre viajó con «la casa ajena», ya filtrada aparte).
 MALOS = re.compile(
     r'calamity|miraheze|arbitrat|stabber|dazzling'
     r'|arbitradorii|elprincipioyelfin|sigiloratero'

@@ -1184,6 +1184,15 @@ namespace AethonMod.Content.Projectiles.Sombras
 
             // LA TEXTURA DE LA PÁGINA (cacheada por DefinitivasLib.Tex)
             Texture2D papel = DefinitivasLib.Tex("AethonMod/Content/Effects/Procedural/TiraPagina");
+            // v6.197 — LA SOMBRA DEL DESPERTAR ES NEGRA (la letra: «no
+            // deben ser blancas, deben ser negras iguales al arma sombra
+            // de la pagina»): la TiraPagina es clara (171,164,183 — se lee
+            // BLANCA); cuando la sombra nace del JUGADOR (DeDespertar,
+            // 119/120) el tinte del papel pasa por el NEGRO de tinta de la
+            // casa — la página se vuelve TINTA: la humanidad ya no está.
+            Color tintePagina = DeDespertar
+                ? new Color(16, 10, 22)      // el negro-violeta de la tinta
+                : Color.White;               // el pergamino de siempre
             if (papel == null)
             {
                 DibujarBrazoTintaVieja(nodo, alfa, latigo);
@@ -1219,7 +1228,7 @@ namespace AethonMod.Content.Projectiles.Sombras
                 float ancho = MathHelper.Lerp(26f, 13f, f) * (1f + 0.18f * latigo);
                 int banda = ((k + correrBanda) % 8 + 8) % 8;
                 Rectangle src = new Rectangle(banda * 32, 0, 32, 64);
-                Color tintePapel = SombrasLib.Alfa(Color.White, alfa);
+                Color tintePapel = SombrasLib.Alfa(tintePagina, alfa);
                 VFXCore.QuadSrc((a + b) * 0.5f, tintePapel, new Vector2(lenSeg, ancho),
                     (b - a).ToRotation(), papel, src);
                 // LA JUNTA: un parche de la MISMA banda tapa la costura
@@ -1255,7 +1264,7 @@ namespace AethonMod.Content.Projectiles.Sombras
                 Vector2 mid = (punta + pua) * 0.5f;
                 float len = Vector2.Distance(punta, pua);
                 Rectangle srcP = new Rectangle((((p * 3 + 2) % 8) + 8) % 8 * 32, 0, 32, 64);
-                VFXCore.QuadSrc(mid, SombrasLib.Alfa(Color.White, 0.95f * alfa),
+                VFXCore.QuadSrc(mid, SombrasLib.Alfa(tintePagina, 0.95f * alfa),
                     new Vector2(len * 1.15f, 7f), (pua - punta).ToRotation(), papel, srcP);
             }
             VFXCore.FlushAlpha();

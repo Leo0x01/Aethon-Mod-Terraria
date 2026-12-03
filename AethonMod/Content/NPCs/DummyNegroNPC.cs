@@ -81,6 +81,13 @@ namespace AethonMod.Content.NPCs
 
         public override void SetDefaults()
         {
+            // v6.197 — EL MUÑECO INDESTRUCTIBLE (la letra: «un item
+            // indestructible que se pueda atacar indefinidamente, su vida
+            // debe ser masiva tal vez de 9999999999 hp y que se regenere
+            // un 50% por segundo»): vida de NUEVE MIL NILLONES (int al
+            // tope sano) y la regeneración masiva en el AI.
+            NPC.lifeMax = 2_000_000_000;
+            NPC.life = NPC.lifeMax;
             // COMO EL DUMMY VANILLA: quieto, neutral, eterno.
             NPC.width = 20;
             NPC.height = 44;
@@ -153,6 +160,10 @@ namespace AethonMod.Content.NPCs
 
         public override void AI()
         {
+            // v6.197 — LA REGENERACIÓN MASIVA: el 50 % de su vida máxima
+            // por segundo (30 t): golpearlo INDEFINIDAMENTE jamás lo mata.
+            if (NPC.life < NPC.lifeMax)
+                NPC.life = Math.Min(NPC.lifeMax, NPC.life + (int)(NPC.lifeMax * 0.5f / 60f));
             // v6.146 — EL CERROJO CONTRA EL DESPAWN: el motor mata a
             // los NPC de vida baja tras un rato — el muñeco RENUEVA su
             // boleto cada tick (timeLeft alto) y su vida jamás cae

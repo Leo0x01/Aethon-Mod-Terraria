@@ -226,7 +226,7 @@ namespace AethonMod.Content.NPCs
         //     INTACTO y el FSM corre server-side, igual que corría el
         //     _acto viejo.
         // v6.195 (T12) — EL FSM DE LA COREOGRAFÍA MURIÓ: el motor es el del
-        // MUTANTE (AethonSelladoIaMutante*.cs). Del FSM viejo solo quedan
+        // DIVINO (AethonSelladoMotorDivino*.cs). Del FSM viejo solo quedan
         // los campos que EL DIBUJO lee: el arder del ojo, el telón de las
         // transiciones, el ojo hablante y el compás del parpadeo.
         private int _ojoArde;                 // la cuenta atrás del ojo ardiendo
@@ -245,7 +245,7 @@ namespace AethonMod.Content.NPCs
         //     EL DIOS PERSIGUE a la presa unos segundos ═══
         // v6.195 (T12) — EL ANILLO ES SOLO VISUAL: el ataque del anillo
         // (la rueda de rayos, los haces y la cacería de 240 t) PISA el
-        // movimiento del Mutante y esta copia exige el movimiento EXACTO —
+        // movimiento del Divino y esta copia exige el movimiento EXACTO —
         // el anillo ARDE cuando nace el arco de espadas (_ruedaPedida) y
         // su giro vive para el dibujo.
         private byte _anilloEstado;              // 0 quieto · 1 EL ARRANQUE (girando) · 2 la servida
@@ -263,7 +263,7 @@ namespace AethonMod.Content.NPCs
         //     regex y grita si alguien la toca ═══
         // ═══ v6.193 (T9) — LOS CICLOS FIJOS (la letra: «mejora la
         //     coreografia de Aethon sellado teniendo en cuenta y como
-        //     referencia a la deidad sin nombre de WoTG»): LA FIRMA de la
+        //     referencia a la deidad sin nombre de la otra casa»): LA FIRMA de la
         //     Deidad sin nombre NO es el azar — cada fase tiene UN CICLO
         //     DE ATAQUES CON ORDEN PREESTABLECIDO que se repite al
         //     terminar (la wiki: «cada fase tiene un ciclo de ataques
@@ -288,7 +288,7 @@ namespace AethonMod.Content.NPCs
         // ═══
         // (v6.195, T12 — la tabla de CICLOS, el cursor _puestoCiclo, la tabla
         //  de PESOS, PROB_COMBO y los métodos del FSM viejo MURIERON con el
-        //  motor del Mutante; sus historiales quedan en el informe de T12.)
+        //  motor del Divino; sus historiales quedan en el informe de T12.)
 
         public override void SetStaticDefaults()
         {
@@ -311,13 +311,13 @@ namespace AethonMod.Content.NPCs
             //     vida) cae EN el clímax musical. El sim de la
             //     coreografía (tools/sim_coreografia_sellado_v6191.py)
             //     comprueba la cuenta.
-            // v6.195 (T12) — LA VIDA DE LA DEIDAD SIN NOMBRE (WotG): la tabla
+            // v6.195 (T12) — LA VIDA DE LA DEIDAD SIN NOMBRE (la casa ajena): la tabla
             //     TotalHP (Normal 9,6 M · Experto 11 M · Venganza 12 M ·
-            //     Muerte 13 767 256 · semilla GFB 100 M) + EL INCREMENTO DEL
+            //     Muerte 13 767 256 · semilla la semilla secreta 100 M) + EL INCREMENTO DEL
             //     GRIMORIO (vida+maná) × defensa ÷ nivel — VidaTotalDeidad()
             //     y el gancho ApplyDifficultyAndPlayerScaling viven en
-            //     AethonSelladoIaMutante.cs. El daño y la defensa son LOS DEL
-            //     MUTANTE (444+44 → 244 con su gancho · 255): con los 95
+            //     AethonSelladoMotorDivino.cs. El daño y la defensa son LOS DEL
+            //     DIVINO (444+44 → 244 con su gancho · 255): con los 95
             //     viejos los proyectiles salían a 23 y no mordían a un
             //     portador del grimorio a tope.
             NPC.lifeMax = VidaTotalDeidad();
@@ -500,7 +500,7 @@ namespace AethonMod.Content.NPCs
         /// el nacimiento del dios mientras tanto (el FSM nunca se para).</summary>
         private int RelojCoreo => RelojMusical >= 0 ? RelojMusical : (int)NPC.ai[1];
 
-        // ── LA PELEA: el rebaño de sombras + EL MOTOR DEL MUTANTE ──
+        // ── LA PELEA: el rebaño de sombras + EL MOTOR DEL DIVINO ──
         private void Pelear(Player presa)
         {
             // ── EL REBAÑO DE SOMBRAS (la furia manda — el ciclo de vida de
@@ -526,7 +526,7 @@ namespace AethonMod.Content.NPCs
             }
 
             // v6.195 (T12) — LAS IRAS VIVEN CON SU FASE: en el motor del
-            //     Mutante las fases son la 2 (el 66 %) y la 3 (la
+            //     Divino las fases son la 2 (el 66 %) y la 3 (la
             //     desesperación); las iras de la casa (5 y 10 sombras)
             //     siguen al REBAÑO, no a la vida — nacen cuando su sombra
             //     llega y ya no se disparan aquí (el rebaño las trae).
@@ -536,20 +536,20 @@ namespace AethonMod.Content.NPCs
             // ── EL ANILLO VISUAL DE LA CASA (el arranque de la espada) ──
             MoverElAnillo(presa);
 
-            // ── EL MOTOR DEL MUTANTE (la copia exacta — el resto de la
+            // ── EL MOTOR DEL DIVINO (la copia exacta — el resto de la
             //     pelea es SUYA: los 59 estados, las tres fases, el hyper
             //     de la semilla y el drenaje de la desesperación) ──
-            PasoDelMutante(presa);
+            PasoDelDivino(presa);
 
             // EL CABECEO (la esencia del grimorio): el libro se inclina
             // hacia donde va. La MIRA la lleva el motor (GiroDeEspadas).
             NPC.rotation = NPC.velocity.X * 0.010f;
         }
 
-        // ── v6.195 (T12) — EL ANUNCIO DE FASE DEL MUTANTE: el número de la
+        // ── v6.195 (T12) — EL ANUNCIO DE FASE DEL DIVINO: el número de la
         //    Deidad de la casa (el texto + el rugido Sellado_Fase + el
         //    telón de 90 t que el dibujo lee en _transicionT) ──
-        private void AnunciarFaseMutante(int fase)
+        private void AnunciarFaseDivina(int fase)
         {
             _transicionT = 90;
             _ojoArde = 90;
@@ -565,7 +565,7 @@ namespace AethonMod.Content.NPCs
                     { Volume = 0.9f, MaxInstances = 1 }, NPC.Center);
             }
             Main.NewText(Language.GetTextValue(
-                "Mods.AethonMod.PilarInterior.MutanteFase" + fase),
+                "Mods.AethonMod.PilarInterior.FaseDivina" + fase),
                 new Color(200, 150, 255));
             NPC.netUpdate = true;
         }
@@ -605,7 +605,7 @@ namespace AethonMod.Content.NPCs
         //  DispararUnOjo, LanzarElEstallido, TeletransporteEnBruma,
         //  MoverElFlanco, LanzarElAviso, EstiloDelAviso, EjecutarElAtaque,
         //  LanzarLaGigante y LanzarLaIra MURIERON: el ataque del jefe es el
-        //  del MOTOR DEL MUTANTE; las iras del rebaño viven con SoltarSombra.)
+        //  del MOTOR DEL DIVINO; las iras del rebaño viven con SoltarSombra.)
 
         private void SoltarSombra(Player presa)
         {
@@ -721,7 +721,7 @@ namespace AethonMod.Content.NPCs
 
         public override bool CheckDead()
         {
-            // v6.195 (T12) — EL CheckDead DEL MUTANTE (literal): en plena
+            // v6.195 (T12) — EL CheckDead DEL DIVINO (literal): en plena
             //     muerte animada (−7) se muere de verdad; si no, la vida se
             //     planta en 1 y el jefe SALTA a la fase que toque (≥ 10 →
             //     −1 la desesperación · < 10 → 10 la fase 2), limpia la
@@ -736,7 +736,7 @@ namespace AethonMod.Content.NPCs
                 _mA1 = _mA2 = _mA3 = _mL0 = _mL1 = _mL2 = 0f;
                 NPC.dontTakeDamage = true;
                 NPC.netUpdate = true;
-                LimpiarLosProyectilesDelMutante();
+                LimpiarLosProyectilesDivinos();
             }
             return false;
         }

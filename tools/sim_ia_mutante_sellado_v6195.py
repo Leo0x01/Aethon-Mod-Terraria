@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""sim_ia_mutante_sellado_v6195.py — T12: EL ESPEJO DEL MOTOR DEL MUTANTE.
+"""sim_ia_mutante_sellado_v6195.py — T12: EL ESPEJO DEL MOTOR DEL DIVINO.
 
 Comprueba, sin Terraria, tres cosas del rediseño de Aethon Sellado:
 
- 1. LA VIDA (la regla de la carta): la tabla de la Deidad de WotG pasada por
+ 1. LA VIDA (la regla de la carta): la tabla de la Deidad de la casa ajena pasada por
     el escalado REAL de tModLoader 1.4.4 (verificado en el tML descompilado
     del sandbox) + el incremento del grimorio
     (vida + maná) × defensa ÷ nivel.
@@ -47,7 +47,7 @@ def vida_final(modo, calamidad=None, gfb=False, incremento=0):
     """La vida del jefe tal como la calcula el motor. La tabla de la Deidad
     se elige por dificultad del MUNDO (en maestro Main.expertMode es true →
     la tabla experto de 11 M); el gancho de tModLoader corre en experto y
-    maestro (×2/×3 con +1 si GFB) y la Deidad re-divide por lo mismo."""
+    maestro (×2/×3 con +1 si la semilla secreta) y la Deidad re-divide por lo mismo."""
     if gfb:
         base = TABLA["gfb"]
     elif calamidad == "muerte":
@@ -150,7 +150,7 @@ chk(all(u in OPCIONES_P2 for u in unicos),
 # FUERA del historial con hasta 5 intentos por nivel de olvido — con el
 # historial PODADO (3) la lista libre es amplia y NUNCA falla; con el
 # historial LLENO (12 de 13 opciones) el sorteo puede agotarse y repetir
-# (el literal de Fargo). El espejo mide la tasa real.
+# (el literal de la casa ajena). El espejo mide la tasa real.
 motorV = MotorEleccion(20261203)
 fuera_del_historial = 0
 repeticiones_con_lleno = 0
@@ -169,7 +169,7 @@ for _ in range(200):
 chk(repeticiones_con_podado == 0,
     f"con margen amplio (≥6 libres) el sorteo nunca repite ({repeticiones_con_podado} fallos)")
 chk(repeticiones_con_lleno <= 40,
-    f"con el historial APRETADO el agotamiento del sorteo es minoría ({repeticiones_con_lleno} de 200 — el literal de Fargo)")
+    f"con el historial APRETADO el agotamiento del sorteo es minoría ({repeticiones_con_lleno} de 200 — el literal de la casa ajena)")
 # con la memoria a 3 (el frenesí de tarde en la pelea) el sorteo ya puede
 # repetir antes: la ventana se ENCIME a 3
 chk(len(unicos) >= 10,
@@ -228,6 +228,6 @@ chk(dano_p3 > VIDA, "P3 exige más que la barra entera (P2 restaura la vida)")
 # ══════════════════════════════════════════════════════════════════════
 print()
 if ERRORES:
-    print(f"SIM IA MUTANTE v6.195: {len(ERRORES)} FALLOS — revisar arriba")
+    print(f"SIM IA DIVINO v6.195: {len(ERRORES)} FALLOS — revisar arriba")
     sys.exit(1)
-print("SIM IA MUTANTE v6.195: TODO VERDE ✔")
+print("SIM IA DIVINO v6.195: TODO VERDE ✔")

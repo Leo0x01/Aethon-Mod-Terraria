@@ -10,17 +10,17 @@ using AethonMod.Content.Systems;
 namespace AethonMod.Content.NPCs
 {
     // ======================================================================
-    //  T12 (v6.195) — EL MOTOR DEL MUTANTE (la copia exacta, parte 1 de 4).
+    //  T12 (v6.195) — EL MOTOR DEL DIVINO (la copia exacta, parte 1 de 4).
     //
-    //  LA FUENTE: «MutantBoss.cs» de Fargo's Souls (rama master, commit
-    //  público) con sus tres banderas al máximo — Masochist Mode REAL,
-    //  semilla «Get fixed boi» y Eternity — porque la carta pide «la versión
-    //  get fixed boi del mutante». Todo lo que esta copia cambia respecto
+    //  LA FUENTE: «el dios de referencia.cs» de la casa ajena (rama master, commit
+    //  público) con sus tres banderas al máximo — el modo supremo REAL,
+    //  semilla «la semilla secreta» y la eternidad — porque la carta pide «la versión
+    //  la semilla secreta del dios». Todo lo que esta copia cambia respecto
     //  del original está declarado en el documento de T12.
     //
     //  LA DISPOSICIÓN: el jefe AethonSellado es una clase PARCIAL y este
     //  archivo lleva el NÚCLEO — los campos, la vida (la regla de la
-    //  Deidad de WotG), el paso de cada tick, las reglas de elección de
+    //  Deidad de la casa ajena), el paso de cada tick, las reglas de elección de
     //  ataques, el engendrador de proyectiles y la red. Los estados viven
     //  en los otros tres archivos (fase 1: 0–9 · fase 2: 10–52 · fase 3:
     //  −1…−7).
@@ -28,8 +28,8 @@ namespace AethonMod.Content.NPCs
     public partial class AethonSellado
     {
         // ── LAS TRES BANDERAS DE LA REFERENCIA, SIEMPRE ENCENDIDAS ──
-        public const bool ModoReal = true;     // Masochist Mode Real
-        public const bool SemillaGFB = true;   // Main.getGoodWorld en el original
+        public const bool ModoReal = true;     // el modo supremo Real
+        public const bool SemillaSecreta = true;   // Main.getGoodWorld en el original
         public const int HyperMax = 5;
 
         // ── LOS CAMPOS DEL MOTOR (los ai[] del original) ──
@@ -45,24 +45,24 @@ namespace AethonMod.Content.NPCs
         private bool _mIncrementoHecho = false;
 
         // ── LOS ESTÁTICOS QUE LOS PROYECTILES LEEN ──
-        public static Vector2 ArenaMutante = Vector2.Zero;
+        public static Vector2 ArenaDivina = Vector2.Zero;
         public static float GiroDeEspadas = 0f;
         public static bool EspadasValidas = false;
         public static bool ArmaGirando = false;
-        public static int EstadoMutante = 0;
+        public static int EstadoDivino = 0;
 
         private static bool EsHost => Main.netMode != NetmodeID.MultiplayerClient;
 
         // ==================================================================
-        //  LA VIDA — LA REGLA DE LA DEIDAD SIN NOMBRE (WotG) + EL INCREMENTO
+        //  LA VIDA — LA REGLA DE LA DEIDAD SIN NOMBRE (la casa ajena) + EL INCREMENTO
         //  DEL GRIMORIO (la carta T12: «la misma vida que la deidad sin
-        //  nombre de WotG + (vida total + maná total) × defensa total ÷
+        //  nombre de la casa ajena + (vida total + maná total) × defensa total ÷
         //  nivel actual»).
         //
-        //  NamelessDeityBoss.Initialization.cs:378 «NPC.lifeMax =
-        //  GetAIInt("TotalHP")» con la tabla de NamelessDeityAIValues.json
+        //  la deidad sin nombre.Initialization.cs:378 «NPC.lifeMax =
+        //  GetAIInt("TotalHP")» con la tabla de la tabla de la deidad.json
         //  (Normal 9 600 000 · Experto 11 000 000 · Venganza 12 000 000 ·
-        //  Muerte 13 767 256 · GFB 100 000 000) elegida por DifficultyValue
+        //  Muerte 13 767 256 · la semilla secreta 100 000 000) elegida por DifficultyValue
         //  (zenith → Muerte → Venganza → experto → normal); y su gancho
         //  ApplyDifficultyAndPlayerScaling re-divide por 2 (o 3 en maestro)
         //  para compensar el escalado de tModLoader, que ya multiplicó.
@@ -71,10 +71,10 @@ namespace AethonMod.Content.NPCs
         {
             // La tabla de la Deidad, en su orden de prioridad. SIN
             // referencias a otros mods (la regla de la casa: el proyecto no
-            // depende de nada): los peldaños de Calamity (Venganza 12 M ·
+            // depende de nada): los peldaños de la casa ajena (Venganza 12 M ·
             // Muerte 13 767 256) quedan documentados aquí como referencia y
-            // NO se consultan — el mod no llama a Calamity ni a ningún otro.
-            if (SemillaGFB && Main.zenithWorld) return 100_000_000;
+            // NO se consultan — el mod no llama a la casa ajena ni a ningún otro.
+            if (SemillaSecreta && Main.zenithWorld) return 100_000_000;
             if (Main.expertMode) return 11_000_000;   // maestro también es experto
             return 9_600_000;
         }
@@ -102,12 +102,12 @@ namespace AethonMod.Content.NPCs
         }
 
         // ==================================================================
-        //  EL PASO — el orden es literal del original (AI de MutantBoss):
+        //  EL PASO — el orden es literal del original (AI de el dios de referencia):
         //  invulnerabilidad en P3 → dirección → el cuerpo del estado → el
         //  drenaje de P3 → el hyper de la semilla (el paso entero se
         //  repite una vez cuando el contador pasa de HyperMax + 1).
         // ==================================================================
-        private void PasoDelMutante(Player presa)
+        private void PasoDelDivino(Player presa)
         {
             if (!_mNacio)
             {
@@ -166,7 +166,7 @@ namespace AethonMod.Content.NPCs
 
             // El hyper de la semilla (literal): cada HyperMax + 2 ticks el
             // paso se ejecuta DOS veces.
-            if (SemillaGFB && ModoReal && ++_mHyper > HyperMax + 1)
+            if (SemillaSecreta && ModoReal && ++_mHyper > HyperMax + 1)
             {
                 _mHyper = 0;
                 drenar = Cuerpo(presa);
@@ -184,7 +184,7 @@ namespace AethonMod.Content.NPCs
         // Los estáticos que los proyectiles leen cada tick.
         private void RefrescarLosEstaticos()
         {
-            EstadoMutante = _mAtaque;
+            EstadoDivino = _mAtaque;
             GiroDeEspadas = _mA3;
             ArmaGirando = _mAtaque == 4 || _mAtaque == 13 || _mAtaque == 21;
             EspadasValidas = (_mAtaque == 9 && !(_mL2 == 2f && _mA1 > 20f))
@@ -198,7 +198,7 @@ namespace AethonMod.Content.NPCs
 
         // ==================================================================
         //  EL CUERPO — el switch de los 59 estados. Vive en la fase 3
-        //  (AethonSelladoIaMutanteFase3.cs) porque es donde se declara la
+        //  (AethonSelladoMotorDivinoFase3.cs) porque es donde se declara la
         //  firma que comparten las cuatro partes.
         // ==================================================================
 
@@ -276,7 +276,7 @@ namespace AethonMod.Content.NPCs
                     _mAtaque = 10;
                     _mA1 = _mA2 = _mA3 = 0f;
                     NPC.netUpdate = true;
-                    LimpiarLosProyectilesDelMutante();
+                    LimpiarLosProyectilesDivinos();
                 }
                 return true;
             }
@@ -369,7 +369,7 @@ namespace AethonMod.Content.NPCs
             for (int i = 0; i < max; i++)
             {
                 Vector2 vel = rapidez * Vector2.UnitY.RotatedBy(MathHelper.TwoPi / max * i + desfase);
-                Engendrar(NPC.Center, vel, ProyectilMutanteProjectile.Esfera, DañoMutante(daño), rapidez, modificador * NPC.spriteDirection);
+                Engendrar(NPC.Center, vel, ProyectilDivinoProjectile.Esfera, DañoDivino(daño), rapidez, modificador * NPC.spriteDirection);
             }
         }
 
@@ -377,7 +377,7 @@ namespace AethonMod.Content.NPCs
         //  EL ENGENDRADOR (host solo; en cliente devuelve −1). El daño pasa
         //  por LA FÓRMULA EXACTA de la referencia: ScaledProjectileDamage
         //  = modificador × defDamage ÷ 2 ÷ Máximo(2, multiplicador del
-        //  mundo) — con los 488 de contacto del Mutante esto deja los
+        //  mundo) — con los 488 de contacto del Divino esto deja los
         //  proyectiles en 48–81 en clásico.
         // ==================================================================
         private int Engendrar(Vector2 origen, Vector2 velocidad, float familia, float daño,
@@ -385,22 +385,26 @@ namespace AethonMod.Content.NPCs
         {
             if (!EsHost) return -1;
             int idx = Projectile.NewProjectile(NPC.GetSource_FromThis(), origen, velocidad,
-                ModContent.ProjectileType<ProyectilMutanteProjectile>(), (int)daño, 0f, Main.myPlayer,
+                ModContent.ProjectileType<ProyectilDivinoProjectile>(), (int)daño, 0f, Main.myPlayer,
                 familia, a1, a2);
             if (idx >= 0 && idx < Main.maxProjectiles)
             {
-                Main.projectile[idx].ai[3] = a3;
+                // v6.197 — el cuarto dato viaja por Dato (Projectile.ai es
+                // float[3]: ai[3] lanzaba IndexOutOfRange — los 70 fallos
+                // del client.log) y se sincroniza con SendExtraAI.
+                global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile
+                    .FijarDato(Main.projectile[idx].whoAmI, a3);
                 Main.projectile[idx].netUpdate = true;
             }
             return idx;
         }
 
-        // LA FÓRMULA LITERAL de FargoSoulsUtil.ScaledProjectileDamage con
+        // LA FÓRMULA LITERAL de la fórmula de escala del daño del dios con
         // npcDamageCalculationsOffset = 2 (como en TODAS las llamadas del
-        // Mutante): el daño base es NPC.defDamage (el contacto SIN escalar
+        // Divino): el daño base es NPC.defDamage (el contacto SIN escalar
         // del modo), dividido por el multiplicador hostil inherente (2) y
         // por Máximo(2, EnemyDamageMultiplier del mundo).
-        private int DañoMutante(float modificador)
+        private int DañoDivino(float modificador)
         {
             float mundo = Main.GameModeInfo.IsJourneyMode
                 ? Main.GameModeInfo.EnemyDamageMultiplier
@@ -410,17 +414,17 @@ namespace AethonMod.Content.NPCs
 
         // ==================================================================
         //  LA LIMPIEZA (ClearHostileProjectiles del original, sustituida
-        //  por «matar toda la familia del Mutante», dos pasadas como el
+        //  por «matar toda la familia del Divino», dos pasadas como el
         //  original, que también barre a los hijos de los proyectiles).
         // ==================================================================
-        private void LimpiarLosProyectilesDelMutante()
+        private void LimpiarLosProyectilesDivinos()
         {
             if (!EsHost) return;
             for (int pasada = 0; pasada < 2; pasada++)
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
-                    if (p.active && p.type == ModContent.ProjectileType<ProyectilMutanteProjectile>())
+                    if (p.active && p.type == ModContent.ProjectileType<ProyectilDivinoProjectile>())
                         p.Kill();
                 }
         }

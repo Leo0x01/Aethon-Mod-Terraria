@@ -1863,6 +1863,16 @@ namespace AethonMod.Content.Players
                 // v6.50.115 — EL FESTÍN DEL GUARDIÁN (ausente = false: aún
                 // no ocurrió — el guardado viejo estrena el easter egg)
                 GuardianMazmorraDevorado = tag.GetBool("guardianDevorado");
+                // v6.197 — LA MIGRACIÓN DEL GUARDIÁN A LA VITRINA: el
+                // guardián solo entraba a JefesDevorados EN EL MOMENTO de
+                // devorarlo (RegistrarDevoradoParaElInterior, v6.188) — las
+                // partidas que lo devoraron ANTES de esa versión tienen el
+                // marcador pero NO la vitrina: «no se genera dentro del
+                // mundo interior». Quien ya lo comió, lo tiene devorado:
+                // un clic aquí y el Prisma lo lista para siempre.
+                if (GuardianMazmorraDevorado &&
+                    !JefesDevorados.Contains(Terraria.ID.NPCID.DungeonGuardian))
+                    JefesDevorados.Add(Terraria.ID.NPCID.DungeonGuardian);
                 // v6.50.117 — LA CAÍDA (ausente = false: el guardado viejo
                 // todavía puede recibir su cometa de tinta)
                 CaidaRecibida = tag.GetBool("caidaRecibida");

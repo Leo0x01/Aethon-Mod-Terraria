@@ -975,17 +975,26 @@ namespace AethonMod.Content.Globals
                 Main.netMode != NetmodeID.MultiplayerClient)
             {
                 IntentarDetenerGuardian(npc);
-                // v6.194 (T10) — LA ESPIRAL DE LAS OTRAS VECES (la letra:
-                //     «despues de que se cumpla la animacion de ser
-                //     devorado, las otras veces que sea visto por el
-                //     grimorio del eterno, el grimorio del eterno lanzara
-                //     su ataque de tentaculos negros que se llaman la
-                //     sombra de la pagina hacia el guardian de la
-                //     mazmorra»): quien ya lo devoró una vez YA no cena
-                //     otra vez (IntentarDetenerGuardian se salta) — pero
-                //     el libro LO VE y le lanza la ESPIRAL: cinco sombras
-                    // del ARMA envolviéndolo (parálisis + 1 %/s por sombra — v6.195).
-                LanzarLaEspiralAlGuardian(npc);
+                // v6.197 — LA ESPIRAL ES DEL MUNDO REAL: dentro del mundo
+                // interior el guardián es UN JEFE MÁS de la vitrina (la ley
+                // del interior: todos pelean — v6.178) y la espiral de
+                // parálisis + drenaje lo mataba al instante sin pelea (la
+                // letra: «intento generarlo y muere al instante»). La
+                // espiral solo vive en la mazmorra del mundo real.
+                if (!Systems.SubmundoGrimorio.Activo)
+                {
+                    // v6.194 (T10) — LA ESPIRAL DE LAS OTRAS VECES (la letra:
+                    //     «despues de que se cumpla la animacion de ser
+                    //     devorado, las otras veces que sea visto por el
+                    //     grimorio del eterno, el grimorio del eterno lanzara
+                    //     su ataque de tentaculos negros que se llaman la
+                    //     sombra de la pagina hacia el guardian de la
+                    //     mazmorra»): quien ya lo devoró una vez YA no cena
+                    //     otra vez (IntentarDetenerGuardian se salta) — pero
+                    //     el libro LO VE y le lanza la ESPIRAL: cinco sombras
+                    //     del ARMA envolviéndolo (parálisis + 1 %/s por sombra — v6.195).
+                    LanzarLaEspiralAlGuardian(npc);
+                }
             }
 
             // === v6.50.110 — EL GATILLO DE LA PRIMERA CENA: el jefe llegó

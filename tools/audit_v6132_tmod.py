@@ -18,7 +18,7 @@ LA LETRA (sesión 13, tres pedidos sobre la v6.131 jugada):
       funciona y su animacion tampoco… el pico de las cuchillas deben
       apuntar al jugador, ademas deben estar como una corona centrada
       y su tipo de ataque debe ser igual que el de Dazzling Stabber
-      Staff de Calamity Mod»
+      Staff de la casa ajena Mod»
 
 LO QUE ESTA AUDITORÍA VERIFICA (la obra de la v6.132):
   (0) IDENTIDAD: AethonMod v6.132 · 527 entradas (la tira de

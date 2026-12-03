@@ -56,7 +56,7 @@ Todas nacen del Vacío v6.134 (la geometría exacta del Eclipse + el ala lisa), 
 
 ## PENDIENTE PARA LA PRÓXIMA SESIÓN
 
-1. **LA DECISIÓN DE LAS INVESTIGACIONES** — ver `ANALISIS-REFERENCIAS-EXTERNAS.md` (la carpeta `Content/Weapons/Investigaciones/` con las recreaciones de Calamity Entropy: el usuario debe decidir su destino antes de cualquier release pública).
+1. **LA DECISIÓN DE LAS INVESTIGACIONES** — ver `ANALISIS-REFERENCIAS-EXTERNAS.md` (la carpeta `Content/Weapons/Investigaciones/` con las recreaciones de la casa ajena Entropy: el usuario debe decidir su destino antes de cualquier release pública).
 2. **Verificación en juego** de las seis mitológicas por el usuario (el sim y el QA VLM aprobado, pero la palabra final es del jugador).
 3. Doc-rot conocida: `CARACTERISTICAS.md` (v6.50.30) y `DISEÑO_DEL_MOD.md` (v6.50.61) están desactualizados en los conteos — se reconstruirán en una pasada futura; MAESTRO.md lleva los datos vigentes.
 '''

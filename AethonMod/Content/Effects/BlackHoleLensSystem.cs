@@ -360,11 +360,21 @@ namespace AethonMod.Content.Effects
                             //     filo suave.
                             PostProcessStack.ModoInterior(
                                 global::AethonMod.Content.Systems.SubmundoGrimorio.Activo);
+                            // v6.197 — LA CURA DE LA PANTALLA NEGRA: el
+                            // stack dibuja a SU PROPIO buffer (dentro de
+                            // Aplicar); antes le pasábamos screenTarget2 y
+                            // orig recibía el MISMO target como fuente y
+                            // destino — la cadena de vanilla leía y
+                            // escribía el mismo buffer y la pantalla se
+                            // volvía NEGRA con cada agujero/onda (la letra
+                            // de la v6.196: «toda la pantalla se vuelve
+                            // negra y solo se ve el agujero y la interfaz»).
+                            // Se pasa null: Aplicar crea/su propio target.
                             RenderTarget2D conStack = PostProcessStack.Aplicar(
-                                Main.graphics.GraphicsDevice, lensado, screenTarget2);
+                                Main.graphics.GraphicsDevice, lensado, null);
                             // LA ENTREGA: la cadena de filtros de vanilla se
                             // aplica SOBRE el mundo distorsionado Y con la
-                            // cámara de la casa.
+                            // cámara de la casa — DOS buffers distintos.
                             orig(self, finalTexture, conStack, screenTarget2, clearColor);
                             intercambiado = true;
                             _compuestoEnEndCapture = true;

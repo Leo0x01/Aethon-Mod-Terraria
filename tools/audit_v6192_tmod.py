@@ -133,7 +133,7 @@ firmas = [
     "NubesExtra", "RadioLatente",        # N9: el Sol Coronado VIVO
     # v6.191 — LA PARTITURA · EL RAYO DEL DIOS · EL RELOJ MUSICAL
     "PartituraSellado", "TickPorPulso", "GolpeTick", "SeccionBrio", "ProximoGolpe",
-    "RayoConcentradoDelDiosProjectile", "RelojMusical", "_musicaT0", "PasoDelMutante",
+    "RayoConcentradoDelDiosProjectile", "RelojMusical", "_musicaT0", "PasoDelDivino",
 ]
 faltan = [f for f in firmas if not vive(f)]
 chk(not faltan, f"firmas vivas {len(firmas) - len(faltan)}/{len(firmas)}"
@@ -398,19 +398,19 @@ chk("heredada ? 600f : 420f" in wd and "if (Projectile.ai[2] > 0f)" in ds,
 #  v6.189 (lote 2): EL SELLADO · LAS DOS ARMAS NUEVAS · LOS BRAZOS
 # ════════════════════════════════════════════════════════════════
 sel = leo("Content/NPCs/AethonSellado.cs")
-# v6.195 (T12) — EL MOTOR DEL MUTANTE (la copia exacta de Fargo con Maso Real
-# + GFB + Eternity): el FSM de la coreografía murió.
-selIA = leo("Content/NPCs/AethonSelladoIaMutante.cs")
-selF3 = leo("Content/NPCs/AethonSelladoIaMutanteFase3.cs")
-selP = leo("Content/Projectiles/Jefes/MutanteSelladoProjectiles.cs")
+# v6.195 (T12) — EL MOTOR DEL DIVINO (la copia exacta de la casa ajena con Maso Real
+# + la semilla secreta + la eternidad): el FSM de la coreografía murió.
+selIA = leo("Content/NPCs/AethonSelladoMotorDivino.cs")
+selF3 = leo("Content/NPCs/AethonSelladoMotorDivinoFase3.cs")
+selP = leo("Content/Projectiles/Jefes/ArsenalDivinoProjectiles.cs")
 chk('MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");' in sel
     and "VidaTotalDeidad()" in sel and "ApplyDifficultyAndPlayerScaling" in selIA
     and "_ojoArde" in sel,
-    "T12: EL MOTOR DEL MUTANTE + LA VIDA DE LA DEIDAD + SU MÚSICA + el ojo que arde")
+    "T12: EL MOTOR DEL DIVINO + LA VIDA DE LA DEIDAD + SU MÚSICA + el ojo que arde")
 chk("private bool Cuerpo(Player presa)" in selF3 and "case -1: return EstadoM1TransicionFase3(presa);" in selF3,
     "T12: el switch de los 59 estados (Cuerpo) con las tres fases")
 chk("Punta = 29f" in selP and "Aviso = 30f" in selP and "EsferaChica" in selP,
-    "T12: las familias del Mutante (31 · con Punta y Aviso)")
+    "T12: las familias del Divino (31 · con Punta y Aviso)")
 chk(any("AethonSellado.ogg" in k for k in bl), "LA BANDA SONORA DEL SELLADO vive en el .tmod")
 chk("HablarAlPortador" in fauces and 'Armas.GuardianDetenido"), color)' not in fauces,
     "EL GUARDIÁN DE LA MAZMORRA HABLA FLOTANDO (EcoLib — la letra: nunca el chat)")
@@ -481,7 +481,7 @@ chk("RelojMusical" in jef and "Main.curMusic" in jef and "_musicaT0" in jef,
 # v6.195 (T12) — la rejilla del telegrafo murió con el FSM; la partitura
 # vive en SU archivo y el reloj musical sigue siendo del jefe.
 chk("RelojMusical" in jef and "RelojCoreo" in jef,
-    "N5: el reloj del jefe sigue vivo para la música (la rejilla del FSM murió con el Mutante)")
+    "N5: el reloj del jefe sigue vivo para la música (la rejilla del FSM murió con el Divino)")
 chk(vive("RayoConcentradoDelDiosProjectile"),
     "N10: EL RAYO CONCENTRADO DEL DIOS vive en la DLL")
 rc2d = leo("Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs")
@@ -489,7 +489,7 @@ chk("HazConcentradoShader" in rc2d and "DefinitivasLib.Cono" in rc2d
     and "SolesRunicosCarga" in rc2d,
     "N10: el rayo del dios con el shader + el cono + los soles rúnicos del RC2")
 # v6.195 (T12) — la Mirada/combos del FSM viejo murieron con el motor del
-# Mutante; la vida es la de la Deidad (arriba) y el ojo-minion vive en las Iras.
+# Divino; la vida es la de la Deidad (arriba) y el ojo-minion vive en las Iras.
 chk("OjoDelSelloMinion" in jef and "LanzarLaIra" in jef,
     "N10: las Iras del rebaño parten el OJO-MINION colosal")
 # la vieja línea de la Mirada ya no se dispara desde el FSM
@@ -497,7 +497,7 @@ chk("MiradaSelladaProjectile.Spawn" not in jef,
     "N10: la vieja LÍNEA (MiradaSelladaProjectile) ya no se dispara")
 # las hojas y los sims de la v6.191 en tools/
 # v6.195 (T12) — sim_coreografia_sellado_v6191.py se RETIRÓ (el FSM murió);
-# el sim del motor del Mutante es el nuevo espejo.
+# el sim del motor del Divino es el nuevo espejo.
 for herramienta in ("motor_musica_v6191.py", "musica_aethonsellado_v6191.py",
                     "qc_musica_aethonsellado_v6191.py", "detector_lengua_v6191.py",
                     "sim_ia_mutante_sellado_v6195.py", "gen_partitura_sellado_v6191.py"):

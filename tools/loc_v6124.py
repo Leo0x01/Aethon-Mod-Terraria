@@ -6,8 +6,8 @@ loc_v6124.py — v6.124→v6.125 — LA LOCALIZACIÓN DE LA SESIÓN (×3 idiomas
   · El Juicio de los Dos Soles: el tooltip de los SOLES RÚNICOS.
   · La Bolsa de la Superforja: las dos armas.
   · EL SET DE DIÁLOGOS EXCLUSIVOS DEL MUNDO INTERIOR (Eco.Interior1..8).
-  · LAS TRES ARMAS DE INVESTIGACIÓN: DazzlingStabberStaff (Calamity),
-    ArbitradorII y ElPrincipioYElFin (Calamity Entropy) + sus buffs.
+  · LAS TRES ARMAS DE INVESTIGACIÓN: DazzlingStabberStaff (la casa ajena),
+    ArbitradorII y ElPrincipioYElFin (la casa ajena Entropy) + sus buffs.
 USO: python3 tools/loc_v6124.py
 """
 import re
@@ -92,7 +92,7 @@ INTERIOR_ES = '''	// v6.124 — EL SET EXCLUSIVO DEL MUNDO INTERIOR (la letra: �
 '''
 
 DAZZLING_ES = '''	DazzlingStabberStaff: {
-		// v6.124 — THE RESEARCH COPY of Calamity Mod's Dazzling Stabber
+		// v6.124 — THE RESEARCH COPY of la casa ajena Mod's Dazzling Stabber
 		// Staff (code + sprite 100% from the public repo — drop of
 		// Providence, the Profaned Goddess).
 		DisplayName: Dazzling Stabber Staff
@@ -109,7 +109,7 @@ DAZZLING_ES = '''	DazzlingStabberStaff: {
 '''
 
 ARBITRADOR_ES = '''	ArbitradorII: {
-		// v6.124 — THE RESEARCH COPY of Calamity Entropy's Arbitrator II
+		// v6.124 — THE RESEARCH COPY of la casa ajena Entropy's Arbitrator II
 		// (the official wiki sheet — javelin that pierces walls).
 		DisplayName: El Arbitrador II
 		Tooltip:
@@ -130,7 +130,7 @@ ARBITRADOR_ES = '''	ArbitradorII: {
 '''
 
 PRINCIPIO_ES = '''	ElPrincipioYElFin: {
-		// v6.124 — THE RESEARCH COPY of Calamity Entropy's The Beginning
+		// v6.124 — THE RESEARCH COPY of la casa ajena Entropy's The Beginning
 		// and The End (the official wiki sheet — the gold and blue knives).
 		DisplayName: El Principio y el Fin
 		Tooltip:
@@ -155,13 +155,13 @@ PRINCIPIO_ES = '''	ElPrincipioYElFin: {
 '''
 
 BUFFS_INV_ES = '''	// v6.124 — LOS BUFFS DE LAS INVESTIGACIONES (la copia local de los
-	// efectos de Calamity y Calamity Entropy).
+	// efectos de la casa ajena y la casa ajena Entropy).
 	DazzlingStabberBuff: {
 		DisplayName: Dazzling Stabber
 		Description: ¡En garde! Las dagas sagradas velan por ti
 	}
 	LlamasSagradas: {
-		// (Holy Flames de Calamity — la daga de FUEGO la prende, 3 s)
+		// (Holy Flames de la casa ajena — la daga de FUEGO la prende, 3 s)
 		DisplayName: Llamas sagradas
 		Description: La luz sagrada te disuelve
 	}
@@ -294,7 +294,7 @@ PRINCIPIO_EN = '''	ElPrincipioYElFin: {
 	}
 '''
 
-BUFFS_INV_EN = '''	// v6.124 — THE RESEARCH BUFFS (local copies of Calamity's effects).
+BUFFS_INV_EN = '''	// v6.124 — THE RESEARCH BUFFS (local copies of la casa ajena's effects).
 	DazzlingStabberBuff: {
 		DisplayName: Dazzling Stabber
 		Description: En garde! The holy daggers watch over you

@@ -6,12 +6,12 @@ using AethonMod.Content.Projectiles.Jefes;
 namespace AethonMod.Content.NPCs
 {
     // ======================================================================
-    //  T12 (v6.195) — EL MOTOR DEL MUTANTE, FASE 2 (estados 10–52).
+    //  T12 (v6.195) — EL MOTOR DEL DIVINO, FASE 2 (estados 10–52).
     //
-    //  Literal de MutantBoss.cs (Fargo's Souls) con Maso Real + GFB +
-    //  Eternity. Los huecos 16→11, 18→19, 23→15, 28→29, 32→3 y 38→30 son
+    //  Literal de el dios de referencia.cs (la casa ajena) con Maso Real + la semilla secreta +
+    //  la eternidad. Los huecos 16→11, 18→19, 23→15, 28→29, 32→3 y 38→30 son
     //  saltos del original. Las sustituciones de la casa: los clones de
-    //  pilar disparan desde la posición espejo (sin NPCs de Fargo), la
+    //  pilar disparan desde la posición espejo (sin NPCs de la casa ajena), la
     //  lluvia de slimes usa Reticula+Bola y la lanza de la Emperatriz es
     //  la EspadaOla de la familia.
     // ======================================================================
@@ -32,11 +32,11 @@ namespace AethonMod.Content.NPCs
             {
                 if (EsHost)
                 {
-                    LimpiarLosProyectilesDelMutante();
-                    Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Ritual, DañoMutante(1f));
-                    ArenaMutante = NPC.Center;
+                    LimpiarLosProyectilesDivinos();
+                    Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Ritual, DañoDivino(1f));
+                    ArenaDivina = NPC.Center;
                 }
-                AnunciarFaseMutante(2);   // el anuncio de la casa
+                AnunciarFaseDivina(2);   // el anuncio de la casa
             }
             else if (_mA1 == 150f)
             {
@@ -49,7 +49,7 @@ namespace AethonMod.Content.NPCs
 
             if (++_mA1 > 270f)
             {
-                NPC.life = NPC.lifeMax;   // la fase 2 abre con la vida LLENA (literal Eternity)
+                NPC.life = NPC.lifeMax;   // la fase 2 abre con la vida LLENA (literal la eternidad)
                 _mAtaque = Main.rand.Next(new int[] { 11, 13, 16, 19, 20, 21, 24, 26, 29, 35, 37, 39, 42 });
                 _mA1 = 0f;
                 _mA2 = 0f;
@@ -87,7 +87,7 @@ namespace AethonMod.Content.NPCs
             if (--_mA1 < 0f)
             {
                 if (EsHost)
-                    Engendrar(NPC.Center, new Vector2(2f, 0f).RotatedBy(_mA2), ProyectilMutanteProjectile.Marca, DañoMutante(1f));
+                    Engendrar(NPC.Center, new Vector2(2f, 0f).RotatedBy(_mA2), ProyectilDivinoProjectile.Marca, DañoDivino(1f));
                 _mA1 = 3f;
                 _mA2 += _mA3;
                 if (_mL0++ == 20f || _mL0 == 40f)
@@ -112,7 +112,7 @@ namespace AethonMod.Content.NPCs
                 if (!Vivo(presa)) return;
                 _mA3 = 1f;
                 if (EsHost)
-                    Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Arma, DañoMutante(1f), 180f);
+                    Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Arma, DañoDivino(1f), 180f);
             }
             if (++_mA1 > 180f)
             {
@@ -147,12 +147,12 @@ namespace AethonMod.Content.NPCs
                     }
                     NPC.velocity *= 0.75f;
                 }
-                // (MutantDeathrayAim se omite: muere al instante en Modo Real)
+                // (el diosDeathrayAim se omite: muere al instante en Modo Real)
                 if (_mA2 == _mL1 - 1f)
                 {
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
                     if (EsHost)
-                        Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Punta, DañoMutante(1f), 4f);
+                        Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Punta, DañoDivino(1f), 4f);
                 }
             }
 
@@ -179,9 +179,9 @@ namespace AethonMod.Content.NPCs
                     float espadaAi = _mA2 == _mL1 ? -2f : 0f;
                     if (EsHost)
                     {
-                        Engendrar(NPC.Center, Vector2.Normalize(NPC.velocity), ProyectilMutanteProjectile.Rayo, DañoMutante(1f));
-                        Engendrar(NPC.Center, -Vector2.Normalize(NPC.velocity), ProyectilMutanteProjectile.Rayo, DañoMutante(1f));
-                        Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Estocada, DañoMutante(1f), espadaAi);
+                        Engendrar(NPC.Center, Vector2.Normalize(NPC.velocity), ProyectilDivinoProjectile.Rayo, DañoDivino(1f));
+                        Engendrar(NPC.Center, -Vector2.Normalize(NPC.velocity), ProyectilDivinoProjectile.Rayo, DañoDivino(1f));
+                        Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Estocada, DañoDivino(1f), espadaAi);
                     }
                 }
                 _mL0 = 0f;
@@ -222,10 +222,10 @@ namespace AethonMod.Content.NPCs
                 if (_mA2 > MathHelper.Pi) _mA2 -= MathHelper.Pi * 2f;
                 if (EsHost)
                 {
-                    int max = 4 + 1 + 1;   // Eternity +1 · Maso Real +1
+                    int max = 4 + 1 + 1;   // la eternidad +1 · Maso Real +1
                     for (int i = 0; i < max; i++)
                         Engendrar(NPC.Center, new Vector2(0f, -6f).RotatedBy(_mA2 + MathHelper.Pi * 2f / max * i),
-                            ProyectilMutanteProjectile.Ojo, DañoMutante(1f));
+                            ProyectilDivinoProjectile.Ojo, DañoDivino(1f));
                 }
             }
             int final = 360 + 60 + (int)(300f * _mVarianza);
@@ -257,12 +257,12 @@ namespace AethonMod.Content.NPCs
                         new float[] { 1f, -1f, demora * 8f },
                     };
                     for (int i = 0; i < clones.Length; i++)
-                        Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Pilar, DañoMutante(4f / 3f),
+                        Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Pilar, DañoDivino(4f / 3f),
                             1f, 0f, clones[i][2]);
                     // los espejos de los clones: sx, sy en ai[3] empaquetado como demora
                     for (int i = 0; i < clones.Length; i++)
                     {
-                        int p = Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Pilar, 0f, 1f, 1f, clones[i][2]);
+                        int p = Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Pilar, 0f, 1f, 1f, clones[i][2]);
                         if (p >= 0) { /* el espejo vive en la familia Pilar (ai[1] = 1) */ }
                     }
                 }
@@ -270,10 +270,10 @@ namespace AethonMod.Content.NPCs
                 // el centro del ritual manda (como el original)
                 _mA2 = NPC.Center.X;
                 _mA3 = NPC.Center.Y;
-                if (ArenaMutante != Vector2.Zero)
+                if (ArenaDivina != Vector2.Zero)
                 {
-                    _mA2 = ArenaMutante.X;
-                    _mA3 = ArenaMutante.Y;
+                    _mA2 = ArenaDivina.X;
+                    _mA3 = ArenaDivina.Y;
                 }
                 Vector2 offset = 1000f * Vector2.UnitX.RotatedBy(MathHelper.ToRadians(45f));
                 if (Main.rand.NextBool())
@@ -309,12 +309,12 @@ namespace AethonMod.Content.NPCs
             else if (_mA1 == demora)
             {
                 if (EsHost)
-                    Engendrar(NPC.Center, Vector2.UnitY * -5f, ProyectilMutanteProjectile.Pilar, DañoMutante(4f / 3f), 3f);
+                    Engendrar(NPC.Center, Vector2.UnitY * -5f, ProyectilDivinoProjectile.Pilar, DañoDivino(4f / 3f), 3f);
             }
             else if (ModoReal && _mA1 == demora * 5f)
             {
                 if (EsHost)
-                    Engendrar(NPC.Center, Vector2.UnitY * -5f, ProyectilMutanteProjectile.Pilar, DañoMutante(4f / 3f), 1f);
+                    Engendrar(NPC.Center, Vector2.UnitY * -5f, ProyectilDivinoProjectile.Pilar, DañoDivino(4f / 3f), 1f);
             }
         }
 
@@ -332,7 +332,7 @@ namespace AethonMod.Content.NPCs
                 }
                 if (EsHost)
                 {
-                    int p = Engendrar(NPC.Center, -Vector2.UnitY, ProyectilMutanteProjectile.OjoCthulhu, DañoMutante(1f), ai1);
+                    int p = Engendrar(NPC.Center, -Vector2.UnitY, ProyectilDivinoProjectile.OjoCthulhu, DañoDivino(1f), ai1);
                     if (ModoReal && p >= 0)
                         Main.projectile[p].timeLeft -= 30;
                 }
@@ -360,7 +360,7 @@ namespace AethonMod.Content.NPCs
                 if (!Vivo(presa)) return;
                 _mA3 = 1f;
                 if (EsHost)
-                    Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Arma, DañoMutante(1f), 180f);
+                    Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Arma, DañoDivino(1f), 180f);
             }
             if (++_mA1 > 180f)
             {
@@ -397,9 +397,9 @@ namespace AethonMod.Content.NPCs
                     NPC.velocity = (presa.Center - NPC.Center).SafeNormalize(Vector2.UnitX) * (ModoReal ? 60f : 45f);
                     if (EsHost)
                     {
-                        Engendrar(NPC.Center, Vector2.Normalize(NPC.velocity), ProyectilMutanteProjectile.Rayo, DañoMutante(0.8f));
-                        Engendrar(NPC.Center, -Vector2.Normalize(NPC.velocity), ProyectilMutanteProjectile.Rayo, DañoMutante(0.8f));
-                        Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Estocada, DañoMutante(1f));
+                        Engendrar(NPC.Center, Vector2.Normalize(NPC.velocity), ProyectilDivinoProjectile.Rayo, DañoDivino(0.8f));
+                        Engendrar(NPC.Center, -Vector2.Normalize(NPC.velocity), ProyectilDivinoProjectile.Rayo, DañoDivino(0.8f));
+                        Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Estocada, DañoDivino(1f));
                     }
                 }
             }
@@ -441,7 +441,7 @@ namespace AethonMod.Content.NPCs
             {
                 NPC.netUpdate = true;
                 _mA1 = 30f;
-                int tope = 3 + 2 + 2;   // Eternity +2 · Maso Real +2
+                int tope = 3 + 2 + 2;   // la eternidad +2 · Maso Real +2
                 if (ModoReal) _mA1 += 15f;
                 if (++_mA2 > tope)
                 {
@@ -457,12 +457,12 @@ namespace AethonMod.Content.NPCs
                         Vector2 vel = NPC.DirectionFrom(presa.Center).RotatedByRandom(MathHelper.ToRadians(120f)) * 10f;
                         float ai1 = 0.8f + 0.4f * _mA2 / 5f;
                         if (ModoReal) ai1 += 0.4f;
-                        int cabeza = Engendrar(NPC.Center, vel, ProyectilMutanteProjectile.Gusano, DañoMutante(1f), ai1, _mL2);
+                        int cabeza = Engendrar(NPC.Center, vel, ProyectilDivinoProjectile.Gusano, DañoDivino(1f), ai1, _mL2);
                         if (cabeza >= 0)
                             Main.projectile[cabeza].timeLeft = 30 * (tope - (int)_mA2) + 60 * (int)_mL1 + 30 + (int)_mA2 * 6;
                         int max = Main.rand.Next(8, 19);
                         for (int i = 0; i < max; i++)
-                            Engendrar(NPC.Center, vel, ProyectilMutanteProjectile.Gusano, DañoMutante(1f), ai1, _mL2 + (i + 1) * 0.01f);
+                            Engendrar(NPC.Center, vel, ProyectilDivinoProjectile.Gusano, DañoDivino(1f), ai1, _mL2 + (i + 1) * 0.01f);
                     }
                 }
             }
@@ -490,14 +490,14 @@ namespace AethonMod.Content.NPCs
                 if ((atacar || ModoReal) && EsHost)
                 {
                     Vector2 vel = (presa.Center + presa.velocity * 30f - NPC.Center).SafeNormalize(Vector2.UnitX) * 30f;
-                    Engendrar(NPC.Center, Vector2.Normalize(vel), ProyectilMutanteProjectile.Rayo, DañoMutante(0.8f));
-                    Engendrar(NPC.Center, -Vector2.Normalize(vel), ProyectilMutanteProjectile.Rayo, DañoMutante(0.8f));
-                    Engendrar(NPC.Center, vel, ProyectilMutanteProjectile.Lanza, DañoMutante(1f), 1f);
+                    Engendrar(NPC.Center, Vector2.Normalize(vel), ProyectilDivinoProjectile.Rayo, DañoDivino(0.8f));
+                    Engendrar(NPC.Center, -Vector2.Normalize(vel), ProyectilDivinoProjectile.Rayo, DañoDivino(0.8f));
+                    Engendrar(NPC.Center, vel, ProyectilDivinoProjectile.Lanza, DañoDivino(1f), 1f);
                 }
             }
             else if (_mA1 == 1f && (_mA2 < _mL1 || ModoReal) && EsHost)
             {
-                Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Punta, DañoMutante(1f), 2f);
+                Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Punta, DañoDivino(1f), 2f);
             }
         }
 
@@ -551,7 +551,7 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i <= 7; i++)
                 {
                     Vector2 dir = Vector2.UnitX.RotatedBy(_mA2 * i * MathHelper.Pi / 7f) * 6f;
-                    Engendrar(NPC.Center + dir, Vector2.Zero, ProyectilMutanteProjectile.Aviso, 0f, dir.ToRotation());
+                    Engendrar(NPC.Center + dir, Vector2.Zero, ProyectilDivinoProjectile.Aviso, 0f, dir.ToRotation());
                 }
             }
 
@@ -567,7 +567,7 @@ namespace AethonMod.Content.NPCs
                     void RayoAbanico(Vector2 pos, float anguloGrados, float giro)
                     {
                         int p = Engendrar(pos, MathHelper.ToRadians(anguloGrados).ToRotationVector2(),
-                            ProyectilMutanteProjectile.Rayo, DañoMutante(1f), giro, 1f);
+                            ProyectilDivinoProjectile.Rayo, DañoDivino(1f), giro, 1f);
                         if (p >= 0 && Main.projectile[p].timeLeft > restante)
                             Main.projectile[p].timeLeft = restante;
                     }
@@ -589,7 +589,7 @@ namespace AethonMod.Content.NPCs
                     Vector2 punteria = NPC.Center - Vector2.UnitY * _mA2 * 600f;
                     Vector2 pos = punteria + desfase * Vector2.UnitY.RotatedByRandom(MathHelper.ToRadians(15f));
                     Vector2 vel = 32f * Vector2.Normalize(punteria - pos);
-                    Engendrar(pos, vel, ProyectilMutanteProjectile.Guardian, DañoMutante(4f / 3f));
+                    Engendrar(pos, vel, ProyectilDivinoProjectile.Guardian, DañoDivino(4f / 3f));
                 }
             }
 
@@ -629,7 +629,7 @@ namespace AethonMod.Content.NPCs
             {
                 if (EsHost)
                 {
-                    float familia = _mAtaque == 30 ? ProyectilMutanteProjectile.Pez : ProyectilMutanteProjectile.Mano;
+                    float familia = _mAtaque == 30 ? ProyectilDivinoProjectile.Pez : ProyectilDivinoProjectile.Mano;
                     for (int j = -1; j <= 1; j += 2)
                     {
                         int max = (int)_mA1 / demoraPez;
@@ -640,7 +640,7 @@ namespace AethonMod.Content.NPCs
                             Vector2 offset = _mA2 == 0f
                                 ? Vector2.UnitY.RotatedBy(abanico * i) * -450f * j
                                 : Vector2.UnitX.RotatedBy(abanico * i) * 475f * j;
-                            Engendrar(NPC.Center, Vector2.Zero, familia, DañoMutante(1f), offset.X, offset.Y);
+                            Engendrar(NPC.Center, Vector2.Zero, familia, DañoDivino(1f), offset.X, offset.Y);
                         }
                     }
                 }
@@ -688,8 +688,8 @@ namespace AethonMod.Content.NPCs
                     Vector2 distancia = presa.Center - NPC.Center;
                     distancia.X /= tiempo;
                     distancia.Y = distancia.Y / tiempo - 0.5f * gravedad * tiempo;
-                    Engendrar(NPC.Center, distancia, ProyectilMutanteProjectile.Nuke, DañoMutante(4f / 3f), gravedad);
-                    Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Ritual, DañoMutante(4f / 3f));
+                    Engendrar(NPC.Center, distancia, ProyectilDivinoProjectile.Nuke, DañoDivino(4f / 3f), gravedad);
+                    Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Ritual, DañoDivino(4f / 3f));
                 }
                 _mAtaque++;
                 _mA1 = 0f;
@@ -727,7 +727,7 @@ namespace AethonMod.Content.NPCs
                         haciaFuera.Normalize();
                         pos = zonaSegura + haciaFuera * Main.rand.NextFloat(rango, 1200f);
                     }
-                    Engendrar(pos, Vector2.Zero, ProyectilMutanteProjectile.Bomba, DañoMutante(4f / 3f));
+                    Engendrar(pos, Vector2.Zero, ProyectilDivinoProjectile.Bomba, DañoDivino(4f / 3f));
                 }
             }
 
@@ -787,7 +787,7 @@ namespace AethonMod.Content.NPCs
                     for (int i = -360; i <= 2760; i += 120)
                     {
                         if (i + 60 == (int)_mL0) continue;
-                        Engendrar(new Vector2(basePos.X + i + 60, basePos.Y), Vector2.Zero, ProyectilMutanteProjectile.Reticula, 0f);
+                        Engendrar(new Vector2(basePos.X + i + 60, basePos.Y), Vector2.Zero, ProyectilDivinoProjectile.Reticula, 0f);
                     }
                 }
                 if (ModoReal)
@@ -815,13 +815,13 @@ namespace AethonMod.Content.NPCs
                         Vector2 vel = Vector2.UnitY * Main.rand.NextFloat(15f, 20f);
                         int voltear = ModoReal && _mA2 < 360f && Main.rand.NextBool() ? -1 : 1;
                         Vector2 posFinal = pos + yOffset * Vector2.UnitY * voltear;
-                        Engendrar(posFinal, vel * voltear * 2f, ProyectilMutanteProjectile.Bola, DañoMutante(1f),
-                            180f, NPC.Distance(ArenaMutante));
+                        Engendrar(posFinal, vel * voltear * 2f, ProyectilDivinoProjectile.Bola, DañoDivino(1f),
+                            180f, NPC.Distance(ArenaDivina));
                     }
                     Engendrar(new Vector2(basePos.X + _mL0 + rangoSeguro, basePos.Y + yOffset), Vector2.UnitY * 20f,
-                        ProyectilMutanteProjectile.Bola, DañoMutante(1f), 180f, NPC.Distance(ArenaMutante));
+                        ProyectilDivinoProjectile.Bola, DañoDivino(1f), 180f, NPC.Distance(ArenaDivina));
                     Engendrar(new Vector2(basePos.X + _mL0 - rangoSeguro, basePos.Y + yOffset), Vector2.UnitY * 20f,
-                        ProyectilMutanteProjectile.Bola, DañoMutante(1f), 180f, NPC.Distance(ArenaMutante));
+                        ProyectilDivinoProjectile.Bola, DañoDivino(1f), 180f, NPC.Distance(ArenaDivina));
                 }
             }
             if (++_mA1 > 180f)
@@ -934,7 +934,7 @@ namespace AethonMod.Content.NPCs
                 if (ModoReal)
                 {
                     _mL1 += Main.rand.Next(6);
-                    if (SemillaGFB) _mL1 += 5;
+                    if (SemillaSecreta) _mL1 += 5;
                 }
                 _mL2 = Main.rand.NextBool() ? -1f : 1f;
                 NPC.netUpdate = true;
@@ -953,7 +953,7 @@ namespace AethonMod.Content.NPCs
                 bool atacar = true;
                 if (++_mA2 > _mL1)
                 {
-                    // la lista GFB (sin el 35: la lluvia no encadena en FTW)
+                    // la lista la semilla secreta (sin el 35: la lluvia no encadena en FTW)
                     ElegirSiguiente(11, 16, 19, 20, 44, 31, 33, 42, 44, 45);
                     atacar = false;
                 }
@@ -967,12 +967,12 @@ namespace AethonMod.Content.NPCs
             else if (_mA1 == 151f)
             {
                 if (_mA2 > 0f && (_mA2 < _mL1 || ModoReal) && EsHost)
-                    Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Punta, DañoMutante(1f), 1f);
+                    Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Punta, DañoDivino(1f), 1f);
             }
             else if (_mA1 == 1f)
             {
                 if (EsHost)
-                    Engendrar(NPC.Center, Vector2.Zero, ProyectilMutanteProjectile.Punta, DañoMutante(1f), -1f);
+                    Engendrar(NPC.Center, Vector2.Zero, ProyectilDivinoProjectile.Punta, DañoDivino(1f), -1f);
             }
         }
 
@@ -980,9 +980,9 @@ namespace AethonMod.Content.NPCs
         {
             if (!EsHost) return;
             Vector2 vel = (presa.Center - NPC.Center).SafeNormalize(Vector2.UnitX) * 30f;
-            Engendrar(NPC.Center, Vector2.Normalize(vel), ProyectilMutanteProjectile.Rayo, DañoMutante(0.8f));
-            Engendrar(NPC.Center, -Vector2.Normalize(vel), ProyectilMutanteProjectile.Rayo, DañoMutante(0.8f));
-            Engendrar(NPC.Center, vel, ProyectilMutanteProjectile.Lanza, DañoMutante(1f));
+            Engendrar(NPC.Center, Vector2.Normalize(vel), ProyectilDivinoProjectile.Rayo, DañoDivino(0.8f));
+            Engendrar(NPC.Center, -Vector2.Normalize(vel), ProyectilDivinoProjectile.Rayo, DañoDivino(0.8f));
+            Engendrar(NPC.Center, vel, ProyectilDivinoProjectile.Lanza, DañoDivino(1f));
         }
 
         // ── ESTADO 42: prepara los búmeranes y cristales ──
@@ -1021,7 +1021,7 @@ namespace AethonMod.Content.NPCs
                     int demoraBase = 60;
                     float demoraVuelo = 120f + _mA3 / demoraAnillo * (ModoReal ? 40f : 50f);
                     int p = Engendrar(NPC.Center, 300f / demoraBase * Vector2.UnitX.RotatedBy(desfaseRot),
-                        ProyectilMutanteProjectile.Marca2, DañoMutante(1f), demoraBase, demoraBase + demoraVuelo);
+                        ProyectilDivinoProjectile.Marca2, DañoDivino(1f), demoraBase, demoraBase + demoraVuelo);
                     if (p >= 0 && p != Main.maxProjectiles)
                     {
                         const int max = 5;
@@ -1031,7 +1031,7 @@ namespace AethonMod.Content.NPCs
                         {
                             float miRot = rot * i + desfaseRot;
                             Vector2 pos = NPC.Center + new Vector2(distancia, 0f).RotatedBy(miRot);
-                            Engendrar(pos, Vector2.Zero, ProyectilMutanteProjectile.Hoja, DañoMutante(1f), miRot, p);
+                            Engendrar(pos, Vector2.Zero, ProyectilDivinoProjectile.Hoja, DañoDivino(1f), miRot, p);
                         }
                     }
                 }
@@ -1055,9 +1055,9 @@ namespace AethonMod.Content.NPCs
                     for (int i = 0; i < 4; i++)
                     {
                         Engendrar(NPC.Center, Vector2.UnitX.RotatedBy(MathHelper.Pi / 2f * i + desfase) * velReti,
-                            ProyectilMutanteProjectile.Boomerang, DañoMutante(1f), accReti, 300f);
+                            ProyectilDivinoProjectile.Boomerang, DañoDivino(1f), accReti, 300f);
                         Engendrar(NPC.Center, Vector2.UnitX.RotatedBy(MathHelper.Pi / 2f * i + MathHelper.Pi / 4f + desfase) * velSpaz,
-                            ProyectilMutanteProjectile.Boomerang, DañoMutante(1f), accSpaz, 180f);
+                            ProyectilDivinoProjectile.Boomerang, DañoDivino(1f), accSpaz, 180f);
                     }
                 }
             }
@@ -1086,7 +1086,7 @@ namespace AethonMod.Content.NPCs
             void Espada(Vector2 pos, float ai0, float ai1, Vector2 vel)
             {
                 if (EsHost)
-                    Engendrar(pos - vel * 60f, vel, ProyectilMutanteProjectile.EspadaOla, DañoMutante(1f), ai1, ai0);
+                    Engendrar(pos - vel * 60f, vel, ProyectilDivinoProjectile.EspadaOla, DañoDivino(1f), ai1, ai0);
             }
 
             if (_mA1 >= arranque && _mA1 < arranque + umbral * ataques && --_mA2 < 0f)

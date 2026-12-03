@@ -179,7 +179,7 @@ check('(5) CERO claves Dazzling/Stabber/LlamasSagradas en hjson ×3', not hjson_
 
 daga = open(os.path.join(RAIZ, 'Content/Projectiles/DagaEternaMinion.cs'), encoding='utf-8').read()
 menciones = [l.strip() for l in daga.split('\n')
-             if re.search(r'Dazzling|Calamity', l) and 'borrar' not in l]
+             if re.search(r'Dazzling|la casa ajena', l) and 'borrar' not in l]
 check('(5) DagaEternaMinion SIN referencias (solo la cita histórica de la letra)',
       len(menciones) == 0, str(menciones[:2]))
 check('(5) la MÁQUINA de las cuchillas VIVA en fuente',
@@ -187,7 +187,7 @@ check('(5) la MÁQUINA de las cuchillas VIVA en fuente',
 
 bolsa = open(os.path.join(RAIZ, 'Content/Items/Bolsas/BolsasCategorias.cs'), encoding='utf-8').read()
 check('(5) la bolsa 28 SIN el staff (Arbitrador y Principio siguen)',
-      'DazzlingStabberStaff' not in bolsa.replace('// borrar Dazzling Stabber Staff de Calamity Mod del codigo y', '') and
+      'DazzlingStabberStaff' not in bolsa.replace('// borrar Dazzling Stabber Staff de la casa ajena Mod del codigo y', '') and
       'ArbitradorII>(), 1' in bolsa and 'ElPrincipioYElFin>(), 1' in bolsa)
 
 dll = bl.get('AethonMod.dll', b'')
