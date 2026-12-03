@@ -413,13 +413,42 @@ namespace AethonMod.Content.Projectiles.Sombras
                     //     CAZA (la persecución del arma), no a la guardia de
                     //     los brazos-octopus (la FASE_LATIGO muere para el
                     //     despertar; el ARMA no se toca).
+                    // v6.199 — EL NACIMIENTO EN ESPIRAL (la letra: «al llegar
+                    //     a despertar 120 el jugador puede usar 5 sombras de
+                    //     la pagina, estas deben aparecer en espiral
+                    //     lanzandose sobre uno o mas enemigos»): cada brazo
+                    //     nace en SU ángulo de la coronilla (i·2π/N) y viaja
+                    //     por una HÉLICE que gira mientras se despliega — la
+                    //     manada entera es una espiral que se lanza sobre la
+                    //     presa, no cinco líneas paralelas. (El 119 con UNA
+                    //     sombra sale recto como siempre: la espiral es del
+                    //     rebaño.)
                     Vector2 raiz = RaizDeSombra(dueño);
                     Vector2 rumbo = presa != null
                         ? (presa.Center - raiz).SafeNormalize(-Vector2.UnitY)
                         : -Vector2.UnitY;
                     float avance = SombrasLib.DeGolpe(t / 26f);
-                    Projectile.Center = raiz + rumbo * (30f + 170f * avance);
-                    Projectile.rotation = rumbo.ToRotation();
+                    if (TotalBrazos >= 2)
+                    {
+                        // EL ÁNGULO DE LA CORONILLA: cada brazo sale de SU
+                        // ranura alrededor del portador y la hélice gira
+                        // (0,22 rad/t) mientras el brazo se despliega
+                        int N = System.Math.Max(2, TotalBrazos);
+                        int i = System.Math.Clamp(IndiceBrazo, 0, N - 1);
+                        float ang = i * 6.2831853f / N + t * 0.22f;
+                        float radio = (26f + 130f * avance) * (1f - avance * 0.45f);
+                        // el centro de la espiral AVANZA hacia la presa
+                        Vector2 nucleo = raiz + rumbo * (34f + 150f * avance);
+                        Projectile.Center = nucleo + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                        Projectile.rotation = (presa != null
+                            ? (presa.Center - Projectile.Center).ToRotation()
+                            : ang + MathHelper.PiOver2);
+                    }
+                    else
+                    {
+                        Projectile.Center = raiz + rumbo * (30f + 170f * avance);
+                        Projectile.rotation = rumbo.ToRotation();
+                    }
                     if (t == 3) Sonar(SoundID.Item122.WithPitchOffset(-0.45f).WithVolumeScale(0.75f), Projectile.Center);
                     // v6.188 — la del despertar, tras nacer, se queda en SU ancla
                     if (t >= 26)
@@ -450,8 +479,33 @@ namespace AethonMod.Content.Projectiles.Sombras
                         float actual = Projectile.velocity.ToRotation();
                         float deseado = hacia.ToRotation();
                         float giro = MathHelper.WrapAngle(deseado - actual);
-                        Projectile.velocity = (actual + MathHelper.Clamp(giro, -0.26f, 0.26f)).ToRotationVector2() * vel;
-                        Projectile.rotation = deseado;
+                        // v6.199 — LA CAZA EN HÉLICE (la letra: la manada
+                        //     «lanzandose sobre uno o mas enemigos» en
+                        //     espiral): cada brazo viaja GIRANDO alrededor
+                        //     del rumbo a su presa — el radio de giro se
+                        //     cierra conforme acerca (la espiral de la
+                        //     carta del guardián, ahora del jugador)
+                        if (TotalBrazos >= 2 && DeDespertar)
+                        {
+                            int N = System.Math.Max(2, TotalBrazos);
+                            int i = System.Math.Clamp(IndiceBrazo, 0, N - 1);
+                            float faseEsp = t * 0.20f + i * 6.2831853f / N;
+                            float radioEsp = MathHelper.Clamp(dist * 0.35f, 40f, 170f)
+                                * (1f - MathHelper.Clamp(1f - dist / 600f, 0f, 0.75f));
+                            Vector2 lateral = new Vector2(-hacia.Y, hacia.X)
+                                * MathF.Sin(faseEsp) * radioEsp * 0.10f;
+                            float objetivo = (presa.Center + lateral - Projectile.Center)
+                                .ToRotation();
+                            float giroEsp = MathHelper.WrapAngle(objetivo - actual);
+                            Projectile.velocity = (actual + MathHelper.Clamp(giroEsp, -0.30f, 0.30f))
+                                .ToRotationVector2() * vel;
+                            Projectile.rotation = (presa.Center - Projectile.Center).ToRotation();
+                        }
+                        else
+                        {
+                            Projectile.velocity = (actual + MathHelper.Clamp(giro, -0.26f, 0.26f)).ToRotationVector2() * vel;
+                            Projectile.rotation = deseado;
+                        }
 
                         // v6.50.69 — LA MARCA CONTINUA (la letra: «a veces La
                         // Sombra de la Página no se activa y no hace el acto
@@ -499,7 +553,11 @@ namespace AethonMod.Content.Projectiles.Sombras
                         if (t % 5f == 0f && FaucesGlobalNPC.EsJefe(presa))
                             FaucesGlobalNPC.Marcar(presa, 3);
 
-                        if (Main.netMode != NetmodeID.MultiplayerClient && t > 18 && t % 6 == 0)
+                        // v6.199 — EL RITMO DE LA 120: cada 2 segundos
+                        //     (120 t) por sombra — el resto de las sombras
+                        //     sigue mordiendo cada 6 t (su letra original).
+                        int ritmoMordida = (DeDespertar && TotalBrazos >= 2) ? 120 : 6;
+                        if (Main.netMode != NetmodeID.MultiplayerClient && t > 18 && t % ritmoMordida == 0)
                         {
                             NPC dueñoPool = FaucesGlobalNPC.DueñoDelPool(presa);
                             if (dueñoPool != null && dueñoPool.active && dueñoPool.life > 1)
@@ -526,6 +584,23 @@ namespace AethonMod.Content.Projectiles.Sombras
                                 float quitar = DanoHeredado > 0
                                     ? base_
                                     : MathF.Max(base_, 25f) * (1f + SombrasConcentradas);
+                                // v6.199 — LA MORDIDA DEL 120 (la letra: «la
+                                //     sombra 120 que usa el jugador debe hacer
+                                //     un daño de 1% cada 2 segundo por sombra
+                                //     […] el contador actual de uso que no se
+                                //     debe tocar»): las sombras del despertar
+                                //     120 NO muerden con el daño acumulado —
+                                //     muerden con EL CUENTO NUEVO: 1 % de la
+                                //     vida MÁXIMA de la presa CADA 2 SEGUNDOS
+                                //     POR SOMBRA (el ritmo del drenaje de la
+                                //     espiral del guardián, v6.195 — la firma
+                                //     de las sombras de la página). El contador
+                                //     de uso (CazaJefesPlayer) NO se toca.
+                                if (DeDespertar && TotalBrazos >= 2)
+                                {
+                                    base_ = dueñoPool.lifeMax * 0.01f;
+                                    quitar = MathF.Max(1f, base_);
+                                }
                                 // v6.185 — LA QUEMADURA DEL VACÍO (120+): la mordida
                                 //     de cada 6 t la enciende (10 s).
                                 if (QuemaduraHeredada && Main.netMode != NetmodeID.MultiplayerClient)

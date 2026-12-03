@@ -15,7 +15,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //
     //  LA LETRA: «una copia exacta de la IA de combate del jefe de
     //  referencia». La IA del jefe vive en AethonSelladoMotorDivino.cs; este
-    //  proyectil es SU arsenal: las familias que el Divino de la casa ajena lanza,
+    //  proyectil es SU arsenal: las familias que el dios sellado lanza,
     //  con la misma geometría, cadencia, vida y rapidez que su fuente (las
     //  líneas están en la tabla de correspondencias del informe). Los
     //  CUERPOS son de la casa: el oro y el violeta del sello

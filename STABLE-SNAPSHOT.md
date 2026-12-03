@@ -1,17 +1,17 @@
-# SNAPSHOT ESTABLE — v6.198 — LA ESPIRAL EN TODAS PARTES + LOS 8047 FALLOS DEL NPC + LAS TEXTURAS DEL DIOS
+# SNAPSHOT ESTABLE — v6.199 — EL MUÑECO ETERNO + LA SOMBRA 120 DEL JUGADOR + LA COREOGRAFÍA GEOMÉTRICA
 
-> **PUBLICADA — release de GitHub · md5 50f7bdcfd8a5ce8958b4b9d63dccf094 — AethonMod_v6.198.tmod · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub · md5 ca971b712cb1adf9474b43d139437121 — AethonMod_v6.199.tmod · tML 2026.09.3.1**
 
-## LOS SEIS PUNTOS DE LA SESIÓN 45 (v6.198)
+## LOS NUEVE PUNTOS DE LA SESIÓN 46 (v6.199)
 
-1. La espiral de sombras invocable EN CUALQUIER LUGAR Y MOMENTO (el gate del interior murió; el drenaje ya no hace checkDead directo). 2. LOS 8047 FALLOS DEL LOG: NPC.localAI es float[3] en este tML (verificado al IL) — el cuarto dato del motor vive en _mDato + SendExtraAI. 3. LOS 18 PREDRAW MAL: CERO (8 finally + 2 bugs reales del LlegadaBruma + el gate mismo con la semántica finally de C#, volcar_y_abrir y el Apply de GraphicsDevice). 4. LAS TEXTURAS PROPIAS DEL DIOS: NucleoDivino/PuntaDivina/OjoDivino/AnilloDivino por código, cableadas al Arsenal. 5. CERO REFERENCIAS EXTERNAS (wiki.gg y AlchemistNPC limpiados). 6. El sandbox murió a mitad de sesión: todo reconstruido desde GitHub con el PROMPT-RETOMAR.
+1. El muñeco negro eterno (9.999.999 HP + regen 50%/s + persistencia en el archivo del mundo). 2. La sombra 120 del jugador: nace en espiral, caza en hélice y muerde 1% cada 2 s por sombra (contador intacto). 3. La coreografía vieja del Sellado BORRADA (los 59 estados del FSM). 4. La coreografía geométrica nueva: rueda · telégrafo · estocada · espiral · reposo. 5. Las cinemáticas del 66%/33% con cámara en el jefe, tentáculos de la página y EL RUGIDO (3 s, ondas moradas + distorsión 5%). 6. El spawn en cúmulo de bruma morada/negra. 7. La ley de la vista: el jefe JAMÁS sale de la pantalla. 8. Auditoría externa: CERO menciones. 9. Sim del motor TODO VERDE.
 
 ## GATES
 
-oráculo 0/0 (497 .cs) · build REAL 0/0 (24.069.433 B, md5 50f7bdcfd8a5ce8958b4b9d63dccf094) · headless 0 excepciones (Sandboxing v6.198 · Server started) · AUDIT v6.198 TODO VERIFICADO · barrido de lotes 0 MAL · referencias externas 0.
+oráculo 0/0 (495 .cs) · build REAL 0/0 (24.056.501 B, md5 ca971b712cb1adf9474b43d139437121) · headless 0 excepciones (Sandboxing v6.199 · Server started) · sim motor TODO VERDE · auditoría externa 0.
 
 ---
- (histórico) v6.189
+(histórico) v6.189
 
 ---
 # (histórico) v6.188

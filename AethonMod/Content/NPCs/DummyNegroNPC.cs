@@ -81,20 +81,21 @@ namespace AethonMod.Content.NPCs
 
         public override void SetDefaults()
         {
-            // v6.197 — EL MUÑECO INDESTRUCTIBLE (la letra: «un item
-            // indestructible que se pueda atacar indefinidamente, su vida
-            // debe ser masiva tal vez de 9999999999 hp y que se regenere
-            // un 50% por segundo»): vida de NUEVE MIL NILLONES (int al
-            // tope sano) y la regeneración masiva en el AI.
-            NPC.lifeMax = 2_000_000_000;
+            // v6.199 — EL MUÑECO INDESTRUCTIBLE (la letra: «debes
+            // darle 9999999 hp y una regeneracion de 50% por segundo»):
+            // la v6.197 puso 2.000.000.000 arriba pero las líneas viejas
+            // del banco (lifeMax=5000) quedaron DESPUÉS y la pisaban —
+            // el muñeco vivía con 5000 y los golpes masivos lo tumbaban
+            // una y otra vez (CheckDead eterno + netUpdate = el
+            // «desaparece»). LA CURA: UN solo valor, 9.999.999 (la letra
+            // exacta) y la regeneración masiva en el AI.
+            NPC.lifeMax = 9_999_999;
             NPC.life = NPC.lifeMax;
             // COMO EL DUMMY VANILLA: quieto, neutral, eterno.
             NPC.width = 20;
             NPC.height = 44;
             NPC.damage = 0;
             NPC.defense = 0;            // números limpios: el daño tal cual
-            NPC.lifeMax = 5000;         // banco de pruebas generoso
-            NPC.life = 5000;
             // ==============================================================
             //  LA LLAVE DE LA LETRA — «que estos dummy negros si puedan
             //  recibir todos los ataques del grimorio»: NPC.chaseable =
@@ -125,7 +126,7 @@ namespace AethonMod.Content.NPCs
             // tick (la AI lo clava — nunca llega a la línea de
             // despawn) y timeLeft renovado (el contador que el motor
             // usa para retirar 'fantasmas' — aquí jamás caduca).
-            NPC.timeLeft = NPC.active ? NPC.timeLeft : int.MaxValue;
+            NPC.timeLeft = int.MaxValue;   // v6.199: sin condicional — directo (el de la AI renueva cada tick)
         }
 
         public override bool CheckDead()
@@ -160,10 +161,14 @@ namespace AethonMod.Content.NPCs
 
         public override void AI()
         {
-            // v6.197 — LA REGENERACIÓN MASIVA: el 50 % de su vida máxima
-            // por segundo (30 t): golpearlo INDEFINIDAMENTE jamás lo mata.
-            if (NPC.life < NPC.lifeMax)
-                NPC.life = Math.Min(NPC.lifeMax, NPC.life + (int)(NPC.lifeMax * 0.5f / 60f));
+            // v6.199 — LA REGENERACIÓN MASIVA (la letra: «una regeneracion
+            // de 50% por segundo»): el 50 % de su vida MÁXIMA por segundo
+            // (cada 60 t suma la mitad entera de una vez — con 9.999.999
+            // de vida son ~5.000.000 por segundo: golpearlo
+            // INDEFINIDAMENTE jamás lo mata).
+            if (NPC.life < NPC.lifeMax && Main.GameUpdateCount % 60f == 0f)
+                NPC.life = Math.Min(NPC.lifeMax, NPC.life + NPC.lifeMax / 2);
+            if (NPC.life <= 0) NPC.life = NPC.lifeMax;   // cerrojo jamás-negativo
             // v6.146 — EL CERROJO CONTRA EL DESPAWN: el motor mata a
             // los NPC de vida baja tras un rato — el muñeco RENUEVA su
             // boleto cada tick (timeLeft alto) y su vida jamás cae

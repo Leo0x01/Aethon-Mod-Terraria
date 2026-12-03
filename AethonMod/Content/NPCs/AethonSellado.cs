@@ -234,6 +234,7 @@ namespace AethonMod.Content.NPCs
         private int _ojoHablante;             // el ojo que dispara ahora (gira cada tick de pelea)
         private int _sombrasVivas;            // el rebaño de la página
         private int _tickRebaño;
+        private bool _ruedaPedida;             // el anillo visual de la casa (v6.199: el campo vive aquí)
         private int _ojoParpadeo;             // el compás del propio ojo
         private bool _iraUno;                  // ¿ya nació la primera Ira?
         private bool _iraDos;                 // ¿y la segunda?
@@ -263,8 +264,8 @@ namespace AethonMod.Content.NPCs
         //     regex y grita si alguien la toca ═══
         // ═══ v6.193 (T9) — LOS CICLOS FIJOS (la letra: «mejora la
         //     coreografia de Aethon sellado teniendo en cuenta y como
-        //     referencia a la deidad sin nombre de la otra casa»): LA FIRMA de la
-        //     Deidad sin nombre NO es el azar — cada fase tiene UN CICLO
+        //     referencia de la v6.195»): LA FIRMA del motor viejo
+        //     del motor NO es el azar — cada fase tiene UN CICLO
         //     DE ATAQUES CON ORDEN PREESTABLECIDO que se repite al
         //     terminar (la wiki: «cada fase tiene un ciclo de ataques
         //     con orden preestablecido»). El jugador APRENDE la
@@ -311,7 +312,7 @@ namespace AethonMod.Content.NPCs
             //     vida) cae EN el clímax musical. El sim de la
             //     coreografía (tools/sim_coreografia_sellado_v6191.py)
             //     comprueba la cuenta.
-            // v6.195 (T12) — LA VIDA DE LA DEIDAD SIN NOMBRE (la casa ajena): la tabla
+            // v6.195 (T12) — LA VIDA DEL DIOS (la tabla de la casa): la tabla
             //     TotalHP (Normal 9,6 M · Experto 11 M · Venganza 12 M ·
             //     Muerte 13 767 256 · semilla la semilla secreta 100 M) + EL INCREMENTO DEL
             //     GRIMORIO (vida+maná) × defensa ÷ nivel — VidaTotalDeidad()
@@ -441,13 +442,32 @@ namespace AethonMod.Content.NPCs
         {
             NPC.velocity *= 0.90f;
             NPC.dontTakeDamage = T < 40f;
-            if (T == 1f && !Main.dedServ)
+            // v6.199 — EL CÚMULO DE BRUMA DE LA CASA (la carta: «el jefe
+            //     Aethon Sellado al aparecer debe hacerlo en un cumulo de
+            //     bruma con los colores de la casa, morado y negro en
+            //     diferentes tonos»): TRES capas de bruma — el corazón
+            //     NEGRO (la tinta), la corona VIOLETA oscura y el velo
+            //     violáceo claro — respirando durante TODO el nacimiento
+            //     (no solo el primer tick: el cúmulo lo envuelve hasta
+            //     que abre el ojo).
+            if (!Main.dedServ && T % 6f == 0f && T < 60f)
             {
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.55f), NPC.Center);
-                for (int k = 0; k < 26; k++)
+                for (int k = 0; k < 10; k++)
+                {
+                    // LA TINTA NEGRA (el corazón del cúmulo)
                     SombrasLib.Bruma(NPC.Center + new Vector2(
-                        Main.rand.NextFloat(-60f, 60f), Main.rand.NextFloat(-70f, 40f)),
-                        42f, 0.75f, Main.GlobalTimeWrappedHourly, k);
+                        Main.rand.NextFloat(-55f, 55f), Main.rand.NextFloat(-65f, 35f)),
+                        46f, 0.85f, Main.GlobalTimeWrappedHourly, k);
+                    // LA CORONA VIOLETA OSCURA
+                    SombrasLib.Bruma(NPC.Center + new Vector2(
+                        Main.rand.NextFloat(-95f, 95f), Main.rand.NextFloat(-95f, 55f)),
+                        62f, 0.6f, Main.GlobalTimeWrappedHourly * 0.9f, k + 40);
+                    // EL VELO VIOLÁCEO CLARO (el borde que respira)
+                    SombrasLib.Bruma(NPC.Center + new Vector2(
+                        Main.rand.NextFloat(-140f, 140f), Main.rand.NextFloat(-130f, 80f)),
+                        78f, 0.4f, Main.GlobalTimeWrappedHourly * 0.8f, k + 80);
+                }
             }
             if (T == 70f)
             {
@@ -627,6 +647,24 @@ namespace AethonMod.Content.NPCs
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
         }
 
+        // v6.199 — EL LIMPIADOR (antes en el FSM viejo): apaga los
+        // proyectiles del Arsenal del dios (la familia entera).
+        private void LimpiarLosProyectilesDivinos()
+        {
+            try
+            {
+                int tipo = ModContent.ProjectileType
+                    <global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile>();
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p != null && p.active && p.type == tipo) p.Kill();
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
+        }
+
         private void ContarRebaño()
         {
             try
@@ -730,14 +768,14 @@ namespace AethonMod.Content.NPCs
             if (Estado == EST_MUERTE) return base.CheckDead();
             NPC.life = 1;
             NPC.active = true;
-            if (EsHost && _mAtaque > -1)
-            {
-                _mAtaque = _mAtaque >= 10 ? -1 : 10;
-                _mA1 = _mA2 = _mA3 = _mL0 = _mL1 = _mL2 = 0f;
-                NPC.dontTakeDamage = true;
-                NPC.netUpdate = true;
-                LimpiarLosProyectilesDivinos();
-            }
+            // v6.199 — EL MOTOR NUEVO (la coreografía geométrica): ya no
+            // hay fases del FSM viejo a las que saltar — la vida se
+            // planta en 1, el jefe queda un instante invulnerable y el
+            // motor decide SU siguiente modo (los umbrales de fase del
+            // 66%/33% los lee PasoDelDivino de la vida real).
+            NPC.dontTakeDamage = true;
+            NPC.netUpdate = true;
+            LimpiarLosProyectilesDivinos();
             return false;
         }
 

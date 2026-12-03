@@ -142,6 +142,25 @@ namespace AethonMod.Content.VFX
         {
             if (Main.netMode == NetmodeID.Server) return;
 
+            // v6.199 — LA DISTORSIÓN DEL RUGIDO DEL SELLO (la carta:
+            // «rugiendo con ondas expansivas color morado y distorsio-
+            // nando con ondas de distorcion de un 5% el ambiente hasta
+            // terminar el rugido»): mientras el dios ruge, la pantalla
+            // ONDULA — un vaivén sinusoidal del 5% de su tamaño (la
+            // señal la pone el motor: AethonSellado.RugidoSelladoDistorsion).
+            float distorsion = global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoDistorsion;
+            if (distorsion > 0f)
+            {
+                // LA VÁLVULA DE SEGURIDAD: si el dios ya no ruge ni existe
+                // (murió a mitad del rugido), la señal se apaga sola (−5%/s)
+                if (global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoActivo == 0)
+                    global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoDistorsion *= 0.95f;
+                float fase = Main.GameUpdateCount * 0.35f;
+                Main.screenPosition += new Vector2(
+                    MathF.Sin(fase) * Main.screenWidth * distorsion,
+                    MathF.Cos(fase * 1.31f) * Main.screenHeight * distorsion * 0.6f);
+            }
+
             for (int i = 0; i < _kicks.Length; i++)
             {
                 KickImpulse k = _kicks[i];

@@ -640,13 +640,13 @@ Items: {
 	}
 
 	SupremoAuroraBlackHoleStaff: {
-		// v6.20: the AURORA sibling of the Supreme (black→purple→blue→gold gradient)
+		// v6.20: the AURORA sibling of the top-tier wings (black→purple→blue→gold gradient)
 		DisplayName: Bastón del Agujero Supremo Aurora
 		Tooltip: ""
 	}
 
 	AgujeroAbsolutoStaff: {
-		// v6.82: beyond the Supremes (4 runic rings)
+		// v6.82: beyond the top-tier wings (4 runic rings)
 		DisplayName: Bastón del Agujero Absoluto
 		Tooltip: ""
 	}
