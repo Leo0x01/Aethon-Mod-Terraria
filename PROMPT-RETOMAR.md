@@ -68,7 +68,7 @@ puedas averiguar tú mismo del repo.
 - **Entregables**: SIEMPRE a `/home/z/my-project/download/` (el .tmod, sims,
   informes). El usuario solo ve esa carpeta.
 
-## 3 · EL ESTADO ACTUAL (se actualiza con cada versión — v6.145)
+## 3 · EL ESTADO ACTUAL (se actualiza con cada versión — v6.198)
 
 - **Versión**: 6.146 (`AethonMod/build.txt`) — publicada como
   [release 448346708](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.146),
