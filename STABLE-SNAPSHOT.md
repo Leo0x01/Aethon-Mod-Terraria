@@ -1,17 +1,17 @@
-# SNAPSHOT ESTABLE — v6.199 — EL MUÑECO ETERNO + LA SOMBRA 120 DEL JUGADOR + LA COREOGRAFÍA GEOMÉTRICA
+# SNAPSHOT ESTABLE — v6.200 — LA CURA DE LOS TRES BUGS GRAVES + EL MOTOR DE LAS TRES REFERENCIAS
 
-> **PUBLICADA — release de GitHub · md5 ca971b712cb1adf9474b43d139437121 — AethonMod_v6.199.tmod · tML 2026.09.3.1**
+> **PUBLICADA — release de GitHub · md5 2fa1af079847816a49fb75fa180049c6 — AethonMod_v6.200.tmod · tML 2026.10.3.1**
 
-## LOS NUEVE PUNTOS DE LA SESIÓN 46 (v6.199)
+## LOS PUNTOS DE LA SESIÓN 47 (v6.200)
 
-1. El muñeco negro eterno (9.999.999 HP + regen 50%/s + persistencia en el archivo del mundo). 2. La sombra 120 del jugador: nace en espiral, caza en hélice y muerde 1% cada 2 s por sombra (contador intacto). 3. La coreografía vieja del Sellado BORRADA (los 59 estados del FSM). 4. La coreografía geométrica nueva: rueda · telégrafo · estocada · espiral · reposo. 5. Las cinemáticas del 66%/33% con cámara en el jefe, tentáculos de la página y EL RUGIDO (3 s, ondas moradas + distorsión 5%). 6. El spawn en cúmulo de bruma morada/negra. 7. La ley de la vista: el jefe JAMÁS sale de la pantalla. 8. Auditoría externa: CERO menciones. 9. Sim del motor TODO VERDE.
+1. Los tentáculos invertidos curados: TentaculoSelladoProjectile (nace del jefe, persigue al jugador, cuerda de tinta viva). 2. El congelamiento curado (receta buena del Arsenal + fórmula literal del daño). 3. El rugido del 33% ahora SÍ pare sus tentáculos (5+los desbloqueados). 4. El motor de las tres referencias: 14 ataques (ciclo fijo f1 · pool de 12 f2 · desesperación f3) — investigación con fuentes en tools/investigacion_referencias_v6200.md. 5. Negro y morado en todos los tonos. 6. Auditoría: 0 nombres ajenos en el mod. Sim TODO VERDE (18).
 
 ## GATES
 
-oráculo 0/0 (495 .cs) · build REAL 0/0 (24.056.501 B, md5 ca971b712cb1adf9474b43d139437121) · headless 0 excepciones (Sandboxing v6.199 · Server started) · sim motor TODO VERDE · auditoría externa 0.
+oráculo 0/0 (497 .cs) · build REAL 0/0 (md5 2fa1af079847816a49fb75fa180049c6) · headless 0 exc · sim 18/18 · auditoría 0.
 
 ---
-(histórico) v6.189
+histórico) v6.189
 
 ---
 # (histórico) v6.188
