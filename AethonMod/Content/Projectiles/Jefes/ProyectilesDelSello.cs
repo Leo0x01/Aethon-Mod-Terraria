@@ -1,26 +1,31 @@
 // ============================================================================
-//  ProyectilesDelSello — v6.201 — LA FAMILIA ORGÁNICA DEL DIOS SELLADO.
+//  ProyectilesDelSello — v6.202 — LA FAMILIA DE TINTA DEL DIOS SELLADO.
 //
-//  LA CARTA (textual): «optimiza la coreografia y ataques de Aethon sellado
-//  y sobre sus proyectiles, recuerda nada de proyectiles que san geometria
-//  plana».
+//  LA CARTA (textual, v6.202): «sobre los proyectiles del jefe Aethon
+//  sellado, todos tienen circulos planos y eso se ve horrible, ademas no
+//  uses colmillos, la regla de la casa es no usar circulos planos».
 //
-//  EL DIAGNÓSTICO: las balas del dios salían del Arsenal geométrico —
-//  discos, elipses y anillos planos. La casa ya tiene la piel que hace
-//  falta (la tinta que OCLUYE, el marfil, la bruma, el filamento de
-//  vértices): esta familia la viste con ataques PROPIOS del dios.
+//  EL DIAGNÓSTICO: la v6.201 vestía los proyectiles con Quad() — capas
+//  elípticas apiladas que, en pantalla, se leen como DISCOS PLANOS — y la
+//  lanza/el colmillo/el zarpazo clavaban «colmillos» de marfil
+//  (ColmilloTexturizado). La carta los prohíbe TODOS.
 //
-//  LA FAMILIA (todo NEGRO y MORADO, todo con volumen):
-//   · CoguloDeTintaProjectile — LA BALA: una gota de tinta con brasa
-//     violácea, cola y grumos que giran (curva fija o caza a la presa).
-//   · LanzaDeBrumaProjectile — LA LANZA: primero la señal de tinta (la
-//     línea de gotas que crece hacia el punto que va a atravesar), luego
-//     el asta de tinta con la punta de marfil.
-//   · ColmilloSelladoProjectile — EL COLMILLO QUE LLUEVE: sube, cae con
-//     gravedad y estalla en coágulos.
+//  LA PIEL NUEVA (la de la casa, la MISMA del arma Sombra de la Página):
+//  cada proyectil es TINTA QUE FLUYE — SombrasLib.Masa (la cinta de carne
+//  texturizada con perfil muscular), BrumaColumna (el vaho que exhala) y
+//  CabezaDeBruma (la punta viva) sobre ColumnaViva (la física verlet):
+//  NADA de Quads circulares, NADA de colmillos. Todo negro y morado.
+//
+//  LA FAMILIA:
+//   · CoguloDeTintaProjectile — LA GOTA: una colilla de tinta con masa
+//     muscular y bruma (curva fija o caza a la presa).
+//   · LanzaDeBrumaProjectile — LA LANZA: la señal de tinta (línea de
+//     gotas que crece) y luego el ASTA de tinta con cabeza de bruma.
+//   · LluviaDeTintaProjectile — LA GOTA QUE LLUEVE: sube, cae con
+//     gravedad y estalla en gotas (antes era el «colmillo»).
 //   · ZarpazoSelladoAvisoProjectile — LA SEÑAL DEL ZARPAZO (solo dibujo).
-//   · ZarpazoSelladoProjectile — EL ZARPAZO: el trazo de tinta con tres
-//     dientes de marfil (nace YA armado, con su caja fija).
+//   · ZarpazoSelladoProjectile — EL ZARPAZO: tres trazos de tinta que
+//     se abren (ColumnaViva + Masa — sin dientes).
 //   · HazDelSelloProjectile — EL HAZ CONCENTRADO: el filamento de
 //     vértices de la casa (nunca una línea), que barre desde el dios.
 //
@@ -49,7 +54,10 @@ using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Projectiles.Jefes
 {
-    /// <summary>LA PALETA de la familia: negro y morado en todos los tonos.</summary>
+    /// <summary>LA PALETA de la familia: negro y morado en todos los tonos.
+    /// v6.202 — SIN LAVANDA CLARA: la carta prohíbe el marfil y los destellos
+    /// blancos (la visión los leía como «colmillos»): el tono más claro de la
+    /// familia es el MoradoVivo — todo brillo es morado, nunca blanco.</summary>
     internal static class TintaDelSello
     {
         public static readonly Color Tinta = new(10, 5, 12);
@@ -57,7 +65,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static readonly Color VioletaHondo = new(76, 34, 120);
         public static readonly Color Violeta = new(134, 80, 206);
         public static readonly Color MoradoVivo = new(186, 118, 246);
-        public static readonly Color Lavanda = new(230, 194, 255);
+        public static readonly Color Lavanda = new(186, 118, 246);   // el alias de seguridad: nada de blanco
     }
 
     /// <summary>
@@ -165,7 +173,8 @@ namespace AethonMod.Content.Projectiles.Jefes
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    //  EL COÁGULO DE TINTA — la bala de la familia
+    //  LA GOTA DE TINTA — la bala de la familia (antes «coágulo»: era un
+    //  montón de Quads elípticos = círculo plano. Ahora es tinta viva)
     // ══════════════════════════════════════════════════════════════════════
     public class CoguloDeTintaProjectile : ProyectilDelSello
     {
@@ -204,55 +213,39 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         protected override void Pintar(float tiempo)
         {
+            // v6.202 — LA GOTA VIVA: una COLILLA de tinta — ColumnaViva
+            // (el cuerpo que ondea con inercia) + Masa (la cinta texturizada
+            // con perfil muscular: gruesa atrás, fina adelante — jamás un
+            // disco) + la bruma que exhala + la CABEZA de bruma de la punta.
             Vector2 c = Projectile.Center;
             int sem = Projectile.whoAmI * 17 + 5;
             Vector2 rumbo = Rumbo;
-            float ang = rumbo.ToRotation();
-            float s = 30f;                                  // el ancho de la gota
-            float giro = tiempo * 0.9f + VFXCore.Hash01(sem, 3, 7) * MathHelper.TwoPi;
-            float late = 1f + 0.08f * MathF.Sin(tiempo * 5.1f + sem);
             float apagado = Projectile.timeLeft < 24f ? MathHelper.Clamp(Projectile.timeLeft / 24f, 0f, 1f) : 1f;
             if (apagado <= 0.02f) return;
-            Vector2 lado = new(-rumbo.Y, rumbo.X);
 
-            // UN SOLO LOTE de alfa: la tinta que OCLUYE y su brasa van juntas
-            // (ciento y pico de coágulos a la vez no multiplican los lotes)
+            // el cuerpo: de la cola (atrás, quieto) a la cabeza (adelante, viva)
+            Vector2 cola = c - rumbo * 34f - rumbo * 6f * MathF.Sin(tiempo * 7f + sem);
+            Vector2[] col = SombrasLib.ColumnaViva(cola, c, tiempo, sem, 8, 0.16f,
+                0.10f * MathF.Sin(tiempo * 3.3f + sem));
+            SombrasLib.Masa(col, 9f, 4.5f, 0.92f * apagado, sem, tiempo, grosorCentro: 14f);
+            // el vaho de la gota (la tinta EXHALA — se lee en movimiento)
+            SombrasLib.BrumaColumna(col, 16f, 0.40f * apagado, tiempo, sem, 5);
+            // LA PUNTA viva (la cabeza de bruma hacia donde vuela)
+            Vector2 punta = col[col.Length - 1];
+            Vector2 dirPunta = (punta - col[Math.Max(col.Length - 3, 0)]).SafeNormalize(rumbo);
+            SombrasLib.CabezaDeBruma(punta, dirPunta, 0.85f + 0.15f * MathF.Sin(tiempo * 9f + sem),
+                apagado, tiempo, sem + 13);
+            // EL CORAZÓN violáceo: la herida interior que late (un trazo,
+            // no un círculo: recorre la gota por dentro)
             VFXCore.Begin();
-            // LA GOTA con su cola (el cuerpo estirado hacia donde vino)
-            VFXCore.Quad(c - rumbo * s * 0.42f, TintaDelSello.Tinta * (0.80f * apagado),
-                new Vector2(s * 1.25f, s * 0.72f), ang);
-            // EL CORAZÓN (la masa que respira)
-            VFXCore.Quad(c, TintaDelSello.Humo * (0.94f * apagado), new Vector2(s * 1.02f, s * 0.90f) * late, giro);
-            // LOS GRUMOS: asimetría que gira (jamás un disco)
-            for (int k = 0; k < 3; k++)
-            {
-                float h1 = VFXCore.Hash01(sem, k, 11);
-                float h2 = VFXCore.Hash01(sem, k, 13);
-                Vector2 g = c + new Vector2(h1 - 0.5f, h2 - 0.5f) * s * 0.7f
-                    + lado * (s * 0.34f * MathF.Sin(tiempo * (1.3f + 0.4f * k) + h2 * 6f));
-                VFXCore.Quad(g, TintaDelSello.Humo * (0.55f * apagado),
-                    new Vector2(s * 0.58f, s * 0.34f), giro * (0.6f + 0.3f * k));
-            }
-            // LA COLA: volutas que se apagan detrás
-            for (int k = 1; k <= 3; k++)
-            {
-                Vector2 q = c - rumbo * (s * 0.58f * k)
-                    + lado * (s * 0.16f * k * MathF.Sin(tiempo * 3.1f + k * 2.1f + sem));
-                VFXCore.Quad(q, TintaDelSello.VioletaHondo * (0.42f * apagado / k),
-                    new Vector2(s * (0.62f - 0.12f * k)));
-            }
-            // EL HALO violáceo y la BRASA (el borde que late hacia la presa)
-            VFXCore.Quad(c, TintaDelSello.VioletaHondo * (0.40f * apagado * late), new Vector2(s * 1.9f, s * 1.7f));
-            VFXCore.Quad(c + rumbo * s * 0.16f, TintaDelSello.MoradoVivo * (0.62f * apagado),
-                new Vector2(s * 0.54f, s * 0.42f), ang);
-            VFXCore.Quad(c + rumbo * s * 0.16f, TintaDelSello.Lavanda * (0.55f * apagado),
-                new Vector2(s * 0.20f, s * 0.15f), ang);
-            VFXCore.FlushAlpha();
+            VFXCore.Line(cola, c + rumbo * 8f, TintaDelSello.Violeta * (0.40f * apagado
+                * (0.7f + 0.3f * MathF.Sin(tiempo * 5.1f + sem))), 4f);
+            VFXCore.FlushAdditive();
         }
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    //  LA LANZA DE BRUMA — la señal de tinta y el asta con punta de marfil
+    //  LA LANZA DE BRUMA — la señal de tinta y el asta viva
     // ══════════════════════════════════════════════════════════════════════
     public class LanzaDeBrumaProjectile : ProyectilDelSello
     {
@@ -325,7 +318,6 @@ namespace AethonMod.Content.Projectiles.Jefes
             Vector2 c = Projectile.Center;
             int sem = Projectile.whoAmI * 29 + 3;
             float reloj = Reloj;
-            float vuelo = MathHelper.Clamp(1f - Projectile.timeLeft / 110f, 0f, 1f);
             float apagado = Projectile.timeLeft < 16f ? MathHelper.Clamp(Projectile.timeLeft / 16f, 0f, 1f) : 1f;
             if (!Vuela)
             {
@@ -341,40 +333,41 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // el hilo tenue (la tinta que lo anuncia)
                 VFXCore.Line(c, hasta, TintaDelSello.VioletaHondo * (0.34f * (0.35f + 0.65f * avance)), 7f);
                 VFXCore.Line(c, hasta, TintaDelSello.Tinta * (0.70f * avance), 2.4f);
-                // las gotas espaciadas
+                // las gotas espaciadas (CORTAS: trazos de tinta, no discos)
                 int gotas = (int)(largo / 46f) + 1;
                 for (int k = 1; k <= gotas; k++)
                 {
                     float f = k / (float)gotas;
                     if (f > avance) break;
-                    float pulso = 1f + 0.35f * MathF.Sin(tiempo * 9f + k * 1.9f);
-                    VFXCore.Quad(Vector2.Lerp(c, c + rumbo * largo, f) + new Vector2(0f, temblor),
-                        TintaDelSello.Violeta * (0.50f * avance), new Vector2(9f * pulso, 9f * pulso));
-                    VFXCore.Quad(Vector2.Lerp(c, c + rumbo * largo, f) + new Vector2(0f, temblor),
-                        TintaDelSello.Tinta * 0.85f, new Vector2(5f, 5f));
+                    Vector2 pos = Vector2.Lerp(c, c + rumbo * largo, f) + new Vector2(0f, temblor);
+                    VFXCore.Line(pos - rumbo * 7f, pos + rumbo * 7f,
+                        TintaDelSello.Violeta * (0.55f * avance), 5.5f);
+                    VFXCore.Line(pos - rumbo * 4f, pos + rumbo * 4f, TintaDelSello.Tinta * 0.85f, 2.6f);
                 }
-                // LA PUNTA quieta en la mano, ya clavada en su rumbo
-                VFXCore.Quad(c, TintaDelSello.MoradoVivo * (0.40f + 0.45f * avance), new Vector2(30f, 30f));
                 VFXCore.FlushAlpha();
-                VFXCore.Begin();
-                SombrasLib.ColmilloTexturizado(c, 40f + 8f * avance, rumbo.ToRotation() + temblor * 0.012f,
-                    0.80f + 0.20f * avance, SombrasLib.ColmilloAbismo);
-                VFXCore.FlushAdditive();
+                // LA PUNTA quieta en la mano: una lengua de tinta ya clavada
+                // en su rumbo (Masa corta — no hay colmillo NI disco)
+                Vector2[] lengua = SombrasLib.ColumnaViva(c - rumbo * 14f, c + rumbo * 26f,
+                    tiempo, sem, 6, 0.12f, 0.2f);
+                SombrasLib.Masa(lengua, 7f, 2.5f, 0.80f + 0.20f * avance, sem, tiempo, grosorCentro: 12f);
+                SombrasLib.CabezaDeBruma(lengua[lengua.Length - 1], rumbo,
+                    0.9f, 0.6f + 0.4f * avance, tiempo, sem + 13);
                 return;
             }
 
-            // ══ EL VUELO: el asta de tinta y la punta de marfil ══
+            // ══ EL VUELO: el asta de tinta viva (Masa con perfil muscular —
+            //    gruesa en la base, fina en la punta — y su cabeza de bruma) ══
             Vector2 dir = Rumbo;
-            float ang = dir.ToRotation();
-            Vector2 cola = c - dir * (64f + 26f * MathF.Sin(vuelo * MathF.PI));
+            Vector2 cola = c - dir * (64f + 26f * MathF.Sin(MathHelper.Clamp(1f - Projectile.timeLeft / 110f, 0f, 1f) * MathF.PI));
             Vector2[] col = SombrasLib.ColumnaViva(cola, c, tiempo, sem, 10, 0.15f,
-                0.10f * MathF.Sin(tiempo * 4f + sem));
-            SombrasLib.MasaAbismo(col, 14f, 3f, 0.95f * apagado, sem, tiempo, 9f);
+                0.10f * MathF.Sin(tiempo * 4f + sem), holgura: 0.12f);
+            SombrasLib.Masa(col, 11f, 3f, 0.95f * apagado, sem, tiempo, grosorCentro: 18f);
+            SombrasLib.BrumaColumna(col, 22f, 0.38f * apagado, tiempo, sem, 6);
+            // LA CABEZA del asta (la punta de bruma que abre el aire)
+            SombrasLib.CabezaDeBruma(col[col.Length - 1], dir, 1f, apagado, tiempo, sem + 13);
+            // la brasa de la base
             VFXCore.Begin();
-            // la brasa de la base y las dos volutas del rastro
-            VFXCore.Quad(c, TintaDelSello.VioletaHondo * (0.45f * apagado), new Vector2(40f, 40f));
-            VFXCore.Quad(cola + new Vector2(0f, 6f * MathF.Sin(tiempo * 6f)), TintaDelSello.Violeta * (0.26f * apagado), new Vector2(26f, 20f));
-            SombrasLib.ColmilloTexturizado(c + dir * 7f, 46f, ang, apagado, SombrasLib.ColmilloAbismo);
+            VFXCore.Line(cola, cola + dir * 22f, TintaDelSello.Violeta * (0.30f * apagado), 6f);
             VFXCore.FlushAdditive();
         }
 
@@ -393,13 +386,14 @@ namespace AethonMod.Content.Projectiles.Jefes
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    //  EL COLMILLO QUE LLUEVE — sube, cae y estalla
+    //  LA GOTA QUE LLUEVE — sube, cae y estalla (antes «colmillo»: ya no
+    //  hay colmillo — es una gota pesada de tinta)
     // ══════════════════════════════════════════════════════════════════════
     public class ColmilloSelladoProjectile : ProyectilDelSello
     {
         // ai[0] = reloj · ai[1] = gravedad · ai[2] = el vuelo (ticks: al
-        // terminar ESTALLA en coágulos; ≤ 0: no estalla)
-        // El dios lo lanza con el tiro parabólico EXACTO hacia el FUTURO de
+        // terminar ESTALLA en gotas; ≤ 0: no estalla)
+        // El dios la lanza con el tiro parabólico EXACTO hacia el FUTURO de
         // la presa: el estallido cae donde la presa iba a estar.
         public override void SetDefaults()
         {
@@ -421,11 +415,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (Projectile.ai[2] > 0f && Projectile.ai[0] >= Projectile.ai[2]) Estallar();
             }
             catch (Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColmilloSellado", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LluviaDeTinta", exRegistro); }
         }
         private void Estallar()
         {
-            // el vuelo corto (la fase 3) estalla en más coágulos
+            // el vuelo corto (la fase 3) estalla en más gotas
             int cuantos = Projectile.ai[2] <= 52f ? 8 : 6;
             if (cuantos > 0)
             {
@@ -448,22 +442,31 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
         protected override void Pintar(float tiempo)
         {
+            // v6.202 — LA GOTA PESADA: la misma piel de la bala (Masa +
+            // bruma + cabeza) pero ESTIRADA por la gravedad: la columna
+            // vive de la cola (arriba, donde nació) a la cabeza (abajo,
+            // donde va a reventar) — sin sombras circulares ni colmillo.
             Vector2 c = Projectile.Center;
             int sem = Projectile.whoAmI * 13 + 7;
             Vector2 dir = Rumbo;
-            float ang = dir.ToRotation();
-            // LA SOMBRA del colmillo (la tinta que lo acompaña) — un lote de alfa
-            VFXCore.Begin();
-            VFXCore.Quad(c - dir * 16f, TintaDelSello.Tinta * 0.55f, new Vector2(30f, 30f));
-            VFXCore.Quad(c - dir * 34f, TintaDelSello.VioletaHondo * 0.30f, new Vector2(20f, 20f));
-            VFXCore.FlushAlpha();
-            // EL COLMILLO (marfil con la encía violeta) y sus DOS ESPEJOS (el rastro)
-            VFXCore.Begin();
-            VFXCore.Quad(c, TintaDelSello.Violeta * 0.42f, new Vector2(46f, 46f));
-            SombrasLib.ColmilloTexturizado(c - dir * 30f, 40f, ang, 0.28f, SombrasLib.ColmilloAbismo);
-            SombrasLib.ColmilloTexturizado(c - dir * 15f, 50f, ang, 0.55f, SombrasLib.ColmilloAbismo);
-            SombrasLib.ColmilloTexturizado(c, 60f, ang, 1f, SombrasLib.ColmilloAbismo);
-            VFXCore.FlushAdditive();
+            float apagado = Projectile.timeLeft < 20f ? MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f) : 1f;
+            // la cola mira CONTRA el rumbo (la estela del arco)
+            Vector2 cola = c - dir * 30f;
+            Vector2[] col = SombrasLib.ColumnaViva(cola, c, tiempo, sem, 7, 0.14f,
+                0.14f * MathF.Sin(tiempo * 5f + sem));
+            SombrasLib.Masa(col, 8f, 3.5f, 0.90f * apagado, sem, tiempo, grosorCentro: 13f);
+            SombrasLib.BrumaColumna(col, 18f, 0.42f * apagado, tiempo, sem, 5);
+            SombrasLib.CabezaDeBruma(col[col.Length - 1], dir, 1f, apagado, tiempo, sem + 13);
+            // el latido del impacto inminente (se acelera al acercarse el estallido)
+            float cerca = Projectile.ai[2] > 0f
+                ? MathHelper.Clamp(1f - (Projectile.ai[2] - Projectile.ai[0]) / 30f, 0f, 1f) : 0f;
+            if (cerca > 0f)
+            {
+                VFXCore.Begin();
+                VFXCore.Line(c - dir * 12f, c + dir * 12f,
+                    TintaDelSello.MoradoVivo * (0.55f * cerca * (0.6f + 0.4f * MathF.Sin(tiempo * 16f))), 5f);
+                VFXCore.FlushAdditive();
+            }
         }
     }
 
@@ -515,11 +518,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // el filo que se anuncia: tinta fina + su filo violáceo que late
                 VFXCore.Line(a, b, TintaDelSello.Violeta * (0.30f * (0.3f + 0.7f * avance) * latido), 9f);
                 VFXCore.Line(a, b, TintaDelSello.Tinta * (0.72f * avance), 3f);
-                // la gota al final de cada filo
-                VFXCore.Quad(b, TintaDelSello.MoradoVivo * (0.55f * avance * latido), new Vector2(11f, 11f));
+                // la gota al final de cada filo (un TRAZO corto, no un disco)
+                VFXCore.Line(b - dir * 8f, b, TintaDelSello.MoradoVivo * (0.55f * avance * latido), 6f);
             }
-            // el charco donde nace
-            VFXCore.Quad(c, TintaDelSello.Humo * (0.6f * avance), new Vector2(70f, 44f), dir.ToRotation());
+            // el charco donde nace (una mancha ALARGADA en el rumbo del tajo)
+            VFXCore.Line(c - dir * 30f, c + dir * 30f, TintaDelSello.Humo * (0.6f * avance), 26f);
             VFXCore.FlushAlpha();
         }
         public override void SendExtraAI(BinaryWriter writer) { base.SendExtraAI(writer); writer.Write(Largo); }
@@ -527,7 +530,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    //  EL ZARPAZO — el trazo de tinta con tres dientes de marfil
+    //  EL ZARPAZO — los tres trazos de tinta que se abren
     //  (nace YA armado: su caja es fija desde el nacimiento)
     // ══════════════════════════════════════════════════════════════════════
     public class ZarpazoSelladoProjectile : ProyectilDelSello
@@ -560,6 +563,9 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
         protected override void Pintar(float tiempo)
         {
+            // v6.202 — LOS TRAZOS DE TINTA: tres cintas vivas (ColumnaViva +
+            // Masa con perfil muscular) que se abren del talón a la punta —
+            // SIN dientes de marfil: la garra ES la tinta que corta.
             Vector2 c = Projectile.Center;
             int sem = Projectile.whoAmI * 23 + 9;
             Vector2 dir = Rumbo;
@@ -573,32 +579,24 @@ namespace AethonMod.Content.Projectiles.Jefes
             if (alfa <= 0.02f) return;
             Vector2 punta = c + dir * 40f * f;
             Vector2 talon = c - dir * 40f;
-            // EL TRAZO: la tinta que OCLUYE, gruesa y curvada (la garra de la casa
-            // es la que corta: aquí el cuerpo es una garra de tinta por filo)
+            // LAS TRES CINTAS (cada una su columna viva — la garra de la casa)
             for (int j = -1; j <= 1; j++)
             {
                 Vector2 a = talon + lado * (j * 14f);
                 Vector2 b = punta + lado * (j * 17f);
-                Vector2[] col = SombrasLib.ColumnaViva(a, b, tiempo, sem + j * 7, 6, 0.10f, j * 0.25f);
-                SombrasLib.MasaAbismo(col, 11f, 4f, 0.92f * alfa, sem + j * 11, tiempo, 6f);
+                Vector2[] col = SombrasLib.ColumnaViva(a, b, tiempo, sem + j * 7, 6, 0.10f,
+                    j * 0.25f, holgura: 0.12f);
+                SombrasLib.Masa(col, 10f, 3.5f, 0.92f * alfa, sem + j * 11, tiempo, grosorCentro: 16f);
             }
             VFXCore.Begin();
             // EL CORAZÓN violáceo del trazo
             VFXCore.Line(talon, punta, TintaDelSello.VioletaHondo * (0.42f * alfa), 10f);
-            // LOS DIENTES: en la punta del zarpazo, tres marfiles que se abren
-            if (f > 0.55f)
-            {
-                float diente = MathHelper.Clamp((f - 0.55f) / 0.45f, 0f, 1f);
-                for (int j = -1; j <= 1; j++)
-                    SombrasLib.ColmilloTexturizado(punta + lado * (j * 17f), 34f * diente,
-                        (dir + lado * (j * 0.42f)).ToRotation(), diente * abre, SombrasLib.ColmilloAbismo);
-            }
-            // los hilos de tinta que saltan
+            // los hilos de tinta que saltan (trazos cortos, no discos)
             for (int k = 0; k < 3; k++)
             {
                 float h = VFXCore.Hash01(sem, k, 17);
                 Vector2 q = Vector2.Lerp(talon, punta, h) + lado * ((h - 0.5f) * 44f * f);
-                VFXCore.Quad(q, TintaDelSello.MoradoVivo * (0.5f * alfa), new Vector2(7f, 7f));
+                VFXCore.Line(q - lado * 4f, q + lado * 4f, TintaDelSello.MoradoVivo * (0.5f * alfa), 4f);
             }
             VFXCore.FlushAdditive();
         }
@@ -723,7 +721,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // EL CORAZÓN DE TINTA + LA BOCA (la bruma negra en la mano del dios)
             VFXCore.Begin();
             VFXCore.Line(a, b, TintaDelSello.Tinta * (0.62f * alfa), 5f);
-            VFXCore.Quad(a + dir * 26f, TintaDelSello.Humo * (0.75f * alfa), new Vector2(74f, 60f), ang);
+            VFXCore.Line(a + dir * 6f, a + dir * 46f, TintaDelSello.Humo * (0.75f * alfa), 34f);
             VFXCore.FlushAlpha();
         }
         public override void SendExtraAI(BinaryWriter writer) { base.SendExtraAI(writer); writer.Write(Angulo0); }

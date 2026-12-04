@@ -669,24 +669,25 @@ namespace AethonMod.Content.NPCs
             // v6.200 — LA CURA DEL REBAÑO: la sombra del rebaño era el
             // proyectil del ARMA prestado (SombraPaginaProjectile — el
             // MISMO bug de la inversión: su IA caza NPCs y mordía al
-            // propio jefe). AHORA el rebaño son los TENTÁCULOS PROPIOS
-            // (TentaculoSelladoProjectile): nacen del jefe, persiguen
-            // al JUGADOR y jamás tocan a un NPC.
+            // propio jefe). AHORA el rebaño son las SOMBRAS DE LA PÁGINA
+            // DEL JEFE (SombraDeLaPaginaJefeProjectile, v6.202 — la copia
+            // del arma adaptada): nacen del jefe, persiguen al JUGADOR
+            // y jamás tocan a un NPC.
             try
             {
                 int idxS = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                     NPC.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile>(),
                     DañoDivino(0.45f), 0f, Main.myPlayer);   // v6.201: UNA sola fórmula de daño en todo el dios
                 if (idxS >= 0 && Main.projectile[idxS].ModProjectile is
-                    global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile tent)
+                    global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile sombra)
                 {
-                    // el dios manda: el tentáculo del rebaño orbita y caza
-                    tent.Indice = Main.rand.Next(1000);
-                    tent.Total = 1;
-                    tent.DueñoJefe = NPC.whoAmI;
-                    tent.Semilla = Main.rand.Next(1, 999999);
+                    // el dios manda: la sombra del rebaño orbita y caza
+                    sombra.Indice = Main.rand.Next(1000);
+                    sombra.Total = 1;
+                    sombra.DueñoJefe = NPC.whoAmI;
+                    sombra.Semilla = Main.rand.Next(1, 999999);
                     Main.projectile[idxS].netUpdate = true;
                 }
             }
@@ -717,7 +718,7 @@ namespace AethonMod.Content.NPCs
             try
             {
                 int tipo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>();
+                    <global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile>();
                 int vivas = 0;
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {

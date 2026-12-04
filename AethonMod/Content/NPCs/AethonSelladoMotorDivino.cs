@@ -131,12 +131,17 @@ namespace AethonMod.Content.NPCs
 
         private static bool EsHost => Main.netMode != NetmodeID.MultiplayerClient;
 
-        // ── LA VIDA (la tabla de la casa — intacta) ──
+        // ── LA VIDA (la tabla de la casa — la carta v6.202: «a ese cálculo
+        //    sumale 10000000 de vida y el resultado final lo multiplicas
+        //    por 2,66» — verificado con código en scripts/vida_jefe_v6202.py:
+        //    normal (9.600.000+10.000.000)×2,66 = 52.136.000 · experto
+        //    (11.000.000+10.000.000)×2,66 = 55.860.000 · zenit
+        //    (100.000.000+10.000.000)×2,66 = 292.600.000) ──
         private int VidaTotalDeidad()
         {
-            if (SemillaSecreta && Main.zenithWorld) return 100_000_000;
-            if (Main.expertMode) return 11_000_000;   // maestro también es experto
-            return 9_600_000;
+            if (SemillaSecreta && Main.zenithWorld) return 292_600_000;
+            if (Main.expertMode) return 55_860_000;   // maestro también es experto
+            return 52_136_000;
         }
 
         private static int IncrementoDeVida(Player presa)
@@ -324,25 +329,29 @@ namespace AethonMod.Content.NPCs
             }
         }
 
-        // ── LOS TENTÁCULOS PROPIOS (TentaculoSelladoProjectile — la
+        // ── LAS SOMBRAS DE LA PÁGINA DEL JEFE (SombraDeLaPaginaJefeProjectile
+        //    — la copia del arma, v6.202 — la
         //    cura del bug de la v6.199: NACEN DEL JEFE, PERSIGUEN AL
         //    JUGADOR — el proyectil del arma prestado NO se usa más) ──
         private void NacerTentaculos(Player presa, int cuantos)
         {
             if (!EsHost) return;
-            int tipo = ModContent.ProjectileType<Sello.TentaculoSelladoProjectile>();
+            // v6.202 — LA SOMBRA DE LA PÁGINA DEL JEFE (la carta): los tentáculos
+            // del dios son LA COPIA del proyectil del arma (misma piel: la masa
+            // lisa y la bruma de la página) adaptada al jefe — sin tocar al arma.
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
             int semilla = Main.rand.Next(1, 999999);
             for (int i = 0; i < cuantos; i++)
             {
                 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                     NPC.Center, Vector2.Zero, tipo, DañoDivino(0.45f), 0f, Main.myPlayer);
                 if (idx >= 0 && idx < Main.maxProjectiles &&
-                    Main.projectile[idx].ModProjectile is Sello.TentaculoSelladoProjectile tent)
+                    Main.projectile[idx].ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra)
                 {
-                    tent.Indice = i;
-                    tent.Total = cuantos;
-                    tent.DueñoJefe = NPC.whoAmI;
-                    tent.Semilla = semilla;
+                    sombra.Indice = i;
+                    sombra.Total = cuantos;
+                    sombra.DueñoJefe = NPC.whoAmI;
+                    sombra.Semilla = semilla;
                     Main.projectile[idx].netUpdate = true;
                 }
             }
@@ -351,9 +360,9 @@ namespace AethonMod.Content.NPCs
         private void DirigirTentaculos(Player presa)
         {
             if (_mTentaculos <= 0) return;
-            // la corona la lleva cada tentáculo (su IA orbital propia);
+            // la corona la lleva cada sombra (su IA orbital propia);
             // aquí solo el RENACIMIENTO si la corona murió sola
-            int tipo = ModContent.ProjectileType<Sello.TentaculoSelladoProjectile>();
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
             int vivos = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
@@ -679,9 +688,22 @@ namespace AethonMod.Content.NPCs
             }
             NPC.dontTakeDamage = _mPaso < 130;   // INVULNERABLE mientras llueve (la referencia 2)
             NPC.velocity *= 0.90f;
-            if (_mPaso > 20 && _mPaso < 124 && (_mPaso - 20) % 14 == 0)
+            // v6.202 — LA LLUVIA QUE YA NO CIEGA (la carta: «un ataque
+            // provoca que toda la pantalla se congele al parecer lanza
+            // muchos proyectiles»): ESTE era el ataque — 8-10 coágulos
+            // cada 14 t durante 104 t sostenidos (picos de 130 vivos).
+            // La cura: MENOS puntas (6/8), cadencia más lenta (22 t en
+            // vez de 14), el torrente termina antes (t<96) y la PIEDAD
+            // POR SOLAPE de la referencia (Meowzers suelta menos si está
+            // ENCIMA del jugador): la lluvia sigue siendo intensa pero
+            // la pantalla respira.
+            bool solape = Vector2.DistanceSquared(NPC.Center, presa.Center) < 260f * 260f;
+            int cadencia = _mFaseVida >= 3 ? 22 : 18;
+            if (solape) cadencia += 8;   // piedad: encima del jugador, escupe menos
+            if (_mPaso > 20 && _mPaso < 96 && (_mPaso - 20) % cadencia == 0)
             {
-                int puntas = _mFaseVida >= 3 ? 10 : 8;
+                int puntas = _mFaseVida >= 3 ? 8 : 6;
+                if (solape) puntas -= 2;  // piedad: dos puntas menos
                 float giro = _mPaso * 0.045f;
                 for (int s = 0; s < puntas; s++)
                 {
@@ -701,14 +723,14 @@ namespace AethonMod.Content.NPCs
             NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.15f);
             if (_mPaso == 30 && EsHost)
             {
-                // EL LATIGAZO EN HÉLICE: todos los tentáculos a la vez
-                int tipo = ModContent.ProjectileType<Sello.TentaculoSelladoProjectile>();
+                // EL LATIGAZO EN HÉLICE: todas las sombras de la página a la vez
+                int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
                     if (p == null || !p.active || p.type != tipo) continue;
-                    if (p.ModProjectile is Sello.TentaculoSelladoProjectile tent)
-                        tent.LanzarLatigazo();
+                    if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra)
+                        sombra.LanzarLatigazo();
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.35f), NPC.Center);
                 // y la lluvia morada que acompaña

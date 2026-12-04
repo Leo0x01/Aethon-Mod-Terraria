@@ -4581,6 +4581,7 @@ Projectiles: {
 	LanzaDeBrumaProjectile.DisplayName: Lanza De Bruma Projectile
 	ZarpazoSelladoAvisoProjectile.DisplayName: Zarpazo Sellado Aviso Projectile
 	ZarpazoSelladoProjectile.DisplayName: Zarpazo Sellado Projectile
+	SombraDeLaPaginaJefeProjectile.DisplayName: Sombra De La Pagina Jefe Projectile
 }
 
 Registro: {

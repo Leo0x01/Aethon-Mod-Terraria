@@ -70,7 +70,6 @@ namespace AethonMod.Content.Effects
 
         // === LAS TEXTURAS (lazy, null-safe ante recargas calientes) ===
         private static Texture2D _piel;          // PielDelEterno (la Forja v6.118)
-        private static Texture2D _ojo;           // OjoAbismo (la casa)
         private static Texture2D _chispa;        // SparkleStar (el polvo estelar)
         private static bool _texturasProbadas;
 
@@ -696,18 +695,22 @@ namespace AethonMod.Content.Effects
                     grosor1 = MathHelper.Lerp(grosor1, grosorCentroAlt, PerfilFusiforme(u1) * 0.6f);
                 }
 
-                // LAS BANDAS DE V (la carne fluye raíz→cabeza)
+                // LAS BANDAS DE V (la carne fluye raíz→cabeza) — v6.202: la
+                // piel jubilada era 128×512; el SoftGlow procedural de la
+                // casa es 64×64: las bandas se muestrean al tamaño REAL de
+                // la textura viva (sin hardcode del formato viejo).
                 float v0 = Frac01(u * 2.6f + flujo);
                 float v1 = Frac01(u1 * 2.6f + flujo);
                 if (v1 <= v0) v1 = v0 + 0.02f;                  // nunca hacia atrás
-                int y0 = (int)(v0 * 510f);
-                int alto = Math.Max(3, (int)((v1 - v0) * 510f));
-                if (y0 + alto > 512) { y0 = 512 - alto; }
-                var src = new Rectangle(0, y0, 128, alto);
+                int texW = _piel.Width, texH = _piel.Height;
+                int y0 = (int)(v0 * (texH - 2));
+                int alto = Math.Max(2, (int)((v1 - v0) * (texH - 2)));
+                if (y0 + alto > texH) { y0 = texH - alto; }
+                var src = new Rectangle(0, y0, texW, alto);
 
                 sb.Draw(_piel, mid, src, tinte * alfa, rot,
-                    new Vector2(64f, alto * 0.5f),
-                    new Vector2(grosor / 128f, len / alto),
+                    new Vector2(texW * 0.5f, alto * 0.5f),
+                    new Vector2(grosor / texW, len / alto),
                     SpriteEffects.None, 0f);
             }
         }
@@ -746,19 +749,20 @@ namespace AethonMod.Content.Effects
         private static bool AsegurarTexturas()
         {
             if (_texturasProbadas && _piel == null) return false;
-            if (_piel != null && _ojo != null && _chispa != null) return true;
+            if (_piel != null && _chispa != null) return true;
             try
             {
                 if (_piel == null)
+                    // v6.202 — LA PIEL DEL ETERNO SE JUBILÓ (la carta: «borra
+                    // la textura PielDelEterno.png realmente no son
+                    // necesarias»): la tira se viste con el SoftGlow procedural
+                    // de la casa (SIEMPRE vive) con las MISMAS bandas de V.
                     _piel = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/PielDelEterno", (AssetRequestMode)1).Value;
-                if (_ojo == null)
-                    _ojo = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/OjoAbismo", (AssetRequestMode)1).Value;
+                        "AethonMod/Content/Effects/Procedural/SoftGlow", (AssetRequestMode)1).Value;
                 if (_chispa == null)
                     _chispa = ModContent.Request<Texture2D>(
                         "AethonMod/Content/Effects/SparkleStar", (AssetRequestMode)1).Value;
-                return _piel != null && _ojo != null && _chispa != null;
+                return _piel != null && _chispa != null;
             }
             catch
             {

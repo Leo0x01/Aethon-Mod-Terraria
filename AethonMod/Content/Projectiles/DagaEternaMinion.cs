@@ -766,8 +766,13 @@ namespace AethonMod.Content.Projectiles
                 //  de cada tipo sobre el marfil; la máquina queda
                 //  INTACTA (solo cambia la piel).
                 // ==============================================================
-                Texture2D tex = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/ColmilloAbismo", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+                // v6.202 — LA TEXTURA DE LA FORJA SE JUBILÓ (la carta:
+                // «borra la textura ColmilloAbismo.png»): la daga viste
+                // el COLMILLO DE HUESO horneado de la casa (VFXCore.Colmillo,
+                // 48×48 — el de toda la vida). La máquina queda INTACTA.
+                // ==============================================================
+                Texture2D tex = global::AethonMod.Content.VFX.VFXCore.Colmillo;
+                if (tex == null) return false;
                 Rectangle rect = new Rectangle(0, 0, tex.Width, tex.Height);
                 Vector2 pos = Projectile.Center - Main.screenPosition;
                 // EL COLMILLO APUNTA CON LA PUNTA: la textura mira ARRIBA
