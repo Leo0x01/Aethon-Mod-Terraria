@@ -1,3 +1,11 @@
+# STABLE SNAPSHOT
+
+**v6.201** · md5 `a5a6e0cee414fdf70d24350b927daa3a` · 24075776 B · build 0/0 · arnés fases 1-3 TODO VERDE.
+
+La versión estable actual es la **v6.201** (descarga: [AethonMod_v6.201.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.201)).
+
+---
+
 # SNAPSHOT ESTABLE — v6.200 — LA CURA DE LOS TRES BUGS GRAVES + EL MOTOR DE LAS TRES REFERENCIAS
 
 > **PUBLICADA — release de GitHub · md5 2fa1af079847816a49fb75fa180049c6 — AethonMod_v6.200.tmod · tML 2026.10.3.1**
