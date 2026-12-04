@@ -1,5 +1,13 @@
 # STABLE SNAPSHOT
 
+**v6.202** · md5 `5865ee820db222cdb26e603334d0adda` · 24024998 B · build 0/0 · arnés fases 1-3 TODO VERDE.
+
+La versión estable actual es la **v6.202** (descarga: [AethonMod_v6.202.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.202)).
+
+---
+
+# STABLE SNAPSHOT
+
 **v6.201** · md5 `a5a6e0cee414fdf70d24350b927daa3a` · 24075776 B · build 0/0 · arnés fases 1-3 TODO VERDE.
 
 La versión estable actual es la **v6.201** (descarga: [AethonMod_v6.201.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.201)).
