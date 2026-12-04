@@ -9,6 +9,8 @@ using Terraria.GameContent.UI.BigProgressBar;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using AethonMod.Content.Coreografia;
+using AethonMod.Content.Effects.Bruma;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.NPCs
@@ -437,52 +439,85 @@ namespace AethonMod.Content.NPCs
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
         }
 
-        // ── EL NACIMIENTO: la bruma exhala al libro y la PRIMERA sombra ──
+        // ── v6.201 — EL NACIMIENTO EN CINE (la carta: «el jefe necesita una
+        //    cinematica de presentacion, en donde aparece de un cumulo de
+        //    bruma, la camara se centra en el cumulo de bruma y de ahi
+        //    aparece el jefe»).
+        //    El reloj es T (viaja en ai[1]: cada lado monta SU cine con el
+        //    mismo reloj; la cámara vive en CineDeBruma y la bruma se DIBUJA
+        //    en DibujarElCumulo — desde la lógica jamás se toca un lote).
+        //      0 → 130   EL CÚMULO: los jirones se juntan y el montón respira.
+        //    130 → 200   LA EMERGENCIA: el libro sale de la bruma y los ojos
+        //               de la corona se encienden uno a uno.
+        //    200        LA MIRADA: el ojo del libro se abre y la tinta estalla
+        //               en anillo; nace LA PRIMERA SOMBRA (la letra: «que
+        //               saque 1 sombra de la pagina para iniciar la batalla»).
+        //    246 → 300  LA CÁMARA VUELVE al jugador y empieza la pelea ──
         private void Nacer(Player presa)
         {
             NPC.velocity *= 0.90f;
-            NPC.dontTakeDamage = T < 40f;
-            // v6.199 — EL CÚMULO DE BRUMA DE LA CASA (la carta: «el jefe
-            //     Aethon Sellado al aparecer debe hacerlo en un cumulo de
-            //     bruma con los colores de la casa, morado y negro en
-            //     diferentes tonos»): TRES capas de bruma — el corazón
-            //     NEGRO (la tinta), la corona VIOLETA oscura y el velo
-            //     violáceo claro — respirando durante TODO el nacimiento
-            //     (no solo el primer tick: el cúmulo lo envuelve hasta
-            //     que abre el ojo).
-            if (!Main.dedServ && T % 6f == 0f && T < 60f)
+            // INVULNERABLE mientras es bruma: no se puede matar un cine
+            NPC.dontTakeDamage = T < CineDeBruma.DURACION - 1f;
+            if (!Main.dedServ)
             {
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.55f), NPC.Center);
-                for (int k = 0; k < 10; k++)
+                // el crujido húmedo del cúmulo (cada medio segundo)
+                if (T > 1f && T % 30f == 0f && T < 200f)
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.55f), NPC.Center);
+                if (T == CineDeBruma.T_EMERGE)
                 {
-                    // LA TINTA NEGRA (el corazón del cúmulo)
-                    SombrasLib.Bruma(NPC.Center + new Vector2(
-                        Main.rand.NextFloat(-55f, 55f), Main.rand.NextFloat(-65f, 35f)),
-                        46f, 0.85f, Main.GlobalTimeWrappedHourly, k);
-                    // LA CORONA VIOLETA OSCURA
-                    SombrasLib.Bruma(NPC.Center + new Vector2(
-                        Main.rand.NextFloat(-95f, 95f), Main.rand.NextFloat(-95f, 55f)),
-                        62f, 0.6f, Main.GlobalTimeWrappedHourly * 0.9f, k + 40);
-                    // EL VELO VIOLÁCEO CLARO (el borde que respira)
-                    SombrasLib.Bruma(NPC.Center + new Vector2(
-                        Main.rand.NextFloat(-140f, 140f), Main.rand.NextFloat(-130f, 80f)),
-                        78f, 0.4f, Main.GlobalTimeWrappedHourly * 0.8f, k + 80);
+                    // EL LIBRO ROMPE LA BRUMA
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.25f), NPC.Center);
+                    Pantalla.Sacudir(5f, 0.5f, "Sellado-emergencia");
+                    Pantalla.Flash(new Color(120, 70, 190), 0.35f, 0.22f);
+                }
+                if (T == CineDeBruma.T_MIRADA)
+                {
+                    // LA MIRADA: el ojo se abre
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.30f), NPC.Center);
+                    Pantalla.Sacudir(6f, 0.6f, "Sellado-mirada");
+                    Pantalla.Vineta(0.55f, 1.2f);
                 }
             }
-            if (T == 70f)
+            if (T == CineDeBruma.T_MIRADA + 12f && Main.netMode != NetmodeID.MultiplayerClient)
             {
-                // LA PRIMERA SOMBRA (la letra: «que saque 1 sombra de la
-                // pagina para iniciar la batalla»)
+                // LA PRIMERA SOMBRA sale con la mirada
                 SoltarSombra(presa);
-                if (Main.netMode != NetmodeID.MultiplayerClient)
-                {
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.30f), NPC.Center);
-                    NPC.netUpdate = true;
-                }
+                NPC.netUpdate = true;
+            }
+            if (T >= CineDeBruma.DURACION)
+            {
+                // EL CINE TERMINA: la batalla de las sombras empieza
                 NPC.ai[0] = EST_PELEA; NPC.ai[1] = 0;
                 NPC.dontTakeDamage = false;
+                NPC.netUpdate = true;
             }
         }
+
+        /// <summary>True mientras el dios está en su cinemática de nacimiento
+        /// (la cámara de CineDeBruma lo busca con esto).</summary>
+        public bool EnPresentacion => Estado == EST_NACER && T >= 1f;
+
+        private static float Suave01(float x)
+        {
+            x = MathHelper.Clamp(x, 0f, 1f);
+            return x * x * (3f - 2f * x);
+        }
+
+        /// <summary>v6.201 — LA EMERGENCIA: cuánto del dios ha salido de la
+        /// bruma (0: todavía es bruma · 1: entero). Fuera del nacimiento, 1
+        /// (el retrato del bestiario nace con el reloj en 0).</summary>
+        private float Emergio => EnPresentacion
+            ? Suave01((T - CineDeBruma.T_EMERGE) / 70f) : 1f;
+
+        /// <summary>v6.201 — LA MIRADA: el ojo del libro abriéndose (0 → 1).</summary>
+        private float Mirada => EnPresentacion
+            ? MathHelper.Clamp((T - CineDeBruma.T_MIRADA) / 20f, 0f, 1f) : 1f;
+
+        /// <summary>v6.201 — el ojo `i` de la corona encendiéndose en el
+        /// nacimiento (0: aún no existe · 1: encendido). Cada ojo arranca
+        /// 4 t después del anterior: la corona se ENCIENDE, no aparece.</summary>
+        private float NacimientoDelOjo(int i)
+            => Emergio >= 1f ? 1f : Suave01((T - CineDeBruma.T_EMERGE - 4f * i) / 40f);
 
         // ═══ v6.191 (N5) — EL RELOJ MUSICAL: la coreografía respira con la
         //     banda. El IL de Main.UpdateAudio (2026.09.3.1,
@@ -551,6 +586,11 @@ namespace AethonMod.Content.NPCs
             //     siguen al REBAÑO, no a la vida — nacen cuando su sombra
             //     llega y ya no se disparan aquí (el rebaño las trae).
             if (_ojoArde > 0) _ojoArde--;
+            // v6.201 — EL TELÓN DE LA TRANSICIÓN CUENTA HACIA ATRÁS (el campo
+            //     se plantaba en 90 y nada lo bajaba desde la v6.195: tras el
+            //     primer cambio de fase el anillo carmín y su onda de choque
+            //     quedaban dibujados para siempre, congelados en el primer frame)
+            if (_transicionT > 0) _transicionT--;
             _ojoHablante = (_ojoHablante + 1) % OJOS;   // el ojo hablante gira (lo lee el dibujo)
 
             // ── EL ANILLO VISUAL DE LA CASA (el arranque de la espada) ──
@@ -576,9 +616,6 @@ namespace AethonMod.Content.NPCs
             if (!Main.dedServ)
             {
                 Pantalla.Sacudir(7f, 0.5f, "Sellado-cambio-de-fase");
-                for (int i = 0; i < 10; i++)
-                    SombrasLib.Bruma(NPC.Center + new Vector2(-45f + i * 10f, 0f),
-                        30f, 0.6f, Main.GlobalTimeWrappedHourly, NPC.whoAmI * 7 + i);
                 Terraria.Audio.SoundEngine.PlaySound(
                     new Terraria.Audio.SoundStyle(
                         "AethonMod/Content/Sounds/Sellado_Fase")
@@ -641,7 +678,7 @@ namespace AethonMod.Content.NPCs
                     NPC.Center, Vector2.Zero,
                     ModContent.ProjectileType
                         <global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile>(),
-                    (int)(NPC.damage * 0.55f), 0f, Main.myPlayer);
+                    DañoDivino(0.45f), 0f, Main.myPlayer);   // v6.201: UNA sola fórmula de daño en todo el dios
                 if (idxS >= 0 && Main.projectile[idxS].ModProjectile is
                     global::AethonMod.Content.Projectiles.Jefes.TentaculoSelladoProjectile tent)
                 {
@@ -745,21 +782,23 @@ namespace AethonMod.Content.NPCs
             NPC.velocity *= 0.90f;
             NPC.dontTakeDamage = true;
             NPC.damage = 0;
-            if (!Main.dedServ && T % 6f == 0f)
-                SombrasLib.Bruma(NPC.Center + new Vector2(
-                    Main.rand.NextFloat(-40f, 40f), Main.rand.NextFloat(-50f, 30f)),
-                    34f, 0.9f - T / 90f, Main.GlobalTimeWrappedHourly, (int)T);
+            // v6.201: la bruma se DIBUJA (DibujarLaBruma, en el PreDraw) — llamada
+            // desde la lógica dejaba un lote de vanilla abierto en mitad de la
+            // actualización (la pantalla congelada).
             if (T == 8f && !Main.dedServ)
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.8f), NPC.Center);
+            // v6.201 — el sello se cierra entero: la familia del dios se apaga con él
+            if (T == 1f) LimpiarLaFamiliaDelSello();
             if (T >= 74f)
             {
                 // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo) —
                 // v6.193: la ira es el MINION colosal (la proyectil murió)
                 int tipoIra = ModContent.NPCType<OjoDelSelloMinion>();
+                int tipoOjo = ModContent.NPCType<OjoSelladoMinion>();   // v6.201: también los ojos soldado
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
                     NPC n = Main.npc[i];
-                    if (n != null && n.active && n.type == tipoIra)
+                    if (n != null && n.active && (n.type == tipoIra || n.type == tipoOjo))
                     { n.life = 0; n.checkDead(); n.active = false; }
                 }
                 NPC.life = 0;
@@ -786,6 +825,7 @@ namespace AethonMod.Content.NPCs
             NPC.dontTakeDamage = true;
             NPC.netUpdate = true;
             LimpiarLosProyectilesDivinos();
+            LimpiarLaFamiliaDelSello();   // v6.201: nada del dios queda volando en el cruce
             return false;
         }
 
@@ -799,7 +839,9 @@ namespace AethonMod.Content.NPCs
         private Vector2 PosicionDelOjo(int i, float t)
         {
             float ang = t * 0.85f + i * (MathHelper.TwoPi / OJOS);
-            float radio = 92f + 7f * MathF.Sin(t * 1.6f + i * 1.3f);
+            // v6.201 — LA CORONA NACE: cada ojo sale del centro del libro
+            // mientras el dios emerge (hasta su órbita completa)
+            float radio = (92f + 7f * MathF.Sin(t * 1.6f + i * 1.3f)) * (0.20f + 0.80f * NacimientoDelOjo(i));
             return NPC.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.78f) * radio
                 + new Vector2(0f, MathF.Sin(t * 1.2f + i) * 5f);
         }
@@ -819,6 +861,9 @@ namespace AethonMod.Content.NPCs
         public override bool PreDraw(SpriteBatch sb, Vector2 screenPos, Color drawColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
+            // v6.201 — en los clientes la IA del NPC no corre: el telón que
+            // viaja desde el servidor se apaga aquí, en el dibujo
+            if (Main.netMode == NetmodeID.MultiplayerClient && _transicionT > 0) _transicionT--;
             VFXCore.CerrarLoteSiAbierto();
             try
             {
@@ -898,8 +943,29 @@ namespace AethonMod.Content.NPCs
                     finally { Main.spriteBatch.End(); }
                 }
 
+                // v6.201 — TODA la bruma del jefe nace aquí, DETRÁS de todo
+                //    (el jefe sale de un cúmulo de bruma: la bruma queda a su
+                //    espalda) y ANTES de la corona. El orden importa por el
+                //    CONTRATO DEL LOTE: la bruma dibuja en lotes propios y
+                //    sale con el lote del juego CERRADO; la corona abre su
+                //    lote aditivo (necesita el lote cerrado a la entrada) y
+                //    termina REABRIENDO el lote de vanilla para sus ojos; el
+                //    cuerpo dibuja con sb.Draw sobre ese lote abierto. Si la
+                //    bruma se pusiera entre la corona y el cuerpo, el cuerpo
+                //    dibujaba con el lote cerrado («Draw was called, but
+                //    Begin has not yet been called») y el jefe quedaba sin
+                //    cuerpo — lo cazó el arnés de dibujo.
+                DibujarLaBruma();
+                // v6.201 — la corona abre SU lote aditivo con Begin directo:
+                // necesita el lote del juego CERRADO a la entrada (si la
+                // bruma lo dejó abierto, el Begin se duplicaba)
+                VFXCore.CerrarLoteSiAbierto();
                 DibujarLaCorona(sb, t, presa, screenPos);
                 DibujarElCuerpo(sb, t, presa, screenPos);
+                // v6.201 — EL VELO DELANTERO: la bruma que tapa la falda del
+                // libro mientras sale del cúmulo (encima del cuerpo; sale con
+                // el lote cerrado y el reabierto de abajo lo devuelve al juego)
+                DibujarElVeloDelCumulo();
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
@@ -922,6 +988,8 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < OJOS; i++)
                 {
                     bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
+                    float nac = NacimientoDelOjo(i);   // v6.201: el ojo que aún no nació no se dibuja
+                    if (nac <= 0.02f) continue;
                     Vector2 po = PosicionDelOjo(i, t) - screenPos;
                     float arde = habla ? 1f + 0.25f * MathF.Sin(t * 9f) : 0f;   // el hablante ARDE
                     float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f);
@@ -929,16 +997,16 @@ namespace AethonMod.Content.NPCs
                     float r = ESCALA_MINION * 16f * (habla ? 1.25f : 1f);
                     float glyph = Math.Max(r / 52f, 0.25f) * 1.75f;
                     OrbitaLib.SigiloErosionado(po, r, t, seed,
-                        2.55f, 8, 0.06f, glyph, SelloOro, SelloPunta,
+                        2.55f, 8, 0.06f, glyph, SelloOro * nac, SelloPunta * nac,
                         offset: 0, hashOff: 0, spikeAngle: -0.55f, spikeWindow: 0.45f);
                     float g1 = Math.Max(15f / 52f, 0.25f) * 1.15f;
                     OrbitaLib.CirculoRunico(po, 15f * (1f + arde * 0.2f), t, 1f, 8, 0.10f,
                         OrbitaLib.RunaDorada, OrbitaLib.RunaDoradaTip, g1,
-                        null, 0, 1, 0.95f, 0.30f);
+                        null, 0, 1, 0.95f * nac, 0.30f * nac);
                     float g2 = Math.Max(20f / 52f, 0.25f) * 1.15f;
                     OrbitaLib.CirculoRunico(po, 20f * (1f + arde * 0.2f), t, 1f, 6, -0.075f,
                         OrbitaLib.RunaVioleta, OrbitaLib.RunaVioletaTip, g2,
-                        null, 3, 1, 0.95f, 0.26f);
+                        null, 3, 1, 0.95f * nac, 0.26f * nac);
                 }
             }
             finally { Main.spriteBatch.End(); }
@@ -951,14 +1019,16 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < OJOS; i++)
                 {
                     bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
+                    float nac = NacimientoDelOjo(i);
+                    if (nac <= 0.02f) continue;
                     Vector2 c = PosicionDelOjo(i, t);
                     float mult = habla ? 1.2f : 1f;
                     SigiloLib.AnilloRunico(c, 25f * mult, 25f * 0.34f * mult, -0.55f,
                         t * 0.26f, 8, Math.Max(25f / 52f, 0.25f) * 1.45f,
-                        t, 0, SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.95f);
+                        t, 0, SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.95f * nac);
                     SigiloLib.AnilloRunico(c, 30f * mult, 30f * 0.41f * mult, 0.35f,
                         -t * 0.31f, 6, Math.Max(30f / 52f, 0.25f) * 1.45f,
-                        t, 2, SigiloLib.CuerpoAzul, SigiloLib.PuntaAzul, 0.95f);
+                        t, 2, SigiloLib.CuerpoAzul, SigiloLib.PuntaAzul, 0.95f * nac);
                 }
                 VFXCore.FlushAdditive();
             }
@@ -979,6 +1049,8 @@ namespace AethonMod.Content.NPCs
                 "AethonMod/Content/Weapons/GrimorioHambriento_Iris").Value;
             for (int i = 0; i < OJOS; i++)
             {
+                float nac = NacimientoDelOjo(i);
+                if (nac <= 0.02f) continue;
                 Vector2 po = PosicionDelOjo(i, t) - screenPos;
                 bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
                 float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f);
@@ -990,7 +1062,7 @@ namespace AethonMod.Content.NPCs
                 else if (fase > 146) texOjo = ojoM;
 
                 sb.Draw(texOjo, po, null,
-                    Color.White * NPC.Opacity, 0f,
+                    Color.White * (NPC.Opacity * nac), 0f,
                     texOjo.Size() * 0.5f, escOjo, SpriteEffects.None, 0f);
 
                 // EL IRIS DEL ESCUADRÓN: clavado en la presa — el viaje
@@ -1001,7 +1073,7 @@ namespace AethonMod.Content.NPCs
                     Vector2 mirada = new(MathF.Cos(ang) * 7.5f, MathF.Sin(ang) * 2.5f);
                     Vector2 posIris = po + (new Vector2(0.7f, 2.3f) + mirada) * escOjo;
                     sb.Draw(iris, posIris, null,
-                        Color.White * NPC.Opacity, 0f,
+                        Color.White * (NPC.Opacity * nac), 0f,
                         iris.Size() * 0.5f, 0.41f * escOjo, SpriteEffects.None, 0f);
                 }
             }
@@ -1010,11 +1082,19 @@ namespace AethonMod.Content.NPCs
         /// <summary>La escala viva del ojo `i`: la del MINION (0,375)
         /// con su micro-respiración — la hinchazón de la v6.180 murió.</summary>
         private float EscalaDelOjo(int i, float t)
-            => ESCALA_MINION * (1f + 0.06f * MathF.Sin(t * 3.1f + i * 2.2f));
+            => ESCALA_MINION * (1f + 0.06f * MathF.Sin(t * 3.1f + i * 2.2f)) * NacimientoDelOjo(i);
 
         // ── EL CUERPO: el grimorio normal + su ojo a la ESCALA DEL ARMA ──
         private void DibujarElCuerpo(SpriteBatch sb, float t, Player presa, Vector2 screenPos)
         {
+            // v6.201 — LA EMERGENCIA: mientras el dios es bruma, no hay libro
+            float emer = Emergio;
+            if (emer <= 0.01f) return;
+            // v6.201 — el cuerpo dibuja con sb.Draw: NECCESITA el lote de
+            //    vanilla abierto. La corona lo deja abierto, pero si uno de
+            //    sus bloques interiores cayó al catch, lo deja cerrado; este
+            //    guard es idempotente (no pisa un lote ya abierto).
+            VFXCore.ReabrirLoteVanilla();
             Vector2 pos = NPC.Center - screenPos;
 
             // el vaivén del flotante (la firma del grimorio) + el
@@ -1024,9 +1104,18 @@ namespace AethonMod.Content.NPCs
             Texture2D cuerpo = ModContent.Request<Texture2D>(
                 "AethonMod/Content/Weapons/GrimorioHambriento").Value;
             Vector2 destino = pos + new Vector2(0f, bob);
+            if (emer < 1f)
+            {
+                // EL LIBRO SUBE del fondo del cúmulo, goteando tinta (tiembla
+                // mientras sale: la fuerza se apaga al llegar)
+                float fuerza = 1f - emer;
+                destino += new Vector2(MathF.Sin(t * 41f) * 1.7f,
+                    46f * fuerza + MathF.Cos(t * 37f) * 1.3f) * fuerza;
+            }
 
-            // LA RESPIRACIÓN (el libro vivo — la esencia del Menor)
-            float escVivo = ESCALA * (1f + 0.035f * MathF.Sin(t * 2.1f));
+            // LA RESPIRACIÓN (el libro vivo — la esencia del Menor) — y el
+            // tamaño de la emergencia: nace pequeño y crece al salir
+            float escVivo = ESCALA * (1f + 0.035f * MathF.Sin(t * 2.1f)) * (0.25f + 0.75f * emer);
             sb.Draw(cuerpo, destino, null,
                 Color.White * NPC.Opacity, tilt,
                 cuerpo.Size() * 0.5f, escVivo, SpriteEffects.None, 0f);
@@ -1054,29 +1143,204 @@ namespace AethonMod.Content.NPCs
             float alpha = 1f;
             _ojoParpadeo = (_ojoParpadeo + 1) % 130;
             if (_ojoParpadeo > 118) alpha = Math.Abs(_ojoParpadeo - 124) / 6f;
+            // v6.201 — LA MIRADA DEL NACIMIENTO: el ojo del libro está
+            //     CERRADO hasta que el dios ha salido del cúmulo
+            float mirada = Mirada;
 
             Texture2D iris = ModContent.Request<Texture2D>(
                 "AethonMod/Content/Weapons/GrimorioHambriento_Iris").Value;
             float escIris = escVivo * Weapons.GrimorioHambriento.IRIS_ESC;
-            sb.Draw(iris, casaOjo + mira, null,
-                Color.White * (0.92f * alpha * NPC.Opacity), 0f,
-                iris.Size() * 0.5f, escIris, SpriteEffects.None, 0f);
-            // EL IRIS ROJO (la furia lo enciende — la marca del dios)
-            if (Furia > 0.35f)
-                sb.Draw(ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Weapons/GrimorioHambriento_IrisRojo").Value,
-                    casaOjo + mira, null,
-                    Color.White * (MathHelper.Clamp((Furia - 0.35f) * 1.4f, 0f, 0.85f) * alpha * NPC.Opacity),
-                    0f, iris.Size() * 0.5f, escIris, SpriteEffects.None, 0f);
-            // EL PÁRPADO (medio/cerrado en el parpadeo — la casa)
-            if (alpha < 0.99f)
+            if (mirada > 0.02f)
             {
+                sb.Draw(iris, casaOjo + mira, null,
+                    Color.White * (0.92f * alpha * mirada * NPC.Opacity), 0f,
+                    iris.Size() * 0.5f, escIris, SpriteEffects.None, 0f);
+                // EL IRIS ROJO (la furia lo enciende — la marca del dios)
+                if (Furia > 0.35f)
+                    sb.Draw(ModContent.Request<Texture2D>(
+                        "AethonMod/Content/Weapons/GrimorioHambriento_IrisRojo").Value,
+                        casaOjo + mira, null,
+                        Color.White * (MathHelper.Clamp((Furia - 0.35f) * 1.4f, 0f, 0.85f) * alpha * mirada * NPC.Opacity),
+                        0f, iris.Size() * 0.5f, escIris, SpriteEffects.None, 0f);
+            }
+            // EL PÁRPADO (medio/cerrado en el parpadeo — la casa; y cerrado
+            // del todo hasta LA MIRADA del nacimiento)
+            if (mirada < 0.99f || alpha < 0.99f)
+            {
+                bool cerrado = mirada <= 0.5f || alpha < 0.45f;
                 Texture2D tapa = ModContent.Request<Texture2D>(
-                    alpha < 0.45f ? "AethonMod/Content/Weapons/GrimorioHambriento_Cerrado"
-                                  : "AethonMod/Content/Weapons/GrimorioHambriento_Medio").Value;
+                    cerrado ? "AethonMod/Content/Weapons/GrimorioHambriento_Cerrado"
+                            : "AethonMod/Content/Weapons/GrimorioHambriento_Medio").Value;
                 sb.Draw(tapa, destino, null,
                     Color.White * NPC.Opacity, tilt,
                     tapa.Size() * 0.5f, escVivo, SpriteEffects.None, 0f);
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        //  v6.201 — EL CÚMULO DE BRUMA DEL NACIMIENTO (la carta: «aparece
+        //  de un cumulo de bruma, la camara se centra en el cumulo de
+        //  bruma y de ahi aparece el jefe»).
+        //
+        //  LOS CINCO TIEMPOS (T = el reloj del nacimiento, 0 → 300):
+        //   0 → 70    SE JUNTA: 26 jirones caen de 300–540 px al montón.
+        //  70 → 130   RESPIRA: el montón late, cerrado y denso.
+        //  130 → 200  SE ABRE: los jirones del eje vertical huyen primero
+        //              (el libro sale por ahí) y el resto se aparta.
+        //  200 → 242  LA MIRADA: un anillo de tinta estalla hacia fuera.
+        //  246 → 300  SE DESHACE: los últimos trapos se apagan.
+        //
+        //  LOS COLORES de la casa: el corazón NEGRO (la tinta), la masa
+        //  violeta oscura y el aliento violáceo que garantiza la lectura.
+        //
+        //  EL CONTRATO DEL LOTE: UN lote de masa para TODO el cúmulo (los 26
+        //  jirones + el corazón + el anillo) y UN lote aditivo para el
+        //  aliento — dos aperturas por frame en vez de las 26 sueltas de
+        //  antes. Sale con el lote del juego CERRADO (la corona abre el
+        //  suyo justo después; el PreDraw reabre el de vanilla al final).
+        // ════════════════════════════════════════════════════════════
+        private const int JIRONES = 26;
+
+        private void DibujarElCumulo()
+        {
+            if (Main.netMode == NetmodeID.Server) return;
+            if (Estado != EST_NACER || T < 1f) return;
+            float reloj = T;
+            int semilla = NPC.whoAmI * 31 + 7;
+            float tiempo = Main.GlobalTimeWrappedHourly;
+            Vector2 c = NPC.Center - Main.screenPosition;
+
+            // LAS ENVOLVENTES del montón
+            float junta = Suave01(reloj / 70f);                                             // los jirones llegan
+            float abre = Suave01((reloj - CineDeBruma.T_EMERGE) / 70f);                   // el cúmulo se abre
+            float fin = MathHelper.Clamp((reloj - CineDeBruma.T_VUELTA) / 54f, 0f, 1f);  // el cúmulo muere
+            float alfaMonton = MathHelper.Clamp(reloj / 36f, 0f, 1f) * (1f - fin);
+            float anillo = MathHelper.Clamp((reloj - CineDeBruma.T_MIRADA) / 42f, 0f, 1f);
+            float late = 1f + 0.05f * MathF.Sin(tiempo * 1.9f);
+
+            VFXCore.CerrarLoteSiAbierto();
+            try
+            {
+                BrumaFX.BeginMass();
+
+                // ── LOS JIRONES: cada uno cae al montón, respira y huye por su lado ──
+                for (int k = 0; k < JIRONES; k++)
+                {
+                    float h1 = VFXCore.Hash01(semilla, k, 11);
+                    float h2 = VFXCore.Hash01(semilla, k, 23);
+                    float h3 = VFXCore.Hash01(semilla, k, 37);
+                    float ang = h1 * MathHelper.TwoPi + tiempo * (0.05f + 0.06f * h2);
+                    float lejos = 300f + 240f * h3;      // dónde nace el jirón
+                    float cerca = 62f + 92f * h2;        // su sitio en el montón
+                    // LA APERTURA: los jirones del eje vertical (x ≈ 0) huyen
+                    // primero — el libro sale por el eje; los laterales aguantan
+                    float eje = MathF.Abs(MathF.Cos(ang));
+                    float huye = Suave01((abre - (1f - eje) * 0.45f) / 0.55f);
+                    float radio = MathHelper.Lerp(MathHelper.Lerp(lejos, cerca, junta),
+                        190f + 150f * h3, huye) * late;
+                    Vector2 p = c + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.72f) * radio;
+                    float tam = (46f + 34f * h2) * (0.7f + 0.3f * junta) * (1f - 0.35f * huye);
+                    float alfa = alfaMonton * (1f - 0.60f * huye);
+                    BrumaFX.Cloud(p, tam, k % 3 == 0 ? SombrasLib.HumoVioleta : SombrasLib.HumoNegro,
+                        semilla + k, tiempo, k % 3 == 0 ? 3 : 2, alpha: 0.62f * alfa);
+                }
+
+                // ── EL CORAZÓN: la masa densa que esconde al dios (se apaga al abrirse) ──
+                float corazon = alfaMonton * (1f - abre);
+                if (corazon > 0.02f)
+                {
+                    BrumaFX.Cloud(c, (118f + 10f * MathF.Sin(tiempo * 1.6f)) * late, SombrasLib.HumoNegro,
+                        semilla + 900, tiempo, 7, alpha: 0.72f * corazon);
+                    BrumaFX.Cloud(c + new Vector2(MathF.Sin(tiempo * 0.7f) * 14f, -12f), 84f, SombrasLib.HumoVioleta,
+                        semilla + 901, tiempo * 0.85f, 5, alpha: 0.40f * corazon);
+                }
+
+                // ── EL ANILLO DE LA MIRADA: la tinta estalla hacia fuera ──
+                if (anillo > 0f && anillo < 1f)
+                {
+                    float radioAnillo = MathHelper.Lerp(50f, 340f, Suave01(anillo));
+                    for (int k = 0; k < 18; k++)
+                    {
+                        float ang = k * MathHelper.TwoPi / 18f + 0.17f;
+                        float h = VFXCore.Hash01(semilla, k, 91);
+                        BrumaFX.Puff(c + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.80f)
+                            * radioAnillo * (0.9f + 0.2f * h), 30f + 22f * h,
+                            k % 2 == 0 ? SombrasLib.HumoVioleta : SombrasLib.HumoNegro,
+                            semilla + 600 + k, tiempo, alpha: 0.66f * (1f - anillo));
+                    }
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Cumulo", exRegistro); }
+            finally
+            {
+                try { Main.spriteBatch.End(); }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Cumulo", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
+            }
+
+            // ── EL ALIENTO VIOLÁCEO (el lote aditivo): la lectura del cúmulo
+            //    en la oscuridad del mundo interior — puffs violáceos tenues
+            //    que suben por el eje (el mismo truco de la bruma de la casa) ──
+            if (alfaMonton <= 0.02f) return;
+            VFXCore.Begin();
+            try
+            {
+                Vector2 o = Main.screenPosition;
+                for (int k = 0; k < 6; k++)
+                {
+                    float f0 = VFXCore.Hash01(semilla, k, 131);
+                    float late2 = 0.7f + 0.3f * MathF.Sin(tiempo * (1.1f + f0) + k * 2.4f);
+                    float radio = 70f + 50f * abre;
+                    VFXCore.Quad(c + o + new Vector2(MathF.Sin(tiempo * 0.8f + k * 2.1f) * radio * 0.5f,
+                        -radio * 0.35f * f0), SombrasLib.Violeta * (0.11f * alfaMonton * late2),
+                        new Vector2(radio * 1.9f, radio * 1.5f));
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Cumulo", exRegistro); }
+            finally { VFXCore.FlushAdditive(); }
+        }
+
+        /// <summary>v6.201 — EL VELO DELANTERO: la bruma que todavía tapa la
+        /// falda del libro mientras sale (se dibuja ENCIMA del cuerpo: así el
+        /// libro EMERGE del cúmulo en vez de aparecerle encima).</summary>
+        private void DibujarElVeloDelCumulo()
+        {
+            if (Main.netMode == NetmodeID.Server) return;
+            if (Estado != EST_NACER) return;
+            if (T < CineDeBruma.T_EMERGE || T >= CineDeBruma.DURACION) return;
+            float alfa = MathHelper.Clamp((T - CineDeBruma.T_EMERGE) / 30f, 0f, 1f)
+                * (1f - MathHelper.Clamp((T - CineDeBruma.T_VUELTA) / 54f, 0f, 1f));
+            if (alfa <= 0.02f) return;
+            int semilla = NPC.whoAmI * 31 + 7;
+            float tiempo = Main.GlobalTimeWrappedHourly;
+            Vector2 c = NPC.Center - Main.screenPosition;
+            VFXCore.CerrarLoteSiAbierto();
+            try
+            {
+                BrumaFX.BeginMass();
+                for (int k = 0; k < 8; k++)
+                {
+                    float h1 = VFXCore.Hash01(semilla, k, 71);
+                    float h2 = VFXCore.Hash01(semilla, k, 73);
+                    float f = k / 7f;
+                    Vector2 p = c + new Vector2((f - 0.5f) * 150f + MathF.Sin(tiempo * 0.9f + k) * 7f,
+                        26f + 30f * h2 - MathF.Abs(f - 0.5f) * 40f);
+                    BrumaFX.Cloud(p, 40f + 22f * h1,
+                        k % 3 == 0 ? SombrasLib.HumoVioleta : SombrasLib.HumoNegro,
+                        semilla + 500 + k, tiempo, 2, alpha: 0.50f * alfa);
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Velo", exRegistro); }
+            finally
+            {
+                try { Main.spriteBatch.End(); }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Velo", exRegistro); }
+                VFXCore.CerrarLoteSiAbierto();
             }
         }
     }

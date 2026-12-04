@@ -126,14 +126,7 @@ namespace AethonMod.Content.NPCs
                         hacia.SafeNormalize(Vector2.UnitY) * LENTITUD, 0.018f);
                 else NPC.velocity *= 0.94f;
 
-                // LA RESPIRACIÓN del sello: bruma violeta determinista
-                if (!Main.dedServ && t % 7f == 0f)
-                {
-                    int sem = NPC.whoAmI * 31 + 7;
-                    float ang = VFXCore.Hash01(sem, (int)t, 3) * MathHelper.TwoPi;
-                    Vector2 p = NPC.Center + ang.ToRotationVector2() * (RADIO * 0.9f);
-                    SombrasLib.Bruma(p, 16f, 0.30f, Main.GlobalTimeWrappedHourly, sem);
-                }
+                // v6.201: la respiración de bruma se dibuja en el PreDraw (antes desde la lógica)
 
                 // EXPIRA: el sello no mantiene ojos para siempre
                 if (t >= T_VIDA) { NPC.life = 0; NPC.checkDead(); }
@@ -144,11 +137,7 @@ namespace AethonMod.Content.NPCs
 
         public override void OnKill()
         {
-            // la bruma de la muerte (visual, determinista por whoAmI)
-            if (Main.dedServ) return;
-            for (int i = 0; i < 3; i++)
-                SombrasLib.Bruma(NPC.Center + new Vector2(-20f + i * 20f, 0f),
-                    26f, 0.5f, Main.GlobalTimeWrappedHourly, NPC.whoAmI * 13 + i);
+            // v6.201: la bruma se dibuja desde el PreDraw; OnKill ya no abre lotes en la lógica.
         }
 
         public override bool PreDraw(SpriteBatch sb, Vector2 screenPos, Color drawColor)
@@ -162,6 +151,17 @@ namespace AethonMod.Content.NPCs
                 float hinchazon = t < T_CEREMONIA
                     ? MathHelper.Lerp(0.35f, 1f, t / T_CEREMONIA)
                     : 1f;
+
+                // v6.201 — LA RESPIRACIÓN del sello (bruma violeta, determinista):
+                // se dibuja AQUÍ; desde la lógica dejaba el lote abierto. VA
+                // PRIMERO: la bruma cierra el lote de vanilla al salir, y
+                // después la corona lo reabre (el orden del jefe).
+                {
+                    int sem = NPC.whoAmI * 31 + 7;
+                    float ang = VFXCore.Hash01(sem, (int)t, 3) * MathHelper.TwoPi;
+                    Vector2 p = NPC.Center + ang.ToRotationVector2() * (RADIO * 0.9f);
+                    SombrasLib.Bruma(p, 16f, 0.30f * NPC.Opacity, Main.GlobalTimeWrappedHourly, sem);
+                }
 
                 // ══ LA CORONA DE CONJURO (la triple de los agujeros negros
                 //    de la casa — la vieja Ira la llevaba: el coloso también) ══

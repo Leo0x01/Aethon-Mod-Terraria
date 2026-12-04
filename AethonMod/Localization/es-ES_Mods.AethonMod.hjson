@@ -4559,6 +4559,12 @@ Projectiles: {
 	// SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
 	// ProyectilDivinoProjectile.DisplayName: Proyectil Divino Projectile
 	// TentaculoSelladoProjectile.DisplayName: Tentaculo Sellado Projectile
+	// CoguloDeTintaProjectile.DisplayName: Cogulo De Tinta Projectile
+	// ColmilloSelladoProjectile.DisplayName: Colmillo Sellado Projectile
+	// HazDelSelloProjectile.DisplayName: Haz Del Sello Projectile
+	// LanzaDeBrumaProjectile.DisplayName: Lanza De Bruma Projectile
+	// ZarpazoSelladoAvisoProjectile.DisplayName: Zarpazo Sellado Aviso Projectile
+	// ZarpazoSelladoProjectile.DisplayName: Zarpazo Sellado Projectile
 }
 
 Registro: {

@@ -1,3 +1,47 @@
+## v6.201 — AETHON SELLADO: EL CIERRE DEL JUEGO, LA CINEMÁTICA DE LA BRUMA Y LA FAMILIA DE PROYECTILES ORGÁNICOS — ESTADO DEL CÓDIGO DE TRABAJO (SIN PUBLICAR: el último arreglo todavía no se volvió a correr en el arnés)
+
+Lo hecho sobre el código (todo compilado con **0 errores / 0 advertencias**, md5 del `.tmod` `aa88b9c7d25ac3952b5a156b985f606b`):
+
+1. **El cierre del juego al invocar** y **la pantalla congelada**: curados en el código en el primer apartado (abajo) y verificados entonces por el arnés.
+2. **LA CINEMÁTICA DE PRESENTACIÓN** (la carta: «aparece de un cúmulo de bruma, la cámara se centra en el cúmulo y de ahí aparece el jefe»): nuevo `Content/Coreografia/CineDeBruma.cs` (la cámara vive solo en `ModifyScreenPosition`, deriva su peso del reloj de nacimiento que ya viaja en los `ai` del NPC) y un nacimiento de 300 t (`Nacer`): el cúmulo se junta, el cuerpo emerge a los 130 t, el ojo se abre a los 200 t y estalla el anillo de bruma, la cámara vuelve a los 246 t.
+3. **LA FAMILIA ORGÁNICA DE PROYECTILES** (la carta: «nada de proyectiles que sean geometría plana»): nuevo `Content/Projectiles/Jefes/ProyectilesDelSello.cs` — coágulo de tinta, lanza de bruma (señal + asta), colmillo que llueve y estalla, señal del zarpazo, zarpazo de tres garras y haz concentrado (filamento de vértices). Todo negro y morado, todo con volumen; ningún proyectil-ojo.
+4. **EL MOTOR REESCRITO** sobre esa familia (`AethonSelladoMotorDivino.cs`): ciclo fijo de 8 ataques en fase 1, repertorio aleatorio de 12 en fase 2, desesperación de 6 en fase 3; una sola fórmula de daño; limpieza de toda la familia al cambiar de fase y al morir.
+5. **Un fallo viejo corregido**: el telón de transición de fase (`_transicionT`) nunca se descontaba desde la v6.195 y quedaba dibujado para siempre; ahora se descuenta y viaja en la red.
+6. **LO QUE DESTAPÓ EL ARNÉS EN ESTA SESIÓN Y YA ESTÁ CORREGIDO EN FUENTE (pero SIN volver a correr)**: el **paso 0 del ataque no existía** — `SiguienteAtaque` dejaba el contador en 0 y el incremento del final lo subía a 1 antes de que el ataque nuevo corriera. Por eso las lanzas nunca se disparaban, el zarpazo triple nunca nacía, los dos teleports no ocurrían y la primera embestida perseguía el punto (0,0) del mundo (el jefe se alejó 8149 px de la presa). Además: topes de velocidad y de tirón en `MantenerseVisible`, la cámara conserva el último foco si el dios desaparece a mitad del cine, y la lanza cae hacia la presa si su punto llegara vacío.
+
+| Gate | Resultado |
+| --- | --- |
+| Build real (tML 2026.09.3.1 del sandbox) | **0 errores / 0 advertencias** · md5 aa88b9c7d25ac3952b5a156b985f606b |
+| Arnés de dibujo ANTES del arreglo del paso 0 (2400 t, solo fase 1) | nacimiento de 299 t · ciclo de fase 1 completo · **0 violaciones del contrato de lote** · NaN 0 · auto-daño 0 · tentáculos nacidos pegados al jugador 0 · 36 capturas, 36 abren sin reparar |
+| Arnés DESPUÉS del arreglo del paso 0 | **NO CORRIDO TODAVÍA** (la sesión se cortó) |
+| Fases 2 y 3 con la familia nueva | **NO verificadas en esta sesión** |
+| «FALLO en RayoStrip» del arnés | es del arnés: el servidor dedicado no crea `Main.graphics`; el arnés ya se lo presta (sin verificar en corrida) |
+| Proyectil amistoso `vanilla#1` (flecha de madera) visto por el arnés | **sin explicación todavía**; el arnés ya anota dueño y posición para la próxima corrida |
+| Multijugador real | **no probado** |
+| Prueba en juego del usuario | **NO hecha todavía** |
+| Publicación (commit + tag + push + release) | **NO hecha a propósito**: no se publica un binario cuyo último arreglo no se ha ejecutado una sola vez |
+
+---
+
+## v6.201 (primer apartado) — PARCHE DE URGENCIA DE AETHON SELLADO: EL CIERRE DEL JUEGO Y LA PANTALLA CONGELADA — la carta del usuario (sesión 48: «el juego se cierra siempre que invoco a Aethon sellado, no pude probar mas nada»)
+
+1. **EL CIERRE DE JUEGO (curado en el código)**: `TentaculoSelladoProjectile.PreDraw` dibujaba la cabeza del tentáculo con dos dibujos crudos de vanilla **con el lote cerrado** (los helpers de la casa cierran su lote al terminar): tML desactivaba el proyectil y el `End` final de `Main.DrawProjectiles` tiraba el motor (client.log 22:40:46 → «End was called, but Begin has not yet been called» → «Main engine crash»). Ahora: `CerrarLoteSiAbierto` al entrar, solo helpers de la casa (lotes propios para el disco de tinta y el ojo) y `ReabrirLoteVanilla` en el `finally`. Guardia de `jefe.target` en la IA del tentáculo.
+2. **LA PANTALLA CONGELADA (curada en el código)**: las 9 llamadas a `SombrasLib.Bruma` desde la lógica (nacimiento, cambio de fase, rugido, estrella, teleport, muerte, esbirro) y el `Main.screenPosition +=` del rugido desaparecen de la lógica. La bruma se dibuja en `DibujarLaBruma` (solo PreDraw, determinista, leyendo `T`, `_transicionT`, `_mRugido` y el estado de muerte) y en el PreDraw del esbirro. Cero dibujo dentro de la actualización.
+3. `MantenerseVisible` vuelve enseguida en servidor dedicado (leía variables de pantalla: el jefe saltaba a ~25 000 px de la presa en el arnés).
+4. **DOS REGRESIONES DEL PROPIO PARCHE, cazadas por el arnés de dibujo y curadas**: (a) al mover la bruma al `PreDraw` quedó entre la corona y el cuerpo, y el cuerpo se dibujaba con el lote cerrado («Draw was called, but Begin has not yet been called») — en el juego el jefe habría salido SIN CUERPO; (b) en el esbirro ojo la bruma cerraba el lote justo antes del dibujo del ojo. Cura en ambos: la bruma va PRIMERO, y el dibujo directo va precedido de `VFXCore.ReabrirLoteVanilla()` (idempotente).
+5. **Nota de la medida «auto-daño al jefe»**: el arnés mide contacto GEOMÉTRICO entre proyectiles hostiles y el jefe (1–2 t por corrida); en Terraria un proyectil hostil jamás daña a un NPC, así que no es daño real. La flecha amistosa vista en modo IA (`vanilla#1`) es de las criaturas de vanilla cerca del punto de aparición del mundo de prueba, no del mod.
+6. **PENDIENTE de esta misma carta (NO hecho, se retoma)**: cinemática de presentación con cámara al cúmulo de bruma · familia de proyectiles orgánicos (nada de geometría plana) · optimización de la coreografía · referencia Meowzers (el video exige inicio de sesión; no se inventó nada).
+
+| Gate | Resultado |
+| --- | --- |
+| Build real (tML 2026.09.3.1 del sandbox) | **0 errores / 0 advertencias** · md5 29a544d1e2765dce691a35a68b69c7a0 |
+| Arnés de IA, v6.200 sin tocar (línea base) | NaN 0 · auto-daño 0 · tentáculos nacidos del jugador 0 · amistosos 0 |
+| Arnés de IA, v6.201 (2160 t, tres fases) | NaN 0 · esbirros que pierden vida solos 0 · tentáculos nacidos pegados al jugador 0 (nacen a 8..38 px del jefe y a ≥222 px del jugador) · 0 excepciones y 0 FALLO en el registro de la casa · 2 t de contacto geométrico proyectil-jefe (nota abajo) |
+| Arnés de dibujo (ventana SDL real + FNA3D por software, 2160 t, tres fases, 80 capturas) | **0 violaciones del lote · 0 FALLO** · 517 texturas entregadas, 0 fallos · 0 excepciones · capturas revisadas por visión: jefe y tentáculos dibujados |
+| Prueba en juego del usuario | **NO hecha todavía** |
+
+---
+
 ## v6.200 — LA CURA DE LOS TRES BUGS GRAVES + EL MOTOR DE LAS TRES REFERENCIAS — la carta del usuario (sesión 47: «Aehton Sellado tiene un ataque que congela la pantalla, ademas sus animaciones de tentaculos […] no las hace, ademas por algun motivo cuando el jefe Aehton usa sus sombras de la pagina, estas en vez de aparecer en el jefe salen del jugador y atacan al jefe, ademas no has copiado ni la IA ni coreografia de las referencias»)
 
 1. **EL TENTÁCULO PROPIO (la cura de la inversión)**: la causa raíz — los tentáculos del jefe ERAN el proyectil del ARMA prestado (SombraPaginaProjectile) con hostile=true a la fuerza, pero ese proyectil está construido para CAZAR NPCs (su re-búsqueda encontraba al PROPIO Aethon y lo mordía) y su raíz era el CUERPO DEL JUGADOR. LA CURA: **TentaculoSelladoProjectile** — un proyectil propio, hostil de verdad: nace del CENTRO del jefe (DueñoJefe, la raíz lo sigue), **persigue AL JUGADOR** (jamás a un NPC, jamás friendly), y se dibuja con la MISMA cuerda de tinta de la casa (SombrasLib.ColumnaViva — la física verlet del látigo: ondulación, overshoot, inercia). La corona orbital + el LATIGAZO en hélice. El rebaño de sombras de la casa (SoltarSombra) también pasó al tentáculo propio.

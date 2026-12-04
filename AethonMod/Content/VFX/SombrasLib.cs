@@ -135,8 +135,13 @@ namespace AethonMod.Content.VFX
         /// visual no viaja por la red y no debe afectar gameplay).
         /// </summary>
         /// <param name="gancho">−1..1 — cuánto y hacia qué lado se curva la punta (el gancho del GIF).</param>
+        /// <param name="holgura">fracción de la distancia que la cuerda NO ocupa
+        /// (0 = tensa como un tirante, lo de SIEMPRE — ninguna llamada cambia;
+        /// 0.1 = la cuerda cabe ondulando dentro de su longitud: para las
+        /// espinas LARGAS del jefe sellado, que tensas se leían rectas
+        /// incluso en movimiento). Solo la pide el tentáculo del jefe.</param>
         public static Vector2[] ColumnaViva(Vector2 raiz, Vector2 cabeza, float tiempo, int semilla,
-            int puntos = 18, float amplitud = 0.22f, float gancho = 0f)
+            int puntos = 18, float amplitud = 0.22f, float gancho = 0f, float holgura = 0f)
         {
             puntos = Math.Max(puntos, 4);
             if (Main.netMode == NetmodeID.Server) return Columna(raiz, cabeza, tiempo, semilla, puntos, amplitud);
@@ -234,7 +239,10 @@ namespace AethonMod.Content.VFX
             pos[n - 1] += (cabeza - pos[n - 1]) * 0.30f;
 
             // === 3 · LA CUERDA (constraint de distancia ×3 pasadas) ===
-            float segLen = MathF.Max(dist, 110f) / (n - 1);        // holgura mínima: cerca, la sombra SE ENROSCA
+            // LA HOLGURA: la fracción de la distancia que la cuerda NO ocupa —
+            // con 0 (TODAS las llamadas de siempre) queda exactamente igual.
+            float tensa = dist * (1f - Math.Clamp(holgura, 0f, 0.25f));
+            float segLen = MathF.Max(tensa, 110f) / (n - 1);        // holgura mínima: cerca, la sombra SE ENROSCA
             for (int pasada = 0; pasada < 3; pasada++)
             {
                 for (int i = 1; i < n; i++)

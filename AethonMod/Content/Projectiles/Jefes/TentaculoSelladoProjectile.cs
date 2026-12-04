@@ -87,6 +87,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 return;
             }
 
+            // v6.201: sin presa válida no hay a quién morder (guardia de jefe.target)
+            if (jefe.target < 0 || jefe.target >= Main.maxPlayers) { Projectile.Kill(); return; }
             Player presa = Main.player[jefe.target];
             if (presa == null || !presa.active || presa.dead) return;
 
@@ -152,6 +154,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         {
             if (Main.netMode == NetmodeID.Server) return false;
 
+            if (DueñoJefe < 0 || DueñoJefe >= Main.npc.Length) return false;
             NPC jefe = Main.npc[DueñoJefe];
             if (jefe == null || !jefe.active) return false;
 
@@ -159,38 +162,66 @@ namespace AethonMod.Content.Projectiles.Jefes
             Vector2 raiz = jefe.Center;
             Vector2 cabeza = Projectile.Center;
 
-            // LA CUERPA VIVA (verlet): la misma del arma del jugador —
-            // nace del jefe, ondea con inercia, la punta persigue
-            float dist = Vector2.Distance(raiz, cabeza);
-            int puntos = (int)System.Math.Clamp(dist / 26f, 10, 22);
-            Vector2[] col = global::AethonMod.Content.VFX.SombrasLib.ColumnaViva(
-                raiz, cabeza, tiempo, Semilla + Indice * 31, puntos,
-                ModoTentaculo == MODO_LATIGAZO ? 0.34f : 0.20f,
-                0.35f * System.MathF.Sin(tiempo * 1.7f + Indice));
+            // v6.201 — EL CONTRATO DEL LOTE (la cura del cierre del juego): al entrar se
+            // cierra el lote de vanilla, TODO se dibuja con los helpers de la
+            // casa (cada uno abre y cierra el suyo) y el lote de vanilla se
+            // REABRE en el finally. Antes la cabeza eran dos dibujos crudos
+            // con el lote cerrado: tML desactivaba el proyectil y el End
+            // final de Main.DrawProjectiles tiraba el juego abajo.
+            global::AethonMod.Content.VFX.VFXCore.CerrarLoteSiAbierto();
+            try
+            {
+                // LA CUERDA VIVA (verlet): la misma del arma del jugador —
+                // nace del jefe, ondea con inercia, la punta persigue.
+                // v6.201 — LA HOLGURA: el tentáculo del jefe es la espina más
+                // LARGA de la casa y, con la cuerda tensa (holgura 0), en foto
+                // fija se leía como varillas rectas: ahora su cuerda ocupa el
+                // 75 % de la distancia (el resto es ONDA) y cada tentáculo
+                // arrastra un GANCHO fijo hacia su lado — la curva se lee
+                // incluso quieto. El resto de llamadas de la librería NO
+                // cambian (holgura por defecto 0 = cuerda tensa de siempre).
+                float dist = Vector2.Distance(raiz, cabeza);
+                int puntos = (int)System.Math.Clamp(dist / 26f, 10, 22);
+                float lado = Indice % 2 == 0 ? 1f : -1f;   // ganchos alternos: la corona nunca es un peine
+                Vector2[] col = global::AethonMod.Content.VFX.SombrasLib.ColumnaViva(
+                    raiz, cabeza, tiempo, Semilla + Indice * 31, puntos,
+                    ModoTentaculo == MODO_LATIGAZO ? 0.34f : 0.20f,
+                    lado * (0.55f + 0.25f * System.MathF.Sin(tiempo * 1.7f + Indice)),
+                    holgura: 0.25f);
 
-            // TRES CAPAS (los colores de la casa: negro y morado):
-            // el CUERPO negro-morado, el NÚCLEO morado vivo y el FILO morado claro
-            global::AethonMod.Content.VFX.SombrasLib.MasaAbismo(col,
-                16f, 3.5f, 0.92f, Semilla + Indice * 17, tiempo, 11f);   // el cuerpo
-            global::AethonMod.Content.VFX.SombrasLib.Masa(col,
-                8.5f, 2.0f, 0.85f, Semilla + Indice * 23, tiempo, 5f);   // el núcleo vivo
+                // TRES CAPAS (los colores de la casa: negro y morado)
+                global::AethonMod.Content.VFX.SombrasLib.MasaAbismo(col,
+                    16f, 3.5f, 0.92f, Semilla + Indice * 17, tiempo, 11f);   // el cuerpo
+                global::AethonMod.Content.VFX.SombrasLib.Masa(col,
+                    8.5f, 2.0f, 0.85f, Semilla + Indice * 23, tiempo, 5f);   // el núcleo vivo
 
-            // LA CABEZA: el disco negro con SU ojo del abismo morado
-            Vector2 pantallaCabeza = cabeza - Main.screenPosition;
-            Terraria.DataStructures.DrawData d;
-            // el disco de tinta
-            Texture2D disco = global::AethonMod.Content.VFX.SombrasLib.OjoAbismo;
-            float pulso = 1f + 0.12f * System.MathF.Sin(tiempo * 3.1f + Indice * 2.1f);
-            d = new Terraria.DataStructures.DrawData(disco, pantallaCabeza,
-                null, TintaNegra * 0.95f, Projectile.rotation,
-                disco.Size() * 0.5f, 1.15f * pulso, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
-            Main.EntitySpriteDraw(d);
-            // el ojo morado (mira a la presa)
-            Texture2D ojo = global::AethonMod.Content.VFX.SombrasLib.ColmilloAbismo;
-            d = new Terraria.DataStructures.DrawData(ojo, pantallaCabeza,
-                null, MoradoVivo * 0.9f, Projectile.rotation,
-                ojo.Size() * 0.5f, 0.55f, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0f);
-            Main.EntitySpriteDraw(d);
+                // LA CABEZA: lotes propios de la casa (jamás un dibujo crudo)
+                Texture2D disco = global::AethonMod.Content.VFX.SombrasLib.OjoAbismo;
+                if (disco != null)
+                {
+                    float pulso = 1f + 0.12f * System.MathF.Sin(tiempo * 3.1f + Indice * 2.1f);
+                    global::AethonMod.Content.VFX.VFXCore.Begin();
+                    global::AethonMod.Content.VFX.VFXCore.Quad(cabeza, TintaNegra * 0.95f,
+                        disco.Size() * (1.15f * pulso), Projectile.rotation, disco);
+                    global::AethonMod.Content.VFX.VFXCore.FlushAlpha();
+                }
+                Texture2D ojo = global::AethonMod.Content.VFX.SombrasLib.ColmilloAbismo;
+                if (ojo != null)
+                {
+                    global::AethonMod.Content.VFX.VFXCore.Begin();
+                    global::AethonMod.Content.VFX.VFXCore.Quad(cabeza, MoradoVivo * 0.9f,
+                        ojo.Size() * 0.55f, Projectile.rotation, ojo);
+                    global::AethonMod.Content.VFX.VFXCore.FlushAdditive();
+                }
+            }
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("TentaculoSellado.Dibujo", exRegistro);
+            }
+            finally
+            {
+                global::AethonMod.Content.VFX.VFXCore.ReabrirLoteVanilla();
+            }
 
             return false;   // TODO lo dibuja esta rutina
         }
