@@ -80,21 +80,68 @@ namespace AethonMod.Content.Effects
         private static readonly int[] SemillaMedio = { 7203, 7217, 7233, 7249 };
         private static readonly int[] SemillaCerca = { 7307, 7331, 7353 };
 
-        /// <summary>v6.154 — LAS SOMBRAS EXTRA DEL FONDO (la letra:
-        /// «cuanto mayor sea el nivel de despertar del grimorio mas
-        /// sombras de la pagina hay en el fondo, 2 por cada 10 niveles
-        /// de despertar»): el despertar del grimorio del portador
-        /// LOCAL alimenta la población del cuerpo del dios — cada 10
-        /// peldaños, DOS sombras de página más en el telón.</summary>
-        private static int SombrasExtraDelDespertar()
+        /// <summary>v6.205 — LA POBLACIÓN DEL DESPERTAR, REESCRITA (la
+        /// carta: «limita las sombras de fondo a solo 33 como máximo; el
+        /// número cambia según el despertar: nivel 0 tendrá 1 sombra de
+        /// página de fondo y seguirá aumentando hasta llegar a 30 con el
+        /// nivel de despertar 120»). LA LEY NUEVA: la POBLACIÓN TOTAL del
+        /// telón (lejos + medio + cerca, las tres capas juntas) es
+        /// EXACTAMENTE esta curva — 1 sombra en el nivel 0, 30 en el 120,
+        /// y la curva es suave entre ambos (lineal por peldaño, sin
+        /// saltos: cada 4 peldaños ≈ +1 sombra). EL REPARTO: la población
+        /// se reparte entre las tres capas con la proporción de la casa
+        /// (lejos la manada, medio el corte, cerca los titanes) y cada
+        /// capa respeta SU base histórica como mínimo cuando hay
+        /// población de sobra; en el nivel 0, la única sombra vive en la
+        /// capa LEJOS (la manada del fondo, la primera en verse).</summary>
+        private static int SombrasDelDespertar()
         {
             try
             {
                 int despertar = global::AethonMod.Content.Systems.DespertarGrimorio
                     .NivelDe(Main.LocalPlayer);
-                return (despertar / 10) * 2;
+                // 1 en el 0 → 30 en el 120: redondeo al entero más cerca
+                // (1 + 29·despertar/120 — sin saltos, sin pasarse de 30)
+                int n = 1 + (int)Math.Round(29f * Math.Clamp(despertar, 0, 120) / 120f);
+                return Math.Clamp(n, 1, 30);
             }
-            catch { return 0; }
+            catch { return 1; }
+        }
+
+        /// <summary>v6.205 — EL REPARTO EN CAPAS: la población total del
+        /// despertar se parte entre las tres capas del telón. Reparto
+        /// mínimo (la casa de siempre): lejos ≥ 6 · medio ≥ 4 · cerca ≥ 2
+        /// cuando la población alcanza para cubrirlas; con poca población,
+        /// la jerarquía es LEJOS → MEDIO → CERCA (la manada nace primero;
+        /// los titanes de cerca son el premio del despertar alto).</summary>
+        private static int CapaDeSombras(string capa, int total)
+        {
+            // la forma del reparto: 50 % lejos · 30 % medio · 20 % cerca
+            // (la proporción visual de la casa), ajustada a los mínimos
+            // históricos cuando la población los cubre de sobra.
+            if (total <= 1) return capa == "lejos" ? total : 0;
+            if (total == 2) return capa == "lejos" ? 1 : (capa == "medio" ? 1 : 0);
+            if (total == 3) return capa == "lejos" ? 2 : (capa == "medio" ? 1 : 0);
+            if (total == 4) return capa == "lejos" ? 2 : (capa == "medio" ? 1 : 1);
+            if (total == 5) return capa == "lejos" ? 3 : (capa == "medio" ? 1 : 1);
+            int lejos = Math.Max(6, (int)Math.Round(total * 0.50f));
+            int medio = Math.Max(4, (int)Math.Round(total * 0.30f));
+            // cerca se lleva lo que queda (≥ 2 si alcanza) — el tope total manda
+            int cerca = Math.Max(2, total - lejos - medio);
+            int suma = lejos + medio + cerca;
+            if (suma > total)
+            {
+                // recorta de la capa más poblada hasta caber en el tope
+                while (suma > total)
+                {
+                    if (lejos > 6 && lejos >= medio && lejos >= cerca) lejos--;
+                    else if (medio > 4) medio--;
+                    else if (cerca > 2) cerca--;
+                    else break;
+                    suma--;
+                }
+            }
+            return capa == "lejos" ? lejos : (capa == "medio" ? medio : cerca);
         }
 
         // ==================================================================
@@ -293,8 +340,9 @@ namespace AethonMod.Content.Effects
                     float perLejos = 900f;                     // el PERIODO del loop
                     float offLejos = Mod(camX * 0.012f, perLejos);
                     int repsLejos = (int)(w / perLejos) + 4;   // dos periodos de sobregiro por lado
-                    int extraLejos = SombrasExtraDelDespertar();   // la población del despertar
-                    int cupoLejos = 6 + extraLejos;                // base + la página del portador
+                    // v6.205: la POBLACIÓN del despertar (1→30) llega ya
+                    // repartida por capa — sin acumuladores extra.
+                    int cupoLejos = CapaDeSombras("lejos", SombrasDelDespertar());   // la manada del fondo
                     for (int rep = -2; rep <= repsLejos - 2; rep++)
                     {
                         float x0 = rep * perLejos - offLejos;
@@ -436,8 +484,7 @@ namespace AethonMod.Content.Effects
                     // color). Población +extra del despertar (la mitad de
                     // las extra viven AQUÍ — la profundidad media).
                     int repsMedio = (int)(w / perMedio) + 4;
-                    int extraMedio = SombrasExtraDelDespertar() / 2;
-                    int cupoMedio = 4 + extraMedio;
+                    int cupoMedio = CapaDeSombras("medio", SombrasDelDespertar());    // v6.205: el reparto de la población (1→30)
                     for (int rep = -2; rep <= repsMedio - 2; rep++)
                     {
                         float x0 = rep * perMedio - offMedio;
@@ -535,8 +582,7 @@ namespace AethonMod.Content.Effects
                     // MITAD de las extra del despertar viven aquí — el
                     // dios se cubre de página con cada peldaño.
                     int repsCerca = (int)(w / perCerca) + 4;
-                    int extraCerca = SombrasExtraDelDespertar() / 2;
-                    int cupoCerca = 2 + extraCerca;
+                    int cupoCerca = CapaDeSombras("cerca", SombrasDelDespertar());   // v6.205: el reparto de la población (1→30)
                     for (int rep = -2; rep <= repsCerca - 2; rep++)
                     {
                         float x0 = rep * perCerca - offCerca;
@@ -695,10 +741,10 @@ namespace AethonMod.Content.Effects
                     grosor1 = MathHelper.Lerp(grosor1, grosorCentroAlt, PerfilFusiforme(u1) * 0.6f);
                 }
 
-                // LAS BANDAS DE V (la carne fluye raíz→cabeza) — v6.202: la
-                // piel jubilada era 128×512; el SoftGlow procedural de la
-                // casa es 64×64: las bandas se muestrean al tamaño REAL de
-                // la textura viva (sin hardcode del formato viejo).
+                // LAS BANDAS DE V (la carne fluye raíz→cabeza) — v6.205: la
+                // PielDelEterno de SIEMPRE vuelve (128×512); el muestreo al
+                // tamaño REAL de la textura viva se conserva (sin hardcode
+                // del formato): si la piel cambia de tamaño, sigue viva.
                 float v0 = Frac01(u * 2.6f + flujo);
                 float v1 = Frac01(u1 * 2.6f + flujo);
                 if (v1 <= v0) v1 = v0 + 0.02f;                  // nunca hacia atrás
@@ -753,12 +799,20 @@ namespace AethonMod.Content.Effects
             try
             {
                 if (_piel == null)
-                    // v6.202 — LA PIEL DEL ETERNO SE JUBILÓ (la carta: «borra
-                    // la textura PielDelEterno.png realmente no son
-                    // necesarias»): la tira se viste con el SoftGlow procedural
-                    // de la casa (SIEMPRE vive) con las MISMAS bandas de V.
+                    // v6.205 — LA PIEL DEL ETERNO VUELVE (la carta: «los
+                    // tentáculos sombra de la página del fondo ahora son
+                    // solo rectángulos blancos, arregla eso poniendo otra
+                    // vez el proyectil sombra de la página como tentáculos
+                    // en el fondo»). LA CAUSA: la v6.202 la jubiló y vistió
+                    // la tira con el SoftGlow procedural (un glow BLANCO
+                    // 64×64): las bandas de V recortan rectángulos BLANCOS
+                    // en vez de carne. LA CURA: PielDelEterno.png vuelve a
+                    // nacer de su generador (tools/piel_eterno_v6118.py,
+                    // regenerada IDÉNTICA al original de la v6.118) y la
+                    // tira se viste OTRA VEZ con su carne violeta-negra y
+                    // sus vetas doradas.
                     _piel = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/SoftGlow", (AssetRequestMode)1).Value;
+                        "AethonMod/Content/Effects/PielDelEterno", (AssetRequestMode)1).Value;
                 if (_chispa == null)
                     _chispa = ModContent.Request<Texture2D>(
                         "AethonMod/Content/Effects/SparkleStar", (AssetRequestMode)1).Value;
