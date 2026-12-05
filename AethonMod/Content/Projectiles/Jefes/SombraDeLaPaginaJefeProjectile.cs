@@ -1,32 +1,41 @@
 // ============================================================================
-//  SombraDeLaPaginaJefeProjectile — v6.202 — LA SOMBRA DE LA PÁGINA DEL JEFE.
+//  SombraDeLaPaginaJefeProjectile — v6.203 — LA SOMBRA DE LA PÁGINA DEL JEFE.
 //
-//  LA CARTA (textual): «los tentaculos del jefe Aethon sellado deben ser los
-//  proyectiles del arma sombra de la pagina, pero para que no hayan
+//  LA CARTA (textual, v6.202): «los tentaculos del jefe Aethon sellado deben
+//  ser los proyectiles del arma sombra de la pagina, pero para que no hayan
 //  interferencias, debes crear un nuevo proyectil de jefe que se llamara
-//  sombra de la pagina jefe, para crear este nuevo proyectil, solo debes
-//  tomar y copiar el codigo de sombra de la pagina copiando el proyectil
-//  sombra de la pagina, luego en sombra de la pagina jefe debes adaptarlo
-//  para que el jefe lo pueda usar sin interferir con el arma del jugador».
+//  sombra de la pagina jefe».
+//
+//  LA CARTA (textual, v6.203): «los tentaculos sombra de la pagina de Aethon
+//  estan muy juntos a el, debes estirarlos mas que no esten tan pegados,
+//  ademas el debe usarlos para atacar, por ejemplo que en un ataque los
+//  extire hasta cubrir la pantalla y los haga girar lentemante mientras
+//  dispara un muchos proyectiles con formas de runas».
 //
 //  LA COPIA FIEL: este proyectil es el dibujo del arma
 //  (SombraPaginaEterno, la página del Grimorio del Eterno) COPIADO — la
-//  MISMA PIEL de la casa: ColumnaViva (la física verlet del látigo) + la
+//  MISMA piel de la casa: ColumnaViva (la física verlet del látigo) + la
 //  MASA LISA Y NEGRA (sin ojos, sin colmillos — la página original) + la
 //  BRUMA que exhala + la CabezaDeBruma de la punta. Lo que cambió para el
 //  JEFE (y solo eso):
 //    · LA RAÍZ: nace del CENTRO DEL DIOS y lo sigue (el arma la ancla al
 //      libro flotante del jugador; aquí jamás se toca Main.player[owner]
 //      como raíz — CERO interferencias con el arma).
-//    · LA PRESA: el JUGADOR que mira el jefe (jefe.target — jamás un NPC:
-//      jamás puede morder al propio dios).
-//    · EL DAÑO: hostil del jefe (DañoDivino), no la fórmula del grimorio
-//      (GolpeDeLaSombra sigue siendo del arma, intacta).
-//    · EL PAGO: sin grimorio, sin SombrasGastadas, sin absorción — el
-//      dios no devuelve sombras: su corona vive con la pelea.
-//    · LA CORONA: hereda la IA del tentáculo del jefe (orbitar en hélice
-//      alrededor del dios + el LATIGAZO que se cierra sobre la presa) —
-//      la letra v6.200 de «formando espirales para atacarlo».
+//    · LA PRESA: el JUGADOR que mira el jefe (jefe.target — jamás un NPC).
+//    · EL DAÑO: hostil del jefe (DañoDivino), no la fórmula del grimorio.
+//    · EL PAGO: sin grimorio, sin SombrasGastadas, sin absorción.
+//
+//  LOS CUATRO MODOS DE LA CORONA (viajan en ModoSombra):
+//    0 ORBITAR    la corona ESTIRADA (v6.203: el radio pasa de 150 ± 55 a
+//                 330 ± 110 px — la carta: «estirarlos más, que no estén
+//                 tan pegados»).
+//    1 LATIGAZO   todas a la vez se lanzan sobre la presa en hélice.
+//    2 EXTENDIDA  LA PÁGINA GIGANTE (v6.203): la corona se estira hasta el
+//                 radio que pide el dios (600 px: cubre la pantalla) y gira
+//                 DESPACIO (0,022 rad/t — una vuelta cada 4,8 s) mientras
+//                 las puntas escupen runas (lo dispara el motor).
+//    3 RECOGERSE  LA MUERTE (v6.203): las sombras se pliegan en el dios y
+//                 se apagan con él (40 t).
 // ============================================================================
 
 using Microsoft.Xna.Framework;
@@ -46,19 +55,42 @@ namespace AethonMod.Content.Projectiles.Jefes
         // ── EL ESTADO (todo viaja por la red — el patrón del tentáculo del jefe) ──
         /// <summary>El índice de ESTA sombra en la corona (para el ángulo).</summary>
         public int Indice;
-        /// <summary>¿Cuántas sombras tiene la corona?</summary>
+        /// <summary>¿Cuántas sombras tiene la corona? (1: es una sombra del REBAÑO suelto).</summary>
         public int Total;
         /// <summary>El whoAmI del jefe dueño (la raíz lo sigue).</summary>
         public int DueñoJefe;
         /// <summary>La semilla de la corona (determinista en la red).</summary>
         public int Semilla;
-        /// <summary>El modo: 0 ORBITAR (la corona) · 1 LATIGAZO (se cierra en hélice).</summary>
+        /// <summary>El modo: 0 ORBITAR · 1 LATIGAZO · 2 EXTENDIDA (la página gigante) · 3 RECOGERSE (la muerte).</summary>
         public byte ModoSombra;
-        /// <summary>El reloj del latigazo (crece en modo 1).</summary>
+        /// <summary>El reloj del latigazo y de la recogida (crece en los modos 1 y 3).</summary>
         public int RelojLatigo;
+        /// <summary>El radio de la página gigante (solo lo lee el lado que lleva la lógica).</summary>
+        public float RadioPagina = 600f;
 
         private const byte MODO_ORBITAR = 0;
         private const byte MODO_LATIGAZO = 1;
+        private const byte MODO_EXTENDIDA = 2;
+        private const byte MODO_RECOGERSE = 3;
+
+        /// <summary>v6.203 — EL RADIO DE LA CORONA ESTIRADA (antes 150 ± 55: pegadas al dios).</summary>
+        private const float RADIO_CORONA = 330f;
+        private const float RESPIRO_CORONA = 110f;
+        /// <summary>v6.203 — EL SUELO de la corona: ninguna punta se acerca al dios
+        /// más que esto (la respiración baja hasta 220; el suelo la levanta).</summary>
+        private const float SUELO_CORONA = 240f;
+        /// <summary>v6.203 — el giro LENTO de la página gigante (rad por tick: una vuelta cada 4,8 s).</summary>
+        private const float GIRO_PAGINA = 0.022f;
+        /// <summary>v6.203 — los ticks que tarda una sombra en plegarse en el dios.</summary>
+        private const float T_RECOGIDA = 40f;
+
+        /// <summary>El ángulo compartido de la página gigante (solo el lado de la lógica: el cliente recibe la posición).</summary>
+        private float _giroPagina;
+        /// <summary>El radio donde estaba la sombra cuando el dios la RECOGIÓ.</summary>
+        private float _radioAlRecoger = RADIO_CORONA;
+        /// <summary>El centro del dios tal como lo vio esta sombra en su tick anterior (LA CORONA VIAJA CON EL DIOS).</summary>
+        private Vector2 _centroDelDiosVisto;
+        private bool _centroDelDiosVistoOk;
 
         public override void SetDefaults()
         {
@@ -73,8 +105,8 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
 
         // ════════════════════════════════════════════════════════════
-        //  LA IA — la corona orbital + el latigazo en hélice (el patrón
-        //  del tentáculo del jefe, SIN tocar al arma del jugador)
+        //  LA IA — la corona estirada, el latigazo, la página gigante y
+        //  la recogida (SIN tocar al arma del jugador)
         // ════════════════════════════════════════════════════════════
         public override void AI()
         {
@@ -96,25 +128,50 @@ namespace AethonMod.Content.Projectiles.Jefes
             int i = Math.Clamp(Indice, 0, N - 1);
             float agresivo = jefe.life * 3 < jefe.lifeMax ? 1.35f : 1f;   // fase 3: errática
 
-            RelojLatigo++;
+            // LA CORONA VIAJA CON EL DIOS (v6.203): la sombra se desplaza lo que
+            // se desplazó el dios en este tick y SOBRE ESO converge a su sitio.
+            // Sin esto, una embestida de 34 px/t «tragaba» las puntas que iba
+            // alcanzando (el Lerp del 14 % iba 240 px por detrás: puntas a 0 px
+            // del dios durante la embestida) y cada teleport dejaba la corona
+            // colgada del sitio viejo.
+            if (_centroDelDiosVistoOk) Projectile.Center += jefe.Center - _centroDelDiosVisto;
+            _centroDelDiosVisto = jefe.Center;
+            _centroDelDiosVistoOk = true;
+            // LA FASE de cada sombra: en la corona, su asiento; en el rebaño
+            // suelto, el ángulo áureo de su índice (antes las del rebaño
+            // caían TODAS en el mismo punto: se apilaban en una sola sombra)
+            float fase = N > 1 ? i * 6.2831853f / N : (Indice * 2.3999632f) % 6.2831853f;
 
             if (ModoSombra == MODO_ORBITAR)
             {
-                // LA CORONA: cada sombra en SU ángulo alrededor del dios,
-                // la punta orbita en hélice y RESPIRA hacia la presa
-                float ang = i * 6.2831853f / N + tiempo * 0.9f * agresivo;
-                float radio = (150f + 55f * MathF.Sin(tiempo * 0.7f + i * 1.3f)) * agresivo;
-                Vector2 punta = jefe.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
-                punta += (presa.Center - punta) * 0.18f;   // la presa ATRAE la punta
+                // LA CORONA ESTIRADA (v6.203): cada sombra en SU ángulo, a
+                // 330 ± 110 px del dios — la punta orbita y RESPIRA hacia la presa
+                float ang = fase + tiempo * 0.9f * agresivo;
+                float radio = (RADIO_CORONA + RESPIRO_CORONA * MathF.Sin(tiempo * 0.7f + i * 1.3f)) * agresivo;
+                Vector2 respecto = new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                Vector2 punta = jefe.Center + respecto;
+                // la presa TIRA de la punta POR LA CUERDA (el lado que le da se
+                // combe hacia ella) — JAMÁS por el radio: el tirón viejo (el 14 %
+                // del vector entero a la presa) acortaba TODAS las puntas un 14 %
+                // y las del lado opuesto hasta 158 px cuando el jugador se
+                // acercaba al dios (lo midió el arnés)
+                Vector2 radial = respecto / radio;
+                Vector2 hacia = presa.Center - punta;
+                punta += (hacia - radial * Vector2.Dot(hacia, radial)) * 0.14f;
+                // EL SUELO de la corona: ninguna punta se acerca al dios
+                Vector2 respectoFinal = punta - jefe.Center;
+                float suelo = SUELO_CORONA * agresivo;
+                if (respectoFinal.LengthSquared() < suelo * suelo)
+                    punta = jefe.Center + respectoFinal.SafeNormalize(radial) * suelo;
                 Projectile.Center = Vector2.Lerp(Projectile.Center, punta, 0.14f);
             }
-            else
+            else if (ModoSombra == MODO_LATIGAZO)
             {
-                // EL LATIGAZO: se LANZA sobre la presa en HÉLICE (la carta:
-                // «formando espirales para atacarlo, lanzando sus sombras»)
-                float duracion = 70;
+                // EL LATIGAZO: se LANZA sobre la presa en HÉLICE
+                const float duracion = 70f;
+                RelojLatigo++;
                 float avance = Math.Clamp(RelojLatigo / duracion, 0f, 1f);
-                float ang = i * 6.2831853f / N + tiempo * 2.2f;
+                float ang = fase + tiempo * 2.2f;
                 // la hélice SE CIERRA conforme avanza: arranca ancha y cae sobre la presa
                 float radio = (220f + 60f * agresivo) * (1f - avance * 0.92f);
                 Vector2 nucleo = Vector2.Lerp(jefe.Center, presa.Center, avance);
@@ -126,6 +183,34 @@ namespace AethonMod.Content.Projectiles.Jefes
                     ModoSombra = MODO_ORBITAR;
                     RelojLatigo = 0;
                     Projectile.netUpdate = true;
+                }
+            }
+            else if (ModoSombra == MODO_EXTENDIDA)
+            {
+                // LA PÁGINA GIGANTE (v6.203): estiradas hasta cubrir la
+                // pantalla, girando DESPACIO — el giro es COMPARTIDO (todas
+                // avanzan lo mismo: la rueda entera gira como una sola página)
+                _giroPagina += GIRO_PAGINA;
+                float ang = fase + _giroPagina + tiempo * 0.10f;
+                float radio = RadioPagina * (0.86f + 0.14f * MathF.Sin(tiempo * 0.5f + fase));
+                Vector2 punta = jefe.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                Projectile.Center = Vector2.Lerp(Projectile.Center, punta, 0.16f);
+            }
+            else
+            {
+                // LA RECOGIDA (v6.203, la muerte del dios): la sombra se
+                // pliega en espiral hacia el centro y se apaga con él
+                RelojLatigo++;
+                float avance = Math.Clamp(RelojLatigo / T_RECOGIDA, 0f, 1f);
+                float suave = avance * avance * (3f - 2f * avance);
+                float ang = fase + tiempo * (1.2f + suave * 3.5f);
+                float radio = _radioAlRecoger * (1f - suave);
+                Vector2 punta = jefe.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                Projectile.Center = Vector2.Lerp(Projectile.Center, punta, 0.24f);
+                if (RelojLatigo >= T_RECOGIDA)
+                {
+                    Projectile.Kill();
+                    return;
                 }
             }
 
@@ -143,6 +228,41 @@ namespace AethonMod.Content.Projectiles.Jefes
                 RelojLatigo = 0;
                 Projectile.netUpdate = true;
             }
+        }
+
+        /// <summary>v6.203 — LA PÁGINA GIGANTE: el dios ordena y la corona se
+        /// ESTIRA hasta `radio` y gira despacio (lo llama el motor).</summary>
+        public void Extender(float radio)
+        {
+            if (ModoSombra == MODO_RECOGERSE) return;
+            RadioPagina = System.Math.Max(120f, radio);
+            NPC jefe = Main.npc[DueñoJefe];
+            if (jefe != null && jefe.active)
+                _giroPagina = (float)(Main.GlobalTimeWrappedHourly * 0.9f * (jefe.life * 3 < jefe.lifeMax ? 1.35 : 1.0));
+            ModoSombra = MODO_EXTENDIDA;
+            RelojLatigo = 0;
+            Projectile.netUpdate = true;
+        }
+
+        /// <summary>v6.203 — la página se recoge: las sombras vuelven a su corona.</summary>
+        public void VolverALaCorona()
+        {
+            if (ModoSombra != MODO_EXTENDIDA) return;
+            ModoSombra = MODO_ORBITAR;
+            RelojLatigo = 0;
+            Projectile.netUpdate = true;
+        }
+
+        /// <summary>v6.203 — LA MUERTE DEL DIOS: la sombra se pliega en él y se apaga.</summary>
+        public void Recogerse()
+        {
+            if (ModoSombra == MODO_RECOGERSE) return;
+            NPC jefe = Main.npc[DueñoJefe];
+            if (jefe != null && jefe.active)
+                _radioAlRecoger = System.Math.Max(40f, Vector2.Distance(Projectile.Center, jefe.Center));
+            ModoSombra = MODO_RECOGERSE;
+            RelojLatigo = 0;
+            Projectile.netUpdate = true;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -171,36 +291,42 @@ namespace AethonMod.Content.Projectiles.Jefes
             float tiempo = Main.GlobalTimeWrappedHourly;
             int semilla = Semilla + Indice * 23 + 9;
 
+            // LA APAGADA (v6.203): en la recogida la sombra se funde con el dios
+            float alfa = 1f;
+            if (ModoSombra == MODO_RECOGERSE)
+            {
+                alfa = 1f - Math.Clamp(RelojLatigo / T_RECOGIDA, 0f, 1f);
+                if (alfa <= 0.01f) return;
+            }
+
             // LA RAÍZ DEL DIOS (el único cambio del arma: el libro flotante
             // del jugador es del ARMA — aquí la página nace del CENTRO del dios)
             Vector2 raiz = Main.npc[DueñoJefe].Center;
 
             // === LA COLUMNA VIVA (el hilillo del festín — como la del arma,
-            //     delgada: esta página es un hilo de hambre). v6.202: con la
-            //     HOLGURA del jefe (0.25 — la espina más larga de la casa
-            //     ondea; el arma del jugador sigue con la suya intacta) ===
+            //     delgada: esta página es un hilo de hambre) con la HOLGURA
+            //     del jefe (0.25 — la espina más larga de la casa ondea) ===
             Vector2[] col = SombrasLib.ColumnaViva(raiz, Projectile.Center, tiempo, semilla, 16, 0.22f,
                 gancho: 0.5f, holgura: 0.25f);
 
             // === LA MASA LISA Y NEGRA (la original v6.152 del arma: SIN ojos,
-            //     SIN colmillos, SIN líneas rojas — tinta negra que fluye).
-            //     v6.202: el FILO DEFINIDO — la masa a plena opacidad y la
-            //     bruma REDUCIDA (la visión leía los hilos difusos: ahora el
-            //     trazo central es tinta NÍTIDA y el vaho solo el halo) ===
-            SombrasLib.Masa(col, 6f, 10f, 1f, semilla, tiempo, grosorCentro: 30f, lisa: true);
+            //     SIN colmillos, SIN líneas rojas — tinta negra que fluye):
+            //     la corona ESTIRADA pide un trazo algo más grueso para
+            //     leerse a 330–600 px ===
+            float grueso = 1f + 0.30f * Math.Clamp((Projectile.Center - raiz).Length() / 600f, 0f, 1f);
+            SombrasLib.Masa(col, 6f * grueso, 10f * grueso, 1f * alfa, semilla, tiempo, grosorCentro: 30f * grueso, lisa: true);
 
-            // === LA BRUMA NEGRA (el halo de la página — un tercio menos:
-            //     el hilo se LEE, el vaho acompaña) ===
-            SombrasLib.BrumaColumna(col, 26f, 0.35f, tiempo, semilla, 9);
-            SombrasLib.BrumaColumna(col, 17f, 0.26f, tiempo, semilla + 71, 6);
+            // === LA BRUMA NEGRA (el halo de la página — el hilo se LEE, el vaho acompaña) ===
+            SombrasLib.BrumaColumna(col, 26f, 0.35f * alfa, tiempo, semilla, 9);
+            SombrasLib.BrumaColumna(col, 17f, 0.26f * alfa, tiempo, semilla + 71, 6);
 
             // === LA PUNTA: la cabeza de bruma hacia la presa ===
             Vector2 punta = col[col.Length - 1];
             Vector2 rumbo = (col[col.Length - 1] - col[Math.Max(col.Length - 4, 0)])
                 .SafeNormalize(Projectile.rotation.ToRotationVector2());
             float vigor = 0.85f + 0.15f * MathF.Sin(tiempo * 8f);
-            SombrasLib.CabezaDeBruma(punta, rumbo, vigor, 1f, tiempo, semilla + 13);
-            SombrasLib.Bruma(punta, 32f, 0.5f, tiempo, semilla + 31,
+            SombrasLib.CabezaDeBruma(punta, rumbo, vigor, alfa, tiempo, semilla + 13);
+            SombrasLib.Bruma(punta, 32f, 0.5f * alfa, tiempo, semilla + 31,
                 new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
         }
 

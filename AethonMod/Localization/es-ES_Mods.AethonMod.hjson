@@ -4566,6 +4566,15 @@ Projectiles: {
 	// ZarpazoSelladoAvisoProjectile.DisplayName: Zarpazo Sellado Aviso Projectile
 	// ZarpazoSelladoProjectile.DisplayName: Zarpazo Sellado Projectile
 	// SombraDeLaPaginaJefeProjectile.DisplayName: Sombra De La Pagina Jefe Projectile
+	// BrumaDeLaMuerteProjectile.DisplayName: Bruma De La Muerte Projectile
+	// EstrellaDeRunasProjectile.DisplayName: Estrella De Runas Projectile
+	// LanzaRunicaProjectile.DisplayName: Lanza Runica Projectile
+	// PalabraCortadaDelSelloProjectile.DisplayName: Palabra Cortada Del Sello Projectile
+	// PortalRunicoProjectile.DisplayName: Portal Runico Projectile
+	// RunaDelSelloProjectile.DisplayName: Runa Del Sello Projectile
+	// RunaFiguradaProjectile.DisplayName: Runa Figurada Projectile
+	// RunaPesadaProjectile.DisplayName: Runa Pesada Projectile
+	// SelloDeRunasProjectile.DisplayName: Sello De Runas Projectile
 }
 
 Registro: {

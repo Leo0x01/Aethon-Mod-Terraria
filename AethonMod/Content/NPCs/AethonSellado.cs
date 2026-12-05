@@ -430,6 +430,18 @@ namespace AethonMod.Content.NPCs
 
                 if (Estado == EST_NACER) { Nacer(presa); return; }
 
+                // v6.203 — LA RED DE SEGURIDAD: si por cualquier camino la vida
+                // quedó en 1 (o menos) con la presa viva, el dios ENTRA aquí
+                // mismo en la cinemática de muerte (antes se quedaba clavado
+                // en 1 de vida para siempre: el CheckDead viejo no lo mandaba)
+                if (Estado == EST_PELEA && NPC.life <= 1)
+                {
+                    NPC.ai[0] = EST_MUERTE; NPC.ai[1] = 0f;
+                    NPC.dontTakeDamage = true; NPC.damage = 0;
+                    NPC.netUpdate = true;
+                    return;
+                }
+
                 // ════════════════════════════════════════════════════
                 //  EST_PELEA — LA BATALLA DE LAS SOMBRAS
                 // ═══════════════════════════════════════════════════
@@ -776,22 +788,67 @@ namespace AethonMod.Content.NPCs
         // (v6.195, T12 — el MoverElAnillo/ServirElAnillo con ATAQUE murió:
         //  la versión visual vive arriba, junto a Pelear.)
 
-        // ── LA MUERTE (la última página: los ojos se cierran y el
-        //    libro se disuelve en bruma) ──
+        // ── LA MUERTE (v6.203 — LA ÚLTIMA PÁGINA, la carta: «cuando Aethon
+        //    sellado tenga 1 de vida o menos se tiene que hacer una cinematica
+        //    de muerte en donde todo Aethon se llene de bruma y explote en
+        //    brumas luego todas estas brumas van al jugador y desaparecen al
+        //    llegar al centro del jugador»).
+        //
+        //    EL BUG («se queda con 1 de vida y no muere»): el CheckDead viejo
+        //    plantaba la vida en 1, limpiaba la familia y se hacía
+        //    invulnerable SIN saltar a EST_MUERTE — y la IA solo entraba en
+        //    EST_MUERTE si la presa moría o desaparecía. Con la presa viva el
+        //    dios quedaba clavado en 1 de vida para siempre. AHORA CheckDead
+        //    (y la red de seguridad de AI) ponen ai[0] = EST_MUERTE y ESTE
+        //    método lleva el cine.
+        //
+        //    LOS TIEMPOS (T = ai[1], viaja en red):
+        //      0 →  90  EL LLENADO: 80 brumas (BrumaDeLaMuerteProjectile)
+        //                nacen pegadas al dios — 30 en el libro y 50 en la
+        //                corona — y crecen hasta sepultarlo; el cuerpo se
+        //                apaga bajo la bruma y los ojos se cierran de dentro
+        //                hacia fuera. Las sombras de la página se recogen.
+        //         90    EL ESTALLIDO: la nube revienta (sacudida y flash
+        //                violáceo) y el dios muere de verdad (checkDead).
+        //                Las brumas, ya solas, salen despedidas, viran hacia
+        //                el jugador, llegan a SU CENTRO exacto y desaparecen.
+        //    (desde la lógica jamás se toca un lote: la bruma del dios se
+        //    DIBUJA en DibujarLaBruma, en el PreDraw — el bloqueo de la v6.200) ──
         private void Muerte()
         {
             NPC.velocity *= 0.90f;
             NPC.dontTakeDamage = true;
             NPC.damage = 0;
-            // v6.201: la bruma se DIBUJA (DibujarLaBruma, en el PreDraw) — llamada
-            // desde la lógica dejaba un lote de vanilla abierto en mitad de la
-            // actualización (la pantalla congelada).
-            if (T == 8f && !Main.dedServ)
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.8f), NPC.Center);
-            // v6.201 — el sello se cierra entero: la familia del dios se apaga con él
-            if (T == 1f) LimpiarLaFamiliaDelSello();
-            if (T >= 74f)
+            NPC.netUpdate = true;   // en los clientes la IA no corre: el reloj T viaja por aquí
+            if (T == 1f)
             {
+                // LA ÚLTIMA PÁGINA: la familia se apaga, las sombras se recogen
+                // y nace EL ENJAMBRE de brumas de la muerte
+                LimpiarLaFamiliaDelSello();
+                RecogerLasSombras();
+                global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.ReiniciarContadores();
+                if (Main.netMode != NetmodeID.MultiplayerClient) ParirLasBrumasDeLaMuerte();
+                if (!Main.dedServ)
+                {
+                    Terraria.Audio.SoundEngine.PlaySound(new Terraria.Audio.SoundStyle(
+                        "AethonMod/Content/Sounds/Sellado_Implosion") { Volume = 0.85f, MaxInstances = 1 }, NPC.Center);
+                    Pantalla.Vineta(0.60f, 1.6f);
+                    CamaraCine.Enfocar(NPC.Center, 1.5f);
+                }
+            }
+            if (!Main.dedServ && T > 1f && T % 24f == 0f && T < global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.T_LLENADO)
+            {
+                // el borbotar de la nube mientras se llena
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.65f).WithVolumeScale(0.6f), NPC.Center);
+            }
+            if (T >= global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.T_LLENADO)
+            {
+                // ══ EL ESTALLIDO ══ — la nube revienta y el dios muere de verdad
+                if (!Main.dedServ)
+                {
+                    Pantalla.Sacudir(11f, 0.8f, "Sellado-estallido");
+                    Pantalla.Flash(new Color(150, 95, 230), 0.35f, 0.45f);
+                }
                 // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo) —
                 // v6.193: la ira es el MINION colosal (la proyectil murió)
                 int tipoIra = ModContent.NPCType<OjoDelSelloMinion>();
@@ -803,30 +860,121 @@ namespace AethonMod.Content.NPCs
                     { n.life = 0; n.checkDead(); n.active = false; }
                 }
                 NPC.life = 0;
+                NPC.netUpdate = true;
                 NPC.checkDead();
             }
         }
 
+        // ════════════════════════════════════════════════════════════
+        //  v6.203 — EL ENJAMBRE DE LA MUERTE (la carta: «todo Aethon se
+        //  llene de bruma y explote en brumas luego todas estas brumas van
+        //  al jugador y desaparecen al llegar al centro del jugador»).
+        //  80 brumas (BrumaDeLaMuerteProjectile): 30 nacen EN EL LIBRO (elipse
+        //  de 30×46 px) y 50 en LA CORONA (elipse de 112×90 px, el anillo de
+        //  los once ojos) — todas PEGADAS al dios mientras se llenan (90 t);
+        //  a los 90 revientan (primero las de fuera: el Retraso es mayor en
+        //  el centro), vuelan despedidas, viran hacia el jugador y
+        //  desaparecen al llegar a SU CENTRO exacto. Solo el lado de la
+        //  lógica las pare (los proyectiles viajan solos por la red).
+        // ════════════════════════════════════════════════════════════
+        private const int BRUMAS_DEL_LIBRO = 30;
+        private const int BRUMAS_DE_LA_CORONA = 50;
+
+        private void ParirLasBrumasDeLaMuerte()
+        {
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile>();
+            int total = BRUMAS_DEL_LIBRO + BRUMAS_DE_LA_CORONA;
+            for (int k = 0; k < total; k++)
+            {
+                float h1 = VFXCore.Hash01(NPC.whoAmI, k, 71);
+                float h2 = VFXCore.Hash01(NPC.whoAmI, k, 73);
+                float h3 = VFXCore.Hash01(NPC.whoAmI, k, 79);
+                Vector2 off;
+                float radio;
+                if (k < BRUMAS_DEL_LIBRO)
+                {
+                    // EN EL LIBRO: repartidas por el área (raíz cuadrada → uniforme)
+                    float ang = h1 * MathHelper.TwoPi;
+                    float d = MathF.Sqrt(h2);
+                    off = new Vector2(MathF.Cos(ang) * 30f, MathF.Sin(ang) * 46f) * d;
+                    radio = 22f + 12f * h3;
+                }
+                else
+                {
+                    // EN LA CORONA: el anillo de los ojos (92 ± 7 px) y su halo
+                    float ang = h1 * MathHelper.TwoPi;
+                    float d = 0.45f + 0.55f * h2;
+                    off = new Vector2(MathF.Cos(ang) * 112f, MathF.Sin(ang) * 112f * 0.80f) * d;
+                    radio = 26f + 20f * h3;
+                }
+                float retraso = MathHelper.Clamp(36f * (1f - off.Length() / 112f), 0f, 36f);
+                int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center + off, Vector2.Zero,
+                    tipo, 0, 0f, Main.myPlayer, 0f, retraso, (float)global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.FASE_LLENANDO);
+                if (idx >= 0 && idx < Main.maxProjectiles &&
+                    Main.projectile[idx].ModProjectile is global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile bruma)
+                {
+                    bruma.DueñoJefe = NPC.whoAmI;
+                    bruma.Presa = NPC.target;
+                    bruma.Semilla = Main.rand.Next(1, 999999);
+                    bruma.Desface = off;
+                    bruma.Radio = radio;
+                    Main.projectile[idx].netUpdate = true;
+                }
+            }
+        }
+
+        /// <summary>La muerte recoge las sombras de la página del dios (se
+        /// enroscan y se apagan en 40 t). Solo el lado de la lógica da la orden;
+        /// los proyectiles viajan solos.</summary>
+        private void RecogerLasSombras()
+        {
+            try
+            {
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p == null || !p.active) continue;
+                    if (p.ModProjectile is global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
+                        sombra.Recogerse();
+                }
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.RecogerSombras", exRegistro); }
+        }
+
+        /// <summary>v6.203 — LA MUERTE: cuánto del CUERPO ya quedó bajo la bruma
+        /// (0: intacto · 1: sepultado). El libro se apaga mientras la nube crece.</summary>
+        private float CubiertaDeBruma => Estado == EST_MUERTE ? Suave01((T - 6f) / 40f) : 0f;
+
+        /// <summary>v6.203 — el FRENTE de bruma de la muerte: hasta dónde (px desde
+        /// el centro) llegó la ola que apaga la corona (0 → 130, en 62 t).</summary>
+        private float FrenteDeBruma => Suave01(T / 62f) * 130f;
+
+        /// <summary>v6.203 — cuánto del ojo `i` ya se apagó bajo la bruma de la
+        /// muerte (0: encendido · 1: sepultado): la ola avanza del centro afuera.</summary>
+        private float ApagadoDelOjo(int i, float t)
+            => Estado != EST_MUERTE ? 0f
+                : MathHelper.Clamp((FrenteDeBruma - Vector2.Distance(PosicionDelOjo(i, t), NPC.Center)) / 18f + 0.5f, 0f, 1f);
+
         public override bool CheckDead()
         {
-            // v6.195 (T12) — EL CheckDead DEL DIVINO (literal): en plena
-            //     muerte animada (−7) se muere de verdad; si no, la vida se
-            //     planta en 1 y el jefe SALTA a la fase que toque (≥ 10 →
-            //     −1 la desesperación · < 10 → 10 la fase 2), limpia la
-            //     familia y se hace invulnerable — el cine de EST_MUERTE
-            //     solo llega por el estado −7 del motor.
+            // v6.203 — LA MUERTE DE VERDAD (la carta: «se queda con 1 de vida y
+            //     no muere»). ANTES: la vida se plantaba en 1, el dios se hacía
+            //     invulnerable y se devolvía false — PERO NADIE lo mandaba a
+            //     EST_MUERTE (ese estado solo llegaba si la presa moría o
+            //     desaparecía): con la presa viva quedaba clavado en 1 de vida
+            //     para siempre. AHORA: el primer golpe mortal lo manda AL CINE
+            //     (EST_MUERTE, reloj en 0, vida en 1, invulnerable); Muerte()
+            //     lleva la cinemática de las brumas y a los 90 t lo mata de
+            //     verdad (life = 0 + checkDead) — y EN el cine ya se deja morir.
             if (Estado == EST_MUERTE) return base.CheckDead();
             NPC.life = 1;
             NPC.active = true;
-            // v6.199 — EL MOTOR NUEVO (la coreografía geométrica): ya no
-            // hay fases del FSM viejo a las que saltar — la vida se
-            // planta en 1, el jefe queda un instante invulnerable y el
-            // motor decide SU siguiente modo (los umbrales de fase del
-            // 66%/33% los lee PasoDelDivino de la vida real).
             NPC.dontTakeDamage = true;
+            NPC.damage = 0;
+            NPC.ai[0] = EST_MUERTE;
+            NPC.ai[1] = 0f;
             NPC.netUpdate = true;
-            LimpiarLosProyectilesDivinos();
-            LimpiarLaFamiliaDelSello();   // v6.201: nada del dios queda volando en el cruce
             return false;
         }
 
@@ -900,7 +1048,7 @@ namespace AethonMod.Content.NPCs
                             8 - i, Math.Max(rx / 52f, 0.25f) * 1.55f, t, i * 3,
                             azul ? SigiloLib.CuerpoAzul : SigiloLib.CuerpoOro,
                             azul ? SigiloLib.PuntaAzul : SigiloLib.PuntaOro,
-                            (arde ? 1f : 0.92f) * NPC.Opacity);
+                            (arde ? 1f : 0.92f) * NPC.Opacity * (Estado == EST_MUERTE ? 1f - Suave01(T / 70f) : 1f));
                     }
 
                     // v6.189 — EL TELEGRAFO GIGANTE DE LA TRANSICIÓN (los
@@ -989,7 +1137,7 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < OJOS; i++)
                 {
                     bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
-                    float nac = NacimientoDelOjo(i);   // v6.201: el ojo que aún no nació no se dibuja
+                    float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t));   // v6.203: bajo la bruma de la muerte se apaga
                     if (nac <= 0.02f) continue;
                     Vector2 po = PosicionDelOjo(i, t) - screenPos;
                     float arde = habla ? 1f + 0.25f * MathF.Sin(t * 9f) : 0f;   // el hablante ARDE
@@ -1020,7 +1168,7 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < OJOS; i++)
                 {
                     bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
-                    float nac = NacimientoDelOjo(i);
+                    float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t));
                     if (nac <= 0.02f) continue;
                     Vector2 c = PosicionDelOjo(i, t);
                     float mult = habla ? 1.2f : 1f;
@@ -1050,7 +1198,7 @@ namespace AethonMod.Content.NPCs
                 "AethonMod/Content/Weapons/GrimorioHambriento_Iris").Value;
             for (int i = 0; i < OJOS; i++)
             {
-                float nac = NacimientoDelOjo(i);
+                float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t));
                 if (nac <= 0.02f) continue;
                 Vector2 po = PosicionDelOjo(i, t) - screenPos;
                 bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
@@ -1097,6 +1245,8 @@ namespace AethonMod.Content.NPCs
             //    guard es idempotente (no pisa un lote ya abierto).
             VFXCore.ReabrirLoteVanilla();
             Vector2 pos = NPC.Center - screenPos;
+            // v6.203 — LA MUERTE: el libro se apaga bajo la bruma
+            float vivo = NPC.Opacity * (1f - CubiertaDeBruma);
 
             // el vaivén del flotante (la firma del grimorio) + el
             // cabeceo hacia donde va
@@ -1118,7 +1268,7 @@ namespace AethonMod.Content.NPCs
             // tamaño de la emergencia: nace pequeño y crece al salir
             float escVivo = ESCALA * (1f + 0.035f * MathF.Sin(t * 2.1f)) * (0.25f + 0.75f * emer);
             sb.Draw(cuerpo, destino, null,
-                Color.White * NPC.Opacity, tilt,
+                Color.White * vivo, tilt,
                 cuerpo.Size() * 0.5f, escVivo, SpriteEffects.None, 0f);
 
             // ══ SU OJO (el del arma: el iris que MIRA + el párpado
@@ -1154,14 +1304,14 @@ namespace AethonMod.Content.NPCs
             if (mirada > 0.02f)
             {
                 sb.Draw(iris, casaOjo + mira, null,
-                    Color.White * (0.92f * alpha * mirada * NPC.Opacity), 0f,
+                    Color.White * (0.92f * alpha * mirada * vivo), 0f,
                     iris.Size() * 0.5f, escIris, SpriteEffects.None, 0f);
                 // EL IRIS ROJO (la furia lo enciende — la marca del dios)
                 if (Furia > 0.35f)
                     sb.Draw(ModContent.Request<Texture2D>(
                         "AethonMod/Content/Weapons/GrimorioHambriento_IrisRojo").Value,
                         casaOjo + mira, null,
-                        Color.White * (MathHelper.Clamp((Furia - 0.35f) * 1.4f, 0f, 0.85f) * alpha * mirada * NPC.Opacity),
+                        Color.White * (MathHelper.Clamp((Furia - 0.35f) * 1.4f, 0f, 0.85f) * alpha * mirada * vivo),
                         0f, iris.Size() * 0.5f, escIris, SpriteEffects.None, 0f);
             }
             // EL PÁRPADO (medio/cerrado en el parpadeo — la casa; y cerrado
@@ -1173,7 +1323,7 @@ namespace AethonMod.Content.NPCs
                     cerrado ? "AethonMod/Content/Weapons/GrimorioHambriento_Cerrado"
                             : "AethonMod/Content/Weapons/GrimorioHambriento_Medio").Value;
                 sb.Draw(tapa, destino, null,
-                    Color.White * NPC.Opacity, tilt,
+                    Color.White * vivo, tilt,
                     tapa.Size() * 0.5f, escVivo, SpriteEffects.None, 0f);
             }
         }
