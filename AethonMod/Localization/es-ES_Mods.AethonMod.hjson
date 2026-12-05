@@ -2422,6 +2422,66 @@ Items: {
 		DisplayName: Alas Rúnicas
 		Tooltip: "[c/FFD787:El ciclo dorado→morado de la casa: la copia viva de la Valquiria Lisa con el pulso rúnico completo — inmunidad a las caídas]"
 	}
+
+	BalanzaArcangelItem: {
+		// DisplayName: Balanza Arcangel Item
+		// Tooltip: ""
+	}
+
+	BolaTormentaItem: {
+		// DisplayName: Bola Tormenta Item
+		// Tooltip: ""
+	}
+
+	BovedaDelReyItem: {
+		// DisplayName: Boveda Del Rey Item
+		// Tooltip: ""
+	}
+
+	ClamorSeptimoItem: {
+		// DisplayName: Clamor Septimo Item
+		// Tooltip: ""
+	}
+
+	EscaleraBethelItem: {
+		// DisplayName: Escalera Bethel Item
+		// Tooltip: ""
+	}
+
+	FiloTreintaSolesItem: {
+		// DisplayName: Filo Treinta Soles Item
+		// Tooltip: ""
+	}
+
+	JuegoDelCazadorItem: {
+		// DisplayName: Juego Del Cazador Item
+		// Tooltip: ""
+	}
+
+	LanzaDolorItem: {
+		// DisplayName: Lanza Dolor Item
+		// Tooltip: ""
+	}
+
+	OndaDelAlbaItem: {
+		// DisplayName: Onda Del Alba Item
+		// Tooltip: ""
+	}
+
+	PurpuraImposibleItem: {
+		// DisplayName: Purpura Imposible Item
+		// Tooltip: ""
+	}
+
+	RayoVelozItem: {
+		// DisplayName: Rayo Veloz Item
+		// Tooltip: ""
+	}
+
+	SelloDelEscribaItem: {
+		// DisplayName: Sello Del Escriba Item
+		// Tooltip: ""
+	}
 }
 
 NPCs: {
@@ -4575,6 +4635,25 @@ Projectiles: {
 	// RunaFiguradaProjectile.DisplayName: Runa Figurada Projectile
 	// RunaPesadaProjectile.DisplayName: Runa Pesada Projectile
 	// SelloDeRunasProjectile.DisplayName: Sello De Runas Projectile
+	// BalanzaArcangelProjectile.DisplayName: Balanza Arcangel Projectile
+	// BolaTormentaProjectile.DisplayName: Bola Tormenta Projectile
+	// BovedaDelReyProjectile.DisplayName: Boveda Del Rey Projectile
+	// ClamorSeptimoProjectile.DisplayName: Clamor Septimo Projectile
+	// EscaleraBethelProjectile.DisplayName: Escalera Bethel Projectile
+	// ExplosionRayoProjectile.DisplayName: Explosion Rayo Projectile
+	// FiloTreintaSolesProjectile.DisplayName: Filo Treinta Soles Projectile
+	// LanzaDolorProjectile.DisplayName: Lanza Dolor Projectile
+	// OndaDelAlbaProjectile.DisplayName: Onda Del Alba Projectile
+	// PurpuraImposibleProjectile.DisplayName: Purpura Imposible Projectile
+	// RayoVelozProjectile.DisplayName: Rayo Veloz Projectile
+	// SelloDelEscribaProjectile.DisplayName: Sello Del Escriba Projectile
+	// SolCoronadoSForjaProjectile.DisplayName: Sol Coronado S Forja Projectile
+	// SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
+	// JuegoCazadorCargaProjectile.DisplayName: Juego Cazador Carga Projectile
+	// JuegoCazadorGolpeProjectile.DisplayName: Juego Cazador Golpe Projectile
+	// JuegoCazadorPapelProjectile.DisplayName: Juego Cazador Papel Projectile
+	// JuegoCazadorPiedraProjectile.DisplayName: Juego Cazador Piedra Projectile
+	// JuegoCazadorTijeraProjectile.DisplayName: Juego Cazador Tijera Projectile
 }
 
 Registro: {

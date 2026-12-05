@@ -428,11 +428,32 @@ namespace AethonMod.Content.NPCs
                 int nivel = Systems.DespertarGrimorio.NivelDe(presa);
                 int extra = System.Math.Max(0, System.Math.Min(nivel - 5, 10));
                 _mTentaculos = System.Math.Min(5 + extra, 10);
+                // v6.206 — LA CORONA VIEJA MUERE PRIMERO (la caza del arnés:
+                // el rugido de la fase 3 renacía la corona SIN matar las 7
+                // sombras que ya vivían → 12 vivas, pasado el tope de 10).
+                // La corona COMPLETA nace del rugido: las viejas se pliegan.
+                RecogerLaCoronaViva();
                 NacerTentaculos(presa, _mTentaculos);
                 // v6.203 — la corona completa se presenta ESTIRÁNDOSE
                 _mPaginaPendiente = true;
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
                 NPC.netUpdate = true;
+            }
+        }
+
+        /// <summary>v6.206 — EL PLEGADO DE LA CORONA VIVA: todas las
+        /// sombras del dios se recogen y mueren (el renacimiento del
+        /// rugido parte de CERO — el tope de 10 se respeta SIEMPRE).</summary>
+        private void RecogerLaCoronaViva()
+        {
+            if (!EsHost) return;
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile p = Main.projectile[i];
+                if (p == null || !p.active || p.type != tipo) continue;
+                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
+                    p.Kill();
             }
         }
 
@@ -1164,10 +1185,13 @@ namespace AethonMod.Content.NPCs
             if (_mPaso > 30 && _mPaso < 430)
             {
                 // el dios orbita a la presa mientras el haz barre
+                // v6.206 — LA ÓRBITA RESPETA LA LEY (la caza del arnés: corría
+                // a 55 px/t — FlotarHacia la acota a 17,5: el jugador puede
+                // CAMINAR más rápido que la órbita del dios y salir del haz)
                 _mAnguloEspiral += 0.012f;
                 Vector2 anillo = presa.Center + new Vector2(
                     System.MathF.Cos(_mAnguloEspiral), System.MathF.Sin(_mAnguloEspiral)) * 340f;
-                NPC.velocity = (anillo - NPC.Center) * 0.08f;
+                FlotarHacia(anillo, 0.08f, 0.12f);
                 // LAS RUNAS PESADAS que acompañan el trazado (cada 60 t)
                 if (EsHost && (_mPaso - 30) % 60 == 0)
                     for (int k = 0; k < 2; k++)
@@ -1487,7 +1511,12 @@ namespace AethonMod.Content.NPCs
             // miles de píxeles y cruzaba la pantalla de largo), y el tirón del
             // 18 % era un salto brusco si el dios venía de lejos. Nadie necesita
             // volver a más de 120 px por tick.
-            float velocidad = System.MathF.Min(presa.velocity.Length() * 2f + 6f, 60f);
+            // v6.206 — LA LEY TAMBIÉN EN EL RETORNO (la caza del arnés: el
+            // empujón de la visibilidad corría a 18,7 px/t — apenas encima
+            // del tope, pero el tope es el tope): el dios vuelve a la vista
+            // a lo sumo a VELOCIDAD_MAX (17,5) — vuelve, no teletransporta.
+            float velocidad = System.MathF.Min(
+                System.MathF.Min(presa.velocity.Length() * 2f + 6f, 60f), VELOCIDAD_MAX);
             Vector2 tiron = clavado - NPC.Center;
             float lejos = tiron.Length();
             // cerca: el 18 % del tirón (llega suave) · lejos: nunca más de 120 px
