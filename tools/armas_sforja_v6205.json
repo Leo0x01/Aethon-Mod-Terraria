@@ -1,0 +1,236 @@
+{
+ "SolCoronado": {
+  "efecto": "holy/sunburst",
+  "frames": 120,
+  "w": 128,
+  "h": 128,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   64,
+   64
+  ],
+  "hitbox": {
+   "x": 11,
+   "y": 14,
+   "ancho": 104,
+   "alto": 102
+  }
+ },
+ "RayoVeloz": {
+  "efecto": "projectiles/laser-bolt",
+  "frames": 15,
+  "w": 128,
+  "h": 32,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   108,
+   16
+  ],
+  "hitbox": {
+   "x": 14,
+   "y": 5,
+   "ancho": 107,
+   "alto": 23
+  }
+ },
+ "ExplosionRayo": {
+  "efecto": "explosions/small-explosion",
+  "frames": 163,
+  "w": 300,
+  "h": 240,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   150,
+   196
+  ],
+  "hitbox": {
+   "x": 43,
+   "y": 11,
+   "ancho": 224,
+   "alto": 228
+  }
+ },
+ "BolaTormenta": {
+  "efecto": "lightning/ball-lightning",
+  "frames": 120,
+  "w": 136,
+  "h": 104,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   68,
+   92
+  ],
+  "hitbox": {
+   "x": 4,
+   "y": 14,
+   "ancho": 116,
+   "alto": 88
+  }
+ },
+ "OndaDelAlba": {
+  "efecto": "arcane/arcane-beam",
+  "frames": 36,
+  "w": 264,
+  "h": 100,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   26,
+   84
+  ],
+  "hitbox": {
+   "x": 17,
+   "y": 11,
+   "ancho": 223,
+   "alto": 85
+  }
+ },
+ "ClamorSeptimo": {
+  "efecto": "explosions/barrel-explosion",
+  "frames": 157,
+  "w": 300,
+  "h": 240,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   150,
+   204
+  ],
+  "hitbox": {
+   "x": 20,
+   "y": 26,
+   "ancho": 262,
+   "alto": 209
+  }
+ },
+ "SelloDelEscriba": {
+  "efecto": "arcane/arcane-orb",
+  "frames": 72,
+  "w": 136,
+  "h": 112,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   68,
+   104
+  ],
+  "hitbox": {
+   "x": 30,
+   "y": 11,
+   "ancho": 76,
+   "alto": 99
+  }
+ },
+ "FiloTreintaSoles": {
+  "efecto": "melee/heavy-cleave",
+  "frames": 58,
+  "w": 208,
+  "h": 116,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   68,
+   96
+  ],
+  "hitbox": {
+   "x": 19,
+   "y": 11,
+   "ancho": 156,
+   "alto": 103
+  }
+ },
+ "BovedaDelRey": {
+  "efecto": "scifi/teleporter-pad",
+  "frames": 72,
+  "w": 96,
+  "h": 104,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   48,
+   92
+  ],
+  "hitbox": {
+   "x": 17,
+   "y": 14,
+   "ancho": 62,
+   "alto": 87
+  }
+ },
+ "EscaleraBethel": {
+  "efecto": "holy/holy-pillar",
+  "frames": 106,
+  "w": 192,
+  "h": 232,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   96,
+   204
+  ],
+  "hitbox": {
+   "x": 0,
+   "y": 0,
+   "ancho": 192,
+   "alto": 225
+  }
+ },
+ "LanzaDolor": {
+  "efecto": "projectiles/homing-missile",
+  "frames": 115,
+  "w": 248,
+  "h": 140,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   160,
+   120
+  ],
+  "hitbox": {
+   "x": 8,
+   "y": 1,
+   "ancho": 230,
+   "alto": 137
+  }
+ },
+ "PurpuraImposible": {
+  "efecto": "shadow/black-hole",
+  "frames": 120,
+  "w": 184,
+  "h": 132,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   92,
+   124
+  ],
+  "hitbox": {
+   "x": 16,
+   "y": 6,
+   "ancho": 157,
+   "alto": 122
+  }
+ },
+ "BalanzaArcangel": {
+  "efecto": "holy/blessing",
+  "frames": 90,
+  "w": 80,
+  "h": 128,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   40,
+   108
+  ],
+  "hitbox": {
+   "x": 16,
+   "y": 0,
+   "ancho": 47,
+   "alto": 120
+  }
+ }
+}
