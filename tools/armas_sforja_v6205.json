@@ -232,5 +232,95 @@
    "ancho": 47,
    "alto": 120
   }
+ },
+ "JuegoCazadorCarga": {
+  "efecto": "arcane/spell-charge",
+  "frames": 48,
+  "w": 120,
+  "h": 86,
+  "fps": 30,
+  "loop": true,
+  "pivote": [
+   44,
+   80
+  ],
+  "hitbox": {
+   "x": 0,
+   "y": 4,
+   "ancho": 105,
+   "alto": 80
+  }
+ },
+ "JuegoCazadorPiedra": {
+  "efecto": "moves/sword-combo",
+  "frames": 90,
+  "w": 264,
+  "h": 150,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   72,
+   130
+  ],
+  "hitbox": {
+   "x": 38,
+   "y": 40,
+   "ancho": 173,
+   "alto": 108
+  }
+ },
+ "JuegoCazadorTijera": {
+  "efecto": "melee/double-slash",
+  "frames": 25,
+  "w": 164,
+  "h": 108,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   44,
+   92
+  ],
+  "hitbox": {
+   "x": 42,
+   "y": 0,
+   "ancho": 84,
+   "alto": 105
+  }
+ },
+ "JuegoCazadorPapel": {
+  "efecto": "projectiles/magic-missile",
+  "frames": 58,
+  "w": 208,
+  "h": 112,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   24,
+   104
+  ],
+  "hitbox": {
+   "x": 6,
+   "y": 34,
+   "ancho": 169,
+   "alto": 75
+  }
+ },
+ "JuegoCazadorGolpe": {
+  "efecto": "explosions/small-explosion",
+  "frames": 163,
+  "w": 300,
+  "h": 240,
+  "fps": 30,
+  "loop": false,
+  "pivote": [
+   150,
+   196
+  ],
+  "hitbox": {
+   "x": 43,
+   "y": 11,
+   "ancho": 224,
+   "alto": 228
+  }
  }
 }
