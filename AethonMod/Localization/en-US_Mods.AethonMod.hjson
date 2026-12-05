@@ -2171,6 +2171,20 @@ Items: {
 			'''
 	}
 
+	BolsaArmasSForja: {
+		DisplayName: The SForge Bag
+		Tooltip:
+			'''
+			THE ELEVEN WEAPONS OF THE PIXELFX GALLERY AND THE HUNTER'S GAME:
+			the Swift Bolt, the Storm Ball, the Dawn Wave, the Seventh
+			Clamor, the Scribe's Seal, the Blade of Thirty Suns, the King's
+			Vault, Beth-El's Ladder, the Lance of Pain, the Impossible
+			Purple and the Archangel's Scales — plus Jajanken (Rock ·
+			Scissors · Paper: the charge picks the gesture).
+			IT DROPS WHEN YOU ENTER THE WORLD — and if you lose it, it drops again.
+			'''
+	}
+
 	CetroDagasEterno: {
 		DisplayName: Scepter of the Eternal Daggers
 		Tooltip:

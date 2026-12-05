@@ -1171,4 +1171,46 @@ namespace AethonMod.Content.Items.Bolsas
             return l;
         }
     }
+
+    // ════════════════════════════════════════════════════════════════
+    //  v6.207 — LA BOLSA DE LAS ARMAS DE LA SFORGA (la petición: «las 11
+    //  armas deben ser entregadas al jugador en una bolsa apenas entra
+    //  al mundo»). LAS ONCE de la v6.205 + EL JAJANKEN de la v6.206 (la
+    //  docena de la galería pixelfx — la bolsa las entrega TODAS). La
+    //  LLEGADA la hace PortadorDeLaSForja (Players/): cae al entrar.
+    // ════════════════════════════════════════════════════════════════
+    public class BolsaArmasSForja : BolsaCategoria
+    {
+        protected override string Titulo => "La Bolsa de la SForja";
+
+        protected override string NombreCorto => "Bolsa de la SForja";
+
+        protected override Color ColorFiesta => new Color(255, 214, 120);
+
+        protected override string Nota => "Las once armas de la galería pixelfx y el Juego del Cazador — el arte que nace de la forja";
+
+        protected override List<(int tipo, int pila)> Contenido()
+        {
+            var l = new List<(int, int)>();
+            // LAS ONCE (v6.205 — las recetas temáticas de la v6.206 las
+            // forjan con fragmentos lunares, pero LA BOLSA LAS ENTREGA:
+            // el arsenal llega al entrar al mundo, la forja es para las
+            // que se pierdan o para los personajes que empiezan otra vez)
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.RayoVelozItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.BolaTormentaItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.OndaDelAlbaItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.ClamorSeptimoItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.SelloDelEscribaItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.FiloTreintaSolesItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.BovedaDelReyItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.EscaleraBethelItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.LanzaDolorItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.PurpuraImposibleItem>(), 1));
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.BalanzaArcangelItem>(), 1));
+            // LA DOCENA — EL JUEGO DEL CAZADOR (v6.206): el Jajanken viaja
+            // en la misma bolsa (misma galería, misma forja).
+            l.Add((ModContent.ItemType<Weapons.ArmasSForja.JuegoDelCazadorItem>(), 1));
+            return l;
+        }
+    }
 }
