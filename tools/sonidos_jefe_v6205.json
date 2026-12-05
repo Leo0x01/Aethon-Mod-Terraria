@@ -1,0 +1,270 @@
+[
+ {
+  "archivo": "Sellado_Rugido.ogg",
+  "acto": "t = 0,50 · el rugido del sello",
+  "qc": {
+   "ruta": "/home/z/my-project/mod/tools/../AethonMod/Content/Sounds/Sellado_Rugido.ogg",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 1.6,
+    "pico_db": -6.17,
+    "recortes": 0,
+    "dc": 0.0008,
+    "clic_inicio": 0.0001,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -63.5,
+    "rms_db": -14.76,
+    "cresta_db": 8.59,
+    "ataque_s": 0.442,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0002,
+    "tono_puro_db": 16.6,
+    "tono_puro_hz": 1345.8,
+    "tono_puro_t": 0.511,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2082,
+    "centroide_final_hz": 358,
+    "correlacion_estereo": 0.247
+   },
+   "actos": [
+    {
+     "t": 0.5,
+     "etiqueta": "rugido",
+     "tipo": "ataque",
+     "subida": 0.0384,
+     "ok": true
+    }
+   ]
+  }
+ },
+ {
+  "archivo": "Sellado_PaginaGira.ogg",
+  "acto": "la página giratoria (el molino)",
+  "qc": {
+   "ruta": "/home/z/my-project/mod/tools/../AethonMod/Content/Sounds/Sellado_PaginaGira.ogg",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 1.8,
+    "pico_db": -8.88,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0001,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -87.5,
+    "rms_db": -26.59,
+    "cresta_db": 17.71,
+    "ataque_s": 0.8191,
+    "hueco_interior_s": 0.023,
+    "agudos_ratio": 0.0761,
+    "tono_puro_db": 14.0,
+    "tono_puro_hz": 1055.1,
+    "tono_puro_t": 1.068,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 9840,
+    "centroide_final_hz": 10309,
+    "correlacion_estereo": -0.145
+   },
+   "actos": [
+    {
+     "t": 0.1,
+     "etiqueta": "primer crujido",
+     "tipo": "ataque",
+     "subida": 0.0251,
+     "ok": true
+    },
+    {
+     "t": 1.52,
+     "etiqueta": "para",
+     "tipo": "ataque",
+     "subida": 0.034,
+     "ok": true
+    }
+   ]
+  }
+ },
+ {
+  "archivo": "Sellado_EstrellaSol.ogg",
+  "acto": "t = 0,12 · el sol invocado estrella",
+  "qc": {
+   "ruta": "/home/z/my-project/mod/tools/../AethonMod/Content/Sounds/Sellado_EstrellaSol.ogg",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 0.697,
+    "pico_db": -6.59,
+    "recortes": 0,
+    "dc": 0.0002,
+    "clic_inicio": 0.0003,
+    "clic_fin": 0.0003,
+    "fundido_fin_db": -62.5,
+    "rms_db": -19.51,
+    "cresta_db": 12.92,
+    "ataque_s": 0.1596,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0053,
+    "tono_puro_db": 60.4,
+    "tono_puro_hz": 1044.4,
+    "tono_puro_t": 0.325,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 6441,
+    "centroide_final_hz": 1215,
+    "correlacion_estereo": 0.398
+   },
+   "actos": [
+    {
+     "t": 0.12,
+     "etiqueta": "estalla",
+     "tipo": "ataque",
+     "subida": 0.0625,
+     "ok": true
+    }
+   ]
+  }
+ },
+ {
+  "archivo": "Sellado_Teletransporte.ogg",
+  "acto": "dissolve → vacío → restallo",
+  "qc": {
+   "ruta": "/home/z/my-project/mod/tools/../AethonMod/Content/Sounds/Sellado_Teletransporte.ogg",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 0.547,
+    "pico_db": -7.76,
+    "recortes": 0,
+    "dc": 0.0005,
+    "clic_inicio": 0.0039,
+    "clic_fin": 0.001,
+    "fundido_fin_db": -51.0,
+    "rms_db": -21.4,
+    "cresta_db": 13.65,
+    "ataque_s": 0.2474,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0009,
+    "tono_puro_db": 62.1,
+    "tono_puro_hz": 4188.2,
+    "tono_puro_t": 0.418,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 845,
+    "centroide_final_hz": 2805,
+    "correlacion_estereo": 0.996
+   },
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "dissolve",
+     "tipo": "ataque",
+     "subida": 0.0181,
+     "ok": true
+    },
+    {
+     "t": 0.34,
+     "etiqueta": "reaparece",
+     "tipo": "ataque",
+     "subida": 0.0116,
+     "ok": true
+    }
+   ]
+  }
+ },
+ {
+  "archivo": "Sellado_LatigazoDoble.ogg",
+  "acto": "t = 0 y 0,32 · vuelta y vuelta",
+  "qc": {
+   "ruta": "/home/z/my-project/mod/tools/../AethonMod/Content/Sounds/Sellado_LatigazoDoble.ogg",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 0.597,
+    "pico_db": -7.92,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.002,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -92.9,
+    "rms_db": -21.73,
+    "cresta_db": 13.81,
+    "ataque_s": 0.007,
+    "hueco_interior_s": 0.06,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 16.9,
+    "tono_puro_hz": 753.7,
+    "tono_puro_t": 0.093,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 804,
+    "centroide_final_hz": 1079,
+    "correlacion_estereo": 0.935
+   },
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "latigazo 1",
+     "tipo": "ataque",
+     "subida": 0.0454,
+     "ok": true
+    },
+    {
+     "t": 0.32,
+     "etiqueta": "latigazo 2",
+     "tipo": "ataque",
+     "subida": 0.0452,
+     "ok": true
+    }
+   ]
+  }
+ },
+ {
+  "archivo": "Sellado_SombrasNacen.ogg",
+  "acto": "t = 0,55 · la corona despierta",
+  "qc": {
+   "ruta": "/home/z/my-project/mod/tools/../AethonMod/Content/Sounds/Sellado_SombrasNacen.ogg",
+   "ok": true,
+   "fallos": [],
+   "avisos": [],
+   "medidas": {
+    "duracion": 1.1,
+    "pico_db": -7.42,
+    "recortes": 0,
+    "dc": 0.0006,
+    "clic_inicio": 0.0004,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -84.1,
+    "rms_db": -17.8,
+    "cresta_db": 10.38,
+    "ataque_s": 0.4879,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 58.3,
+    "tono_puro_hz": 2024.1,
+    "tono_puro_t": 0.789,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 313,
+    "centroide_final_hz": 684,
+    "correlacion_estereo": 0.32
+   },
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "pulsos",
+     "tipo": "ataque",
+     "subida": 0.0119,
+     "ok": true
+    },
+    {
+     "t": 0.55,
+     "etiqueta": "nacen",
+     "tipo": "ataque",
+     "subida": 0.053,
+     "ok": true
+    }
+   ]
+  }
+ }
+]

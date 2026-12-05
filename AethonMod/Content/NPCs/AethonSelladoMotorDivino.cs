@@ -122,6 +122,7 @@ namespace AethonMod.Content.NPCs
         private const byte A_PAGINA_GIRATORIA = 15;    // v6.203
         private const byte A_PORTAL_TRIO = 16;         // v6.203
         private const byte A_HIJAS_DE_LA_CORONA = 17;  // v6.203
+        private const byte A_JUICIO_SOLAR = 18;        // v6.205: los soles del grimorio llueven
 
         // ── EL RUNARIO (los tintes y los alfabetos de la familia de runas) ──
         private const byte RUNA_ORO = Sello.RunarioDelSello.TINTE_ORO;
@@ -165,6 +166,44 @@ namespace AethonMod.Content.NPCs
         public static int RugidoSelladoActivo;
 
         private static bool EsHost => Main.netMode != NetmodeID.MultiplayerClient;
+
+        /// <summary>v6.205 — EL SONIDO DEL DIOS: los SFX nuevos de la casa
+        /// (Sellado_Rugido · Sellado_PaginaGira · Sellado_EstrellaSol ·
+        /// Sellado_Teletransporte · Sellado_LatigazoDoble ·
+        /// Sellado_SombrasNacen — tools/sonidos_jefe_v6205.py) con la
+        /// etiqueta de la casa (MaxInstances 1: nunca se apilan). `pitch`
+        /// opcional para variar el gesto sin clonar el archivo.</summary>
+        private void SonarJefe(string nombre, float volumen = 0.85f, float pitch = 0f)
+        {
+            if (Main.dedServ) return;
+            Terraria.Audio.SoundEngine.PlaySound(
+                new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/" + nombre)
+                { Volume = volumen, MaxInstances = 1, Pitch = pitch }, NPC.Center);
+        }
+
+        // ── v6.205 — LA LEY DE LA DISTANCIA (la carta: «aethon sellado
+        //    tambien debe moverse un poco mas lento que el jugador para
+        //    que el jugador pueda esquivar sus tentaculos si es que se
+        //    acerca mucho a él»): TODAS las persecuciones del dios están
+        //    acotadas por EL PASO DEL HOMBRE — nunca persigue a más de
+        //    VELOCIDAD_MAX (px/t): un jugador con botas corriendo lo
+        //    deja atrás SIEMPRE. La aceleración también se suavizó: el
+        //    dios es una torre que flota, no un dardo. ──
+        private const float VELOCIDAD_MAX = 17.5f;   // el jugador con botas ~21-24 px/t: SIEMPRE más rápido
+        private const float ACELERACION_MAX = 0.55f;
+
+        /// <summary>v6.205 — EL PASO ACOTADO: mueve al dios hacia su puesto
+        /// con la aceleración suave y el tope de la casa. Sustituye a los
+        /// Lerp((puesto - Center) * k) directos: mismo gesto, PERO el dios
+        /// nunca supera al corredor.</summary>
+        private void FlotarHacia(Vector2 puesto, float tirón = 0.06f, float mezcla = 0.12f)
+        {
+            Vector2 deseo = (puesto - NPC.Center) * tirón;
+            NPC.velocity = Vector2.Lerp(NPC.velocity, deseo, mezcla);
+            // LA LEY: el tope de velocidad del dios (esquivable SIEMPRE)
+            if (NPC.velocity.LengthSquared() > VELOCIDAD_MAX * VELOCIDAD_MAX)
+                NPC.velocity = Vector2.Normalize(NPC.velocity) * VELOCIDAD_MAX;
+        }
 
         // ── LA VIDA (la tabla de la casa — la carta v6.202: «a ese cálculo
         //    sumale 10000000 de vida y el resultado final lo multiplicas
@@ -243,6 +282,7 @@ namespace AethonMod.Content.NPCs
                 case A_PAGINA_GIRATORIA: PasoPaginaGiratoria(presa); break;
                 case A_PORTAL_TRIO: PasoPortalTrio(presa); break;
                 case A_HIJAS_DE_LA_CORONA: PasoHijasDeLaCorona(presa); break;
+                case A_JUICIO_SOLAR: PasoJuicioSolar(presa); break;    // v6.205: los soles del arsenal
                 case A_REPOSO: PasoReposo(presa); break;
             }
             _mPaso++;
@@ -291,11 +331,12 @@ namespace AethonMod.Content.NPCs
                         ? new byte[] { A_LANZAS_PREDICTIVAS, A_LETRAS_CAZADORAS, A_ESPIRAL_DE_LETRAS, A_OJOS_DEL_SELLO,
                             A_LLUVIA_DE_RUNAS, A_CINCO_EMBESTIDAS, A_JAULA_Y_HAZ, A_BULLET_ESTRELLA,
                             A_TENTACULOS_CIERRAN, A_ESPIRAL_INVERTIDA, A_ANILLOS_RUNICOS, A_TELEPORT_DASH,
-                            A_PALABRAS_CORTADAS, A_PAGINA_GIRATORIA, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA }
+                            A_PALABRAS_CORTADAS, A_PAGINA_GIRATORIA, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
+                            A_JUICIO_SOLAR }
                         : new byte[] { A_LANZAS_PREDICTIVAS, A_LETRAS_CAZADORAS, A_ESPIRAL_DE_LETRAS, A_OJOS_DEL_SELLO,
                             A_LLUVIA_DE_RUNAS, A_CINCO_EMBESTIDAS, A_JAULA_Y_HAZ, A_BULLET_ESTRELLA,
                             A_ESPIRAL_INVERTIDA, A_ANILLOS_RUNICOS, A_TELEPORT_DASH,
-                            A_PALABRAS_CORTADAS, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA };
+                            A_PALABRAS_CORTADAS, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA, A_JUICIO_SOLAR };
                 }
                 else
                 {
@@ -306,9 +347,11 @@ namespace AethonMod.Content.NPCs
                     pool = _mTentaculos > 0
                         ? new byte[] { A_CINCO_EMBESTIDAS, A_BULLET_ESTRELLA, A_ANILLOS_RUNICOS,
                             A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA,
-                            A_TENTACULOS_CIERRAN, A_PAGINA_GIRATORIA, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA }
+                            A_TENTACULOS_CIERRAN, A_PAGINA_GIRATORIA, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
+                            A_JUICIO_SOLAR }
                         : new byte[] { A_CINCO_EMBESTIDAS, A_BULLET_ESTRELLA, A_ANILLOS_RUNICOS,
-                            A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA, A_PORTAL_TRIO };
+                            A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA,
+                            A_PORTAL_TRIO, A_JUICIO_SOLAR };
                 }
                 // v6.203 — LA PRESENTACIÓN DE LA CORONA: el primer ataque tras
                 // nacer (o renacer) las sombras es LA PÁGINA GIRATORIA — la
@@ -359,6 +402,7 @@ namespace AethonMod.Content.NPCs
             {
                 // EL 33%: EL RUGIDO (3 s) — al terminar nacen TODOS
                 _mRugido = 180;
+                SonarJefe("Sellado_Rugido", 1.0f);   // v6.205: el rugido del sello con SU SFX
             }
         }
 
@@ -378,9 +422,12 @@ namespace AethonMod.Content.NPCs
             if (_mRugido == 0)
             {
                 // AL TERMINAR: todos los tentáculos desbloqueados (la carta)
+                // v6.205 — EL TOPE DE 10 (la carta: «limita el numero maximo
+                // a 10»): el despertar sigue sumando, pero la corona NUNCA
+                // pasa de 10 sombras (NacerTentaculos también lo acota).
                 int nivel = Systems.DespertarGrimorio.NivelDe(presa);
                 int extra = System.Math.Max(0, System.Math.Min(nivel - 5, 10));
-                _mTentaculos = 5 + extra;
+                _mTentaculos = System.Math.Min(5 + extra, 10);
                 NacerTentaculos(presa, _mTentaculos);
                 // v6.203 — la corona completa se presenta ESTIRÁNDOSE
                 _mPaginaPendiente = true;
@@ -396,6 +443,9 @@ namespace AethonMod.Content.NPCs
         private void NacerTentaculos(Player presa, int cuantos)
         {
             if (!EsHost) return;
+            // v6.205 — EL TOPE DE LA CORONA (la carta: «limita el numero
+            // maximo a 10»): la corona del dios JAMÁS pasa de 10 sombras.
+            cuantos = System.Math.Min(cuantos, 10);
             // v6.202 — LA SOMBRA DE LA PÁGINA DEL JEFE (la carta): los tentáculos
             // del dios son LA COPIA del proyectil del arma (misma piel: la masa
             // lisa y la bruma de la página) adaptada al jefe — sin tocar al arma.
@@ -415,6 +465,8 @@ namespace AethonMod.Content.NPCs
                     Main.projectile[idx].netUpdate = true;
                 }
             }
+            if (cuantos > 0)
+                SonarJefe("Sellado_SombrasNacen", 0.85f);   // v6.205: la corona despierta con su SFX
         }
 
         private void DirigirTentaculos(Player presa)
@@ -437,8 +489,11 @@ namespace AethonMod.Content.NPCs
         }
 
         // ── LAS ÓRDENES DE LA CORONA (v6.203): el dios manda sobre sus sombras ──
-        /// <summary>Todas las sombras del dios se LANZAN a la vez (el latigazo en hélice).</summary>
-        private void OrdenarLatigazo()
+        /// <summary>v6.205 — LA COREOGRAFÍA: el latigazo puede ser de TODA
+        /// la corona (sin filtro) o de UNA PARTE (desde/paso: la mitad que
+        /// muerde primero, la otra que vuelve). Los tres tiempos de
+        /// PasoTentaculosCierran lo usan: látigo → vuelta → el final.</summary>
+        private void OrdenarLatigazo(int desde = 0, int paso = 1)
         {
             int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -446,7 +501,8 @@ namespace AethonMod.Content.NPCs
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active || p.type != tipo) continue;
                 if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
-                    sombra.LanzarLatigazo();
+                    if (paso <= 1 || (sombra.Indice - desde) % paso == 0)
+                        sombra.LanzarLatigazo();
             }
         }
 
@@ -619,7 +675,7 @@ namespace AethonMod.Content.NPCs
         {
             Vector2 puesto = presa.Center + new Vector2(
                 System.MathF.Sin(Main.GlobalTimeWrappedHourly * 0.6f) * 180f, -280f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.06f, 0.15f);
+            FlotarHacia(puesto, 0.06f, 0.15f);   // v6.205: el paso acotado (esquivable)
             if (_mPaso >= (_mFaseVida >= 3 ? 32 : 48)) SiguienteAtaque(presa);
         }
 
@@ -650,7 +706,7 @@ namespace AethonMod.Content.NPCs
             if (_mPaso > 8)
             {
                 Vector2 puesto = presa.Center + new Vector2(NPC.Center.X < presa.Center.X ? -400f : 400f, -200f);
-                NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.07f, 0.10f);
+                FlotarHacia(puesto, 0.07f, 0.10f);   // v6.205: el paso acotado (esquivable)
             }
             if (_mPaso >= 150) SiguienteAtaque(presa);
         }
@@ -674,7 +730,7 @@ namespace AethonMod.Content.NPCs
         {
             Vector2 puesto = presa.Center + new Vector2(
                 NPC.Center.X < presa.Center.X ? -440f : 440f, -150f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.07f, 0.12f);
+            FlotarHacia(puesto, 0.07f, 0.12f);   // v6.205: el paso acotado (esquivable)
             int cada = _mFaseVida >= 3 ? 28 : 36;
             const int rafagas = 4;
             if (_mPaso > 20 && _mPaso < 20 + cada * rafagas && (_mPaso - 20) % cada == 0)
@@ -722,7 +778,7 @@ namespace AethonMod.Content.NPCs
         private void PasoOjosDelSello(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(0f, -340f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.12f);
+            FlotarHacia(puesto, 0.08f, 0.12f);   // v6.205: el paso acotado (esquivable)
             if (_mPaso == 14 && EsHost)
             {
                 int cuantos = _mFaseVida >= 3 ? 4 : _mFaseVida == 2 ? 3 : 2;
@@ -763,7 +819,7 @@ namespace AethonMod.Content.NPCs
         private void PasoLluviaDeRunas(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(-230f * NPC.direction, -240f);
-            if (_mPaso < 34) NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.09f, 0.15f);
+            if (_mPaso < 34) FlotarHacia(puesto, 0.09f, 0.15f);   // v6.205: el paso acotado (esquivable)
             else NPC.velocity *= 0.96f;
             int cada = _mFaseVida >= 3 ? 4 : 6;
             if (_mPaso > 34 && _mPaso < 118 && (_mPaso - 34) % cada == 0)
@@ -810,8 +866,11 @@ namespace AethonMod.Content.NPCs
             else if (t == telegrafo)
             {
                 Vector2 rumbo = (_mPuntoFuturo - NPC.Center).SafeNormalize(Vector2.UnitX);
-                NPC.velocity = rumbo * (_mFaseVida >= 3 ? 32f : 25f);
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.ForceRoarPitched.WithPitchOffset(-0.3f), NPC.Center);
+                // v6.205 — LA EMBESTIDA TAMBIÉN RESPETA LA LEY: 32/25 px/t
+                // pasaba al corredor con botas; 16/13 lo mantiene letal de
+                // cerca pero ESQUIVABLE de lejos (la carta de la distancia).
+                NPC.velocity = rumbo * (_mFaseVida >= 3 ? 16f : 13f);
+                SonarJefe("Sellado_LatigazoDoble", 0.55f, pitch: 0.3f);
             }
             else if (t < duracion)
             {
@@ -910,23 +969,95 @@ namespace AethonMod.Content.NPCs
 
         // ── LOS TENTÁCULOS CIERRAN (la carta): la corona se lanza en
         //    hélice sobre la presa, con la lluvia de runas que acompaña ──
+        // v6.205 — LA COREOGRAFÍA DEL LÁTIGO (la carta: «tienes que crear
+        // una coreografia para sus tentaculos sombra de la pagina ya que
+        // debe atacar con ellos como si fueran latigos»): el ataque ya no
+        // es UN latigazo seco — son TRES TIEMPOS de látigo encadenados con
+        // su propio SFX (Sellado_LatigazoDoble: vuelta y vuelta):
+        //   t=30  EL PRIMER LÁTIGO (mitad de la corona, hélice)
+        //   t=62  LA VUELTA (la hélice gira al otro lado: pan invertido)
+        //   t=94  EL LÁTIGO FINAL (la corona COMPLETA, más rápido)
+        // y la lluvia violeta acompaña cada tiempo. El dios se queda a
+        // media distancia mirando: el látigo es el que muerde.
         private void PasoTentaculosCierran(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(0f, -300f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.15f);
+            FlotarHacia(puesto, 0.08f, 0.15f);   // v6.205: el paso acotado (esquivable)
             if (_mPaso == 30 && EsHost)
             {
-                // EL LATIGAZO EN HÉLICE: todas las sombras de la página a la vez
-                OrdenarLatigazo();
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.35f), NPC.Center);
-                // y la lluvia violeta que acompaña
+                // TIEMPO 1 — EL PRIMER LÁTIGO: la mitad de la corona
+                OrdenarLatigazo(0, 2);
+                SonarJefe("Sellado_LatigazoDoble", 0.9f);
                 for (int k = 0; k < 8; k++)
                 {
                     float ang = k * MathHelper.TwoPi / 8;
                     Letra(NPC.Center, ang.ToRotationVector2() * 7f, 0.5f, RUNA_VIOLETA, 1.1f, 0.02f, GLIFO_ABISMO);
                 }
             }
-            if (_mPaso >= 120) SiguienteAtaque(presa);
+            if (_mPaso == 62 && EsHost)
+            {
+                // TIEMPO 2 — LA VUELTA: la otra mitad, el pan invertido
+                OrdenarLatigazo(1, 2);
+                SonarJefe("Sellado_Latigazo", 0.8f, pitch: -0.25f);
+                for (int k = 0; k < 6; k++)
+                {
+                    float ang = k * MathHelper.TwoPi / 6 + 0.4f;
+                    Letra(NPC.Center, ang.ToRotationVector2() * 6f, 0.45f, RUNA_VIOLETA, 1.0f, -0.02f, GLIFO_ABISMO);
+                }
+            }
+            if (_mPaso == 94 && EsHost)
+            {
+                // TIEMPO 3 — EL LÁTIGO FINAL: la corona completa, veloz
+                OrdenarLatigazo();
+                SonarJefe("Sellado_LatigazoDoble", 1.0f, pitch: 0.12f);
+                for (int k = 0; k < 10; k++)
+                {
+                    float ang = k * MathHelper.TwoPi / 10;
+                    Letra(NPC.Center, ang.ToRotationVector2() * 8.5f, 0.55f, RUNA_VIOLETA, 1.15f, 0.015f, GLIFO_ABISMO);
+                }
+            }
+            if (_mPaso >= 150) SiguienteAtaque(presa);
+        }
+
+        // ── EL JUICIO SOLAR (v6.205 — la carta: «intentar mejorar aun mas
+        //    la coreografia añadiendo tambien parte del arsenal del
+        //    grimorio del eterno como son los soles»): el dios roba EL SOL
+        //    DEL ARSENAL (el del arma sellada: el disco de oro con su
+        //    corona de lazos) y lo hace llover: 3/4/5 soles nacen en lo
+        //    alto sobre el FUTURO de la presa (la predicción de la casa),
+        //    cuelgan TELEGRafiando 36 t (el aviso honesto: el disco crece
+        //    y la corona se dibuja) y ESTALLAN al clavarse en el suelo —
+        //    la onda de choque dorada + el destello + el SFX propio
+        //    (Sellado_EstrellaSol). La lluvia de runas solares acompaña
+        //    entre sol y sol (el rocío del juicio). ──
+        private void PasoJuicioSolar(Player presa)
+        {
+            int cuantos = _mFaseVida >= 3 ? 5 : _mFaseVida == 2 ? 4 : 3;
+            // el dios se echa atrás y alza la mirada: los soles caen del cielo
+            Vector2 puesto = presa.Center + new Vector2(
+                NPC.Center.X < presa.Center.X ? -380f : 380f, -320f);
+            FlotarHacia(puesto, 0.06f, 0.12f);   // v6.205: el paso acotado (esquivable)
+            if (_mPaso == 12)
+                SonarJefe("Sellado_Rugido", 0.7f, pitch: 0.35f);   // la orden del dios
+            // UN SOL cada 26 t, el primero a los 20
+            if (_mPaso >= 20 && _mPaso < 20 + cuantos * 26 && (_mPaso - 20) % 26 == 0 && EsHost)
+            {
+                int cual = (_mPaso - 20) / 26;
+                // nace SOBRE el futuro de la presa (la predicción a 40 t:
+                // hay que MOVERSE para no recibir el estrellamiento)
+                Vector2 cuna = Prediccion(presa, 40f + cual * 8f) + new Vector2(
+                    (cual % 2 == 0 ? -1f : 1f) * 60f * cual, -520f);
+                Parir<Sello.SolDelJuicioProjectile>(cuna, Vector2.UnitY * 13f, DañoDivino(0.85f));
+            }
+            // EL ROCÍO: runas solares entre sol y sol
+            if (_mPaso >= 34 && _mPaso < 20 + cuantos * 26 && (_mPaso - 34) % 26 == 0 && EsHost)
+            {
+                float ang = (presa.Center - NPC.Center).ToRotation();
+                for (int k = -1; k <= 1; k++)
+                    Letra(NPC.Center, (ang + k * 0.22f).ToRotationVector2() * 7.5f, 0.4f,
+                        RUNA_ORO, 1.0f, 0.018f, GLIFO_SOLAR);
+            }
+            if (_mPaso >= 190) SiguienteAtaque(presa);
         }
 
         // ── LA ESPIRAL INVERTIDA (v6.203 — la carta: «otros en forma de
@@ -995,6 +1126,7 @@ namespace AethonMod.Content.NPCs
                 _mPuntoFuturo = Prediccion(presa, 18f);
                 NPC.velocity = Vector2.Zero;
                 NPC.netUpdate = true;
+                SonarJefe("Sellado_Teletransporte", 0.9f);   // v6.205: dissolve → vacío → restallo
             }
             else if (_mPaso < telegrafo)
             {
@@ -1003,8 +1135,9 @@ namespace AethonMod.Content.NPCs
             else if (_mPaso == telegrafo)
             {
                 Vector2 rumbo = (_mPuntoFuturo - NPC.Center).SafeNormalize(Vector2.UnitX);
-                NPC.velocity = rumbo * 34f;
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.ForceRoarPitched.WithPitchOffset(-0.45f), NPC.Center);
+                // v6.205 — la embestida del teleport también acotada (la ley)
+                NPC.velocity = rumbo * 17.5f;
+                SonarJefe("Sellado_LatigazoDoble", 0.6f, pitch: 0.35f);
             }
             else
             {
@@ -1071,7 +1204,7 @@ namespace AethonMod.Content.NPCs
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.6f), NPC.Center);
             }
             Vector2 puesto = presa.Center + new Vector2(NPC.Center.X < presa.Center.X ? -380f : 380f, -260f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.12f);
+            FlotarHacia(puesto, 0.08f, 0.12f);   // v6.205: el paso acotado (esquivable)
             if (_mPaso >= 130) SiguienteAtaque(presa);
         }
 
@@ -1098,11 +1231,11 @@ namespace AethonMod.Content.NPCs
             const int cada = 55;
             const int final = 405;      // la espiral invertida termina de cerrar aquí
             Vector2 puesto = presa.Center + new Vector2(0f, -300f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.12f);
+            FlotarHacia(puesto, 0.08f, 0.12f);   // v6.205: el paso acotado (esquivable)
             if (_mPaso == 0 && EsHost)
             {
                 EstirarLasSombras(600f);
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar.WithPitchOffset(0.25f).WithVolumeScale(0.45f), NPC.Center);
+                SonarJefe("Sellado_PaginaGira", 0.9f);   // v6.205: el molino de sombras con su SFX
                 NPC.netUpdate = true;
             }
             if (_mPaso == arranque + final && EsHost)
@@ -1193,7 +1326,7 @@ namespace AethonMod.Content.NPCs
         private void PasoPortalTrio(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(NPC.Center.X < presa.Center.X ? -420f : 420f, -220f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.07f, 0.12f);
+            FlotarHacia(puesto, 0.07f, 0.12f);   // v6.205: el paso acotado (esquivable)
             if (_mPaso == 20 && EsHost)
             {
                 float giro0 = Main.rand.NextFloat(MathHelper.TwoPi);
@@ -1213,7 +1346,7 @@ namespace AethonMod.Content.NPCs
         private void PasoHijasDeLaCorona(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(0f, -340f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (puesto - NPC.Center) * 0.08f, 0.12f);
+            FlotarHacia(puesto, 0.08f, 0.12f);   // v6.205: el paso acotado (esquivable)
             int cuantas = _mFaseVida >= 3 ? 5 : _mFaseVida == 2 ? 3 : 2;
             if (_mPaso >= 20 && _mPaso < 20 + cuantas * 12 && (_mPaso - 20) % 12 == 0 && EsHost)
             {

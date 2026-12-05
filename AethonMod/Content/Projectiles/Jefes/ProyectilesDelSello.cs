@@ -1592,4 +1592,157 @@ namespace AethonMod.Content.Projectiles.Jefes
         public override void SendExtraAI(BinaryWriter writer) { base.SendExtraAI(writer); writer.Write(Angulo0); }
         public override void ReceiveExtraAI(BinaryReader reader) { base.ReceiveExtraAI(reader); Angulo0 = reader.ReadSingle(); }
     }
+
+    // ═══════════════════════════════════════════════════
+    //  EL SOL DEL JUICIO (v6.205) — el dios roba EL SOL DEL ARSENAL del
+    //  grimorio (el del arma sellada: el disco de oro con SU corona de
+    //  lazos) y lo hace LLOVER sobre la presa (A_JUICIO_SOLAR — la carta:
+    //  «añadiendo tambien parte del arsenal del grimorio del eterno como
+    //  son los soles»). Nace en lo alto sobre el FUTURO de la presa,
+    //  cae vertical, telegrafía con su corona dibujándose y ESTRELLA al
+    //  clavarse: la onda de choque dorada + el destello + las runas
+    //  solares del rocío. El dibujo es EL SOL DE LA CASA: disco núcleo
+    //  (blanco-dorado), la corona de lazos que gira lento y el halo que
+    //  respira — 100% procedural, determinista (Semilla, cero Main.rand).
+    // ═══════════════════════════════════════════════════
+    public class SolDelJuicioProjectile : ProyectilDelSello
+    {
+        private bool Estrella => Projectile.localAI[0] > 0f;
+
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Projectile.width = 44;
+            Projectile.height = 44;
+            Projectile.timeLeft = 260;
+        }
+
+        public override void AI()
+        {
+            try
+            {
+                NPC dios = Dios;
+                if (dios == null || !dios.active || dios.life <= 0) { Projectile.Kill(); return; }
+                if (!LlevaElReloj) return;
+                if (Estrella)
+                {
+                    Projectile.velocity *= 0.86f;
+                    Projectile.localAI[0] += 1f;
+                    if (Projectile.localAI[0] >= 16f) Projectile.Kill();
+                    return;
+                }
+                Latir(4);
+                // LA CAÍDA: vertical y ganando peso (la gravedad del juicio)
+                Projectile.velocity.Y = MathHelper.Clamp(Projectile.velocity.Y + 0.22f, 8f, 15.5f);
+                Projectile.velocity.X *= 0.985f;
+                // EL SUELO o el borde: ESTRELLA (Presa puede ser null — el
+                // mundo basta)
+                Player presa = Presa;
+                float suelo = (presa != null ? presa.Center.Y : Projectile.Center.Y) + 480f;
+                if (Projectile.Center.Y >= suelo ||
+                    Collision.SolidCollision(Projectile.Center - new Vector2(10f, 10f), 20, 20) ||
+                    EsBordeDelMundo())
+                    Detonar();
+            }
+            catch (Exception exRegistro)
+            { Registro.Fallo("SolDelJuicio", exRegistro); }
+        }
+
+        private void Detonar()
+        {
+            if (Estrella) return;
+            Projectile.localAI[0] = 1f;
+            int dañoRocío = (int)(Projectile.damage * 0.55f) + 1;
+            Projectile.damage = 0;
+            Projectile.hostile = false;         // el estallido es LUZ: el rocío muerde
+            if (!Main.dedServ)
+            {
+                Terraria.Audio.SoundEngine.PlaySound(new Terraria.Audio.SoundStyle(
+                    "AethonMod/Content/Sounds/Sellado_EstrellaSol")
+                { Volume = 0.85f, MaxInstances = 2 }, Projectile.Center);
+                global::AethonMod.Content.VFX.Pantalla.Sacudir(5f, 0.4f, "Sellado-juicio-solar");
+            }
+            // EL ROCÍO DEL JUICIO: 9 runas solares en abanico
+            if (LlevaElReloj)
+            {
+                int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
+                float base0 = VFXCore.Hash01(Projectile.whoAmI, 7, 21) * MathHelper.TwoPi;
+                for (int k = 0; k < 9; k++)
+                {
+                    Vector2 dir = (base0 + k * MathHelper.TwoPi / 9f).ToRotationVector2();
+                    float rap = k % 3 == 0 ? 8f : 5.5f;
+                    int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+                        Projectile.Center, dir * rap, tipo, dañoRocío, 0f,
+                        Main.myPlayer, 0f, rap, 0f);
+                    if (idx >= 0 && idx < Main.maxProjectiles &&
+                        Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+                    {
+                        hijo.Jefe = Jefe;
+                        hijo.Tinte = RunarioDelSello.TINTE_ORO;
+                        hijo.Alfabeto = RunarioDelSello.ALF_SOLAR;
+                        hijo.Escala = 0.95f;
+                        Main.projectile[idx].netUpdate = true;
+                    }
+                }
+            }
+            Projectile.netUpdate = true;
+        }
+
+        protected override void Pintar(float tiempo)
+        {
+            Vector2 c = Projectile.Center - Main.screenPosition;
+            int sem = Semilla;
+            float apagado = Apagado;
+            if (apagado <= 0.02f) return;
+            float reloj = Reloj;
+
+            if (Estrella)
+            {
+                // EL ESTRELLAMIENTO: la onda dorada + el destello + el rocío
+                float f = MathHelper.Clamp(Projectile.localAI[0] / 16f, 0f, 1f);
+                AbrirElLote();
+                try
+                {
+                    OndaLib.Shock(Main.spriteBatch, c, f, 300f, new Color(255, 195, 85),
+                        0.95f * (1f - f * 0.6f), sem, 11f, OndaFalloff.Quadratic, true);
+                    LumenLib.Flare(Main.spriteBatch, c, 170f * (0.5f + f), new Color(255, 250, 235),
+                        0.9f * (1f - f), tiempo * 3f);
+                    LumenLib.Bloom(Main.spriteBatch, c, 130f * (0.6f + f * 0.5f), new Color(255, 210, 120),
+                        0.8f * (1f - f));
+                }
+                finally { CerrarElLote(); }
+                return;
+            }
+
+            // EL SOL DE LA CASA (el del arma, en hostil): el disco núcleo,
+            // la CORONA DE LAZOS que gira lento y el halo que respira.
+            float giro = tiempo * 0.35f + reloj * 0.004f;
+            float latido = 0.92f + 0.08f * MathF.Sin(tiempo * 2.4f + sem);
+            AbrirElLote();
+            try
+            {
+                // el halo que respira
+                LumenLib.Bloom(Main.spriteBatch, c, 150f * latido, new Color(255, 200, 95), 0.55f * apagado);
+                // LA CORONA DE LAZOS: 9 puntas de sol (larga-corta alternadas)
+                for (int k = 0; k < 9; k++)
+                {
+                    float ang = giro + k * MathHelper.TwoPi / 9f;
+                    bool larga = k % 2 == 0;
+                    float len = larga ? 46f : 30f;
+                    Vector2 punta = c + ang.ToRotationVector2() * (26f + len * latido);
+                    LumenLib.Lance(Main.spriteBatch, c + ang.ToRotationVector2() * 26f,
+                        ang.ToRotationVector2(), len * latido, 1.4f,
+                        larga ? new Color(255, 215, 130) : new Color(255, 235, 180), 0.75f * apagado);
+                    LumenLib.Bloom(Main.spriteBatch, punta, 22f, new Color(255, 225, 150), 0.5f * apagado);
+                }
+                // EL DISCO: núcleo blanco-dorado (el corazón del juicio)
+                LumenLib.Bloom(Main.spriteBatch, c, 74f * latido, new Color(255, 240, 205), 0.95f * apagado, 4);
+                LumenLib.Flare(Main.spriteBatch, c, 60f * latido, new Color(255, 250, 235), 0.65f * apagado, giro * 0.5f);
+            }
+            finally { CerrarElLote(); }
+            // LA LUZ del mundo (el sol alumbra de verdad mientras cae)
+            if (!Main.dedServ && reloj % 3f < 1f)
+                Lighting.AddLight(Projectile.Center, new Vector3(0.85f, 0.62f, 0.25f) * 1.4f);
+        }
+    }
 }
