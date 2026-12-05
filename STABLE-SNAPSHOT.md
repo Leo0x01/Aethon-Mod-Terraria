@@ -1,5 +1,13 @@
 # STABLE SNAPSHOT
 
+**v6.203** · md5 `0d29b9693404d0aabeca640be24b4635` · 24088359 B · build 0/0 · arnés: cine de muerte VERDE (modos A y B) · 3 corridas de dibujo con 0 FALLOs · los 18 ataques vistos.
+
+La versión estable actual es la **v6.203** (descarga: [AethonMod_v6.203.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.203)).
+
+---
+
+# STABLE SNAPSHOT
+
 **v6.202** · md5 `5865ee820db222cdb26e603334d0adda` · 24024998 B · build 0/0 · arnés fases 1-3 TODO VERDE.
 
 La versión estable actual es la **v6.202** (descarga: [AethonMod_v6.202.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.202)).

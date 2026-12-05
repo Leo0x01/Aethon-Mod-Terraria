@@ -1,3 +1,49 @@
+## v6.203 — AETHON SELLADO MUERE DE VERDAD + LAS RUNAS COMO PROYECTILES + LA CORONA ESTIRADA Y LA PÁGINA GIGANTE — la carta del usuario, en tres partes: «Aethon sellado tiene un problema en donde se queda con 1 de vida y no muere, cuando Aethon sellado tenga 1 de vida o menos se tiene que hacer una cinematica de muerte en donde todo Aethon se llene de bruma y explote en brumas luego todas estas brumas van al jugador y desaparecen al llegar al centro del jugador» · «los proyectiles que usa Aethon sellado debes cambiarlos, todos sus proyectiles deben ser las runas que usa para los circulos y anillos runicos, que solo lance runas brillantes, diferentes runas, seran como letras del grimorio del eterno ya que es un libro, asi que los proyectiles actuales los puedes borrar, todos los proyectiles del Aethon sellado seran runas de diferente color o tamaño dependiendo del proyectil, ademas tambien debes usar el propio arsenal de proyectiles que tiene el grimorio del eterno y proyectiles de las armas de la casa para complementar a Aethon sellado» · «los tentaculos sombra de la pagina de Aethon estan muy juntos a el, debes estirarlos mas que no esten tan pegados, ademas el debe usarlos para atacar, por ejemplo que en un ataque los extire hasta cubrir la pantalla y los haga girar lentemante mientras dispara un muchos proyectiles con formas de runas, y estos proyectiles tomaran una forma geometrica siguiendo el movimiento de esa geomtria, algunos formaran circulos mientras se expande y otros en forma de espirarl y espiral invertidad, esto es solo un ejemplo puedes mejorarlo y crear mas y mejor coreagrafia»
+
+1. **EL DIOS YA NO SE QUEDA EN 1 DE VIDA** (`AethonSellado.cs`): hay dos entradas a la muerte y ninguna lo deja colgado — `CheckDead()` (la vida llega a 0) y una red de seguridad en `AI()` (`Estado == EST_PELEA && NPC.life <= 1`) ponen al dios en `EST_MUERTE` con `dontTakeDamage`: la vida se congela en 1, la pelea se detiene y arranca la cinemática.
+2. **LA CINEMÁTICA DE MUERTE — LAS BRUMAS DE LA MUERTE** (nuevo `BrumaDeLaMuerteProjectile.cs`): en el primer tick la familia del sello se despide (`LimpiarLaFamiliaDelSello`), las sombras se recogen y nacen **80 brumas** (30 del libro y 50 de la corona) que **llenan** al dios por dentro durante 90 t (el cuerpo se apaga bajo la bruma violácea). Al llenarse, el dios **estalla**: sacudida de pantalla, destello violeta, los esbirros caen y el dios muere de verdad (vida 0). Las 80 brumas salen despedidas a 5–18 px/t (34 t de estallido), viajan hacia la presa y en el centro exacto del jugador se **tragan** en 10 t con un destello lila y se disuelven: no queda ninguna. La cámara acompaña al dios mientras se llena (`CamaraCine.Enfocar`), con viñeta y el sonido `Sellado_Implosion`.
+3. **LOS PROYECTILES SON RUNAS** (`ProyectilesDelSello.cs`, reescrito): los antiguos proyectiles de tinta (coágulo, lanza de bruma, colmillo, zarpazo) quedan BORRADOS. La familia nueva son letras del grimorio: **RunaDelSello** (la letra: recta, curva o cazadora) · **LanzaRunica** (la línea de runas hasta el futuro de la presa, con la cinta de cometa del Grimorio) · **RunaPesada** (el arco carmín que estalla en letras doradas) · **PalabraCortadaDelSello** (la palabra se escribe y un tajo la recorre) · **RunaFigurada** (la letra que ocupa su sitio en una geometría) · **EstrellaDeRunas** (la estrella del Grimorio hecha runa) · **PortalRunico** (el aro que escupe tríos de letras cazadoras — el Portal Trío del Grimorio) · **HazDelSello** (el haz concentrado de la casa con runas de oro recorriéndolo). Los 36 glifos de los cuatro alfabetos con los que el dios traza sus círculos y anillos (RunasVacio, RunasAbismo, RunasSolares, RunasCorona) van horneados en `Effects/Procedural/AbecedarioRunas.png` (cuerpo + filo: dos quads por runa — se lee como letra y no satura). **El color y el tamaño dicen quién es cada una**: dorada la letra común · violeta la que curva o caza · azul la lanza estelar · carmín la letal · lila pálido el corazón de las estrellas (la casa no usa el blanco).
+4. **EL ARSENAL DEL GRIMORIO Y LAS ARMAS DE LA CASA**: la familia reutiliza las librerías de las armas del mod — `EstelaLib` (cintas de cometa), `LumenLib` (rayos), `OndaLib` (ondas de choque), `BrumaFX` — y los glifos y paletas de las armas de la casa (los mismos alfabetos de `OrbitaLib` y `SigiloLib`).
+5. **LA CORONA ESTIRADA** (`SombraDeLaPaginaJefeProjectile.cs`): la sombra de la página del dios ya no lo rodea pegada al cuerpo: la corona orbita a **330 ± 110 px** con un **suelo de 240 px** y viaja con el dios (en la v6.202 la órbita era 150 ± 55 px). El latigazo (70 t) cierra en hélice sobre la presa.
+6. **LA PÁGINA GIGANTE — el ataque nuevo** (PÁGINA GIRATORIA, ataque 15): las sombras se estiran hasta **600 px** —cubren la pantalla— en 40 t; el estiramiento es el telegrafo: nadie nace encima del jugador. Giran despacio (0,022 rad/t) mientras las puntas escupen runas. Las figuras nacen DE LAS PUNTAS: cada runa vuela de su punta a su sitio y allí muerde — el círculo que se expande (oro), la espiral de tres brazos (violeta), el círculo al revés, la rosa en la fase 3 y la espiral invertida final.
+7. **MÁS COREOGRAFÍA** (`AethonSelladoMotorDivino.cs`, 18 ataques): el latigazo con lluvia violeta de runas (8) · dos espirales invertidas que convergen sobre el futuro de la presa (9) · tres anillos rúnicos que se expanden alternando el sentido —oro, azul, carmín— (10) · tres portales de runas a 300 px de la presa (16) · 2, 3 o 5 estrellas nacidas de los ojos de la corona según la fase (17) · las embestidas (5) y el teleport (11) dejan runas de oro a su paso. Los proyectiles del dios son siempre suyos: jamás el proyectil del arma.
+
+## VERIFICACIÓN
+
+| Gate | Resultado |
+| --- | --- |
+| Build real (tML 2026.09.3.1 del sandbox) | **0 errores / 0 advertencias** |
+| Cine de muerte, modo A (el golpe deja la vida en 1) | **VERDE — 0 fallos**: el dios muere de verdad 91 t tras el golpe · 80 brumas nacidas, 80 a la vez, 80 llegan al jugador, 0 quedan · centro exacto: máximo 0,00 px |
+| Cine de muerte, modo B (vida 0 + `CheckDead`) | **VERDE — 0 fallos**: muere de verdad 90 t tras el golpe · 80 de 80 · centro exacto 0,00 px |
+| Arnés de dibujo — ataques forzados (2 corridas) y fases 1–3 (150 s) | **FALLOS = 0 · AVISOS = 0** en las tres · NaN 0 · 272 + 212 + 67 capturas · pico 103–105 proyectiles hostiles · los 18 ataques vistos en las 5 corridas |
+| El estiramiento (distancia punta–dios de las sombras maduras) | corona en órbita: p5 240–265 px (en la v6.202, 150 ± 55) · página gigante: p5 433 · mediana 512 · p95 591 px |
+| Las figuras de runas | 360 + 324 + 590 runas nacidas · máximo 58 a la vez · **runas volando con daño: 0** |
+| Visión (láminas por ataque y el cine) | los proyectiles se leen como glifos con trazos y huecos, separados y en 2–4 colores; brazos de sombra largos; anillos y arcos; el cine se lee como llenado → estallido → enjambre que converge sobre el jugador → vacío; sin gráficos rotos |
+| Multijugador real | **no probado** (el arnés es de un solo jugador) |
+| Prueba en juego del usuario | **no hecha** |
+
+**md5: `0d29b9693404d0aabeca640be24b4635`** — reemplaza el AethonMod.tmod viejo de tu carpeta Mods.
+
+---
+
+## v6.202 — LA SOMBRA DE LA PÁGINA DEL JEFE + LA TINTA SIN CÍRCULOS
+
+(Sesión anterior; el bloque faltaba en este registro. Resumen fiel del mensaje del commit de la v6.202, `4fa24fda`.)
+
+1. **`SombraDeLaPaginaJefeProjectile`**: los tentáculos del dios son la COPIA del arma (misma piel: masa lisa + bruma + cabeza de bruma + verlet) adaptada al jefe: nace del dios, persigue al jugador, sin tocar al arma; el tentáculo viejo BORRADO.
+2. **La familia del sello SIN círculos planos ni colmillos**: coágulo = colilla viva, lanza = lengua de tinta, gota pesada que llueve, zarpazo = cintas — todo Masa + Bruma + CabezaDeBruma, paleta sin blanco.
+3. **Limpieza**: las 4 texturas borradas (ColmilloAbismo, OjoAbismo, TentaculoAbismo, PielDelEterno) y 5 miembros de librería extirpados.
+4. **El ataque que saturaba la pantalla** (BULLET_ESTRELLA: 8–10 cada 14 t, sostenidos) curado: 6/8 puntas, cadencia 18/22 t, fin antes, PIEDAD POR SOLAPE.
+5. **La vida por la carta**: (vida + 10.000.000) × 2,66 = 52.136.000 normal · 55.860.000 experto · 292.600.000 zenit.
+
+| Gate | Resultado |
+| --- | --- |
+| Build real | 0 errores / 0 avisos · md5 `5865ee820db222cdb26e603334d0adda` |
+| Arnés fases 1–3 | TODO VERDE (0 FALLOs, 0 violaciones de lote, SombraPaginaJefe nace 9 veces, pico 124) |
+| Visión | tentáculos curvos orgánicos, gotas alargadas, cero círculos planos |
+
+---
+
 ## v6.201 — AETHON SELLADO: EL CIERRE DEL JUEGO, LA CINEMÁTICA DE LA BRUMA Y LA FAMILIA DE PROYECTILES ORGÁNICOS — ESTADO DEL CÓDIGO DE TRABAJO (SIN PUBLICAR: el último arreglo todavía no se volvió a correr en el arnés)
 
 Lo hecho sobre el código (todo compilado con **0 errores / 0 advertencias**, md5 del `.tmod` `aa88b9c7d25ac3952b5a156b985f606b`):
