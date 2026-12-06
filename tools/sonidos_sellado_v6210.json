@@ -1,0 +1,645 @@
+{
+ "version": "v6.210",
+ "titulo": "LOS CINCO SONIDOS NUEVOS DE AETHON (SELLADO)",
+ "puerta": {
+  "tol_duracion": 0.05,
+  "pico_min_db": -14.0,
+  "pico_max_db": -6.0,
+  "tono_puro_db": 26.0,
+  "max_agudos": 0.08
+ },
+ "hoja": {
+  "ancho": 880,
+  "alto": 744,
+  "bytes": 505176,
+  "proporcion_no_blanca": 0.5859,
+  "ok": true
+ },
+ "total_ok": 5,
+ "fichas": [
+  {
+   "archivo": "Sellado_TentaculoNace.ogg",
+   "nota": "pico en t ≈ 1,0",
+   "veredicto": "OK",
+   "duracion_s": 1.6,
+   "duracion_ffprobe_s": 1.6,
+   "pico_dbfs": -7.81,
+   "rms_dbfs": -23.01,
+   "cresta_db": 15.2,
+   "agudos": 0.001,
+   "tono_puro_db": 19.8,
+   "pico_envolvente_s": 0.977,
+   "pico_muestra_s": 0.966,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "susurro de papel",
+     "tipo": "hinchazon",
+     "crece": 0.0964,
+     "tendencia": 0.98,
+     "ok": true
+    },
+    {
+     "t": 1.0,
+     "etiqueta": "nace",
+     "tipo": "ataque",
+     "subida": 0.0349,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 1.6,
+    "pico_db": -7.81,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0001,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -90.8,
+    "rms_db": -23.01,
+    "cresta_db": 15.2,
+    "ataque_s": 0.9688,
+    "hueco_interior_s": 0.009,
+    "agudos_ratio": 0.001,
+    "tono_puro_db": 19.8,
+    "tono_puro_hz": 4575.8,
+    "tono_puro_t": 0.975,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2416,
+    "centroide_final_hz": 2108,
+    "correlacion_estereo": 0.391
+   },
+   "linea_de_tiempo": {},
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 1.6,
+    "actos": [
+     [
+      0.0,
+      "susurro de papel",
+      "hinchazon"
+     ],
+     [
+      1.0,
+      "nace"
+     ]
+    ],
+    "hinchazon_s": 0.85,
+    "descripcion": "Nace la trampa en espiral — susurro de papel con aleteo 6→16 Hz, silbido oscuro 90→380 Hz, pico en t ≈ 1,0 (v6.210)"
+   }
+  },
+  {
+   "archivo": "Sellado_TentaculoAtrapa.ogg",
+   "nota": "t = 0 chasquido · t = 0,02 tinta",
+   "veredicto": "OK",
+   "duracion_s": 0.497,
+   "duracion_ffprobe_s": 0.5,
+   "pico_dbfs": -7.8,
+   "rms_dbfs": -21.61,
+   "cresta_db": 13.81,
+   "agudos": 0.0,
+   "tono_puro_db": 16.6,
+   "pico_envolvente_s": 0.12,
+   "pico_muestra_s": 0.123,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "chasquido",
+     "tipo": "ataque",
+     "subida": 0.0543,
+     "ok": true
+    },
+    {
+     "t": 0.02,
+     "etiqueta": "golpe de tinta",
+     "tipo": "ataque",
+     "subida": 0.0543,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.497,
+    "pico_db": -7.8,
+    "recortes": 0,
+    "dc": 0.0002,
+    "clic_inicio": 0.0052,
+    "clic_fin": 0.0002,
+    "fundido_fin_db": -77.7,
+    "rms_db": -21.61,
+    "cresta_db": 13.81,
+    "ataque_s": 0.0239,
+    "hueco_interior_s": 0.002,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 16.6,
+    "tono_puro_hz": 1421.2,
+    "tono_puro_t": 0.046,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1024,
+    "centroide_final_hz": 492,
+    "correlacion_estereo": 0.448
+   },
+   "linea_de_tiempo": {},
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.5,
+    "actos": [
+     [
+      0.0,
+      "chasquido"
+     ],
+     [
+      0.02,
+      "golpe de tinta"
+     ]
+    ],
+    "descripcion": "El agarre — chasquido húmedo en t = 0, golpe sordo de tinta 150→55 Hz en t = 0,02, chorreo (v6.210)"
+   }
+  },
+  {
+   "archivo": "Sellado_Drena.ogg",
+   "nota": "5,00 s EXACTAS · 10 pulsos cada 0,5 s",
+   "veredicto": "OK",
+   "duracion_s": 5.0,
+   "duracion_ffprobe_s": 5.0,
+   "pico_dbfs": -7.98,
+   "rms_dbfs": -21.51,
+   "cresta_db": 13.53,
+   "agudos": 0.0,
+   "tono_puro_db": 14.6,
+   "pico_envolvente_s": 2.511,
+   "pico_muestra_s": 2.507,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "pulso 1",
+     "tipo": "ataque",
+     "subida": 0.0323,
+     "ok": true
+    },
+    {
+     "t": 0.5,
+     "etiqueta": "pulso 2",
+     "tipo": "ataque",
+     "subida": 0.0354,
+     "ok": true
+    },
+    {
+     "t": 1.0,
+     "etiqueta": "pulso 3",
+     "tipo": "ataque",
+     "subida": 0.0287,
+     "ok": true
+    },
+    {
+     "t": 1.5,
+     "etiqueta": "pulso 4",
+     "tipo": "ataque",
+     "subida": 0.0413,
+     "ok": true
+    },
+    {
+     "t": 2.0,
+     "etiqueta": "pulso 5",
+     "tipo": "ataque",
+     "subida": 0.0329,
+     "ok": true
+    },
+    {
+     "t": 2.5,
+     "etiqueta": "pulso 6",
+     "tipo": "ataque",
+     "subida": 0.027,
+     "ok": true
+    },
+    {
+     "t": 3.0,
+     "etiqueta": "pulso 7",
+     "tipo": "ataque",
+     "subida": 0.022,
+     "ok": true
+    },
+    {
+     "t": 3.5,
+     "etiqueta": "pulso 8",
+     "tipo": "ataque",
+     "subida": 0.0392,
+     "ok": true
+    },
+    {
+     "t": 4.0,
+     "etiqueta": "pulso 9",
+     "tipo": "ataque",
+     "subida": 0.0222,
+     "ok": true
+    },
+    {
+     "t": 4.5,
+     "etiqueta": "pulso 10",
+     "tipo": "ataque",
+     "subida": 0.0275,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 5.0,
+    "pico_db": -7.98,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.011,
+    "clic_fin": 0.0002,
+    "fundido_fin_db": -80.2,
+    "rms_db": -21.51,
+    "cresta_db": 13.53,
+    "ataque_s": 0.5059,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 14.6,
+    "tono_puro_hz": 1033.6,
+    "tono_puro_t": 3.483,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1199,
+    "centroide_final_hz": 1183,
+    "correlacion_estereo": 1.0
+   },
+   "linea_de_tiempo": {
+    "crestas_s": [
+     0.016,
+     0.511,
+     1.017,
+     1.524,
+     2.016,
+     2.511,
+     3.001,
+     3.509,
+     4.017,
+     4.509
+    ],
+    "rms_por_bloque_db": [
+     -21.35,
+     -21.29,
+     -21.37,
+     -21.26,
+     -21.62,
+     -21.13,
+     -21.41,
+     -21.67,
+     -21.36
+    ],
+    "desnivel_db": 0.54,
+    "rms_inicio_50ms_db": -17.8,
+    "rms_salida_db": [
+     -23.7,
+     -35.5,
+     -52.7
+    ]
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 5.0,
+    "actos": [
+     [
+      0.0,
+      "pulso 1"
+     ],
+     [
+      0.5,
+      "pulso 2"
+     ],
+     [
+      1.0,
+      "pulso 3"
+     ],
+     [
+      1.5,
+      "pulso 4"
+     ],
+     [
+      2.0,
+      "pulso 5"
+     ],
+     [
+      2.5,
+      "pulso 6"
+     ],
+     [
+      3.0,
+      "pulso 7"
+     ],
+     [
+      3.5,
+      "pulso 8"
+     ],
+     [
+      4.0,
+      "pulso 9"
+     ],
+     [
+      4.5,
+      "pulso 10"
+     ]
+    ],
+    "descripcion": "El drenaje — 5 s exactas de succión pulsante (banda 1350→430 Hz + glu 180→95 Hz), 10 pulsos cada 0,5 s, salida suave 4,7–5,0 (v6.210)"
+   }
+  },
+  {
+   "archivo": "Sellado_Presagio.ogg",
+   "nota": "latidos en t = 0 · 0,6 · 1,2",
+   "veredicto": "OK",
+   "duracion_s": 1.8,
+   "duracion_ffprobe_s": 1.8,
+   "pico_dbfs": -7.77,
+   "rms_dbfs": -19.75,
+   "cresta_db": 11.98,
+   "agudos": 0.0001,
+   "tono_puro_db": 38.7,
+   "pico_envolvente_s": 0.625,
+   "pico_muestra_s": 1.243,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "latido 1",
+     "tipo": "ataque",
+     "subida": 0.0405,
+     "ok": true
+    },
+    {
+     "t": 0.6,
+     "etiqueta": "latido 2",
+     "tipo": "ataque",
+     "subida": 0.0353,
+     "ok": true
+    },
+    {
+     "t": 1.2,
+     "etiqueta": "latido 3",
+     "tipo": "ataque",
+     "subida": 0.0443,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 1.8,
+    "pico_db": -7.77,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.0011,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -98.4,
+    "rms_db": -19.75,
+    "cresta_db": 11.98,
+    "ataque_s": 0.008,
+    "hueco_interior_s": 0.007,
+    "agudos_ratio": 0.0001,
+    "tono_puro_db": 38.7,
+    "tono_puro_hz": 1205.9,
+    "tono_puro_t": 0.232,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 919,
+    "centroide_final_hz": 1538,
+    "correlacion_estereo": 0.282
+   },
+   "linea_de_tiempo": {
+    "latidos_s": [
+     0.01,
+     0.627,
+     1.218
+    ],
+    "rms_1_70_1_80_db": -80.8,
+    "rms_1_75_1_80_db": -91.2
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 1.8,
+    "actos": [
+     [
+      0.0,
+      "latido 1"
+     ],
+     [
+      0.6,
+      "latido 2"
+     ],
+     [
+      1.2,
+      "latido 3"
+     ]
+    ],
+    "descripcion": "El presagio — alarma que sube con dos tonos que convergen (520→880 y 1180→920 Hz), latidos en t = 0 · 0,6 · 1,2, silencio en 1,8 (v6.210)"
+   }
+  },
+  {
+   "archivo": "Sellado_RayoGuia.ogg",
+   "nota": "3,00 s EXACTAS · chasquidos cada 0,25 s",
+   "veredicto": "OK",
+   "duracion_s": 3.0,
+   "duracion_ffprobe_s": 3.0,
+   "pico_dbfs": -8.2,
+   "rms_dbfs": -22.63,
+   "cresta_db": 14.42,
+   "agudos": 0.0011,
+   "tono_puro_db": 20.5,
+   "pico_envolvente_s": 1.01,
+   "pico_muestra_s": 2.003,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "chasquido 1",
+     "tipo": "ataque",
+     "subida": 0.0386,
+     "ok": true
+    },
+    {
+     "t": 0.25,
+     "etiqueta": "chasquido 2",
+     "tipo": "ataque",
+     "subida": 0.0251,
+     "ok": true
+    },
+    {
+     "t": 0.5,
+     "etiqueta": "chasquido 3",
+     "tipo": "ataque",
+     "subida": 0.0246,
+     "ok": true
+    },
+    {
+     "t": 0.75,
+     "etiqueta": "chasquido 4",
+     "tipo": "ataque",
+     "subida": 0.0389,
+     "ok": true
+    },
+    {
+     "t": 1.0,
+     "etiqueta": "chasquido 5",
+     "tipo": "ataque",
+     "subida": 0.0336,
+     "ok": true
+    },
+    {
+     "t": 1.25,
+     "etiqueta": "chasquido 6",
+     "tipo": "ataque",
+     "subida": 0.0228,
+     "ok": true
+    },
+    {
+     "t": 1.5,
+     "etiqueta": "chasquido 7",
+     "tipo": "ataque",
+     "subida": 0.0287,
+     "ok": true
+    },
+    {
+     "t": 1.75,
+     "etiqueta": "chasquido 8",
+     "tipo": "ataque",
+     "subida": 0.0374,
+     "ok": true
+    },
+    {
+     "t": 2.0,
+     "etiqueta": "chasquido 9",
+     "tipo": "ataque",
+     "subida": 0.033,
+     "ok": true
+    },
+    {
+     "t": 2.25,
+     "etiqueta": "chasquido 10",
+     "tipo": "ataque",
+     "subida": 0.041,
+     "ok": true
+    },
+    {
+     "t": 2.5,
+     "etiqueta": "chasquido 11",
+     "tipo": "ataque",
+     "subida": 0.04,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 3.0,
+    "pico_db": -8.2,
+    "recortes": 0,
+    "dc": 0.0002,
+    "clic_inicio": 0.0048,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -94.1,
+    "rms_db": -22.63,
+    "cresta_db": 14.42,
+    "ataque_s": 1.0097,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0011,
+    "tono_puro_db": 20.5,
+    "tono_puro_hz": 796.7,
+    "tono_puro_t": 2.508,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1979,
+    "centroide_final_hz": 2592,
+    "correlacion_estereo": 0.996
+   },
+   "linea_de_tiempo": {
+    "crestas_s": [
+     0.003,
+     0.253,
+     0.504,
+     0.753,
+     1.003,
+     1.254,
+     1.504,
+     1.753,
+     2.003,
+     2.254,
+     2.506
+    ],
+    "rms_zumbido_db": -22.3,
+    "rms_crepitar_db": -30.85,
+    "brillo_zumbido": 0.018,
+    "brillo_crepitar": 0.5319,
+    "rms_2_96_3_00_db": -66.4
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 3.0,
+    "actos": [
+     [
+      0.0,
+      "chasquido 1"
+     ],
+     [
+      0.25,
+      "chasquido 2"
+     ],
+     [
+      0.5,
+      "chasquido 3"
+     ],
+     [
+      0.75,
+      "chasquido 4"
+     ],
+     [
+      1.0,
+      "chasquido 5"
+     ],
+     [
+      1.25,
+      "chasquido 6"
+     ],
+     [
+      1.5,
+      "chasquido 7"
+     ],
+     [
+      1.75,
+      "chasquido 8"
+     ],
+     [
+      2.0,
+      "chasquido 9"
+     ],
+     [
+      2.25,
+      "chasquido 10"
+     ],
+     [
+      2.5,
+      "chasquido 11"
+     ]
+    ],
+    "descripcion": "El rayo que persigue — 3 s exactas de zumbido eléctrico (sierra 50 Hz inestable), chasquidos cada 0,25 s, apagada con crepitar en 2,7–3,0 (v6.210)"
+   }
+  }
+ ]
+}

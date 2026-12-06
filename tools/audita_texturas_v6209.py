@@ -25,7 +25,7 @@
 # OJO: ModBossBar, ModGore, ModBlockType… heredan de ModTexturedType pero tML
 # NO pide su Texture (por eso las dos barras de jefe del mod funcionan sin
 # PNG). Una clase parcial se une entera, y la Texture de la clase base se
-# resuelve en la clase hija (ProyectilSForja: RaizArmas + Asset).
+# resuelve en la clase hija (el nombre es el de la clase que tML carga).
 #
 # Además revisa cada literal "AethonMod/..." pedido a mano (Request, SoundStyle,
 # GetFileBytes, shaders, música) y los sonidos del helper Sonido("X").

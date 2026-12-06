@@ -26,14 +26,6 @@ bun.lock
 yarn.lock
 pnpm-lock.yaml
 src/
-# v6.205 — LA EXCEPCIÓN DE LA GALERÍA: pixelfx_v6204 ES PARTE DEL PROYECTO
-# (la carta: «usa todos los recursos de pixelfx por completo») — su src/ y
-# su package.json viajan en el repo SÍ o SÍ (sin ellos la SForja no renderiza).
-!tools/pixelfx_v6204/
-!tools/pixelfx_v6204/**
-!tools/pixelfx_v6204/src/
-!tools/pixelfx_v6204/src/**
-!tools/pixelfx_v6204/package.json
 public/
 prisma/
 db/
@@ -93,6 +85,6 @@ yarn-error.log*
 verify.csproj
 tools/__pycache__/
 # (la línea suelta `core` era para EL EJECUTABLE del sandbox en la raíz del
-# workspace; por seguridad se ancla a la raíz — v6.205: mataba el core de
-# pixelfx de la galería)
+# workspace; por seguridad se ancla a la raíz — la v6.205 descubrió que la
+# línea suelta mataba cualquier carpeta de herramientas llamada «core»)
 /core

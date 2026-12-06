@@ -2149,19 +2149,6 @@ No desaparece por el día
 			atraviesan).
 			'''
 	}
-	BolsaArmasSForja: {
-		DisplayName: La Bolsa de la SForja
-		Tooltip:
-			'''
-			LAS ONCE ARMAS DE LA GALERÍA PIXELFX Y EL JUEGO DEL CAZADOR: El
-			Rayo Veloz, la Bola de Tormenta, la Onda del Alba, el Clamor
-			Séptimo, el Sello del Escriba, el Filo de Treinta Soles, la
-			Bóveda del Rey, la Escalera de Bet-El, la Lanza del Dolor, la
-			Púrpura Imposible y la Balanza del Arcángel — más el Jajanken
-			(Piedra · Tijera · Papel, la carga decide el gesto).
-			CAE AL ENTRAR AL MUNDO — y si la pierdes, vuelve a caer.
-			'''
-	}
 
 	CetroDagasEterno: {
 		DisplayName: Cetro de las Dagas del Eterno

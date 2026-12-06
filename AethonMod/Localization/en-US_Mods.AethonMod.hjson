@@ -2171,20 +2171,6 @@ Items: {
 			'''
 	}
 
-	BolsaArmasSForja: {
-		DisplayName: The SForge Bag
-		Tooltip:
-			'''
-			THE ELEVEN WEAPONS OF THE PIXELFX GALLERY AND THE HUNTER'S GAME:
-			the Swift Bolt, the Storm Ball, the Dawn Wave, the Seventh
-			Clamor, the Scribe's Seal, the Blade of Thirty Suns, the King's
-			Vault, Beth-El's Ladder, the Lance of Pain, the Impossible
-			Purple and the Archangel's Scales — plus Jajanken (Rock ·
-			Scissors · Paper: the charge picks the gesture).
-			IT DROPS WHEN YOU ENTER THE WORLD — and if you lose it, it drops again.
-			'''
-	}
-
 	CetroDagasEterno: {
 		DisplayName: Scepter of the Eternal Daggers
 		Tooltip:
@@ -2453,65 +2439,6 @@ Items: {
 		Tooltip: "[c/FFD787:The house's gold→purple cycle: the living copy of the Smooth Valkyrie with the full runic pulse — fall immunity]"
 	}
 
-	BalanzaArcangelItem: {
-		DisplayName: Balanza Arcangel Item
-		Tooltip: ""
-	}
-
-	BolaTormentaItem: {
-		DisplayName: Bola Tormenta Item
-		Tooltip: ""
-	}
-
-	BovedaDelReyItem: {
-		DisplayName: Boveda Del Rey Item
-		Tooltip: ""
-	}
-
-	ClamorSeptimoItem: {
-		DisplayName: Clamor Septimo Item
-		Tooltip: ""
-	}
-
-	EscaleraBethelItem: {
-		DisplayName: Escalera Bethel Item
-		Tooltip: ""
-	}
-
-	FiloTreintaSolesItem: {
-		DisplayName: Filo Treinta Soles Item
-		Tooltip: ""
-	}
-
-	JuegoDelCazadorItem: {
-		DisplayName: Juego Del Cazador Item
-		Tooltip: ""
-	}
-
-	LanzaDolorItem: {
-		DisplayName: Lanza Dolor Item
-		Tooltip: ""
-	}
-
-	OndaDelAlbaItem: {
-		DisplayName: Onda Del Alba Item
-		Tooltip: ""
-	}
-
-	PurpuraImposibleItem: {
-		DisplayName: Purpura Imposible Item
-		Tooltip: ""
-	}
-
-	RayoVelozItem: {
-		DisplayName: Rayo Veloz Item
-		Tooltip: ""
-	}
-
-	SelloDelEscribaItem: {
-		DisplayName: Sello Del Escriba Item
-		Tooltip: ""
-	}
 }
 
 NPCs: {
@@ -4665,25 +4592,7 @@ Projectiles: {
 	RunaFiguradaProjectile.DisplayName: Runa Figurada Projectile
 	RunaPesadaProjectile.DisplayName: Runa Pesada Projectile
 	SelloDeRunasProjectile.DisplayName: Sello De Runas Projectile
-	BalanzaArcangelProjectile.DisplayName: Balanza Arcangel Projectile
-	BolaTormentaProjectile.DisplayName: Bola Tormenta Projectile
-	BovedaDelReyProjectile.DisplayName: Boveda Del Rey Projectile
-	ClamorSeptimoProjectile.DisplayName: Clamor Septimo Projectile
-	EscaleraBethelProjectile.DisplayName: Escalera Bethel Projectile
-	ExplosionRayoProjectile.DisplayName: Explosion Rayo Projectile
-	FiloTreintaSolesProjectile.DisplayName: Filo Treinta Soles Projectile
-	LanzaDolorProjectile.DisplayName: Lanza Dolor Projectile
-	OndaDelAlbaProjectile.DisplayName: Onda Del Alba Projectile
-	PurpuraImposibleProjectile.DisplayName: Purpura Imposible Projectile
-	RayoVelozProjectile.DisplayName: Rayo Veloz Projectile
-	SelloDelEscribaProjectile.DisplayName: Sello Del Escriba Projectile
-	SolCoronadoSForjaProjectile.DisplayName: Sol Coronado S Forja Projectile
 	SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
-	JuegoCazadorCargaProjectile.DisplayName: Juego Cazador Carga Projectile
-	JuegoCazadorGolpeProjectile.DisplayName: Juego Cazador Golpe Projectile
-	JuegoCazadorPapelProjectile.DisplayName: Juego Cazador Papel Projectile
-	JuegoCazadorPiedraProjectile.DisplayName: Juego Cazador Piedra Projectile
-	JuegoCazadorTijeraProjectile.DisplayName: Juego Cazador Tijera Projectile
 }
 
 Registro: {

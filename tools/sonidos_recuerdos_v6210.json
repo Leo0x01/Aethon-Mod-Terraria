@@ -1,0 +1,890 @@
+{
+ "version": "v6.210",
+ "titulo": "LOS TRECE SONIDOS DEL RECUERDO LEJANO",
+ "puerta": {
+  "tol_duracion": 0.05,
+  "pico_min_db": -14.0,
+  "pico_max_db": -6.0,
+  "tono_puro_db": 26.0,
+  "max_agudos": 0.08
+ },
+ "hoja": {
+  "ancho": 880,
+  "alto": 1736,
+  "bytes": 855579,
+  "proporcion_no_blanca": 0.6634,
+  "ok": true
+ },
+ "total_ok": 13,
+ "fichas": [
+  {
+   "archivo": "Recuerdo_Nace.ogg",
+   "nota": "t = 1,55 · EL RUGIDO DEL RECUERDO",
+   "veredicto": "OK",
+   "duracion_s": 2.6,
+   "pico_dbfs": -7.24,
+   "rms_dbfs": -21.14,
+   "cresta_db": 13.9,
+   "agudos": 0.0002,
+   "tono_puro_db": 13.2,
+   "pico_envolvente_s": 1.579,
+   "pico_muestra_s": 1.67,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "la hinchada etérea",
+     "tipo": "hinchazon",
+     "crece": 0.0229,
+     "tendencia": 0.87,
+     "ok": true
+    },
+    {
+     "t": 1.55,
+     "etiqueta": "EL RUGIDO",
+     "tipo": "ataque",
+     "subida": 0.087,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 2.6,
+    "pico_db": -7.24,
+    "recortes": 0,
+    "dc": 0.0015,
+    "clic_inicio": 0.001,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -83.5,
+    "rms_db": -21.14,
+    "cresta_db": 13.9,
+    "ataque_s": 1.5664,
+    "hueco_interior_s": 0.007,
+    "agudos_ratio": 0.0002,
+    "tono_puro_db": 13.2,
+    "tono_puro_hz": 1259.7,
+    "tono_puro_t": 1.486,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1730,
+    "centroide_final_hz": 1210,
+    "correlacion_estereo": 0.392
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 2.6,
+    "actos": [
+     [
+      0.0,
+      "la hinchada etérea",
+      "hinchazon"
+     ],
+     [
+      1.55,
+      "EL RUGIDO"
+     ]
+    ],
+    "hinchazon_s": 1.2,
+    "descripcion": "El recuerdo despierta — hinchada etérea (acorde < 700 Hz con coro), platillo invertido 500→3800 Hz, EL RUGIDO en t = 1,55: sierra 58 Hz + masa 29 Hz + luz FM 900→3200 Hz (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Carga.ogg",
+   "nota": "t = 0,34 · el destello cristalino",
+   "veredicto": "OK",
+   "duracion_s": 0.547,
+   "pico_dbfs": -8.17,
+   "rms_dbfs": -24.76,
+   "cresta_db": 16.59,
+   "agudos": 0.003,
+   "tono_puro_db": 36.0,
+   "pico_envolvente_s": 0.35,
+   "pico_muestra_s": 0.348,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.34,
+     "etiqueta": "destello",
+     "tipo": "ataque",
+     "subida": 0.0381,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.547,
+    "pico_db": -8.17,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0001,
+    "clic_fin": 0.0002,
+    "fundido_fin_db": -64.7,
+    "rms_db": -24.76,
+    "cresta_db": 16.59,
+    "ataque_s": 0.3402,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.003,
+    "tono_puro_db": 36.0,
+    "tono_puro_hz": 9162.4,
+    "tono_puro_t": 0.372,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 731,
+    "centroide_final_hz": 3019,
+    "correlacion_estereo": 0.557
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.55,
+    "actos": [
+     [
+      0.34,
+      "destello"
+     ]
+    ],
+    "descripcion": "Telegrafo de la embestida — silbido que sube 300→3000 Hz, tensión 160→660 Hz, destello cristalino en t = 0,34 (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Embole.ogg",
+   "nota": "pico en t ≈ 0,10",
+   "veredicto": "OK",
+   "duracion_s": 0.721,
+   "pico_dbfs": -7.91,
+   "rms_dbfs": -25.51,
+   "cresta_db": 17.6,
+   "agudos": 0.0001,
+   "tono_puro_db": 21.2,
+   "pico_envolvente_s": 0.085,
+   "pico_muestra_s": 0.089,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "la embestida",
+     "tipo": "hinchazon",
+     "crece": 0.0525,
+     "tendencia": 0.97,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.721,
+    "pico_db": -7.91,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.0008,
+    "clic_fin": 0.0,
+    "fundido_fin_db": -112.6,
+    "rms_db": -25.51,
+    "cresta_db": 17.6,
+    "ataque_s": 0.0818,
+    "hueco_interior_s": 0.007,
+    "agudos_ratio": 0.0001,
+    "tono_puro_db": 21.2,
+    "tono_puro_hz": 796.7,
+    "tono_puro_t": 0.557,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1831,
+    "centroide_final_hz": 714,
+    "correlacion_estereo": 0.487
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.7,
+    "actos": [
+     [
+      0.0,
+      "la embestida",
+      "hinchazon"
+     ]
+    ],
+    "hinchazon_s": 0.1,
+    "descripcion": "La embestida — silbido aéreo 260→1500→280 Hz con pico en t ≈ 0,10, «piu» doppler 2200→800 Hz, golpe de presión (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Rafaga.ogg",
+   "nota": "t = 0 · 0,09 · 0,18",
+   "veredicto": "OK",
+   "duracion_s": 0.447,
+   "pico_dbfs": -7.88,
+   "rms_dbfs": -22.77,
+   "cresta_db": 14.89,
+   "agudos": 0.0068,
+   "tono_puro_db": 31.6,
+   "pico_envolvente_s": 0.011,
+   "pico_muestra_s": 0.003,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "placa 1",
+     "tipo": "ataque",
+     "subida": 0.0182,
+     "ok": true
+    },
+    {
+     "t": 0.09,
+     "etiqueta": "placa 2",
+     "tipo": "ataque",
+     "subida": 0.0294,
+     "ok": true
+    },
+    {
+     "t": 0.18,
+     "etiqueta": "placa 3",
+     "tipo": "ataque",
+     "subida": 0.0186,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.447,
+    "pico_db": -7.88,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0149,
+    "clic_fin": 0.0003,
+    "fundido_fin_db": -71.3,
+    "rms_db": -22.77,
+    "cresta_db": 14.89,
+    "ataque_s": 0.002,
+    "hueco_interior_s": 0.001,
+    "agudos_ratio": 0.0068,
+    "tono_puro_db": 31.6,
+    "tono_puro_hz": 4575.8,
+    "tono_puro_t": 0.093,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2345,
+    "centroide_final_hz": 2493,
+    "correlacion_estereo": 0.424
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.45,
+    "actos": [
+     [
+      0.0,
+      "placa 1"
+     ],
+     [
+      0.09,
+      "placa 2"
+     ],
+     [
+      0.18,
+      "placa 3"
+     ]
+    ],
+    "descripcion": "La andanada — tres placas de vidrio FM (1,5 · 1,9 · 2,4 kHz) en t = 0 · 0,09 · 0,18, cuerpo grave y aire (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Lanza.ogg",
+   "nota": "vidrio 500→1800 Hz",
+   "veredicto": "OK",
+   "duracion_s": 0.897,
+   "pico_dbfs": -8.16,
+   "rms_dbfs": -21.66,
+   "cresta_db": 13.49,
+   "agudos": 0.0036,
+   "tono_puro_db": 32.0,
+   "pico_envolvente_s": 0.041,
+   "pico_muestra_s": 0.096,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "la lanza",
+     "tipo": "ataque",
+     "subida": 0.0224,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.897,
+    "pico_db": -8.16,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.0016,
+    "clic_fin": 0.0006,
+    "fundido_fin_db": -67.0,
+    "rms_db": -21.66,
+    "cresta_db": 13.49,
+    "ataque_s": 0.0389,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0036,
+    "tono_puro_db": 32.0,
+    "tono_puro_hz": 9517.7,
+    "tono_puro_t": 0.279,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1686,
+    "centroide_final_hz": 3205,
+    "correlacion_estereo": 0.396
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.9,
+    "actos": [
+     [
+      0.0,
+      "la lanza"
+     ]
+    ],
+    "descripcion": "La lanza etérea — vidrio FM 500→1800 Hz en 0,45 s, aire, cola de 16 destellos (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Explosion.ogg",
+   "nota": "pico en t ≈ 0,05",
+   "veredicto": "OK",
+   "duracion_s": 1.3,
+   "pico_dbfs": -8.23,
+   "rms_dbfs": -25.57,
+   "cresta_db": 17.35,
+   "agudos": 0.0086,
+   "tono_puro_db": 37.5,
+   "pico_envolvente_s": 0.078,
+   "pico_muestra_s": 0.169,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.05,
+     "etiqueta": "ESTALLA",
+     "tipo": "ataque",
+     "subida": 0.037,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 1.3,
+    "pico_db": -8.23,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0001,
+    "clic_fin": 0.0,
+    "fundido_fin_db": -98.8,
+    "rms_db": -25.57,
+    "cresta_db": 17.35,
+    "ataque_s": 0.0519,
+    "hueco_interior_s": 0.006,
+    "agudos_ratio": 0.0086,
+    "tono_puro_db": 37.5,
+    "tono_puro_hz": 9614.6,
+    "tono_puro_t": 0.65,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2715,
+    "centroide_final_hz": 2379,
+    "correlacion_estereo": 0.551
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 1.3,
+    "actos": [
+     [
+      0.05,
+      "ESTALLA"
+     ]
+    ],
+    "descripcion": "La explosión luminosa — golpe grave 115→45 Hz, ráfaga 1,2–6,2 kHz, crujido y cola de 11 campanillas; pico en t ≈ 0,05 (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Fase.ogg",
+   "nota": "EL GOLPE en t = 2,0",
+   "veredicto": "OK",
+   "duracion_s": 3.4,
+   "pico_dbfs": -7.44,
+   "rms_dbfs": -21.23,
+   "cresta_db": 13.79,
+   "agudos": 0.0001,
+   "tono_puro_db": 30.4,
+   "pico_envolvente_s": 2.092,
+   "pico_muestra_s": 2.176,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "el vidrio se quiebra",
+     "tipo": "ataque",
+     "subida": 0.0073,
+     "ok": true
+    },
+    {
+     "t": 1.0,
+     "etiqueta": "hinchada grave",
+     "tipo": "hinchazon",
+     "crece": 0.1121,
+     "tendencia": 0.92,
+     "ok": true
+    },
+    {
+     "t": 2.0,
+     "etiqueta": "EL GOLPE",
+     "tipo": "ataque",
+     "subida": 0.0586,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 3.4,
+    "pico_db": -7.44,
+    "recortes": 0,
+    "dc": 0.0002,
+    "clic_inicio": 0.0068,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -82.0,
+    "rms_db": -21.23,
+    "cresta_db": 13.79,
+    "ataque_s": 2.0893,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0001,
+    "tono_puro_db": 30.4,
+    "tono_puro_hz": 6599.9,
+    "tono_puro_t": 0.929,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 3219,
+    "centroide_final_hz": 764,
+    "correlacion_estereo": 0.396
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 3.4,
+    "actos": [
+     [
+      0.0,
+      "el vidrio se quiebra"
+     ],
+     [
+      1.0,
+      "hinchada grave",
+      "hinchazon"
+     ],
+     [
+      2.0,
+      "EL GOLPE"
+     ]
+    ],
+    "hinchazon_s": 0.9,
+    "descripcion": "El cambio de fase — vidrio que se quiebra (38 granos), hinchada grave, EL GOLPE en t = 2,0, cola (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Telegrafo.ogg",
+   "nota": "t = 0 · 0,12",
+   "veredicto": "OK",
+   "duracion_s": 0.297,
+   "pico_dbfs": -7.66,
+   "rms_dbfs": -24.34,
+   "cresta_db": 16.67,
+   "agudos": 0.0019,
+   "tono_puro_db": 35.2,
+   "pico_envolvente_s": 0.128,
+   "pico_muestra_s": 0.122,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "tick 1",
+     "tipo": "ataque",
+     "subida": 0.0093,
+     "ok": true
+    },
+    {
+     "t": 0.12,
+     "etiqueta": "tick 2",
+     "tipo": "ataque",
+     "subida": 0.0428,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.297,
+    "pico_db": -7.66,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0079,
+    "clic_fin": 0.0003,
+    "fundido_fin_db": -61.4,
+    "rms_db": -24.34,
+    "cresta_db": 16.67,
+    "ataque_s": 0.1207,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0019,
+    "tono_puro_db": 35.2,
+    "tono_puro_hz": 2454.8,
+    "tono_puro_t": 0.186,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2298,
+    "centroide_final_hz": 2249,
+    "correlacion_estereo": 0.441
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.3,
+    "actos": [
+     [
+      0.0,
+      "tick 1"
+     ],
+     [
+      0.12,
+      "tick 2"
+     ]
+    ],
+    "descripcion": "El aviso — dos ticks cristalinos altos (2,6 y 3,4 kHz) en t = 0 y t = 0,12 (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Muerte.ogg",
+   "nota": "disolución y cola larga",
+   "veredicto": "OK",
+   "duracion_s": 4.2,
+   "pico_dbfs": -7.7,
+   "rms_dbfs": -25.18,
+   "cresta_db": 17.47,
+   "agudos": 0.0002,
+   "tono_puro_db": 17.1,
+   "pico_envolvente_s": 0.071,
+   "pico_muestra_s": 0.071,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "muere",
+     "tipo": "ataque",
+     "subida": 0.0296,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 4.2,
+    "pico_db": -7.7,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.0021,
+    "clic_fin": 0.0,
+    "fundido_fin_db": -97.8,
+    "rms_db": -25.18,
+    "cresta_db": 17.47,
+    "ataque_s": 0.0629,
+    "hueco_interior_s": 0.009,
+    "agudos_ratio": 0.0002,
+    "tono_puro_db": 17.1,
+    "tono_puro_hz": 818.3,
+    "tono_puro_t": 1.672,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2143,
+    "centroide_final_hz": 945,
+    "correlacion_estereo": 0.18
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 4.2,
+    "actos": [
+     [
+      0.0,
+      "muere"
+     ]
+    ],
+    "descripcion": "La muerte — golpe, disolución (acorde que baja una octava, bruma 6000→380 Hz), 30 destellos que caen, cola de sala t60 1,6 s (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Rayo.ogg",
+   "nota": "láser 2400→600 Hz",
+   "veredicto": "OK",
+   "duracion_s": 1.4,
+   "pico_dbfs": -7.64,
+   "rms_dbfs": -22.92,
+   "cresta_db": 15.27,
+   "agudos": 0.0,
+   "tono_puro_db": 32.2,
+   "pico_envolvente_s": 0.052,
+   "pico_muestra_s": 0.1,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "el disparo",
+     "tipo": "ataque",
+     "subida": 0.015,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 1.4,
+    "pico_db": -7.64,
+    "recortes": 0,
+    "dc": 0.0,
+    "clic_inicio": 0.0045,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -83.3,
+    "rms_db": -22.92,
+    "cresta_db": 15.27,
+    "ataque_s": 0.008,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 32.2,
+    "tono_puro_hz": 904.4,
+    "tono_puro_t": 0.743,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 2649,
+    "centroide_final_hz": 1143,
+    "correlacion_estereo": 0.382
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 1.4,
+    "actos": [
+     [
+      0.0,
+      "el disparo"
+     ]
+    ],
+    "descripcion": "El haz de luz — barrido láser FM 2400→600 Hz en 0,6 s, chasquido, aire, zumbido 600→540 Hz (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Orbe.ogg",
+   "nota": "«pum» + ping",
+   "veredicto": "OK",
+   "duracion_s": 0.347,
+   "pico_dbfs": -7.87,
+   "rms_dbfs": -21.43,
+   "cresta_db": 13.55,
+   "agudos": 0.0,
+   "tono_puro_db": 32.5,
+   "pico_envolvente_s": 0.018,
+   "pico_muestra_s": 0.049,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "pum",
+     "tipo": "ataque",
+     "subida": 0.0302,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.347,
+    "pico_db": -7.87,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.0013,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -75.9,
+    "rms_db": -21.43,
+    "cresta_db": 13.55,
+    "ataque_s": 0.004,
+    "hueco_interior_s": 0.003,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 32.5,
+    "tono_puro_hz": 8021.1,
+    "tono_puro_t": 0.0,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 1188,
+    "centroide_final_hz": 531,
+    "correlacion_estereo": 0.247
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.35,
+    "actos": [
+     [
+      0.0,
+      "pum"
+     ]
+    ],
+    "descripcion": "El orbe — «pum» 260→85 Hz y ping brillante 2,1/3,14 kHz (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Fusion.ogg",
+   "nota": "EL GOLPE en t = 2,2",
+   "veredicto": "OK",
+   "duracion_s": 3.8,
+   "pico_dbfs": -7.52,
+   "rms_dbfs": -22.87,
+   "cresta_db": 15.36,
+   "agudos": 0.0004,
+   "tono_puro_db": 34.3,
+   "pico_envolvente_s": 2.3,
+   "pico_muestra_s": 2.306,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "hinchada del coro",
+     "tipo": "hinchazon",
+     "crece": 0.0316,
+     "tendencia": 0.95,
+     "ok": true
+    },
+    {
+     "t": 2.2,
+     "etiqueta": "EL GOLPE",
+     "tipo": "ataque",
+     "subida": 0.0506,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 3.8,
+    "pico_db": -7.52,
+    "recortes": 0,
+    "dc": 0.0002,
+    "clic_inicio": 0.0001,
+    "clic_fin": 0.0001,
+    "fundido_fin_db": -91.0,
+    "rms_db": -22.87,
+    "cresta_db": 15.36,
+    "ataque_s": 2.2908,
+    "hueco_interior_s": 0.022,
+    "agudos_ratio": 0.0004,
+    "tono_puro_db": 34.3,
+    "tono_puro_hz": 10185.2,
+    "tono_puro_t": 2.554,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 706,
+    "centroide_final_hz": 1402,
+    "correlacion_estereo": 0.312
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 3.8,
+    "actos": [
+     [
+      0.0,
+      "hinchada del coro",
+      "hinchazon"
+     ],
+     [
+      2.2,
+      "EL GOLPE"
+     ]
+    ],
+    "hinchazon_s": 1.8,
+    "descripcion": "La fusión — hinchada de coro (dos mitades que suben y se acercan) hasta t = 2,2, EL GOLPE unificado, cola radiante (v6.210)"
+   }
+  },
+  {
+   "archivo": "Recuerdo_Onda.ogg",
+   "nota": "«uuomp» con doppler",
+   "veredicto": "OK",
+   "duracion_s": 0.897,
+   "pico_dbfs": -7.57,
+   "rms_dbfs": -18.94,
+   "cresta_db": 11.37,
+   "agudos": 0.0,
+   "tono_puro_db": 14.7,
+   "pico_envolvente_s": 0.071,
+   "pico_muestra_s": 0.063,
+   "fallos": [],
+   "avisos": [],
+   "actos": [
+    {
+     "t": 0.0,
+     "etiqueta": "la onda",
+     "tipo": "ataque",
+     "subida": 0.0331,
+     "ok": true
+    }
+   ],
+   "medidas": {
+    "duracion": 0.897,
+    "pico_db": -7.57,
+    "recortes": 0,
+    "dc": 0.0001,
+    "clic_inicio": 0.001,
+    "clic_fin": 0.0002,
+    "fundido_fin_db": -62.3,
+    "rms_db": -18.94,
+    "cresta_db": 11.37,
+    "ataque_s": 0.0668,
+    "hueco_interior_s": 0.0,
+    "agudos_ratio": 0.0,
+    "tono_puro_db": 14.7,
+    "tono_puro_hz": 1658.1,
+    "tono_puro_t": 0.046,
+    "tono_puro_sostenido": false,
+    "centroide_inicial_hz": 841,
+    "centroide_final_hz": 250,
+    "correlacion_estereo": 0.458
+   },
+   "espec": {
+    "tol_duracion": 0.05,
+    "pico_min_db": -14.0,
+    "pico_max_db": -6.0,
+    "tono_puro_db": 26.0,
+    "max_agudos": 0.08,
+    "duracion": 0.9,
+    "actos": [
+     [
+      0.0,
+      "la onda"
+     ]
+    ],
+    "descripcion": "El anillo de choque — «uuomp» 230→112→52 Hz (doppler), anillo de aire 1900→240 Hz, golpe de presión (v6.210)"
+   }
+  }
+ ]
+}

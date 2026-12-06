@@ -46,23 +46,6 @@ LA COMPARACIÓN (lo que pedía la letra, hecha de verdad):
        - EL REGISTRO DE EFECTOS AMPLIADO: diez efectos nuevos de las
          familias de pixelfx (hacia el 100 % de su arquitectura de
          244), con el MISMO doble búfer aditivo de siempre.
-  v6.204 — LA GALERÍA PIXELFX AL 100 %: los 244 efectos de patch-gg/
-  pixelfx DENTRO de la SForja (la carta: «todos deben entrar»). El
-  core real de pixelfx vive vendido en tools/pixelfx_v6204 (ni un
-  efecto re-escrito: CERO pérdida), orquestado por sforja_pixelfx.py:
-       - `efectos`  — el catálogo: buscar/listar los 244 por categoría.
-       - `pixelfx`  — hornear cualquier efecto → LA TIRA VERTICAL de
-         tModLoader (Main.projFrames) + SU _Glow.png (la máscara que
-         tML suma a brillo) + el spritesheet JSON estilo Aseprite +
-         el GIF de vista previa + el manifiesto de la casa (hitbox
-         sugerida · pivote · act — el timing del muñeco) — TODO con
-         QA automático: alfa RECTO (el fix del issue #4 de pixelfx)
-         y píxel a píxel contra el render oficial.
-       - `actuar`   — la actuación completa de un move (wind-up →
-         golpe con hit-stop → recuperación).
-       - LAS PALETAS DE LA CASA visten cualquier efecto (--paleta
-         vacio·oro·carmin·hielo·sombra·bruma·fuego·grimorio) — la
-         rampa se re-muestrea sola a lo que el efecto espera (fit()).
   LA REGLA DE SPRITE-GEN SIGUE VIVA: TODO local, sin nube, sin blur.
 
 USO:
@@ -74,11 +57,6 @@ USO:
   python3 tools/sforja.py proyectil --nombre dagas_eter --receta daga --tipo vacio
   python3 tools/sforja.py proyectil --nombre dagas_eter --receta daga --tira --qa \
       --destino_tml AethonMod/Content/Projectiles/DagaEterna_Hoja.png
-  python3 tools/sforja.py efectos --buscar frost
-  python3 tools/sforja.py pixelfx --id shadow/eclipse --paleta vacio --gif
-  python3 tools/sforja.py pixelfx --categoria shadow --paleta sombra
-  python3 tools/sforja.py pixelfx --todos --dest /tmp/los244
-  python3 tools/sforja.py actuar --id melee/sword-slash
   (y TODO el repertorio de superforja: pluma·molde·espejo·corta·cadena…)
 """
 import os
@@ -1361,35 +1339,6 @@ def cmd_fondo(args):
 
 
 def cmd_alma_sf(args):
-    return SF.cmd_alma(args)
-
-
-def _pixelfx(cmd, args):
-    """v6.204 — EL PASO A LA GALERÍA PIXELFX: el comando entra por el
-    módulo sforja_pixelfx (que habla con el core vendido de pixelfx)."""
-    import subprocess
-    argv = [sys.executable, os.path.join(AQUI, 'sforja_pixelfx.py'), cmd]
-    if cmd == 'catalogo':
-        if getattr(args, 'buscar', None):
-            argv += ['--buscar', args.buscar]
-    elif cmd == 'act':
-        argv += ['--id', args.id, '--dest', args.dest]
-        if getattr(args, 'semilla', None) is not None:
-            argv += ['--semilla', str(args.semilla)]
-    else:
-        for k in ('id', 'categoria', 'paleta', 'dest'):
-            v = getattr(args, k, None)
-            if v:
-                argv += ['--' + k, v]
-        for k in ('semilla', 'fps'):
-            v = getattr(args, k, None)
-            if v is not None:
-                argv += ['--' + k, str(v)]
-        if getattr(args, 'todos', False):
-            argv.append('--todos')
-        if getattr(args, 'gif', False):
-            argv.append('--gif')
-    raise SystemExit(subprocess.call(argv))
     """`alma` — el comando de la Superforja con el REGISTRO AMPLIADO
     (los 17 de siempre + los 10 de la SForja)."""
     return SF.cmd_alma(args)
@@ -1451,28 +1400,6 @@ def main():
     p.add_argument('--dest', help='la carpeta de salida')
     p.set_defaults(fn=cmd_alma_sf)
 
-    # v6.204 — LA GALERÍA PIXELFX: los 244 de patch-gg/pixelfx DENTRO
-    p = sub.add_parser('efectos', help='el catálogo de los 244 efectos de pixelfx (buscar · listar)')
-    p.add_argument('--buscar', help='filtra por texto (id, nombre, tags, descripción)')
-    p.set_defaults(fn=lambda a: _pixelfx('catalogo', a))
-
-    p = sub.add_parser('pixelfx', help='hornea efecto(s) pixelfx → tira tML + Glow + JSON Aseprite + GIF + QA')
-    p.add_argument('--id', help='el id del efecto (p. ej. shadow/eclipse)')
-    p.add_argument('--categoria', help='la categoría entera (p. ej. shadow)')
-    p.add_argument('--todos', action='store_true', help='LOS 244')
-    p.add_argument('--paleta', help='la paleta de la casa: vacio·oro·carmin·hielo·sombra·bruma·fuego·grimorio')
-    p.add_argument('--semilla', type=int)
-    p.add_argument('--fps', type=int)
-    p.add_argument('--gif', action='store_true', help='también el GIF de vista previa')
-    p.add_argument('--dest', default='/tmp/sforja_pixelfx')
-    p.set_defaults(fn=lambda a: _pixelfx('hornear', a))
-
-    p = sub.add_parser('actuar', help='la actuación del muñeco (wind-up → hit-stop → recuperación)')
-    p.add_argument('--id', required=True, help='el id del move (p. ej. melee/sword-slash)')
-    p.add_argument('--semilla', type=int)
-    p.add_argument('--dest', default='/tmp/sforja_pixelfx')
-    p.set_defaults(fn=lambda a: _pixelfx('act', a))
-
     # TODO EL REPERTORIO DE LA SUPERFORJA — HEREDADO INTACTO
     descripciones = {
         'pluma': 'el borrador IA (pxl)', 'refina': 'la edición dirigida',
@@ -1486,7 +1413,7 @@ def main():
         # (los comandos de la Superforja registran SUS argumentos en
         # su propio main; aquí se re-entran por su camino real)
         pass
-    if len(sys.argv) > 1 and sys.argv[1] not in ('sol', 'proyectil', 'fondo', 'alma', 'efectos', 'pixelfx', 'actuar'):
+    if len(sys.argv) > 1 and sys.argv[1] not in ('sol', 'proyectil', 'fondo', 'alma'):
         # EL PASO AL MOTOR VIVO: cualquier otro comando cae a la
         # Superforja COMPLETA (su CLI entera, intacta).
         sys.argv[0] = os.path.join(AQUI, 'superforja.py')
