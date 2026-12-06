@@ -94,7 +94,7 @@ Rutas relativas a `AethonMod/Content/`. Firmas abreviadas (los parámetros opcio
 | `VFX/MediaResLib.cs` (616) | `MediaResLib.Empezar(bool pixelado = false)`, `Terminar()`, `Quad(Vector2 posicionMundo, Color color, Vector2 escala, Texture2D tex = null)`, `Disponible` | Cámara lenta con paso a cuarto de resolución. |
 | `VFX/CompasLib.cs` (544) | `Compas.Nuevo(float ciclo)`, `Compas.Con(params Movimiento[] movimientos)`, `Compas.En(float reloj)` → `Instante` (`Fase01`, `PrimerTick`, `UltimoTick`, `En(string nombre)`), `Movimiento.Nuevo(string nombre, float inicio, float duracion)` | Línea de tiempo de un ataque (telegrafo / activo / recuperación). |
 | `VFX/CodigosLib.cs` (653) | `SolVivo`, `OjoAbismo`, `DanzaOrbes`, `SierpeEstelar` | Cuerpos celestes y orbes. |
-| `VFX/GravLens.cs` (276), `Effects/BlackHoleLensSystem.cs` | `GravLens.Registrar`, `BlackHoleLensSystem.ComponerLenteBeloFiltros` (punto único de composición de filtros) | Lente gravitacional y **encadenado de filtros**. |
+| `VFX/GravLens.cs` (276), `Effects/BlackHoleLensSystem.cs` | `GravLens.Registrar`, `BlackHoleLensSystem.ComponerLenteBajoFiltros` (punto único de composición de filtros) | Lente gravitacional y **encadenado de filtros**. |
 | `Coreografia/CoreoGuion.cs` | `GuionAtaque` {`ClaveNombre`, `Peso`, `ColorTelegrafo`, `ColorActivo`, `SonidoInicio`, `SonidoGolpe`, `SacudidaGolpe`, `Compas`, `IA`, `Visual`, `AlEntrar`, `AlSalir`, `Anunciar`, `SilencioDramatico`}; `CoreoGuion.Triseccion(string claveNombre, float telegrafoT, float activoT, float recuperacionT, Action<NPC, Player, Instante> ia, Action<NPC, …)` (cortada), `Tick(NPC npc, Player presa, GuionAtaque guion, float reloj)`, `Entrar(...)`, `Salir(...)`, `Termino(GuionAtaque guion, float reloj)` | Guion de ataque en tres fases. |
 | `Coreografia/CamaraCine.cs` | `CamaraCine.Enfocar(Vector2 posMundo, float segundos)`, `Cancelar()`; `ModifyScreenPosition()` | Paneo de cámara hacia un punto y vuelta. |
 | `Coreografia/CineDeBruma.cs` | `class CineDeBruma : ModSystem`; `const int DURACION = 300`, `T_EMERGE = 130`, `T_MIRADA = 200`, `T_VUELTA = 246`; `Envolvente(float t)`, `DiosNaciendo()`; `ModifyScreenPosition()` | Cinemática de aparición (plantilla interna). |
@@ -354,7 +354,7 @@ public class ChispaRunica : ModDust {
     }
 }
 // Desde el jefe (en AI):
-//   int tipo = ModContent.DustType<ChispaRunica>();   // NO VERIFICADO
+//   int tipo = ModContent.DustType<PolvoEstrellaVacio>();   // [MOD: la clase real de la casa]
 //   Dust.NewDust(NPC.Center - new Vector2(30f, 30f), 60, 60, tipo, 0f, -2f, 0, default, 1.2f);
 ```
 
@@ -399,7 +399,7 @@ Main.instance.CameraModifiers.Add(new PunchCameraModifier(Main.screenPosition, N
 
 **Coste.** Activar el **primer** filtro hace que tML redirija la escena a un render target y la componga después: es un cambio de modo, no un quad. Con filtros activos cada uno es un pase a pantalla completa. La sacudida de cámara es gratis.
 
-**Peligros.** El mod ya decidió su política: un solo gancho `EndCapture` (`BlackHoleLensSystem.ComponerLenteBeloFiltros`) y un solo campo de calor; un filtro nuevo debe entrar en esa cadena («ley del filtro de cadena» del códice), o pisará los RT. No registres filtros con `Filters.Scene[...]` fuera de `OnModLoad`/carga tardía: la colección se rellena en el arranque. `Activate` lanza `MissingEffectException` si la clave no existe. Un filtro que nunca se desactiva (por ejemplo, al morir el jefe) se queda para siempre: desactiva en `OnKill`, al descargar el mundo y en `ModSystem.OnModUnload`. `ScreenShaderData(string passName)` solo sirve para técnicas del `Main.FxFile` vanilla; para un `.fxc` propio usa el ctor con `Asset<Effect>`.
+**Peligros.** El mod ya decidió su política: un solo gancho `EndCapture` (`BlackHoleLensSystem.ComponerLenteBajoFiltros`) y un solo campo de calor; un filtro nuevo debe entrar en esa cadena («ley del filtro de cadena» del códice), o pisará los RT. No registres filtros con `Filters.Scene[...]` fuera de `OnModLoad`/carga tardía: la colección se rellena en el arranque. `Activate` lanza `MissingEffectException` si la clave no existe. Un filtro que nunca se desactiva (por ejemplo, al morir el jefe) se queda para siempre: desactiva en `OnKill`, al descargar el mundo y en `ModSystem.OnModUnload`. `ScreenShaderData(string passName)` solo sirve para técnicas del `Main.FxFile` vanilla; para un `.fxc` propio usa el ctor con `Asset<Effect>`.
 
 ### 3.8 Zoom, cámara y cinematografía
 
@@ -576,7 +576,7 @@ public override void AI() {
 | `NPC.glowMask` | No existe (solo `Item.glowMask`, `TextureAssets.GlowMask`) | Textura `<Clase>_Glow.png` dibujada a mano en `ModNPC.PostDraw` con aditivo. |
 | `Main.AddCombatText` | No existe | `CombatText.NewText(Rectangle location, Color color, string text, bool dramatic = false, bool dot = false)`. |
 | `SoundEngine.StopActiveSound`, tipo `SoundSlot` | No existen | `SoundEngine.TryGetActiveSound(SlotId, out ActiveSound)` + `ActiveSound.Stop()`; `SoundEngine.SoundPlayer.StopAll(in SoundStyle)`. |
-| `Dust.NewDustNoGravity`, `Dust.NewDustNoLight` | No existen | `Dust.NewDust(...)` y luego `dust.noGravity = true; dust.noLight = true;` (campos de `Dust`: «NO VERIFICADO» uno a uno). |
+| `Dust.NewDustNoGravity`, `Dust.NewDustNoLight` | No existen | `Dust.NewDust(...)` y luego `dust.noGravity = true; dust.noLight = true;` (campos verificados: `public bool Dust.noGravity` [DEC: Terraria/Dust.cs:45] y `public bool Dust.noLight` [DEC: Terraria/Dust.cs:60]). |
 | `ParticleOrchestrator.SpawnParticle` | No existe | `RequestParticleSpawn(bool clientOnly, ParticleOrchestraType type, ParticleOrchestraSettings settings, int? overrideInvokingPlayerIndex = null)`; solo tipos vanilla. |
 | `Main.freezeTime` | No encontrado en el código descompilado | No congelar el mundo: `CamaraCine`, `TiemposLib.Congelar` (hit-stop), `MediaResLib`. |
 | Ejemplo oficial de proyectil con estela en `ExampleMod/Content/Projectiles` | No hay ningún archivo con ese nombre en el listado **[EJ]** | Los ejemplos oficiales que sí hay: `ActiveSoundShowcaseProjectile.cs`, `ExampleJavelinProjectile_Glow.png`, `ExampleHeldProjectileWeaponProjectile_Glow.png`, `ExampleLastPrismBeam.cs`. |
@@ -625,7 +625,7 @@ Doce recetas concretas para un jefe volador tipo grimorio que lanza runas. «Ya 
 ### R8. Cambio de fase
 - **Técnica:** flash + viñeta + hit-stop largo + cámara lenta + estallido de luz + filtro por cadena.
 - **Ya cubierto:** `Pantalla.Flash`, `Pantalla.Vineta`, `TiemposLib.Congelar(30)`, `MediaResLib.Empezar(bool pixelado = false)`/`Terminar()`, `EstallidoLuzLib.Dibujar(sb, centro, edad, escala, semilla)`, `AuraPerfil.FormaAscendidaDos()`, `PostProcessStack`.
-- **A escribir (~120 líneas):** la secuencia temporizada (un `Compas` con tres `Movimiento`: silencio, estallido, recuperación), el intercambio de `AuraPerfil`, y el pulso de `Lighting.AddLight` con envolvente. Si se quiere un filtro de pantalla propio, entra por la cadena única de `BlackHoleLensSystem.ComponerLenteBeloFiltros` (apartado 3.7), no por un `EndCapture` nuevo.
+- **A escribir (~120 líneas):** la secuencia temporizada (un `Compas` con tres `Movimiento`: silencio, estallido, recuperación), el intercambio de `AuraPerfil`, y el pulso de `Lighting.AddLight` con envolvente. Si se quiere un filtro de pantalla propio, entra por la cadena única de `BlackHoleLensSystem.ComponerLenteBajoFiltros` (apartado 3.7), no por un `EndCapture` nuevo.
 
 ### R9. Muerte
 - **Técnica:** `CheckDead()` a falso + invulnerable + cámara + onda expansiva + estallido.
@@ -647,7 +647,7 @@ Doce recetas concretas para un jefe volador tipo grimorio que lanza runas. «Ya 
 - **Ya cubierto:** `OrbitaLib.CirculoRunico(...)`, `OrbitaLib.SigiloErosionado(...)`, `OrbitaLib.AnilloEnergia(...)`, `SigiloLib.RunasSolares`, `LumenLib.LightAlong(Vector2 a, Vector2 b, Color color, float strength = 1f, float everyPx = 80f)`.
 - **A escribir (~40 líneas):** computar N posiciones en la elipse (`OrbitaLib.Ellipse(Vector2 c, float r, float t)`) cada fotograma con `VFXCore.Hash01` como semilla y dibujar glifo + anillo en `PostDraw`; la luz con `LightAlong` por tramos del anillo.
 
-**Total estimado: unas 885 líneas nuevas**, de las que ~510 son lógica/IA y ~375 dibujo; casi todos los dibujos son llamadas a bibliotecas que ya existen.
+**Total estimado: unas 890 líneas nuevas** (440 de lógica y sonido, 450 de dibujo), casi todas llamadas a bibliotecas que ya existen; casi todos los dibujos son llamadas a bibliotecas que ya existen.
 
 ---
 
@@ -735,8 +735,8 @@ La última columna se generó automáticamente buscando cada clave en `/tmp/tml/
 | M:Terraria.Graphics.VertexStrip.PrepareStrip | `public void PrepareStrip(Vector2[] positions, float[] rotations, VertexStrip.StripColorFunction colorFunction, VertexStrip.StripHalfWidthFunction widthFunction, Vector2 offsetForAllPositions = default, int? expectedVertexPairsAmount = null, bool includeBacksides = false)` | no (solo metadatos) |
 | M:Terraria.Graphics.VertexStrip.PrepareStripWithProceduralPadding | `public void PrepareStripWithProceduralPadding(Vector2[] positions, float[] rotations, VertexStrip.StripColorFunction colorFunction, VertexStrip.StripHalfWidthFunction widthFunction, Vector2 offsetForAllPositions = default, bool includeBacksides = false, bool tryStoppingOddBug = true)` | no (solo metadatos) |
 | M:Terraria.Graphics.VertexStrip.DrawTrail | `public void DrawTrail()` | no (solo metadatos) |
-| T:Terraria.Graphics.VertexStrip.StripColorFunction | delegado anidado (parámetros: «NO VERIFICADO») | no (solo metadatos) |
-| T:Terraria.Graphics.VertexStrip.StripHalfWidthFunction | delegado anidado (parámetros: «NO VERIFICADO») | no (solo metadatos) |
+| T:Terraria.Graphics.VertexStrip.StripColorFunction | `public delegate Color StripColorFunction(float progressOnStrip)` [DEC: Terraria/Graphics/VertexStrip.cs:10] | no (solo metadatos) |
+| T:Terraria.Graphics.VertexStrip.StripHalfWidthFunction | `public delegate float StripHalfWidthFunction(float progressOnStrip)` [DEC: Terraria/Graphics/VertexStrip.cs:12] | no (solo metadatos) |
 | T:Terraria.Graphics.VertexStrip.CustomVertexInfo | `struct CustomVertexInfo : IVertexType` | no (solo metadatos) |
 | T:Terraria.ModLoader.ModContent | `public static class ModContent` | sí (XML) |
 | M:Terraria.ModLoader.ModContent.Request | `public static Asset<T> Request<T>(string name, AssetRequestMode mode = AssetRequestMode.AsyncLoad)` | no (solo metadatos) |
@@ -851,7 +851,7 @@ La última columna se generó automáticamente buscando cada clave en `/tmp/tml/
 | M:Terraria.ModLoader.ModSystem.OnModUnload | `public virtual void OnModUnload()` | sí (XML) |
 | T:Terraria.Cinematics.CinematicManager | `public class CinematicManager { public static CinematicManager Instance; PlayFilm(Film); StopAll(); Update(GameTime) }` | no (solo metadatos) |
 | T:Terraria.Cinematics.Film | `public class Film` (`Frame`, `FrameCount`, `IsActive`, `AddSequence`, `AppendSequence`, `OnUpdate`, `OnBegin`, `OnEnd`) | no (solo metadatos) |
-| T:Terraria.Cinematics.FrameEvent | delegado (parámetros: «NO VERIFICADO») | no (solo metadatos) |
+| T:Terraria.Cinematics.FrameEvent | `public delegate void FrameEvent(FrameEventData evt)` [DEC: Terraria.Cinematics/FrameEvent.cs:3] | no (solo metadatos) |
 
 ### A.4 Partículas, texto, jugador y sonido
 
@@ -874,13 +874,13 @@ La última columna se generó automáticamente buscando cada clave en `/tmp/tml/
 | M:Terraria.GameContent.Drawing.ParticleOrchestrator.BroadcastParticleSpawn | `public static void BroadcastParticleSpawn(ParticleOrchestraType type, ParticleOrchestraSettings settings)` | no (solo metadatos) |
 | M:Terraria.GameContent.Drawing.ParticleOrchestrator.SpawnParticlesDirect | `public static void SpawnParticlesDirect(ParticleOrchestraType type, ParticleOrchestraSettings settings)` | no (solo metadatos) |
 | T:Terraria.GameContent.Drawing.ParticleOrchestraType | enum cerrado (34 constantes vanilla) | no (solo metadatos) |
-| T:Terraria.GameContent.Drawing.ParticleOrchestraSettings | clase de ajustes (campos: «NO VERIFICADO») | no (solo metadatos) |
+| T:Terraria.GameContent.Drawing.ParticleOrchestraSettings | `struct` con campos `Vector2 PositionInWorld`, `Vector2 MovementVector`, `int UniqueInfoPiece`, `byte IndexOfPlayerWhoInvokedThis`; `const int SerializationSize = 21` [DEC: Terraria.GameContent.Drawing/ParticleOrchestraSettings.cs:6-16] | no (solo metadatos) |
 | T:Terraria.CombatText | `public class CombatText` | sí (XML) |
 | M:Terraria.CombatText.NewText | `public static int NewText(Rectangle location, Color color, string text, bool dramatic = false, bool dot = false)` (+ sobrecarga con `int amount`) | no (solo metadatos) |
 | M:Terraria.CombatText.UpdateCombatText | `public static void UpdateCombatText()` | no (solo metadatos) |
 | M:Terraria.Utils.DrawLine | `public static void DrawLine(SpriteBatch spriteBatch, Vector2 start, Vector2 end, Color colorStart, Color colorEnd, float width)` (+ 2 sobrecargas) | no (solo metadatos) |
 | M:Terraria.Utils.DrawBorderString | `public static Vector2 DrawBorderString(SpriteBatch sb, string text, Vector2 pos, Color color, float scale = 1f, float anchorx = 0f, float anchory = 0f, int maxCharactersDisplayed = -1)` | no (solo metadatos) |
-| M:Terraria.Utils.Remap | `public static float Remap(float oldValue, float oldMin, float oldMax, float newMin, float newMax)` (parámetros: «NO VERIFICADO») | sí (XML) |
+| M:Terraria.Utils.Remap | `public static float Remap(float fromValue, float fromMin, float fromMax, float toMin, float toMax, bool clamped = true)` [DEC: Terraria/Utils.cs:274] | sí (XML) |
 | F:Terraria.Player.frozen | `public bool frozen` | no (solo metadatos) |
 | F:Terraria.Player.stoned | `public bool stoned` | no (solo metadatos) |
 | F:Terraria.Player.webbed | `public bool webbed` | no (solo metadatos) |
@@ -966,5 +966,5 @@ Todas leídas del código descompilado de `/tmp/tml/Libraries/FNA/1.0.0/FNA.dll`
 - https://github.com/tModLoader/tModLoader/tree/stable/ExampleMod/Content/Projectiles — listado de archivos (comprobación de que no hay ejemplo de estela y de los `_Glow` oficiales).
 - https://raw.githubusercontent.com/tModLoader/tModLoader/stable/ExampleMod/Content/Projectiles/ActiveSoundShowcaseProjectile.cs — ejemplo oficial de sonido en loop y `ProjectileAudioTracker` (citado en 3.10).
 - La página `https://docs.tmodloader.net/docs/advanced/Effects-and-Particles.html` devolvió **404**: no se cita nada de ella. La página de wiki `https://github.com/tModLoader/tModLoader/wiki/Basic-Sounds` que menciona el ejemplo **no fue abierta**.
-- Nota: la rama `stable` de GitHub puede llevar代码 que la instalación 2026.09.3.1; las firmas de este dossier salen siempre de la DLL instalada, no de la web.
+- Nota: la rama `stable` de GitHub puede llevar código que DIFIERE de la instalación 2026.09.3.1; las firmas de este dossier salen siempre de la DLL instalada, no de la web.
 

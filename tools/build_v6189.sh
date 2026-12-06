@@ -8,7 +8,7 @@ set -u
 export PATH=/tmp/sdk:$PATH
 export DOTNET_ROOT=/tmp/sdk
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-MOD=/home/z/my-project/mod/AethonMod
+MOD=$(cd "$(dirname "$0")/.." && pwd)/AethonMod   # v6.210: la ruta se resuelve desde ESTE script
 TMOD=/home/z/.local/share/Terraria/tModLoader/Mods/AethonMod.tmod
 LOG=/tmp/build_raw.log
 # v6.209 — los errores de Roslyn NO salen por la consola: tML los escribe aquí

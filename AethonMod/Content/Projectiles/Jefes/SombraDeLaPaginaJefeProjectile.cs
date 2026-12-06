@@ -36,6 +36,23 @@
 //                 las puntas escupen runas (lo dispara el motor).
 //    3 RECOGERSE  LA MUERTE (v6.203): las sombras se pliegan en el dios y
 //                 se apagan con él (40 t).
+//
+//  v6.210 — LA CARTA: «sobre los tentaculos o sombras de la pagina del
+//  aethon sellado, quitalas no necesitan mostrarse, pero si convertirlas
+//  en un ataque atrapa al jugador y le quita siempre el 2% de vida maxima
+//  por tentaculo durante 5 segundos, es un ataque que no se puede
+//  esquivar y el ataque de tentaculos es en espiral, mientras los
+//  tentaculos estan absorbiendo la vida del jugador Aethon sellado se
+//  aleja un poco». LA CORONA YA NO SE MUESTRA: nace PLEGADA (modo 4,
+//  escondida en el cuerpo del dios) y SOLO existe el ataque de LA TRAMPA:
+//    4 PLEGADA    escondida en el dios: ni se ve ni muerde (la carta manda).
+//    5 ASOMAR     LA ESPIRAL: desciende del dios hacia la presa girando en
+//                 espiral (el telegrafo de 60 t — se las VE venir).
+//    6 ENREDAR    LA TRAMPA CERRÓ: la sombra ABRAZA a la presa (inevitable)
+//                 y DRENA su vida los 5 s (la mordida la firma el dios:
+//                 MorderLaTrampa en el motor). Se la puede MATAR a golpes.
+//    7 PLEGARSE   la trampa acabó: la sombra se recoge en el dios y vuelve
+//                 al modo 4 (plegada).
 // ============================================================================
 
 using Microsoft.Xna.Framework;
@@ -72,6 +89,11 @@ namespace AethonMod.Content.Projectiles.Jefes
         private const byte MODO_LATIGAZO = 1;
         private const byte MODO_EXTENDIDA = 2;
         private const byte MODO_RECOGERSE = 3;
+        /// <summary>v6.210 — LA CORONA PLEGADA: escondida en el dios (la carta: no se muestra).</summary>
+        public const byte MODO_PLEGADA = 4;
+        private const byte MODO_ASOMAR = 5;
+        private const byte MODO_ENREDAR = 6;
+        private const byte MODO_PLEGARSE = 7;
 
         /// <summary>v6.203 — EL RADIO DE LA CORONA ESTIRADA (antes 150 ± 55: pegadas al dios).</summary>
         private const float RADIO_CORONA = 330f;
@@ -196,7 +218,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Vector2 punta = jefe.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
                 Projectile.Center = Vector2.Lerp(Projectile.Center, punta, 0.16f);
             }
-            else
+            else if (ModoSombra == MODO_RECOGERSE)
             {
                 // LA RECOGIDA (v6.203, la muerte del dios): la sombra se
                 // pliega en espiral hacia el centro y se apaga con él
@@ -214,8 +236,75 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
             }
 
+            // ══ v6.210 — LA TRAMPA ESPIRAL (la carta) ══
+            if (ModoSombra == MODO_PLEGADA)
+            {
+                // ESCONDIDA EN EL DIOS: ni se ve ni muerde (solo existe para
+                // la próxima trampa) — lo único que hace es seguirlo.
+                Projectile.Center = jefe.Center;
+                Projectile.velocity = Vector2.Zero;
+            }
+            else if (ModoSombra == MODO_ASOMAR)
+            {
+                // LA ESPIRAL QUE BAJA: del dios a la presa girando en
+                // hélice cada vez más cerrada (el telegrafo honesto: 60 t
+                // de verlas venir — la ÚNICA ventana para alejarse).
+                RelojLatigo++;
+                float avance = Math.Clamp(RelojLatigo / 60f, 0f, 1f);
+                float ang = fase + avance * 7.5f;   // ~1,2 vueltas al bajar
+                float radio = 300f * (1f - avance);
+                Vector2 nucleo = Vector2.Lerp(jefe.Center, presa.Center, avance);
+                Vector2 punta = nucleo + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                Projectile.Center = punta;
+            }
+            else if (ModoSombra == MODO_ENREDAR)
+            {
+                // LA TRAMPA CERRÓ: la sombra ABRAZA a la presa — el abrazo
+                // ESPIRALA alrededor de ella (la carta: «el ataque de
+                // tentaculos es en espiral») mientras el dios drena su vida
+                // (MorderLaTrampa, en el motor). NO HAY ESCAPE: la punta
+                // sigue a la presa; solo MATARLA la suelta.
+                RelojLatigo++;
+                float ang = fase + tiempo * 2.6f;
+                float radio = 46f + 14f * MathF.Sin(tiempo * 3.1f + fase);
+                Projectile.Center = presa.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                // LA RESPIRA DEL DRENAJE: chispas de tinta que suben del abrazo
+                if (!Main.dedServ && Main.rand.NextBool(4))
+                {
+                    var d = Dust.NewDustPerfect(Projectile.Center, DustID.CorruptTorch,
+                        new Vector2(0f, -1.6f), 120, new Color(150, 60, 200), 0.8f);
+                    d.noGravity = true;
+                }
+            }
+            else if (ModoSombra == MODO_PLEGARSE)
+            {
+                // LA TRAMPA ACABÓ: la sombra se recoge en el dios (40 t) y
+                // vuelve a su bolsillo (PLEGADA — nunca a la vista).
+                RelojLatigo++;
+                float avance = Math.Clamp(RelojLatigo / T_RECOGIDA, 0f, 1f);
+                float suave = avance * avance * (3f - 2f * avance);
+                float ang = fase + suave * 5.5f;
+                float radio = _radioAlRecoger * (1f - suave);
+                Vector2 punta = jefe.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * radio;
+                Projectile.Center = Vector2.Lerp(Projectile.Center, punta, 0.24f);
+                if (RelojLatigo >= T_RECOGIDA)
+                {
+                    ModoSombra = MODO_PLEGADA;
+                    RelojLatigo = 0;
+                    Projectile.netUpdate = true;
+                }
+            }
+
             // LA ROTACIÓN de la cabeza (hacia la presa siempre)
             Projectile.rotation = (presa.Center - Projectile.Center).ToRotation();
+
+            // v6.210 — EL DAÑO DE LA TRAMPA ES SOLO EL DRENAJE (la carta): en
+            // la vida de la trampa (plegada · asomar · enredar · plegarse) la
+            // sombra NO hace daño de contacto — la mordida la firma el dios
+            // (MorderLaTrampa: el 2 % de la vida máxima por tentáculo). Los
+            // modos viejos de la corona (ya en desuso) conservan su mordida.
+            Projectile.damage = (ModoSombra == MODO_ORBITAR || ModoSombra == MODO_LATIGAZO
+                || ModoSombra == MODO_EXTENDIDA) ? Projectile.originalDamage : 0;
         }
 
         /// <summary>EL LATIGAZO DE LA CORONA: el dios ordena y TODAS las sombras
@@ -265,6 +354,74 @@ namespace AethonMod.Content.Projectiles.Jefes
             Projectile.netUpdate = true;
         }
 
+        /// <summary>v6.210 — ¿Está esta sombra ENREDANDO a la presa? (lo
+        /// pregunta la mordida del dios: solo muerden las que abrazan).</summary>
+        public bool EstaEnredando() => ModoSombra == MODO_ENREDAR;
+
+        // ═══ v6.210 — LAS ÓRDENES DE LA TRAMPA ESPIRAL (la carta): las da
+        // el MOTOR del dios a toda su corona de una vez ═══
+        /// <summary>LA CORONA ASOMA: las sombras escondidas bajan EN ESPIRAL
+        /// hacia la presa (el telegrafo de la trampa — 60 t de aviso).</summary>
+        public static void OrdenarAsomar(NPC dios, Player presa)
+        {
+            if (dios == null || !dios.active) return;
+            int tipo = ModContent.ProjectileType<SombraDeLaPaginaJefeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile p = Main.projectile[i];
+                if (p == null || !p.active || p.type != tipo) continue;
+                if (p.ModProjectile is SombraDeLaPaginaJefeProjectile s && s.DueñoJefe == dios.whoAmI
+                    && s.ModoSombra == MODO_PLEGADA)
+                {
+                    s.ModoSombra = MODO_ASOMAR;
+                    s.RelojLatigo = 0;
+                    p.netUpdate = true;
+                }
+            }
+        }
+
+        /// <summary>LA TRAMPA CIERRA: las sombras que asomaban ABRAZAN a la
+        /// presa (inevitable — la carta). El drenaje lo firma el dios.</summary>
+        public static void OrdenarEnredar(NPC dios, Player presa)
+        {
+            if (dios == null || !dios.active) return;
+            int tipo = ModContent.ProjectileType<SombraDeLaPaginaJefeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile p = Main.projectile[i];
+                if (p == null || !p.active || p.type != tipo) continue;
+                if (p.ModProjectile is SombraDeLaPaginaJefeProjectile s && s.DueñoJefe == dios.whoAmI
+                    && s.ModoSombra == MODO_ASOMAR)
+                {
+                    s._radioAlRecoger = System.Math.Max(40f,
+                        Vector2.Distance(p.Center, dios.Center));
+                    s.ModoSombra = MODO_ENREDAR;
+                    s.RelojLatigo = 0;
+                    p.netUpdate = true;
+                }
+            }
+        }
+
+        /// <summary>LA TRAMPA ACABÓ: toda la corona se PLEGA de vuelta en el
+        /// dios (y queda PLEGADA: no se muestra — la carta).</summary>
+        public static void OrdenarPlegarse(NPC dios)
+        {
+            if (dios == null || !dios.active) return;
+            int tipo = ModContent.ProjectileType<SombraDeLaPaginaJefeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile p = Main.projectile[i];
+                if (p == null || !p.active || p.type != tipo) continue;
+                if (p.ModProjectile is SombraDeLaPaginaJefeProjectile s && s.DueñoJefe == dios.whoAmI
+                    && s.ModoSombra == MODO_ENREDAR)
+                {
+                    s.ModoSombra = MODO_PLEGARSE;
+                    s.RelojLatigo = 0;
+                    p.netUpdate = true;
+                }
+            }
+        }
+
         // ════════════════════════════════════════════════════════════
         //  LA PIEL — LA COPIA DEL ARMA (SombraPaginaEterno.DrawTodo,
         //  palabra por palabra: la página original — MASA LISA, sin
@@ -288,12 +445,25 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         private void DrawTodo()
         {
+            // v6.210 — LA CARTA: «quitalas no necesitan mostrarse». LA
+            // CORONA PLEGADA (modo 4) ES INVISIBLE: no se dibuja, no muerde
+            // — solo existe para el ataque de LA TRAMPA. Los modos viejos de
+            // la corona (orbitar/latigazo/extendida) ya no se usan: si una
+            // sombra vieja llega con uno de ellos, se pliega primero.
+            if (ModoSombra == MODO_PLEGADA) return;
+            if (ModoSombra == MODO_ORBITAR || ModoSombra == MODO_LATIGAZO || ModoSombra == MODO_EXTENDIDA)
+            {
+                ModoSombra = MODO_PLEGARSE;
+                RelojLatigo = 0;
+                Projectile.netUpdate = true;
+            }
+
             float tiempo = Main.GlobalTimeWrappedHourly;
             int semilla = Semilla + Indice * 23 + 9;
 
             // LA APAGADA (v6.203): en la recogida la sombra se funde con el dios
             float alfa = 1f;
-            if (ModoSombra == MODO_RECOGERSE)
+            if (ModoSombra == MODO_RECOGERSE || ModoSombra == MODO_PLEGARSE)
             {
                 alfa = 1f - Math.Clamp(RelojLatigo / T_RECOGIDA, 0f, 1f);
                 if (alfa <= 0.01f) return;
@@ -328,6 +498,22 @@ namespace AethonMod.Content.Projectiles.Jefes
             SombrasLib.CabezaDeBruma(punta, rumbo, vigor, alfa, tiempo, semilla + 13);
             SombrasLib.Bruma(punta, 32f, 0.5f * alfa, tiempo, semilla + 31,
                 new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
+
+            // === v6.210 — EL ABRAZO QUE DRENA: en la trampa la punta
+            //     ESCONDE un corazón violáceo (la vida que sube por el hilo
+            //     hacia el dios): LA SEÑAL de que hay que MATARLA ===
+            if (ModoSombra == MODO_ENREDAR && !Main.dedServ)
+            {
+                VFXCore.Begin();
+                try
+                {
+                    float late = 0.6f + 0.4f * MathF.Sin(tiempo * 9f + Indice);
+                    VFXCore.Quad(punta, new Color(178, 80, 230) * (0.55f * late * alfa),
+                        new Vector2(30f, 30f) * (0.8f + 0.25f * late));
+                    VFXCore.FlushAdditive();
+                }
+                catch { VFXCore.CerrarLoteSiAbierto(); }
+            }
         }
 
         // ════════════════════════════════════════════════════════════

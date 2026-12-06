@@ -1462,6 +1462,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                     if (_edad <= 1f)
                     {
                         Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122, Projectile.Center);
+                        // v6.210 — LA EXPLOSIÓN CON SU SFX (la carta: «con
+                        // nuevos efectos de sonido para ese jefe»): el
+                        // estallido del recuerdo (1,3 s) — la VOZ de la
+                        // explosión, en el nacimiento (la muerte final lleva
+                        // el suyo de despedida en el NPC).
+                        if (!Main.dedServ && !esLaMuerte)
+                            Terraria.Audio.SoundEngine.PlaySound(
+                                new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Recuerdo_Explosion")
+                                { Volume = 0.95f, MaxInstances = 2 }, Projectile.Center);
                         OndaLib.Kick(esLaMuerte ? 20f : esAparicion ? 16f : 13f,
                                      esLaMuerte ? 40 : esAparicion ? 32 : 26);
                         int rachas = esLaMuerte ? 80 : esAparicion ? 56 : 42;

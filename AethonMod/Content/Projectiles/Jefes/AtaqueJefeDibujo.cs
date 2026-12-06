@@ -457,19 +457,25 @@ namespace AethonMod.Content.Projectiles.Jefes
                             }
                         }
 
-                        // === (c) LA CRUZ ANAMÓRFICA (el bloom estirado en H
-                        //     y V — vive solo en el AUGE, muere a los 55 t) ===
-                        float alfaC = Math.Max(0f, 1f - _edad / 55f) * 0.55f;
+                        // === (c) LA CRUZ ANAMÓRFICA — v6.210 — LOS
+                        //     RECTÁNGULOS MUEREN (la carta: «quitando esas
+                        //     texturas raras de rectangulos que tienen las
+                        //     explociones»): los CUATRO quads de SoftGlow
+                        //     estirados (1150×7 · 7×1150 · 760×16 · 16×760)
+                        //     se leían como BARRAS de bordes rectos — el
+                        //     degradado radial del glow se aplana a esa
+                        //     escala y el corte del quad queda expuesto.
+                        //     AQUÍ solo vive EL CORAZÓN DE LUZ (el bloom
+                        //     que respira en capas — luz de verdad); la
+                        //     CRUZ DE RAYOS vive abajo, en la FASE 1.5,
+                        //     con SU núcleo y SU filo HIRVIENDO. ===
+                        float alfaC = Math.Max(0f, 1f - _edad / 55f);
                         if (alfaC > 0.02f)
                         {
-                            VFXCore.Quad(cE, BlancoCaliente * alfaC,
-                                new Vector2(1150f * crec * EscalaEstallido, 7f));
-                            VFXCore.Quad(cE, BlancoCaliente * alfaC,
-                                new Vector2(7f, 1150f * crec * EscalaEstallido));
-                            VFXCore.Quad(cE, OroGrimorio * (alfaC * 0.6f),
-                                new Vector2(760f * crec * EscalaEstallido, 16f));
-                            VFXCore.Quad(cE, OroGrimorio * (alfaC * 0.6f),
-                                new Vector2(16f, 760f * crec * EscalaEstallido));
+                            LumenLib.Bloom(Main.spriteBatch,
+                                Projectile.Center - Main.screenPosition,
+                                (240f + 130f * crec) * EscalaEstallido,
+                                new Color(255, 236, 190), 0.50f * alfaC, 4);
                         }
                         break;
                     }
@@ -942,6 +948,44 @@ namespace AethonMod.Content.Projectiles.Jefes
                                         Vector2 bR = cE2 + dirR * (46f + largoR);
                                         HazLib.PrepararPar(aR, bR, _hazAncho, _hazAncho * 0.5f, 0f, 12);
                                         HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeRayoEstallido, HazLib.FilasNucleo);
+                                    }
+                                    // ══ v6.210 — LA CRUZ ANAMÓRFICA HECHA
+                                    //    RAYOS (la carta: «quitando esas
+                                    //    texturas raras de rectangulos que
+                                    //    tienen las explociones»): los
+                                    //    CUATRO quads planos estirados
+                                    //    (1150×7 · 760×16) MUEREN — su lugar
+                                    //    lo toman CUATRO HACES en los ejes
+                                    //    (el lens-flare del cine, con SU
+                                    //    núcleo, SU halo y SU filo de borde
+                                    //    HIRVIENDO — nada de bordes rectos)
+                                    //    y las DIAGONALES de puntas-estrella.
+                                    //    Vive solo en el AUGE (0-55 t). ══
+                                    float alfaX = Math.Max(0f, 1f - _edad / 55f);
+                                    if (alfaX > 0.02f)
+                                    {
+                                        float largoX = 1150f * crecH * EscalaEstallido;
+                                        float cortoX = 760f * crecH * EscalaEstallido;
+                                        for (int eje = 0; eje < 4; eje++)
+                                        {
+                                            float angX = eje * MathHelper.PiOver2;
+                                            Vector2 dirX = angX.ToRotationVector2();
+                                            _hazAlfa = alfaX * 0.9f;
+                                            _hazAncho = 7f + 3f * (eje % 2);
+                                            Vector2 aX = cE2 + dirX * 40f;
+                                            Vector2 bX = cE2 + dirX * (40f + largoX);
+                                            HazLib.PrepararPar(aX, bX, _hazAncho, _hazAncho * 0.55f, 0f, 12);
+                                            HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeRayoEstallido, HazLib.FilasNucleo);
+                                        }
+                                        for (int dX = 0; dX < 4; dX++)
+                                        {
+                                            float angD = MathHelper.PiOver4 + dX * MathHelper.PiOver2;
+                                            Vector2 dirD = angD.ToRotationVector2();
+                                            EstrellaLimpia(cE2 + dirD * cortoX,
+                                                OroGrimorio * (0.55f * alfaX),
+                                                new Vector2(22f + 10f * alfaX, 22f + 10f * alfaX),
+                                                angD + t * 1.3f + dX);
+                                        }
                                     }
                                     break;
                                 }

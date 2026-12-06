@@ -188,10 +188,20 @@ namespace AethonMod.Content.Projectiles.Jefes
             int bloqueFilo = COLUMNAS_ABECEDARIO * CELDA_ANCHO;
             Vector2 origen = new Vector2(CELDA_ANCHO * 0.5f, CELDA_ALTO * 0.5f);
             Vector2 tamano = new Vector2(alOrden, alOrden);
+            // v6.210 — LA RUNA BRILLA MÁS QUE EL ENTORNO (la carta: «mejora
+            // los efectos visuales de las runas, ya que pueden confundirse
+            // un poco con el entorno, debes hacerlas mas brillantes»): el
+            // filo SUBE del 55 % al 72 %, el cuerpo del 45 % al 60 % y se
+            // añade EL CUERPO FANTASMA — la misma celda repintada un 55 %
+            // más grande al 26 % de alfa: el trazo gana VOLUMEN luminoso
+            // sin perder la nitidez del filo (un alfa plano mayor habría
+            // quemado el glifo a blanco).
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x, y, CELDA_ANCHO, CELDA_ALTO),
-                OrbitaLib.Tint(cuerpo, 0.45f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
+                OrbitaLib.Tint(cuerpo, 0.26f * alfa), giro, origen, tamano * 1.55f, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(lamina, pos, new Rectangle(x, y, CELDA_ANCHO, CELDA_ALTO),
+                OrbitaLib.Tint(cuerpo, 0.60f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x + bloqueFilo, y, CELDA_ANCHO, CELDA_ALTO),
-                OrbitaLib.Tint(punta, 0.55f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
+                OrbitaLib.Tint(punta, 0.72f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
             return true;
         }
 
@@ -231,12 +241,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float rot = MathF.Atan2(delta.Y, delta.X);
                 float localY = ((a.Y + b.Y) * 0.5f + 7f) / 14f;          // 0 arriba · 1 abajo
                 Color col = Color.Lerp(cuerpo, punta, (1f - localY) * 0.45f);
-                // 1) EL HALO AJUSTADO AL TRAZO
-                OrbitaLib.Capsule(mid, len, grosor * 2.8f, rot, OrbitaLib.Tint(col, 0.10f * alfa * lat));
-                // 2) EL CUERPO
-                OrbitaLib.Capsule(mid, len, grosor, rot, OrbitaLib.Tint(col, 0.30f * alfa * lat));
-                // 3) EL FILO
-                OrbitaLib.Capsule(mid, len, grosor * 0.62f, rot, OrbitaLib.Tint(punta, 0.62f * alfa * lat));
+                // 1) EL HALO AJUSTADO AL TRAZO (v6.210: 0,10 → 0,16: brilla más
+                //    que el entorno sin comerse el filo)
+                OrbitaLib.Capsule(mid, len, grosor * 2.8f, rot, OrbitaLib.Tint(col, 0.16f * alfa * lat));
+                // 2) EL CUERPO (v6.210: 0,30 → 0,38)
+                OrbitaLib.Capsule(mid, len, grosor, rot, OrbitaLib.Tint(col, 0.38f * alfa * lat));
+                // 3) EL FILO (v6.210: 0,62 → 0,74)
+                OrbitaLib.Capsule(mid, len, grosor * 0.62f, rot, OrbitaLib.Tint(punta, 0.74f * alfa * lat));
             }
         }
 
@@ -465,6 +476,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                     }
                 }
                 RunarioDelSello.RunaBrillante(c, glifo, Escala, cuerpo, punta, apagado, giro, late);
+                // v6.210 — LA LUZ DE LA RUNA (la carta: «debes hacerlas mas
+                // brillantes»): la runa ALUMBRa de verdad — una luz cálida del
+                // tinte que viaja con la letra, del doble de su escala.
+                if (!Main.dedServ)
+                {
+                    Vector3 brillo = new(cuerpo.R / 255f, cuerpo.G / 255f, cuerpo.B / 255f);
+                    Lighting.AddLight(Projectile.Center, brillo * (0.9f + 0.35f * late));
+                }
             }
             finally { CerrarElLote(); }
         }

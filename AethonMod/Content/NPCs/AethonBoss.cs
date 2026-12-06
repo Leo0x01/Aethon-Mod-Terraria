@@ -368,9 +368,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         //     entre 1 a 9 ataques de otro tipo»): P1/P2 gastan un PRESUPUESTO
         //     por fase (1 y 2 usos); P3+ lo FUERZA un contador aleatorio 1-9
         //     que se RE-TIRA tras cada estallido) ===
-        private int _estallidosUsadosEnFase = 0;
-        private int _ataquesDesdeEstallido = 0;
-        private int _proximoEstallidoEn = 999;    // en P1/P2 no aplica (presupuesto)
+        // (v6.210 — _ataquesDesdeEstallido, _proximoEstallidoEn y
+        //  _estallidosUsadosEnFase MURIERON con el compás del estallido:
+        //  la nueva coreografía lo mete en el pool de cada fase.)
         private float _proximaExplosion = 60f;    // viaja en ai[3]: el tick de la PRÓXIMA explosión (el telegrafo del cliente)
 
         // === v6.50.57 — LA COREOGRAFÍA DEL DIOS (la mejora de IA pedida:
@@ -382,15 +382,18 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         private readonly int[] _coreoCola = new int[6];
         protected int _coreoLargo = 0;
         private int _ataquesDesdeCoreo = 0;
-        private int _proximoCoreoEn = 999;
+        // (v6.210 — _proximoCoreoEn MURIÓ: la cadencia de la danza-cadena
+        //  se tira AL VUELO en cada elección — Main.rand.Next(6,9), o
+        //  (4,6) en la furia — véase ElegirAtaque.)
 
         // === v6.113 — EL COMPÁS DE LOS HACES (la letra: «mejora los
         //     hazes del jefe, y añade nuevos hazes y mas seguido»):
         //     cada 2-4 ataques de OTRO tipo, UN HAZ SALE — la carta de
         //     haces de la fase (Mirada · Renglones · Rejilla · Sueño ·
         //     Veredicto) barajada con la memoria doble de la casa ===
-        private int _ataquesDesdeHaz = 0;
-        private int _proximoHazEn = 3;
+        // (v6.210 — _ataquesDesdeHaz y _proximoHazEn MURIERON con el
+        //  compás de los haces: la nueva coreografía los mete en el pool
+        //  de cada fase con su peso.)
         protected int _anteultimoAtaque = 0;
 
         // === v6.50.60 — EL ATAQUE ESPECIAL DE CADA FASE (la letra:
@@ -413,7 +416,8 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         //     PREVIOS (Mirada · Renglón Final · Mirada del Cielo)
         //     lanzados en la fase 3 — al llegar a 2, el RAYO DE PRUEBA C
         //     sale SIEMPRE (y el contador se re-arma para la próxima).
-        private int _previosP3 = 0;
+        // (v6.210 — _previosP3 MURIÓ con la ley de los dos anteriores: la
+        //  nueva coreografía mete EL SUEÑO en el pool de la fase 3+.)
 
         // === LAS RUNAS (heredadas de la sierpe). EL VOLTEO DE GRAVEDAD
         //     MURIÓ en la v6.50.57 (la letra: «eso que hace el jefe de
@@ -561,7 +565,14 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             NPC.npcSlots = 30f;
             NPC.aiStyle = -1;
             NPC.netAlways = true;
-            Music = MusicID.Boss5;
+            // v6.210 — LA BANDA NUEVA (la carta: «crea nueva banda sonora
+            // para el debe ser epica con varios instrumentos, debe ser una
+            // banda sonora en loop y debe durar al menos 3 minutos»): la
+            // Luna de vanilla (Boss5) MUERE — AethonRecuerdo.ogg (201,6 s,
+            // 20 instrumentos, bucle, −14,2 LUFS — tools/qc_musica_recuerdos_
+            // v6210.py la controló entera). La heredan el gemelo oscuro y el
+            // fusionado (no la sobreescriben).
+            Music = MusicLoader.GetMusicSlot(Mod, "Music/AethonRecuerdo");
             SceneEffectPriority = SceneEffectPriority.BossHigh;
         }
 
@@ -789,6 +800,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                     if (!Main.dedServ)
                     {
                         Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+                        // v6.210 — EL NACIMIENTO CON SU SFX (la carta): el
+                        // rugido de la luz que ENTRA al mundo (2,6 s).
+                        SonarRecuerdo("Recuerdo_Nace", 1.0f);
                     }
                 }
                 _nacio = true;
@@ -1158,127 +1172,66 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         /// </summary>
         protected virtual void ElegirAtaque(Player target)
         {
-            // v6.50.57 — CADA ELECCIÓN CUENTA para el compás de la danza.
-            _ataquesDesdeCoreo++;
+            // ════════════════════════════════════════════════════════════
+            //  v6.210 — LA GRAMÁTICA DE LAS TRES REFERENCIAS (la carta:
+            //  «debes cambiar toda su coreografia y ataques por completo …
+            //  mejora la coreografia combinando la coreografia de la
+            //  emperatriz de la luz, el ojo de cuthulu y mutant»).
+            //  LO QUE MUERE: los cinco motores de azar de la v6.113 — la
+            //  bolsa ponderada por comportamiento, el compás del estallido,
+            //  el compás de los haces, el compás de la coreografía y la ley
+            //  de los dos anteriores. Los pesos por comportamiento
+            //  (corredor/quieto/volador/pegado) ya no ELIGEN: solo
+            //  alimentan el AZAR PESADO del pool de cada fase.
+            //
+            //  LA GRAMÁTICA COMÚN DE LAS TRES (la investigación vive en
+            //  tools/investigacion_referencias_recuerdos_v6210.md):
+            //   · LA REF. 1 — LA DAMA PRISMÁTICA: fase 1 CON CICLO FIJO
+            //     (pernos → carga → danza → carga → prisma → pernos → carga
+            //     → lanza → carga → prisma) y la EMBESTIDA como plato de
+            //     puntuación (4 de cada 10). NADA de azar hasta la fase 2.
+            //   · LA REF. 2 — EL OJO: umbral de transformación CON CINE
+            //     (gira, ruge, cambia de cuerpo), y en la recta final la
+            //     EMBESTIDA ENCADENADA con puntería PREDICTIVA.
+            //   · LA REF. 3 — EL CAMALEÓN: fase 1 con CICLO FIJO de 6
+            //     platos; al 66 % el GRAN SELLO; fase 2 con POOL ALEATORIO
+            //     de 17; al final la secuencia FIJA de 4 con el Rayo Final.
+            //  LA MEZCLA:
+            //   · F1: ciclo fijo de 8 (el catecismo) — se APRENDE.
+            //   · F2 (80 %): el pool aleatorio se abre (tabla nueva).
+            //   · F3 (60 %): CINE de transformación + pool más denso.
+            //   · F4 (40 %): el pool de la desesperación + la EMBESTIDA
+            //     ENCADENADA (la firma del OJO: rachas de 3-5 destellos).
+            //   · F5 (20 %): LA FURIA — el plato de puntuación sube (la
+            //     danza-cadena cada ~6 platos) y TODO pesa letal.
+            //   · SIEMPRE: la EMBESTIDA es el plato de puntuación (peso
+            //     extra en TODAS las fases — la firma de la REF. 1).
+            // ════════════════════════════════════════════════════════════
 
-            // === v6.50.117 — LA COORDINACIÓN DE LOS GEMELOS: si el hermano
-            //     vivo está en pleno ataque grande (tiene el batón), este
-            //     ESPERA (el plato fuerte es uno a la vez) — pero
-            //     v6.50.121 ya NO lo deja pasivo: mientras espera en
-            //     EST_FLOTAR hostiga con la RÁFAGA DE APOYO (ver
-            //     EstadoFlotar). Con los dos naciendo a la vez, la
-            //     primera paciencia (~70 t) ya los deja alternando (el
-            //     desfase de la letra) ===
+            // LA COORDINACIÓN DE LOS GEMELOS (intacta): si el hermano tiene
+            // el batón, este ESPERA en la órbita (y hostiga con la ráfaga).
             if (TurnoAtaque >= 0 && TurnoAtaque != NPC.whoAmI && HermanoAtacando())
             {
-                _tickEstado = 0;   // la órbita sigue viva: reintento en la próxima paciencia
+                _tickEstado = 0;
                 return;
             }
 
-            // v6.50.60 — EL ESPECIAL DE LA FASE MANDA SOBRE TODO (la
-            // letra: «intenta que el jefe tenga en cada fase un ataque
-            // especial»): si la fase acaba de abrirse y su firma está
-            // pendiente, LA FIRMA SALE — antes que el compás del
-            // estallido, antes que la coreografía, antes que la lectura.
-            // (El decreto lo consume al cerrar; esto cubre los cambios
-            // de fase encadenados y la apertura de la pelea.)
+            // (1) EL ESPECIAL DE LA FASE MANDA (la firma del umbral).
             if (_especialPendiente >= 0 && EntrarEspecial()) return;
 
-            // v6.104 — LA LEY DE LOS DOS ANTERIORES (la letra: «para la
-            // fase 3 se usara el rayo de prueba C un ataque que se usara
-            // siempre que se lancen al menos 2 veces los ataques
-            // anteriores en la fase 3»): DOS ataques previos (Mirada ·
-            // Renglones · Mirada del Cielo) lanzados en la fase 3 y EL
-            // SUEÑO SALE SIEMPRE — antes que el compás del estallido,
-            // antes que la coreografía: la ley de la letra manda.
-            if (Phase == 3 && _previosP3 >= 2 && _estado != EST_PRUEBAC)
-            {
-                _previosP3 = 0;   // la ley se re-arma para la próxima tanda
-                _anteultimoAtaque = _ultimoAtaque;
-                _ultimoAtaque = EST_PRUEBAC;
-                _estado = EST_PRUEBAC;
-                _tickEstado = 0;
-                NPC.netUpdate = true;
-                return;
-            }
-
-            // v6.50.54 — EL COMPÁS DEL ESTALLIDO (fase 3+, la letra del
-            // usuario: «en la fase 3 debe hacerla cada un número de veces
-            // aleatorio entre 1 a 9 ataques de otro tipo»): cuando el
-            // contador de ataques de OTRO tipo llega al número tirado, la
-            // luz ARDE sí o sí — el estallido YA NO es «poco común».
-            if (Phase >= 3 && _ataquesDesdeEstallido >= _proximoEstallidoEn)
-            {
-                _ataquesDesdeEstallido = 0;
-                _proximoEstallidoEn = Main.rand.Next(1, 10);   // 1-9, re-tirado
-                _estallidosUsadosEnFase++;
-                _ultimoAtaque = EST_ESTALLIDO;
-                _estado = EST_ESTALLIDO;
-                _tickEstado = 0;
-                NPC.netUpdate = true;
-                return;
-            }
-
-            // v6.113 — EL COMPÁS DE LOS HACES (la letra: «mejora los
-            // hazes del jefe, y añade nuevos hazes y mas seguido»):
-            // cuando el contador de ataques de OTRO tipo llega al número
-            // tirado (2-4), UN HAZ SALE — la carta de haces de la fase
-            // (con EL VEREDICTO nuevo en TODAS) barajada con la memoria
-            // doble de la casa. La ley de los dos anteriores (P3) se
-            // alimenta igual: un haz lanzado ES un previo.
-            if (_ataquesDesdeHaz >= _proximoHazEn)
-            {
-                int[] cartaHaz = Phase switch
-                {
-                    1 => new[] { EST_MIRADA, EST_VEREDICTO },
-                    2 => new[] { EST_MIRADA, EST_RENGLONES, EST_MIRADA_CIELO, EST_VEREDICTO },
-                    3 => new[] { EST_MIRADA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_VEREDICTO },
-                    // v6.122 — EL RAYO CONCENTRADO ENTRA A LA FASE 4 (la
-                    // letra: «no lanza el rayo concentrado» — vivía SOLO
-                    // en la furia (P5) y el usuario peleaba la pelea entera
-                    // sin verlo NUNCA): la fase del arsenal completo lo
-                    // hereda en la carta de haces y en el menú; sigue siendo
-                    // LA FIRMA que abre la furia.
-                    4 => new[] { EST_MIRADA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_RC2, EST_VEREDICTO },
-                    _ => new[] { EST_MIRADA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_RC2, EST_VEREDICTO },
-                };
-                int haz = cartaHaz[Main.rand.Next(cartaHaz.Length)];
-                int intentosH = 0;
-                while ((haz == _ultimoAtaque || haz == _anteultimoAtaque) &&
-                    intentosH++ < cartaHaz.Length)
-                    haz = cartaHaz[(Array.IndexOf(cartaHaz, haz) + 1) % cartaHaz.Length];
-                if (Phase == 3 && (haz == EST_MIRADA || haz == EST_RENGLONES ||
-                    haz == EST_MIRADA_CIELO))
-                    _previosP3++;
-                _ataquesDesdeHaz = 0;
-                _proximoHazEn = Main.rand.Next(2, 5);
-                _anteultimoAtaque = _ultimoAtaque;
-                _ultimoAtaque = haz;
-                _estado = haz;
-                _tickEstado = 0;
-                NPC.netUpdate = true;
-                return;
-            }
-
-            // v6.50.57 — EL COMPÁS DE LA COREOGRAFÍA (P3+): cada 6-9
-            // ataques la luz NO elige — DANZA (la mejora de IA pedida: la
-            // cadena de la Emperatriz de vanilla y los god-bosses del
-            // género — los ataques se pasan el turno SIN
-            // respiro): EL SOL abre, las armas encadenan, EL ESTALLIDO
-            // cierra. La fase escribe la danza (P3 corta · P4 completa ·
-            // P5/FURIA entera).
-            if (Phase >= 3 && _coreoLargo == 0 && _ataquesDesdeCoreo >= _proximoCoreoEn)
+            // (2) LA DANZA-CADENA — EL PLATO DE PUNTUACIÓN (la REF. 1: la
+            //     cadena que CIERRA cada tramo; la REF. 3: la secuencia
+            //     fija del final). Cada ~6-8 platos la luz NO elige: DANZA.
+            //     En la FURIA baja a ~4-5: el final es TODO cadena.
+            int cadenciaCoreo = Furia ? Main.rand.Next(4, 6) : Main.rand.Next(6, 9);
+            _ataquesDesdeCoreo++;
+            if (Phase >= 3 && _coreoLargo == 0 && _ataquesDesdeCoreo >= cadenciaCoreo)
             {
                 _ataquesDesdeCoreo = 0;
-                _proximoCoreoEn = Main.rand.Next(6, 10);
                 EncadenarCoreografia();
-
-                // el PRIMER paso de la danza entra YA (la cola guarda el
-                // resto — el patrón de sacar la cabeza).
                 int primero = _coreoCola[0];
                 for (int i = 1; i < _coreoLargo; i++) _coreoCola[i - 1] = _coreoCola[i];
                 _coreoLargo--;
-
                 _anteultimoAtaque = _ultimoAtaque;
                 _ultimoAtaque = primero;
                 _estado = primero;
@@ -1287,147 +1240,91 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 return;
             }
 
-            // el menú de la fase (v6.50.54 — EL ESTALLIDO SALE de los menús
-            // de 3/4/5: su frecuencia la manda EL COMPÁS de arriba; en P1/P2
-            // queda en el menú con su PRESUPUESTO — 1 y 2 usos por fase.
-            // Y LAS TRES ARMAS NUEVAS DE LA INVESTIGACIÓN EoL: LA DANZA
-            // SOLAR desde P3, LAS LANZAS y LA CORONA desde P4).
-            // v6.50.60 — EL SOL DEL DIOS EN TODAS LAS FASES (la cura del
-            // «no hace nada»: el ataque pedido en .57 estaba encerrado en
-            // fase 3+ — con 2,4 M de vida el usuario peleaba TODA la P1/P2
-            // sin verlo NUNCA; ahora es plato de TODA la carta, además de
-            // la APERTURA de la pelea y el especial de la fase 1).
-            int[] menu = Phase switch
+            // (3) EL CICLO FIJO DE LA FASE 1 (la REF. 1 y la REF. 3: la
+            //     fase que se APRENDE — la lección determinista de la DAMA
+            //     PRISMÁTICA: pernos, carga, danza, carga, prisma …).
+            if (Phase == 1)
             {
-                // v6.104 — LA CARTA NUEVA: LA MIRADA asciende a COMÚN de
-                // la fase 1 (peso 4 abajo — la letra la pedía común) y
-                // la fase 2 hereda LA REJILLA DEL CIELO y EL RENGLÓN
-                // FINAL (poco común — peso 1). La fase 3 abre la puerta
-                // al RAYO DE PRUEBA C (su ley de los DOS ANTERIORES
-                // vive arriba) y las fases 4/5 mantienen TODO el
-                // arsenal nuevo en la mesa.
-                1 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_ESTALLIDO, EST_SOL },
-                2 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_NOVA, EST_RELOJ, EST_CORO, EST_ESTALLIDO, EST_SOL, EST_RENGLONES, EST_MIRADA_CIELO, EST_VEREDICTO },
-                3 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_NOVA, EST_CRUZ, EST_DESTELLO, EST_RELOJ, EST_CORO, EST_MANADA, EST_DANZA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_SOL, EST_VEREDICTO },
-                4 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_NOVA, EST_CRUZ, EST_DESTELLO, EST_VORTICE, EST_RELOJ, EST_CORO, EST_MANADA, EST_TELAR, EST_DANZA, EST_LANZAS, EST_CORONA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_RC2, EST_SOL, EST_VEREDICTO },
-                _ => new[] { EST_MIRADA, EST_RAYO, EST_NOVA, EST_CRUZ, EST_DESTELLO, EST_VORTICE, EST_JUICIO, EST_RELOJ, EST_CORO, EST_MANADA, EST_TELAR, EST_DANZA, EST_LANZAS, EST_CORONA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_RC2, EST_SOL, EST_VEREDICTO },
+                // LA LECCIÓN (8 tiempos): la mirada lee, el juicio ordena,
+                // la carga castiga, la danza enseña el hueco, el sol busca,
+                // el rayo castiga el quieto, el estallido firma y la nueva
+                // carga CIERRA la vuelta (la REF. 2: la embestida abre y
+                // cierra — 3 de 8 platos, el plato de puntuación).
+                int siguienteCiclo = _estado switch
+                {
+                    EST_FLOTAR => EST_MIRADA,
+                    EST_MIRADA => EST_DESTELLO,
+                    EST_DESTELLO => EST_JUICIO,
+                    EST_JUICIO => EST_SOL,
+                    EST_SOL => EST_RAYO,
+                    EST_RAYO => EST_DESTELLO,
+                    EST_DANZA => EST_ESTALLIDO,
+                    EST_ESTALLIDO => EST_DESTELLO,
+                    _ => EST_MIRADA,
+                };
+                // la embestida del ciclo arranca con su línea guía
+                if (siguienteCiclo == EST_DESTELLO) { _cadenasDestello = 1; PrepararDestello(target); }
+                _anteultimoAtaque = _ultimoAtaque;
+                _ultimoAtaque = siguienteCiclo;
+                _estado = siguienteCiclo;
+                _tickEstado = 0;
+                NPC.netUpdate = true;
+                return;
+            }
+
+            // (4) EL POOL ALEATORIO DE LA FASE (la REF. 1 en fase 2 y la
+            //     REF. 3: la tabla CAMBIA en cada umbral — cada fase es una
+            //     pelea nueva; nada se repite seguido).
+            int[] pool = Phase switch
+            {
+                2 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_NOVA, EST_RELOJ, EST_CORO,
+                    EST_SOL, EST_RENGLONES, EST_MIRADA_CIELO, EST_VEREDICTO, EST_DESTELLO, EST_ESTALLIDO },
+                3 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_NOVA, EST_CRUZ, EST_DESTELLO,
+                    EST_RELOJ, EST_CORO, EST_MANADA, EST_DANZA, EST_RENGLONES, EST_MIRADA_CIELO,
+                    EST_PRUEBAC, EST_SOL, EST_VEREDICTO, EST_ESTALLIDO },
+                4 => new[] { EST_MIRADA, EST_JUICIO, EST_RAYO, EST_NOVA, EST_CRUZ, EST_DESTELLO,
+                    EST_VORTICE, EST_RELOJ, EST_CORO, EST_MANADA, EST_TELAR, EST_DANZA, EST_LANZAS,
+                    EST_CORONA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_RC2, EST_SOL,
+                    EST_VEREDICTO, EST_ESTALLIDO },
+                _ => new[] { EST_MIRADA, EST_RAYO, EST_NOVA, EST_CRUZ, EST_DESTELLO, EST_VORTICE,
+                    EST_JUICIO, EST_RELOJ, EST_CORO, EST_MANADA, EST_TELAR, EST_DANZA, EST_LANZAS,
+                    EST_CORONA, EST_RENGLONES, EST_MIRADA_CIELO, EST_PRUEBAC, EST_RC2, EST_SOL,
+                    EST_VEREDICTO, EST_ESTALLIDO },
             };
 
-            // LA LECTURA (v6.50.44): pesos por comportamiento.
+            // EL AZAR PESADO (la lectura del duelista sigue viva — pero ya
+            // no ELIGE el plato: solo le da PESO dentro del pool de SU fase).
             float velH = Math.Abs(target.velocity.X);
-            bool alto = target.Center.Y < NPC.Center.Y - 160f;          // el volador
-            bool cerca = Vector2.Distance(NPC.Center, target.Center) < 300f; // el pegado
-
-            int[] bolsa = new int[menu.Length * 6];
+            bool alto = target.Center.Y < NPC.Center.Y - 160f;
+            bool cerca = Vector2.Distance(NPC.Center, target.Center) < 300f;
+            int[] bolsa = new int[pool.Length * 6];
             int n = 0;
-            foreach (int plato in menu)
+            foreach (int plato in pool)
             {
-                // v6.50.54 — EL PRESUPUESTO DEL ESTALLIDO (P1/P2): 1 uso en
-                // toda la fase 1, 2 en la fase 2 — gastado, el plato SALE
-                // del menú hasta la siguiente fase.
-                if (plato == EST_ESTALLIDO && Phase <= 2 &&
-                    _estallidosUsadosEnFase >= Phase)
-                    continue;
-
-                // v6.50.59 — EL RELOJ PERMANENTE YA ESTÁ EN LA MESA: en
-                // fase 2, con el reloj de TODA la fase vivo, el plato SALE
-                // del menú (la catedral del tiempo cabalga con el jefe —
-                // re-invocarla no suma nada; los demás platos rotan).
-                if (plato == EST_RELOJ && Phase == 2 && RelojPermanenteVivo())
-                    continue;
-
-                int peso = 2;                                              // base
-                if (plato == EST_DESTELLO && velH > 7f) peso = 5;         // el corredor
-                if (plato == EST_NOVA && _ticksPresaQuieta > 30) peso = 6; // el quieto
-                if (plato == EST_JUICIO && alto) peso = 5;                 // el volador
-                if (plato == EST_CRUZ && cerca) peso = 5;                  // el pegado
-                // v6.50.45 — LAS ARMAS NUEVAS LEEN TU COMPORTAMIENTO TAMBIÉN:
-                // el RELOJ castiga al VOLADOR (el peso del tiempo lo baja),
-                // el CORO castiga al QUIETO (los anillos lo encuentran
-                // quieto) y el TELAR castiga al CORREDOR (las estrellas le
-                // cierran el camino por delante).
-                if (plato == EST_RELOJ && alto) peso = 5;                  // el volador
-                if (plato == EST_CORO && _ticksPresaQuieta > 30) peso = 5; // el quieto
-                if (plato == EST_TELAR && velH > 7f) peso = 5;             // el corredor
-                // v6.50.46 — EL VÓRTICE es la firma de la FURIA: la galaxia
-                // le pertenece a la fase final.
-                if (plato == EST_VORTICE && Furia) peso = 4;
-                // v6.50.53 — EL ESTALLIDO RADIANTE castiga al PEGADO: el que
-                // abraza al sol tiene 60 t de aro encendido para ARREPENTIRSE
-                // — el radio 600 telegrafiado es LA LEY del ataque.
-                if (plato == EST_ESTALLIDO && cerca) peso = 5;              // el pegado
-                // v6.50.54 — LAS TRES ARMAS NUEVAS TAMBIÉN LEEN TU COMPORTAMIENTO
-                // (la investigación EoL): LA DANZA caza al VOLADOR (la rueda
-                // lo alcanza arriba), LAS LANZAS al CORREDOR (nacen DONDE
-                // VAS — la línea recta las encuentra de frente) y LA CORONA
-                // al QUIETO (el anillo que espirala lo encuentra parado).
-                if (plato == EST_DANZA && alto) peso = 5;                    // el volador
-                if (plato == EST_LANZAS && velH > 7f) peso = 5;               // el corredor
-                if (plato == EST_CORONA && _ticksPresaQuieta > 30) peso = 5;  // el quieto
-                // v6.50.57 — EL SOL DEL DIOS es el plato FIRMA (peso alto
-                // en la FURIA: el ataque especial del dios lleno).
+                int peso = 2;
+                if (plato == EST_DESTELLO) peso = 4;                            // el plato de puntuación
+                if (plato == EST_DESTELLO && velH > 7f) peso = 6;               // el corredor
+                if (plato == EST_NOVA && _ticksPresaQuieta > 30) peso = 5;      // el quieto
+                if (plato == EST_JUICIO && alto) peso = 5;                      // el volador
+                if (plato == EST_CRUZ && cerca) peso = 5;                       // el pegado
                 if (plato == EST_SOL) peso = 3;
-                if (plato == EST_SOL && Furia) peso = 4;
-                // v6.95 — LOS TRES HACES DEL DIOS: los RENGLONES castigan
-                // al PEGADO (la rueda lo alcanza abrazado al dios).
-                // v6.104 — LA CARTA NUEVA DE PESOS: LA MIRADA asciende a
-                // COMÚN (peso 4 en fase 1 — la letra la sacó del rincón
-                // «medio raro»; en las demás pesa 2), EL RENGLÓN FINAL
-                // es el POCO COMÚN de la fase 2 (peso 1 — sube a 2+ si
-                // el PEGADO se abraza) y LA REJILLA DEL CIELO pesa 2
-                // (el plato raro de la fase 2 que SIEMPRE sorprende).
-                if (plato == EST_RENGLONES && cerca) peso = 4;
-                if (plato == EST_RENGLONES && Phase == 2) peso = 1;
-                if (plato == EST_MIRADA) peso = Phase == 1 ? 4 : 2;
-                if (plato == EST_MIRADA_CIELO) peso = 2;
-                if (plato == EST_PRUEBAC) peso = Phase >= 4 ? 2 : 1;
-                // v6.113 — EL VEREDICTO: el faro castiga al QUIETO (la
-                // línea del radar lo encuentra parado) y pesa 2 normal.
-                if (plato == EST_VEREDICTO) peso = 2;
-                if (plato == EST_VEREDICTO && _ticksPresaQuieta > 30) peso = 4;
+                if (plato == EST_SOL && Furia) peso = 4;                        // la firma de la furia
+                if (plato == EST_RC2 && Furia) peso = 4;                        // EL DEFINITIVO en la furia
+                if (plato == EST_VORTICE && Furia) peso = 4;                    // la galaxia de la furia
                 for (int w = 0; w < peso; w++) bolsa[n++] = plato;
             }
             int elegido = bolsa[Main.rand.Next(n)];
 
-            // v6.50.57 — LA MEMORIA DOBLE (la mejora de rotación): ni el
-            // ÚLTIMO plato NI el de atrás — la lectura del duelista no se
-            // repite ni se hace predecible.
-            if (menu.Length > 2)
+            // LA MEMORIA DOBLE (intacta): ni el último ni el de atrás.
+            if (pool.Length > 2)
             {
                 int intentos = 0;
                 while ((elegido == _ultimoAtaque || elegido == _anteultimoAtaque) &&
-                    intentos++ < menu.Length)
-                    elegido = menu[(Array.IndexOf(menu, elegido) + 1) % menu.Length];
+                    intentos++ < pool.Length)
+                    elegido = pool[(Array.IndexOf(pool, elegido) + 1) % pool.Length];
             }
-            else if (elegido == _ultimoAtaque && menu.Length > 1)
-                elegido = menu[(Array.IndexOf(menu, elegido) + 1) % menu.Length];
             _anteultimoAtaque = _ultimoAtaque;
             _ultimoAtaque = elegido;
-
-            // v6.104 — LA LEY DE LOS DOS ANTERIORES SE ALIMENTA: cada
-            // ataque PREVIO (Mirada · Renglones · Mirada del Cielo)
-            // lanzado en fase 3 acerca EL SUEÑO (a los 2, sale SIEMPRE
-            // — el chequeo vive arriba, antes de la carta).
-            if (Phase == 3 && (elegido == EST_MIRADA || elegido == EST_RENGLONES ||
-                elegido == EST_MIRADA_CIELO))
-                _previosP3++;
-
-            // v6.50.54 — EL COMPÁS: los ataques de OTRO tipo alimentan el
-            // contador del estallido (y cada estallido gasta su presupuesto).
-            if (elegido == EST_ESTALLIDO)
-            {
-                _estallidosUsadosEnFase++;
-                _ataquesDesdeEstallido = 0;
-            }
-            else _ataquesDesdeEstallido++;
-
-            // v6.113 — EL COMPÁS DE LOS HACES: un HAZ lanzado re-arma su
-            // contador; un ataque de otro tipo lo alimenta.
-            if (elegido == EST_MIRADA || elegido == EST_RENGLONES ||
-                elegido == EST_MIRADA_CIELO || elegido == EST_PRUEBAC ||
-                elegido == EST_VEREDICTO || elegido == EST_RC2)
-                _ataquesDesdeHaz = 0;
-            else _ataquesDesdeHaz++;
 
             _estado = elegido;
             _tickEstado = 0;
@@ -1438,6 +1335,10 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 _cadenasDestello = 1;
                 PrepararDestello(target);
             }
+            // LA RACHA DEL OJO (F4+, la REF. 2): el destello de la tabla
+            // viene en RACHAS de 2-4 — la puntería predictiva de siempre.
+            if (elegido == EST_DESTELLO && Phase >= 4)
+                _cadenasDestello = Main.rand.Next(2, Furia ? 5 : 4);
         }
 
         // ==================================================================
@@ -1525,6 +1426,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 _rayo = 1;
                 _tickRayo = 0;
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item117, NPC.Center);
+                // v6.210 — EL RAYO CON SU SFX (la carta): el silbido del
+                // perno estelar que se arma (0,45 s) en cada carga.
+                SonarRecuerdo("Recuerdo_Telegrafo", 0.7f, pitch: -0.15f);
                 NPC.netUpdate = true;
             }
             RayoTick(target);
@@ -1617,6 +1521,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 if (_tickEstado == 1)
                 {
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Item117, NPC.Center);
+                    // v6.210 — LA NOVA CARGA CON SU SFX (la carta): el
+                    // embole que se traga la luz antes del estallido.
+                    SonarRecuerdo("Recuerdo_Embole", 0.8f);
                     EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Nova", PaletaOro);
                     OndaLib.Kick(6f, 12);
                 }
@@ -1863,6 +1770,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                     SembrarLanzas(target, segunda);
                 Terraria.Audio.SoundEngine.PlaySound(
                     SoundID.Item122.WithPitchOffset(segunda ? 0.25f : -0.1f), NPC.Center);
+                // v6.210 — LAS LANZAS CON SU SFX (la carta): el silbido de
+                // la estrella que cae (0,90 s) en cada tanda.
+                SonarRecuerdo("Recuerdo_Lanza", 0.85f, segunda ? 0.15f : 0f);
                 if (primera)
                 {
                     EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Lanzas", PaletaOro);
@@ -2092,6 +2002,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
 
             if (_tickEstado == 1)
             {
+                // v6.210 — EL DEFINITIVO CON SU SFX (la carta): el rayo del
+                // recuerdo (1,4 s) al nacer la carga del cono.
+                SonarRecuerdo("Recuerdo_Rayo", 0.95f);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     Projectile.NewProjectile(NPC.GetSource_FromAI(),
@@ -2123,6 +2036,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
 
             if (_tickEstado == 1)
             {
+                // v6.210 — LA MIRADA CON SU SFX (la carta): la ráfaga del
+                // ojo que lee (0,45 s) al abrir el rayo.
+                SonarRecuerdo("Recuerdo_Rafaga", 0.8f);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     Projectile.NewProjectile(NPC.GetSource_FromAI(),
@@ -2273,23 +2189,10 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 _anteultimoAtaque = _ultimoAtaque;
                 _ultimoAtaque = siguiente;
 
-                // LA CONTABILIDAD DE CASA: el estallido encadenado gasta su
-                // presupuesto y re-arma su compás; el destello encadenado
-                // prepara su rumbo (los mismos deberes de ElegirAtaque).
-                if (siguiente == EST_ESTALLIDO)
-                {
-                    _estallidosUsadosEnFase++;
-                    _ataquesDesdeEstallido = 0;
-                    _proximoEstallidoEn = Main.rand.Next(1, 10);
-                }
-                // v6.113 — el HAZ encadenado re-arma su compás.
-                if (siguiente == EST_MIRADA || siguiente == EST_RENGLONES ||
-                    siguiente == EST_MIRADA_CIELO || siguiente == EST_PRUEBAC ||
-                    siguiente == EST_VEREDICTO || siguiente == EST_RC2)
-                {
-                    _ataquesDesdeHaz = 0;
-                    _proximoHazEn = Main.rand.Next(2, 5);
-                }
+                // (v6.210 — la contabilidad de los compases MURIÓ con
+                //  ellos: el plato encadenado ya no re-arma nada — la
+                //  próxima elección tira su cadencia al vuelo. Solo el
+                //  destello encadenado conserva su deber de rumbo.)
                 if (siguiente == EST_DESTELLO)
                 {
                     _cadenasDestello = 1;
@@ -2455,7 +2358,12 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             {
                 NPC.velocity = Vector2.Lerp(NPC.velocity, Vector2.Zero, 0.14f);
                 if (_tickEstado == 1)
+                {
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+                    // v6.210 — LA CARGA DE LA EMBESTIDA CON SU SFX (la
+                    // carta): el bufido de la carga (0,55 s).
+                    SonarRecuerdo("Recuerdo_Carga", 0.9f);
+                }
                 return;
             }
 
@@ -3176,6 +3084,13 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item74, cuna);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, cuna);
+                // v6.210 — EL NACIMIENTO DEL RECUERDO COMPLETO CON SU SFX
+                // (la carta): el himno de la fusión (3,8 s, EL GOLPE en
+                // t=2,2) — la VOZ del abrazo de los dos gemelos.
+                if (!Main.dedServ)
+                    Terraria.Audio.SoundEngine.PlaySound(
+                        new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Recuerdo_Fusion")
+                        { Volume = 1.0f, MaxInstances = 1 }, cuna);
                 OndaLib.Kick(16f, 34);
                 return;
             }
@@ -3307,30 +3222,21 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         {
             NPC.life = Math.Min(NPC.lifeMax, NPC.life + NPC.lifeMax / 20);
             Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+            // v6.210 — EL CINE SONORO DE LA FASE (la carta: «con nuevos
+            // efectos de sonido para ese jefe»): el trueno de la fase —
+            // Recuerdo_Fase (3,4 s, EL GOLPE en t=2,0) — sustituye al
+            // rugido seco de vanilla como VOZ del cambio.
+            SonarRecuerdo("Recuerdo_Fase", 1.0f);
             OndaLib.Kick(10f, 20);
             EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Fase",
                 PaletaOro, Phase, PhaseName());
             NPC.netUpdate = true;
 
-            // v6.50.54 — EL COMPÁS DEL ESTALLIDO SE RE-ARMA EN CADA FASE: el
-            // presupuesto de P1/P2 vuelve a CERO (1 uso en P1, 2 en P2) y en
-            // P3+ se TIRA el primer número 1-9 (el estallido vuelve a ser
-            // una CERTEZA que acecha, no una casualidad del menú).
-            _estallidosUsadosEnFase = 0;
-            _ataquesDesdeEstallido = 0;
-            if (Phase >= 3) _proximoEstallidoEn = Main.rand.Next(1, 10);
-
-            // v6.104 — LA LEY DE LOS DOS ANTERIORES SE RE-ARMA: el contador
-            // de ataques previos de la fase 3 (Mirada · Renglones · Cielo)
-            // vuelve a CERO con la fase nueva — cada fase escribe su propia
-            // cuenta antes de merecer EL SUEÑO.
-            _previosP3 = 0;
-
-            // v6.113 — EL COMPÁS DE LOS HACES SE RE-ARMA: la fase nueva
-            // tira su primer número (2-4) — los haces vuelven a ser una
-            // CERTEZA que acecha, no una casualidad del menú.
-            _ataquesDesdeHaz = 0;
-            _proximoHazEn = Main.rand.Next(2, 5);
+            // v6.210 — LOS CINCO COMPASES MURIERON con la nueva
+            // coreografía (el estallido, los haces, la ley de los dos
+            // anteriores y la cadencia de la danza viven DENTRO de
+            // ElegirAtaque: el pool de la fase ya los trae). Aquí ya no
+            // queda nada que re-armar.
 
             // v6.50.45 — EL DECRETO DEL ECLIPSE EN CADA CAMBIO DE FASE: el
             // círculo nace EN EL JEFE y LO SIGUE (v6.50.54 — centrado en el
@@ -3360,6 +3266,19 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         /// lee el proyectil desde la fase que viaja en su ai[2]).</summary>
         internal static float EscalaEstallido(int fase) =>
             1.15f + 0.06f * Math.Max(0, fase - 1);
+
+        /// <summary>v6.210 — LA VOZ DEL RECUERDO (la carta: «con nuevos
+        /// efectos de sonido para ese jefe»): los 13 SFX propios de la
+        /// familia (tools/sonidos_recuerdos_v6210.py — todos en la puerta de
+        /// la forja) con la etiqueta de la casa (MaxInstances 1: nunca se
+        /// apilan). Heredada por el gemelo oscuro y el fusionado.</summary>
+        protected void SonarRecuerdo(string nombre, float volumen = 0.85f, float pitch = 0f)
+        {
+            if (Main.dedServ) return;
+            Terraria.Audio.SoundEngine.PlaySound(
+                new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/" + nombre)
+                { Volume = volumen, MaxInstances = 1, Pitch = pitch }, NPC.Center);
+        }
 
         protected string PhaseName() => Phase switch
         {
@@ -3452,6 +3371,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             NPC.ai[0] = EST_MURIENDO;
             NPC.ai[1] = 0f;
             Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+            // v6.210 — LA DESPEDIDA CON SU SFX (la carta): el lamento del
+            // recuerdo que se apaga (4,2 s).
+            SonarRecuerdo("Recuerdo_Muerte", 1.0f);
             EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Muerte", PaletaOro);
             NPC.netUpdate = true;
         }

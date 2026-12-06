@@ -695,11 +695,15 @@ namespace AethonMod.Content.NPCs
                 if (idxS >= 0 && Main.projectile[idxS].ModProjectile is
                     global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile sombra)
                 {
-                    // el dios manda: la sombra del rebaño orbita y caza
+                    // el dios manda: la sombra del rebaño vive PLEGADA en él
+                    // (v6.210: la corona ya no se muestra — solo ASOMA en el
+                    // ataque de la trampa espiral; véase el motor)
                     sombra.Indice = Main.rand.Next(1000);
                     sombra.Total = 1;
                     sombra.DueñoJefe = NPC.whoAmI;
                     sombra.Semilla = Main.rand.Next(1, 999999);
+                    sombra.ModoSombra = global::AethonMod.Content.Projectiles.Jefes
+                        .SombraDeLaPaginaJefeProjectile.MODO_PLEGADA;
                     Main.projectile[idxS].netUpdate = true;
                 }
             }

@@ -59,7 +59,7 @@
 //     ataque se ANUNCIA con elegancia) y el RITMO (sin respiro, todo
 //     telegrafiado pero veloz).
 //
-//  LA MEZCLA (los 18 ataques de la numeración):
+//  LA MEZCLA (los 19 ataques de la numeración):
 //   0  LANZAS PREDICTIVAS   la línea de runas que se escribe hacia el FUTURO y el asta que lo cruza
 //   1  LETRAS CAZADORAS     4 ráfagas de 5 letras curvas + 2 cazadoras lentas por ráfaga
 //   2  ESPIRAL DE LETRAS    3 (4 en f3) brazos que giran — el hueco entre brazos es el punto seguro
@@ -68,19 +68,36 @@
 //   5  CINCO EMBESTIDAS     5 (7 en f3) embestidas anunciadas, con rastro de letras
 //   6  JAULA Y HAZ          14/16 letras cierran el anillo; dos haces opuestos barren desde el dios
 //   7  BULLET ESTRELLA      teleport + INVULNERABLE + la lluvia de runas y dos estrellas que estallan
-//   8  TENTÁCULOS CIERRAN   la corona de sombras azota en hélice + la lluvia que acompaña
+//   8  TRAMPA ESPIRAL       v6.210: las sombras ASOMAN en espiral sobre la presa, CIERRAN sin piedad y
+//                           DRENAN el 2 % de SU VIDA MÁXIMA por tentáculo durante 5 s (inevitable);
+//                           mientras absorben, el dios SE ALEJA (la carta)
 //   9  ESPIRAL INVERTIDA    dos espirales que CONVERGEN girando sobre el FUTURO de la presa
 //  10  ANILLOS RÚNICOS      3 círculos de runas que se expanden girando + las cazadoras
 //  11  TELEPORT + DASH      desaparece y embiste, con rastro de letras
 //  12  RAYO GIGANTE (f3)    dos haces de 2200 px que giran contra la órbita del dios
 //  13  REPOSO               la pausa elegante que anuncia
 //  14  PALABRAS CORTADAS    tres palabras se escriben y un tajo recorre cada una (f2+)
-//  15  PÁGINA GIRATORIA     la corona se estira a cubrir la pantalla, gira despacio y escupe runas;
-//                           las FIGURAS nacen DE LAS PUNTAS (cada runa vuela de su punta a su
-//                           sitio): círculo que se expande · espiral · círculo al revés · la rosa
-//                           (f2: círculo denso) — una cada 55 t — y el final: la espiral invertida
+//  15  (LIBRE — la página giratoria MURIÓ en la v6.210: la corona ya no se muestra)
 //  16  PORTAL TRÍO          tres portales de runas alrededor de la presa escupen letras cazadoras
 //  17  HIJAS DE LA CORONA   3/4/5 estrellas de runas nacen de los ojos del dios, buscan y estallan
+//  18  JUICIO SOLAR         los soles del grimorio llueven sobre el FUTURO (v6.205)
+//  19  FILO QUE PERSIGUE    v6.210: la pausa que antes SE MOVÍA hacia el jugador ahora NO se mueve
+//                           (la carta): el dios queda CLAVADO y lanza LA RUNA FILO que persigue a la
+//                           presa durante 3 s (Sellado_Rayo — la runa canta Sellado_RayoGuia)
+//  20  SENTENCIA RC2        v6.210 — EL ATAQUE DEVASTADOR (la carta): «dale a Aethon sellado el rayo
+//                           concentrado que usa el grimorio del eterno» — el RC2 DE VERDAD disparado
+//                           por el propio dios, aleatorio desde la fase 2, con el dios DETENIDO
+//                           mientras lo lanza (el presagio lo anuncia; se esquiva por POSICIÓN)
+//
+//  LA CARTA DE LA v6.210 (lo que cambió de verdad):
+//   · LAS SOMBRAS DE LA PÁGINA YA NO SE MUESTRAN: la corona nace PLEGADA y solo
+//     existe para EL ATAQUE DE LA TRAMPA (8) — murió la página giratoria (15) y
+//     el látigo coreografiado; su lugar lo ocupa la trampa espiral inevitable.
+//   · MÁS AGRESIVO: los reposos se acortan, los ataques terminan antes y el
+//     ciclo de la fase 1 ya no respira entre platos (la carta: «demasiado
+//     fácil y poco agresivo»).
+//   · LAS RUNAS BRILLAN MÁS QUE EL ENTORNO (la carta: «pueden confundirse un
+//     poco con el entorno»): más alfa en el trazo, BLOOM y LUZ de verdad.
 //
 //  LAS REGLAS QUE CUMPLE CADA ATAQUE:
 //   · Amenaza a la presa QUIETA y a la que se mueve (si no, no es un ataque).
@@ -95,6 +112,7 @@ using System.IO;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using AethonMod.Content.VFX;
 using Sello = AethonMod.Content.Projectiles.Jefes;
 
 namespace AethonMod.Content.NPCs
@@ -123,6 +141,8 @@ namespace AethonMod.Content.NPCs
         private const byte A_PORTAL_TRIO = 16;         // v6.203
         private const byte A_HIJAS_DE_LA_CORONA = 17;  // v6.203
         private const byte A_JUICIO_SOLAR = 18;        // v6.205: los soles del grimorio llueven
+        private const byte A_FILO_QUE_PERSIGUE = 19;   // v6.210: quieto + la runa filo que caza 3 s
+        private const byte A_SENTENCIA_RC2 = 20;       // v6.210: el RC2 del grimorio, el dios quieto
 
         // ── EL RUNARIO (los tintes y los alfabetos de la familia de runas) ──
         private const byte RUNA_ORO = Sello.RunarioDelSello.TINTE_ORO;
@@ -147,9 +167,14 @@ namespace AethonMod.Content.NPCs
         private readonly Vector2[] _mPalabraOrigen = new Vector2[3];
         private float _mPalabraLargo = 320f;
         /// <summary>True cuando el PRÓXIMO ataque debe ser LA PÁGINA GIRATORIA (tras nacer la corona: la presentación de las sombras estiradas).</summary>
-        private bool _mPaginaPendiente;
-        // las puntas de la corona (el rocío de la página gigante — solo el lado de la lógica)
-        private static readonly Vector2[] _puntasDeLaCorona = new Vector2[24];
+        // (v6.210 — el campo MURIÓ con la página giratoria: la corona ya no
+        //  se presenta estirada; la carta mandó quitarla de la vista.)
+        // v6.210 — LA TRAMPA ESPIRAL: el reloj de las 5 s de drenaje (0: la
+        // trampa no está chupando) y el ataque que vivía cuando se disparó
+        // (solo los lee el lado que lleva la lógica).
+        private int _mTrampaT;
+        private const int TRAMPA_DURACION = 300;       // 5 s exactos de absorción
+        private const int TRAMPA_MORDIDA = 30;         // un bocado de vida por tentáculo cada 30 t
 
         // ── EL CONTRATO PÚBLICO CON EL ARSENAL (su dibujo lo lee) ──
         public const bool SemillaSecreta = true;
@@ -263,6 +288,11 @@ namespace AethonMod.Content.NPCs
             // zarpazo no nacían, los teleports no ocurrían y la primera embestida
             // perseguía el punto (0,0) del mundo. Lo destapó el arnés: 8149 px.)
             if (_mPaso < 0) _mPaso = 0;
+            // v6.210 — LA MORDIDA DE LA TRAMPA ESPIRAL corre SIEMPRE que la
+            // orden del drenaje esté viva (el ataque puede acabar y el dios
+            // pasar a otro: los 5 s de absorción se cumplen igual — la carta).
+            MorderLaTrampa(presa);
+
             switch (_mAtaque)
             {
                 case A_LANZAS_PREDICTIVAS: PasoLanzasPredictivas(presa); break;
@@ -273,16 +303,17 @@ namespace AethonMod.Content.NPCs
                 case A_CINCO_EMBESTIDAS: PasoCincoEmbestidas(presa); break;
                 case A_JAULA_Y_HAZ: PasoJaulaYHaz(presa); break;
                 case A_BULLET_ESTRELLA: PasoBulletEstrella(presa); break;
-                case A_TENTACULOS_CIERRAN: PasoTentaculosCierran(presa); break;
+                case A_TENTACULOS_CIERRAN: PasoTrampaEspiral(presa); break;
                 case A_ESPIRAL_INVERTIDA: PasoEspiralInvertida(presa); break;
                 case A_ANILLOS_RUNICOS: PasoAnillosRunicos(presa); break;
                 case A_TELEPORT_DASH: PasoTeleportDash(presa); break;
                 case A_RAYO_GIGANTE: PasoRayoGigante(presa); break;
                 case A_PALABRAS_CORTADAS: PasoPalabrasCortadas(presa); break;
-                case A_PAGINA_GIRATORIA: PasoPaginaGiratoria(presa); break;
                 case A_PORTAL_TRIO: PasoPortalTrio(presa); break;
                 case A_HIJAS_DE_LA_CORONA: PasoHijasDeLaCorona(presa); break;
                 case A_JUICIO_SOLAR: PasoJuicioSolar(presa); break;    // v6.205: los soles del arsenal
+                case A_FILO_QUE_PERSIGUE: PasoFiloQuePersigue(presa); break;   // v6.210: quieto + la runa que caza
+                case A_SENTENCIA_RC2: PasoSentenciaRC2(presa); break;          // v6.210: EL DEVASTADOR
                 case A_REPOSO: PasoReposo(presa); break;
             }
             _mPaso++;
@@ -305,25 +336,31 @@ namespace AethonMod.Content.NPCs
             byte eleccion;
             if (_mFaseVida == 1)
             {
-                // EL CICLO FIJO (la referencia 1 en fase 1): la lección que
-                // el jugador aprende — aviso, ráfaga, espiral, ojos, aliento,
-                // embestidas, jaula y de nuevo
+                // v6.210 — EL CATECISMO DURO (la carta: «demasiado fácil y
+                // poco agresivo»): el ciclo fijo de la referencia 1 SIN
+                // respiros entre platos (el REPOSO ya no está en la ronda:
+                // solo abre la pelea) y con el FILO que persigue cerrando
+                // cada vuelta — la lección que el jugador aprende YA muerde.
                 eleccion = _mAtaque switch
                 {
                     A_REPOSO => A_LANZAS_PREDICTIVAS,
-                    A_LANZAS_PREDICTIVAS => A_LETRAS_CAZADORAS,
-                    A_LETRAS_CAZADORAS => A_ESPIRAL_DE_LETRAS,
+                    A_LANZAS_PREDICTIVAS => A_ESPIRAL_DE_LETRAS,
                     A_ESPIRAL_DE_LETRAS => A_OJOS_DEL_SELLO,
-                    A_OJOS_DEL_SELLO => A_LLUVIA_DE_RUNAS,
+                    A_OJOS_DEL_SELLO => A_LETRAS_CAZADORAS,
+                    A_LETRAS_CAZADORAS => A_LLUVIA_DE_RUNAS,
                     A_LLUVIA_DE_RUNAS => A_CINCO_EMBESTIDAS,
                     A_CINCO_EMBESTIDAS => A_JAULA_Y_HAZ,
-                    _ => A_REPOSO,
+                    A_JAULA_Y_HAZ => A_FILO_QUE_PERSIGUE,
+                    _ => A_CINCO_EMBESTIDAS,
                 };
             }
             else
             {
                 // EL POOL ALEATORIO (la referencia 1 en fase 2 + el dragón +
-                // la carta): todo el arsenal, sin repetir el que acaba de salir
+                // la carta): todo el arsenal, sin repetir el que acaba de salir.
+                // v6.210 — LA SENTENCIA RC2 entra al POOL desde la fase 2
+                // (aleatoria, como pide la carta) y LA TRAMPA ESPIRAL toma el
+                // sitio del látigo; la página giratoria ya no existe.
                 byte[] pool;
                 if (_mFaseVida == 2)
                 {
@@ -331,41 +368,34 @@ namespace AethonMod.Content.NPCs
                         ? new byte[] { A_LANZAS_PREDICTIVAS, A_LETRAS_CAZADORAS, A_ESPIRAL_DE_LETRAS, A_OJOS_DEL_SELLO,
                             A_LLUVIA_DE_RUNAS, A_CINCO_EMBESTIDAS, A_JAULA_Y_HAZ, A_BULLET_ESTRELLA,
                             A_TENTACULOS_CIERRAN, A_ESPIRAL_INVERTIDA, A_ANILLOS_RUNICOS, A_TELEPORT_DASH,
-                            A_PALABRAS_CORTADAS, A_PAGINA_GIRATORIA, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
-                            A_JUICIO_SOLAR }
+                            A_PALABRAS_CORTADAS, A_SENTENCIA_RC2, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
+                            A_JUICIO_SOLAR, A_FILO_QUE_PERSIGUE }
                         : new byte[] { A_LANZAS_PREDICTIVAS, A_LETRAS_CAZADORAS, A_ESPIRAL_DE_LETRAS, A_OJOS_DEL_SELLO,
                             A_LLUVIA_DE_RUNAS, A_CINCO_EMBESTIDAS, A_JAULA_Y_HAZ, A_BULLET_ESTRELLA,
                             A_ESPIRAL_INVERTIDA, A_ANILLOS_RUNICOS, A_TELEPORT_DASH,
-                            A_PALABRAS_CORTADAS, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA, A_JUICIO_SOLAR };
+                            A_PALABRAS_CORTADAS, A_SENTENCIA_RC2, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
+                            A_JUICIO_SOLAR, A_FILO_QUE_PERSIGUE };
                 }
                 else
                 {
                     // LA DESESPERACIÓN: solo lo letal, todo más rápido (errático —
                     // la carta): embestidas, estrella, anillos, teleport, el rayo
                     // gigante, las palabras, la espiral invertida y (si la corona
-                    // vive) los tentáculos y la página giratoria
+                    // vive) la trampa espiral — la sentencia RC2 y el filo también.
                     pool = _mTentaculos > 0
                         ? new byte[] { A_CINCO_EMBESTIDAS, A_BULLET_ESTRELLA, A_ANILLOS_RUNICOS,
                             A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA,
-                            A_TENTACULOS_CIERRAN, A_PAGINA_GIRATORIA, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
-                            A_JUICIO_SOLAR }
+                            A_TENTACULOS_CIERRAN, A_SENTENCIA_RC2, A_FILO_QUE_PERSIGUE, A_PORTAL_TRIO,
+                            A_HIJAS_DE_LA_CORONA, A_JUICIO_SOLAR }
                         : new byte[] { A_CINCO_EMBESTIDAS, A_BULLET_ESTRELLA, A_ANILLOS_RUNICOS,
                             A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA,
-                            A_PORTAL_TRIO, A_JUICIO_SOLAR };
+                            A_SENTENCIA_RC2, A_FILO_QUE_PERSIGUE, A_PORTAL_TRIO, A_JUICIO_SOLAR };
                 }
-                // v6.203 — LA PRESENTACIÓN DE LA CORONA: el primer ataque tras
-                // nacer (o renacer) las sombras es LA PÁGINA GIRATORIA — la
-                // carta pide verlas estirarse a cubrir la pantalla
-                if (_mPaginaPendiente && _mTentaculos > 0)
-                {
-                    eleccion = A_PAGINA_GIRATORIA;
-                    _mPaginaPendiente = false;
-                }
-                else
-                {
-                    do { eleccion = pool[Main.rand.Next(pool.Length)]; }
-                    while (eleccion == _mAtaque && pool.Length > 1);
-                }
+                // v6.203 — LA PRESENTACIÓN DE LA CORONA … murió con la página
+                // giratoria (v6.210: la corona ya no se muestra; su
+                // presentación ES el primer ataque de trampa).
+                do { eleccion = pool[Main.rand.Next(pool.Length)]; }
+                while (eleccion == _mAtaque && pool.Length > 1);
             }
             _mAtaque = eleccion;
             NPC.netUpdate = true;
@@ -393,10 +423,10 @@ namespace AethonMod.Content.NPCs
             if (fase == 2)
             {
                 // EL 66%: LOS 5 TENTÁCULOS (la carta) — nacen del CENTRO del jefe
+                // (v6.210: ya PLEGADOS — la corona no se muestra; su
+                // presentación es el primer ataque de LA TRAMPA ESPIRAL)
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
-                // v6.203 — y a continuación el dios los ESTIRA (la página giratoria)
-                _mPaginaPendiente = true;
             }
             else
             {
@@ -434,8 +464,8 @@ namespace AethonMod.Content.NPCs
                 // La corona COMPLETA nace del rugido: las viejas se pliegan.
                 RecogerLaCoronaViva();
                 NacerTentaculos(presa, _mTentaculos);
-                // v6.203 — la corona completa se presenta ESTIRÁNDOSE
-                _mPaginaPendiente = true;
+                // (v6.210 — la presentación estirada murió: la corona nueva
+                //  nace PLEGADA, escondida en el dios)
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
                 NPC.netUpdate = true;
             }
@@ -483,6 +513,11 @@ namespace AethonMod.Content.NPCs
                     sombra.Total = cuantos;
                     sombra.DueñoJefe = NPC.whoAmI;
                     sombra.Semilla = semilla;
+                    // v6.210 — LA CORONA NACE PLEGADA (la carta: «quitalas no
+                    // necesitan mostrarse»): las sombras viven ESCONDIDAS en el
+                    // cuerpo del dios (modo 4) y solo ASOMAN cuando el ataque de
+                    // LA TRAMPA ESPIRAL las llama.
+                    sombra.ModoSombra = Sello.SombraDeLaPaginaJefeProjectile.MODO_PLEGADA;
                     Main.projectile[idx].netUpdate = true;
                 }
             }
@@ -493,8 +528,10 @@ namespace AethonMod.Content.NPCs
         private void DirigirTentaculos(Player presa)
         {
             if (_mTentaculos <= 0) return;
-            // la corona la lleva cada sombra (su IA orbital propia);
-            // aquí solo el RENACIMIENTO si la corona murió sola
+            // v6.210 — LA CORONA YA NO SE MUESTRA NI SE RENACE EN VIVO: las
+            // sombras viven plegadas dentro del dios (invisibles) y solo
+            // existen para el ataque de LA TRAMPA; si el jugador las MATÓ en
+            // una trampa anterior, el dios pare una corona nueva PLEGADA.
             int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
             int vivos = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -502,73 +539,16 @@ namespace AethonMod.Content.NPCs
                 Projectile p = Main.projectile[i];
                 if (p != null && p.active && p.type == tipo && p.hostile) vivos++;
             }
-            if (vivos == 0 && _mRugido == 0 && NPC.life > NPC.lifeMax * 0.10f && EsHost)
-            {
+            if (vivos == 0 && _mRugido == 0 && NPC.life > NPC.lifeMax * 0.10f && EsHost
+                && _mAtaque != A_TENTACULOS_CIERRAN)
                 NacerTentaculos(presa, _mTentaculos);
-                if (_mAtaque == A_PAGINA_GIRATORIA) EstirarLasSombras(600f);   // v6.203: las nuevas nacen ya estiradas
-            }
         }
 
-        // ── LAS ÓRDENES DE LA CORONA (v6.203): el dios manda sobre sus sombras ──
-        /// <summary>v6.205 — LA COREOGRAFÍA: el latigazo puede ser de TODA
-        /// la corona (sin filtro) o de UNA PARTE (desde/paso: la mitad que
-        /// muerde primero, la otra que vuelve). Los tres tiempos de
-        /// PasoTentaculosCierran lo usan: látigo → vuelta → el final.</summary>
-        private void OrdenarLatigazo(int desde = 0, int paso = 1)
-        {
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
-            for (int i = 0; i < Main.maxProjectiles; i++)
-            {
-                Projectile p = Main.projectile[i];
-                if (p == null || !p.active || p.type != tipo) continue;
-                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
-                    if (paso <= 1 || (sombra.Indice - desde) % paso == 0)
-                        sombra.LanzarLatigazo();
-            }
-        }
-
-        /// <summary>LA PÁGINA GIGANTE: todas las sombras del dios se ESTIRAN a `radio` y giran despacio.</summary>
-        private void EstirarLasSombras(float radio)
-        {
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
-            for (int i = 0; i < Main.maxProjectiles; i++)
-            {
-                Projectile p = Main.projectile[i];
-                if (p == null || !p.active || p.type != tipo) continue;
-                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
-                    sombra.Extender(radio);
-            }
-        }
-
-        /// <summary>La página se recoge: las sombras vuelven a su corona orbitando.</summary>
-        private void SoltarLasSombras()
-        {
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
-            for (int i = 0; i < Main.maxProjectiles; i++)
-            {
-                Projectile p = Main.projectile[i];
-                if (p == null || !p.active || p.type != tipo) continue;
-                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
-                    sombra.VolverALaCorona();
-            }
-        }
-
-        /// <summary>Las puntas de la CORONA (las sombras con asiento: Total > 1) — las que escupen runas.</summary>
-        private int LasPuntas(Vector2[] puntas)
-        {
-            if (puntas == null) return 0;
-            int n = 0;
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
-            for (int i = 0; i < Main.maxProjectiles && n < puntas.Length; i++)
-            {
-                Projectile p = Main.projectile[i];
-                if (p == null || !p.active || p.type != tipo) continue;
-                if (!(p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra)) continue;
-                if (sombra.DueñoJefe != NPC.whoAmI || sombra.Total <= 1) continue;
-                puntas[n++] = p.Center;
-            }
-            return n;
-        }
+        // (v6.210 — LAS ÓRDENES DE LA CORONA MURIERON con la página giratoria
+        //  y el látigo coreografiado: OrdenarLatigazo, EstirarLasSombras,
+        //  SoltarLasSombras y LasPuntas ya nadie las llama — la corona vive
+        //  PLEGADA y solo obedece a las órdenes de LA TRAMPA ESPIRAL, que
+        //  viven en SombraDeLaPaginaJefeProjectile.OrdenarAsomar/Enredar/Plegarse.)
 
         // ════════════════════════════════════════════════════════════
         //  LOS PARIDORES — la ÚNICA puerta de los proyectiles del dios
@@ -643,31 +623,23 @@ namespace AethonMod.Content.NPCs
             byte tinte, byte alfabeto, float escala = 1.15f, Vector2[] puntas = null, int vuelo = 0)
         {
             if (!EsHost || cuenta <= 0) return;
+            // v6.210 — SIN PUNTAS: la página giratoria murió y con ella las
+            // puntas de la corona; las figuras nacen del propio ANCLA.
+            puntas = null;
             float giro0 = Main.rand.NextFloat(MathHelper.TwoPi);
             int porBrazo = brazos > 0 ? (cuenta + brazos - 1) / brazos : cuenta;
             for (int k = 0; k < cuenta; k++)
             {
                 int brazo = brazos > 0 ? k % brazos : 0;
-                int slot = brazos > 0 ? k / brazos : k;
+                int slot = brazos > 0 ? k / brazos : 0;
                 int slots = brazos > 0 ? porBrazo : cuenta;
                 float ang0 = giro0;
                 int totalBrazos = System.Math.Max(1, brazos);
                 // nacen ya REPARTIDAS en círculo (jamás apiladas sobre el ancla; el
-                // radio crece con la cuenta: 24 runas a 60 px nacían encimadas) — o en
-                // las PUNTAS de la página gigante (la carta: las sombras disparan las runas
-                // y las runas TOMAN la figura: cada una vuela de su punta a su sitio)
+                // radio crece con la cuenta: 24 runas a 60 px nacían encimadas)
                 Vector2 cuna = ancla + (giro0 + k * MathHelper.TwoPi / cuenta).ToRotationVector2()
                     * System.Math.Max(60f, cuenta * 3.4f);
-                int cuantasPuntas = LasPuntas(puntas);
-                int miVuelo = 0;
-                if (cuantasPuntas > 0)
-                {
-                    // de cada punta salen a la vez cuenta/cuantasPuntas runas: se abren
-                    // en abanico (a 10 px las cinco se fundían en una sola mancha)
-                    Vector2 abano = (giro0 + k * MathHelper.TwoPi / cuenta).ToRotationVector2();
-                    cuna = puntas[k % cuantasPuntas] + abano * System.Math.Max(10f, 5f * cuenta / cuantasPuntas);
-                    miVuelo = vuelo + (k % 5) * 2;
-                }
+                int miVuelo = vuelo;
                 Parir<Sello.RunaFiguradaProjectile>(cuna, Vector2.Zero, DañoDivino(0.55f), 0f, 0f, 0f, f =>
                 {
                     f.Figura = figura;
@@ -697,7 +669,7 @@ namespace AethonMod.Content.NPCs
             Vector2 puesto = presa.Center + new Vector2(
                 System.MathF.Sin(Main.GlobalTimeWrappedHourly * 0.6f) * 180f, -280f);
             FlotarHacia(puesto, 0.06f, 0.15f);   // v6.205: el paso acotado (esquivable)
-            if (_mPaso >= (_mFaseVida >= 3 ? 32 : 48)) SiguienteAtaque(presa);
+            if (_mPaso >= (_mFaseVida >= 3 ? 20 : 30)) SiguienteAtaque(presa);   // v6.210: el respiro muere (era 48/32)
         }
 
         // ── LAS LANZAS PREDICTIVAS (ref. 1): tres líneas de runas se
@@ -880,9 +852,18 @@ namespace AethonMod.Content.NPCs
             else if (t < telegrafo)
             {
                 // EL RUGIDO que anuncia (la referencia 2): frena mirando el punto
+                // v6.210 — LA LEY TAMBIÉN EN EL RUGIDO (la caza del arnés: este
+                // Lerp directo corría a 24 px/t cuando el dios venía de lejos
+                // — el RC2 y la retirada de la trampa lo dejan a 600+ px y el
+                // 5 % de esa distancia pisaba el tope del corredor). El deseo
+                // se ACOTA a VELOCIDAD_MAX antes del Lerp: el dios frena
+                // mirando, pero jamás corre más que el jugador.
                 Vector2 atras = _mPuntoFuturo + (_mPuntoFuturo - NPC.Center)
                     .SafeNormalize(-Vector2.UnitY) * -120f;
-                NPC.velocity = Vector2.Lerp(NPC.velocity, (atras - NPC.Center) * 0.05f, 0.2f);
+                Vector2 deseo = (atras - NPC.Center) * 0.05f;
+                if (deseo.LengthSquared() > VELOCIDAD_MAX * VELOCIDAD_MAX)
+                    deseo = Vector2.Normalize(deseo) * VELOCIDAD_MAX;
+                NPC.velocity = Vector2.Lerp(NPC.velocity, deseo, 0.2f);
             }
             else if (t == telegrafo)
             {
@@ -988,56 +969,118 @@ namespace AethonMod.Content.NPCs
             if (_mPaso >= 170) SiguienteAtaque(presa);
         }
 
-        // ── LOS TENTÁCULOS CIERRAN (la carta): la corona se lanza en
-        //    hélice sobre la presa, con la lluvia de runas que acompaña ──
-        // v6.205 — LA COREOGRAFÍA DEL LÁTIGO (la carta: «tienes que crear
-        // una coreografia para sus tentaculos sombra de la pagina ya que
-        // debe atacar con ellos como si fueran latigos»): el ataque ya no
-        // es UN latigazo seco — son TRES TIEMPOS de látigo encadenados con
-        // su propio SFX (Sellado_LatigazoDoble: vuelta y vuelta):
-        //   t=30  EL PRIMER LÁTIGO (mitad de la corona, hélice)
-        //   t=62  LA VUELTA (la hélice gira al otro lado: pan invertido)
-        //   t=94  EL LÁTIGO FINAL (la corona COMPLETA, más rápido)
-        // y la lluvia violeta acompaña cada tiempo. El dios se queda a
-        // media distancia mirando: el látigo es el que muerde.
-        private void PasoTentaculosCierran(Player presa)
+        // ── LA TRAMPA ESPIRAL (v6.210 — LA CARTA): «sobre los tentaculos o
+        //    sombras de la pagina del aethon sellado, quitalas no necesitan
+        //    mostrarse, pero si convertirlas en un ataque atrapa al jugador
+        //    y le quita siempre el 2% de vida maxima por tentaculo durante
+        //    5 segundos, es un ataque que no se puede esquivar y el ataque
+        //    de tentaculos es en espiral, mientras los tentaculos estan
+        //    absorbiendo la vida del jugador Aethon sellado se aleja un
+        //    poco». LOS TIEMPOS (380 t):
+        //      0–59   LA ESPIRAL: las sombras ASOMAN del dios y descienden
+        //             en espiral hasta la presa (el telegrafo honesto: se
+        //             las VE venir — el único aviso posible de lo inevitable).
+        //      60     LA TRAMPA CIERRA: las sombras ENREDAN a la presa
+        //             (Sellado_TentaculoAtrapa) — YA NO SE ESQUIVA.
+        //      60–359 EL DRENAJE: 5 s exactos; cada 30 t la corona da UNA
+        //             mordida del 2 % de la VIDA MÁXIMA total por tentáculo
+        //             repartido en las 10 mordidas (Sellado_Drena) — sin
+        //             defensa, sin esquiva, sin piedad. Mientras chupan,
+        //             el dios SE ALEJA (la carta): la presa queda sola con
+        //             la página, y el dios respira a 620 px.
+        //      360    LAS SOMBRAS SE SUELTAN y vuelven al bolsillo del dios.
+        //    (La corona ya NO se muestra fuera de este ataque: la carta
+        //    mandó quitarla de la vista — vive PLEGADA hasta la próxima
+        //    trampa; véase NacerTentaculos y AethonSellado.cs.) ──
+        private void PasoTrampaEspiral(Player presa)
         {
-            Vector2 puesto = presa.Center + new Vector2(0f, -300f);
-            FlotarHacia(puesto, 0.08f, 0.15f);   // v6.205: el paso acotado (esquivable)
-            if (_mPaso == 30 && EsHost)
+            if (_mPaso == 0)
             {
-                // TIEMPO 1 — EL PRIMER LÁTIGO: la mitad de la corona
-                OrdenarLatigazo(0, 2);
-                SonarJefe("Sellado_LatigazoDoble", 0.9f);
-                for (int k = 0; k < 8; k++)
+                NPC.velocity *= 0.4f;
+                if (EsHost)
                 {
-                    float ang = k * MathHelper.TwoPi / 8;
-                    Letra(NPC.Center, ang.ToRotationVector2() * 7f, 0.5f, RUNA_VIOLETA, 1.1f, 0.02f, GLIFO_ABISMO);
+                    // LA CORONA ASOMA: las sombras escondidas descienden en espiral
+                    Sello.SombraDeLaPaginaJefeProjectile.OrdenarAsomar(NPC, presa);
+                    SonarJefe("Sellado_TentaculoNace", 0.95f);
+                    NPC.netUpdate = true;
                 }
             }
-            if (_mPaso == 62 && EsHost)
+            if (_mPaso < 60)
             {
-                // TIEMPO 2 — LA VUELTA: la otra mitad, el pan invertido
-                OrdenarLatigazo(1, 2);
-                SonarJefe("Sellado_Latigazo", 0.8f, pitch: -0.25f);
-                for (int k = 0; k < 6; k++)
+                // LA BAJADA EN ESPIRAL: el dios flota alto y VE cómo baja su corona
+                Vector2 alto = presa.Center + new Vector2(0f, -360f);
+                FlotarHacia(alto, 0.07f, 0.13f);
+            }
+            else if (_mPaso == 60 && EsHost)
+            {
+                // ══ LA TRAMPA CIERRA: inevitable ══
+                Sello.SombraDeLaPaginaJefeProjectile.OrdenarEnredar(NPC, presa);
+                _mTrampaT = TRAMPA_DURACION;
+                SonarJefe("Sellado_TentaculoAtrapa", 1.0f);
+                if (!Main.dedServ)
                 {
-                    float ang = k * MathHelper.TwoPi / 6 + 0.4f;
-                    Letra(NPC.Center, ang.ToRotationVector2() * 6f, 0.45f, RUNA_VIOLETA, 1.0f, -0.02f, GLIFO_ABISMO);
+                    Pantalla.Sacudir(6f, 0.5f, "Sellado-trampa");
+                    Pantalla.Flash(new Color(120, 40, 160), 0.30f, 0.20f);
+                }
+                NPC.netUpdate = true;
+            }
+            if (_mPaso >= 60 && _mPaso < 60 + TRAMPA_DURACION)
+            {
+                // EL DIOS SE ALEJA (la carta): mientras la corona absorbe, él
+                // respira lejos — la presa queda a solas con la página.
+                Vector2 lejos = presa.Center + new Vector2(
+                    NPC.Center.X < presa.Center.X ? -620f : 620f, -340f);
+                FlotarHacia(lejos, 0.05f, 0.10f);
+                // EL ROCÍO que acompaña el drenaje: letras carmín desde el dios
+                if (EsHost && (_mPaso - 60) % 45 == 0)
+                {
+                    float ang = (presa.Center - NPC.Center).ToRotation();
+                    for (int k = -1; k <= 1; k++)
+                        Letra(NPC.Center, (ang + k * 0.24f).ToRotationVector2() * 6.5f, 0.4f,
+                            RUNA_CARMIN, 1.05f, -0.018f, GLIFO_ABISMO);
                 }
             }
-            if (_mPaso == 94 && EsHost)
+            if (_mPaso == 60 + TRAMPA_DURACION && EsHost)
             {
-                // TIEMPO 3 — EL LÁTIGO FINAL: la corona completa, veloz
-                OrdenarLatigazo();
-                SonarJefe("Sellado_LatigazoDoble", 1.0f, pitch: 0.12f);
-                for (int k = 0; k < 10; k++)
-                {
-                    float ang = k * MathHelper.TwoPi / 10;
-                    Letra(NPC.Center, ang.ToRotationVector2() * 8.5f, 0.55f, RUNA_VIOLETA, 1.15f, 0.015f, GLIFO_ABISMO);
-                }
+                // LAS SOMBRAS SE SUELTAN: la corona vuelve al bolsillo del dios
+                Sello.SombraDeLaPaginaJefeProjectile.OrdenarPlegarse(NPC);
             }
-            if (_mPaso >= 150) SiguienteAtaque(presa);
+            if (_mPaso >= 60 + TRAMPA_DURACION + 20) SiguienteAtaque(presa);
+        }
+
+        /// <summary>v6.210 — LA MORDIDA DE LA TRAMPA: cada 30 t, mientras la
+        /// corona ENREDA a la presa, le arranca el 2 % de SU VIDA MÁXIMA por
+        /// tentáculo repartido en las 10 mordidas (el bocado total por
+        /// tentáculo en los 5 s es el 2 % — la carta). SIN defensa, SIN
+        /// esquiva: el drenaje se firma con Hurt directo. Lo llama
+        /// PasoDelDivino mientras viva la orden del drenaje.</summary>
+        private void MorderLaTrampa(Player presa)
+        {
+            if (_mTrampaT <= 0) { return; }
+            _mTrampaT--;
+            if (_mTrampaT % TRAMPA_MORDIDA != 0) return;
+            // ¿cuántas sombras siguen ENREDANDO? (el jugador puede MATARLAS
+            // a golpes: cada sombra muerta es un 2 % de vida que se salva)
+            int vivos = 0;
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile p = Main.projectile[i];
+                if (p == null || !p.active || p.type != tipo) continue;
+                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile s &&
+                    s.DueñoJefe == NPC.whoAmI && s.EstaEnredando()) vivos++;
+            }
+            if (vivos <= 0 || presa == null || !presa.active || presa.dead) return;
+            const int mordidas = TRAMPA_DURACION / TRAMPA_MORDIDA;   // 10 bocados
+            int mordida = (int)System.Math.Max(1,
+                presa.statLifeMax2 * 0.02f / mordidas) * vivos;
+            presa.Hurt(Terraria.DataStructures.PlayerDeathReason.ByNPC(NPC.whoAmI),
+                mordida, presa.Center.X < NPC.Center.X ? -1 : 1,
+                false, false, -1, false);   // el patrón de la casa: ni esquiva, ni empujón
+            if (!Main.dedServ)
+                Terraria.Audio.SoundEngine.PlaySound(
+                    new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Sellado_Drena")
+                    { Volume = 0.9f, MaxInstances = 1, Pitch = -0.10f }, presa.Center);
         }
 
         // ── EL JUICIO SOLAR (v6.205 — la carta: «intentar mejorar aun mas
@@ -1232,117 +1275,10 @@ namespace AethonMod.Content.NPCs
             if (_mPaso >= 130) SiguienteAtaque(presa);
         }
 
-        // ── LA PÁGINA GIRATORIA (v6.203 — LA CARTA): «que en un ataque los
-        //    extire hasta cubrir la pantalla y los haga girar lentemante
-        //    mientras dispara un muchos proyectiles con formas de runas, y
-        //    estos proyectiles tomaran una forma geometrica siguiendo el
-        //    movimiento de esa geomtria, algunos formaran circulos mientras se
-        //    expande y otros en forma de espirarl y espiral invertidad».
-        //    0–40   LAS SOMBRAS SE ESTIRAN a 600 px (el telegrafo ES el
-        //           estiramiento: nadie nace encima del jugador).
-        //    40–305 LAS PUNTAS escupen letras y las FIGURAS nacen DE LAS
-        //           PUNTAS (cada runa vuela de su punta a su sitio y allí
-        //           muerde): 55 el círculo que se expande (oro) · 110 la
-        //           espiral de tres brazos (violeta) · 165 el círculo al revés
-        //           (azul) · 220 la rosa (f3) o el círculo denso (f2).
-        //    305   EL FINAL: la espiral invertida nace de las puntas y
-        //           converge sobre la presa (carmín; cierra hacia el tick 445).
-        //    445–465 la página vuelve a su corona ──
-        private void PasoPaginaGiratoria(Player presa)
-        {
-            const int arranque = 40;
-            const int torreta = 265;    // las puntas escupen letras hasta que nace el final
-            const int cada = 55;
-            const int final = 405;      // la espiral invertida termina de cerrar aquí
-            Vector2 puesto = presa.Center + new Vector2(0f, -300f);
-            FlotarHacia(puesto, 0.08f, 0.12f);   // v6.205: el paso acotado (esquivable)
-            if (_mPaso == 0 && EsHost)
-            {
-                EstirarLasSombras(600f);
-                SonarJefe("Sellado_PaginaGira", 0.9f);   // v6.205: el molino de sombras con su SFX
-                NPC.netUpdate = true;
-            }
-            if (_mPaso == arranque + final && EsHost)
-                SoltarLasSombras();
-            if (_mPaso > arranque && _mPaso <= arranque + final && EsHost)
-            {
-                int t = _mPaso - arranque;
-                // (1) EL ROCÍO DE LAS PUNTAS
-                Vector2[] puntas = _puntasDeLaCorona;
-                int n = LasPuntas(puntas);
-                if (n > 0 && t <= torreta)
-                {
-                    int periodo = System.Math.Max(7, (int)System.MathF.Round(n * 3.3f));
-                    for (int k = 0; k < n; k++)
-                    {
-                        int desfase = k * periodo / n;
-                        if ((t + desfase) % periodo != 0) continue;
-                        EmitirDesdeLaPunta(puntas[k]);
-                    }
-                }
-                // (2) LAS FIGURAS nacen DE LAS PUNTAS: una cada 55 t y, al final, la espiral invertida
-                Vector2[] desde = n > 0 ? puntas : null;
-                if (t == cada || t == cada * 2 || t == cada * 3 || t == cada * 4)
-                    LanzarLaFiguraDeLaPagina(presa, t / cada - 1, desde);
-                if (t == torreta)
-                    LanzarLaFiguraDeLaPagina(presa, 4, desde);
-            }
-            if (_mPaso >= arranque + final + 20) SiguienteAtaque(presa);
-        }
-
-        /// <summary>El tiro de una punta de la página gigante: entre la
-        /// TANGENTE de la rueda y el interior (10°–70° hacia dentro) — el
-        /// radio de paso barre toda la arena, del centro al borde.</summary>
-        private void EmitirDesdeLaPunta(Vector2 punta)
-        {
-            Vector2 radial = punta - NPC.Center;
-            float r = radial.Length();
-            if (r < 60f) return;
-            radial /= r;
-            Vector2 tangente = new(-radial.Y, radial.X);
-            float h1 = Main.rand.NextFloat();
-            float h2 = Main.rand.NextFloat();
-            float quiebre = MathHelper.Lerp(0.17f, 1.22f, h1);
-            Vector2 dir = radial * -System.MathF.Sin(quiebre) + tangente * MathF.Cos(quiebre);
-            byte tinte = h2 < 0.55f ? RUNA_ORO : h2 < 0.85f ? RUNA_VIOLETA : RUNA_AZUL;
-            byte alfabeto = h2 < 0.55f ? GLIFO_VACIO : h2 < 0.85f ? GLIFO_ABISMO : GLIFO_SOLAR;
-            Letra(punta, dir * (7f + 3f * h1), 0.55f, tinte, h2 < 0.85f ? 1.0f : 1.15f, 0f, alfabeto);
-        }
-
-        /// <summary>LA FIGURA n de la página giratoria (0 · 1 · 2 · 3 · 4 = el final).
-        /// `puntas` (null: sin corona viva): las runas nacen allí y vuelan a su sitio.</summary>
-        private void LanzarLaFiguraDeLaPagina(Player presa, int cual, Vector2[] puntas)
-        {
-            Vector2 medio = (NPC.Center + presa.Center) * 0.5f;
-            switch (cual)
-            {
-                case 0:
-                    // EL CÍRCULO que se EXPANDE girando (dorado, al derecho)
-                    LanzarFigura(Sello.RunaFiguradaProjectile.FIG_CIRCULO, medio, 14, 0, 1f, RUNA_ORO, GLIFO_VACIO, 1.15f, puntas, 34);
-                    break;
-                case 1:
-                    // LA ESPIRAL de 3 brazos (violeta, del abismo)
-                    LanzarFigura(Sello.RunaFiguradaProjectile.FIG_ESPIRAL, medio, 12, 3, 1f, RUNA_VIOLETA, GLIFO_ABISMO, 1.15f, puntas, 34);
-                    break;
-                case 2:
-                    // EL CÍRCULO AL REVÉS (azul estelar, girando al contrario)
-                    LanzarFigura(Sello.RunaFiguradaProjectile.FIG_CIRCULO, medio, 14, 0, -1f, RUNA_AZUL, GLIFO_SOLAR, 1.15f, puntas, 34);
-                    break;
-                case 3:
-                    if (_mFaseVida >= 3)
-                        // LA ROSA (los pétalos giran alrededor de la presa)
-                        LanzarFigura(Sello.RunaFiguradaProjectile.FIG_ROSA, presa.Center, 24, 4, 1f, RUNA_VIOLETA, GLIFO_SOLAR, 1.1f, puntas, 34);
-                    else
-                        // en fase 2: un círculo más denso, alrededor del propio dios
-                        LanzarFigura(Sello.RunaFiguradaProjectile.FIG_CIRCULO, NPC.Center, 16, 0, 1f, RUNA_ORO, GLIFO_VACIO, 1.1f, puntas, 34);
-                    break;
-                default:
-                    // EL FINAL: LA ESPIRAL INVERTIDA converge sobre la presa (carmín)
-                    LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, presa.Center, 20, 4, 1f, RUNA_CARMIN, GLIFO_VACIO, 1.15f, puntas, 30);
-                    break;
-            }
-            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.3f).WithVolumeScale(0.6f), NPC.Center);
-        }
+        // ── (v6.210 — LA PÁGINA GIRATORIA MURIÓ: la carta mandó QUITAR las
+        //    sombras de la vista — «no necesitan mostrarse» — y convertirlas
+        //    en el ataque de la TRAMPA ESPIRAL (8). Este hueco de la
+        //    numeración queda libre; su historia vive en el git.) ──
 
         // ── EL PORTAL TRÍO (v6.203 — el Portal Trío del Grimorio): tres
         //    portales de runas nacen alrededor de la presa (a 300 px) y cada
@@ -1381,6 +1317,74 @@ namespace AethonMod.Content.NPCs
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.5f).WithVolumeScale(0.7f), NPC.Center);
             }
             if (_mPaso >= 150) SiguienteAtaque(presa);
+        }
+
+        // ── EL FILO QUE PERSIGUE (v6.210 — LA CARTA): «hay un ataque donde
+        //    parece que se mueve un poquito hacia el jugador, de eso quita el
+        //    movimiento y solo hacer que en ese momento lance algun proyectil
+        //    al jugador que persiga al jugador por 3 segundos, creo que en
+        //    ese ataque usa Sellado_Rayo.wav». El dios queda CLAVADO (ni un
+        //    paso hacia la presa) y del iris sale LA RUNA FILO — una runa
+        //    grande que CAZA durante 3 s (180 t) con el giro tardío de la
+        //    familia: se esquiva CRUZANDO, no corriendo. El arma de la casa
+        //    (Sellado_Rayo) canta al nacer, y la guía (Sellado_RayoGuia)
+        //    crepita mientras vuela. Dos filos en fase 3. ──
+        private void PasoFiloQuePersigue(Player presa)
+        {
+            // QUIETO DEL TODO (la carta: sin el pasito hacia el jugador)
+            NPC.velocity *= 0.86f;
+            int cuantos = _mFaseVida >= 3 ? 2 : 1;
+            int cada = cuantos > 1 ? 66 : 0;
+            for (int c = 0; c < cuantos; c++)
+            {
+                int t0 = 24 + c * cada;
+                if (_mPaso == t0 && EsHost)
+                {
+                    SonarJefe("Sellado_Rayo", 0.9f);
+                    Vector2 rumbo = (presa.Center - NPC.Center).SafeNormalize(Vector2.UnitY);
+                    Letra(NPC.Center, rumbo * 7.5f, 0.75f, RUNA_AZUL, 1.9f, -0.050f, GLIFO_SOLAR);
+                }
+                if (_mPaso == t0 + 8 && EsHost)
+                    SonarJefe("Sellado_RayoGuia", 0.55f, pitch: 0.25f);
+            }
+            if (_mPaso >= 150) SiguienteAtaque(presa);
+        }
+
+        // ── LA SENTENCIA RC2 (v6.210 — LA CARTA, EL ATAQUE DEVASTADOR):
+        //    «dale a Aethon sellado el rayo concentrado que usa el grimorio
+        //    del eterno, que a partir de la fase 2 lanze de forma aleatorio
+        //    un rayo concentrado el jefe se quedaria detenido lanzando el
+        //    rayo y eso le daria oportunidad al jugador de esquivar».
+        //    EL RAYO DE VERDAD: RayoConcentradoDelDiosProjectile — el RC2
+        //    del Grimorio del Eterno (mismo shader de plasma, misma corona
+        //    rúnica, mismos soles) disparado por EL PROPIO DIOS: la boca
+        //    viaja con su cuerpo y la mira es la presa. El dios queda
+        //    DETENIDO los ~9 s de la sentencia (carga encuadrada al golpe
+        //    de la percusión + láser que se pasea): la ÚNICA forma de no
+        //    morir es MOVERSE. El presagio (3 pulsos graves, 1,8 s) es el
+        //    aviso honesto. ──
+        private void PasoSentenciaRC2(Player presa)
+        {
+            // EL DIOS DETENIDO (la carta): la carga lo ancla al suelo del aire
+            NPC.velocity *= 0.82f;
+            if (_mPaso == 10 && EsHost)
+            {
+                SonarJefe("Sellado_Presagio", 1.0f);
+                if (!Main.dedServ)
+                {
+                    Pantalla.Sacudir(2.5f, 0.35f, "Sellado-presagio");
+                    Pantalla.Vineta(0.30f, 1.8f);
+                }
+            }
+            if (_mPaso == 20 && EsHost && Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                // ══ EL RC2 DEL GRIMORIO, DISPARADO POR EL DIOS ══
+                Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
+                    DañoDivino(1.35f), (int)NPC.ai[1]);
+                SonarJefe("Sellado_Rugido", 0.8f, pitch: -0.2f);
+                NPC.netUpdate = true;
+            }
+            if (_mPaso >= 20 + 180 + 360 + 30) SiguienteAtaque(presa);
         }
 
         // ════════════════════════════════════════════════════════════
@@ -1594,6 +1598,9 @@ namespace AethonMod.Content.NPCs
             writer.Write(_mRugido);
             writer.Write(_mGolpeActual);
             writer.Write(_mAnguloEspiral);
+            // v6.210 — EL DRENAJE DE LA TRAMPA viaja (los clientes también
+            // muerden: la mordida es del dios, no del proyectil).
+            writer.Write(_mTrampaT);
             // v6.201 — el telón del cruce de fase viaja (antes en los
             // clientes jamás se encendía: el campo vive solo en el servidor)
             writer.Write((byte)System.Math.Clamp(_transicionT, 0, 255));
@@ -1608,6 +1615,7 @@ namespace AethonMod.Content.NPCs
             _mRugido = reader.ReadInt32();
             _mGolpeActual = reader.ReadInt32();
             _mAnguloEspiral = reader.ReadSingle();
+            _mTrampaT = reader.ReadInt32();
             _transicionT = reader.ReadByte();
         }
     }
