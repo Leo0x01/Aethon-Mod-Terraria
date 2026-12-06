@@ -86,6 +86,27 @@ namespace AethonMod.Content.Mounts
 
         public override void SetStaticDefaults()
         {
+            // ════════════════════════════════════════════════════════════
+            //  v6.213 — LA CURA DEL CRASH DE LA MONTURA (el client.log:
+            //  «el juego se cerro, habian errores» — NullReferenceException
+            //  en Terraria.Mount.get_PlayerOffset, tres veces, la última
+            //  FATAL al dibujar al jinete). LA CAUSA: get_PlayerOffset lee
+            //  `MountData.playerYOffsets[_frame]` — el Mount.Initialize de
+            //  VANILLA llena ese arreglo SOLO para las monturas del juego;
+            //  las monturas de MOD reciben un MountData fresco donde
+            //  playerYOffsets queda NULL (tampoco lo llena MountLoader —
+            //  verificado contra el IL del tML 2026.10.3.1). En cuanto el
+            //  jugador montaba: NRE en el uso de ítems
+            //  (ItemCheck_Inner), en el MountedCenter del ancla del aura
+            //  y — la fatal — al dibujar al jugador
+            //  (PlayerDrawSet.BoringSetup_2). LA CURA CANÓNICA (la misma
+            //  del ExampleMod de tML): setear EL ARREGLO — una entrada por
+            //  frame (2: sereno y vuelo), offset vertical 4 px (la
+            //  estrella ya levanta al jinete con heightBoost).
+            // ════════════════════════════════════════════════════════════
+            MountData.playerYOffsets = new int[MountData.totalFrames];
+            for (int i = 0; i < MountData.playerYOffsets.Length; i++)
+                MountData.playerYOffsets[i] = 4;
             MountData.spawnDust = DustID.Enchanted_Pink;
             MountData.buff = ModContent.BuffType<AndarEstelarBuff>();
             MountData.heightBoost = 14;
