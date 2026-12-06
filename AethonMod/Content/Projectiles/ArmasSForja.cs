@@ -24,7 +24,9 @@
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Terraria;
 using Terraria.ID;
@@ -49,8 +51,80 @@ namespace AethonMod.Content.Projectiles.ArmasSForja
         /// <summary>El multiplicador de escala del dibujo (1 = tamaño nativo pixelfx).</summary>
         protected virtual float Escala => 1f;
 
-        public override string Texture => "AethonMod/Content/Effects/ArmasSForja/" + Asset;
-        public override void SetStaticDefaults() { Main.projFrames[Type] = Frames; }
+        public override string Texture => RaizArmas + Asset;
+        public override void SetStaticDefaults()
+        {
+            Main.projFrames[Type] = Frames;
+            // v6.209 — las hojas se piden AQUÍ, en diferido: la pantalla de
+            // carga las trae y el primer disparo no se queda esperando.
+            if (!Main.dedServ) Libro(Asset, Frames);
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  v6.209 — EL LIBRO DE HOJAS (el arreglo del client.log)
+        //
+        //  Las tiras de más de 8192 px de alto viajan REBANADAS en hojas
+        //  (tools/assets_v6209.py): la hoja 0 conserva el nombre de siempre
+        //  (<Asset>.png — el que tML carga solo por Texture; si faltara, el
+        //  mod entero dejaría de cargarse) y las demás son <Asset>_1.png,
+        //  <Asset>_2.png… (el glow igual: <Asset>_Glow.png, _Glow_1.png…).
+        //  Antes llegaban a 39120 px de alto y la GPU las rechazaba
+        //  («Texture2D creation failed 0x80070057», 45 excepciones).
+        //
+        //  Todas las hojas menos la última van LLENAS (POR_HOJA frames) y el
+        //  número de hojas es el mínimo que cabe en 8192 px, así que
+        //  POR_HOJA = techo(frames / nº de hojas) se deduce sin tabla alguna.
+        //  Los frames NO son cuadrados (300×240, 192×232…): el alto de un
+        //  frame sale de la hoja 0, nunca del ancho.
+        // ════════════════════════════════════════════════════════════════
+        private const string RaizArmas = "AethonMod/Content/Effects/ArmasSForja/";
+        private static readonly Dictionary<string, Hojas> _libros = new Dictionary<string, Hojas>();
+
+        /// <summary>Las hojas de un asset: la tira y su glow, frame a frame.</summary>
+        private sealed class Hojas
+        {
+            public Asset<Texture2D>[] Tira = Array.Empty<Asset<Texture2D>>();
+            public Asset<Texture2D>[] Glow = Array.Empty<Asset<Texture2D>>();
+            /// <summary>Los frames que trae cada hoja llena.</summary>
+            public int PorHoja;
+        }
+
+        /// <summary>El libro del asset, pedido UNA sola vez por nombre.</summary>
+        private static Hojas Libro(string asset, int frames)
+        {
+            lock (_libros)
+            {
+                if (_libros.TryGetValue(asset, out var ya)) return ya;
+                var tira = new List<Asset<Texture2D>> { ModContent.Request<Texture2D>(RaizArmas + asset) };
+                var glow = new List<Asset<Texture2D>>();
+                if (ModContent.RequestIfExists<Texture2D>(RaizArmas + asset + "_Glow", out var g0))
+                    glow.Add(g0);
+                for (int i = 1; i < 64; i++)
+                {
+                    bool hayTira = ModContent.RequestIfExists<Texture2D>(RaizArmas + asset + "_" + i, out var ti);
+                    if (!hayTira) break;
+                    tira.Add(ti);
+                    // el glow acompaña a la tira hoja a hoja (si falta, se dibuja sin él)
+                    if (glow.Count == i && ModContent.RequestIfExists<Texture2D>(RaizArmas + asset + "_Glow_" + i, out var gi))
+                        glow.Add(gi);
+                }
+                if (glow.Count != tira.Count) glow.Clear();
+                var libro = new Hojas
+                {
+                    Tira = tira.ToArray(),
+                    Glow = glow.ToArray(),
+                    PorHoja = (Math.Max(1, frames) + tira.Count - 1) / tira.Count
+                };
+                _libros[asset] = libro;
+                return libro;
+            }
+        }
+
+        /// <summary>El libro vive en un campo estático: se suelta con el mod (el barrendero de AethonMod.Unload no alcanza a esta clase anidada).</summary>
+        public override void Unload()
+        {
+            lock (_libros) _libros.Clear();
+        }
 
         public override void SetDefaults()
         {
@@ -79,13 +153,21 @@ namespace AethonMod.Content.Projectiles.ArmasSForja
             if (Main.netMode == NetmodeID.Server) return false;
             try
             {
-                var tira = ModContent.RequestIfExists<Microsoft.Xna.Framework.Graphics.Texture2D>(
-                    "AethonMod/Content/Effects/ArmasSForja/" + Asset, out var tex)
-                    ? tex.Value : null;
-                if (tira == null) return false;
+                var libro = Libro(Asset, Frames);
+                Texture2D hoja0 = libro.Tira.Length > 0 ? libro.Tira[0].Value : null;
+                if (hoja0 == null) return false;
+                int frames = Math.Max(1, Frames);
                 int frame = FrameActual;
-                int alto = tira.Height / Math.Max(1, Frames);
-                var src = new Rectangle(0, frame * alto, tira.Width, alto);
+                // EL ALTO DE UN FRAME: de las hojas de verdad. Si la cuenta no
+                // cuadra (una tira vieja de una sola pieza), la regla de antes.
+                int porHoja = libro.PorHoja;
+                if (porHoja < 1 || hoja0.Height % porHoja != 0) porHoja = frames;
+                int alto = hoja0.Height / porHoja;
+                int idx = Math.Min(frame / porHoja, libro.Tira.Length - 1);
+                int enHoja = frame - idx * porHoja;
+                var tira = libro.Tira[idx].Value;
+                if (alto < 1 || enHoja * alto + alto > tira.Height) return false;
+                var src = new Rectangle(0, enHoja * alto, tira.Width, alto);
                 var pos = Projectile.Center - Main.screenPosition;
                 // EL CENTRO: el pivote del manifiesto (tML dibuja desde el centro del frame)
                 var origen = new Vector2(tira.Width * 0.5f, alto * 0.5f);
@@ -93,17 +175,17 @@ namespace AethonMod.Content.Projectiles.ArmasSForja
                     ? Projectile.velocity.ToRotation() : 0f;
                 Main.spriteBatch.Draw(tira, pos, src, Color.White, rot, origen, Escala,
                     SpriteEffects.None, 0f);
-                // EL GLOW: la máscara a BRILLO COMPLETO (la convención de tML)
-                var glow = ModContent.RequestIfExists<Microsoft.Xna.Framework.Graphics.Texture2D>(
-                    "AethonMod/Content/Effects/ArmasSForja/" + Asset + "_Glow", out var gtex)
-                    ? gtex.Value : null;
-                if (glow != null)
+                // EL GLOW: la misma hoja y el mismo frame, a BRILLO COMPLETO
+                if (libro.Glow.Length == libro.Tira.Length)
                 {
-                    var gsrc = new Rectangle(0, frame * (glow.Height / Math.Max(1, Frames)), glow.Width,
-                        glow.Height / Math.Max(1, Frames));
-                    Main.spriteBatch.Draw(glow, pos, gsrc, Color.White, rot,
-                        new Vector2(glow.Width * 0.5f, gsrc.Height * 0.5f), Escala,
-                        SpriteEffects.None, 0f);
+                    var g = libro.Glow[idx].Value;
+                    if (enHoja * alto + alto <= g.Height)
+                    {
+                        var gsrc = new Rectangle(0, enHoja * alto, g.Width, alto);
+                        Main.spriteBatch.Draw(g, pos, gsrc, Color.White, rot,
+                            new Vector2(g.Width * 0.5f, alto * 0.5f), Escala,
+                            SpriteEffects.None, 0f);
+                    }
                 }
             }
             catch { /* la tira jamás tira abajo el juego */ }

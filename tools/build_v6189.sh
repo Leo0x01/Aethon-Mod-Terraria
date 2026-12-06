@@ -11,10 +11,12 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 MOD=/home/z/my-project/mod/AethonMod
 TMOD=/home/z/.local/share/Terraria/tModLoader/Mods/AethonMod.tmod
 LOG=/tmp/build_raw.log
+# v6.209 — los errores de Roslyn NO salen por la consola: tML los escribe aquí
+NATIVES=/tmp/tml/tModLoader-Logs/Natives.log
 mkdir -p "$(dirname "$TMOD")"
 cd /tmp/tml
 ANTES=$(stat -c "%Y %s" "$TMOD" 2>/dev/null || echo "0 0")
-rm -f "$LOG"
+rm -f "$LOG"; : > "$NATIVES" 2>/dev/null
 setsid nohup bash start-tModLoader.sh -build "$MOD" > "$LOG" 2>&1 < /dev/null &
 echo "[build] lanzado despegado · tmod antes: $ANTES"
 for i in $(seq 1 90); do   # hasta ~7.5 min
@@ -23,18 +25,21 @@ for i in $(seq 1 90); do   # hasta ~7.5 min
   if [ "$AHORA" != "$ANTES" ] && [ "$AHORA" != "0 0" ]; then
     echo "[build] tmod NUEVO ($AHORA) — estabilizando…"
     sleep 20
-    if grep -q -E "error CS|Build failed|failed with" "$LOG"; then
-      echo "[build] ERRORES DE COMPILACIÓN:"; grep -E "error CS|Build failed" "$LOG" | sed -E 's#/home/z/my-project/mod/AethonMod/##' | sort -u | head -40
+    if grep -q -E "error CS|Build failed|failed with" "$LOG" "$NATIVES" 2>/dev/null; then
+      echo "[build] ERRORES DE COMPILACIÓN:"; grep -h -E "error CS|Build failed" "$LOG" "$NATIVES" 2>/dev/null | sed -E 's#/home/z/my-project/mod/AethonMod/##' | sort -u | head -40
     fi
     pkill -9 -f "tModLoader.dll -build" 2>/dev/null
     pkill -9 -f "AethonMod.csproj" 2>/dev/null
     sleep 1
-    echo "[build] LISTO: $(stat -c '%s B' "$TMOD") · md5 $(md5sum "$TMOD" | cut -d' ' -f1)"
     grep -E "Compilation finished|warnings|Packaging|Building" "$LOG" | tail -4
+    if ! grep -q "Compilation finished with 0 errors and 0 warnings" "$LOG"; then
+      echo "[build] FALLÓ: la compilación no terminó 0 errores / 0 avisos"; exit 1
+    fi
+    echo "[build] LISTO: $(stat -c '%s B' "$TMOD") · md5 $(md5sum "$TMOD" | cut -d' ' -f1)"
     exit 0
   fi
-  if grep -q -E "Build failed|failed with|error CS" "$LOG" 2>/dev/null; then
-    echo "[build] FALLÓ:"; grep -E "error CS|Build failed|failed" "$LOG" | sed -E 's#/home/z/my-project/mod/AethonMod/##' | sort -u | head -40
+  if grep -q -E "Build failed|failed with|error CS" "$LOG" "$NATIVES" 2>/dev/null; then
+    echo "[build] FALLÓ:"; grep -h -E "error CS|Build failed|failed" "$LOG" "$NATIVES" 2>/dev/null | sed -E 's#/home/z/my-project/mod/AethonMod/##' | sort -u | head -40
     pkill -9 -f "tModLoader.dll -build" 2>/dev/null; exit 1
   fi
 done

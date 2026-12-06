@@ -970,9 +970,15 @@ namespace AethonMod.Content.VFX
                 Effect efecto = fx.Value;
                 if (efecto == null) { _shaderFallo = true; return false; }
 
+                // v6.209 — la textura se pide EN DIFERIDO: nadie la mira hasta
+                // el primer pase de dibujo (la pantalla de carga ya la habrá
+                // traído). En ImmediateLoad el Load del mod se quedaba tieso
+                // esperándola — el aviso del client.log «AethonMod spent 832ms
+                // blocking on asset loading». (El shader sí es inmediato: el
+                // filtro se construye con él en la línea de abajo.)
                 _texRuido = ModContent.Request<Texture2D>(
                     "AethonMod/Content/Effects/Procedural/RuidoPlasmaCalor",
-                    AssetRequestMode.ImmediateLoad);
+                    AssetRequestMode.AsyncLoad);
 
                 // EL FILTRO DE CADENA: ScreenShaderData envuelve el efecto y
                 // el pase ("PaseCalor" — el nombre del pass del .fx); el
