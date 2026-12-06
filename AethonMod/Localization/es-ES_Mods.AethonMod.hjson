@@ -2096,6 +2096,11 @@ Items: {
 			'''
 	}
 
+	SentenciaDelAmanecer: {
+		DisplayName: Sentencia del Amanecer
+		Tooltip: Tres abanicos de luz firman el amanecer. La misma ceremonia del rayo concentrado, tres veces sobre el horizonte.
+	}
+
 	RayoPruebaC: {
 		DisplayName: Rayo de Prueba C — El Sueño
 		Tooltip:
@@ -2421,6 +2426,11 @@ Items: {
 	AlasRunicas: {
 		DisplayName: Alas Rúnicas
 		Tooltip: "[c/FFD787:El ciclo dorado→morado de la casa: la copia viva de la Valquiria Lisa con el pulso rúnico completo — inmunidad a las caídas]"
+	}
+
+	AndarEstelarItem: {
+		// DisplayName: Andar Estelar Item
+		// Tooltip: ""
 	}
 }
 
@@ -3241,7 +3251,7 @@ Jefe: {
 		// raro») — TODO sobre HazLib, la librería de haces de la casa.
 		Renglones: LOS SEIS RENGLONES DEL DIOS — seis barras de tinta giran a su alrededor: camina ENTRE los renglones, con el giro.
 		RayoConcentrado: EL RAYO CONCENTRADO DEL DIOS — EL DEFINITIVO: el cono del conjuro barre la arena: corre EN PERPENDICULAR.
-		Mirada: LA MIRADA DEL DIOS — el ojo del libro se abre: rompe la línea de la mirada.
+		Mirada: EL RAYO CONCENTRADO DEL DIOS — el conjuro carga y el cono barre la arena: corre EN PERPENDICULAR.
 		// v6.104 — THE TWO NEW CHOREOGRAPHY ATTACKS (the letter: the
 		// gaze that falls from the sky · the phase-3 Test Beam C).
 		MiradaCielo: LA MIRADA DEL CIELO — doce haces caen sobre la arena: seis verticales y seis horizontales, luego giran en diagonal y VUELVEN A ARDER.
@@ -4287,6 +4297,22 @@ Buffs: {
 	DagaEternaBuff: {
 		DisplayName: Daga Eterna
 		Description: La daga devorada orbita a su presa
+	}
+
+	// ═══ v6.211 — THE STELLAR STRIDE MOUNT (the letter) ═══
+	AndarEstelarBuff: {
+		DisplayName: Andar Estelar
+		Description: en este punto solo eres energía
+	}
+
+	PresenciaEstelarBuff: {
+		DisplayName: Presencia Estelar
+		Description: te encuentras en frente de algo no humano
+	}
+
+	AndarEstelarItem: {
+		DisplayName: Andar Estelar
+		Tooltip: cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano, ¿Que eres?
 	}
 
 	FragmentoSupernovaBuff: {

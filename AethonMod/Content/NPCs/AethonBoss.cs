@@ -1371,30 +1371,51 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             bool segunda = _tickEstado == 58;
             if (primera || segunda)
             {
-                int n = Math.Min(6, 2 + Phase);       // 3 en P1 → 6 en P5
-                float sep = 190f - Phase * 10f;       // más apretado con la fase
-                if (segunda) sep *= 0.78f;            // v6.50.44: la red SE CIERRA
-                // la primera cae sobre tu RITMO (PredPresa); la segunda,
-                // sobre TI (la posición cruda).
+                // v6.211 — LA COLMENA HEXAGONAL (la carta: «tienes que
+                // darles patrones geometricos»): las columnas ya no caen
+                // en una FILA con jitter al azar — caen en LOS VÉRTICES
+                // DE UN PANAL DE HEXÁGONOS alrededor del punto de mira
+                // (la primera tanda: el hexÁGONO entero; la segunda: la
+                // ESTRELLA DE DAVID — dos triángulos entrelazados, el
+                // hueco que deja el primero lo cruza el segundo). El
+                // pilar que cae DIBUJA el panal en el suelo.
+                float y = MathHelper.Clamp(target.Center.Y, 320f,
+                    (Main.maxTilesY - 30) * 16f);
                 float centro = segunda ? target.Center.X : PredPresa(target).X;
-                for (int i = 0; i < n; i++)
+                float paso = 210f - Phase * 12f;   // el lado del hexágono (más chico con la fase)
+                System.Collections.Generic.List<float> xs = new();
+                if (!segunda)
                 {
-                    float x = centro + (i - (n - 1) * 0.5f) * sep +
-                              Main.rand.NextFloat(-30f, 30f);
-                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                    // TANDA 1 — EL HEXÁGONO: 6 vértices + el centro
+                    for (int i = 0; i < 6; i++)
                     {
-                        // v6.113 — EL MURO YA NO BAJA: nace PARADO a la
-                        // ALTURA de la presa (el hitbox de 1.800 px cubre
-                        // toda la pantalla) y sin velocidad — el pilar
-                        // telegrafía 26 t, ENCIENDE 16 y se disuelve.
-                        float y = MathHelper.Clamp(target.Center.Y, 320f,
-                            (Main.maxTilesY - 30) * 16f);
+                        float ang = i * MathHelper.Pi / 3f + MathHelper.Pi / 6f;
+                        xs.Add(centro + MathF.Cos(ang) * paso);
+                    }
+                    xs.Add(centro);   // el corazón del panal
+                }
+                else
+                {
+                    // TANDA 2 — LA ESTRELLA DE DAVID: dos triángulos
+                    // entrelazados (uno derecho, uno invertido)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float angD = -MathHelper.PiOver2 + i * MathHelper.TwoPi / 3f;
+                        float angI = MathHelper.PiOver2 + i * MathHelper.TwoPi / 3f;
+                        xs.Add(centro + MathF.Cos(angD) * paso * 0.92f);
+                        xs.Add(centro + MathF.Cos(angI) * paso * 0.92f);
+                    }
+                }
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    foreach (float x in xs)
+                    {
                         Projectile.NewProjectile(NPC.GetSource_FromAI(),
                             new Vector2(x, y), Vector2.Zero,
                             ModContent.ProjectileType<AtaqueJefeProjectile>(),
                             (int)(NPC.damage * 0.95f), 3f, Main.myPlayer,
                             AtaqueJefeProjectile.EstiloColumnaJuicio, 0f,
-                            NPC.whoAmI * 61 + i + (segunda ? 40 : 0));
+                            NPC.whoAmI * 61 + (int)(x * 0.1f));
                     }
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122, NPC.Center);
@@ -1458,21 +1479,32 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 return;
             }
 
-            // EL FUEGO (v6.50.44 — LAS LANZAS QUE TE BUSCAN): ya no
-            // llueven a ciegas sobre tu cabeza — cada VOLVERA nace en el
-            // borde de la luz y VUELA hacia tu RITMO (PredPresa), en
-            // abanico de tres: una al centro y dos a los flancos (la
-            // cortina que hay que atravesar POR DECISIÓN, no por suerte).
+            // EL FUEGO (v6.211 — LA DOBLE HÉLICE, la carta: «sus ataques y
+            //     proyectiles que siguen siendo iguales y simples, tienes
+            //     que darles patrones geometricos»): ya no es el abanico
+            //     plano de 3 — cada ráfaga nace SOBRE UNA HÉLICE DE DOS
+            //     BRAZOS que gira con el tiempo (el brazo izquierdo y el
+            //     derecho se intercambian cada emisión): las balas dibujan
+            //     LA DOBLE TRENZA al volar, y el hueco ENTRE brazos es el
+            //     punto seguro que se PASEA — se esquiva leyendo la trenza,
+            //     no al azar.
             if ((_tickRayo % (Furia ? 6 : 8)) == 0 && _tickRayo <= 64)
             {
                 Vector2 pred = PredPresa(target);
-                for (int l = 0; l < 3; l++)
+                float giro = _tickRayo * 0.55f;   // la hélice gira con el tiroteo
+                int emision = _tickRayo / (Furia ? 6 : 8);
+                for (int l = 0; l < 4; l++)
                 {
+                    // DOS BRAZOS opuestos + el descentrado del nivel: hélice
+                    int brazo = (l + emision) % 2;                       // 0 · 1
+                    float ang = giro + brazo * MathHelper.Pi            // los dos brazos
+                        + (l / 2) * 0.30f - 0.15f;                      // el descentrado del brazo
                     Vector2 pos = NPC.Center + new Vector2(
-                        Main.rand.NextFloat(-170f, 170f),
-                        Main.rand.NextFloat(-30f, 70f));
-                    float ang = (pred - pos).ToRotation() + (l - 1) * 0.11f;
-                    Vector2 v = new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * 12.5f;
+                        MathF.Cos(ang), MathF.Sin(ang)) * (120f + 50f * (l / 2));
+                    // y cada bala VUELA hacia el RITMO de la presa (la puntería
+                    // predictiva de la casa sigue viva: la hélice APUNTA)
+                    float apuntar = (pred - pos).ToRotation();
+                    Vector2 v = new Vector2(MathF.Cos(apuntar), MathF.Sin(apuntar)) * 12.5f;
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                     {
                         Projectile.NewProjectile(NPC.GetSource_FromAI(), pos, v,
@@ -1534,11 +1566,18 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             {
                 // EL ESTALLIDO: anillos espirales con huecos (4 gaps de ~30°
                 // que se cierran con la fase: 0.26 rad en P1 → 0.17 en P5).
+                // v6.211 — LA FLOR DE CINCO (la carta: «tienes que darles
+                // patrones geometricos»): los pernos ya no se sientan en el
+                // círculo uniforme — cada anillo es UN PENTÁGONO ESTRELLADO
+                // (r(θ) = 1 + 0,34·cos(5θ): cinco puntas y cinco valles) y
+                // el de arriba gira AL REVÉS que el de abajo: el estallido
+                // dibuja UNA FLOR que se abre, no un disco.
                 int anillos = Furia ? 3 : (Phase >= 3 ? 3 : 2);
                 for (int a = 0; a < anillos; a++)
                 {
                     float vel = 6.5f + a * 2.2f;
                     float desfase = a * MathHelper.Pi / 9f;
+                    float sentido = (a % 2 == 0) ? 1f : -1f;   // los pétalos alternos
                     float hueco = Math.Max(0.17f, 0.26f - (Phase - 1) * 0.022f);
                     for (int i = 0; i < 18; i++)
                     {
@@ -1548,12 +1587,15 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                         if (grad < hueco || Math.Abs(grad - MathHelper.PiOver2) < hueco ||
                             Math.Abs(grad - MathHelper.Pi) < hueco ||
                             Math.Abs(grad - MathHelper.Pi * 1.5f) < hueco) continue;
+                        // LA FLOR: el radio MODULA con 5 pétalos (la firma
+                        // geométrica — las puntas vuelan MÁS RÁPIDO)
+                        float flor = 1f + 0.34f * MathF.Cos(5f * ang * sentido);
                         // v6.50.44 — LA ESPIRAL: componente TANGENCIAL (el
                         // anillo GIRA mientras se abre — las balas no
                         // radian, BARREN).
                         Vector2 dir = new Vector2(MathF.Cos(ang), MathF.Sin(ang));
-                        Vector2 tan = new Vector2(-dir.Y, dir.X) * (1.1f + a * 0.55f);
-                        Vector2 v = dir * vel + tan;
+                        Vector2 tan = new Vector2(-dir.Y, dir.X) * (1.1f + a * 0.55f) * sentido;
+                        Vector2 v = dir * vel * flor + tan;
                         if (Main.netMode != NetmodeID.MultiplayerClient)
                         {
                             Projectile.NewProjectile(NPC.GetSource_FromAI(),
@@ -2021,38 +2063,50 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         }
 
         /// <summary>
-        /// LA MIRADA DEL DIOS — el ataque MEDIO RARO (peso 1 en el menú):
-        /// el MISMO rayo de La Mirada del Eterno (sus leyes de la casa,
-        /// su fucsia del iris del libro, su velo morado) girado contra el
-        /// portador. El ojo se abre POCO — y cuando se abre, CASTIGA:
-        /// 3.000 px de tinta que barre hacia la presa.
+        /// LA MIRADA DEL DIOS — v6.211 — AHORA ES EL RAYO CONCENTRADO
+        /// (la carta: «el rayo que lanza es la mirada del eterno, ese
+        /// esta mal, lo que debe lanzar es el rayo concentrado»): el
+        /// ataque que antes disparaba JefeMiradaProj (el rayo del ARMA
+        /// La Mirada del Eterno) dispara ahora JefeRC2Proj — EL RAYO
+        /// CONCENTRADO DEL DIOS: la MISMA animación del grimorio del
+        /// eterno (la carga del conjuro → el CONO que barre media onda
+        /// ±1,5 rad → el loop grave), con el jefe QUIETO mientras
+        /// sentencia (la deriva viva apenas lo mece). Se esquiva
+        /// corriendo EN PERPENDICULAR al cono.
         /// </summary>
         private void EstadoMirada(Player target)
         {
-            // FLOTA SERENO (la casa): el dios no persigue — el ojo lee.
-            Vector2 punto = target.Center + new Vector2(
-                MathF.Sin(_tickEstado * 0.025f) * 120f, -420f);
-            NPC.velocity = Vector2.Lerp(NPC.velocity, (punto - NPC.Center) * 0.06f, 0.10f);
+            // v6.211 — LA CARGA LO CLAVA: el rayo concentrado no se
+            // canaliza persiguiendo — la deriva viva apenas lo mece.
+            if (_tickEstado <= 100)
+                NPC.velocity = Vector2.Lerp(NPC.velocity,
+                    new Vector2(MathF.Sin(_tickEstado * 0.03f) * 0.8f, -0.2f), 0.15f);
+            else
+                NPC.velocity = Vector2.Lerp(NPC.velocity, Vector2.Zero, 0.10f);
 
             if (_tickEstado == 1)
             {
-                // v6.210 — LA MIRADA CON SU SFX (la carta): la ráfaga del
-                // ojo que lee (0,45 s) al abrir el rayo.
-                SonarRecuerdo("Recuerdo_Rafaga", 0.8f);
+                // v6.211 — EL RAYO CON SU SFX: el silbido del conjuro que
+                // se arma (0,45 s) en cada carga.
+                SonarRecuerdo("Recuerdo_Telegrafo", 0.8f);
+                // v6.211 — ══ EL RAYO CONCENTRADO (la carta: «lo que debe
+                // lanzar es el rayo concentrado»): JefeRC2Proj — la MISMA
+                // animación del grimorio (carga 90 t → cono 300 t que
+                // barre) disparada desde el cuerpo del jefe ══
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     Projectile.NewProjectile(NPC.GetSource_FromAI(),
                         NPC.Center, Vector2.Zero,
                         ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefeMiradaProj>(),
-                        Math.Max(1, (int)(NPC.damage * 0.90f)), 2f, Main.myPlayer,
+                            <global::AethonMod.Content.Projectiles.Jefes.JefeRC2Proj>(),
+                        Math.Max(1, (int)(NPC.damage * 1.05f)), 3f, Main.myPlayer,
                         0f, NPC.whoAmI, NPC.target);
                 }
                 EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Mirada", PaletaVioleta);
                 NPC.netUpdate = true;
             }
 
-            if (_tickEstado >= 230) CerrarEstado();
+            if (_tickEstado >= 420) CerrarEstado();
         }
 
         /// <summary>

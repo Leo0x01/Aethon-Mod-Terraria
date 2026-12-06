@@ -2114,6 +2114,11 @@ Items: {
 			'''
 	}
 
+	SentenciaDelAmanecer: {
+		DisplayName: Sentence of Dawn
+		Tooltip: Three fans of light sign the dawn. The same concentrated ray ceremony, three times across the horizon.
+	}
+
 	RayoPruebaC: {
 		DisplayName: Rayo de Prueba C — El Sueño
 		Tooltip:
@@ -2437,6 +2442,11 @@ Items: {
 	AlasRunicas: {
 		DisplayName: Runic Wings
 		Tooltip: "[c/FFD787:The house's gold→purple cycle: the living copy of the Smooth Valkyrie with the full runic pulse — fall immunity]"
+	}
+
+	AndarEstelarItem: {
+		DisplayName: Andar Estelar Item
+		Tooltip: ""
 	}
 }
 
@@ -3257,7 +3267,7 @@ Jefe: {
 		// raro») — TODO sobre HazLib, la librería de haces de la casa.
 		Renglones: LOS SEIS RENGLONES DEL DIOS — seis barras de tinta giran a su alrededor: camina ENTRE los renglones, con el giro.
 		RayoConcentrado: EL RAYO CONCENTRADO DEL DIOS — EL DEFINITIVO: el cono del conjuro barre la arena: corre EN PERPENDICULAR.
-		Mirada: LA MIRADA DEL DIOS — el ojo del libro se abre: rompe la línea de la mirada.
+		Mirada: EL RAYO CONCENTRADO DEL DIOS — el conjuro carga y el cono barre la arena: corre EN PERPENDICULAR.
 		// v6.104 — THE TWO NEW CHOREOGRAPHY ATTACKS (the letter: the
 		// gaze that falls from the sky · the phase-3 Test Beam C).
 		MiradaCielo: THE SKY GAZE — twelve beams fall upon the arena: six vertical and six horizontal, then they twist diagonally and BURN AGAIN.
@@ -4303,6 +4313,22 @@ Buffs: {
 	DagaEternaBuff: {
 		DisplayName: Daga Eterna Buff
 		Description: Mods.AethonMod.Buffs.DagaEternaBuff.Description
+	}
+
+	// ═══ v6.211 — THE STELLAR STRIDE MOUNT (the letter) ═══
+	AndarEstelarBuff: {
+		DisplayName: Stellar Stride
+		Description: at this point you are only energy
+	}
+
+	PresenciaEstelarBuff: {
+		DisplayName: Stellar Presence
+		Description: you stand before something not human
+	}
+
+	AndarEstelarItem: {
+		DisplayName: Stellar Stride
+		Tooltip: when you reach this level you stop being what you were before and become something else, losing what made you human. What are you?
 	}
 
 	FragmentoSupernovaBuff: {

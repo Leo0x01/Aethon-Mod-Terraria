@@ -175,6 +175,12 @@ namespace AethonMod.Content.NPCs
         private int _mTrampaT;
         private const int TRAMPA_DURACION = 300;       // 5 s exactos de absorción
         private const int TRAMPA_MORDIDA = 30;         // un bocado de vida por tentáculo cada 30 t
+        // v6.211 — LA SENTENCIA DEL UMBRAL: el RC2 garantizado que abre cada
+        // fase (0: no hay; 2/3: la fase que la pide — la firma la dispara).
+        private int _mSentenciaPendiente;
+        /// <summary>True cuando el RC2 que corre YA lo disparó el umbral (la
+        /// sentencia de fase no dispara otro en su paso 20).</summary>
+        private bool _mSentenciaYaFirmada;
 
         // ── EL CONTRATO PÚBLICO CON EL ARSENAL (su dibujo lo lee) ──
         public const bool SemillaSecreta = true;
@@ -427,12 +433,53 @@ namespace AethonMod.Content.NPCs
                 // presentación es el primer ataque de LA TRAMPA ESPIRAL)
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
+                // v6.211 — LA SENTENCIA DEL UMBRAL (la carta: «que si o si
+                // lance uno siempre al cambiar cada fase»): EL RAYO
+                // CONCENTRADO DEL DIOS — la MISMA animación del grimorio
+                // del eterno (RayoConcentradoDelDiosProjectile.Spawn: el
+                // mismo encuadre a la percusión de la partida) disparado
+                // por el CUERPO del dios en cada cambio de fase. Primero
+                // el cine y el aviso; el rayo sale cuando el REPOSO del
+                // cine termina (paso 30 — véase PasoReposo).
+                _mSentenciaPendiente = 2;
             }
             else
             {
                 // EL 33%: EL RUGIDO (3 s) — al terminar nacen TODOS
                 _mRugido = 180;
+                _mSentenciaPendiente = 3;   // v6.211: la sentencia del umbral (al acabar el rugido)
                 SonarJefe("Sellado_Rugido", 1.0f);   // v6.205: el rugido del sello con SU SFX
+            }
+        }
+
+        /// <summary>v6.211 — LA SENTENCIA DEL UMBRAL: el RC2 GARANTIZADO de
+        /// cada cambio de fase (la carta: «que si o si lance uno siempre al
+        /// cambiar cada fase, y la animacion debe ser la misma que se usa en
+        /// el grimorio del eterno para el rayo concentrado»). LA MISMA
+        /// animación: el mismo proyectil y el mismo Spawn del grimorio
+        /// (RayoConcentradoDelDiosProjectile.Spawn — el RC2 de verdad con SU
+        /// shader, SU corona rúnica, SUS soles y SU encuadre a la percusión),
+        /// con la boca en el CUERPO del dios y la mira en la presa.</summary>
+        private void FirmarLaSentenciaDelUmbral(Player presa)
+        {
+            if (_mSentenciaPendiente <= 0) return;
+            int faseSentencia = _mSentenciaPendiente;
+            _mSentenciaPendiente = 0;
+            _mSentenciaYaFirmada = true;
+            if (presa == null || !presa.active || presa.dead) return;
+            if (EsHost && Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                // el daño de la sentencia crece con la fase (1,25 × 1,35^fase)
+                float mod = faseSentencia >= 3 ? 1.35f * 1.45f : 1.35f;
+                Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
+                    DañoDivino(mod), (int)NPC.ai[1]);
+                SonarJefe("Sellado_Presagio", 1.0f);
+                if (!Main.dedServ)
+                {
+                    Pantalla.Sacudir(3f, 0.4f, "Sellado-umbral");
+                    Pantalla.Vineta(0.32f, 2.0f);
+                }
+                NPC.netUpdate = true;
             }
         }
 
@@ -467,6 +514,13 @@ namespace AethonMod.Content.NPCs
                 // (v6.210 — la presentación estirada murió: la corona nueva
                 //  nace PLEGADA, escondida en el dios)
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+                // v6.211 — LA SENTENCIA DEL UMBRAL: al terminar el rugido de
+                // la fase 3, EL RC2 GARANTIZADO (la carta: «que si o si lance
+                // uno siempre al cambiar cada fase») — la MISMA animación del
+                // grimorio del eterno, con el dios DETENIDO mientras sentencia.
+                FirmarLaSentenciaDelUmbral(presa);
+                _mAtaque = A_SENTENCIA_RC2;   // el estado de la sentencia: quieto mientras dispara
+                _mPaso = -1;
                 NPC.netUpdate = true;
             }
         }
@@ -669,6 +723,17 @@ namespace AethonMod.Content.NPCs
             Vector2 puesto = presa.Center + new Vector2(
                 System.MathF.Sin(Main.GlobalTimeWrappedHourly * 0.6f) * 180f, -280f);
             FlotarHacia(puesto, 0.06f, 0.15f);   // v6.205: el paso acotado (esquivable)
+            // v6.211 — LA SENTENCIA DEL UMBRAL: el cine de la fase 2 termina
+            // y EL RC2 GARANTIZADO sale (la carta: «que si o si lance uno
+            // siempre al cambiar cada fase») — la MISMA animación del
+            // grimorio, con el dios DETENIDO mientras sentencia.
+            if (_mPaso == (_mFaseVida >= 3 ? 20 : 30) && _mSentenciaPendiente > 0)
+            {
+                FirmarLaSentenciaDelUmbral(presa);
+                _mAtaque = A_SENTENCIA_RC2;   // el estado de la sentencia: quieto mientras dispara
+                _mPaso = -1;
+                return;
+            }
             if (_mPaso >= (_mFaseVida >= 3 ? 20 : 30)) SiguienteAtaque(presa);   // v6.210: el respiro muere (era 48/32)
         }
 
@@ -1376,7 +1441,12 @@ namespace AethonMod.Content.NPCs
                     Pantalla.Vineta(0.30f, 1.8f);
                 }
             }
-            if (_mPaso == 20 && EsHost && Main.netMode != NetmodeID.MultiplayerClient)
+            // v6.211 — LA SENTENCIA DEL UMBRAL YA FIRMADA: si el RC2 viene de
+            // un cambio de fase (FirmarLaSentenciaDelUmbral ya lo disparó),
+            // aquí NO se lanza otro — el paso solo sostiene al dios quieto y
+            // espera a que la sentencia viva (carga 180 t + láser 360 t).
+            bool esDelUmbral = _mPaso == 0 && _mSentenciaYaFirmada;
+            if (_mPaso == 20 && EsHost && Main.netMode != NetmodeID.MultiplayerClient && !esDelUmbral)
             {
                 // ══ EL RC2 DEL GRIMORIO, DISPARADO POR EL DIOS ══
                 Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
@@ -1384,6 +1454,7 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rugido", 0.8f, pitch: -0.2f);
                 NPC.netUpdate = true;
             }
+            if (esDelUmbral) _mSentenciaYaFirmada = false;   // consumido: la próxima sentencia dispara la suya
             if (_mPaso >= 20 + 180 + 360 + 30) SiguienteAtaque(presa);
         }
 
@@ -1601,6 +1672,9 @@ namespace AethonMod.Content.NPCs
             // v6.210 — EL DRENAJE DE LA TRAMPA viaja (los clientes también
             // muerden: la mordida es del dios, no del proyectil).
             writer.Write(_mTrampaT);
+            // v6.211 — LA SENTENCIA DEL UMBRAL viaja (el cliente adopta el
+            // estado quieto de la sentencia cuando el servidor la firma).
+            writer.Write(_mSentenciaPendiente);
             // v6.201 — el telón del cruce de fase viaja (antes en los
             // clientes jamás se encendía: el campo vive solo en el servidor)
             writer.Write((byte)System.Math.Clamp(_transicionT, 0, 255));
@@ -1616,6 +1690,7 @@ namespace AethonMod.Content.NPCs
             _mGolpeActual = reader.ReadInt32();
             _mAnguloEspiral = reader.ReadSingle();
             _mTrampaT = reader.ReadInt32();
+            _mSentenciaPendiente = reader.ReadInt32();
             _transicionT = reader.ReadByte();
         }
     }

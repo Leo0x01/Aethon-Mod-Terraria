@@ -203,10 +203,19 @@ namespace AethonMod.Content.Projectiles.Jefes
                                 : 1f)
                             : 0.30f + 0.70f * (t2 / 26f);
                         float pulso = 0.85f + 0.15f * MathF.Sin(t * 5f + Seed);
-                        VFXCore.Quad(Projectile.Center, OroGrimorio * (0.40f * caida * pulso),
-                            new Vector2(150f, 52f));
-                        VFXCore.Quad(Projectile.Center, BlancoCaliente * (0.50f * caida),
-                            new Vector2(64f, 24f));
+                        // v6.211 — EL CHARCO YA NO ES UNA BARRA (la carta:
+                        // «texturas de rectangulos planos, localiza y
+                        // eliminalas»): los DOS quads asimétricos (150×52 ·
+                        // 64×24) mueren — su lugar: LA FLOR DE LUZ de la
+                        // casa, DOS ESTRELLAS LIMPIAS de 4 puntas cruzadas
+                        // (la grande en el eje de la columna y la pequeña
+                        // girada al compás): luz de verdad, cero bordes.
+                        EstrellaLimpia(Projectile.Center, OroGrimorio * (0.52f * caida * pulso),
+                            new Vector2(210f, 96f), 0f);
+                        EstrellaLimpia(Projectile.Center, OroGrimorio * (0.34f * caida),
+                            new Vector2(150f, 150f), MathHelper.PiOver4 + t * 0.30f);
+                        EstrellaLimpia(Projectile.Center, BlancoCaliente * (0.55f * caida),
+                            new Vector2(96f, 44f), 0f);
                         break;
                     }
 
@@ -235,22 +244,31 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                         // EL CHARCO DE LUZ en la base (donde la columna se
                         // posa — el escenario de la pelea queda BAÑADO).
+                        // v6.211 — YA NO ES UNA BARRA: las DOS capas
+                        // asimétricas (170×34 · 80×16) mueren — la flor de
+                        // luz de la casa: estrella grande al eje + estrella
+                        // chica girada (la misma cura del charco del Juicio).
                         if (p >= 1f)
                         {
-                            VFXCore.Quad(Projectile.Center, OroGrimorio * (0.50f * disolver * pulso),
-                                new Vector2(170f, 34f));
-                            VFXCore.Quad(Projectile.Center, BlancoCaliente * (0.45f * disolver),
-                                new Vector2(80f, 16f));
+                            EstrellaLimpia(Projectile.Center, OroGrimorio * (0.55f * disolver * pulso),
+                                new Vector2(230f, 110f), 0f);
+                            EstrellaLimpia(Projectile.Center, OroGrimorio * (0.36f * disolver),
+                                new Vector2(160f, 160f), MathHelper.PiOver4 + t * 0.30f);
+                            EstrellaLimpia(Projectile.Center, BlancoCaliente * (0.50f * disolver),
+                                new Vector2(104f, 48f), 0f);
                         }
 
                         // LA PUNTA que cae (la cabeza del destello mientras
                         // desciende — lo que se ve venir del cielo).
+                        // v6.211 — la punta YA NO ES UN RECTÁNGULO (90×40 ·
+                        // 40×18): una ESTRELLA LIMPIA que gira al caer.
                         if (p < 1f)
                         {
                             Vector2 tip = new Vector2(Projectile.Center.X, punta);
-                            VFXCore.Quad(tip, OroGrimorio * 0.85f, new Vector2(90f, 40f));
-                            VFXCore.Quad(tip, new Color(255, 253, 244) * 0.90f,
-                                new Vector2(40f, 18f));
+                            EstrellaLimpia(tip, OroGrimorio * 0.85f, new Vector2(150f, 64f),
+                                MathHelper.PiOver4 + t * 1.2f);
+                            EstrellaLimpia(tip, new Color(255, 253, 244) * 0.90f,
+                                new Vector2(70f, 30f), t * 1.6f);
                         }
                         break;
                     }
@@ -469,13 +487,30 @@ namespace AethonMod.Content.Projectiles.Jefes
                         //     que respira en capas — luz de verdad); la
                         //     CRUZ DE RAYOS vive abajo, en la FASE 1.5,
                         //     con SU núcleo y SU filo HIRVIENDO. ===
+                        // v6.211 — LA CURA DEL client.log: este PreDraw
+                        //     corre con el LOTE DE VANILLA ABIERTO y el
+                        //     Bloom dibujaba con spriteBatch.Draw DIRECTO
+                        //     («Draw was called, but Begin has not yet
+                        //     been called» — la excepción silenciosa del
+                        //     log). El corazón ahora son CUATRO CAPAS
+                        //     ENCOLADAS en VFXCore (el vuelco del búfer
+                        //     abre y cierra SU propio lote): el mismo
+                        //     efecto de la librería (tamaños 1,00 · 0,70 ·
+                        //     0,46 · 0,28 · alfas 0,10 · 0,17 · 0,28 ·
+                        //     0,50 y el corazón interno virando a blanco),
+                        //     sin tocar el lote del llamador.
                         float alfaC = Math.Max(0f, 1f - _edad / 55f);
                         if (alfaC > 0.02f)
                         {
-                            LumenLib.Bloom(Main.spriteBatch,
-                                Projectile.Center - Main.screenPosition,
-                                (240f + 130f * crec) * EscalaEstallido,
-                                new Color(255, 236, 190), 0.50f * alfaC, 4);
+                            Vector2 cLuz = Projectile.Center - Main.screenPosition;
+                            float tamBase = (240f + 130f * crec) * EscalaEstallido;
+                            Color cBase = new Color(255, 236, 190);
+                            // (las escalas/alfas de LumenLib._bloomScales/
+                            //  _bloomAlphas, replicadas aquí en cuadros)
+                            VFXCore.Quad(cLuz, cBase * (0.10f * alfaC), new Vector2(tamBase, tamBase));
+                            VFXCore.Quad(cLuz, cBase * (0.17f * alfaC), new Vector2(tamBase * 0.70f, tamBase * 0.70f));
+                            VFXCore.Quad(cLuz, Color.Lerp(cBase, new Color(255, 250, 240), 0.25f) * (0.28f * alfaC), new Vector2(tamBase * 0.46f, tamBase * 0.46f));
+                            VFXCore.Quad(cLuz, Color.Lerp(cBase, new Color(255, 250, 240), 0.55f) * (0.50f * alfaC), new Vector2(tamBase * 0.28f, tamBase * 0.28f));
                         }
                         break;
                     }
