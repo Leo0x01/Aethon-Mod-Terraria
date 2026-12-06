@@ -2093,6 +2093,19 @@ No desaparece por el día
 	SentenciaDelAmanecer: {
 		DisplayName: Sentencia del Amanecer
 		Tooltip: Tres abanicos de luz firman el amanecer. La misma ceremonia del rayo concentrado, tres veces sobre el horizonte.
+		Entregado: La Sentencia del Amanecer firma tu entrada al mundo — tres abanicos de luz esperan.
+	}
+	FlorDelRecuerdo: {
+		DisplayName: La Flor del Recuerdo
+		Tooltip: Una flor que florece donde apuntas — seis pétalos que se abren girando y estallan en cuchillas. La animación del video, hecha arma.
+		Entregado: La Flor del Recuerdo florece en tu inventario.
+	}
+
+
+	AndarEstelarItem: {
+		DisplayName: Andar Estelar
+		Tooltip: cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano, ¿Que eres?
+		Entregado: La estrella cardinal de 9 puntas desciende a tu inventario — el Andar Estelar es tuyo.
 	}
 
 
@@ -4304,10 +4317,6 @@ Buffs: {
 		Description: te encuentras en frente de algo no humano
 	}
 
-	AndarEstelarItem: {
-		DisplayName: Andar Estelar
-		Tooltip: cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano, ¿Que eres?
-	}
 
 
 

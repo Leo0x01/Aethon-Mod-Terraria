@@ -168,10 +168,19 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
                 else if (Time < EnciendeEn + LaserTicks)
                 {
-                    // ══ EL LÁSER: el barrido LENTO del dios (±1.8 rad, la
-                    //    sentencia que se pasea) y el temblor sostenido ══
+                    // ══ EL LÁSER: v6.212 — EL GIRO MÁS LENTO (la carta:
+                    //    «hacer que se mueva un poco mas lento para que al
+                    //    jugador le de tiempo escapar, reduce su velocidad
+                    //    de giro»): el barrido pasa de ±1,8 a ±1,0 rad y al
+                    //    ANDAR el doble de despacio (dentro·π en vez de
+                    //    dentro·2π: la onda entera tarda TODO el láser en
+                    //    ir y volver — antes media onda ya cerraba el
+                    //    viaje), y la persecución de la mira baja de
+                    //    0,012 a 0,008 (gira hacia el jugador a paso
+                    //    leíble: hay tiempo de leerlo y escapar). El
+                    //    temblor sostenido de la casa sigue igual. ══
                     float dentro = (Time - EnciendeEn) / LaserTicks;
-                    float totalOffRot = (float)Math.Cos(dentro * MathHelper.TwoPi) * 1.8f
+                    float totalOffRot = (float)Math.Cos(dentro * MathHelper.Pi) * 1.0f
                         * Utils.GetLerpValue(0f, 0.08f, dentro, true)
                         * Utils.GetLerpValue(1f, 0.9f, dentro, true);
                     if (Time == EnciendeEn + 1)
@@ -188,7 +197,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     if (!Main.dedServ)
                         Pantalla.Sacudir(6.5f, 0.4f, "RC2Dios-sostenido");
                     targetRotation = targetRotation.AngleLerp(
-                        Projectile.AngleTo(presa.Center), 0.012f);
+                        Projectile.AngleTo(presa.Center), 0.008f);
                     Projectile.rotation = targetRotation + totalOffRot;
                 }
                 else

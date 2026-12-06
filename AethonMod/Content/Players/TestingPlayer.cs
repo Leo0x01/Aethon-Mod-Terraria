@@ -148,6 +148,57 @@ namespace AethonMod.Content.Players
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
 
+            // ==============================================================
+            //  v6.212 — LA SENTENCIA DEL AMANECER Y EL ANDAR ESTELAR,
+            //  DIRECTO A LA MANO (la carta: «el arma nueva Sentencia del
+            //  Amanecer dasela al jugador a penas entra al mundo» +
+            //  «Andar estelar dasela al jugador al entrar al mundo»): la
+            //  misma regla del Faro y del Sol Coronado (R8) — nacen en el
+            //  inventario del portador al entrar al mundo, UNA por
+            //  jugador si no la lleva; el mismo blindaje de la casa.
+            // ==============================================================
+            try
+            {
+                int tipoSentencia = ModContent.ItemType
+                    <global::AethonMod.Content.Weapons.Definitivas.SentenciaDelAmanecer>();
+                bool llevaSentencia = false;
+                for (int k = 0; k < 58; k++)
+                {
+                    Item it = Player.inventory[k];
+                    if (it != null && !it.IsAir && it.type == tipoSentencia) { llevaSentencia = true; break; }
+                }
+                if (!llevaSentencia)
+                {
+                    Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoSentencia, 1);
+                    if (Player.whoAmI == Main.myPlayer && !Main.dedServ)
+                        Main.NewText(Terraria.Localization.Language.GetTextValue(
+                                "Mods.AethonMod.Items.SentenciaDelAmanecer.Entregado"),
+                            new Microsoft.Xna.Framework.Color(255, 226, 140));
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
+
+            try
+            {
+                int tipoAndar = ModContent.ItemType
+                    <global::AethonMod.Content.Mounts.AndarEstelarItem>();
+                bool llevaAndar = false;
+                for (int k = 0; k < 58; k++)
+                {
+                    Item it = Player.inventory[k];
+                    if (it != null && !it.IsAir && it.type == tipoAndar) { llevaAndar = true; break; }
+                }
+                if (!llevaAndar)
+                {
+                    Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoAndar, 1);
+                    if (Player.whoAmI == Main.myPlayer && !Main.dedServ)
+                        Main.NewText(Terraria.Localization.Language.GetTextValue(
+                                "Mods.AethonMod.Items.AndarEstelarItem.Entregado"),
+                            new Microsoft.Xna.Framework.Color(150, 200, 255));
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
+
 
             // v6.50.10 — ARMADURA: PlayerLoader.OnEnterWorld NO envuelve el
             // hook en try/catch (IL-verificado contra el tML 2026.07.3.0 —

@@ -312,6 +312,18 @@ namespace AethonMod.Content.Projectiles.Jefes
     // =====================================================================
     public class JefeRC2Proj : ModProjectile
     {
+        /// <summary>v6.212 — LA ESTRELLA LIMPIA de la casa (la del
+        /// AtaqueJefeDibujo, en coords de PANTALLA): el destello de 4
+        /// puntas 100 % código — DOS cuadros cruzados + el corazón, pura
+        /// luz SIN textura raster. La usa EL DESTELLO DE LA BASE del RC2
+        /// (la carta: «un destello que cubra toda la base»).</summary>
+        private static void EstrellaLimpiaJefe(Vector2 pos, Color c, Vector2 tam, float rot = 0f)
+        {
+            VFXCore.Quad(pos, c, new Vector2(tam.X, tam.Y * 0.42f), rot);
+            VFXCore.Quad(pos, c * 0.88f, new Vector2(tam.X * 0.42f, tam.Y), rot);
+            VFXCore.Quad(pos, c * 0.95f, new Vector2(tam.Y * 0.42f, tam.Y * 0.42f), rot);
+        }
+
         /// <summary>LA CARGA del conjuro (ticks).</summary>
         private const float Carga = 90f;
 
@@ -380,21 +392,31 @@ namespace AethonMod.Content.Projectiles.Jefes
             Projectile.Center = jefe.Center;
             Projectile.timeLeft = 10;
 
-            // === LA MIRA: persigue al presa LENTO (0.02) — el definitivo
-            //     se esquiva leyéndolo, no corriendo. ===
+            // === LA MIRA: v6.212 — EL RAYO PERSEGUIDOR (la carta: «el rayo
+            //     concentrado que lanza aethon recuerdo debe perseguir al
+            //     jugador o sea me refiero mientras lanza el rayo este debe
+            //     girar siempre en la direccion del jugador»): la mira YA NO
+            //     se suelta a los 0,7 — SIGUE AL JUGADOR TODA la vida del
+            //     láser. El giro es el de la carga algo más rápido (0,055 —
+            //     se esquiva CORRIENDO, no parado: el que se planta, muere).
+            //     (la versión del grimorio NO se toca — la casa) ===
             Player presa = Main.player[jefe.target];
-            if (presa != null && presa.active && !presa.dead && Tiempo < Carga + Laser * 0.7f)
+            if (presa != null && presa.active && !presa.dead && Tiempo < Carga + Laser)
             {
                 float objetivo = Projectile.AngleTo(presa.Center);
                 float delta = MathHelper.WrapAngle(objetivo - Mira);
-                Mira += delta * 0.02f;
+                // EL LÍMITE DE GIRO: 0,030 rad/t (≈1,7°/t) — gira SIEMPRE
+                // hacia el jugador pero a paso leíble
+                float paso = MathHelper.Clamp(delta, -0.030f, 0.030f);
+                Mira += paso;
                 if (Math.Abs(delta) > 0.0005f) Projectile.netUpdate = true;
             }
 
-            // === EL BARRIDO: media onda de ida (±1.5 rad) — el cono BARRE
-            //     la arena una vez, lento. ===
+            // === EL BARRIDO: v6.212 — la media onda SE ENCOGE (±1,5 →
+            //     ±0,55): el dominante ahora es LA PERSECUCIÓN (la carta);
+            //     el barrido solo respira encima — la firma del cono. ===
             float barrido = MathF.Sin((float)((Tiempo - Carga) / Laser) * MathHelper.Pi)
-                * 1.5f * MathHelper.Clamp((Tiempo - Carga) / 30f, 0f, 1f);
+                * 0.55f * MathHelper.Clamp((Tiempo - Carga) / 30f, 0f, 1f);
             Projectile.rotation = Mira + (Tiempo < Carga ? 0f : barrido);
 
             // === EL TAMAÑO: la envolvente cúbica de siempre (nace en 20 t,
@@ -584,6 +606,34 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Vector2 dir = Projectile.rotation.ToRotationVector2();
                     Vector2 boca = centro + dir * 46f;
                     Vector2 punta = centro + dir * (LargoCono * (0.55f + _tamaño * 0.45f));
+
+                    // v6.212 — EL DESTELLO DE LA BASE (la carta: «en el lugar
+                    // donde nace el rayo debes colocar un destello que cubra
+                    // toda la base»): la BOCA del cono ARDE — una flor de luz
+                    // que cubre TODO el ancho de la base (tres estrellas
+                    // limpias apiladas + el corazón blanco): el nacimiento
+                    // del rayo se VE desde toda la pantalla. TODO encolado en
+                    // VFXCore (nada de spriteBatch directo con el lote del
+                    // juego — la casa).
+                    {
+                        Color cBase = RayoConcentradoDosProjectile.ColorConjuro(Tiempo);
+                        Color cLuz = new Color(
+                            (byte)MathHelper.Lerp(255, cBase.R, 0.35f),
+                            (byte)MathHelper.Lerp(252, cBase.G, 0.35f),
+                            (byte)MathHelper.Lerp(244, cBase.B, 0.35f));
+                        float latido = 0.85f + 0.15f * MathF.Sin((float)Tiempo * 0.55f);
+                        float anchoBase = (150f * _tamaño + 8f) * 2.6f;   // CUBRE toda la base del cono
+                        // LA FLOR: la estrella grande al eje del rayo, la
+                        // mediana girada al compás, el corazón blanco
+                        EstrellaLimpiaJefe(boca, cLuz * (0.55f * _tamaño * latido),
+                            new Vector2(anchoBase, anchoBase * 0.60f), Projectile.rotation);
+                        EstrellaLimpiaJefe(boca, cBase * (0.40f * _tamaño * latido),
+                            new Vector2(anchoBase * 0.72f, anchoBase * 0.72f),
+                            Projectile.rotation + MathHelper.PiOver4 + (float)Tiempo * 0.30f);
+                        EstrellaLimpiaJefe(boca, new Color(255, 253, 246) * (0.65f * _tamaño),
+                            new Vector2(anchoBase * 0.45f, anchoBase * 0.45f), Projectile.rotation);
+                        VFXCore.FlushAdditive(null, false);
+                    }
 
                     HazLib.Abrir();
                     try
@@ -1054,6 +1104,18 @@ namespace AethonMod.Content.Projectiles.Jefes
                     * MathHelper.Clamp((T_Fin - Tiempo) / 40f, 0f, 1f);
                 if (alfaHaz > 0.02f)
                 {
+                    // v6.212 — LA CURA DEL client.log (DivideByZeroException
+                    // en MuestrearRuido — la excepción silenciosa del log):
+                    // la rejilla pedía el VÉRTICE del arma Mirada (que lee el
+                    // ruido dendrítico en RAM) SIN preparar los recursos del
+                    // arma — si el jugador nunca usó La Mirada del Eterno,
+                    // _ruidoAncho era 0 y el % w del sampler dividía por
+                    // cero. ASEGURAR CARGADO antes de abrir el lote: sin
+                    // recursos, la rejilla no dibuja sus haces (las marcas
+                    // del telegrafo ya tienen su propio guard).
+                    if (!global::AethonMod.Content.Weapons.Investigaciones.RecursosMirada
+                        .AsegurarCargado())
+                        return false;
                     MiradaRayoProj.RefrescarPara(1000f, Tiempo);
                     HazLib.Abrir();
                     try

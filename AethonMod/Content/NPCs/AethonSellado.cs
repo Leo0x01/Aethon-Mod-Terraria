@@ -866,6 +866,23 @@ namespace AethonMod.Content.NPCs
                 NPC.life = 0;
                 NPC.netUpdate = true;
                 NPC.checkDead();
+
+                // v6.212 — LA MONTURA DEL DIOS CAÍDO (la carta: «Andar
+                // estelar dasela al jugador […] tras derrotar a Aethon
+                // sellado»): al morir el sello, la estrella cardinal nace
+                // de su ceniza — UNA por jugador, caída al suelo como el
+                // botín clásico (con la garantía de la casa: QuickSpawnItem
+                // al dueño del golpe final).
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    int tipoMontura = ModContent.ItemType
+                        <global::AethonMod.Content.Mounts.AndarEstelarItem>();
+                    // el objetivo vivo del dios ES el héroe (NPC.target de
+                    // esta versión — no hay lastHit en NPC)
+                    Player heroe = Main.player[System.Math.Clamp(NPC.target, 0, Main.maxPlayers - 1)];
+                    if (heroe != null && heroe.active)
+                        heroe.QuickSpawnItem(NPC.GetSource_Loot(), tipoMontura, 1);
+                }
             }
         }
 

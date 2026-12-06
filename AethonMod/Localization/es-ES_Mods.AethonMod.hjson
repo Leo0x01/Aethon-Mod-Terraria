@@ -2099,6 +2099,19 @@ Items: {
 	SentenciaDelAmanecer: {
 		DisplayName: Sentencia del Amanecer
 		Tooltip: Tres abanicos de luz firman el amanecer. La misma ceremonia del rayo concentrado, tres veces sobre el horizonte.
+		Entregado: La Sentencia del Amanecer firma tu entrada al mundo — tres abanicos de luz esperan.
+	}
+
+	FlorDelRecuerdo: {
+		DisplayName: La Flor del Recuerdo
+		Tooltip: Una flor que florece donde apuntas — seis pétalos que se abren girando y estallan en cuchillas. La animación del video, hecha arma.
+		Entregado: La Flor del Recuerdo florece en tu inventario.
+	}
+
+	AndarEstelarItem: {
+		DisplayName: Andar Estelar
+		Tooltip: cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano, ¿Que eres?
+		Entregado: La estrella cardinal de 9 puntas desciende a tu inventario — el Andar Estelar es tuyo.
 	}
 
 	RayoPruebaC: {
@@ -2426,11 +2439,6 @@ Items: {
 	AlasRunicas: {
 		DisplayName: Alas Rúnicas
 		Tooltip: "[c/FFD787:El ciclo dorado→morado de la casa: la copia viva de la Valquiria Lisa con el pulso rúnico completo — inmunidad a las caídas]"
-	}
-
-	AndarEstelarItem: {
-		// DisplayName: Andar Estelar Item
-		// Tooltip: ""
 	}
 }
 
@@ -4310,11 +4318,6 @@ Buffs: {
 		Description: te encuentras en frente de algo no humano
 	}
 
-	AndarEstelarItem: {
-		DisplayName: Andar Estelar
-		Tooltip: cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano, ¿Que eres?
-	}
-
 	FragmentoSupernovaBuff: {
 		DisplayName: Fragmento de Supernova
 		Description: Una singularidad alada flota a tu hombro y dispara ráfagas y rayos a tus enemigos
@@ -4602,6 +4605,8 @@ Projectiles: {
 	// RunaPesadaProjectile.DisplayName: Runa Pesada Projectile
 	// SelloDeRunasProjectile.DisplayName: Sello De Runas Projectile
 	// SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
+	// FlorQueFloreceProjectile.DisplayName: Flor Que Florece Projectile
+	// PetaloCortanteProjectile.DisplayName: Petalo Cortante Projectile
 }
 
 Registro: {

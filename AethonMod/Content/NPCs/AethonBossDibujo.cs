@@ -254,20 +254,38 @@ namespace AethonMod.Content.NPCs
                     }
 
                     // === 10. LA MUERTE: EL ESTALLIDO FINAL (el flash) ===
-                    // v6.50.57 — LA INUNDACIÓN MÁS LARGA Y MÁS GRANDE (la
-                    // letra: «explotar en brillo intenso»): 50 t de destello
-                    // que ENGORDA — el estallido final del dios detenido,
-                    // ARDIENDO en su sitio.
+                    // v6.212 — LOS RECTÁNGULOS DEL FLASH MUEREN (la carta:
+                    // «todavia tiene una explosion donde tienes texturars
+                    // rectangulares planas, y es el destello final, estas
+                    // texturas son innecesarioas, buscalas y eliminalas»):
+                    // los DOS LumenLib.Bloom GIGANTES (¡hasta 4.800 px!) se
+                    // leían como RECTÁNGULOS — a esa escala el degradado
+                    // radial del glow SE PLANCHA contra el corte del quad y
+                    // el borde recto queda expuesto (el mismo mal de las
+                    // barras v6.210). LA GRAN EXPLOSIÓN DE LUZ ahora es LA
+                    // FLOR DE LA CASA: CINCO destellos de 4 puntas apilados
+                    // (el aspa LARGA del estallido + los pétalos que GIRAN
+                    // al compás + el corazón blanco), con la Cruz de la
+                    // Estrella al auge — luz de verdad, CERO bordes rectos.
                     if (_muriendo && _tickMuerte >= 110 && _tickMuerte <= 160)
                     {
                         float fp = (_tickMuerte - 110) / 50f;   // 0→1: la inundación
                         float engorda = 1f + 0.35f * MathF.Sin(fp * MathHelper.Pi);
-                        LumenLib.Bloom(spriteBatch, posC,
-                            (1000f + 3800f * fp) * engorda, PaletaNucleo,
-                            0.95f * (1f - fp * 0.55f), 4);
-                        LumenLib.Bloom(spriteBatch, posC,
-                            (680f + 3000f * fp) * engorda, PaletaOro,
-                            0.65f * (1f - fp * 0.45f), 3);
+                        float gran = (1000f + 3800f * fp) * engorda;
+                        float alfaG = 0.95f * (1f - fp * 0.55f);
+
+                        // LA ESTRELLA MAESTRA: el destello de 4 puntas que
+                        // INUNDA la pantalla — cruz principal + diagonal
+                        // blanca + punto caliente (la firma de la casa)
+                        LumenLib.Flare(spriteBatch, posC, gran, PaletaNucleo, alfaG,
+                            MathF.Sin(fp * 7f) * 0.06f);
+                        // LA CORONA DORADA (el segundo bloom de antes, ahora
+                        // un destello APILADO que gira al compás de la muerte)
+                        LumenLib.Flare(spriteBatch, posC, gran * 0.70f, PaletaOro,
+                            alfaG * 0.70f, fp * 2.4f);
+                        // EL CORAZÓN BLANCO (el núcleo final, pequeño y vivo)
+                        LumenLib.Flare(spriteBatch, posC, gran * 0.40f,
+                            new Color(255, 253, 246), alfaG * 0.95f, fp * 1.6f);
                     }
                 }
                 finally { spriteBatch.End(); }

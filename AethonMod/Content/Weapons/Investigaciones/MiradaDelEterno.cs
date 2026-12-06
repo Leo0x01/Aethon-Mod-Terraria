@@ -718,6 +718,12 @@ namespace AethonMod.Content.Weapons.Investigaciones
         public static float MuestrearRuido(float u, float v)
         {
             int w = _ruidoAncho, h = _ruidoAlto;
+            // v6.212 — EL BLINDAJE (la cura del DivideByZero del client.log):
+            // si los recursos del ruido no se cargaron (0×0), el sampler
+            // devuelve gris medio — el haz vive aunque el ruido no (el mismo
+            // paracaídas del GetData roto de arriba). JAMÁS un % 0.
+            if (w <= 0 || h <= 0 || _ruidoRam == null || _ruidoRam.Length < w * h)
+                return 0.5f;
             float fx = u * w - 0.5f;
             float fy = v * h - 0.5f;
             int x0 = (int)MathF.Floor(fx);

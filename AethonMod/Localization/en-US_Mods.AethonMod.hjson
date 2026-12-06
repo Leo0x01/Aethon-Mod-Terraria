@@ -2117,6 +2117,19 @@ Items: {
 	SentenciaDelAmanecer: {
 		DisplayName: Sentence of Dawn
 		Tooltip: Three fans of light sign the dawn. The same concentrated ray ceremony, three times across the horizon.
+		Entregado: The Sentence of Dawn signs your arrival — three fans of light await.
+	}
+
+	FlorDelRecuerdo: {
+		DisplayName: The Flower of Memory
+		Tooltip: A flower that blooms where you aim — six petals spiral open and burst into blades. The video's animation, made weapon.
+		Entregado: The Flower of Memory blooms in your inventory.
+	}
+
+	AndarEstelarItem: {
+		DisplayName: Stellar Stride
+		Tooltip: when you reach this level you stop being what you were before and become something else, losing what made you human. What are you?
+		Entregado: The nine-pointed cardinal star descends to your inventory — the Stellar Stride is yours.
 	}
 
 	RayoPruebaC: {
@@ -2442,11 +2455,6 @@ Items: {
 	AlasRunicas: {
 		DisplayName: Runic Wings
 		Tooltip: "[c/FFD787:The house's gold→purple cycle: the living copy of the Smooth Valkyrie with the full runic pulse — fall immunity]"
-	}
-
-	AndarEstelarItem: {
-		DisplayName: Andar Estelar Item
-		Tooltip: ""
 	}
 }
 
@@ -4326,11 +4334,6 @@ Buffs: {
 		Description: you stand before something not human
 	}
 
-	AndarEstelarItem: {
-		DisplayName: Stellar Stride
-		Tooltip: when you reach this level you stop being what you were before and become something else, losing what made you human. What are you?
-	}
-
 	FragmentoSupernovaBuff: {
 		DisplayName: Fragmento Supernova Buff
 		Description: Mods.AethonMod.Buffs.FragmentoSupernovaBuff.Description
@@ -4618,6 +4621,8 @@ Projectiles: {
 	RunaPesadaProjectile.DisplayName: Runa Pesada Projectile
 	SelloDeRunasProjectile.DisplayName: Sello De Runas Projectile
 	SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
+	FlorQueFloreceProjectile.DisplayName: Flor Que Florece Projectile
+	PetaloCortanteProjectile.DisplayName: Petalo Cortante Projectile
 }
 
 Registro: {
