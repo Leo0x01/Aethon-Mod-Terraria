@@ -2114,12 +2114,6 @@ Items: {
 			'''
 	}
 
-	SentenciaDelAmanecer: {
-		DisplayName: Sentence of Dawn
-		Tooltip: Three fans of light sign the dawn. The same concentrated ray ceremony, three times across the horizon.
-		Entregado: The Sentence of Dawn signs your arrival — three fans of light await.
-	}
-
 	FlorDelRecuerdo: {
 		DisplayName: The Flower of Memory
 		Tooltip: A flower that blooms where you aim — six petals spiral open and burst into blades. The video's animation, made weapon.

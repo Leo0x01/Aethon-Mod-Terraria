@@ -2090,11 +2090,6 @@ No desaparece por el día
 			música callada al 30 % y vuelo infinito mientras vive.
 			'''
 	}
-	SentenciaDelAmanecer: {
-		DisplayName: Sentencia del Amanecer
-		Tooltip: Tres abanicos de luz firman el amanecer. La misma ceremonia del rayo concentrado, tres veces sobre el horizonte.
-		Entregado: La Sentencia del Amanecer firma tu entrada al mundo — tres abanicos de luz esperan.
-	}
 	FlorDelRecuerdo: {
 		DisplayName: La Flor del Recuerdo
 		Tooltip: Una flor que florece donde apuntas — seis pétalos que se abren girando y estallan en cuchillas. La animación del video, hecha arma.

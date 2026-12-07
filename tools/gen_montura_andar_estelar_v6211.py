@@ -15,7 +15,7 @@ el taller».
 
 LA ESTRELLA CARDINAL DE 9 PUNTAS (la geometría):
   · NUEVE PUNTAS: la estrella {9/4} — de vértice en vértice se salta
-    4 lugares: nueve puntas LARGAS y once vértices interiores. Es la
+    4 lugares: nueve puntas LARGAS y nueve vértices interiores. Es la
     estrella «cardinal» de la casa: una punta por cada dirección del
     mundo y una NOVENA que apunta ADENTRO (la que te mira).
   · EL CUERPO: el contorno cerrado de los 18 vértices (9 exteriores a
@@ -32,10 +32,14 @@ SPRITES GENERADOS (todos con la SForja — hdcuadrado + _glow):
                                        buffs (Andar Estelar y
                                        Presencia Estelar — la carta:
                                        el mismo)
-  · AndarEstelar_Montura.png   100×100  el cuerpo (frame 0: sereno)
-  · AndarEstelar_Montura_1.png 100×100  el frame del DASH (la estrella
-                                       SE ESTIRA contra el rumbo y las
-                                       puntas se afilan)
+  · AndarEstelar_Montura_Back.png  100×200  EL CUERPO: UNA tira
+                                       vertical con los 2 frames — arriba
+                                       el sereno (frame 0), abajo el del
+                                       DASH (frame 1: la estrella rotada
+                                       20°). tML dibuja el cuerpo con el
+                                       archivo «{Textura}_Back» y corta
+                                       cada frame dividiendo el alto por
+                                       MountData.totalFrames.
 """
 import sys, math
 from PIL import Image, ImageDraw, ImageFilter
@@ -135,7 +139,7 @@ def pinta_estrella(d, W, H, tam, estirada=0.0, rotacion=0.0):
         d.ellipse((x - pr, y - pr, x + pr, y + pr), fill=CELESTE + (240,))
 
 
-def genera(nombre, tam, estirada=0.0):
+def genera(tam, estirada=0.0):
     """El pipeline de la SFORJA: hdcuadrado (supersampling + Lanczos) +
     _glow (la luz IRRADIA, el píxel vive). La geometría se pinta en el
     LIENZO GRANDE (W×W) con todos los radios PROPORCIONALES a W: el
@@ -144,6 +148,10 @@ def genera(nombre, tam, estirada=0.0):
         pinta_estrella(d, W, H, W, estirada)
     img = sforja.hdcuadrado(dibuja, tam, tam, ss=sforza_ss())
     img = sforja._glow(img, radio_frac=0.02, alfa=110)
+    return img
+
+
+def guarda(img, nombre):
     img.save(f'{DESTINO}/{nombre}')
     print(f'  {nombre}: {img.size[0]}×{img.size[1]}')
 
@@ -155,8 +163,19 @@ def sforza_ss():
 
 if __name__ == '__main__':
     print('LA SFORJA FORJA LA ESTRELLA CARDINAL DE 9 PUNTAS:')
-    genera('AndarEstelarItem.png', 30)              # el ítem
-    genera('AndarEstelarBuff.png', 22)              # EL ICONO compartido de los buffs
-    genera('AndarEstelar_Montura.png', 100)         # el cuerpo sereno
-    genera('AndarEstelar_Montura_1.png', 100, estirada=1.0)  # el frame del dash
+    guarda(genera(30), 'AndarEstelarItem.png')     # el ítem
+    guarda(genera(22), 'AndarEstelarBuff.png')     # EL ICONO compartido de los buffs
+    # EL CUERPO: la tira vertical (v6.214 — el juego espera UN archivo)
+    sereno = genera(100)                           # frame 0: la estrella serena
+    vuelo = genera(100, estirada=1.0)              # frame 1: el del DASH (rotada 20°)
+    tira = Image.new('RGBA', (sereno.width, sereno.height + vuelo.height), (0, 0, 0, 0))
+    tira.paste(sereno, (0, 0))
+    tira.paste(vuelo, (0, sereno.height))
+    guarda(tira, 'AndarEstelar_Montura_Back.png')
+    # los dos archivos de un solo frame ya no los lee nadie
+    for viejo in ('AndarEstelar_Montura.png', 'AndarEstelar_Montura_1.png'):
+        ruta = f'{DESTINO}/{viejo}'
+        if os.path.exists(ruta):
+            os.remove(ruta)
+            print(f'  (retirado {viejo})')
     print('LISTO — la montura tiene su piel.')

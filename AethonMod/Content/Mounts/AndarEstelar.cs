@@ -86,27 +86,6 @@ namespace AethonMod.Content.Mounts
 
         public override void SetStaticDefaults()
         {
-            // ════════════════════════════════════════════════════════════
-            //  v6.213 — LA CURA DEL CRASH DE LA MONTURA (el client.log:
-            //  «el juego se cerro, habian errores» — NullReferenceException
-            //  en Terraria.Mount.get_PlayerOffset, tres veces, la última
-            //  FATAL al dibujar al jinete). LA CAUSA: get_PlayerOffset lee
-            //  `MountData.playerYOffsets[_frame]` — el Mount.Initialize de
-            //  VANILLA llena ese arreglo SOLO para las monturas del juego;
-            //  las monturas de MOD reciben un MountData fresco donde
-            //  playerYOffsets queda NULL (tampoco lo llena MountLoader —
-            //  verificado contra el IL del tML 2026.10.3.1). En cuanto el
-            //  jugador montaba: NRE en el uso de ítems
-            //  (ItemCheck_Inner), en el MountedCenter del ancla del aura
-            //  y — la fatal — al dibujar al jugador
-            //  (PlayerDrawSet.BoringSetup_2). LA CURA CANÓNICA (la misma
-            //  del ExampleMod de tML): setear EL ARREGLO — una entrada por
-            //  frame (2: sereno y vuelo), offset vertical 4 px (la
-            //  estrella ya levanta al jinete con heightBoost).
-            // ════════════════════════════════════════════════════════════
-            MountData.playerYOffsets = new int[MountData.totalFrames];
-            for (int i = 0; i < MountData.playerYOffsets.Length; i++)
-                MountData.playerYOffsets[i] = 4;
             MountData.spawnDust = DustID.Enchanted_Pink;
             MountData.buff = ModContent.BuffType<AndarEstelarBuff>();
             MountData.heightBoost = 14;
@@ -128,7 +107,31 @@ namespace AethonMod.Content.Mounts
             MountData.swimFrameCount = 2;
             // EL VUELO TOTAL: la estrella no toca el suelo (la carta: «volando a esa velocidad»)
             MountData.usesHover = true;
+
+            // ── LO QUE EL JUEGO ESPERA DE TODA MONTURA (v6.214) ──
+            // El juego solo los rellena para SUS monturas; una de mod debe
+            // ponerlos, y SIEMPRE debajo de totalFrames:
+            //  · playerYOffsets: Mount.get_PlayerOffset lee
+            //    playerYOffsets[_frame] en cuanto _frame < totalFrames. Si
+            //    falta o es más corto que totalFrames, montar cierra el
+            //    juego (NullReference en la v6.212, IndexOutOfRange en la
+            //    v6.213, que lo creó ANTES de valer 2 y quedó de largo 0).
+            //  · textureWidth / textureHeight: Mount.Draw corta el frame
+            //    como Rectangle(0, alto/totalFrames · frame, textureWidth,
+            //    alto/totalFrames) —alto es el de LA IMAGEN, no el campo— y
+            //    le quita las dos últimas filas a esa altura. El cuerpo es
+            //    la tira vertical AndarEstelar_Montura_Back (tML la busca
+            //    con ese nombre: {Textura}_Back).
+            MountData.playerYOffsets = new int[MountData.totalFrames];
+            for (int i = 0; i < MountData.playerYOffsets.Length; i++)
+                MountData.playerYOffsets[i] = 4;
+            MountData.textureWidth = ANCHO_FRAME;
+            MountData.textureHeight = ALTO_FRAME * MountData.totalFrames;
         }
+
+        /// <summary>El lado de UN frame del cuerpo (la tira _Back mide ancho × alto·totalFrames).</summary>
+        private const int ANCHO_FRAME = 100;
+        private const int ALTO_FRAME = 100;
 
         public override bool UpdateFrame(Player mountedPlayer, int state, Vector2 velocity)
         {

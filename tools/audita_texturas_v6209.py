@@ -26,6 +26,10 @@
 # NO pide su Texture (por eso las dos barras de jefe del mod funcionan sin
 # PNG). Una clase parcial se une entera, y la Texture de la clase base se
 # resuelve en la clase hija (el nombre es el de la clase que tML carga).
+# LAS MONTURAS (v6.214): tampoco se pide «{Texture}.png»; el juego dibuja el
+# cuerpo con «{Texture}_Back» (tira vertical de totalFrames frames) y corta
+# cada frame con MountData.textureWidth / textureHeight. La sección 1b) las
+# revisa: el archivo, sus medidas y playerYOffsets.
 #
 # Además revisa cada literal "AethonMod/..." pedido a mano (Request, SoundStyle,
 # GetFileBytes, shaders, música) y los sonidos del helper Sonido("X").
@@ -376,6 +380,126 @@ def main(argv):
                 if resuelta and not nombres.existe(r[len(NOMBRE_MOD) + 1:]):
                     fallos.append(f'{donde}: {nombre} tiene contorno → falta {r}.png')
 
+    # ── 1b) LAS MONTURAS (v6.214) ──────────────────────────────────────
+    # El juego dibuja el cuerpo de una montura con el archivo «{Texture}_Back»
+    # — NO con «{Texture}» — y corta cada frame como Rectangle(0, alto/
+    # totalFrames · frame, ancho, alto/totalFrames) con el ancho y el alto
+    # que la montura declara en MountData (Mount.Draw del tML 2026.10.3.1).
+    # Y lee playerYOffsets[frame] en cuanto el frame es menor que
+    # totalFrames: si el arreglo es más corto — o nació ANTES de que
+    # totalFrames valiera algo y quedó de largo 0 — MONTAR CIERRA EL JUEGO
+    # (IndexOutOfRange: el client.log del usuario con la v6.213).
+    # La Texture de una montura NO la pide el juego: por eso las monturas no
+    # entran en la cuenta de arriba (allí «faltaría» {Texture}.png) y se
+    # revisan aquí enteras.
+    monturas = 0
+
+    def es_montura(nombre, vistas=None):
+        vistas = vistas or set()
+        if nombre not in clases or nombre in vistas:
+            return False
+        vistas.add(nombre)
+        return 'ModMount' in clases[nombre]['bases'] or any(es_montura(b, vistas) for b in clases[nombre]['bases'])
+
+    def medidas(rel):
+        """(ancho, alto) de una imagen del artefacto o del fuente; (None, None) si no se puede."""
+        try:
+            if nombres.info_tmod:
+                crudo = nombres.info_tmod['archivos'].get(rel + '.rawimg')
+                if crudo is None or len(crudo) < 12:
+                    return None, None
+                return struct.unpack_from('<ii', crudo, 4)
+            from PIL import Image
+            with Image.open(os.path.join(RAIZ, rel + '.png')) as im:
+                return im.size
+        except Exception:
+            return None, None
+
+    def evaluar_entero(expr, vals, vistas=None):
+        """Una expresión de enteros hecha solo de números, constantes ya
+        conocidas, otros MountData.campo y + − * / ( ). None si hay algo
+        que no se puede saber leyendo."""
+        texto = expr.strip()
+        vistas = vistas or set()
+
+        def otro(m):
+            campo = m.group(1)
+            if campo in vistas:
+                return 'x'   # un campo que se define con él mismo
+            v, _ = dato(campo, vistas | {campo})
+            return 'x' if v is None else str(v)
+
+        texto = re.sub(r'\bMountData\s*\.\s*(\w+)', otro, texto)
+        if not texto or not re.fullmatch(r'[\w\s+\-*/()%]+', texto):
+            return None
+        if any(i not in vals for i in set(re.findall(r'[A-Za-z_]\w*', texto))):
+            return None
+        texto = re.sub(r'[A-Za-z_]\w*', lambda m: str(vals[m.group(0)]), texto)
+        try:
+            return int(eval(texto, {'__builtins__': {}}, {}))   # ya solo quedan dígitos y operadores
+        except Exception:
+            return None
+
+    for nombre, c in sorted(clases.items()):
+        if c['abstracta'] or c['autoload_off'] or not es_montura(nombre):
+            continue
+        monturas += 1
+        donde, cuerpo = c['archivo'], c['estruc']
+        # las constantes int de la clase (ANCHO_FRAME, ALTO_FRAME…)
+        vals = {}
+        for m in re.finditer(r'\bconst\s+int\s+(\w+)\s*=\s*([^;]+);', cuerpo):
+            v = evaluar_entero(m.group(2), vals)
+            if v is not None:
+                vals[m.group(1)] = v
+
+        def dato(campo, vistas=None):
+            m = re.search(r'\bMountData\s*\.\s*' + campo + r'\s*=\s*([^;]+);', cuerpo)
+            return (evaluar_entero(m.group(1), vals, vistas), m.start()) if m else (None, -1)
+
+
+        total, _ = dato('totalFrames')
+        ancho, _ = dato('textureWidth')
+        alto, _ = dato('textureHeight')
+        for campo, valor in (('totalFrames', total), ('textureWidth', ancho), ('textureHeight', alto)):
+            if valor is None:
+                fallos.append(f'{donde}: {nombre} (ModMount) no declara MountData.{campo} con un número que se '
+                              f'pueda leer (el juego corta el frame del cuerpo con esos tres números)')
+        # LA PIEL: {Texture}_Back, y sus medidas = las declaradas
+        ruta, como = textura_de(nombre)
+        if como != 'variable':
+            if not ruta.startswith(NOMBRE_MOD + '/'):
+                fallos.append(f'{donde}: {nombre} (ModMount) pide una textura fuera del mod: {ruta}')
+            elif not nombres.existe(ruta[len(NOMBRE_MOD) + 1:] + '_Back'):
+                fallos.append(f'{donde}: {nombre} (ModMount) → falta {ruta}_Back.png (el juego dibuja el cuerpo con '
+                              f'«{{Texture}}_Back», no con «{{Texture}}»: sin ese archivo la montura es invisible)')
+            else:
+                w, h = medidas(ruta[len(NOMBRE_MOD) + 1:] + '_Back')
+                if ancho is not None and alto is not None and (w, h) != (None, None) and (w, h) != (ancho, alto):
+                    fallos.append(f'{donde}: {nombre} (ModMount) → {ruta}_Back.png mide {w}×{h}, pero MountData.'
+                                  f'textureWidth/textureHeight declaran {ancho}×{alto} (el juego corta cada frame '
+                                  f'con esos números: deben coincidir)')
+                if total and h and h % total:
+                    fallos.append(f'{donde}: {nombre} (ModMount) → {ruta}_Back.png mide {h} px de alto, que no se '
+                                  f'divide en {total} frames')
+        # EL ARREGLO DEL JINETE: playerYOffsets, de largo ≥ totalFrames
+        m_off = re.search(r'\bMountData\s*\.\s*playerYOffsets\s*=\s*new\s+int\s*\[([^\]]*)\]', cuerpo)
+        if not m_off:
+            fallos.append(f'{donde}: {nombre} (ModMount) no crea MountData.playerYOffsets → el juego muere '
+                          f'(NullReference) en cuanto el jugador monta')
+        else:
+            # «new int[MountData.totalFrames]»: vale SOLO si totalFrames ya
+            # tenía su valor MÁS ARRIBA en el método (la v6.213 lo creó antes:
+            # el arreglo quedó de largo 0 y montar cerró el juego)
+            _, puesto = dato('totalFrames')
+            if 'totalFrames' in m_off.group(1) and not 0 <= puesto < m_off.start():
+                fallos.append(f'{donde}: {nombre} (ModMount) crea playerYOffsets con MountData.totalFrames ANTES '
+                              f'de darle valor a totalFrames → queda de largo 0 → el juego muere (IndexOutOfRange) '
+                              f'al montar (el error de la v6.213)')
+            largo = evaluar_entero(m_off.group(1), vals)
+            if largo is not None and total is not None and largo < total:
+                fallos.append(f'{donde}: {nombre} (ModMount) → playerYOffsets mide {largo} y hay {total} frames → '
+                              f'el juego muere (IndexOutOfRange) al montar')
+
     # ── 2) lo que el código pide a mano ───────────────────────────────
     textos = {os.path.relpath(os.path.join(carpeta, f), RAIZ): limpiar(
         open(os.path.join(carpeta, f), encoding='utf-8-sig', errors='replace').read())
@@ -430,6 +554,8 @@ def main(argv):
     print(f'  · cabezas de NPC por convención: {len(cabeceras)} · resaltados de tile: {len(resaltados)}')
     for n, r, ok in cabeceras:
         print(f'      {n} → {r}')
+    print(f'  · monturas (v6.214): {monturas} — cuerpo «{{Texture}}_Back», sus medidas contra MountData, '
+          f'y playerYOffsets de largo ≥ totalFrames')
     print(f'  pedidos a mano (texturas, sonidos, música, shaders): {pedidos} '
           f'· de ellos por prefijo + variable: {len(prefijos)}')
     if nombres.info_tmod:
