@@ -79,7 +79,7 @@ namespace AethonMod.Content.Mounts
 
         // ── EL RASTRO del destello (las posiciones recientes: los
         //    corazones dorados del vuelo — los mismos del helper) ──
-        internal static readonly Vector2[] Rastro = new Vector2[6];
+        public static readonly Vector2[] Rastro = new Vector2[6];
         private static int _tickRastro;
 
         public override void SetStaticDefaults()
@@ -339,26 +339,22 @@ namespace AethonMod.Content.Mounts
                     // ══ (6) LOS BRILLITOS DE SOLES RÚNICOS (la carta
                     //     v6.215: «con brillitos de soles rúnicos») — el
                     //     sello solar pequeño de la casa estampándose y
-                    //     apagándose alrededor del destello, al comps del
-                    //     rastro (determinista: la semilla es el tick) ══
+                    //     apagándose alrededor del destello. v6.215-b: SOLO
+                    //     se ANOTAN aquí (posiciones y nacimiento —
+                    //     simulación); EL DIBUJO vive en DrawPlayer junto
+                    //     al destello (SelloSolar llena el BÚFER de la
+                    //     casa: llamarlo desde UpdateEffects violaría el
+                    //     contrato del lote cada tick en el cliente). ══
                     if (mountedPlayer.whoAmI == Main.myPlayer &&
                         (Main.GameUpdateCount % 22 == 0 || volando && Main.GameUpdateCount % 9 == 0))
                     {
-                        _soles.Add((mountedPlayer.Center + new Vector2(
+                        Soles.Add((mountedPlayer.Center + new Vector2(
                             Main.rand.NextFloat(-30f, 30f), Main.rand.NextFloat(-30f, 30f)),
                             Main.GlobalTimeWrappedHourly));
                     }
-                    for (int s = _soles.Count - 1; s >= 0; s--)
+                    for (int s = Soles.Count - 1; s >= 0; s--)
                     {
-                        float edad = Main.GlobalTimeWrappedHourly - _soles[s].inicio;
-                        if (edad > 0.55f) { _soles.RemoveAt(s); continue; }
-                        try
-                        {
-                            SigiloLib.SelloSolar(_soles[s].pos, 10f + 14f * edad,
-                                Main.GlobalTimeWrappedHourly, (int)(_soles[s].inicio * 97f),
-                                alpha: 0.55f * (1f - edad / 0.55f), giro: 0.55f);
-                        }
-                        catch { _soles.RemoveAt(s); }
+                        if (Main.GlobalTimeWrappedHourly - Soles[s].inicio > 0.55f) Soles.RemoveAt(s);
                     }
 
                     // ══ (7) LA LUZ DEL DESTELLO (la misma de la mascota:
@@ -371,7 +367,9 @@ namespace AethonMod.Content.Mounts
         }
 
         private static float _deudaMana;
-        private static readonly List<(Vector2 pos, float inicio)> _soles = new List<(Vector2, float)>();
+        /// <summary>v6.215 — LAS NOTAS DE LOS SOLES RÚNICOS (posiciones y nacimiento);
+        /// las dibuja DrawPlayer con el destello (la simulación no dibuja).</summary>
+        public static readonly List<(Vector2 pos, float inicio)> Soles = new List<(Vector2, float)>();
 
         public override void Dismount(Player mountedPlayer, ref bool skipDust)
         {
@@ -381,6 +379,7 @@ namespace AethonMod.Content.Mounts
             ShiftPresionado = 0;
             _deudaMana = 0f;
             Array.Clear(Rastro, 0, Rastro.Length);
+            Soles.Clear();
         }
     }
 
@@ -490,6 +489,14 @@ namespace AethonMod.Content.Mounts
         public bool Andando;
         /// <summary>La Presencia Estelar del aliado (+10 % sin cerradura).</summary>
         public bool Presenciado;
+
+        /// <summary>v6.215 — ¿ESTE jugador cabalga el destello? El dibujo NO
+        /// puede depender del orden del tick: mount.Active lo sabe SIEMPRE
+        /// (la sonda del arnés pilló a Andando en false al dibujar en el
+        /// server: los buffs corren después del reset — montado es montado).</summary>
+        internal static bool Montado(Player p)
+            => p != null && p.mount.Active &&
+               p.mount.Type == ModContent.MountType<AndarEstelarMount>();
 
         // ── EL LIBRO EN MODO MONTURA (la nueva animación de la carta:
         //    «rodeando al jugador o a veces quedándose cerca a su lado»).
@@ -607,7 +614,7 @@ namespace AethonMod.Content.Mounts
         // ════════════════════════════════════════════════════════════
         public override void HideDrawLayers(PlayerDrawSet drawInfo)
         {
-            if (!Andando || drawInfo.drawPlayer != Player) return;   // solo EL JINETE
+            if (!(Andando || Montado(drawInfo.drawPlayer)) || drawInfo.drawPlayer != Player) return;   // solo EL JINETE
             if (drawInfo.headOnlyRender) return;                     // el busto de la interfaz vive
             Player p = drawInfo.drawPlayer;
             if (p.dead || p.stoned) return;                           // el cuerpo vuelve para morir
@@ -645,7 +652,7 @@ namespace AethonMod.Content.Mounts
         // ════════════════════════════════════════════════════════════
         public override void DrawPlayer(Terraria.Graphics.Camera camera)
         {
-            if (Main.dedServ || !Andando || Player.dead || Player.stoned) return;
+            if (Main.dedServ || !(Andando || Montado(Player)) || Player.dead || Player.stoned) return;
             try
             {
                 // EL DESTELLO DEL CUERPO (el mismo dibujo de la mascota)
@@ -661,6 +668,21 @@ namespace AethonMod.Content.Mounts
                     VFXCore.Begin();
                     DestelloAethon.Dibujar(Player.Center, t, inclinacion, estiro, animo,
                         1f, 1f, 1f, AndarEstelarMount.Rastro, velocidad);
+
+                    // LOS BRILLITOS DE SOLES RÚNICOS (la carta): el sello
+                    // solar pequeño estampándose y apagándose alrededor del
+                    // destello — se dibujan AQUÍ, en el mismo lote aditivo
+                    // del cuerpo (v6.215-b: antes vivían en UpdateEffects y
+                    // tocaban el búfer de dibujo desde la simulación).
+                    foreach (var sol in AndarEstelarMount.Soles)
+                    {
+                        float edad = t - sol.inicio;
+                        if (edad <= 0f || edad > 0.55f) continue;
+                        SigiloLib.SelloSolar(sol.pos, 10f + 14f * edad, t,
+                            (int)(sol.inicio * 97f),
+                            alpha: 0.55f * (1f - edad / 0.55f), giro: 0.55f);
+                    }
+
                     VFXCore.FlushAdditive(null, false);   // el lote del pase YA está cerrado
                 }
                 catch { VFXCore.CerrarLoteSiAbierto(); }
@@ -689,7 +711,7 @@ namespace AethonMod.Content.Mounts
         {
             Player p = drawInfo.drawPlayer;
             if (p == null || !p.active || p.dead || p.stoned) return false;
-            return p.GetModPlayer<AndarEstelarPlayer>().Andando;
+            return p.GetModPlayer<AndarEstelarPlayer>().Andando || AndarEstelarPlayer.Montado(p);
         }
 
         protected override void Draw(ref PlayerDrawSet drawInfo)
