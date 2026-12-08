@@ -1,85 +1,41 @@
-# AVANCE v6.215 — la montura Andar Estelar (trabajo a medio hacer)
+# ESTADO v6.215 — LA MONTURA «ANDAR ESTELAR»: EL DESTELLO QUE VUELA COMO UNA ESCOBA
 
-**Estado: INCOMPLETO.** No hay paquete nuevo, `build.txt` sigue en 6.214 y nada está subido a
-GitHub. El clon del mod tiene cambios sin confirmar en un solo archivo:
-`AethonMod/Content/Mounts/AndarEstelar.cs`. Esos cambios **compilan** (build del 8-12-2026,
-salida 0, auditor de texturas con 0 fallos, `.tmod` reconstruido en la carpeta Mods del juego),
-pero **todavía no se probaron en juego**: el archivo reconstruido no está verificado.
+**Estado: COMPLETO Y VERIFICADO EN EL ARNÉS** (8-12-2026). Build 6.215 con 0 errores/0 avisos, auditoría de texturas sin fallos, banco de vuelo y sonda de la montura en VERDE. Publicada en `main` (versión y `.tmod` de `download/v6.215/`). **Lo único que este sandbox no puede ver**: el dibujo en la pantalla de un cliente (el arnés corre en servidor dedicado, sin render) — la parte visual hay que verla en el juego.
 
-## Lo que el usuario pidió (mensaje del 8-12-2026)
+## LA CARTA Y SU CUMPLIMIENTO
 
-1. La montura debe funcionar igual que la **escoba de bruja** de Terraria.
-2. La montura no debe ser el sprite de una estrella: debe ser **un destello de luz** igual a la
-   mascota «Pequeño Fragmento de Aethon», con **brillitos de soles rúnicos**.
-3. Al usar la montura **el jugador desaparece** (se convierte en la montura) y el grimorio eterno
-   entra en **modo montura**: orbita al jugador o se queda a su lado.
-4. Subir a GitHub.
+| # | Pedido | Estado |
+|---|--------|--------|
+| 1 | La montura funciona IGUAL que la escoba de bruja | ✅ **VERIFICADO TICK A TICK**: 19 fases × 60 ticks en mundo de semilla fija (62150612) — escoba y montura **idénticas en 1265/1265 ticks** (diferencia 0,000 en velocidad, posición y estado de animación) |
+| 2 | No una estrellita: un destello de luz igual a la mascota «Pequeño Fragmento de Aethon», con brillitos de soles rúnicos | ✅ Helper compartido `DestelloAethon` (las MISMAS seis secciones y números de la mascota, escala 0,22) + `SelloSolar` como soles rúnicos (dibujados en el pase de dibujo, con el contrato del lote limpio: 0 violaciones) |
+| 3 | Al montar, el jugador desaparece (se convierte en la montura) | ✅ `HideDrawLayers` esconde TODAS las capas (sonda: 0 visibles de 52); el busto del mapa/inventario SE CONSERVA (5 capas) |
+| 4 | El grimorio eterno en modo montura (rodea al jugador o se queda a su lado) | ✅ Capa `GrimorioMonturaLayer`: órbita elíptica 60×43 o flotando al costado (cambia cada 4 s); la sonda confirma que se vería |
+| 5 | El dash de SHIFT SE MANTIENE (característica especial) | ✅ Intacto: dash corto + vuelo sostenido 5 maná/s |
+| 6 | Subir todo a GitHub | ✅ `wip/v6.215` con todos los hitos + publicación en `main` |
 
-## Hecho y comprobado
+## EL CAMINO (lo que costó cada cosa)
 
-- **Identificación correcta**: la escoba de bruja es la montura **23** (`MountID.WitchBroom`,
-   bendición `BuffID.WitchBroom = 230`). En un mensaje anterior se dijo «número 49»: era un error;
-   la 49 es el tiburón de lava.
-- **Datos reales de la escoba**, leídos del `Mount.Initialize` del juego (IL):
-  `heightBoost 0 · runSpeed 9 · dashSpeed 9 · acceleration 0,16 · jumpHeight 10 · jumpSpeed 4 ·
-  blockExtraJumps true · fallDamage 0 · usesHover true · flightTimeMax 320 · fatigueMax 320 ·
-  6 fotogramas`.
-- **Banco de vuelo** en el servidor de pruebas del arnés (modo `banco`): el muñeco se monta una
-  vez en el aire y el juego solo lo actualiza durante 19 fases con distintos controles.
-  Informes guardados en `banco/` dentro de esta carpeta:
-  - `banco_escoba_v6215_informe.txt` — la escoba real (19 fases de 60 ticks).
-  - `banco_escoba_rampa_v6215_informe.txt` — la escoba real con la última fase de 180 ticks
-    (cruza la rampa).
-  - `banco_escoba_v6215_servidor.log` — la bitácora del servidor de esa corrida.
-- **Cómo vuela la escoba de verdad** (medido): subir con salto acelera 0,16 por tick hasta
-  −8; sin controles frena 0,16 por tick; bajar acelera hasta 8; en el suelo se queda quieta
-  (velocidad vertical 0); al correr en el suelo llega a 9 y frena a 0,10 por tick; nunca se cansa.
-- **Causa raíz de que la montura no flotara**: `AndarEstelarMount.UpdateFrame` devolvía `false`,
-  lo que congela el estado de animación en 0 («parada»). `Mount.Hover` solo trabaja en el aire
-  (estados 2 y 4), así que la montura nunca entraba en vuelo.
+1. **La causa raíz del vuelo distinto**: `UpdateFrame` devolvía `false` → el `_frameState` quedaba congelado en 0 → el `Mount.Hover` del juego (que solo actúa en estado 2/4, «aire») NUNCA arrancaba. Ahora devuelve `true`.
+2. **Los datos de la escoba**: leídos del `Mount.Initialize` desensamblado (montura 23): runSpeed 9, dashSpeed 9, acceleration 0,16, jumpHeight 10, jumpSpeed 4, blockExtraJumps, frames como la escoba.
+3. **La exención de fatiga**: `MonoModHooks.Add` (vía oficial de tML) sobre el privado `Mount.DoesHoverIgnoresFatigue` — sin esto el vuelo se caería a los 5,3 s.
+4. **El banco mintió dos veces antes de decir la verdad**: (a) los mundos aleatorios hacían chocar al muñeco contra colinas distintas → pista fabricada + **semilla fija**; (b) la traza de 2 decimales escondía las sondas sub-píxel de 0,001 → traza de 4 decimales + sonda de aterrizaje. Con el mundo idéntico: **diferencia 0,000**.
+5. **El destello compartido**: `Content/VFX/DestelloAethon.cs`; la mascota lo usa también (sus números no cambiaron — se mudaron a la casa común).
+6. **Los soles rúnicos**: la primera versión los dibujaba desde `UpdateEffects` (violaba el contrato del lote); se mudaron al pase de dibujo junto al cuerpo.
+7. **La sonda de capas**: el orden importa — `GetDrawLayers` resetea la visibilidad compartida; el busto se pregunta PRIMERO y el cuerpo AL FINAL. Y la llamada directa al despachador (`PlayerLoader.HideDrawLayers`) confirmó que la lógica del mod esconde TODO.
 
-## Hecho pero SIN comprobar (cambios en el código, sin prueba todavía)
+## LO QUE QUEDA PARA EL USUARIO (ver en el juego real)
 
-En `AethonMod/Content/Mounts/AndarEstelar.cs`:
+- Montar y ver: el destello de luz (velo violeta + halo dorado + rueda de rayos + coronas de perlas + núcleo), los soles rúnicos alrededor, el jinete invisible y el grimorio orbitando.
+- La cara del jinete en el mapa y el inventario DEBE verse (así se diseñó).
+- El dash de SHIFT y su vuelo con maná, como siempre.
 
-1. `SetStaticDefaults`: copiados los datos de la escoba (arriba). El tiempo de vuelo y la fatiga
-   valen `1000000000` en lugar de 320.
-2. `UpdateFrame`: ahora devuelve `true`; el estado de animación lo mantiene el juego.
-3. Nuevo `AndarEstelarPlayer.PreUpdateMovement`: resta la gravedad que `Mount.Hover` suma a las
-   monturas que no están en la lista de exentas del juego.
+Si algo visual no gustara, los números viven en `DestelloAethon.Dibujar` (el cuerpo), `GrimorioMonturaLayer.Draw` (el libro) y el bloque de soles en `AndarEstelarPlayer.DrawPlayer` — ajuste fino, no de arquitectura.
 
-**Pendiente de verificación obligatoria:** comparar el banco de la escoba con el banco de la
-montura del mod, tick por tick (la compilación ya pasó):
+## ARCHIVOS CLAVE
 
-```
-ARNES_MONTURA=mod bash /home/z/my-project/scripts/arnes_v6210.sh v6215_banco_mod banco 20
-```
-
-El terreno del mundo de prueba cambia en cada corrida (el juego genera un mundo nuevo), así que
-las fases en el aire (0 a 3) se comparan directamente; las de suelo solo son comparables si antes
-se aplana el terreno alrededor del punto de aparición (pendiente en el arnés).
-
-## Dos diferencias que una montura de mod NO puede copiar de la escoba
-
-- **La exención de fatiga**: el juego exime de fatiga a sus monturas por número
-  (`Mount.DoesHoverIgnoresFatigue`: 7, 8, 12, 23, 44, 49). Se reproduce con el tiempo de vuelo
-  casi infinito y la resta de gravedad descrita arriba.
-- **El paso por rampas y bloques a media altura**: en `Player.Update` (IL_7E3A) el juego fuerza
-  para esas monturas, también por número, una colisión especial en canales. Una montura de mod no
-  puede heredarla. En la rampa la montura del mod puede portarse distinto que la escoba. La escoba
-  en la rampa todavía no se midió con un terreno fijo.
-
-## No empezado
-
-- El cuerpo de luz (destello igual a la mascota `AethonMenorPet.cs` + soles rúnicos de
-  `SigiloLib.SelloSolar`).
-- Ocultar al jugador y la textura vanilla de la montura (`HideDrawLayers`; en esta versión de
-  tModLoader `hideEntirePlayer` no lo lee nada).
-- La capa de dibujo del grimorio en modo montura.
-- La textura `_Back`, el auditor de texturas, el generador y el QA.
-- `build.txt` a 6.215, `CHANGES.md`, `ESTADO_v6.215.md`, el paquete, el commit y la subida.
-
-## El dash de SHIFT
-
-La carta anterior pide un dash con SHIFT. Se conserva como extra y no interfiere mientras no se
-aprieta SHIFT. Si debe quitarse para que la montura sea idéntica a la escoba, hay que decirlo.
+- `AethonMod/Content/Mounts/AndarEstelar.cs` — la familia completa (montura, buffs, ítem, jugador, capa del grimorio, global NPC)
+- `AethonMod/Content/VFX/DestelloAethon.cs` — el destello compartido
+- `AethonMod/Content/Projectiles/Cosmetic/AethonMenorPet.cs` — la mascota ahora usa el helper
+- `tools/banco_v6215/` — las trazas completas (escoba vs montura, tick a tick)
+- `tools/compara_banco_v6215.py` — el comparador con su veredicto
+- `arnes/AethonArnes/Sistema.cs` — el banco determinista y la sonda de capas

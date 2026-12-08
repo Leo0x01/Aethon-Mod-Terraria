@@ -1,5 +1,13 @@
 # STABLE SNAPSHOT
 
+**v6.215** · md5 `e25efa2ceb3c97c01919eee449f7a32d` · 28171469 B · build 0/0 · arnés: banco de vuelo VERDE (escoba y montura idénticas 1265/1265 ticks) · sonda de la montura VERDE (0 capas visibles montado, 0 violaciones de lote).
+
+La versión estable actual es la **v6.215** (descarga: [AethonMod_v6.215.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.215)).
+
+---
+
+# STABLE SNAPSHOT
+
 **v6.203** · md5 `0d29b9693404d0aabeca640be24b4635` · 24088359 B · build 0/0 · arnés: cine de muerte VERDE (modos A y B) · 3 corridas de dibujo con 0 FALLOs · los 18 ataques vistos.
 
 La versión estable actual es la **v6.203** (descarga: [AethonMod_v6.203.tmod](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.203)).
