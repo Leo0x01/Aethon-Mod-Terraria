@@ -1,5 +1,5 @@
 // ============================================================================
-//  AndarEstelar — v6.215 — LA MONTURA «ANDAR ESTELAR»: EL DESTELLO QUE
+//  AndarEstelar — v6.216 — LA MONTURA «ANDAR ESTELAR»: EL DESTELLO QUE
 //  VUELA COMO UNA ESCOBA.
 //
 //  LA CARTA (textual, en sus partes):
@@ -9,23 +9,36 @@
 //    rúnicos»
 //   «al usar la montura el jugador desaparece (se convierte en la
 //    montura)»
-//   «el grimorio del eterno sale con una nueva animacion en donde
-//    estaria rodeando al jugador o a veces quedándose cerca a su lado»
-//   (v6.211, vigente) «esta montura tendra un dash donde acelera […]
-//    el dash se mantiene si se presiona el boton SHIFT durante 2
-//    segundos […] este vuelo de dash consumirá mana a razon de 5 de
-//    mana por segundo» — EL DASH DE SHIFT SE CONSERVA: es la
-//    característica especial de esta montura (carta de la v6.215).
+//   (v6.216) «el grimorio no entra en modo montura, pero esta bien asi
+//    […] quitalo que no es necesario» — LA CAPA DEL LIBRO SE RETIRA.
+//   (v6.216) «la montura tiene como pequeñas explosiones o apariciones
+//    donde salen circulos runicos, eso quitalo» — LOS SOLES SUELTOS
+//    DESAPARECEN; los soles rúnicos viven AHORA en LOS DOS ANILLOS
+//    VERTICALES SIMÉTRICOS (izq + der) que distinguen a la montura de
+//    la mascota.
+//   (v6.216) «la montura al moverse tiene particulas amarillas, deben
+//    ser entre moradas y blancas» — el polvo pasa del dorado al
+//    VIOLETA/BLANCO.
+//   (v6.216) «el dash ya no sera con SHIFT, ahora sera tocando 2 veces
+//    el boton para la direccion que quieres que vaya la montura, o sea
+//    las teclas WASD» + «que gaste 200 de mana la primera vez que se
+//    activa y ya luego que no gaste mas mana hasta que no se vuelva a
+//    activar» + «dale a la montura un poco mas de velocidad, tal vez un
+//    10% mas de velocidad» + «cuando haga el Dash necesita particulas
+//    que reflejen su velocidad de movimiento».
+//   (v6.216) «la montura no tiene vuelo infinto, tras un tiempo esta se
+//    desactiva y esta mal, debes darle vuelo infinito» — la exención de
+//    fatiga de la escoba se REFUERZA con la renegociación de vuelo por
+//    tick (Rocket Boots de la casa: el vuelo JAMÁS se corta).
 //
 //  LA ARQUITECTURA (la casa: un archivo, una familia):
 //   · AndarEstelarMount  — EL CUERPO: EL VUELO DE LA ESCOBA (montura 23
 //     del juego, copiada campo por campo del Mount.Initialize real) con
-//     EL DASH DE DOS TIEMPOS encima: SHIFT corto (< 2 s) es el dash
-//     normal; SHIFT SOSTENIDO 2 s mantiene el vuelo de dash (5 maná/s).
+//     EL DASH DE DOBLE-TAP WASD encima (la carta v6.216).
 //     EL DESTELLO: el mismo dibujo de la mascota (DestelloAethon, el
-//     helper compartido) con brillitos de soles rúnicos (SigiloLib.
-//     SelloSolar) — NO hay estrella sprite: la textura _Back queda
-//     INVISIBLE y el cuerpo ES LA LUZ.
+//     helper compartido) — NO hay estrella sprite: la textura _Back
+//     queda INVISIBLE y el cuerpo ES LA LUZ. Los DOS ANILLOS de soles
+//     rúnicos giran a los costados (lo que la distingue de la mascota).
 //   · AndarEstelarBuff   — EL BUFF DEL JINETE (+10 % a TODO lo que
 //     ataca: el grimorio del eterno, los minions y cualquier arma
 //     Zenith).
@@ -36,9 +49,7 @@
 //   · AndarEstelarPlayer — EL MODO MONTURA: la cerradura de armas (solo
 //     el grimorio del eterno y las «Zenith»), el +10 % del jinete, EL
 //     JUGADOR QUE DESAPARECE (todas las capas del dibujo del jugador se
-//     esconden al montar — la carta: «el jugador desaparece, se
-//     convierte en la montura»), el libro del grimorio en MODO MONTURA
-//     (rodea al jugador o se queda a su lado) y la Presencia Estelar.
+//     esconden al montar) y la Presencia Estelar.
 // ============================================================================
 
 using Microsoft.Xna.Framework;
@@ -61,17 +72,25 @@ namespace AethonMod.Content.Mounts
     {
         public override string Texture => "AethonMod/Content/Mounts/AndarEstelar_Montura";
 
-        // ── EL DASH DE DOS TIEMPOS (la carta — SE CONSERVA) ──
-        /// <summary>Los ticks que SHIFT lleva presionado (el reloj del dash).</summary>
-        public static int ShiftPresionado;          // por jugador no hace falta: la montura es una por jinete
-        /// <summary>True durante EL VUELO DE DASH (el sostenido: 2 s y maná).</summary>
+        // ── EL DASH DE DOBLE-TAP (la carta v6.216: «tocando 2 veces el
+        //    boton para la direccion que quieres que vaya la montura, o
+        //    sea las teclas WASD») ──
+        /// <summary>El tick del último tap de cada dirección (W/A/S/D — el reloj del doble-tap).</summary>
+        /// <summary>True durante EL VUELO DE DASH (el sostenido del doble-tap, sin maná continuo).</summary>
         public static bool VueloDash;
+        /// <summary>El rumbo del dash activo (W=0 A=1 S=2 D=3; −1 = no hay).</summary>
+        public static int DashRumbo = -1;
         /// <summary>El impulso del dash corto (se apaga solo).</summary>
         public static int DashCorto;
         private const int DASH_CORTO_TICKS = 22;    // ~0,37 s de embestida
-        private const float VEL_DASH = 26f;         // px/t del dash (más rápido que todo el juego)
-        private const float VEL_VUELO = 21f;        // px/t del vuelo sostenido (5 maná/s)
-        private const int MANA_POR_TICK = 5 * 60 / 60;  // 5 por segundo (por tick de 60/s)
+        private const float VEL_DASH = 26f;         // px/t del arranque del dash
+        private const float VEL_VUELO = 21f;        // px/t del vuelo sostenido (ya sin maná)
+        private const int MANA_ACTIVACION = 200;    // LA CARTA: 200 UNA vez por activación
+        private const double TAP_VENTANA = 0.29;    // s entre tap y tap (el doble-tap)
+        /// <summary>El tick del último tap de cada dirección (el reloj del doble-tap).</summary>
+        private static readonly int[] _ultimoTap = new int[4];
+        /// <summary>El estado anterior de cada gatillo (para el flanco del tap).</summary>
+        private static readonly bool[] _tapAntes = new bool[4];
 
         /// <summary>El lado de UN frame de la tira (la textura es invisible: solo la audita el juego).</summary>
         private const int ANCHO_FRAME = 100;
@@ -106,7 +125,15 @@ namespace AethonMod.Content.Mounts
             MountData.heightBoost = 0;              // la escoba no levanta al jinete
             MountData.fallDamage = 0f;              // la escoba no daña al caer
             MountData.usesHover = true;             // EL VUELO DE LA ESCOBA (sube/baja con el ratón)
-            MountData.runSpeed = 9f;                // la escoba
+            // v6.216 — LA CARTA: «la montura no tiene vuelo infinto,
+            // tras un tiempo esta se desactiva y esta mal, debes darle
+            // vuelo infinito». DOBLES SEGUROS: el gancho de la exención
+            // de fatiga (abajo) es el primero; este es el segundo — el
+            // reloj de vuelo del jinete se mantiene LLENO cada tick en
+            // UpdateEffects (el vuelo JAMÁS se agota, ni en el cliente
+            // ni en el server).
+            MountData.flightTimeMax = int.MaxValue;  // el reloj de vuelo: ENORME
+            MountData.runSpeed = 9f;                // la escoba + el 10 % de la carta v6.216 (abajo, en vivo)
             MountData.dashSpeed = 9f;               // la escoba (¡el SHIFT es de la casa!)
             MountData.acceleration = 0.16f;          // la escoba
             MountData.jumpHeight = 10;              // la escoba
@@ -218,73 +245,107 @@ namespace AethonMod.Content.Mounts
         {
             try
             {
-                // ══ (1) EL RELOJ DE SHIFT (LA CARTA: SE CONSERVA) ══
-                bool shift = Main.keyState.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftShift) ||
-                             Main.keyState.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.RightShift);
-                if (shift && mountedPlayer.whoAmI == Main.myPlayer)
+                // ══ (0) EL VUELO INFINITO (la carta v6.216) — la
+                //     renegociación por tick: el reloj de vuelo del
+                //     jinete se mantiene LLENO mientras la montura viva
+                //     (segundo seguro; el primero es el gancho de la
+                //     exención de fatiga). Sin esto, con el reloj vacío
+                //     la montura «se desactiva tras un tiempo» (la
+                //     queja exacta de la carta). ══
+                mountedPlayer.mount._flyTime = int.MaxValue;
+                if (mountedPlayer.mount._fatigue > 0)
+                    mountedPlayer.mount._fatigue = 0;
+
+                // ══ (0b) EL +10 % DE VELOCIDAD (la carta v6.216: «dale
+                //     a la montura un poco mas de velocidad, tal vez un
+                //     10% mas de velocidad») — los topes de la casa se
+                //     suben EN VIVO sobre los de la escoba: correr 9,9
+                //     y dash 9,9 (la escoba: 9/9). ══
+                if (mountedPlayer.mount._data != null)
                 {
-                    ShiftPresionado++;
-                    // EL DASH CORTO salta EN EL PRESSION (una vez por presión)
-                    if (ShiftPresionado == 1) DashCorto = DASH_CORTO_TICKS;
-                    // ══ (2) EL VUELO DE DASH: a los 2 s sostenidos ══
-                    if (ShiftPresionado >= 120 && !VueloDash &&
-                        mountedPlayer.statMana > 0)
-                    {
-                        VueloDash = true;
-                        Terraria.Audio.SoundEngine.PlaySound(SoundID.Item92.WithVolumeScale(0.6f),
-                            mountedPlayer.Center);
-                    }
-                }
-                else
-                {
-                    // SOLTÓ SHIFT: el reloj muere y el vuelo se apaga
-                    ShiftPresionado = 0;
-                    VueloDash = false;
+                    mountedPlayer.mount._data.runSpeed = 9.9f;
+                    mountedPlayer.mount._data.dashSpeed = 9.9f;
                 }
 
-                // ══ (3) EL VUELO SOSTENIDO (5 de maná por segundo) ══
-                if (VueloDash)
+                // ══ (1) EL DASH DE DOBLE-TAP WASD (la carta v6.216) ══
+                // Si el jugador TOCA DOS VECES la misma dirección dentro
+                // de la ventana (~0,29 s), el dash nace hacia allá — el
+                // pago es UNA vez (200 maná), nada de gasto continuo.
+                if (mountedPlayer.whoAmI == Main.myPlayer && !Main.dedServ)
                 {
-                    // EL PAGO: 5 maná/s — repartido por tick (5/60)
-                    mountedPlayer.manaRegenDelay = 30;
-                    float consumo = MANA_POR_TICK;
-                    // cada 60 ticks exactos se descuenta el entero acumulado
-                    _deudaMana += consumo;
-                    if (_deudaMana >= 1f)
+                    int ahora = (int)Main.GameUpdateCount;
+                    // LOS GATILLOS DE MOVIMIENTO del jugador (W/A/S/D — y
+                    // las flechas: el mismo gatillo; respetan su re-mapeo)
+                    bool[] gatillo = new bool[4];
+                    gatillo[0] = Terraria.GameInput.PlayerInput.Triggers.Current.Up;
+                    gatillo[1] = Terraria.GameInput.PlayerInput.Triggers.Current.Left;
+                    gatillo[2] = Terraria.GameInput.PlayerInput.Triggers.Current.Down;
+                    gatillo[3] = Terraria.GameInput.PlayerInput.Triggers.Current.Right;
+                    for (int dir = 0; dir < 4; dir++)
                     {
-                        int pago = (int)_deudaMana;
-                        _deudaMana -= pago;
-                        mountedPlayer.statMana = System.Math.Max(0, mountedPlayer.statMana - pago);
-                        if (mountedPlayer.statMana == 0)
+                        // EL FLANCO: la tecla SE ACABA DE PRESENTAR (tap)
+                        if (gatillo[dir] && !_tapAntes[dir])
                         {
-                            VueloDash = false;   // SIN MANÁ NO HAY VUELO (la carta)
-                            Terraria.Audio.SoundEngine.PlaySound(SoundID.MaxMana, mountedPlayer.Center);
+                            if (_ultimoTap[dir] > 0 && ahora - _ultimoTap[dir] <= (int)(TAP_VENTANA * 60.0))
+                            {
+                                // ¡DOBLE-TAP! (la carta: «tocando 2 veces el
+                                // boton para la direccion que quieres que
+                                // vaya la montura»)
+                                if (!VueloDash && DashCorto <= 0 &&
+                                    mountedPlayer.statMana >= MANA_ACTIVACION)
+                                {
+                                    // EL PAGO ÚNICO (la carta: 200 UNA vez
+                                    // por activación, luego nada hasta la
+                                    // próxima)
+                                    mountedPlayer.statMana -= MANA_ACTIVACION;
+                                    mountedPlayer.manaRegenDelay = 60;
+                                    VueloDash = true;
+                                    DashRumbo = dir;
+                                    DashCorto = DASH_CORTO_TICKS;
+                                    Terraria.Audio.SoundEngine.PlaySound(
+                                        SoundID.Item92.WithVolumeScale(0.6f), mountedPlayer.Center);
+                                }
+                                _ultimoTap[dir] = 0;   // el triple-tap no re-dispara
+                            }
+                            else
+                                _ultimoTap[dir] = ahora;
                         }
-                    }
-                    // LA VELOCIDAD CONSTANTE del vuelo (en el rumbo que lleva)
-                    Vector2 v = mountedPlayer.velocity;
-                    if (v.LengthSquared() > 0.01f)
-                    {
-                        v = Vector2.Normalize(v) * VEL_VUELO;
-                        mountedPlayer.velocity = v;
-                    }
-                    // EL MANÁ QUE SE VE: el destello azul de la casa cada segundo
-                    if (mountedPlayer.whoAmI == Main.myPlayer && Main.GameUpdateCount % 60 == 0 && !Main.dedServ)
-                    {
-                        var d = Dust.NewDustPerfect(mountedPlayer.Center + new Vector2(0f, -30f),
-                            DustID.ManaRegeneration, new Vector2(0f, -1.2f), 0, new Color(120, 180, 255), 0.8f);
-                        d.noGravity = true;
+                        _tapAntes[dir] = gatillo[dir];
                     }
                 }
-                // ══ (4) EL DASH CORTO (la embestida que se apaga) ══
-                else if (DashCorto > 0)
+
+                // ══ (2) EL VUELO DE DASH (sin maná continuo — la carta:
+                //     «ya luego que no gaste mas mana hasta que no se
+                //     vuelva a activar el Dash») ══
+                if (VueloDash)
                 {
-                    DashCorto--;
-                    // el impulso decae suave (no un frenazo en seco)
-                    float f = DashCorto / (float)DASH_CORTO_TICKS;
-                    Vector2 rumbo = mountedPlayer.velocity;
-                    if (rumbo.LengthSquared() > 0.01f)
-                        mountedPlayer.velocity = Vector2.Normalize(rumbo) * (VEL_DASH * (0.45f + 0.55f * f));
+                    // EL RUMBO FIJO del dash (la dirección del doble-tap:
+                    // W arriba, A izquierda, S abajo, D derecha)
+                    Vector2 rumbo = DashRumbo switch
+                    {
+                        0 => -Vector2.UnitY,
+                        1 => -Vector2.UnitX,
+                        2 => Vector2.UnitY,
+                        _ => Vector2.UnitX
+                    };
+                    // LA EMBESTIDA: arranca a VEL_DASH y decae suave hasta
+                    // el vuelo sostenido (VEL_VUELO) — sin frenazo en seco
+                    float f = DashCorto > 0 ? DashCorto / (float)DASH_CORTO_TICKS : 0f;
+                    if (DashCorto > 0) DashCorto--;
+                    mountedPlayer.velocity = rumbo * MathHelper.Lerp(VEL_VUELO, VEL_DASH, f);
+                    // EL RUMBO SE SUELTA cuando el jugador aprieta una
+                    // dirección CONTRARIA (o toca otra vez el doble-tap):
+                    // el dash obedece mientras no lo peleen
+                    bool arriba = Terraria.GameInput.PlayerInput.Triggers.Current.Up;
+                    bool abajo = Terraria.GameInput.PlayerInput.Triggers.Current.Down;
+                    bool izq = Terraria.GameInput.PlayerInput.Triggers.Current.Left;
+                    bool der = Terraria.GameInput.PlayerInput.Triggers.Current.Right;
+                    if (DashRumbo == 0 && abajo || DashRumbo == 2 && arriba ||
+                        DashRumbo == 1 && der || DashRumbo == 3 && izq)
+                    {
+                        VueloDash = false;
+                        DashRumbo = -1;
+                    }
                 }
 
                 // ══ (5) EL RASTRO DEL DESTELLO (las posiciones para los
@@ -300,8 +361,10 @@ namespace AethonMod.Content.Mounts
                         Rastro[0] = mountedPlayer.Center;
                     }
 
-                    // EL POLVO BRILLANTE: pequeñas ESTRELLITAS DE 4 PUNTAS
-                    // (la carta v6.211 — el rastro del destello de luz)
+                    // EL POLVO BRILLANTE — v6.216 (la carta: «la montura
+                    // al moverse tiene particulas amarillas, deben ser
+                    // entre moradas y blancas»): estrellitas de 4 puntas
+                    // que ALTERNAN entre VIOLETA y BLANCO (mitad y mitad)
                     float vel = mountedPlayer.velocity.Length();
                     bool volando = VueloDash || DashCorto > 0;
                     Vector2 detras = vel > 0.01f
@@ -313,14 +376,22 @@ namespace AethonMod.Content.Mounts
                         {
                             Vector2 pos = mountedPlayer.Center + detras * 26f +
                                 new Vector2(Main.rand.NextFloat(-14f, 14f), Main.rand.NextFloat(-18f, 18f));
-                            var d = Dust.NewDustPerfect(pos, DustID.Enchanted_Gold,
+                            bool blanca = Main.rand.NextBool();   // mitad moradas, mitad blancas
+                            var d = Dust.NewDustPerfect(pos,
+                                blanca ? DustID.AncientLight : DustID.Enchanted_Pink,
                                 detras * Main.rand.NextFloat(0.5f, 1.6f) + new Vector2(0f, -0.4f),
-                                0, new Color(255, 236, 170), Main.rand.NextFloat(0.7f, 1.2f));
+                                0,
+                                blanca ? new Color(255, 252, 244) : new Color(196, 130, 255),
+                                Main.rand.NextFloat(0.7f, 1.2f));
                             d.noGravity = true;
                             d.fadeIn = 1.3f;   // la estrellita CRECE al morir (el polvo brillante)
                         }
-                        // LAS PARTÍCULAS BLANCAS DEL DASH: se deslizan hacia
-                        // atrás MUY RÁPIDO (la carta) — solo en dash/vuelo
+                        // LAS PARTÍCULAS DEL DASH (la carta v6.216:
+                        // «cuando haga el Dash necesita particulas que
+                        // reflejen su velocidad de movimiento»): MOTES
+                        // VIOLETAS Y BLANCOS que se disparan hacia ATRÁS
+                        // a la velocidad del vuelo — el ojo lee la
+                        // ESTELA DE VELOCIDAD del destello
                         if (volando)
                         {
                             int nRapidas = 3;
@@ -328,34 +399,27 @@ namespace AethonMod.Content.Mounts
                             {
                                 Vector2 pos = mountedPlayer.Center +
                                     new Vector2(Main.rand.NextFloat(-22f, 22f), Main.rand.NextFloat(-26f, 26f));
-                                var d = Dust.NewDustPerfect(pos, DustID.AncientLight,
-                                    -mountedPlayer.velocity * 0.55f + detras * Main.rand.NextFloat(4f, 9f),
-                                    0, new Color(255, 252, 244), 0.65f);
+                                bool blancaR = Main.rand.NextBool();
+                                // LA ESTELA: salen a CONTRA-VELOZ — la
+                                // velocidad del jinete ES el efecto
+                                var d = Dust.NewDustPerfect(pos,
+                                    blancaR ? DustID.AncientLight : DustID.Enchanted_Pink,
+                                    -mountedPlayer.velocity * (0.55f + 0.30f * Main.rand.NextFloat()) + detras * Main.rand.NextFloat(4f, 9f),
+                                    0,
+                                    blancaR ? new Color(255, 252, 244) : new Color(190, 120, 255),
+                                    0.65f);
                                 d.noGravity = true;
                             }
                         }
                     }
 
-                    // ══ (6) LOS BRILLITOS DE SOLES RÚNICOS (la carta
-                    //     v6.215: «con brillitos de soles rúnicos») — el
-                    //     sello solar pequeño de la casa estampándose y
-                    //     apagándose alrededor del destello. v6.215-b: SOLO
-                    //     se ANOTAN aquí (posiciones y nacimiento —
-                    //     simulación); EL DIBUJO vive en DrawPlayer junto
-                    //     al destello (SelloSolar llena el BÚFER de la
-                    //     casa: llamarlo desde UpdateEffects violaría el
-                    //     contrato del lote cada tick en el cliente). ══
-                    if (mountedPlayer.whoAmI == Main.myPlayer &&
-                        (Main.GameUpdateCount % 22 == 0 || volando && Main.GameUpdateCount % 9 == 0))
-                    {
-                        Soles.Add((mountedPlayer.Center + new Vector2(
-                            Main.rand.NextFloat(-30f, 30f), Main.rand.NextFloat(-30f, 30f)),
-                            Main.GlobalTimeWrappedHourly));
-                    }
-                    for (int s = Soles.Count - 1; s >= 0; s--)
-                    {
-                        if (Main.GlobalTimeWrappedHourly - Soles[s].inicio > 0.55f) Soles.RemoveAt(s);
-                    }
+                    // ══ (6) LOS ANILLOS DE SOLES RÚNICOS — la carta
+                    //     v6.216: los soles SUELTOS («pequeñas explosiones
+                    //     o apariciones donde salen circulos runicos, eso
+                    //     quitalo») se RETIRAN: los soles rúnicos viven
+                    //     ahora en LOS DOS ANILLOS VERTICALES SIMÉTRICOS
+                    //     que giran alrededor del destello (los dibuja
+                    //     DrawPlayer con el cuerpo — véase AndarEstelarPlayer). ══
 
                     // ══ (7) LA LUZ DEL DESTELLO (la misma de la mascota:
                     //     1.35/1.15/0.78 — el rango de un antorcha solar) ══
@@ -366,20 +430,15 @@ namespace AethonMod.Content.Mounts
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarMount", exRegistro); }
         }
 
-        private static float _deudaMana;
-        /// <summary>v6.215 — LAS NOTAS DE LOS SOLES RÚNICOS (posiciones y nacimiento);
-        /// las dibuja DrawPlayer con el destello (la simulación no dibuja).</summary>
-        public static readonly List<(Vector2 pos, float inicio)> Soles = new List<(Vector2, float)>();
-
         public override void Dismount(Player mountedPlayer, ref bool skipDust)
         {
             // AL BAJAR: el dash muere con la montura
             VueloDash = false;
             DashCorto = 0;
-            ShiftPresionado = 0;
-            _deudaMana = 0f;
+            DashRumbo = -1;
+            Array.Clear(_ultimoTap, 0, _ultimoTap.Length);
+            Array.Clear(_tapAntes, 0, _tapAntes.Length);
             Array.Clear(Rastro, 0, Rastro.Length);
-            Soles.Clear();
         }
     }
 
@@ -405,7 +464,16 @@ namespace AethonMod.Content.Mounts
             // LA POTENCIA vive en AndarEstelarPlayer (el +10 % a TODO:
             // grimorio, minions y armas) — el buff solo EXISTE.
             player.GetModPlayer<AndarEstelarPlayer>().Andando = true;
+            // (v6.216-sonda: la primera vez, un aviso de que EL CAMINO corre)
+            if (player.whoAmI == Main.myPlayer && !_buffUpdateVisto)
+            {
+                _buffUpdateVisto = true;
+                global::AethonMod.Content.Systems.RegistroSistema.Aviso(
+                    "el Update del buff del jinete corrió (whoAmI=" + player.whoAmI + ")");
+            }
         }
+
+        private static bool _buffUpdateVisto;
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -489,6 +557,10 @@ namespace AethonMod.Content.Mounts
         public bool Andando;
         /// <summary>La Presencia Estelar del aliado (+10 % sin cerradura).</summary>
         public bool Presenciado;
+        /// <summary>(v6.216-sonda) ¿El reparto de la Presencia corrió al menos una vez?</summary>
+        internal static bool PresenciaRepartidaSonda;
+        /// <summary>(v6.216-sonda) Contador de repartos para la primera traza.</summary>
+        internal static int TickSondaPresencia;
 
         /// <summary>v6.215 — ¿ESTE jugador cabalga el destello? El dibujo NO
         /// puede depender del orden del tick: mount.Active lo sabe SIEMPRE
@@ -498,20 +570,16 @@ namespace AethonMod.Content.Mounts
             => p != null && p.mount.Active &&
                p.mount.Type == ModContent.MountType<AndarEstelarMount>();
 
-        // ── EL LIBRO EN MODO MONTURA (la nueva animación de la carta:
-        //    «rodeando al jugador o a veces quedándose cerca a su lado»).
-        //    El PUESTO se calcula AQUÍ (la lógica es del jugador); el
-        //    DIBUJO vive en la capa GrimorioMonturaLayer (debajo). ──
-        internal double _libroAngulo;
-        internal int _libroModo;              // 0 rodea · 1 al lado
-        internal int _libroReloj;
+        // ── (v6.216 — LA CARTA: «el grimorio no entra en modo montura,
+        //    pero esta bien asi […] si hay codigo del grimorio del
+        //    eterno en modo montura quitalo que no es necesario»: LA
+        //    CAPA DEL LIBRO Y SU RELOJ SE RETIRAN — montado, el jinete
+        //    ES el destello, sin su libro.) ──
 
         public override void ResetEffects()
         {
-            bool antes = Andando;
             Andando = false;
             Presenciado = false;
-            if (antes) { _libroAngulo = 0; _libroModo = 0; _libroReloj = 0; }
         }
 
         // ── LA CERRADURA DE ARMAS (la carta: «solo puede usar el Grimorio
@@ -519,7 +587,9 @@ namespace AethonMod.Content.Mounts
         //    con Zenith en su nombre») ──
         public override bool CanUseItem(Item item)
         {
-            if (!Andando) return true;
+            // LA PUERTA (v6.216): como el reparto — Andando O Montado (la
+            // pregunta del dibujo, que no depende del orden de ganchos)
+            if (!(Andando || Montado(Player))) return true;
             // EL GRIMORIO DEL ETERNO: siempre
             if (item.type == ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>())
                 return true;
@@ -534,22 +604,27 @@ namespace AethonMod.Content.Mounts
         // ── LA POTENCIA: +10 % A TODO (jinete y presenciado — la carta) ──
         public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Andando || Presenciado) modifiers.FinalDamage *= 1.10f;
+            if (Andando || Presenciado || Montado(Player)) modifiers.FinalDamage *= 1.10f;   // v6.216: la puerta canónica también aquí
         }
 
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Andando || Presenciado) modifiers.FinalDamage *= 1.10f;
+            if (Andando || Presenciado || Montado(Player)) modifiers.FinalDamage *= 1.10f;   // v6.216: la puerta canónica también aquí
         }
 
         // ── LA PRESENCIA ESTELAR: cada medio segundo, los aliados y los
         //    NPC no hostiles a 62,5 tiles (1250 px) la reciben (la carta) ──
         public override void PreUpdate()
         {
-            if (!Andando) return;
+            // LA PUERTA (v6.216): el reparto ya no depende SOLO de Andando
+            // (el flag del buff, que el orden de ganchos puede dejar en
+            // false un frame): MONTADO es la pregunta del dibujo — mount
+            // .Active lo sabe SIEMPRE. Juntos no se escapa ninguno.
+            if (!(Andando || Montado(Player))) return;
             if (Main.netMode == NetmodeID.MultiplayerClient) return;   // solo la autoridad reparte
             if (Main.GameUpdateCount % 30 != 0) return;
-
+            try
+            {
             int buffPresencia = ModContent.BuffType<PresenciaEstelarBuff>();
             int duracion = 90;   // 1,5 s: se renueva mientras estén cerca
             // LOS JUGADORES AMIGOS (no uno mismo — el jinete tiene el suyo)
@@ -557,8 +632,25 @@ namespace AethonMod.Content.Mounts
             {
                 Player otro = Main.player[i];
                 if (i == Player.whoAmI || otro == null || !otro.active || otro.dead) continue;
+                // EL CERROJO DEL SERVER (v6.216): un jugador que NUNCA pasó
+                // por el cliente puede traer sus arreglos de buff VACÍOS
+                // (largo 0 — AddBuff toca buffImmune[type] Y buffType[n],
+                // y muere con IndexOutOfRange). Solo se reparte a quien
+                // tiene los arreglos SANOS (el juego los llena al crear
+                // al jugador de verdad). QUIET: en el server el anuncio de
+                // texto flotante toca la tipografía del cliente — no hay.
+                if (otro.buffType == null || otro.buffType.Length == 0) continue;
+                if (otro.buffImmune == null || otro.buffImmune.Length <= buffPresencia) continue;
                 if (Vector2.DistanceSquared(otro.Center, Player.Center) > 1250f * 1250f) continue;
-                otro.AddBuff(buffPresencia, duracion);
+                otro.AddBuff(buffPresencia, duracion, quiet: true);
+                // (v6.216-sonda: la traza del reparto — la primera vez)
+                if (!PresenciaRepartidaSonda && ++TickSondaPresencia > 5)
+                {
+                    PresenciaRepartidaSonda = true;
+                    global::AethonMod.Content.Systems.RegistroSistema.Aviso(
+                        "el reparto de la Presencia corrió: AddBuff al jugador " + i
+                        + " (dist=" + (int)Vector2.Distance(otro.Center, Player.Center) + ")");
+                }
             }
             // LOS NPC NO HOSTILES (la carta: pueblo y bestias tranquilas)
             for (int i = 0; i < Main.maxNPCs; i++)
@@ -571,21 +663,14 @@ namespace AethonMod.Content.Mounts
                 if (Vector2.DistanceSquared(n.Center, Player.Center) > 1250f * 1250f) continue;
                 n.AddBuff(buffPresencia, duracion);
             }
-        }
-
-        // ── EL RELOJ DEL LIBRO (el puesto lo dibuja la capa) ──
-        public override void PostUpdate()
-        {
-            if (!Andando || Main.dedServ) return;
-            try
-            {
-                _libroReloj++;
-                if (_libroReloj % 240 == 0)   // cada 4 s cambia el ánimo del libro
-                    _libroModo = Main.rand.Next(2);
-                _libroAngulo += _libroModo == 0 ? 0.055 : 0.012;
             }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarPlayer", exRegistro); }
+            catch (System.Exception exPresencia)
+            {
+                // el fallo se REGISTRA con la trama del MOD (la casa):
+                // sin este try/catch, PlayerLoader se lo traga inlined y
+                // el arnés no sabe de dónde vino.
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("PresenciaEstelar", exPresencia);
+            }
         }
 
         // ════════════════════════════════════════════════════════════
@@ -628,9 +713,8 @@ namespace AethonMod.Content.Mounts
                 {
                     var capa = capas[i];
                     if (capa == null) continue;
-                    // EL LIBRO DEL GRIMORIO EN MODO MONTURA SE DIBUJA
-                    // (la carta): el grimorio acompaña al jinete.
-                    if (capa is GrimorioMonturaLayer) continue;
+                    // (v6.216: la excepción de la capa del libro se RETIRÓ
+                    //  — la carta: «quitalo que no es necesario»)
                     capa.Hide();
                 }
             }
@@ -669,18 +753,57 @@ namespace AethonMod.Content.Mounts
                     DestelloAethon.Dibujar(Player.Center, t, inclinacion, estiro, animo,
                         1f, 1f, 1f, AndarEstelarMount.Rastro, velocidad);
 
-                    // LOS BRILLITOS DE SOLES RÚNICOS (la carta): el sello
-                    // solar pequeño estampándose y apagándose alrededor del
-                    // destello — se dibujan AQUÍ, en el mismo lote aditivo
-                    // del cuerpo (v6.215-b: antes vivían en UpdateEffects y
-                    // tocaban el búfer de dibujo desde la simulación).
-                    foreach (var sol in AndarEstelarMount.Soles)
+                    // ══ LOS DOS ANILLOS DE SOLES RÚNICOS (la carta
+                    //    v6.216: «la montura tendra anillos de soles
+                    //    runicos girando a su alrededor, tendra 2 uno
+                    //    vertical hacia la isquierda y otro vertical
+                    //    hacia la derecha ambos completamente
+                    //    simetricos») — lo que DISTINGUE a la montura
+                    //    de la mascota (el destello es el mismo).
+                    //    Cada anillo es una ELIPSE VERTICAL (de canto:
+                    //    se ve como un aro que ENVUELVE al destello —
+                    //    los soles lejanos se achican y apagan, los
+                    //    cercanos crecen y brillan: PROFUNDIDAD, no un
+                    //    círculo plano pegado a la pantalla). El de la
+                    //    IZQUIERDA gira al CONTRARIO del de la derecha:
+                    //    completamente simétricos. ══
+                    for (int anillo = 0; anillo < 2; anillo++)
                     {
-                        float edad = t - sol.inicio;
-                        if (edad <= 0f || edad > 0.55f) continue;
-                        SigiloLib.SelloSolar(sol.pos, 10f + 14f * edad, t,
-                            (int)(sol.inicio * 97f),
-                            alpha: 0.55f * (1f - edad / 0.55f), giro: 0.55f);
+                        // EL COSTADO: izquierda (−1) o derecha (+1)
+                        float lado = anillo == 0 ? -1f : 1f;
+                        // LA ELIPSE VERTICAL: eje X corto (el aro está de
+                        // canto), eje Y largo — desplazada a su costado
+                        float rx = 30f;                    // el grosor del aro visto de canto
+                        float ry = 78f;                    // la altura del aro
+                        float cx = Player.Center.X + lado * 26f;   // el centro, a su costado
+                        float cy = Player.Center.Y;
+                        // EL GIRO CONTRARIO (simetría): el izq −0.45, el der +0.45
+                        float w = lado * 0.45f;
+                        float fase = anillo == 0 ? 0f : MathHelper.Pi;  // arrancan ESPEJADOS
+                        int nSoles = 8;                    // soles por anillo
+                        for (int i = 0; i < nSoles; i++)
+                        {
+                            float ang = t * w + fase + i * MathHelper.TwoPi / nSoles;
+                            // LA POSICIÓN en la elipse
+                            Vector2 p = new Vector2(
+                                cx + MathF.Cos(ang) * rx,
+                                cy + MathF.Sin(ang) * ry);
+                            // LA PROFUNDIDAD: sin(ang) es «delante» (>0)
+                            // o «detrás» (<0) — el sol lejano SE ACHICA
+                            // y SE APAGA (el aro ENVUELVE al destello)
+                            float prof = MathF.Sin(ang);            // −1 detrás · +1 delante
+                            float esc = 0.45f + 0.55f * (0.5f + 0.5f * prof);
+                            float alfa = 0.35f + 0.45f * (0.5f + 0.5f * prof);
+                            // EL SOL RÚNICO pequeño de la casa (SelloSolar
+                            // con semilla estable — el mismo de siempre)
+                            try
+                            {
+                                SigiloLib.SelloSolar(p, 7f * esc + 3f, t,
+                                    (int)(t * 30f) + i * 97 + anillo * 891,
+                                    alpha: alfa, giro: 0.55f);
+                            }
+                            catch { /* un sol no tumba al anillo */ }
+                        }
                     }
 
                     VFXCore.FlushAdditive(null, false);   // el lote del pase YA está cerrado
@@ -690,72 +813,6 @@ namespace AethonMod.Content.Mounts
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarPlayer", exRegistro); }
-        }
-    }
-
-    // ════════════════════════════════════════════════════════════════
-    //  EL GRIMORIO EN MODO MONTURA — el libro que RODEA al jinete o
-    //  se queda a su lado (la carta), dibujado como DrawData del
-    //  jugador (el camino oficial — como GrimorioFlotante, su hermano
-    //  del suelo). Va en AfterParent(MountFront): flota POR ENCIMA del
-    //  destello.
-    // ════════════════════════════════════════════════════════════════
-    public class GrimorioMonturaLayer : PlayerDrawLayer
-    {
-        private static Microsoft.Xna.Framework.Graphics.Texture2D _libro;
-
-        public override Position GetDefaultPosition()
-            => new AfterParent(PlayerDrawLayers.MountFront);
-
-        public override bool GetDefaultVisibility(PlayerDrawSet drawInfo)
-        {
-            Player p = drawInfo.drawPlayer;
-            if (p == null || !p.active || p.dead || p.stoned) return false;
-            return p.GetModPlayer<AndarEstelarPlayer>().Andando || AndarEstelarPlayer.Montado(p);
-        }
-
-        protected override void Draw(ref PlayerDrawSet drawInfo)
-        {
-            Player p = drawInfo.drawPlayer;
-            var mp = p.GetModPlayer<AndarEstelarPlayer>();
-            float t = Main.GlobalTimeWrappedHourly + p.whoAmI * 1.7f;
-
-            // EL PUESTO: rodeando (elipse 60×43) o al lado (flotando)
-            Vector2 puesto;
-            if (mp._libroModo == 0)
-                puesto = p.Center + new Vector2(MathF.Cos((float)mp._libroAngulo),
-                    MathF.Sin((float)mp._libroAngulo) * 0.72f) * 60f;
-            else
-                puesto = p.Center + new Vector2(p.direction * 46f,
-                    -10f + MathF.Sin(mp._libroReloj * 0.08f) * 7f);
-            puesto += new Vector2(0f, p.gfxOffY);
-
-            try
-            {
-                if (_libro == null)
-                    _libro = ModContent.Request<Microsoft.Xna.Framework.Graphics.Texture2D>(
-                        "AethonMod/Content/Weapons/GrimorioHambrientoNervioso").Value;
-
-                Vector2 pos = puesto - Main.screenPosition;
-                var orig = _libro.Size() * 0.5f;
-                float esc = 0.9f;
-                float dirX = p.direction == 1 ? 1f : -1f;
-                float tilt = 0.10f * MathF.Sin(t * 0.9f);
-
-                // EL HALO del libro (la casa: el mismo del GrimorioFlotante)
-                var glow = VFXCore.SoftGlow;
-                var origG = glow.Size() * 0.5f;
-                drawInfo.DrawDataCache.Add(new DrawData(
-                    glow, pos, null, new Color(150, 90, 220) * 0.30f, 0f,
-                    origG, 1.1f, SpriteEffects.None, 0f));
-
-                // EL LIBRO (el sprite del Nervioso — la misma fuente del Eterno)
-                drawInfo.DrawDataCache.Add(new DrawData(
-                    _libro, pos, null, Color.White, tilt, orig,
-                    esc * dirX, SpriteEffects.None, 0f));
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioMonturaLayer", exRegistro); }
         }
     }
 
