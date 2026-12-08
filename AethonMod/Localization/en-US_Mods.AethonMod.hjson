@@ -2122,7 +2122,7 @@ Items: {
 
 	AndarEstelarItem: {
 		DisplayName: Stellar Stride
-		Tooltip: when you reach this level you stop being what you were before and become something else, losing what made you human. What are you?
+		Tooltip: When you reach this level you stop being what you were before and become something more, losing what made you human. What are you now?
 		Entregado: The nine-pointed cardinal star descends to your inventory — the Stellar Stride is yours.
 	}
 
@@ -4320,12 +4320,12 @@ Buffs: {
 	// ═══ v6.211 — THE STELLAR STRIDE MOUNT (the letter) ═══
 	AndarEstelarBuff: {
 		DisplayName: Stellar Stride
-		Description: at this point you are only energy
+		Description: At this point you are only Energy
 	}
 
 	PresenciaEstelarBuff: {
 		DisplayName: Stellar Presence
-		Description: you stand before something not human
+		Description: You stand before something not Human, but Friendly
 	}
 
 	FragmentoSupernovaBuff: {

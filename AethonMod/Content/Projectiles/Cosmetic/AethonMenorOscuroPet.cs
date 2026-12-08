@@ -196,35 +196,34 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 // EL MISMO LATIDO del hermano (su compás compartido).
                 float latido = 0.84f + 0.16f * MathF.Sin(t * 1.6f);
 
-                // === 0. EL CUERPO NEGRO + LOS AGUJEROS (LOTE ALFA — lo
-                //     que el aditivo NO puede dibujar: OSCURECER). Tres
-                //     capas apiladas de (20,8,30) hacen el centro NEGRO
-                //     de verdad; en el lote aditivo de abajo le ponemos
-                //     el RIM morado para que se lea sobre cualquier
-                //     fondo (lección v6.50.66: negro puro sin rim =
-                //     invisible de noche). ===
+                // === 0. EL CUERPO NEGRO — v6.216 (la carta: «el destello
+                //     oscuro tiene circulos planos, esto esta mal, nada
+                //     de circulos planos»). LOS DISCOS Y LOS RIMS
+                //     ANULARES SE RETIRAN: el cuerpo negro pasa al lote
+                //     alfa como UNA ESTRELLA OSCURA DE RAYOS — un núcleo
+                //     pequeño y 8 RAYOS ALARGADOS que GIRAN (la sombra
+                //     del destello de luz: lo contrario de un círculo
+                //     plano, la misma silueta de rayos de su hermano).
+                //     Tres capas apiladas hacen el negro NEGRO de verdad
+                //     (lección v6.50.66) y el rim morado de abajo hace
+                //     que se lea de noche. ===
                 float nucleo = 130f * latido * S;
                 VFXCore.Begin();
-                VFXCore.Quad(c, NucleoNegro * 0.40f, new Vector2(nucleo * 2.85f, nucleo * 2.85f));
-                VFXCore.Quad(c, NucleoNegro * 0.65f, new Vector2(nucleo * 1.5f, nucleo * 1.5f));
-                VFXCore.Quad(c, new Color(14, 5, 22, 255) * 0.92f, new Vector2(nucleo * 0.8f, nucleo * 0.8f));
-
-                // LOS 2 MINI AGUJEROS NEGROS (idea 15): discos negros
-                // apilados — radios orbitales 30/38 px, GIRO CONTRARIO
-                // entre sí. (Sus rims y brillos van al lote aditivo.)
-                Vector2[] agujeros = new Vector2[2];
-                float[] tamAgujero = new float[2];
-                for (int h = 0; h < 2; h++)
+                // EL NÚCLEO ALFA (pequeño — ya no es un disco gigante)
+                VFXCore.Quad(c, new Color(14, 5, 22, 255) * 0.92f,
+                    new Vector2(nucleo * 0.62f, nucleo * 0.62f));
+                // LOS 8 RAYOS OSCUROS (el cuerpo de la estrella): largos,
+                //    finos y GIRANDO al revés que la rueda de arriba —
+                //    la silueta de un destello, no un plato
+                for (int i = 0; i < 8; i++)
                 {
-                    float radio = h == 0 ? 30f : 38f;
-                    float w = h == 0 ? 0.85f : -1.25f;              // el giro contrario
-                    float ang = t * w + (h == 0 ? 0f : MathHelper.Pi);
-                    agujeros[h] = c + new Vector2(MathF.Cos(ang) * radio, MathF.Sin(ang) * radio * 0.8f);
-                    tamAgujero[h] = (h == 0 ? 6.5f : 8f) * (0.9f + 0.1f * MathF.Sin(t * 3f + h * 2.1f));
-                    VFXCore.Quad(agujeros[h], new Color(6, 2, 10, 255) * 0.55f,
-                        new Vector2(tamAgujero[h] * 2.6f, tamAgujero[h] * 2.6f));
-                    VFXCore.Quad(agujeros[h], new Color(10, 4, 16, 255) * 0.92f,
-                        new Vector2(tamAgujero[h] * 1.6f, tamAgujero[h] * 1.6f));
+                    float ang = -t * 0.14f + i * MathHelper.TwoPi / 8f;
+                    float largo = (nucleo * 2.1f) *
+                        (0.72f + 0.28f * MathF.Sin(t * 1.7f + i * 1.3f));   // respira
+                    float ancho = nucleo * 0.30f * (0.85f + 0.15f * MathF.Sin(t * 2.2f + i));
+                    VFXCore.Quad(c + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (largo * 0.5f),
+                        new Color(10, 4, 16, 255) * 0.88f,
+                        new Vector2(largo, ancho), ang, VFXCore.SoftGlow);
                 }
                 VFXCore.FlushAlpha();
 
@@ -299,27 +298,26 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                         new Vector2(20f * 0.8f * S, 20f * 0.8f * S), 0f, VFXCore.SoftGlow);
                 }
 
-                // === 6. EL RIM DEL NÚCLEO + EL CORAZÓN MORADO — el espejo
-                //     del corazón DORADO del claro: un Ring morado fino al
-                //     borde del disco negro (para que el agujero EXISTA en
-                //     la noche) y su alma morada al 0.42× ===
-                VFXCore.Quad(c, HaloMorado * 0.5f, VFXCore.RingQuadSize(nucleo * 0.5f), 0f, VFXCore.Ring);
+                // === 6. EL RIM DE LOS RAYOS + EL CORAZÓN MORADO — v6.216:
+                //     sin anillos planos. El rim morado (para que la
+                //     sombra EXISTA en la noche) sigue cada RAYO de la
+                //     estrella oscura (el mismo giro del cuerpo alfa), y
+                //     su alma morada late al 0.42× en el centro ===
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = -t * 0.14f + i * MathHelper.TwoPi / 8f;
+                    float largo = (nucleo * 2.1f) *
+                        (0.72f + 0.28f * MathF.Sin(t * 1.7f + i * 1.3f));
+                    // EL RIM del rayo (borde morado fino — el contorno
+                    // de la estrella oscura, nada de aros)
+                    VFXCore.Quad(c + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (largo * 0.5f),
+                        HaloMorado * 0.30f,
+                        new Vector2(largo * 0.80f, nucleo * 0.10f), ang, VFXCore.SoftGlow);
+                }
                 VFXCore.Quad(c, HaloMorado * 0.65f,
                     new Vector2(nucleo * 0.42f * 1.5f, nucleo * 0.42f * 1.5f), 0f, VFXCore.SoftGlow);
-                VFXCore.Quad(c, HaloMorado * 0.65f,
+                VFXCore.Quad(c, new Color(210, 170, 255, 255) * 0.30f,
                     new Vector2(nucleo * 0.42f * 0.8f, nucleo * 0.42f * 0.8f), 0f, VFXCore.SoftGlow);
-
-                // LOS RIMS DE LOS 2 AGUJEROS NEGROS: el borde morado fino
-                // + un glint violeta (la acreción chiquita).
-                for (int h = 0; h < 2; h++)
-                {
-                    VFXCore.Quad(agujeros[h], HaloMorado * 0.55f,
-                        VFXCore.RingQuadSize(tamAgujero[h] * 0.85f), 0f, VFXCore.Ring);
-                    VFXCore.Quad(agujeros[h], HaloMorado * 0.22f,
-                        new Vector2(tamAgujero[h] * 3.4f, tamAgujero[h] * 3.4f), 0f, VFXCore.SoftGlow);
-                    VFXCore.Quad(agujeros[h] + new Vector2(1.2f, -1.2f),
-                        new Color(196, 150, 255, 255) * 0.5f, new Vector2(1.8f, 1.8f));
-                }
 
                 if (VFXCore.QuadCount > 0)
                 {

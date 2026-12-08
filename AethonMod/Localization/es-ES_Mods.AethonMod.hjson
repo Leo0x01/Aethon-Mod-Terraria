@@ -2104,7 +2104,7 @@ Items: {
 
 	AndarEstelarItem: {
 		DisplayName: Andar Estelar
-		Tooltip: cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano, ¿Que eres?
+		Tooltip: Cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano ¿Que eres ahora?
 		Entregado: La estrella cardinal de 9 puntas desciende a tu inventario — el Andar Estelar es tuyo.
 	}
 
@@ -4304,12 +4304,12 @@ Buffs: {
 	// ═══ v6.211 — THE STELLAR STRIDE MOUNT (the letter) ═══
 	AndarEstelarBuff: {
 		DisplayName: Andar Estelar
-		Description: en este punto solo eres energía
+		Description: En este punto solo eres Energia
 	}
 
 	PresenciaEstelarBuff: {
 		DisplayName: Presencia Estelar
-		Description: te encuentras en frente de algo no humano
+		Description: Te encuentras en frente de algo no Humano, pero Amistoso
 	}
 
 	FragmentoSupernovaBuff: {
