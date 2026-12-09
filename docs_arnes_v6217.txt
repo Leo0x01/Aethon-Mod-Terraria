@@ -1,0 +1,76 @@
+═══════ BANCO vacio ═══════
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+[t=1.03s] v6.217 · VACÍO · Aethon Sellado: buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · Aethon Recuerdo (AethonBoss): buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · Aethon Recuerdo (Oscuro): buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · El Recuerdo Completo: buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · el testigo (limo azul): buffImmune[Quemadura del Vacío]=False · AddBuff(Quemadura, 300) FUE ACEPTADO (mal)
+[t=11.00s] v6.217 · VACÍO · Aethon Sellado: inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 52136000→52136000
+[t=11.00s] v6.217 · VACÍO · Aethon Recuerdo (AethonBoss): inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 2400000→2400000
+[t=11.00s] v6.217 · VACÍO · Aethon Recuerdo (Oscuro): inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 1400000→1400000
+[t=11.00s] v6.217 · VACÍO · El Recuerdo Completo: inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 3000000→3000000
+[t=11.00s] v6.217 · VACÍO · el testigo: ticks ardiendo=69 · con lifeRegen negativo=69 · vida mínima=4 · el ancla del aura viva 601 t de 601 · recorridos de su IA=21 · errores=0 
+
+═══════ BANCO mbanco ═══════
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+VIOLACIONES DEL LOTE: 8
+  SONDA de la v6.217 · el doble-toque no activó la embestida o el pago no es 200 (maná 20)
+  SONDA de la v6.217 · la embestida bloquea el mando: sigue el rumbo viejo tras pulsar la otra dirección
+  SONDA de la v6.217 · la embestida no acepta la diagonal
+  SONDA de la v6.217 · la embestida volvió a cobrar maná: 20
+  SONDA de la v6.217 · la embestida no se puede reactivar tras terminar (maná 20)
+  SONDA de la v6.217 · la segunda embestida cobró más de 200: 20
+  SONDA de la v6.217 · la órbita no gira: 0.000 rad/s
+  SONDA de la v6.217 · el movimiento durante/después de la embestida no es el esperado: 15 ticks fuera de ley
+registro de la casa: FALLOS=0 · AVISOS=0
+[t=0.67s] MBANCO v6.217: el muñeco se monta a 560 px de altura · montado=True · el arnés le fija la Y y deja el eje X al juego
+[t=1.00s] MBANCO v6.217: nacen 6 ojos del muñeco (proyectil 1204)
+[t=1.80s] v6.217 · EL DASH por el doble-toque de D (los gatillos del teclado del propio mod, t=100 y t=108): VueloDash=False · maná=20 (de 400) · rumbo=(-0.00, -1.00)
+[t=1.80s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · el doble-toque no activó la embestida o el pago no es 200 (maná 20)
+[t=1.87s] v6.217 · DURANTE la embestida se pulsa A (t=112): el rumbo pasa a (-0.00, -1.00)
+[t=1.87s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida bloquea el mando: sigue el rumbo viejo tras pulsar la otra dirección
+[t=1.93s] v6.217 · DURANTE la embestida se pulsa A+W (t=116): el rumbo pasa a (-0.00, -1.00)
+[t=1.93s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida no acepta la diagonal
+[t=2.67s] v6.217 · a t=160 (52 t tras nacer): la embestida ya terminó sola=True · maná=20
+[t=2.67s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida volvió a cobrar maná: 20
+[t=3.47s] v6.217 · LA REACTIVACIÓN (doble-toque D en t=200 y t=208, maná devuelto a 400 en t=196): VueloDash=False · maná=20
+[t=3.47s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida no se puede reactivar tras terminar (maná 20)
+[t=4.08s] v6.217 · a t=245 la segunda embestida terminó sola=True · maná=20
+[t=4.08s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la segunda embestida cobró más de 200: 20
+[t=8.03s] v6.217 · LOS OJOS CON LA MONTURA: 121 t, 6 ojos · el hueco mayor de la rueda: media 1.080 rad (62°, el justo sería 60°), máximo 1.080 · radios 39.8±0.8 px · giro 0.000 rad/s
+[t=8.03s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la órbita no gira: 0.000 rad/s
+[t=8.33s] v6.217 · el muñeco se baja (Dismount): montado=False
+[t=12.03s] v6.217 · LOS OJOS A PIE (contraste: el abanico de la casa): 121 t, 6 ojos · el hueco mayor de la rueda: media 2.620 rad (150°, el justo sería 60°), máximo 2.620 · radios 40.1±0.7 px · giro 0.000 rad/s
+[t=12.17s] v6.217 · EL EJE X DEL JUEGO (desplazamiento por tick): con A durante la embestida -0.72 (negativo = va hacia la izquierda, por encima del crucero de 9,9) · con D durante la segunda embestida 9.88 · con D tras la embestida 9.89 · ticks fuera de ley=15 · teletransportes del banco=1 · errores del gancho=0
+[t=12.17s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · el movimiento durante/después de la embestida no es el esperado: 15 ticks fuera de ley
+
+═══════ BANCO rc2 ═══════
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+  ✘ FALLO — dos RC2 del jefe seguidos: 2 t de separación
+VIOLACIONES DEL LOTE: 1
+  SONDA de la v6.217 · dos RC2 del jefe seguidos: 2 t de separación
+registro de la casa: FALLOS=0 · AVISOS=0
+[t=0.50s] v6.217 · el contador de RC2 instalado sobre RayoConcentradoDelDiosProjectile.Spawn
+[t=100.00s] v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=3 · bien (UN disparo, o ninguno si el umbral ya firmó)=3 · con 2 o más=0 · sin disparo=0 · RC2 del jefe=4 · separación mínima entre dos=2 t · ojos de la Ira que dispararon=0 (con UN disparo: 0) · contador instalado=True
+[t=100.00s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · dos RC2 del jefe seguidos: 2 t de separación
+
+═══════ BANCO montura ═══════
+NaN=0 · auto-daño al jefe: 2 veces / 2 de vida · esbirros que pierden vida solos: 0
+  ✘ FALLO — el aliado a 60 px del jinete NUNCA recibió la Presencia Estelar (15 s esperando)
+  ✘ FALLO — dos RC2 del jefe seguidos: 2 t de separación
+VIOLACIONES DEL LOTE: 2
+  SONDA de la v6.217 · dos RC2 del jefe seguidos: 2 t de separación
+registro de la casa: FALLOS=0 · AVISOS=0
+[t=0.50s] v6.217 · el contador de RC2 instalado sobre RayoConcentradoDelDiosProjectile.Spawn
+[t=0.67s] v6.217 · EL RELOJ DEL CLIENTE: el arnés baja cada tick el reloj de los buffs del muñeco y borra los que llegan a 0 (la ley de Player.UpdateBuffs, que en un server solo corre para Main.myPlayer). Control: Regeneración de 600 t, debe apagarse sola. La bajada a mano será en el tick 5760
+[t=1.00s] v6.217 · el dash: activado UNA vez por código (rumbo D) · maná tras el pago=200 (de 400)
+[t=2.00s] v6.217 · LOS ANILLOS: RadioDelSistema()=54.648 px (0,46 × 540 × 0,22) · el destello solo=84 quads · SigiloLib.SistemaAnillos con tier 1/2/3=84/185/303 quads · anillo 1: semieje 88.5×30.1 px, inclinación −0,55 rad, giro +0,26 rad/s, 6 runas · anillo 2: 112.6×46.2 px, −0,35 rad, −0,305 rad/s, 8 runas
+[t=2.00s] v6.217 · la embestida se apaga sola: 60 t después de activarla VueloDash=False · DashCorto=0
+[t=70.67s] v6.217 · LA MONTURA TRAS 4200 t (70 s) con el reloj bajando: montado=True · su buff sigue=True · reloj del buff 9..3599 t (4201 lecturas) · el control se apagó en el tick 598 relativo
+[t=96.00s] v6.217 · LA BAJADA A MANO: mount.Dismount() tras 5720 t montado
+[t=96.50s] v6.217 · tras bajarla a mano: montado=False · su buff sigue=False
+[t=100.00s] v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=4 · bien (UN disparo, o ninguno si el umbral ya firmó)=4 · con 2 o más=0 · sin disparo=0 · RC2 del jefe=5 · separación mínima entre dos=2 t · ojos de la Ira que dispararon=0 (con UN disparo: 0) · contador instalado=True
+[t=100.00s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · dos RC2 del jefe seguidos: 2 t de separación
+
