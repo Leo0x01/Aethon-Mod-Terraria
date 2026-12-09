@@ -1,3 +1,5 @@
+> **v6.217 (estable en curso):** la revisión del desarrollador — iconos de buff a 32×32, un solo RC2 por activación del ataque 20, la embestida corta de 22 t que obedece al mando, el vuelo infinito, los dos anillos rúnicos del sistema de los Soles Rúnicos, la órbita única de los ojos con la montura y la inmunidad de Aethon Sellado y Aethon Recuerdo a la quemadura del vacío. Detalle: ESTADO_v6.217.md · .tmod 28167595 B · md5 1d462fec62db04836665a532cfcf7045
+
 # STABLE SNAPSHOT
 
 **v6.216** · md5 `8a144cb5d231980a3157c9b678411a0c` · 28165018 B · build 0/0 · arnés: sonda 0 excepciones · 0 fallos del registro · cerradura estable.

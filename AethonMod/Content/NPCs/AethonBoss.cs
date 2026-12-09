@@ -574,6 +574,20 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             // fusionado (no la sobreescriben).
             Music = MusicLoader.GetMusicSlot(Mod, "Music/AethonRecuerdo");
             SceneEffectPriority = SceneEffectPriority.BossHigh;
+            // v6.217 — INMUNE A LA QUEMADURA DEL VACÍO (la carta: «La forma
+            //     eterna y el aura del vacío no deben afectar ni a Aethon
+            //     Sellado ni a Aethon Recuerdo, ellos deben ser inmunes a
+            //     quemadura del vacío»). El aura lo marcaba como a
+            //     cualquier enemigo: dentro del radio cobraba el daño por
+            //     cercanía y, al salir, sus 5 s de fuego solos cobraban el
+            //     1 % de la vida MÁXIMA por medio segundo. La inmunidad es
+            //     LA de vanilla (NPC.buffImmune — NPC.AddBuff la respetó
+            //     desde siempre) y nace aquí, después de que vanilla pobló
+            //     su tabla (el IL de NPC.SetDefaults: la tabla se escribe y
+            //     DESPUÉS corre NPCLoader.SetDefaults). Lo heredan el
+            //     gemelo oscuro y el Recuerdo Completo (los dos llaman a
+            //     base.SetDefaults()).
+            NPC.buffImmune[ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>()] = true;
         }
 
         // ================================================================

@@ -342,6 +342,21 @@ namespace AethonMod.Content.NPCs
             // — la convención de SubmundoGrimorio.cs y
             // OleadaHambreMusica.cs).
             Music = MusicLoader.GetMusicSlot(Mod, "Music/AethonSellado");
+            // v6.217 — INMUNE A LA QUEMADURA DEL VACÍO (la carta: «La forma
+            //     eterna y el aura del vacío no deben afectar ni a Aethon
+            //     Sellado ni a Aethon Recuerdo, ellos deben ser inmunes a
+            //     quemadura del vacío»). El aura lo marcaba como a
+            //     cualquier enemigo: dentro del radio cobraba el daño por
+            //     cercanía y, al salir, sus 5 s de fuego solos cobraban el
+            //     1 % de la vida MÁXIMA por medio segundo — 521 360 por
+            //     golpe con los 52 136 000 de la tabla (un 10 % de vida
+            //     por cada pase). La inmunidad es LA de vanilla
+            //     (NPC.buffImmune — NPC.AddBuff la respetó desde siempre) y
+            //     nace aquí, después de que vanilla pobló su tabla (el IL
+            //     de NPC.SetDefaults: la tabla se escribe y DESPUÉS corre
+            //     NPCLoader.SetDefaults). Sus ojos y sus iras NO cambian:
+            //     siguen ardiendo como cualquier enemigo.
+            NPC.buffImmune[ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>()] = true;
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry entry)

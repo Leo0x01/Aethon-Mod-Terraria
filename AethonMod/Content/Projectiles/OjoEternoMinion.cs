@@ -119,6 +119,10 @@ namespace AethonMod.Content.Projectiles
         //     salto falso). ===
         private int _anclaWho = -1;
         private Vector2? _anclaPrev;
+        /// <summary>v6.217 — el ancla de la MONTURA: el centro del jinete en
+        ///     el tick anterior (el delta que la órbita hereda cuando el
+        ///     dueño cabalga el destello). Null = no hay montura.</summary>
+        private Vector2? _anclaMontadaPrev;
 
         // === LA CADENCIA INDIVIDUAL (la .107: «cada ojo debe ser
         //     individual y deben tener la libertad de atacar cuando
@@ -514,11 +518,31 @@ namespace AethonMod.Content.Projectiles
                     }
                     _anclaWho = ritualIra.whoAmI;
                     _anclaPrev = ritualIra.Center;
+                    _anclaMontadaPrev = null;
+                }
+                // v6.217 — EL PEGUE TAMBIÉN EN LA MONTURA (la carta: «los
+                //     minions deben orbitarla continuamente … sin cortes»):
+                //     montado en el destello el ancla es EL JINETE — la
+                //     órbita viaja RÍGIDA con su centro (la montura vuela
+                //     hasta 9,9 px/t y el dash 26: sin el pegue, el círculo
+                //     entero se quedaba ATRÁS y se cortaba). Mismo trato que
+                //     la ley v6.77 del ritual.
+                else if (OrbitaDeLaMontura(dueño))
+                {
+                    Vector2 anclaMontada = dueño.MountedCenter;
+                    if (_anclaMontadaPrev.HasValue)
+                    {
+                        Vector2 deltaAncla = anclaMontada - _anclaMontadaPrev.Value;
+                        if (deltaAncla.X != 0f || deltaAncla.Y != 0f)
+                            Projectile.position += deltaAncla;
+                    }
+                    _anclaMontadaPrev = anclaMontada;
                 }
                 else
                 {
                     _anclaWho = -1;
                     _anclaPrev = null;
+                    _anclaMontadaPrev = null;
                 }
                 // === v6.76 — EL VIAJE SUAVE AL CÍRCULO (la letra: «el
                 //     movimiento de los minions del jugador a volverse
@@ -780,7 +804,7 @@ namespace AethonMod.Content.Projectiles
             int i = Math.Min(idx, n - 1);
 
             float ang;
-            if (libro is Vector2)
+            if (libro is Vector2 || OrbitaDeLaMontura(dueño))
             {
                 // === v6.51.8 — LA CORONA COMPLETA: cada ojo a SU sector
                 //     del círculo (2π/n) y la corona entera GIRANDO
@@ -788,6 +812,11 @@ namespace AethonMod.Content.Projectiles
                 //     .51.7, ω 0,30 rad/s — el reloj GlobalTime:
                 //     determinista en MP sin netcode). Rodean TODO el
                 //     libro — SIN AGUJEROS. ===
+                // v6.217 — LO MISMO CON LA MONTURA (la carta: «los minions
+                //     deben orbitarla continuamente, distribuidos sin
+                //     espacios/huecos, en una única órbita»): montado en el
+                //     destello, la casa YA NO es el abanico quieto — es
+                //     también el círculo completo, girando.
                 ang = MathHelper.TwoPi / n * i + time * 0.30f;
             }
             else
@@ -811,6 +840,17 @@ namespace AethonMod.Content.Projectiles
             slot.Y += MathF.Sin(time * 0.9f + i * 1.9f) * 1.5f;
             return slot;
         }
+
+        /// <summary>
+        /// v6.217 — ¿EL DUEÑO CABALGA el destello (la montura Andar
+        /// Estelar)? Con la montura activa el abanico quieto de la casa se
+        /// cambia por LA ÓRBITA COMPLETA Y GIRATORIA (la carta: «los
+        /// minions deben orbitarla continuamente, distribuidos sin
+        /// espacios/huecos, en una única órbita»). La pregunta es la de
+        /// siempre — mount.Active lo sabe SIEMPRE (no depende del orden
+        /// de los ganchos del tick).</summary>
+        internal static bool OrbitaDeLaMontura(Player dueño) =>
+            global::AethonMod.Content.Mounts.AndarEstelarPlayer.Montado(dueño);
 
         /// <summary>¿DÓNDE ESTÁ EL LIBRO? (el espíritu fuera — el patrón
         /// del Nervioso, cacheado por frame para la banda entera).

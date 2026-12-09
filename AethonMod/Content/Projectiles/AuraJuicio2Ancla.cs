@@ -326,6 +326,20 @@ namespace AethonMod.Content.Projectiles
                     if (n.friendly || n.townNPC || n.immortal || objetoInvulnerable)
                         continue;
 
+                    // ------------------------------------------------------
+                    //  v6.217 — LOS INMUNES NO ENTRAN (la carta: «La forma
+                    //  eterna y el aura del vacío no deben afectar ni a
+                    //  Aethon Sellado ni a Aethon Recuerdo, ellos deben ser
+                    //  inmunes a quemadura del vacío»). El que nace inmune a
+                    //  la quemadura (NPC.buffImmune en su SetDefaults —
+                    //  AddBuff ya lo rechaza) tampoco se MARCA ni se VISTE:
+                    //  ni lentitud, ni rampa, ni cuenta del dueño. Es una
+                    //  puerta genérica — la misma ley para cualquier NPC que
+                    //  declare la inmunidad; los demás no cambian.
+                    // ------------------------------------------------------
+                    if (VacioGlobalNPC.InmuneAlVacio(n))
+                        continue;
+
                     VacioGlobalNPC vacio = n.GetGlobalNPC<VacioGlobalNPC>();
 
                     // FUERA DEL RADIO: si arde por NOSOTROS, el fuego se

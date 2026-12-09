@@ -1,5 +1,5 @@
 // ============================================================================
-//  AndarEstelar — v6.216 — LA MONTURA «ANDAR ESTELAR»: EL DESTELLO QUE
+//  AndarEstelar — v6.217 — LA MONTURA «ANDAR ESTELAR»: EL DESTELLO QUE
 //  VUELA COMO UNA ESCOBA.
 //
 //  LA CARTA (textual, en sus partes):
@@ -11,11 +11,6 @@
 //    montura)»
 //   (v6.216) «el grimorio no entra en modo montura, pero esta bien asi
 //    […] quitalo que no es necesario» — LA CAPA DEL LIBRO SE RETIRA.
-//   (v6.216) «la montura tiene como pequeñas explosiones o apariciones
-//    donde salen circulos runicos, eso quitalo» — LOS SOLES SUELTOS
-//    DESAPARECEN; los soles rúnicos viven AHORA en LOS DOS ANILLOS
-//    VERTICALES SIMÉTRICOS (izq + der) que distinguen a la montura de
-//    la mascota.
 //   (v6.216) «la montura al moverse tiene particulas amarillas, deben
 //    ser entre moradas y blancas» — el polvo pasa del dorado al
 //    VIOLETA/BLANCO.
@@ -26,10 +21,24 @@
 //    activar» + «dale a la montura un poco mas de velocidad, tal vez un
 //    10% mas de velocidad» + «cuando haga el Dash necesita particulas
 //    que reflejen su velocidad de movimiento».
-//   (v6.216) «la montura no tiene vuelo infinto, tras un tiempo esta se
-//    desactiva y esta mal, debes darle vuelo infinito» — la exención de
-//    fatiga de la escoba se REFUERZA con la renegociación de vuelo por
-//    tick (Rocket Boots de la casa: el vuelo JAMÁS se corta).
+//   (v6.216) «la montura tiene como pequeñas explosiones o apariciones
+//    donde salen circulos runicos, eso quitalo».
+//   ── LA CARTA v6.217 (la revisión) ──
+//   «al hacer dash la montura solo avanza en esa dirección y no se puede
+//    mover ni cambiar de dirección hasta que termina → el dash no debe
+//    bloquear el control»: EL RUMBO SE GUIÑA tick a tick con el control
+//    (diagonales incluidas) y la embestida TERMINA SOLA.
+//   «la montura no tiene vuelo infinito, después de un tiempo se
+//    desactiva → debe tener uso/vuelo infinito mientras esté activa»:
+//    el reloj del buff de montura se repone cada tick (la causa raíz era
+//    el AddBuff de 60 s de Mount.SetMount, que el buff de mod jamás
+//    renovaba).
+//   «ahora tiene pequeños círculos rúnicos girando (incorrecto). Deben
+//    ser 2 anillos rúnicos solares orbitándola, no pequeños anillos dando
+//    vueltas. Los anillos deben colocarse/orientarse igual que en los
+//    "Soles Rúnicos"»: LOS DOS PRIMEROS AROS del sistema de anillos de
+//    los Soles Rúnicos (SigiloLib.SistemaAnillos, tier 2) orbitando el
+//    destello.
 //
 //  LA ARQUITECTURA (la casa: un archivo, una familia):
 //   · AndarEstelarMount  — EL CUERPO: EL VUELO DE LA ESCOBA (montura 23
@@ -37,8 +46,9 @@
 //     EL DASH DE DOBLE-TAP WASD encima (la carta v6.216).
 //     EL DESTELLO: el mismo dibujo de la mascota (DestelloAethon, el
 //     helper compartido) — NO hay estrella sprite: la textura _Back
-//     queda INVISIBLE y el cuerpo ES LA LUZ. Los DOS ANILLOS de soles
-//     rúnicos giran a los costados (lo que la distingue de la mascota).
+//     queda INVISIBLE y el cuerpo ES LA LUZ. Los DOS ANILLOS rúnicos
+//     solares del sistema de los Soles Rúnicos la orbitan (lo que la
+//     distingue de la mascota).
 //   · AndarEstelarBuff   — EL BUFF DEL JINETE (+10 % a TODO lo que
 //     ataca: el grimorio del eterno, los minions y cualquier arma
 //     Zenith).
@@ -78,13 +88,16 @@ namespace AethonMod.Content.Mounts
         /// <summary>El tick del último tap de cada dirección (W/A/S/D — el reloj del doble-tap).</summary>
         /// <summary>True durante EL VUELO DE DASH (el sostenido del doble-tap, sin maná continuo).</summary>
         public static bool VueloDash;
-        /// <summary>El rumbo del dash activo (W=0 A=1 S=2 D=3; −1 = no hay).</summary>
-        public static int DashRumbo = -1;
+        /// <summary>El RUMBO del dash activo (vector UNITARIO: hacia dónde
+        /// va la embestida). v6.217 — YA NO ES UN CANDADO: cada tick el rumbo
+        /// se GUIÑA con el control del jinete (la carta: «el dash no debe
+        /// bloquear el control»).</summary>
+        public static Vector2 DashRumbo = -Vector2.UnitY;
         /// <summary>El impulso del dash corto (se apaga solo).</summary>
         public static int DashCorto;
         private const int DASH_CORTO_TICKS = 22;    // ~0,37 s de embestida
         private const float VEL_DASH = 26f;         // px/t del arranque del dash
-        private const float VEL_VUELO = 21f;        // px/t del vuelo sostenido (ya sin maná)
+        private const float VEL_CRUCERO = 9.9f;    // px/t al soltar el dash (la velocidad de la escoba +10 %: sin frenazo en seco)
         private const int MANA_ACTIVACION = 200;    // LA CARTA: 200 UNA vez por activación
         private const double TAP_VENTANA = 0.29;    // s entre tap y tap (el doble-tap)
         /// <summary>El tick del último tap de cada dirección (el reloj del doble-tap).</summary>
@@ -127,11 +140,9 @@ namespace AethonMod.Content.Mounts
             MountData.usesHover = true;             // EL VUELO DE LA ESCOBA (sube/baja con el ratón)
             // v6.216 — LA CARTA: «la montura no tiene vuelo infinto,
             // tras un tiempo esta se desactiva y esta mal, debes darle
-            // vuelo infinito». DOBLES SEGUROS: el gancho de la exención
-            // de fatiga (abajo) es el primero; este es el segundo — el
-            // reloj de vuelo del jinete se mantiene LLENO cada tick en
-            // UpdateEffects (el vuelo JAMÁS se agota, ni en el cliente
-            // ni en el server).
+            // vuelo infinito». El reloj de vuelo: ENORME (un seguro
+            // más; el que de verdad apagaba la montura era el reloj del
+            // BUFF de montura — véase AndarEstelarBuff.Update).
             MountData.flightTimeMax = int.MaxValue;  // el reloj de vuelo: ENORME
             MountData.runSpeed = 9f;                // la escoba + el 10 % de la carta v6.216 (abajo, en vivo)
             MountData.dashSpeed = 9f;               // la escoba (¡el SHIFT es de la casa!)
@@ -245,13 +256,16 @@ namespace AethonMod.Content.Mounts
         {
             try
             {
-                // ══ (0) EL VUELO INFINITO (la carta v6.216) — la
-                //     renegociación por tick: el reloj de vuelo del
+                // ══ (0) EL RELOJ DE VUELO LLENO — el reloj de vuelo del
                 //     jinete se mantiene LLENO mientras la montura viva
-                //     (segundo seguro; el primero es el gancho de la
-                //     exención de fatiga). Sin esto, con el reloj vacío
-                //     la montura «se desactiva tras un tiempo» (la
-                //     queja exacta de la carta). ══
+                //     (el segundo seguro; el primero es el gancho de la
+                //     exención de fatiga de SetStaticDefaults).
+                //     (v6.217 — LA ACLARACIÓN: esto NO era lo que
+                //     «desactivaba la montura tras un tiempo» — ese reloj
+                //     no es el que la apagaba. La causa raíz era el buff de
+                //     60 s de Mount.SetMount, que el buff de mod jamás
+                //     renovaba: la cura vive en AndarEstelarBuff.Update.
+                //     Esto se queda como seguro del vuelo.) ══
                 mountedPlayer.mount._flyTime = int.MaxValue;
                 if (mountedPlayer.mount._fatigue > 0)
                     mountedPlayer.mount._fatigue = 0;
@@ -300,7 +314,7 @@ namespace AethonMod.Content.Mounts
                                     mountedPlayer.statMana -= MANA_ACTIVACION;
                                     mountedPlayer.manaRegenDelay = 60;
                                     VueloDash = true;
-                                    DashRumbo = dir;
+                                    DashRumbo = RumboDelTap(dir);
                                     DashCorto = DASH_CORTO_TICKS;
                                     Terraria.Audio.SoundEngine.PlaySound(
                                         SoundID.Item92.WithVolumeScale(0.6f), mountedPlayer.Center);
@@ -319,33 +333,29 @@ namespace AethonMod.Content.Mounts
                 //     vuelva a activar el Dash») ══
                 if (VueloDash)
                 {
-                    // EL RUMBO FIJO del dash (la dirección del doble-tap:
-                    // W arriba, A izquierda, S abajo, D derecha)
-                    Vector2 rumbo = DashRumbo switch
-                    {
-                        0 => -Vector2.UnitY,
-                        1 => -Vector2.UnitX,
-                        2 => Vector2.UnitY,
-                        _ => Vector2.UnitX
-                    };
-                    // LA EMBESTIDA: arranca a VEL_DASH y decae suave hasta
-                    // el vuelo sostenido (VEL_VUELO) — sin frenazo en seco
+                    // v6.217 — LA CARTA: «al hacer dash la montura solo
+                    // avanza en esa dirección y no se puede mover ni
+                    // cambiar de dirección hasta que termina → el dash
+                    // no debe bloquear el control». EL RUMBO YA NO ES UN
+                    // CANDADO: cada tick el dash MIRA el control del
+                    // jinete; si hay una dirección apretada, GIRA al
+                    // instante hacia ella (las diagonales cuentan, a la
+                    // misma velocidad); sin input, la embestida sigue su
+                    // último rumbo (el doble-tap es un TOQUE: no puede
+                    // morirse por soltar la tecla).
+                    Vector2 mando = LeerMando(mountedPlayer);
+                    if (mando != Vector2.Zero)
+                        DashRumbo = Vector2.Normalize(mando);
+
+                    // LA EMBESTIDA: arranca a VEL_DASH y frena suave hasta
+                    // VEL_CRUCERO (la velocidad de la escoba) — y TERMINA
+                    // SOLA: al apagarse, el control de la escoba recibe
+                    // la montura sin frenazo en seco
                     float f = DashCorto > 0 ? DashCorto / (float)DASH_CORTO_TICKS : 0f;
+                    mountedPlayer.velocity = DashRumbo * MathHelper.Lerp(VEL_CRUCERO, VEL_DASH, f);
                     if (DashCorto > 0) DashCorto--;
-                    mountedPlayer.velocity = rumbo * MathHelper.Lerp(VEL_VUELO, VEL_DASH, f);
-                    // EL RUMBO SE SUELTA cuando el jugador aprieta una
-                    // dirección CONTRARIA (o toca otra vez el doble-tap):
-                    // el dash obedece mientras no lo peleen
-                    bool arriba = Terraria.GameInput.PlayerInput.Triggers.Current.Up;
-                    bool abajo = Terraria.GameInput.PlayerInput.Triggers.Current.Down;
-                    bool izq = Terraria.GameInput.PlayerInput.Triggers.Current.Left;
-                    bool der = Terraria.GameInput.PlayerInput.Triggers.Current.Right;
-                    if (DashRumbo == 0 && abajo || DashRumbo == 2 && arriba ||
-                        DashRumbo == 1 && der || DashRumbo == 3 && izq)
-                    {
-                        VueloDash = false;
-                        DashRumbo = -1;
-                    }
+                    if (DashCorto <= 0)
+                        VueloDash = false;   // el dash terminó: la escoba vuelve a mandar
                 }
 
                 // ══ (5) EL RASTRO DEL DESTELLO (las posiciones para los
@@ -413,13 +423,13 @@ namespace AethonMod.Content.Mounts
                         }
                     }
 
-                    // ══ (6) LOS ANILLOS DE SOLES RÚNICOS — la carta
-                    //     v6.216: los soles SUELTOS («pequeñas explosiones
-                    //     o apariciones donde salen circulos runicos, eso
-                    //     quitalo») se RETIRAN: los soles rúnicos viven
-                    //     ahora en LOS DOS ANILLOS VERTICALES SIMÉTRICOS
-                    //     que giran alrededor del destello (los dibuja
-                    //     DrawPlayer con el cuerpo — véase AndarEstelarPlayer). ══
+                    // ══ (6) LOS ANILLOS RÚNICOS SOLARES — v6.217: son LOS
+                    //     DOS PRIMEROS aros del sistema de los Soles
+                    //     Rúnicos (SigiloLib.SistemaAnillos, tier 2) que
+                    //     ORBITAN el destello — los dibuja DrawPlayer con el
+                    //     cuerpo (véase AndarEstelarPlayer). Aquí no hay
+                    //     nada que animar: el giro vive en el reloj del
+                    //     sistema. ══
 
                     // ══ (7) LA LUZ DEL DESTELLO (la misma de la mascota:
                     //     1.35/1.15/0.78 — el rango de un antorcha solar) ══
@@ -430,12 +440,46 @@ namespace AethonMod.Content.Mounts
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarMount", exRegistro); }
         }
 
+        /// <summary>El rumbo UNITARIO del doble-tap (W arriba, A izquierda,
+        /// S abajo, D derecha — el índice del gatillo).</summary>
+        private static Vector2 RumboDelTap(int dir) => dir switch
+        {
+            0 => -Vector2.UnitY,
+            1 => -Vector2.UnitX,
+            2 => Vector2.UnitY,
+            _ => Vector2.UnitX
+        };
+
+        /// <summary>
+        /// El mando de movimiento del jinete en este tick (vector crudo:
+        /// derecha/izquierda ±1 en X, abajo/arriba ±1 en Y; cero = suelto).
+        /// El cliente local lee los GATILLOS de verdad (el mismo reloj del
+        /// doble-tap); los demás —el server, los jugadores remotos y el
+        /// muñeco del arnés— leen el control SINCRONIZADO del juego.
+        /// </summary>
+        private static Vector2 LeerMando(Player jinete)
+        {
+            bool arriba, abajo, izq, der;
+            if (jinete.whoAmI == Main.myPlayer && !Main.dedServ)
+            {
+                var g = Terraria.GameInput.PlayerInput.Triggers.Current;
+                arriba = g.Up; abajo = g.Down; izq = g.Left; der = g.Right;
+            }
+            else
+            {
+                arriba = jinete.controlUp; abajo = jinete.controlDown;
+                izq = jinete.controlLeft; der = jinete.controlRight;
+            }
+            return new Vector2((der ? 1f : 0f) - (izq ? 1f : 0f),
+                               (abajo ? 1f : 0f) - (arriba ? 1f : 0f));
+        }
+
         public override void Dismount(Player mountedPlayer, ref bool skipDust)
         {
             // AL BAJAR: el dash muere con la montura
             VueloDash = false;
             DashCorto = 0;
-            DashRumbo = -1;
+            DashRumbo = -Vector2.UnitY;
             Array.Clear(_ultimoTap, 0, _ultimoTap.Length);
             Array.Clear(_tapAntes, 0, _tapAntes.Length);
             Array.Clear(Rastro, 0, Rastro.Length);
@@ -464,16 +508,34 @@ namespace AethonMod.Content.Mounts
             // LA POTENCIA vive en AndarEstelarPlayer (el +10 % a TODO:
             // grimorio, minions y armas) — el buff solo EXISTE.
             player.GetModPlayer<AndarEstelarPlayer>().Andando = true;
-            // (v6.216-sonda: la primera vez, un aviso de que EL CAMINO corre)
-            if (player.whoAmI == Main.myPlayer && !_buffUpdateVisto)
-            {
-                _buffUpdateVisto = true;
-                global::AethonMod.Content.Systems.RegistroSistema.Aviso(
-                    "el Update del buff del jinete corrió (whoAmI=" + player.whoAmI + ")");
-            }
-        }
 
-        private static bool _buffUpdateVisto;
+            // ══ v6.217 — LA CARTA: «la montura no tiene vuelo infinito,
+            //     después de un tiempo se desactiva → debe tener uso/vuelo
+            //     infinito mientras esté activa».
+            //     LA CAUSA RAÍZ (leída en el desensamblado real): el juego
+            //     monta con AddBuff(buff de la montura, 3600) — 60 s — y el
+            //     reloj del buff BAJA cada tick en el jugador local
+            //     (Player.UpdateBuffs: «buffTime[j]--»). Las monturas de
+            //     vanilla NO se desmontan porque UpdateBuffs les repone
+            //     «buffTime[j] = 10» CADA TICK (BuffID.Sets.BasicMountData
+            //     — solo buffs de vanilla); a las de mod ese ramal no las
+            //     toca y su Update tiene que reponer el reloj (el patrón
+            //     de los buffs de montura del ExampleMod). El nuestro no lo
+            //     hacía: a los 3600 ticks el buff moría, ResetEffects lo
+            //     borraba y mount.CheckMountBuff desmontaba — «tras un
+            //     tiempo se desactiva».
+            //     LA CURA: el reloj del buff se repone aquí, tick a tick:
+            //     la montura vive mientras su jinete no la baje a mano
+            //     (el reloj de VUELO ya era infinito: el gancho de la
+            //     fatiga + flightTimeMax de SetStaticDefaults).
+            //     El índice llega sano (UpdateBuffs solo llama a este Update
+            //     con buffType[j] > 0 y buffTime[j] > 0); el guard responde
+            //     por si un tML futuro cambia el contrato. ══
+            if (buffIndex >= 0 && buffIndex < player.buffTime.Length &&
+                buffIndex < player.buffType.Length &&
+                player.buffType[buffIndex] == Type)
+                player.buffTime[buffIndex] = 10;
+        }
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -557,10 +619,6 @@ namespace AethonMod.Content.Mounts
         public bool Andando;
         /// <summary>La Presencia Estelar del aliado (+10 % sin cerradura).</summary>
         public bool Presenciado;
-        /// <summary>(v6.216-sonda) ¿El reparto de la Presencia corrió al menos una vez?</summary>
-        internal static bool PresenciaRepartidaSonda;
-        /// <summary>(v6.216-sonda) Contador de repartos para la primera traza.</summary>
-        internal static int TickSondaPresencia;
 
         /// <summary>v6.215 — ¿ESTE jugador cabalga el destello? El dibujo NO
         /// puede depender del orden del tick: mount.Active lo sabe SIEMPRE
@@ -569,6 +627,22 @@ namespace AethonMod.Content.Mounts
         internal static bool Montado(Player p)
             => p != null && p.mount.Active &&
                p.mount.Type == ModContent.MountType<AndarEstelarMount>();
+
+        /// <summary>
+        /// v6.217 — LA BASE del sistema de anillos de la montura: la ley de
+        /// los Soles Rúnicos (R = 0,46 × el tamaño del cuerpo — véase
+        /// AnillosSolRunicoHalo: R = alto × 0,46) sobre el cuerpo del
+        /// DESTELLO. El cuerpo ya no es un sprite de 42 px: es el retrato
+        /// del jefe a 0,22 (DestelloAethon.ESCALA), cuyo velo mide 540 px
+        /// → 119 px. Con la ley medida sobre los 42 px del jinete los aros
+        /// medían 31 y 40 px: ENTERRADOS en la luz del núcleo (brillante
+        /// hasta ~26 px del centro) y con glifos de 7 px — «pequeños
+        /// anillos». Sobre los 119 px del destello miden 88 y 113 px
+        /// (fuera de los rayos, que llegan a 76) con glifos de 21 px:
+        /// orbitan TODO el destello.
+        /// </summary>
+        internal static float RadioDelSistema() =>
+            0.46f * 540f * DestelloAethon.ESCALA;   // 54,65 px
 
         // ── (v6.216 — LA CARTA: «el grimorio no entra en modo montura,
         //    pero esta bien asi […] si hay codigo del grimorio del
@@ -643,14 +717,6 @@ namespace AethonMod.Content.Mounts
                 if (otro.buffImmune == null || otro.buffImmune.Length <= buffPresencia) continue;
                 if (Vector2.DistanceSquared(otro.Center, Player.Center) > 1250f * 1250f) continue;
                 otro.AddBuff(buffPresencia, duracion, quiet: true);
-                // (v6.216-sonda: la traza del reparto — la primera vez)
-                if (!PresenciaRepartidaSonda && ++TickSondaPresencia > 5)
-                {
-                    PresenciaRepartidaSonda = true;
-                    global::AethonMod.Content.Systems.RegistroSistema.Aviso(
-                        "el reparto de la Presencia corrió: AddBuff al jugador " + i
-                        + " (dist=" + (int)Vector2.Distance(otro.Center, Player.Center) + ")");
-                }
             }
             // LOS NPC NO HOSTILES (la carta: pueblo y bestias tranquilas)
             for (int i = 0; i < Main.maxNPCs; i++)
@@ -753,58 +819,29 @@ namespace AethonMod.Content.Mounts
                     DestelloAethon.Dibujar(Player.Center, t, inclinacion, estiro, animo,
                         1f, 1f, 1f, AndarEstelarMount.Rastro, velocidad);
 
-                    // ══ LOS DOS ANILLOS DE SOLES RÚNICOS (la carta
-                    //    v6.216: «la montura tendra anillos de soles
-                    //    runicos girando a su alrededor, tendra 2 uno
-                    //    vertical hacia la isquierda y otro vertical
-                    //    hacia la derecha ambos completamente
-                    //    simetricos») — lo que DISTINGUE a la montura
-                    //    de la mascota (el destello es el mismo).
-                    //    Cada anillo es una ELIPSE VERTICAL (de canto:
-                    //    se ve como un aro que ENVUELVE al destello —
-                    //    los soles lejanos se achican y apagan, los
-                    //    cercanos crecen y brillan: PROFUNDIDAD, no un
-                    //    círculo plano pegado a la pantalla). El de la
-                    //    IZQUIERDA gira al CONTRARIO del de la derecha:
-                    //    completamente simétricos. ══
-                    for (int anillo = 0; anillo < 2; anillo++)
-                    {
-                        // EL COSTADO: izquierda (−1) o derecha (+1)
-                        float lado = anillo == 0 ? -1f : 1f;
-                        // LA ELIPSE VERTICAL: eje X corto (el aro está de
-                        // canto), eje Y largo — desplazada a su costado
-                        float rx = 30f;                    // el grosor del aro visto de canto
-                        float ry = 78f;                    // la altura del aro
-                        float cx = Player.Center.X + lado * 26f;   // el centro, a su costado
-                        float cy = Player.Center.Y;
-                        // EL GIRO CONTRARIO (simetría): el izq −0.45, el der +0.45
-                        float w = lado * 0.45f;
-                        float fase = anillo == 0 ? 0f : MathHelper.Pi;  // arrancan ESPEJADOS
-                        int nSoles = 8;                    // soles por anillo
-                        for (int i = 0; i < nSoles; i++)
-                        {
-                            float ang = t * w + fase + i * MathHelper.TwoPi / nSoles;
-                            // LA POSICIÓN en la elipse
-                            Vector2 p = new Vector2(
-                                cx + MathF.Cos(ang) * rx,
-                                cy + MathF.Sin(ang) * ry);
-                            // LA PROFUNDIDAD: sin(ang) es «delante» (>0)
-                            // o «detrás» (<0) — el sol lejano SE ACHICA
-                            // y SE APAGA (el aro ENVUELVE al destello)
-                            float prof = MathF.Sin(ang);            // −1 detrás · +1 delante
-                            float esc = 0.45f + 0.55f * (0.5f + 0.5f * prof);
-                            float alfa = 0.35f + 0.45f * (0.5f + 0.5f * prof);
-                            // EL SOL RÚNICO pequeño de la casa (SelloSolar
-                            // con semilla estable — el mismo de siempre)
-                            try
-                            {
-                                SigiloLib.SelloSolar(p, 7f * esc + 3f, t,
-                                    (int)(t * 30f) + i * 97 + anillo * 891,
-                                    alpha: alfa, giro: 0.55f);
-                            }
-                            catch { /* un sol no tumba al anillo */ }
-                        }
-                    }
+                    // ══ v6.217 — LOS DOS ANILLOS RÚNICOS SOLARES (la carta:
+                    //    «ahora tiene pequeños círculos rúnicos girando
+                    //    (incorrecto). Deben ser 2 anillos rúnicos solares
+                    //    orbitándola, no pequeños anillos dando vueltas. Los
+                    //    anillos deben colocarse/orientarse igual que en los
+                    //    "Soles Rúnicos"»). LOS DIECISÉIS SOLES SUELTOS de
+                    //    la v6.216 (circulitos de SelloSolar dando vueltas en
+                    //    dos elipsas) SE RETIRAN.
+                    //    LO QUE QUEDA ES EL SISTEMA DE ANILLOS DE LOS SOLES
+                    //    RÚNICOS — SigiloLib.SistemaAnillos, el mismo trazo
+                    //    del halo del accesorio y de la Forma Eterna
+                    //    (AnillosSolRunicoHalo) — en su tier 2: sus DOS
+                    //    PRIMEROS aros, con la MISMA UBICACIÓN (centrados en
+                    //    el cuerpo), la MISMA ORIENTACIÓN (los planos −0,55 y
+                    //    −0,35 rad, con giros contrapuestos +0,26 / −0,305
+                    //    rad/s) y la MISMA ESCALA RELATIVA (R = 0,46 × el
+                    //    tamaño del cuerpo; semiejes 1,62·R y 2,06·R; 6 y 8
+                    //    glifos). El cuerpo aquí es el DESTELLO (540·ESCALA
+                    //    = 119 px de velo, el retrato del jefe a 0,22), así
+                    //    que los aros miden lo suyo y ORBITAN TODO el
+                    //    destello — no anillos enterrados en su luz. ══
+                    SigiloLib.SistemaAnillos(Player.Center, RadioDelSistema(), t,
+                        Player.whoAmI * 7 + 5, tier: 2, rg: 0f, lifeT: 0f, alpha: 0.80f);
 
                     VFXCore.FlushAdditive(null, false);   // el lote del pase YA está cerrado
                 }

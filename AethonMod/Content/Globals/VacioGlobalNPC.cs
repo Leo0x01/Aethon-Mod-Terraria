@@ -140,6 +140,18 @@ namespace AethonMod.Content.Globals
         public static bool TieneQuemadura(NPC npc) =>
             npc != null && npc.active && npc.HasBuff(ModContent.BuffType<QuemaduraVacioExterior>());
 
+        /// <summary>v6.217 — ¿El NPC nació INMUNE a la Quemadura del Vacío
+        /// Exterior? (la carta: «La forma eterna y el aura del vacío no deben
+        /// afectar ni a Aethon Sellado ni a Aethon Recuerdo, ellos deben ser
+        /// inmunes a quemadura del vacío»). Hoy lo declaran AethonSellado y
+        /// AethonBoss (con sus dos formas) en su SetDefaults. Lo leen el
+        /// ancla del aura (no lo marca ni lo viste) y la propia quemadura
+        /// (red de seguridad: si un inmune la recibiera por otra vía, la
+        /// apaga en el acto).</summary>
+        public static bool InmuneAlVacio(NPC npc) =>
+            npc != null && npc.buffImmune != null &&
+            npc.buffImmune[ModContent.BuffType<QuemaduraVacioExterior>()];
+
         /// <summary>¿El jugador PORTA EL CAMPO DEL VACÍO (el Aura del
         /// Vacío — antes «aura de juicio 2»)? La lentitud y la cercanía
         /// son del MOTOR COMÚN: el campo que marca con la quemadura del

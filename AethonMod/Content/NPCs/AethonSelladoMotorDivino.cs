@@ -179,7 +179,10 @@ namespace AethonMod.Content.NPCs
         // fase (0: no hay; 2/3: la fase que la pide — la firma la dispara).
         private int _mSentenciaPendiente;
         /// <summary>True cuando el RC2 que corre YA lo disparó el umbral (la
-        /// sentencia de fase no dispara otro en su paso 20).</summary>
+        /// sentencia de fase no dispara otro en su paso 20). v6.217: vale
+        /// durante TODO el estado (se consume cuando el paso 20 ya pasó y
+        /// al cambiar de ataque — antes solo se miraba en el paso 0 y la
+        /// sentencia del umbral disparaba DOS rayos seguidos).</summary>
         private bool _mSentenciaYaFirmada;
 
         // ── EL CONTRATO PÚBLICO CON EL ARSENAL (su dibujo lo lee) ──
@@ -338,6 +341,10 @@ namespace AethonMod.Content.NPCs
         {
             _mPaso = -1;    // el ++ del final de PasoDelDivino lo deja en 0 para el primer tick
             _mGolpeActual = 0;
+            // v6.217 — la bandera de la sentencia muere con su ataque: un
+            // estado nuevo es una ACTIVACIÓN nueva (nunca hereda el disparo
+            // del que acabó, aunque un cine lo interrumpiera antes del paso 20)
+            _mSentenciaYaFirmada = false;
             DespedirLasFiguras();   // v6.203: las figuras del ataque que acaba se disuelven en 24 t
             byte eleccion;
             if (_mFaseVida == 1)
@@ -465,10 +472,12 @@ namespace AethonMod.Content.NPCs
             if (_mSentenciaPendiente <= 0) return;
             int faseSentencia = _mSentenciaPendiente;
             _mSentenciaPendiente = 0;
-            _mSentenciaYaFirmada = true;
             if (presa == null || !presa.active || presa.dead) return;
             if (EsHost && Main.netMode != NetmodeID.MultiplayerClient)
             {
+                // v6.217 — la bandera dice la verdad: el RC2 del umbral YA
+                // salió (se firma al disparar, no antes).
+                _mSentenciaYaFirmada = true;
                 // el daño de la sentencia crece con la fase (1,25 × 1,35^fase)
                 float mod = faseSentencia >= 3 ? 1.35f * 1.45f : 1.35f;
                 Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
@@ -1445,7 +1454,15 @@ namespace AethonMod.Content.NPCs
             // un cambio de fase (FirmarLaSentenciaDelUmbral ya lo disparó),
             // aquí NO se lanza otro — el paso solo sostiene al dios quieto y
             // espera a que la sentencia viva (carga 180 t + láser 360 t).
-            bool esDelUmbral = _mPaso == 0 && _mSentenciaYaFirmada;
+            // v6.217 — UNA SOLA VEZ POR ACTIVACIÓN (la carta: «ejecuta "Rayo
+            //     Concentrado" dos veces seguidas (incorrecto)»). LA CAUSA:
+            //     la bandera se miraba SOLO en el paso 0 y allí mismo se
+            //     consumía; veinte ticks después el paso 20 ya no la veía y
+            //     disparaba EL SEGUNDO rayo. La ley del ojo de la Ira de un
+            //     Ser Exterior (OjoDelSelloMinion: una ceremonia → UN
+            //     disparo): la bandera vale durante TODO el estado y solo se
+            //     consume cuando el paso 20 ya pasó.
+            bool esDelUmbral = _mSentenciaYaFirmada;
             if (_mPaso == 20 && EsHost && Main.netMode != NetmodeID.MultiplayerClient && !esDelUmbral)
             {
                 // ══ EL RC2 DEL GRIMORIO, DISPARADO POR EL DIOS ══
@@ -1454,7 +1471,8 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rugido", 0.8f, pitch: -0.2f);
                 NPC.netUpdate = true;
             }
-            if (esDelUmbral) _mSentenciaYaFirmada = false;   // consumido: la próxima sentencia dispara la suya
+            if (esDelUmbral && _mPaso >= 20)
+                _mSentenciaYaFirmada = false;   // consumida: el paso 20 pasó sin su disparo propio
             if (_mPaso >= 20 + 180 + 360 + 30) SiguienteAtaque(presa);
         }
 

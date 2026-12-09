@@ -86,6 +86,21 @@ namespace AethonMod.Content.Buffs
 
         public override void Update(NPC npc, ref int buffIndex)
         {
+            // v6.217 — LA RED DE SEGURIDAD DE LA INMUNIDAD (la carta: «ni a
+            //     Aethon Sellado ni a Aethon Recuerdo, ellos deben ser
+            //     inmunes a quemadura del vacío»). NPC.AddBuff ya rechaza al
+            //     inmune; si la quemadura le llegara por cualquier otra vía
+            //     (una sincronización, un AddBuff anterior al SetDefaults),
+            //     aquí se apaga sin cobrar un solo tick. El índice retrocede
+            //     como manda el bucle de buffs de vanilla (NPC.UpdateNPC_Buffs
+            //     re-lee el casillero i que este ocupaba).
+            if (npc.buffImmune[Type])
+            {
+                npc.DelBuff(buffIndex);
+                buffIndex--;
+                return;
+            }
+
             VacioGlobalNPC vacio = npc.GetGlobalNPC<VacioGlobalNPC>();
             float intensidad = MathHelper.Clamp(vacio.IntensidadQuemadura, 1f, 4.5f);
 
