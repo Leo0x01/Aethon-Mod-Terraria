@@ -19,21 +19,43 @@ for f in "$S"/*6217*; do
   b=$(basename "$f")
   if [ -d "$f" ]; then mkdir -p "$R/tools/$b"; cp -r "$f/." "$R/tools/$b/"; else cp "$f" "$R/tools/$b"; fi
 done
-for b in publica_v6216.sh lee_api_v6216.py sube_wip_v6215.sh clona_repo_v6210.sh restaura_entorno_v6209.sh arnes_v6210.sh; do
+for b in publica_v6216.sh lee_api_v6216.py lee_reloj_tml.py sube_wip_v6215.sh clona_repo_v6210.sh restaura_entorno_v6209.sh arnes_v6210.sh; do
   [ -f "$S/$b" ] && cp "$S/$b" "$R/tools/$b"
 done
 
 # 2) el arnés tal como se usó en la v6.217 (el lanzador vive junto al código)
 cp "$A/AethonArnes/Gl.cs" "$A/AethonArnes/Sistema.cs" "$A/AethonArnes/V6217.cs" "$A/AethonArnes/build.txt" "$DEST/"
-mkdir -p "$DEST/Localization"; cp "$A/AethonArnes/Localization/." "$DEST/Localization/"
+mkdir -p "$DEST/Localization"; cp -r "$A/AethonArnes/Localization/." "$DEST/Localization/"
 cp "$S/arnes_v6210.sh" "$DEST/arnes_v6210.sh"
 
 cat > "$DEST/LEEME.md" <<'FIN'
 # El arnés de la v6.217 (sin cabezas)
 
 El código con el que se verificó la v6.217: `Sistema.cs` (el arnés de la casa) parcheado por
-`tools/patch_arnes_v6217.py` y `V6217.cs` (los bancos nuevos: el contador de RC2, el reloj del
-cliente, el banco del dash y de la órbita de los ojos, y el banco del vacío).
+`tools/patch_arnes_v6217.py` y `tools/patch_arnes_v6217b.py`, y `V6217.cs` (los bancos nuevos:
+el contador de RC2, el reloj del cliente, el banco del dash y de la órbita de los ojos, y el
+banco del vacío), al que se fueron sumando parches (en este orden, cada uno sobre el anterior;
+todos son "todo o nada" y avisan si ya estaban aplicados):
+
+| Parche | Qué añade al banco |
+| --- | --- |
+| `patch_arnes_v6217c.py` | el banco de la órbita cuenta las IA de cada ojo y la separación mínima entre disparos |
+| `patch_arnes_v6217d.py` | el diagnóstico de los ojos (índice, error, retraso y velocidad, ojo por ojo) |
+| `patch_arnes_v6217e.py` | el contador de IA y la prueba del hueco 0 |
+| `patch_arnes_v6217f.py` | los ganchos PreAI y PostAI: reloj, velocidad y distancia al puesto antes y después de la IA |
+| `patch_arnes_v6217g.py` | el reloj se presta en PreAI y se retira el relleno del hueco 0 |
+
+**El reloj prestado.** En el servidor sin cabezas `Main.GlobalTimeWrappedHourly` se queda en 0
+(lo fija `Main.DoUpdate` cada tick desde `GameTime`, y ese bucle no corre en el arnés). Como la
+órbita de los ojos gira con ese reloj, el banco de la órbita (`mbanco`) le presta uno antes de la
+IA de cada ojo: 1/60 por tick desde t=360 y un salto de 2 s en t=480, para probar que los ojos
+responden. El préstamo vive en el gancho `PreAI` porque el gancho `AI` del arnés corre después
+de la IA del mod: prestado ahí, el primer ojo de cada tick entraba con el reloj natural y se
+quedaba clavado en su puesto (un hueco de la rueda que no era un fallo del mod). En una partida
+real el juego fija el reloj una vez por tick, antes de cualquier ojo.
+
+`tools/lee_reloj_tml.py` lee en la IL de `tModLoader.dll` quién escribe ese reloj (necesita
+`pip install dnfile dncil`).
 
 **Tras un reinicio del sandbox** (borra `/home/z/my-project/arnes`):
 
@@ -59,7 +81,7 @@ FIN
 
 # 3) las evidencias de los bancos
 if ls "$A"/salida/v6217_* > /dev/null 2>&1; then cp "$A"/salida/v6217_* "$DEST/evidencias/"; fi
-if ls "$L"/v6217_* "$L"/build_v6217.log > /dev/null 2>&1; then cp "$L"/v6217_* "$L"/build_v6217.log "$DEST/evidencias/"; fi
+if ls "$L"/v6217_* "$L"/build_v6217*.log > /dev/null 2>&1; then cp "$L"/v6217_* "$L"/build_v6217*.log "$DEST/evidencias/"; fi
 [ -f "$R/docs_arnes_v6217.txt" ] && git -C "$R" mv docs_arnes_v6217.txt tools/arnes_v6217/evidencias/docs_arnes_v6217.txt
 
 # 4) jamás un token dentro del repo

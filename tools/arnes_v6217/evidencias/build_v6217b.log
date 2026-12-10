@@ -1,0 +1,39 @@
+=== 1/3 LA AUDITORÍA DE TEXTURAS (contra el fuente) ===
+=== AUDITORÍA DE TEXTURAS v6.209 — contra el fuente /home/z/my-project/mod/Aethon-Mod-Terraria/AethonMod ===
+  clases que tML carga solas: 484 (ModItem 234, ModProjectile 211, ModBuff 20, ModNPC 10, ModTile 6, ModDust 3)
+  · con el nombre por defecto o literal: 474
+  · con la Texture heredada de su clase base: 10
+  · con nombre variable (imposible de saber leyendo): 0
+  · cabezas de NPC por convención: 4 · resaltados de tile: 3
+      AethonBoss → AethonMod/Content/NPCs/AethonBoss_Head_Boss
+      AethonBossFusionado → AethonMod/Content/NPCs/AethonBoss_Head_Boss
+      AethonBossOscuro → AethonMod/Content/NPCs/AethonBoss_Head_Boss
+      ElCronista → AethonMod/Content/NPCs/ElCronista_Head
+  · monturas (v6.214): 1 — cuerpo «{Texture}_Back», sus medidas contra MountData, y playerYOffsets de largo ≥ totalFrames
+  pedidos a mano (texturas, sonidos, música, shaders): 515 · de ellos por prefijo + variable: 17
+  FALLOS: 0
+=== 2/3 LA COMPILACIÓN ===
+tools/build_v6189.sh: line 19: /tmp/tml/tModLoader-Logs/Natives.log: No such file or directory
+[build] lanzado despegado · tmod antes: 0 0
+[build] tmod NUEVO (1796891287 28170699) — estabilizando…
+Building: AethonMod
+Compilation finished with 0 errors and 0 warnings
+Packaging: AethonMod
+[build] LISTO: 28170699 B · md5 373ec65b549aa97399bd31c3ae5c6182
+=== 3/3 EL ARTEFACTO (contra el .tmod que acaba de nacer) ===
+=== AUDITORÍA DE TEXTURAS v6.209 — contra el .tmod (AethonMod v6.217, 585 archivos) ===
+  clases que tML carga solas: 484 (ModItem 234, ModProjectile 211, ModBuff 20, ModNPC 10, ModTile 6, ModDust 3)
+  · con el nombre por defecto o literal: 474
+  · con la Texture heredada de su clase base: 10
+  · con nombre variable (imposible de saber leyendo): 0
+  · cabezas de NPC por convención: 4 · resaltados de tile: 3
+      AethonBoss → AethonMod/Content/NPCs/AethonBoss_Head_Boss
+      AethonBossFusionado → AethonMod/Content/NPCs/AethonBoss_Head_Boss
+      AethonBossOscuro → AethonMod/Content/NPCs/AethonBoss_Head_Boss
+      ElCronista → AethonMod/Content/NPCs/ElCronista_Head
+  · monturas (v6.214): 1 — cuerpo «{Texture}_Back», sus medidas contra MountData, y playerYOffsets de largo ≥ totalFrames
+  pedidos a mano (texturas, sonidos, música, shaders): 515 · de ellos por prefijo + variable: 17
+  imágenes del .tmod: 45.3 MB descomprimidas · lado máximo 1400 px (tope 8192) · gigantes: 0
+  FALLOS: 0
+[build] v6.217 VERIFICADO: 28170699 B · md5 373ec65b549aa97399bd31c3ae5c6182
+EXIT build codigo=0

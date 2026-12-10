@@ -53,7 +53,9 @@ namespace AethonArnes
             _ojoAngAntes = null; _ojoTicks = _ojoN = 0; _ojoHuecoSuma = _ojoHuecoMax = _ojoRadio = _ojoRot = _ojoRadioMedio = 0f;
             _ojoRelojInicio = _ojoRelojFin = 0f;
             _mbManaTrasGirar = _mbManaTrasDiagonal = -1; _presTestigo = -1; _presMuertes = _npcVivos = _npcConBuff = _aliadoVivos = _aliadoConBuff = _presVisto = _aliadoApagado = 0;
-            _orbitaAntes = null; _orbitaReloj = 0f;
+            _orbitaAntes = null; _orbitaReloj = 0f; _relojNatural217 = -1f; Array.Clear(_aiOjos, 0, _aiOjos.Length);
+            Array.Clear(_preIaNatural, 0, _preIaNatural.Length); Array.Clear(_preIaReloj, 0, _preIaReloj.Length);
+            Array.Clear(_postIaReloj, 0, _postIaReloj.Length); Array.Clear(_postIaV, 0, _postIaV.Length); Array.Clear(_postIaDist, 0, _postIaDist.Length);
         }
 
         private static void PrepararSinJefeV6217()
@@ -295,19 +297,32 @@ namespace AethonArnes
         //    Main.GlobalTimeWrappedHourly. Se lee cuánto avanza ese reloj en
         //    el servidor del arnés y, aparte, se adelanta 2 s de golpe: los
         //    ojos deben girar 2 s × 0,30 rad/s = 0,600 rad. ──
+        private static int[] _aiOjos = new int[Main.maxProjectiles];
+        private static float[] _preIaNatural = new float[Main.maxProjectiles];
+        private static float[] _preIaReloj = new float[Main.maxProjectiles];
+        private static float[] _postIaReloj = new float[Main.maxProjectiles];
+        private static float[] _postIaV = new float[Main.maxProjectiles];
+        private static float[] _postIaDist = new float[Main.maxProjectiles];
         private static float[] _orbitaAntes;
-        private static float _orbitaReloj;
+        private static float _orbitaReloj, _relojNatural217 = -1f;
+        private static float RelojEmulado217(int t) => t < 360 ? 0f : (t - 360) / 60f + (t >= 480 ? 2f : 0f);
+
         private static void PruebaDelRelojDeLaOrbita(Player p, int t)
         {
+            if (t == 359)
+            {
+                _relojNatural217 = Main.GlobalTimeWrappedHourly;
+                return;
+            }
             if (t == 480)
             {
                 _orbitaAntes = AngulosDeLosOjos(p); _orbitaReloj = Main.GlobalTimeWrappedHourly;
                 return;
             }
-            if (t >= 481 && t <= 492) { Main.GlobalTimeWrappedHourly = _orbitaReloj + 2f; return; }
             if (t != 493) return;
             float[] ahora = AngulosDeLosOjos(p);
-            Main.GlobalTimeWrappedHourly = _orbitaReloj + 13f / 60f;
+            float relojAhora = Main.GlobalTimeWrappedHourly;
+            float justo = (relojAhora - _orbitaReloj) * 0.30f;   // lo que manda el mod: ω = 0,30 rad/s
             float giro = 0f; int n = 0;
             if (_orbitaAntes != null && ahora != null && _orbitaAntes.Length == ahora.Length)
                 for (int i = 0; i < ahora.Length; i++)
@@ -318,10 +333,96 @@ namespace AethonArnes
                     giro += d; n++;
                 }
             float media = n > 0 ? giro / n : 0f;
-            Registrar("v6.217 · LA ÓRBITA RESPONDE AL RELOJ: con el reloj del juego adelantado 2 s de golpe, " + n + " ojos giraron de media "
-                + media.ToString("0.000") + " rad (lo justo son 0,600: 2 s × 0,30 rad/s) · reloj " + _orbitaReloj.ToString("0.000") + " → " + (_orbitaReloj + 2f).ToString("0.000")
-                + " · dayRate=" + Main.dayRate + " · GameUpdateCount=" + Main.GameUpdateCount);
-            if (n < 2 || Math.Abs(media - 0.60f) > 0.08f) FalloSonda(S217, "la órbita no sigue el reloj del juego: giró " + media.ToString("0.000") + " rad en " + n + " ojos");
+            Registrar("v6.217 · LA ÓRBITA RESPONDE AL RELOJ: el reloj natural del servidor sin cabezas a t=359 era " + _relojNatural217.ToString("0.000")
+                + " (no corre: por eso el banco le presta uno) · con el reloj prestado saltando de " + _orbitaReloj.ToString("0.000") + " a " + relojAhora.ToString("0.000")
+                + " s, " + n + " ojos giraron de media " + media.ToString("0.000") + " rad (lo justo: " + justo.ToString("0.000") + " = " + (relojAhora - _orbitaReloj).ToString("0.00")
+                + " s × 0,30 rad/s) · dayRate=" + Main.dayRate + " · GameUpdateCount=" + Main.GameUpdateCount);
+            if (n < 2 || Math.Abs(media - justo) > 0.08f) FalloSonda(S217, "la órbita no sigue el reloj del juego: giró " + media.ToString("0.000") + " rad en " + n + " ojos");
+        }
+
+        private static MethodInfo _puesto217;
+
+        private static float DistanciaAlPuesto217(Projectile pr, Player p)
+        {
+            try
+            {
+                _puesto217 ??= typeof(global::AethonMod.Content.Projectiles.OjoEternoMinion).GetMethod("SlotDeFormacion",
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                object o = _puesto217.Invoke(pr.ModProjectile, new object[] { p, null });
+                return o is Vector2 s ? Vector2.Distance(s, pr.Center) : -1f;
+            }
+            catch { return -1f; }
+        }
+
+        private const bool _prestamoEnPreAI = true;
+
+        internal static void AntesDeLaIaDelOjo(Projectile pr)
+        {
+            if (_modo != "mbanco" || !_preparado || pr.owner != 0) return;
+            _preIaNatural[pr.whoAmI] = Main.GlobalTimeWrappedHourly;
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            // EL RELOJ PRESTADO: Main.GlobalTimeWrappedHourly es el tiempo total
+            // de la partida (Main.DoUpdate lo fija CADA tick desde GameTime), y
+            // en el servidor sin cabezas ese tiempo no corre: el reloj se queda
+            // en 0. Aquí se le presta uno de verdad a cada ojo ANTES de cualquier
+            // IA (PreAI corre antes de las IA del mod): 1/60 por tick desde
+            // t=360 y un salto de 2 s en t=480.
+            if (_tick >= 360 && _tick <= 493 && pr.type == tipo)
+                Main.GlobalTimeWrappedHourly = RelojEmulado217(_tick);
+        }
+
+        internal static void DespuesDeLaIaDelOjo(Projectile pr)
+        {
+            if (_modo != "mbanco" || !_preparado || pr.owner != 0) return;
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            if (pr.type != tipo) return;
+            _postIaReloj[pr.whoAmI] = Main.GlobalTimeWrappedHourly;
+            _postIaV[pr.whoAmI] = pr.velocity.Length();
+            _postIaDist[pr.whoAmI] = DistanciaAlPuesto217(pr, Main.player[0]);
+        }
+
+        private static void DiagnosticoDeOjos217(Player p, int t)
+        {
+            if (!(t == 330 || t == 360 || t == 390 || t == 420 || t == 450 || t == 480 || t == 482 || t == 484
+                || t == 486 || t == 488 || t == 490 || t == 492 || t == 493))
+                return;
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            MethodInfo puesto = typeof(global::AethonMod.Content.Projectiles.OjoEternoMinion).GetMethod("SlotDeFormacion",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            StringBuilder sb = new StringBuilder();
+            sb.Append("v6.217 · DIAGNÓSTICO DE LOS OJOS t=").Append(t).Append(" · reloj=")
+              .Append(Main.GlobalTimeWrappedHourly.ToString("0.000")).Append(" · montado=")
+              .Append(p.mount.Active && p.mount.Type == ModContent.MountType<global::AethonMod.Content.Mounts.AndarEstelarMount>());
+            int k = 0;
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile pr = Main.projectile[i];
+                if (pr == null || !pr.active || pr.type != tipoOjo || pr.owner != p.whoAmI) continue;
+                string dato = "sin puesto";
+                try
+                {
+                    object o = puesto.Invoke(pr.ModProjectile, new object[] { p, null });
+                    if (o is Vector2 s)
+                    {
+                        Vector2 dc = pr.Center - p.MountedCenter, ds = s - p.MountedCenter;
+                        float retraso = MathHelper.WrapAngle((float)Math.Atan2(dc.Y, dc.X) - (float)Math.Atan2(ds.Y, ds.X));
+                        dato = "error=" + Vector2.Distance(s, pr.Center).ToString("0.00") + " px · retraso=" + MathHelper.ToDegrees(retraso).ToString("0.0")
+                            + "° · radios=" + dc.Length().ToString("0.0") + "/" + ds.Length().ToString("0.0");
+                    }
+                }
+                catch (Exception ex) { dato = "el puesto no se pudo leer: " + ex.InnerException?.Message; }
+                sb.Append(" · ojo ").Append(k).Append(" (hueco ").Append(i).Append(", idx ").Append((int)pr.minionPos).Append("): ")
+                  .Append(dato).Append(" · v=").Append(pr.velocity.Length().ToString("0.00")).Append(" · IA llamada ")
+                  .Append(_aiOjos[i]).Append(" veces · modo=").Append(pr.ai[0]).Append(" · t=").Append(pr.ai[1]).Append(" · vida=").Append(pr.timeLeft)
+                  .Append(" · activo=").Append(pr.active)
+                  .Append(" · reloj antes de la IA=").Append(_preIaNatural[i].ToString("0.000"))
+                  .Append(" / al prestarlo=").Append(_preIaReloj[i].ToString("0.000"))
+                  .Append(" / tras la IA=").Append(_postIaReloj[i].ToString("0.000"))
+                  .Append(" · v tras la IA=").Append(_postIaV[i].ToString("0.00"))
+                  .Append(" · dist al puesto tras la IA=").Append(_postIaDist[i].ToString("0.00"));
+                k++;
+            }
+            Registrar(sb.ToString());
         }
 
         private static float[] AngulosDeLosOjos(Player p)
@@ -419,6 +520,13 @@ namespace AethonArnes
             int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
             int n = 0;
             for (int i = 0; i < Main.maxProjectiles; i++) { Projectile q = Main.projectile[i]; if (q != null && q.active && q.type == tipo && q.owner == 0) n++; }
+            // EL RELOJ PRESTADO vive AHORA en el gancho PreAI (AntesDeLaIaDelOjo):
+            // este gancho AI corre DESPUÉS de la IA del mod, así que prestarlo
+            // aquí llegaba tarde para el primer ojo de cada tick (se quedaba
+            // clavado en el puesto del reloj 0 y la rueda enseñaba un hueco).
+            // Aquí solo se toma nota del reloj que encuentra la IA del mod.
+            _preIaReloj[pr.whoAmI] = Main.GlobalTimeWrappedHourly;
+            _aiOjos[pr.whoAmI]++;
             Main.player[0].ownedProjectileCounts[tipo] = n;
         }
 
@@ -551,6 +659,7 @@ namespace AethonArnes
             if (t >= 360 && t <= 480) VentanaDeOjos(p);
             if (t == 481) CierreDeOjos(true);
             PruebaDelRelojDeLaOrbita(p, t);
+            DiagnosticoDeOjos217(p, t);
             if (t == 500) { p.mount.Dismount(p); Registrar("v6.217 · el muñeco se baja (Dismount): montado=" + p.mount.Active); }
             if (t >= 600 && t <= 720) VentanaDeOjos(p);
             if (t == 722) CierreDeOjos(false);
@@ -678,9 +787,20 @@ namespace AethonArnes
 
     public class OjosV6217 : GlobalProjectile
     {
+        public override bool PreAI(Projectile projectile)
+        {
+            ArnesSistema.AntesDeLaIaDelOjo(projectile);
+            return true;
+        }
+
         public override void AI(Projectile projectile)
         {
             ArnesSistema.LosOjosDelMuñeco(projectile);
+        }
+
+        public override void PostAI(Projectile projectile)
+        {
+            ArnesSistema.DespuesDeLaIaDelOjo(projectile);
         }
     }
 }

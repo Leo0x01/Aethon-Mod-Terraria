@@ -1,19 +1,20 @@
-[arnés] compilando el arnés contra AethonMod.tmod (1d462fec62db)…
+[arnés] compilando el arnés contra AethonMod.tmod (f5879c3db07a)…
 [arnés] Compilation finished with 0 errors and 1 warnings
 [arnés] servidor lanzado · modo=montura · 100 s de pelea · ataques forzados: ninguno
 
 ════ EL VEREDICTO DEL ARNÉS (v6217_montura · modo montura) ════
   fin: ARNES_FIN 6
-  informe: 50220 B
+  informe: 51449 B
   cargó AethonMod 
   excepciones en el servidor: 0
-  NaN=0 · auto-daño al jefe: 2 veces / 2 de vida · esbirros que pierden vida solos: 0
-  LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=213 · estrellados=2
+  NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+  LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=269 · estrellados=4
   VIOLACIONES DEL LOTE: 2
   registro de la casa: FALLOS=0 · AVISOS=0
     ✘ FALLO — el aliado a 60 px del jinete NUNCA recibió la Presencia Estelar (15 s esperando)
-    ✘ FALLO — dos RC2 del jefe seguidos: 2 t de separación
+    ✘ FALLO — el aliado vivo y a 60 px no recibe la Presencia Estelar: 0 de 4089 ticks
   → ARNÉS EN ROJO
-22841:  ✘ FALLO — el aliado a 60 px del jinete NUNCA recibió la Presencia Estelar (15 s esperando)
-22846:  ✘ FALLO — dos RC2 del jefe seguidos: 2 t de separación
-22850:registro de la casa: FALLOS=0 · AVISOS=0
+23039:  ✘ FALLO — el aliado a 60 px del jinete NUNCA recibió la Presencia Estelar (15 s esperando)
+23044:  ✘ FALLO — el aliado vivo y a 60 px no recibe la Presencia Estelar: 0 de 4089 ticks
+23048:registro de la casa: FALLOS=0 · AVISOS=0
+FIN

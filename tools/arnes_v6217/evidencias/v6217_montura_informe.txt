@@ -1,50 +1,52 @@
-ARNÉS DE AETHON SELLADO — modo montura · 332 líneas
+ARNÉS DE AETHON SELLADO — modo montura · 333 líneas
 ticks=6000 · fase final=3 · fotos=0
-NaN=0 · auto-daño al jefe: 2 veces / 2 de vida · esbirros que pierden vida solos: 0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
 PRESENTACIÓN: NACER duró 300 t · la pelea empezó en el tick 330
-daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=23653 · tentáculos=0
-máximo de proyectiles hostiles a la vez=92 · máximo de tentáculos vivos=7 · nacimientos de tentáculo=4
-LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=213 · estrellados=2
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=60392 · tentáculos=0
+máximo de proyectiles hostiles a la vez=94 · máximo de tentáculos vivos=7 · nacimientos de tentáculo=4
+LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=269 · estrellados=4
   el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
-  los tentáculos nacen a 0..0 px del jefe y como mínimo a 271 px del jugador · nacidos pegados al jugador: 0
-proyectiles AMISTOSOS vistos: 1457 ticks · vanilla#1
-esbirros: nacidos 3 · máximo a la vez 1 · tipos: OjoDelSelloMinion,OjoSelladoMinion
+  los tentáculos nacen a 0..0 px del jefe y como mínimo a 338 px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 591 ticks · vanilla#1
+esbirros: nacidos 5 · máximo a la vez 1 · tipos: OjoDelSelloMinion,OjoSelladoMinion
 ── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
   ÓRBITA (la corona estirada): — (no vista)
   LATIGAZO: — (no vista)
   EXTENDIDA (la página gigante): — (no vista)
-  RECOGERSE: p5 0 · mediana 0 · p95 0 (22320 lecturas)
+  RECOGERSE: p5 0 · mediana 0 · p95 642 (22320 lecturas)
     ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
     — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
 ── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
-  runas nacidas 128 · máximo a la vez 48 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+  runas nacidas 168 · máximo a la vez 48 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
 rugidos: 1
-ataques vistos: 0,1,2,3,4,5,6,9,10,11,12,13,14,17,18,19,20
+ataques vistos: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,20
 tipos de proyectil hostiles vistos: EstrellaDeRunasProjectile,HazDelSelloProjectile,LanzaRunicaProjectile,RunaDelSelloProjectile,RunaFiguradaProjectile,RunaPesadaProjectile,SolDelJuicioProjectile,SombraDeLaPaginaJefeProjectile
-nacimientos por tipo: [SombraDeLaPaginaJefeProjectile, 4], [LanzaRunicaProjectile, 6], [RunaDelSelloProjectile, 422], [RunaPesadaProjectile, 16], [SolDelJuicioProjectile, 5], [EstrellaDeRunasProjectile, 5], [RunaFiguradaProjectile, 128], [HazDelSelloProjectile, 2]
+nacimientos por tipo: [SombraDeLaPaginaJefeProjectile, 4], [LanzaRunicaProjectile, 3], [RunaDelSelloProjectile, 450], [RunaPesadaProjectile, 4], [RunaFiguradaProjectile, 168], [SolDelJuicioProjectile, 5], [EstrellaDeRunasProjectile, 7], [HazDelSelloProjectile, 2]
 ── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
-  ATAQUE 0: 2 ejec. · duración 300/151/151 t · pico proyectiles 9 · CONTACTO proyectiles 7 t / 3 eventos (potencial 854) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 254..610 (media 468)
-  ATAQUE 1: 1 ejec. · duración 195 t · pico proyectiles 22 · CONTACTO proyectiles 16 t / 6 eventos (potencial 1168) · contacto tentáculos 0 t · contacto cuerpo 60 t · distancia jefe-presa 320..620 (media 504)
-  ATAQUE 2: 2 ejec. · duración 176/176 t · pico proyectiles 57 · CONTACTO proyectiles 12 t / 4 eventos (potencial 732) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 93..863 (media 499)
-  ATAQUE 3: 1 ejec. · duración 111 t · pico proyectiles 43 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 186..465 (media 351)
-  ATAQUE 4: 1 ejec. · duración 171 t · pico proyectiles 90 · CONTACTO proyectiles 45 t / 8 eventos (potencial 2937) · contacto tentáculos 0 t · contacto cuerpo 140 t · distancia jefe-presa 268..423 (media 317)
-  ATAQUE 5: 1 ejec. · duración 300 t · pico proyectiles 92 · CONTACTO proyectiles 12 t / 2 eventos (potencial 774) · contacto tentáculos 19 t · contacto cuerpo 61 t · distancia jefe-presa 14..381 (media 185)
-  ATAQUE 6: 1 ejec. · duración 36 t · pico proyectiles 25 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 368..504 (media 445)
-  ATAQUE 9: 2 ejec. · duración 151/151 t · pico proyectiles 59 · CONTACTO proyectiles 10 t / 3 eventos (potencial 670) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 102..571 (media 323)
-  ATAQUE 10: 1 ejec. · duración 171 t · pico proyectiles 85 · CONTACTO proyectiles 7 t / 1 eventos (potencial 469) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 420..572 (media 514)
-  ATAQUE 11: 1 ejec. · duración 81 t · pico proyectiles 13 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 139..693 (media 426)
-  ATAQUE 12: 1 ejec. · duración 461 t · pico proyectiles 90 · CONTACTO proyectiles 61 t / 6 eventos (potencial 4148) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 321..610 (media 447)
-  ATAQUE 13: 3 ejec. · duración 31/31/180 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 230..501 (media 278)
-  ATAQUE 14: 1 ejec. · duración 60 t · pico proyectiles 48 · CONTACTO proyectiles 8 t / 2 eventos (potencial 488) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 419..852 (media 529)
-  ATAQUE 17: 1 ejec. · duración 151 t · pico proyectiles 34 · CONTACTO proyectiles 58 t / 3 eventos (potencial 6322) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 317..426 (media 344)
-  ATAQUE 18: 2 ejec. · duración 191/28 t · pico proyectiles 53 · CONTACTO proyectiles 56 t / 10 eventos (potencial 3323) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 269..573 (media 449)
-  ATAQUE 19: 1 ejec. · duración 151 t · pico proyectiles 9 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 359..536 (media 427)
-  ATAQUE 20: 4 ejec. · duración 591/591/591/591 t · pico proyectiles 87 · CONTACTO proyectiles 26 t / 4 eventos (potencial 1768) · contacto tentáculos 0 t · contacto cuerpo 25 t · distancia jefe-presa 58..588 (media 346)
+  ATAQUE 0: 1 ejec. · duración 300/151 t · pico proyectiles 4 · CONTACTO proyectiles 11 t / 3 eventos (potencial 1342) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 249..536 (media 451)
+  ATAQUE 1: 1 ejec. · duración 195 t · pico proyectiles 22 · CONTACTO proyectiles 44 t / 10 eventos (potencial 3212) · contacto tentáculos 0 t · contacto cuerpo 150 t · distancia jefe-presa 313..538 (media 474)
+  ATAQUE 2: 1 ejec. · duración 176 t · pico proyectiles 43 · CONTACTO proyectiles 8 t / 2 eventos (potencial 488) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 123..456 (media 270)
+  ATAQUE 3: 2 ejec. · duración 111/111 t · pico proyectiles 43 · CONTACTO proyectiles 55 t / 5 eventos (potencial 4015) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 190..412 (media 328)
+  ATAQUE 4: 1 ejec. · duración 171 t · pico proyectiles 90 · CONTACTO proyectiles 62 t / 7 eventos (potencial 4140) · contacto tentáculos 0 t · contacto cuerpo 124 t · distancia jefe-presa 268..422 (media 317)
+  ATAQUE 5: 1 ejec. · duración 300 t · pico proyectiles 92 · CONTACTO proyectiles 11 t / 2 eventos (potencial 629) · contacto tentáculos 18 t · contacto cuerpo 127 t · distancia jefe-presa 5..381 (media 145)
+  ATAQUE 6: 1 ejec. · duración 36 t · pico proyectiles 25 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 365..531 (media 462)
+  ATAQUE 7: 1 ejec. · duración 171 t · pico proyectiles 55 · CONTACTO proyectiles 47 t / 4 eventos (potencial 4639) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 299..476 (media 382)
+  ATAQUE 8: 2 ejec. · duración 44/381 t · pico proyectiles 43 · CONTACTO proyectiles 70 t / 8 eventos (potencial 3360) · contacto tentáculos 488 t · contacto cuerpo 0 t · distancia jefe-presa 66..884 (media 606)
+  ATAQUE 9: 3 ejec. · duración 151/151/151 t · pico proyectiles 94 · CONTACTO proyectiles 41 t / 11 eventos (potencial 2729) · contacto tentáculos 0 t · contacto cuerpo 123 t · distancia jefe-presa 224..888 (media 475)
+  ATAQUE 10: 1 ejec. · duración 171 t · pico proyectiles 90 · CONTACTO proyectiles 36 t / 6 eventos (potencial 2628) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 518..902 (media 658)
+  ATAQUE 11: 1 ejec. · duración 81 t · pico proyectiles 37 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 134 t · distancia jefe-presa 62..558 (media 278)
+  ATAQUE 12: 1 ejec. · duración 56 t · pico proyectiles 43 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 210..282 (media 252)
+  ATAQUE 13: 3 ejec. · duración 31/31/180 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 190 t · contacto cuerpo 135 t · distancia jefe-presa 251..528 (media 306)
+  ATAQUE 14: 1 ejec. · duración 131 t · pico proyectiles 25 · CONTACTO proyectiles 17 t / 2 eventos (potencial 816) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 432..793 (media 507)
+  ATAQUE 16: 3 ejec. · duración 191/191/191 t · pico proyectiles 37 · CONTACTO proyectiles 264 t / 32 eventos (potencial 19194) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 258..902 (media 490)
+  ATAQUE 17: 1 ejec. · duración 151 t · pico proyectiles 39 · CONTACTO proyectiles 135 t / 16 eventos (potencial 11223) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 329..469 (media 358)
+  ATAQUE 18: 1 ejec. · duración 191 t · pico proyectiles 64 · CONTACTO proyectiles 38 t / 7 eventos (potencial 1977) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 459..509 (media 470)
+  ATAQUE 20: 3 ejec. · duración 591/591/591 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 173 t · distancia jefe-presa 188..534 (media 337)
 ── v6.214 — LA SONDA DE LA MONTURA (el camino del dibujo del jugador montado, con las funciones del juego) ──
   corrió 95 veces · comprobaciones 2090 · fallos distintos 1 · píxeles con alfa del mejor frame=7259 · resultado: ROJO
   estructura: totalFrames=2 · playerYOffsets=2 · textureWidth×textureHeight=100×200 · cuerpo «_Back»: cargado
-  frame 0: PlayerOffset=0 · PlayerOffsetHitbox=0 · HeightOffsetVisual=0 · HeightOffsetHitboxCenter=0 · MountedCenter=(33461.1,3982.5)
-  frame 1: PlayerOffset=0 · PlayerOffsetHitbox=0 · HeightOffsetVisual=0 · HeightOffsetHitboxCenter=0 · MountedCenter=(33461.1,3982.5)
+  frame 0: PlayerOffset=0 · PlayerOffsetHitbox=0 · HeightOffsetVisual=0 · HeightOffsetHitboxCenter=0 · MountedCenter=(33365.1,4830.5)
+  frame 1: PlayerOffset=0 · PlayerOffsetHitbox=0 · HeightOffsetVisual=0 · HeightOffsetHitboxCenter=0 · MountedCenter=(33365.1,4830.5)
   PlayerDrawSet.BoringSetup (el sitio exacto del cierre es su línea 297): corrió entera sin detenerse (Main.gameMenu prestado: el servidor no tiene motor de luz)
   frame 0: dibujos del cuerpo=2 de 2 DrawData (las capas 02 y 23 del cliente) · rectángulo cortado=100×98 en Y=0 · píxeles con alfa dentro=7259 de 9800
   frame 1: dibujos del cuerpo=2 de 2 DrawData (las capas 02 y 23 del cliente) · rectángulo cortado=100×98 en Y=100 · píxeles con alfa dentro=7024 de 9800
@@ -57,17 +59,17 @@ nacimientos por tipo: [SombraDeLaPaginaJefeProjectile, 4], [LanzaRunicaProjectil
   fallos distintos 1 · resultado: ROJO
   La Sentencia del Amanecer en el mod: ya no existe (ni el ítem ni su clase)
   La Flor del Recuerdo al entrar: nacen 1 (deben ser 1) · tras la recogida del juego: 1 en el inventario y 0 en el suelo · al entrar una segunda vez: 0 de más
-  ✘ FALLO — dos RC2 del jefe seguidos: 2 t de separación
+  ✘ FALLO — el aliado vivo y a 60 px no recibe la Presencia Estelar: 0 de 4089 ticks
 VIOLACIONES DEL LOTE: 2
   SONDA de la montura · el aliado a 60 px del jinete NUNCA recibió la Presencia Estelar (15 s esperando)
-  SONDA de la v6.217 · dos RC2 del jefe seguidos: 2 t de separación
+  SONDA de la v6.217 · el aliado vivo y a 60 px no recibe la Presencia Estelar: 0 de 4089 ticks
 registro de la casa: FALLOS=0 · AVISOS=0
 ── las líneas ──
 [t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
 [t=0.50s] v6.217 · el contador de RC2 instalado sobre RayoConcentradoDelDiosProjectile.Spawn
 [t=0.50s] modo=montura · jefe en el hueco 2 · mundo normal · vida del jefe 52136000 · daño del jefe 488 · forzar fases=True
 [t=0.52s] ESTADO inicial NACER
-[t=0.52s] DIAGNÓSTICO: el JEFE saltó 33828 px en un tick ({X:0 Y:0} → {X:33624 Y:3711} · vel={X:0 Y:0} · vel del muñeco={X:116.58984 Y:45.78076} · ataque=0)
+[t=0.52s] DIAGNÓSTICO: el JEFE saltó 33837 px en un tick ({X:0 Y:0} → {X:33528 Y:4559} · vel={X:0 Y:0} · vel del muñeco={X:116.58984 Y:45.78076} · ataque=0)
 [t=0.67s] MONTURA: el muñeco cabalga Andar Estelar (montado=True · tipo=54)
 [t=0.67s] v6.217 · EL RELOJ DEL CLIENTE: el arnés baja cada tick el reloj de los buffs del muñeco y borra los que llegan a 0 (la ley de Player.UpdateBuffs, que en un server solo corre para Main.myPlayer). Control: Regeneración de 600 t, debe apagarse sola. La bajada a mano será en el tick 5760
 [t=1.00s] MONTURA t=60: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
@@ -76,13 +78,14 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=1.50s] MONTURA t=90: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=2.00s] MONTURA t=120: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=2.00s] v6.217 · LOS ANILLOS: RadioDelSistema()=54.648 px (0,46 × 540 × 0,22) · el destello solo=84 quads · SigiloLib.SistemaAnillos con tier 1/2/3=84/185/303 quads · anillo 1: semieje 88.5×30.1 px, inclinación −0,55 rad, giro +0,26 rad/s, 6 runas · anillo 2: 112.6×46.2 px, −0,35 rad, −0,305 rad/s, 8 runas
+[t=2.00s] v6.217 · el testigo de la Presencia Estelar: nace un conejo (NPC no hostil) a 100 px del jinete · hueco=4
 [t=2.00s] v6.217 · la embestida se apaga sola: 60 t después de activarla VueloDash=False · DashCorto=0
-[t=2.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33624,3711)
+[t=2.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33528,4559)
 [t=2.50s] MONTURA t=150: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=3.00s] MONTURA t=180: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=3.50s] MONTURA t=210: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=4.00s] MONTURA t=240: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=4.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33624,3711)
+[t=4.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33528,4559)
 [t=4.50s] MONTURA t=270: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=5.00s] MONTURA t=300: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=5.00s] PRESENCIA t=300 · Andando=False · GameUpdateCount=300 (%30=0) · dist=60 · buffsDelAliado=44
@@ -90,63 +93,63 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=5.50s] ESTADO NACER → PELEA (duró 299 t)
 [t=5.52s] ATAQUE 0 → 13 (el 0 duró 300 t)
 [t=6.00s] MONTURA t=360: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=6.00s] resumen: fase=1 estado=1 ataque=13 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33425,3741)
+[t=6.00s] resumen: fase=1 estado=1 ataque=13 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33370,4584)
 [t=6.03s] ATAQUE 13 → 0 (el 13 duró 31 t)
 [t=6.50s] MONTURA t=390: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=7.00s] MONTURA t=420: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=7.50s] MONTURA t=450: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=7.80s] AVISO: proyectil AMISTOSO (cae sobre NPCs = puede morder al jefe): vanilla#1 · hueco=4 · dueño=255 · aiStyle=1 · hostil=False · vida=1199 · pos={X:33821.805 Y:4855.6543} · vel={X:-9.707089 Y:-2.3455892} · daño=8 · inventario0=[0]=Bolsa Maestra [1]=The Wings Bag [2]=La Bolsa de las Armas Definitivas [3]=La Bolsa de las Investigaciones [4]=The Auras Bag [5]=Eco del Despertar [6]=Target Dummy [7]=Black Test Dummy [8]=Eclipse Lighthouse [9]=Crowned Sun  · NPCs≤1400px=Seth(@26px) Aethon (Sealed)(@579px) Green Slime(@948px) Bunny(@73px) 
 [t=8.00s] MONTURA t=480: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=8.00s] resumen: fase=1 estado=1 ataque=0 sombras=1 proys=4 vidaJefe=1.000 potencialAlMuñeco=488 pos=(33301,3803)
-[t=8.47s] AVISO: proyectil AMISTOSO (cae sobre NPCs = puede morder al jefe): vanilla#1 · hueco=1 · dueño=255 · aiStyle=1 · hostil=False · vida=1199 · pos={X:33884.406 Y:4007.5557} · vel={X:-9.105173 Y:-2.444238} · daño=8 · inventario0=[0]=Bolsa Maestra [1]=The Wings Bag [2]=La Bolsa de las Armas Definitivas [3]=La Bolsa de las Investigaciones [4]=The Auras Bag [5]=Eco del Despertar [6]=Target Dummy [7]=Black Test Dummy [8]=Eclipse Lighthouse [9]=Crowned Sun  · NPCs≤1400px=Brandon(@25px) Aethon (Sealed)(@458px) Bird(@1367px) 
+[t=8.00s] resumen: fase=1 estado=1 ataque=0 sombras=1 proys=4 vidaJefe=1.000 potencialAlMuñeco=1342 pos=(33299,4723)
 [t=8.50s] MONTURA t=510: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=8.55s] ATAQUE 0 → 2 (el 0 duró 151 t)
 [t=9.00s] MONTURA t=540: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=9.50s] MONTURA t=570: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=10.00s] MONTURA t=600: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=10.00s] PRESENCIA t=600 · Andando=False · GameUpdateCount=600 (%30=0) · dist=60 · buffsDelAliado=44
-[t=10.00s] resumen: fase=1 estado=1 ataque=2 sombras=1 proys=22 vidaJefe=1.000 potencialAlMuñeco=671 pos=(33518,3923)
+[t=10.00s] resumen: fase=1 estado=1 ataque=2 sombras=1 proys=22 vidaJefe=1.000 potencialAlMuñeco=1586 pos=(33394,4751)
 [t=10.50s] MONTURA t=630: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=11.00s] MONTURA t=660: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=11.48s] ATAQUE 2 → 3 (el 2 duró 176 t)
 [t=11.50s] MONTURA t=690: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=12.00s] MONTURA t=720: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=12.00s] resumen: fase=1 estado=1 ataque=3 sombras=1 proys=33 vidaJefe=1.000 potencialAlMuñeco=915 pos=(33567,3680)
+[t=12.00s] resumen: fase=1 estado=1 ataque=3 sombras=1 proys=35 vidaJefe=1.000 potencialAlMuñeco=1830 pos=(33286,4594)
 [t=12.50s] MONTURA t=750: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=13.00s] MONTURA t=780: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=13.33s] ATAQUE 3 → 1 (el 3 duró 111 t)
 [t=13.50s] MONTURA t=810: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=14.00s] MONTURA t=840: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=14.00s] resumen: fase=1 estado=1 ataque=1 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=915 pos=(33032,3887)
+[t=14.00s] resumen: fase=1 estado=1 ataque=1 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=1830 pos=(33020,4688)
 [t=14.50s] MONTURA t=870: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=15.00s] MONTURA t=900: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=15.00s] PRESENCIA t=900 · Andando=False · GameUpdateCount=900 (%30=0) · dist=60 · buffsDelAliado=44
 [t=15.50s] MONTURA t=930: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=16.00s] MONTURA t=960: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=16.00s] VIOLACIÓN DEL LOTE en SONDA de la montura · el aliado a 60 px del jinete NUNCA recibió la Presencia Estelar (15 s esperando)
-[t=16.00s] resumen: fase=1 estado=1 ataque=1 sombras=1 proys=22 vidaJefe=1.000 potencialAlMuñeco=915 pos=(33460,3914)
+[t=16.00s] resumen: fase=1 estado=1 ataque=1 sombras=1 proys=22 vidaJefe=1.000 potencialAlMuñeco=3071 pos=(33348,4798)
 [t=16.50s] MONTURA t=990: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=16.58s] ATAQUE 1 → 4 (el 1 duró 195 t)
 [t=17.00s] MONTURA t=1020: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=17.50s] MONTURA t=1050: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=18.00s] MONTURA t=1080: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=18.00s] resumen: fase=1 estado=1 ataque=4 sombras=1 proys=62 vidaJefe=1.000 potencialAlMuñeco=3251 pos=(33448,3730)
+[t=18.00s] resumen: fase=1 estado=1 ataque=4 sombras=1 proys=64 vidaJefe=1.000 potencialAlMuñeco=5553 pos=(33352,4578)
 [t=18.50s] MONTURA t=1110: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=19.00s] MONTURA t=1140: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=19.43s] ATAQUE 4 → 5 (el 4 duró 171 t)
 [t=19.50s] MONTURA t=1170: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=20.00s] MONTURA t=1200: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=20.00s] PRESENCIA t=1200 · Andando=False · GameUpdateCount=1200 (%30=0) · dist=60 · buffsDelAliado=44
-[t=20.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=90 vidaJefe=1.000 potencialAlMuñeco=5740 pos=(33431,4008)
+[t=20.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=90 vidaJefe=1.000 potencialAlMuñeco=9487 pos=(33295,4865)
 [t=20.50s] MONTURA t=1230: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=21.00s] MONTURA t=1260: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=21.50s] MONTURA t=1290: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=22.00s] MONTURA t=1320: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=22.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=5 vidaJefe=1.000 potencialAlMuñeco=5740 pos=(33677,3972)
+[t=22.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=5 vidaJefe=1.000 potencialAlMuñeco=9487 pos=(33642,4823)
 [t=22.50s] MONTURA t=1350: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=23.00s] MONTURA t=1380: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=23.50s] MONTURA t=1410: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=24.00s] MONTURA t=1440: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=24.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=9 vidaJefe=1.000 potencialAlMuñeco=5794 pos=(33948,4046)
+[t=24.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=9 vidaJefe=1.000 potencialAlMuñeco=9811 pos=(33700,4906)
 [t=24.43s] ATAQUE 5 → 6 (el 5 duró 300 t)
 [t=24.50s] MONTURA t=1470: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=25.00s] MONTURA t=1500: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
@@ -156,74 +159,75 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=25.50s] MONTURA t=1530: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=25.55s] ATAQUE 13 → 20 (el 13 duró 31 t)
 [t=26.00s] MONTURA t=1560: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=26.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=5794 pos=(33606,3792)
+[t=26.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=9811 pos=(33473,4665)
 [t=26.50s] MONTURA t=1590: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=27.00s] MONTURA t=1620: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=27.50s] MONTURA t=1650: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=28.00s] MONTURA t=1680: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=28.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=5794 pos=(33606,3791)
+[t=28.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=9811 pos=(33473,4664)
 [t=28.50s] MONTURA t=1710: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=29.00s] MONTURA t=1740: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=29.50s] MONTURA t=1770: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=30.00s] MONTURA t=1800: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=30.00s] PRESENCIA t=1800 · Andando=False · GameUpdateCount=1800 (%30=0) · dist=60 · buffsDelAliado=44
-[t=30.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=5794 pos=(33606,3791)
+[t=30.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=9811 pos=(33473,4664)
 [t=30.50s] MONTURA t=1830: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=31.00s] MONTURA t=1860: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=31.50s] MONTURA t=1890: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=32.00s] MONTURA t=1920: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=32.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=5794 pos=(33606,3791)
+[t=32.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=9811 pos=(33473,4664)
 [t=32.50s] MONTURA t=1950: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=33.00s] MONTURA t=1980: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=33.50s] MONTURA t=2010: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=34.00s] MONTURA t=2040: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=34.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=5794 pos=(33606,3791)
+[t=34.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=9811 pos=(33473,4664)
 [t=34.50s] MONTURA t=2070: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=35.00s] MONTURA t=2100: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=35.00s] PRESENCIA t=2100 · Andando=False · GameUpdateCount=2100 (%30=0) · dist=60 · buffsDelAliado=44
-[t=35.40s] ATAQUE 20 → 0 (el 20 duró 591 t)
+[t=35.40s] ATAQUE 20 → 16 (el 20 duró 591 t)
 [t=35.50s] MONTURA t=2130: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=36.00s] MONTURA t=2160: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=36.00s] resumen: fase=2 estado=1 ataque=0 sombras=6 proys=9 vidaJefe=0.660 potencialAlMuñeco=5794 pos=(33331,3846)
+[t=36.00s] resumen: fase=2 estado=1 ataque=16 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=9811 pos=(33276,4615)
 [t=36.50s] MONTURA t=2190: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=37.00s] MONTURA t=2220: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=37.50s] MONTURA t=2250: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=37.92s] ATAQUE 0 → 18 (el 0 duró 151 t)
 [t=38.00s] MONTURA t=2280: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=38.00s] resumen: fase=2 estado=1 ataque=18 sombras=6 proys=8 vidaJefe=0.660 potencialAlMuñeco=6160 pos=(33367,3888)
+[t=38.00s] resumen: fase=2 estado=1 ataque=16 sombras=6 proys=33 vidaJefe=0.660 potencialAlMuñeco=13826 pos=(33248,4727)
 [t=38.50s] MONTURA t=2310: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=38.58s] ATAQUE 16 → 3 (el 16 duró 191 t)
 [t=39.00s] MONTURA t=2340: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=39.50s] MONTURA t=2370: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=40.00s] MONTURA t=2400: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=40.00s] PRESENCIA t=2400 · Andando=False · GameUpdateCount=2400 (%30=0) · dist=60 · buffsDelAliado=44
-[t=40.00s] resumen: fase=2 estado=1 ataque=18 sombras=6 proys=45 vidaJefe=0.660 potencialAlMuñeco=9084 pos=(33002,3661)
+[t=40.00s] resumen: fase=2 estado=1 ataque=3 sombras=6 proys=33 vidaJefe=0.660 potencialAlMuñeco=19520 pos=(33277,4488)
+[t=40.43s] ATAQUE 3 → 9 (el 3 duró 111 t)
 [t=40.50s] MONTURA t=2430: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=41.00s] MONTURA t=2460: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=41.10s] ATAQUE 18 → 2 (el 18 duró 191 t)
 [t=41.50s] MONTURA t=2490: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=42.00s] MONTURA t=2520: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=42.00s] resumen: fase=2 estado=1 ataque=2 sombras=6 proys=53 vidaJefe=0.660 potencialAlMuñeco=9483 pos=(33065,3708)
+[t=42.00s] resumen: fase=2 estado=1 ataque=9 sombras=6 proys=58 vidaJefe=0.660 potencialAlMuñeco=19721 pos=(33271,4516)
 [t=42.50s] MONTURA t=2550: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=42.95s] ATAQUE 9 → 11 (el 9 duró 151 t)
+[t=42.95s] DIAGNÓSTICO: el JEFE saltó 980 px en un tick ({X:33270.75 Y:4516.4785} → {X:34246.38 Y:4612.62} · vel={X:0 Y:0} · vel del muñeco={X:2.1328125 Y:-1.2504883} · ataque=11)
 [t=43.00s] MONTURA t=2580: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=43.50s] MONTURA t=2610: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=44.00s] MONTURA t=2640: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=44.00s] resumen: fase=2 estado=1 ataque=2 sombras=6 proys=48 vidaJefe=0.660 potencialAlMuñeco=9788 pos=(33066,3709)
-[t=44.03s] ATAQUE 2 → 14 (el 2 duró 176 t)
+[t=44.00s] resumen: fase=2 estado=1 ataque=11 sombras=6 proys=15 vidaJefe=0.660 potencialAlMuñeco=20525 pos=(33842,4801)
+[t=44.30s] ATAQUE 11 → 8 (el 11 duró 81 t)
 [t=44.50s] MONTURA t=2670: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=45.00s] MONTURA t=2700: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=45.00s] PRESENCIA t=2700 · Andando=False · GameUpdateCount=2700 (%30=0) · dist=60 · buffsDelAliado=44
 [t=45.00s] === FASE 3 forzada (vida al 33 %) ===
-[t=45.03s] ATAQUE 14 → 13 (el 14 duró 60 t)
+[t=45.03s] ATAQUE 8 → 13 (el 8 duró 44 t)
 [t=45.03s] RUGIDO empieza (180)
 [t=45.50s] MONTURA t=2730: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=45.50s] IRA: nace el colosal OjoDelSelloMinion (sombras vivas=7, hueco 3)
 [t=46.00s] MONTURA t=2760: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=46.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33533,3823)
+[t=46.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33549,4652)
 [t=46.50s] MONTURA t=2790: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=47.00s] MONTURA t=2820: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=47.50s] MONTURA t=2850: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=48.00s] MONTURA t=2880: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=48.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33403,3731)
+[t=48.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33331,4594)
 [t=48.03s] ATAQUE 13 → 20 (el 13 duró 180 t)
 [t=48.03s] RUGIDO termina (duró 180 t)
 [t=48.50s] MONTURA t=2910: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
@@ -231,167 +235,166 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=49.50s] MONTURA t=2970: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=50.00s] MONTURA t=3000: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=50.00s] PRESENCIA t=3000 · Andando=False · GameUpdateCount=3000 (%30=0) · dist=60 · buffsDelAliado=44
-[t=50.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33405,3732)
+[t=50.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33331,4595)
 [t=50.50s] MONTURA t=3030: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=51.00s] MONTURA t=3060: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=51.50s] MONTURA t=3090: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=52.00s] MONTURA t=3120: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=52.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33405,3732)
+[t=52.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33331,4595)
 [t=52.50s] MONTURA t=3150: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=53.00s] MONTURA t=3180: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=53.50s] MONTURA t=3210: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=54.00s] MONTURA t=3240: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=54.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33405,3732)
+[t=54.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33331,4595)
 [t=54.50s] MONTURA t=3270: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=55.00s] MONTURA t=3300: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=55.00s] PRESENCIA t=3300 · Andando=False · GameUpdateCount=3300 (%30=0) · dist=60 · buffsDelAliado=44
 [t=55.50s] MONTURA t=3330: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=56.00s] MONTURA t=3360: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=56.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33405,3732)
+[t=56.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33331,4595)
 [t=56.50s] MONTURA t=3390: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=57.00s] MONTURA t=3420: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=57.50s] MONTURA t=3450: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=57.88s] ATAQUE 20 → 19 (el 20 duró 591 t)
+[t=57.88s] ATAQUE 20 → 18 (el 20 duró 591 t)
 [t=58.00s] MONTURA t=3480: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=58.00s] resumen: fase=3 estado=1 ataque=19 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33405,3732)
+[t=58.00s] resumen: fase=3 estado=1 ataque=18 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=20525 pos=(33344,4580)
 [t=58.50s] MONTURA t=3510: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=59.00s] MONTURA t=3540: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=59.50s] MONTURA t=3570: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=60.00s] MONTURA t=3600: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=60.00s] PRESENCIA t=3600 · Andando=False · GameUpdateCount=3600 (%30=0) · dist=60 · buffsDelAliado=44
-[t=60.00s] resumen: fase=3 estado=1 ataque=19 sombras=7 proys=9 vidaJefe=0.330 potencialAlMuñeco=10276 pos=(33405,3732)
-[t=60.40s] ATAQUE 19 → 17 (el 19 duró 151 t)
+[t=60.00s] resumen: fase=3 estado=1 ataque=18 sombras=7 proys=39 vidaJefe=0.330 potencialAlMuñeco=21206 pos=(33060,4618)
 [t=60.50s] MONTURA t=3630: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=61.00s] MONTURA t=3660: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=61.07s] ATAQUE 18 → 9 (el 18 duró 191 t)
 [t=61.50s] MONTURA t=3690: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=62.00s] MONTURA t=3720: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=62.00s] resumen: fase=3 estado=1 ataque=17 sombras=7 proys=12 vidaJefe=0.330 potencialAlMuñeco=13873 pos=(33415,3640)
+[t=62.00s] resumen: fase=3 estado=1 ataque=9 sombras=7 proys=91 vidaJefe=0.330 potencialAlMuñeco=22502 pos=(32884,4568)
 [t=62.50s] MONTURA t=3750: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=62.92s] ATAQUE 17 → 10 (el 17 duró 151 t)
 [t=63.00s] MONTURA t=3780: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=63.50s] MONTURA t=3810: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=63.58s] ATAQUE 9 → 8 (el 9 duró 151 t)
 [t=64.00s] MONTURA t=3840: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=64.00s] resumen: fase=3 estado=1 ataque=10 sombras=7 proys=68 vidaJefe=0.330 potencialAlMuñeco=16598 pos=(33508,3640)
+[t=64.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=19 vidaJefe=0.330 potencialAlMuñeco=23574 pos=(33325,4578)
 [t=64.50s] MONTURA t=3870: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=65.00s] MONTURA t=3900: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=65.00s] PRESENCIA t=3900 · Andando=False · GameUpdateCount=3900 (%30=0) · dist=60 · buffsDelAliado=44
 [t=65.50s] MONTURA t=3930: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=65.77s] ATAQUE 10 → 20 (el 10 duró 171 t)
 [t=66.00s] MONTURA t=3960: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=66.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=37 vidaJefe=0.330 potencialAlMuñeco=17067 pos=(33508,3640)
+[t=66.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=13 vidaJefe=0.330 potencialAlMuñeco=24006 pos=(33041,4490)
 [t=66.50s] MONTURA t=3990: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=67.00s] MONTURA t=4020: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=67.50s] MONTURA t=4050: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=68.00s] MONTURA t=4080: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=68.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=17067 pos=(33508,3640)
+[t=68.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=22 vidaJefe=0.330 potencialAlMuñeco=24054 pos=(32665,4603)
 [t=68.50s] MONTURA t=4110: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=69.00s] MONTURA t=4140: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=69.50s] MONTURA t=4170: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=69.93s] ATAQUE 8 → 14 (el 8 duró 381 t)
 [t=70.00s] MONTURA t=4200: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=70.00s] PRESENCIA t=4200 · Andando=False · GameUpdateCount=4200 (%30=0) · dist=60 · buffsDelAliado=44
-[t=70.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=17067 pos=(33508,3640)
+[t=70.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=25 vidaJefe=0.330 potencialAlMuñeco=27174 pos=(32901,4498)
 [t=70.50s] MONTURA t=4230: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=70.67s] v6.217 · LA MONTURA TRAS 4200 t (70 s) con el reloj bajando: montado=True · su buff sigue=True · reloj del buff 9..3599 t (4201 lecturas) · el control se apagó en el tick 598 relativo
+[t=70.67s] v6.217 · LA PRESENCIA ESTELAR EN LOS ALIADOS Y LOS NPC: el jugador aliado, vivo y a 60 px del jinete cada tick, tiene el buff=False · ticks con el buff=0 de 4089 (el primero en el tick 0) · ticks en que el juego lo tenía apagado o muerto antes de recogerlo=0 · el conejo testigo (NPC no hostil, a 100 px): ticks con el buff=4089 de 4089 vivos · muertes del conejo=0
+[t=70.67s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · el aliado vivo y a 60 px no recibe la Presencia Estelar: 0 de 4089 ticks
 [t=71.00s] MONTURA t=4260: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=71.50s] MONTURA t=4290: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=72.00s] MONTURA t=4320: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=72.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=17067 pos=(33508,3640)
+[t=72.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27750 pos=(33403,4656)
+[t=72.12s] ATAQUE 14 → 20 (el 14 duró 131 t)
 [t=72.50s] MONTURA t=4350: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=73.00s] MONTURA t=4380: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=73.50s] MONTURA t=4410: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=74.00s] MONTURA t=4440: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=74.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=17067 pos=(33508,3640)
+[t=74.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27750 pos=(33392,4639)
 [t=74.50s] MONTURA t=4470: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=75.00s] MONTURA t=4500: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=75.00s] PRESENCIA t=4500 · Andando=False · GameUpdateCount=4500 (%30=0) · dist=60 · buffsDelAliado=44
 [t=75.50s] MONTURA t=4530: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=75.62s] ATAQUE 20 → 9 (el 20 duró 591 t)
 [t=76.00s] MONTURA t=4560: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=76.00s] resumen: fase=3 estado=1 ataque=9 sombras=7 proys=47 vidaJefe=0.330 potencialAlMuñeco=17067 pos=(33508,3640)
+[t=76.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27750 pos=(33392,4639)
 [t=76.50s] MONTURA t=4590: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=77.00s] MONTURA t=4620: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=77.50s] MONTURA t=4650: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=78.00s] MONTURA t=4680: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=78.00s] resumen: fase=3 estado=1 ataque=9 sombras=7 proys=59 vidaJefe=0.330 potencialAlMuñeco=17402 pos=(33508,3640)
-[t=78.13s] ATAQUE 9 → 12 (el 9 duró 151 t)
+[t=78.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27750 pos=(33392,4639)
 [t=78.50s] MONTURA t=4710: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=79.00s] MONTURA t=4740: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=79.50s] MONTURA t=4770: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=80.00s] MONTURA t=4800: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=80.00s] PRESENCIA t=4800 · Andando=False · GameUpdateCount=4800 (%30=0) · dist=60 · buffsDelAliado=44
-[t=80.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=11 vidaJefe=0.330 potencialAlMuñeco=17402 pos=(34237,3948)
+[t=80.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27750 pos=(33392,4639)
 [t=80.50s] MONTURA t=4830: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=81.00s] MONTURA t=4860: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=81.50s] MONTURA t=4890: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=81.97s] ATAQUE 20 → 16 (el 20 duró 591 t)
 [t=82.00s] MONTURA t=4920: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=82.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=43 vidaJefe=0.330 potencialAlMuñeco=17402 pos=(33698,4303)
+[t=82.00s] resumen: fase=3 estado=1 ataque=16 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27750 pos=(33408,4643)
 [t=82.50s] MONTURA t=4950: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=83.00s] MONTURA t=4980: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=83.50s] MONTURA t=5010: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=84.00s] MONTURA t=5040: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=84.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=74 vidaJefe=0.330 potencialAlMuñeco=18558 pos=(33252,4267)
+[t=84.00s] resumen: fase=3 estado=1 ataque=16 sombras=7 proys=34 vidaJefe=0.330 potencialAlMuñeco=30232 pos=(34004,4617)
 [t=84.50s] MONTURA t=5070: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=85.00s] MONTURA t=5100: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=85.00s] PRESENCIA t=5100 · Andando=False · GameUpdateCount=5100 (%30=0) · dist=60 · buffsDelAliado=44
+[t=85.15s] ATAQUE 16 → 10 (el 16 duró 191 t)
 [t=85.50s] MONTURA t=5130: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=85.82s] ATAQUE 12 → 20 (el 12 duró 461 t)
 [t=86.00s] MONTURA t=5160: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=86.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=87 vidaJefe=0.330 potencialAlMuñeco=21550 pos=(33605,3935)
+[t=86.00s] resumen: fase=3 estado=1 ataque=10 sombras=7 proys=68 vidaJefe=0.330 potencialAlMuñeco=37386 pos=(34260,4681)
 [t=86.50s] MONTURA t=5190: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=87.00s] MONTURA t=5220: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=87.50s] MONTURA t=5250: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=88.00s] MONTURA t=5280: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=88.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=23318 pos=(33605,3935)
+[t=88.00s] ATAQUE 10 → 16 (el 10 duró 171 t)
+[t=88.00s] resumen: fase=3 estado=1 ataque=16 sombras=7 proys=37 vidaJefe=0.330 potencialAlMuñeco=37386 pos=(34258,4681)
 [t=88.50s] MONTURA t=5310: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=89.00s] MONTURA t=5340: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=89.50s] MONTURA t=5370: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=90.00s] MONTURA t=5400: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=90.00s] PRESENCIA t=5400 · Andando=False · GameUpdateCount=5400 (%30=0) · dist=60 · buffsDelAliado=44
-[t=90.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=23318 pos=(33605,3935)
+[t=90.00s] resumen: fase=3 estado=1 ataque=16 sombras=7 proys=34 vidaJefe=0.330 potencialAlMuñeco=39790 pos=(33804,4727)
 [t=90.50s] MONTURA t=5430: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=91.00s] MONTURA t=5460: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=91.18s] ATAQUE 16 → 17 (el 16 duró 191 t)
 [t=91.50s] MONTURA t=5490: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=92.00s] MONTURA t=5520: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=92.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=23318 pos=(33605,3935)
+[t=92.00s] resumen: fase=3 estado=1 ataque=17 sombras=7 proys=37 vidaJefe=0.330 potencialAlMuñeco=47017 pos=(33719,4489)
 [t=92.50s] MONTURA t=5550: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=93.00s] MONTURA t=5580: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=93.50s] MONTURA t=5610: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
+[t=93.70s] ATAQUE 17 → 7 (el 17 duró 151 t)
 [t=94.00s] MONTURA t=5640: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=94.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=23318 pos=(33605,3935)
+[t=94.00s] resumen: fase=3 estado=1 ataque=7 sombras=7 proys=34 vidaJefe=0.330 potencialAlMuñeco=55797 pos=(33654,4617)
 [t=94.50s] MONTURA t=5670: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=95.00s] MONTURA t=5700: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=95.00s] PRESENCIA t=5700 · Andando=False · GameUpdateCount=5700 (%30=0) · dist=60 · buffsDelAliado=44
 [t=95.50s] MONTURA t=5730: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
-[t=95.67s] ATAQUE 20 → 11 (el 20 duró 591 t)
-[t=95.67s] DIAGNÓSTICO: el JEFE saltó 511 px en un tick ({X:33605.117 Y:3935.2417} → {X:34026.965 Y:4222.7954} · vel={X:0 Y:0} · vel del muñeco={X:-0.04296875 Y:0.70336914} · ataque=11)
 [t=96.00s] MONTURA t=5760: buffJinete=True · montado=True · maná=20 · espadaUsable=False (debe False) · grimorioUsable=True (debe True)
 [t=96.00s] v6.217 · LA BAJADA A MANO: mount.Dismount() tras 5720 t montado
-[t=96.00s] resumen: fase=3 estado=1 ataque=11 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=23318 pos=(34011,4215)
+[t=96.00s] resumen: fase=3 estado=1 ataque=7 sombras=7 proys=33 vidaJefe=0.330 potencialAlMuñeco=57823 pos=(33654,4617)
 [t=96.50s] MONTURA t=5790: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
 [t=96.50s] v6.217 · tras bajarla a mano: montado=False · su buff sigue=False
+[t=96.55s] ATAQUE 7 → 9 (el 7 duró 171 t)
 [t=97.00s] MONTURA t=5820: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
-[t=97.02s] ATAQUE 11 → 9 (el 11 duró 81 t)
 [t=97.50s] MONTURA t=5850: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
 [t=98.00s] MONTURA t=5880: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
-[t=98.00s] resumen: fase=3 estado=1 ataque=9 sombras=7 proys=53 vidaJefe=0.330 potencialAlMuñeco=23318 pos=(33525,3984)
+[t=98.00s] resumen: fase=3 estado=1 ataque=9 sombras=7 proys=70 vidaJefe=0.330 potencialAlMuñeco=59740 pos=(33654,4617)
 [t=98.50s] MONTURA t=5910: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
 [t=99.00s] MONTURA t=5940: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
+[t=99.07s] ATAQUE 9 → 12 (el 9 duró 151 t)
 [t=99.50s] MONTURA t=5970: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
-[t=99.53s] ATAQUE 9 → 18 (el 9 duró 151 t)
 [t=100.00s] MONTURA t=6000: buffJinete=False · montado=False · maná=20 · espadaUsable=True (debe False) · grimorioUsable=True (debe True)
-[t=100.00s] v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=4 · bien (UN disparo, o ninguno si el umbral ya firmó)=4 · con 2 o más=0 · sin disparo=0 · RC2 del jefe=5 · separación mínima entre dos=2 t · ojos de la Ira que dispararon=0 (con UN disparo: 0) · contador instalado=True
+[t=100.00s] v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=3 · bien (UN disparo, o ninguno si el umbral ya firmó)=3 · con 2 o más=0 · sin disparo=0 · RC2 del CUERPO del dios=2 · RC2 de los ojos de la Ira=1 · separación mínima entre dos disparos (cuerpo u ojos)=1347 t (la ley pide 90 o más) · disparos que NO nacieron porque otro del dios acababa de salir=1 · ojos de la Ira que dispararon=1 (con UN disparo: 1) · contador instalado=True
 [t=100.00s]   ataque 20: t 1532→2123 (591 t) · al entrar firmada=1 pendiente=0 · RC2 nacidos=0 · el disparo en el paso=-1
 [t=100.00s]   ataque 20: t 2881→3472 (591 t) · al entrar firmada=1 pendiente=0 · RC2 nacidos=0 · el disparo en el paso=-1
-[t=100.00s]   ataque 20: t 3945→4536 (591 t) · al entrar firmada=0 pendiente=0 · RC2 nacidos=1 · el disparo en el paso=20
-[t=100.00s]   ataque 20: t 5148→5739 (591 t) · al entrar firmada=0 pendiente=0 · RC2 nacidos=1 · el disparo en el paso=20
+[t=100.00s]   ataque 20: t 4326→4917 (591 t) · al entrar firmada=0 pendiente=0 · RC2 nacidos=1 · el disparo en el paso=20
 [t=100.00s] t=1501 _mSentenciaPendiente 0→2 ataque=13 paso=0
-[t=100.00s] t=1531 ataque=13 paso=30 firmada=1 pendiente=0
+[t=100.00s] t=1531 el CUERPO del dios dispara SU RC2, firmado por la sentencia del umbral · ataque=13 paso=30 firmada=1 pendiente=0
 [t=100.00s] t=1532 _mSentenciaPendiente 2→0 ataque=20 paso=0
 [t=100.00s] t=2701 _mSentenciaPendiente 0→3 ataque=13 paso=0
-[t=100.00s] t=2878 ataque=13 paso=0 firmada=0 pendiente=3
-[t=100.00s] t=2880 ataque=13 paso=0 firmada=1 pendiente=0
 [t=100.00s] t=2881 _mSentenciaPendiente 3→0 ataque=20 paso=-1
-[t=100.00s] t=3965 ataque=20 paso=20 firmada=0 pendiente=0
-[t=100.00s] t=5168 ataque=20 paso=20 firmada=0 pendiente=0
-[t=100.00s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · dos RC2 del jefe seguidos: 2 t de separación
-[t=100.00s] resumen: fase=3 estado=1 ataque=18 sombras=7 proys=20 vidaJefe=0.330 potencialAlMuñeco=23653 pos=(33777,3724)
+[t=100.00s] t=4346 el CUERPO del dios dispara SU RC2, firmado por el paso 20 del ataque 20 (la piscina) · ataque=20 paso=20 firmada=0 pendiente=0
+[t=100.00s] t=2878 el ojo de la Ira nº 6 dispara SU RC2 (el fin de su ceremonia)
+[t=100.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=17 vidaJefe=0.330 potencialAlMuñeco=60392 pos=(33496,4981)
