@@ -1,0 +1,5760 @@
+{
+ "C01": [
+  {
+   "archivo": "Content/Globals/CultistasGlobalNPC.cs",
+   "linea": 136,
+   "donde": null,
+   "detalle": "«pr» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/FaucesGlobalNPC.cs",
+   "linea": 687,
+   "donde": null,
+   "detalle": "«p» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/FaucesGlobalNPC.cs",
+   "linea": 771,
+   "donde": null,
+   "detalle": "«p» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/FaucesGlobalNPC.cs",
+   "linea": 896,
+   "donde": null,
+   "detalle": "«p» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 1193,
+   "donde": null,
+   "detalle": "«_npx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 1208,
+   "donde": null,
+   "detalle": "«_npx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 1223,
+   "donde": null,
+   "detalle": "«_npx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 1239,
+   "donde": null,
+   "detalle": "«_npx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 1740,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 1844,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSellado.cs",
+   "linea": 705,
+   "donde": null,
+   "detalle": "«idxS» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSellado.cs",
+   "linea": 947,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 600,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 659,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/NPCs/GrimorioDormido.cs",
+   "linea": 236,
+   "donde": null,
+   "detalle": "«pr» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Players/ApuestasPlayer.cs",
+   "linea": 87,
+   "donde": null,
+   "detalle": "«nova» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/ApuestasProjectiles2.cs",
+   "linea": 193,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/DignosProjectiles.cs",
+   "linea": 138,
+   "donde": null,
+   "detalle": "«fx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/RayoConvergenteProjectile.cs",
+   "linea": 281,
+   "donde": null,
+   "detalle": "«sol» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/RayoConvergenteProjectile.cs",
+   "linea": 391,
+   "donde": null,
+   "detalle": "«agujero» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/TormentaNebularProjectile.cs",
+   "linea": 340,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/VerboPrimordialProjectiles.cs",
+   "linea": 214,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 412,
+   "donde": null,
+   "detalle": "«haz» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 443,
+   "donde": null,
+   "detalle": "«bruma» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Grimorio/EstrellaGrimorioProjectile.cs",
+   "linea": 406,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 703,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 1175,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 1311,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 1416,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 1693,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs",
+   "linea": 128,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Sombras/SombraEspiralGuardianProjectile.cs",
+   "linea": 88,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/Sombras/SombraEspiralGuardianProjectile.cs",
+   "linea": 223,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/TresCasas/TresCasasProjectile.cs",
+   "linea": 246,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Projectiles/TresCasas/TresCasasProjectile.cs",
+   "linea": 312,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Systems/DespertarGrimorioSistema.cs",
+   "linea": 682,
+   "donde": null,
+   "detalle": "«pr» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Systems/DespertarGrimorioSistema.cs",
+   "linea": 1386,
+   "donde": null,
+   "detalle": "«pr» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 345,
+   "donde": null,
+   "detalle": "«idxE» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 437,
+   "donde": null,
+   "detalle": "«idxE» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 510,
+   "donde": null,
+   "detalle": "«idxG» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/ApuestasStaffs.cs",
+   "linea": 71,
+   "donde": null,
+   "detalle": "«halo» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/ApuestasStaffs.cs",
+   "linea": 91,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/BastonDeLaGiganteRoja.cs",
+   "linea": 58,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 236,
+   "donde": null,
+   "detalle": "«renglon» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/GrimoireEternal.cs",
+   "linea": 1156,
+   "donde": null,
+   "detalle": "«idxS» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 213,
+   "donde": null,
+   "detalle": "«rayo» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/Sombras/SombraDeLaPagina.cs",
+   "linea": 109,
+   "donde": null,
+   "detalle": "«idxP» se usa tras nacer sin mirar .active"
+  },
+  {
+   "archivo": "Content/Weapons/TresCasas/ArmasTresCasas.cs",
+   "linea": 89,
+   "donde": null,
+   "detalle": "«idx» se usa tras nacer sin mirar .active"
+  }
+ ],
+ "C02": [
+  {
+   "archivo": "Content/NPCs/AethonSellado.cs",
+   "linea": 1056,
+   "donde": null,
+   "detalle": "usa Main.player[NPC.target] sin ver que el target sea válido cerca"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 286,
+   "donde": null,
+   "detalle": "usa Main.player[NPC.target] sin ver que el target sea válido cerca"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 1617,
+   "donde": null,
+   "detalle": "usa Main.player[jefe.target] sin ver que el target sea válido cerca"
+  }
+ ],
+ "C03": [
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1385,
+   "donde": null,
+   "detalle": "«idx» viene de una búsqueda y se usa sin ver si está vacío"
+  },
+  {
+   "archivo": "Content/Systems/DespertarGrimorio.cs",
+   "linea": 227,
+   "donde": null,
+   "detalle": "«i» viene de una búsqueda y se usa sin ver si está vacío"
+  }
+ ],
+ "C04": [
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 192,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 211,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 215,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 305,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 329,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 334,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "Content/Effects/RecuerdosDelLibro.cs",
+   "linea": 79,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "Content/Effects/RecuerdosDelLibro.cs",
+   "linea": 226,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 98,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 122,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 154,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 178,
+   "donde": null,
+   "detalle": "catch vacío en una línea"
+  }
+ ],
+ "C05": [
+  {
+   "archivo": "AethonMod.cs",
+   "linea": 10,
+   "donde": null,
+   "detalle": "static AethonMod Instance"
+  },
+  {
+   "archivo": "Content/Buffs/AuraVacioBuff.cs",
+   "linea": 41,
+   "donde": null,
+   "detalle": "static int DanoMaximoVivo"
+  },
+  {
+   "archivo": "Content/Buffs/AuraVacioBuff.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static bool Trabajando"
+  },
+  {
+   "archivo": "Content/Coreografia/CamaraCine.cs",
+   "linea": 27,
+   "donde": null,
+   "detalle": "static Vector2 _objetivo"
+  },
+  {
+   "archivo": "Content/Coreografia/CamaraCine.cs",
+   "linea": 28,
+   "donde": null,
+   "detalle": "static uint _frameInicio"
+  },
+  {
+   "archivo": "Content/Coreografia/CamaraCine.cs",
+   "linea": 29,
+   "donde": null,
+   "detalle": "static uint _duracion"
+  },
+  {
+   "archivo": "Content/Coreografia/CamaraCine.cs",
+   "linea": 30,
+   "donde": null,
+   "detalle": "static bool _activa"
+  },
+  {
+   "archivo": "Content/Coreografia/CineDeBruma.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static float _peso"
+  },
+  {
+   "archivo": "Content/Coreografia/CineDeBruma.cs",
+   "linea": 44,
+   "donde": null,
+   "detalle": "static int _diosVisto"
+  },
+  {
+   "archivo": "Content/Coreografia/CineDeBruma.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static float _relojVisto"
+  },
+  {
+   "archivo": "Content/Coreografia/CineDeBruma.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "static float _reloj"
+  },
+  {
+   "archivo": "Content/Coreografia/CineDeBruma.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static float _meta"
+  },
+  {
+   "archivo": "Content/Coreografia/CineDeBruma.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static Vector2 _foco"
+  },
+  {
+   "archivo": "Content/DrawLayers/AuraJugadorCapas.cs",
+   "linea": 89,
+   "donde": null,
+   "detalle": "static AuraPerfil _veloUno, _veloDos, _veloTres, _veloBrasa"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 140,
+   "donde": null,
+   "detalle": "static RenderTarget2D _lensTarget"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 143,
+   "donde": null,
+   "detalle": "static RenderTarget2D _lensTargetB"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 146,
+   "donde": null,
+   "detalle": "static Effect _distortionShader"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 147,
+   "donde": null,
+   "detalle": "static bool _shaderFailed"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 263,
+   "donde": null,
+   "detalle": "static int[] _tiposCaptura"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 275,
+   "donde": null,
+   "detalle": "static bool _compuestoEnEndCapture"
+  },
+  {
+   "archivo": "Content/Effects/BlackHoleLensSystem.cs",
+   "linea": 280,
+   "donde": null,
+   "detalle": "static ulong _frameEndCapture"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaBrushes.cs",
+   "linea": 75,
+   "donde": null,
+   "detalle": "static Texture2D[][] _puffs"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaBrushes.cs",
+   "linea": 76,
+   "donde": null,
+   "detalle": "static Texture2D[][] _vapors"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaFX.cs",
+   "linea": 86,
+   "donde": null,
+   "detalle": "static int _frameQuads"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaFX.cs",
+   "linea": 87,
+   "donde": null,
+   "detalle": "static uint _frameId"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaFX.cs",
+   "linea": 112,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _softGlow"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaFX.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static Texture2D SoftGlow"
+  },
+  {
+   "archivo": "Content/Effects/Bruma/BrumaFX.cs",
+   "linea": 223,
+   "donde": null,
+   "detalle": "static float VientoMundo"
+  },
+  {
+   "archivo": "Content/Effects/CieloInteriorEterno.cs",
+   "linea": 69,
+   "donde": null,
+   "detalle": "static bool Descargado"
+  },
+  {
+   "archivo": "Content/Effects/CieloInteriorEterno.cs",
+   "linea": 72,
+   "donde": null,
+   "detalle": "static Texture2D _piel"
+  },
+  {
+   "archivo": "Content/Effects/CieloInteriorEterno.cs",
+   "linea": 73,
+   "donde": null,
+   "detalle": "static Texture2D _chispa"
+  },
+  {
+   "archivo": "Content/Effects/CieloInteriorEterno.cs",
+   "linea": 74,
+   "donde": null,
+   "detalle": "static bool _texturasProbadas"
+  },
+  {
+   "archivo": "Content/Effects/CieloInteriorEterno.cs",
+   "linea": 834,
+   "donde": null,
+   "detalle": "static CieloInteriorEterno _cielo"
+  },
+  {
+   "archivo": "Content/Effects/ColaSierpeSky.cs",
+   "linea": 55,
+   "donde": null,
+   "detalle": "static bool Descargado"
+  },
+  {
+   "archivo": "Content/Effects/ColaSierpeSky.cs",
+   "linea": 535,
+   "donde": null,
+   "detalle": "static ColaSierpeSky _cielo"
+  },
+  {
+   "archivo": "Content/Effects/PostProcessStack.cs",
+   "linea": 41,
+   "donde": null,
+   "detalle": "static ReLogic.Content.Asset<Effect> _shader"
+  },
+  {
+   "archivo": "Content/Effects/PostProcessStack.cs",
+   "linea": 42,
+   "donde": null,
+   "detalle": "static bool _cargado"
+  },
+  {
+   "archivo": "Content/Effects/PostProcessStack.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static float _bloom"
+  },
+  {
+   "archivo": "Content/Effects/PostProcessStack.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "static float _aberracion"
+  },
+  {
+   "archivo": "Content/Effects/PostProcessStack.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static float _vineta"
+  },
+  {
+   "archivo": "Content/Effects/PostProcessStack.cs",
+   "linea": 110,
+   "donde": null,
+   "detalle": "static RenderTarget2D _propio"
+  },
+  {
+   "archivo": "Content/Globals/CerrojoEsbirrosGlobalItem.cs",
+   "linea": 23,
+   "donde": null,
+   "detalle": "static int _ultimoAviso"
+  },
+  {
+   "archivo": "Content/Globals/FaucesGlobalNPC.cs",
+   "linea": 120,
+   "donde": null,
+   "detalle": "static int _cenaActiva"
+  },
+  {
+   "archivo": "Content/Globals/FaucesGlobalNPC.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static int _cenaPortador"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 90,
+   "donde": null,
+   "detalle": "static System.Reflection.FieldInfo _campoExperto"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 91,
+   "donde": null,
+   "detalle": "static System.Reflection.FieldInfo _campoMaestro"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 92,
+   "donde": null,
+   "detalle": "static bool _reflexionLista"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 114,
+   "donde": null,
+   "detalle": "static NPC[] _selladoObjeto"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static int[] _selladoNivel"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 264,
+   "donde": null,
+   "detalle": "static float _maxPerseguido"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 265,
+   "donde": null,
+   "detalle": "static float _vidaPerseguida"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 266,
+   "donde": null,
+   "detalle": "static uint _ultimoCuadroBarra"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 1305,
+   "donde": null,
+   "detalle": "static bool _previo"
+  },
+  {
+   "archivo": "Content/Globals/JefeInteriorGlobalNPC.cs",
+   "linea": 1306,
+   "donde": null,
+   "detalle": "static bool _aplicado"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static bool NochePrestadaActiva"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 295,
+   "donde": null,
+   "detalle": "static OleadaNPC _prestamoAbierto"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 300,
+   "donde": null,
+   "detalle": "static System.Reflection.FieldInfo _campoExperto"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 301,
+   "donde": null,
+   "detalle": "static System.Reflection.FieldInfo _campoMaestro"
+  },
+  {
+   "archivo": "Content/Globals/OleadaNPC.cs",
+   "linea": 302,
+   "donde": null,
+   "detalle": "static bool _reflexionLista"
+  },
+  {
+   "archivo": "Content/Globals/PuebloChismesNPC.cs",
+   "linea": 107,
+   "donde": null,
+   "detalle": "static ulong _ultimaBurla"
+  },
+  {
+   "archivo": "Content/Globals/TooltipToggleItem.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static int VistaEstadisticas"
+  },
+  {
+   "archivo": "Content/Globals/TooltipToggleItem.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static bool ShowExtendedTooltip"
+  },
+  {
+   "archivo": "Content/Globals/TooltipToggleItem.cs",
+   "linea": 50,
+   "donde": null,
+   "detalle": "static bool _rightMouseLast"
+  },
+  {
+   "archivo": "Content/Items/CarnadaDelGrimorio.cs",
+   "linea": 31,
+   "donde": null,
+   "detalle": "static int OleadasPreparadas"
+  },
+  {
+   "archivo": "Content/Items/SeerOrb.cs",
+   "linea": 77,
+   "donde": null,
+   "detalle": "static bool ShowExtendedTooltip"
+  },
+  {
+   "archivo": "Content/Items/SeerOrb.cs",
+   "linea": 79,
+   "donde": null,
+   "detalle": "static bool _rightMouseLast"
+  },
+  {
+   "archivo": "Content/Mounts/AndarEstelar.cs",
+   "linea": 90,
+   "donde": null,
+   "detalle": "static bool VueloDash"
+  },
+  {
+   "archivo": "Content/Mounts/AndarEstelar.cs",
+   "linea": 95,
+   "donde": null,
+   "detalle": "static Vector2 DashRumbo"
+  },
+  {
+   "archivo": "Content/Mounts/AndarEstelar.cs",
+   "linea": 97,
+   "donde": null,
+   "detalle": "static int DashCorto"
+  },
+  {
+   "archivo": "Content/Mounts/AndarEstelar.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static int _tickRastro"
+  },
+  {
+   "archivo": "Content/NPCs/AethonBoss.cs",
+   "linea": 289,
+   "donde": null,
+   "detalle": "static int SubLlegada"
+  },
+  {
+   "archivo": "Content/NPCs/AethonBoss.cs",
+   "linea": 292,
+   "donde": null,
+   "detalle": "static bool TiempoCorriendo"
+  },
+  {
+   "archivo": "Content/NPCs/AethonBoss.cs",
+   "linea": 295,
+   "donde": null,
+   "detalle": "static bool TiempoCongelado"
+  },
+  {
+   "archivo": "Content/NPCs/AethonBoss.cs",
+   "linea": 301,
+   "donde": null,
+   "detalle": "static int TurnoAtaque"
+  },
+  {
+   "archivo": "Content/NPCs/AethonBoss.cs",
+   "linea": 306,
+   "donde": null,
+   "detalle": "static bool FusionDecretada"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSellado.cs",
+   "linea": 557,
+   "donde": null,
+   "detalle": "static int _slotMusica"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 211,
+   "donde": null,
+   "detalle": "static Vector2 ArenaDivina"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 212,
+   "donde": null,
+   "detalle": "static float GiroDeEspadas"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 213,
+   "donde": null,
+   "detalle": "static bool EspadasValidas"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 214,
+   "donde": null,
+   "detalle": "static bool ArmaGirando"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 215,
+   "donde": null,
+   "detalle": "static int EstadoDivino"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 218,
+   "donde": null,
+   "detalle": "static float RugidoSelladoDistorsion"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 220,
+   "donde": null,
+   "detalle": "static int RugidoSelladoActivo"
+  },
+  {
+   "archivo": "Content/NPCs/AethonSelladoMotorDivino.cs",
+   "linea": 222,
+   "donde": null,
+   "detalle": "static bool EsHost"
+  },
+  {
+   "archivo": "Content/NPCs/GrimorioDormido.cs",
+   "linea": 56,
+   "donde": null,
+   "detalle": "static float _altoZ"
+  },
+  {
+   "archivo": "Content/Particles/ParticleManager.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "static ParticleBuffer _buffer"
+  },
+  {
+   "archivo": "Content/Particles/ParticleManager.cs",
+   "linea": 56,
+   "donde": null,
+   "detalle": "static Asset<Texture2D>[] _textures"
+  },
+  {
+   "archivo": "Content/Particles/ParticleManager.cs",
+   "linea": 57,
+   "donde": null,
+   "detalle": "static int _textureCount"
+  },
+  {
+   "archivo": "Content/Particles/ParticleManager.cs",
+   "linea": 59,
+   "donde": null,
+   "detalle": "static int ActiveCount"
+  },
+  {
+   "archivo": "Content/Particles/ParticleManager.cs",
+   "linea": 60,
+   "donde": null,
+   "detalle": "static int Capacity"
+  },
+  {
+   "archivo": "Content/Projectiles/AuraJuicio2Ancla.cs",
+   "linea": 181,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _perlinSemi"
+  },
+  {
+   "archivo": "Content/Projectiles/Auras/CoronaDePlumasProjectile.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static Texture2D[] _ruidoCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Auras/DerrameDeTintaProjectile.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static Texture2D[] _ruidoCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 58,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilAscendida"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 59,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilAscendidaDos"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 60,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilAscendidaTres"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 61,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilAscendidaCuatro"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 62,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilAscendidaOcho"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 63,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilBrasa"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 64,
+   "donde": null,
+   "detalle": "static AuraPerfil _perfilHaloArcoiris"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilAscendida"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 74,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilAscendidaDos"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 81,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilAscendidaTres"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 89,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilAscendidaCuatro"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 100,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilAscendidaOcho"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 106,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilHaloArcoiris"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmetic/AuraPortadorHalo.cs",
+   "linea": 110,
+   "donde": null,
+   "detalle": "static AuraPerfil PerfilBrasa"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/ApuestasProjectiles.cs",
+   "linea": 124,
+   "donde": null,
+   "detalle": "static int FaseCompas"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/ApuestasProjectiles.cs",
+   "linea": 127,
+   "donde": null,
+   "detalle": "static int DistAlTic"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/EminenciaAtrozProjectile.cs",
+   "linea": 91,
+   "donde": null,
+   "detalle": "static ReLogic.Content.Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/EminenciaAtrozProjectile.cs",
+   "linea": 92,
+   "donde": null,
+   "detalle": "static Texture2D DiscoNegro"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/SolCoronadoProjectile.cs",
+   "linea": 317,
+   "donde": null,
+   "detalle": "static int _celN"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/SunProjectile.cs",
+   "linea": 135,
+   "donde": null,
+   "detalle": "static Ref<Effect> _sunShader"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/SunProjectile.cs",
+   "linea": 136,
+   "donde": null,
+   "detalle": "static Ref<Effect> _shineShader"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/SunProjectile.cs",
+   "linea": 137,
+   "donde": null,
+   "detalle": "static bool _sunShaderFailed"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/SunProjectile.cs",
+   "linea": 138,
+   "donde": null,
+   "detalle": "static bool _shineShaderFailed"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 95,
+   "donde": null,
+   "detalle": "static bool Tragado"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 164,
+   "donde": null,
+   "detalle": "static Vector2 DeltaDelFestin"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 184,
+   "donde": null,
+   "detalle": "static Texture2D _texLibro"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 185,
+   "donde": null,
+   "detalle": "static Texture2D _texMedio"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 186,
+   "donde": null,
+   "detalle": "static Texture2D _texCerrado"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 187,
+   "donde": null,
+   "detalle": "static Texture2D _texIris"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/DevoracionEterna.cs",
+   "linea": 188,
+   "donde": null,
+   "detalle": "static bool _texturasProbadas"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/HazSobreElMundoSistema.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static int _tipoHaz"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/HazSobreElMundoSistema.cs",
+   "linea": 70,
+   "donde": null,
+   "detalle": "static int _tipoCeremonia"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 153,
+   "donde": null,
+   "detalle": "static int _frameCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 154,
+   "donde": null,
+   "detalle": "static int _ownerCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 155,
+   "donde": null,
+   "detalle": "static Projectile _ritualCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 478,
+   "donde": null,
+   "detalle": "static int _frameCirc"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 479,
+   "donde": null,
+   "detalle": "static int _ownerCirc"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 480,
+   "donde": null,
+   "detalle": "static Vector2 _centroCirc"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 481,
+   "donde": null,
+   "detalle": "static float _radioCirc"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs",
+   "linea": 482,
+   "donde": null,
+   "detalle": "static int _nCirc"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/LaUltimaPalabraProjectile.cs",
+   "linea": 77,
+   "donde": null,
+   "detalle": "static Texture2D[] _ruidoCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/RayoConcentradoDosProjectile.cs",
+   "linea": 105,
+   "donde": null,
+   "detalle": "static bool _shaderFallo"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/RayoConcentradoDosProjectile.cs",
+   "linea": 106,
+   "donde": null,
+   "detalle": "static Effect _shaderCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/RayosPruebaProjectile.cs",
+   "linea": 172,
+   "donde": null,
+   "detalle": "static bool _shaderFallo"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/RayosPruebaProjectile.cs",
+   "linea": 173,
+   "donde": null,
+   "detalle": "static Effect _shaderCache"
+  },
+  {
+   "archivo": "Content/Projectiles/Definitivas/RayosPruebaProjectile.cs",
+   "linea": 236,
+   "donde": null,
+   "detalle": "static Texture2D _perlinConducto"
+  },
+  {
+   "archivo": "Content/Projectiles/Grimorio/TrioGuiado.cs",
+   "linea": 50,
+   "donde": null,
+   "detalle": "static bool Capturando"
+  },
+  {
+   "archivo": "Content/Projectiles/Grimorio/TrioGuiado.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static int ModoCaptura"
+  },
+  {
+   "archivo": "Content/Projectiles/Grimorio/TrioGuiado.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static int Nacidos"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ArsenalDivinoProjectiles.cs",
+   "linea": 84,
+   "donde": null,
+   "detalle": "static int _tipoJefe"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ArsenalDivinoProjectiles.cs",
+   "linea": 85,
+   "donde": null,
+   "detalle": "static NPC _jefeVivo"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ArsenalDivinoProjectiles.cs",
+   "linea": 86,
+   "donde": null,
+   "detalle": "static uint _jefeTick"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ArsenalDivinoProjectiles.cs",
+   "linea": 1338,
+   "donde": null,
+   "detalle": "static Texture2D _texNucleo, _texPunta, _texOjo, _texAnillo"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 158,
+   "donde": null,
+   "detalle": "static Ref<Effect> _solDiscoShader"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 159,
+   "donde": null,
+   "detalle": "static bool _solDiscoFallo"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 160,
+   "donde": null,
+   "detalle": "static Ref<Effect> _solAuraShader"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 161,
+   "donde": null,
+   "detalle": "static bool _solAuraFallo"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 253,
+   "donde": null,
+   "detalle": "static float _hazAlfa"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 254,
+   "donde": null,
+   "detalle": "static Color _hazTinte"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/AtaqueJefeProjectile.cs",
+   "linea": 255,
+   "donde": null,
+   "detalle": "static float _hazAncho"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/BrumaDeLaMuerteProjectile.cs",
+   "linea": 66,
+   "donde": null,
+   "detalle": "static int Nacidas, Llegadas, Disueltas"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/BrumaDeLaMuerteProjectile.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static float PeorErrorDeLlegada"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 98,
+   "donde": null,
+   "detalle": "static float _t"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 99,
+   "donde": null,
+   "detalle": "static float _furia"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 100,
+   "donde": null,
+   "detalle": "static float _angulo"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 343,
+   "donde": null,
+   "detalle": "static float _t"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 344,
+   "donde": null,
+   "detalle": "static float _tamaño"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 1210,
+   "donde": null,
+   "detalle": "static float _t"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 1211,
+   "donde": null,
+   "detalle": "static float _tamPrueba"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 1548,
+   "donde": null,
+   "detalle": "static float _vAlfa"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/JefeHacesProjectiles.cs",
+   "linea": 1549,
+   "donde": null,
+   "detalle": "static Color _vTinte"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 154,
+   "donde": null,
+   "detalle": "static ReLogic.Content.Asset<Texture2D> _abecedario"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 155,
+   "donde": null,
+   "detalle": "static Dictionary<Vector2[], int> _enElAbecedario"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 157,
+   "donde": null,
+   "detalle": "static Texture2D Abecedario"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/ProyectilesDelSello.cs",
+   "linea": 283,
+   "donde": null,
+   "detalle": "static bool LlevaElReloj"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs",
+   "linea": 66,
+   "donde": null,
+   "detalle": "static bool _shaderFallo"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static Effect _shaderCache"
+  },
+  {
+   "archivo": "Content/Projectiles/OjoEternoMinion.cs",
+   "linea": 861,
+   "donde": null,
+   "detalle": "static int _frameLibro"
+  },
+  {
+   "archivo": "Content/Projectiles/OjoEternoMinion.cs",
+   "linea": 862,
+   "donde": null,
+   "detalle": "static int _ownerLibro"
+  },
+  {
+   "archivo": "Content/Projectiles/OjoEternoMinion.cs",
+   "linea": 863,
+   "donde": null,
+   "detalle": "static Vector2? _posLibro"
+  },
+  {
+   "archivo": "Content/Projectiles/OjoEternoMinion.cs",
+   "linea": 933,
+   "donde": null,
+   "detalle": "static int _frameRezo"
+  },
+  {
+   "archivo": "Content/Projectiles/PrimerTrazoFajo.cs",
+   "linea": 23,
+   "donde": null,
+   "detalle": "static Utils.TileActionAttempt _003C0_003E__CutTiles"
+  },
+  {
+   "archivo": "Content/Projectiles/PrimerTrazoFajo.cs",
+   "linea": 50,
+   "donde": null,
+   "detalle": "static float Reloj"
+  },
+  {
+   "archivo": "Content/Projectiles/TresCasas/TresCasasProjectile.cs",
+   "linea": 585,
+   "donde": null,
+   "detalle": "static Texture2D[] _ruidoCache"
+  },
+  {
+   "archivo": "Content/Systems/AltarUnicoSistema.cs",
+   "linea": 42,
+   "donde": null,
+   "detalle": "static int ActivoX"
+  },
+  {
+   "archivo": "Content/Systems/AltarUnicoSistema.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static int ActivoY"
+  },
+  {
+   "archivo": "Content/Systems/AltarUnicoSistema.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "static bool HayActivo"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 118,
+   "donde": null,
+   "detalle": "static bool _clienteFestin"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 119,
+   "donde": null,
+   "detalle": "static float _intensidad"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 120,
+   "donde": null,
+   "detalle": "static float _transicionAstros"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 121,
+   "donde": null,
+   "detalle": "static float _diaSuave"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 122,
+   "donde": null,
+   "detalle": "static bool _solPuesto"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 123,
+   "donde": null,
+   "detalle": "static bool _ultimoEnviado"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _solOriginal"
+  },
+  {
+   "archivo": "Content/Systems/AmbienteOleadaSistema.cs",
+   "linea": 134,
+   "donde": null,
+   "detalle": "static bool FestinVisible"
+  },
+  {
+   "archivo": "Content/Systems/DespertarGrimorio.cs",
+   "linea": 215,
+   "donde": null,
+   "detalle": "static int _tipoEstrella"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static int _fase"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "static int _ticks"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static int _piezasA"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static NPC _presaA"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 49,
+   "donde": null,
+   "detalle": "static bool _cenaNacio"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 50,
+   "donde": null,
+   "detalle": "static bool _cineNacio"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static string _veredictoA"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static NPC _munecoE1, _munecoE2"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static Projectile _estrellaE1, _estrellaE2"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static string _veredictoE1, _veredictoE2, _veredictoE3"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 55,
+   "donde": null,
+   "detalle": "static NPC _munecoE3"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 56,
+   "donde": null,
+   "detalle": "static Projectile _gigante"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 58,
+   "donde": null,
+   "detalle": "static bool _quemaduraE3"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 59,
+   "donde": null,
+   "detalle": "static bool _golpeoE3"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 60,
+   "donde": null,
+   "detalle": "static bool _novaE3, _zonaE3"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 61,
+   "donde": null,
+   "detalle": "static bool _vivaTrasElEstallido"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 62,
+   "donde": null,
+   "detalle": "static bool _animEstrellaOk"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoFestinSistema.cs",
+   "linea": 71,
+   "donde": null,
+   "detalle": "static bool SondaActiva"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoVFXSystem.cs",
+   "linea": 42,
+   "donde": null,
+   "detalle": "static bool _abierto"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoVFXSystem.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static bool _teclaAntes"
+  },
+  {
+   "archivo": "Content/Systems/DiagnosticoVFXSystem.cs",
+   "linea": 72,
+   "donde": null,
+   "detalle": "static int _nLineas"
+  },
+  {
+   "archivo": "Content/Systems/EcoSistema.cs",
+   "linea": 71,
+   "donde": null,
+   "detalle": "static string _ultimaClave"
+  },
+  {
+   "archivo": "Content/Systems/EcoSistema.cs",
+   "linea": 72,
+   "donde": null,
+   "detalle": "static long _tickUltimaClave"
+  },
+  {
+   "archivo": "Content/Systems/GolpeMotor.cs",
+   "linea": 87,
+   "donde": null,
+   "detalle": "static int _proyActivo"
+  },
+  {
+   "archivo": "Content/Systems/GolpeMotor.cs",
+   "linea": 88,
+   "donde": null,
+   "detalle": "static int _npcObjetivo"
+  },
+  {
+   "archivo": "Content/Systems/GolpeMotor.cs",
+   "linea": 103,
+   "donde": null,
+   "detalle": "static bool HayGolpeEnCurso"
+  },
+  {
+   "archivo": "Content/Systems/GolpeMotor.cs",
+   "linea": 108,
+   "donde": null,
+   "detalle": "static int WhoAmIProyectilEnCurso"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 93,
+   "donde": null,
+   "detalle": "static Fase _fase"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 94,
+   "donde": null,
+   "detalle": "static int _ticksFase"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 95,
+   "donde": null,
+   "detalle": "static int _oleadasTotales"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 96,
+   "donde": null,
+   "detalle": "static int _oleadaActual"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 97,
+   "donde": null,
+   "detalle": "static int _ticksOleada"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 113,
+   "donde": null,
+   "detalle": "static int _nivelFuria"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 117,
+   "donde": null,
+   "detalle": "static bool _esNatural"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 150,
+   "donde": null,
+   "detalle": "static List<int[]> _acompanantes"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 151,
+   "donde": null,
+   "detalle": "static string _firmaBioma"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 158,
+   "donde": null,
+   "detalle": "static int _puntosOleada"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 165,
+   "donde": null,
+   "detalle": "static Dictionary<int, float> _poolActual"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 166,
+   "donde": null,
+   "detalle": "static int _bossIdx"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 167,
+   "donde": null,
+   "detalle": "static int _jugador"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 174,
+   "donde": null,
+   "detalle": "static int _tipoJefeOleada"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 187,
+   "donde": null,
+   "detalle": "static float _multDevorador"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 188,
+   "donde": null,
+   "detalle": "static int _inicialDevorador"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 189,
+   "donde": null,
+   "detalle": "static float _multCerebro"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 190,
+   "donde": null,
+   "detalle": "static int _inicialCerebro"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 196,
+   "donde": null,
+   "detalle": "static int _pendCabeza"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 197,
+   "donde": null,
+   "detalle": "static int _pendTicks"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 198,
+   "donde": null,
+   "detalle": "static int _pendIntentos"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 204,
+   "donde": null,
+   "detalle": "static bool ExtensionDevoradorPendiente"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 354,
+   "donde": null,
+   "detalle": "static int _spawneados"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 355,
+   "donde": null,
+   "detalle": "static int _ticksSuma"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 372,
+   "donde": null,
+   "detalle": "static bool Activo"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 374,
+   "donde": null,
+   "detalle": "static int OleadaActual"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 376,
+   "donde": null,
+   "detalle": "static bool EspecialActiva"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 383,
+   "donde": null,
+   "detalle": "static int NivelFuriaPublico"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 396,
+   "donde": null,
+   "detalle": "static bool ChusmaEnMarcha"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 403,
+   "donde": null,
+   "detalle": "static IReadOnlyDictionary<int, float> PoolDeOleada"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 406,
+   "donde": null,
+   "detalle": "static Player Portador"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 460,
+   "donde": null,
+   "detalle": "static int FaseCliente"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 462,
+   "donde": null,
+   "detalle": "static int OleadaCliente"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 464,
+   "donde": null,
+   "detalle": "static int TotalesCliente"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 467,
+   "donde": null,
+   "detalle": "static int PuntosCliente"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 469,
+   "donde": null,
+   "detalle": "static int RequeridosCliente"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 472,
+   "donde": null,
+   "detalle": "static int FaseServidor"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 474,
+   "donde": null,
+   "detalle": "static int OleadaServidor"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 476,
+   "donde": null,
+   "detalle": "static int TotalesServidor"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 478,
+   "donde": null,
+   "detalle": "static int PuntosServidor"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 480,
+   "donde": null,
+   "detalle": "static int RequeridosServidor"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 606,
+   "donde": null,
+   "detalle": "static int _ultimoItemEnMano"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 1531,
+   "donde": null,
+   "detalle": "static int _jefeOleadaPrevio1"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 1533,
+   "donde": null,
+   "detalle": "static int _jefeOleadaPrevio2"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 1807,
+   "donde": null,
+   "detalle": "static float _alfaIndicador"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 1809,
+   "donde": null,
+   "detalle": "static Microsoft.Xna.Framework.Graphics.Texture2D _iconoTitulo"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2043,
+   "donde": null,
+   "detalle": "static int _iconoTickPaso"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2044,
+   "donde": null,
+   "detalle": "static int _iconoFase"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2045,
+   "donde": null,
+   "detalle": "static int _iconoEspera"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2046,
+   "donde": null,
+   "detalle": "static int _iconoCiclo"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2047,
+   "donde": null,
+   "detalle": "static Vector2 _iconoDesp"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2048,
+   "donde": null,
+   "detalle": "static Texture2D _iconoIris"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2049,
+   "donde": null,
+   "detalle": "static Texture2D _iconoParpadoMedio"
+  },
+  {
+   "archivo": "Content/Systems/GrimorioFuriaSistema.cs",
+   "linea": 2050,
+   "donde": null,
+   "detalle": "static Texture2D _iconoParpadoCerrado"
+  },
+  {
+   "archivo": "Content/Systems/MascotasTeclaB.cs",
+   "linea": 33,
+   "donde": null,
+   "detalle": "static int[] _tipos"
+  },
+  {
+   "archivo": "Content/Systems/MascotasTeclaB.cs",
+   "linea": 34,
+   "donde": null,
+   "detalle": "static int[] _buffs"
+  },
+  {
+   "archivo": "Content/Systems/OleadaHambreMusica.cs",
+   "linea": 38,
+   "donde": null,
+   "detalle": "static bool _festinVisto"
+  },
+  {
+   "archivo": "Content/Systems/OleadaHambreMusica.cs",
+   "linea": 42,
+   "donde": null,
+   "detalle": "static int _slotElegido"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static int _totalFallos"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static int _totalAvisos"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static int FirmasDistintas"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static int TotalFallos"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 57,
+   "donde": null,
+   "detalle": "static int TotalAvisos"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 61,
+   "donde": null,
+   "detalle": "static bool HayFallos"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 157,
+   "donde": null,
+   "detalle": "static int _fotosSinPrevista"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 161,
+   "donde": null,
+   "detalle": "static int _actoManada"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 163,
+   "donde": null,
+   "detalle": "static int _tManada"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 165,
+   "donde": null,
+   "detalle": "static int _descansoManada"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 167,
+   "donde": null,
+   "detalle": "static Vector2 _centroManada"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 168,
+   "donde": null,
+   "detalle": "static int _liderManada"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 170,
+   "donde": null,
+   "detalle": "static int _actorActual"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 222,
+   "donde": null,
+   "detalle": "static SpriteBatch _lote"
+  },
+  {
+   "archivo": "Content/Systems/SeleccionGrimorioSistema.cs",
+   "linea": 1023,
+   "donde": null,
+   "detalle": "static float _tRuido"
+  },
+  {
+   "archivo": "Content/Systems/ShardHUDSystem.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static int _pulso"
+  },
+  {
+   "archivo": "Content/Systems/ShardHUDSystem.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static int _edadGanancia"
+  },
+  {
+   "archivo": "Content/Systems/ShardHUDSystem.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static int _ultimaGanancia"
+  },
+  {
+   "archivo": "Content/Systems/ShardHUDSystem.cs",
+   "linea": 251,
+   "donde": null,
+   "detalle": "static TextoCache _cacheNivel, _cacheNivelHambre, _cacheXp, _cacheXpHm, _cacheGanancia"
+  },
+  {
+   "archivo": "Content/Systems/ShardHUDSystem.cs",
+   "linea": 252,
+   "donde": null,
+   "detalle": "static TextoCache _cacheXpActiva"
+  },
+  {
+   "archivo": "Content/Systems/ShardLevelSystem.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static ShardLevelSystem Instance"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 157,
+   "donde": null,
+   "detalle": "static float PosPilarX"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 158,
+   "donde": null,
+   "detalle": "static float PosPilarY"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 162,
+   "donde": null,
+   "detalle": "static bool Activo"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 165,
+   "donde": null,
+   "detalle": "static bool Transicion"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 167,
+   "donde": null,
+   "detalle": "static WorldFileData _mundoPrincipal"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 168,
+   "donde": null,
+   "detalle": "static Vector2 _posRetorno"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 175,
+   "donde": null,
+   "detalle": "static float BrumaFaro"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 182,
+   "donde": null,
+   "detalle": "static int Revelado"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 187,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _solOriginal"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 188,
+   "donde": null,
+   "detalle": "static bool _solPuesto"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 199,
+   "donde": null,
+   "detalle": "static float PulsoCorazon"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 205,
+   "donde": null,
+   "detalle": "static Vector2[] _vents"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 209,
+   "donde": null,
+   "detalle": "static int _ticksCalma"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 214,
+   "donde": null,
+   "detalle": "static int _ciclosFestin"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 226,
+   "donde": null,
+   "detalle": "static float _tinteCedido"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 252,
+   "donde": null,
+   "detalle": "static int EsenciasConsagradas"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 264,
+   "donde": null,
+   "detalle": "static bool PuertaViva"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 269,
+   "donde": null,
+   "detalle": "static bool PuertaAbierta"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 284,
+   "donde": null,
+   "detalle": "static Texture2D _softGlow"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 285,
+   "donde": null,
+   "detalle": "static bool _veloProbeFallos"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 389,
+   "donde": null,
+   "detalle": "static bool VozInteriorActiva"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 804,
+   "donde": null,
+   "detalle": "static bool _mapaBlindado"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 1940,
+   "donde": null,
+   "detalle": "static int _slotActual"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 1943,
+   "donde": null,
+   "detalle": "static int _slotPrevio"
+  },
+  {
+   "archivo": "Content/Systems/SubmundoGrimorio.cs",
+   "linea": 1950,
+   "donde": null,
+   "detalle": "static long _proximoTiro"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 64,
+   "donde": null,
+   "detalle": "static bool _abierta"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 65,
+   "donde": null,
+   "detalle": "static int _tileX, _tileY"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 69,
+   "donde": null,
+   "detalle": "static Item _arma"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 73,
+   "donde": null,
+   "detalle": "static Item _armaOrigen"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 81,
+   "donde": null,
+   "detalle": "static int TipoEsencias"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 84,
+   "donde": null,
+   "detalle": "static int TipoLibro"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 96,
+   "donde": null,
+   "detalle": "static bool Abierta"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 112,
+   "donde": null,
+   "detalle": "static bool OfrendaPrestada"
+  },
+  {
+   "archivo": "Content/UI/AltaresMapLayer.cs",
+   "linea": 38,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _iconoAltar"
+  },
+  {
+   "archivo": "Content/UI/AltaresMapLayer.cs",
+   "linea": 39,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _iconoPilar"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 41,
+   "donde": null,
+   "detalle": "static bool _abierta"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 42,
+   "donde": null,
+   "detalle": "static Vector2 _pan"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static float _zoom"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 44,
+   "donde": null,
+   "detalle": "static int _ultimaRueda"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static bool _ultimoClicIzq, _ultimoClicDer, _ultimoEsc"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "static Vector2 _ultimaPosRaton"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static bool _arrastrando"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static int _resetArmado"
+  },
+  {
+   "archivo": "Content/UI/ArbolHabilidadesUI.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static bool Abierta"
+  },
+  {
+   "archivo": "Content/UI/BarraConjuroUI.cs",
+   "linea": 25,
+   "donde": null,
+   "detalle": "static string _texto"
+  },
+  {
+   "archivo": "Content/UI/BarraConjuroUI.cs",
+   "linea": 26,
+   "donde": null,
+   "detalle": "static Color _color"
+  },
+  {
+   "archivo": "Content/UI/BarraConjuroUI.cs",
+   "linea": 27,
+   "donde": null,
+   "detalle": "static uint _frameInicio"
+  },
+  {
+   "archivo": "Content/UI/BarraConjuroUI.cs",
+   "linea": 28,
+   "donde": null,
+   "detalle": "static uint _duracion"
+  },
+  {
+   "archivo": "Content/UI/BarraConjuroUI.cs",
+   "linea": 29,
+   "donde": null,
+   "detalle": "static bool _activa"
+  },
+  {
+   "archivo": "Content/UI/CieloDespiertoUI.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static bool _abierta"
+  },
+  {
+   "archivo": "Content/UI/CieloDespiertoUI.cs",
+   "linea": 44,
+   "donde": null,
+   "detalle": "static int _scrollEscala"
+  },
+  {
+   "archivo": "Content/UI/CieloDespiertoUI.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static int _ultimaRueda"
+  },
+  {
+   "archivo": "Content/UI/CieloDespiertoUI.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static bool Abierta"
+  },
+  {
+   "archivo": "Content/UI/GrimorioLlegadaMapLayer.cs",
+   "linea": 48,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _icono"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static UserInterface _iface"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static LibroEstado _estado"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static bool Abierto"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 70,
+   "donde": null,
+   "detalle": "static int Pestana"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 94,
+   "donde": null,
+   "detalle": "static Rectangle GeoIcono"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 417,
+   "donde": null,
+   "detalle": "static Texture2D _pixel"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 418,
+   "donde": null,
+   "detalle": "static Texture2D _glow"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1239,
+   "donde": null,
+   "detalle": "static Rectangle GeoSlot, GeoConsagrar"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1241,
+   "donde": null,
+   "detalle": "static Rectangle GeoDesequiparTodo"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1815,
+   "donde": null,
+   "detalle": "static Rectangle GeoVolver, GeoInvocar, GeoSellado"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1816,
+   "donde": null,
+   "detalle": "static Rectangle GeoMenos, GeoMas, GeoLanzar"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1818,
+   "donde": null,
+   "detalle": "static int HoverJefe"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1819,
+   "donde": null,
+   "detalle": "static int NivelElegido"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1823,
+   "donde": null,
+   "detalle": "static float _scrollJefes"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 1827,
+   "donde": null,
+   "detalle": "static Rectangle GeoVitrina"
+  },
+  {
+   "archivo": "Content/UI/PergaminoUI.cs",
+   "linea": 20,
+   "donde": null,
+   "detalle": "static bool Abierto"
+  },
+  {
+   "archivo": "Content/UI/PrismaInteriorUI.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static bool _abierta"
+  },
+  {
+   "archivo": "Content/UI/PrismaInteriorUI.cs",
+   "linea": 44,
+   "donde": null,
+   "detalle": "static int _tileX, _tileY"
+  },
+  {
+   "archivo": "Content/UI/PrismaInteriorUI.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static bool Abierta"
+  },
+  {
+   "archivo": "Content/UI/PrismaInteriorUI.cs",
+   "linea": 144,
+   "donde": null,
+   "detalle": "static int _nivelElegido"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 66,
+   "donde": null,
+   "detalle": "static Rectangle _ancla"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static int _filas"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 68,
+   "donde": null,
+   "detalle": "static int _filasVis"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 69,
+   "donde": null,
+   "detalle": "static int _scroll"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 71,
+   "donde": null,
+   "detalle": "static bool _paraTrio"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 72,
+   "donde": null,
+   "detalle": "static string _titulo"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 77,
+   "donde": null,
+   "detalle": "static int _ranuraDestino"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 81,
+   "donde": null,
+   "detalle": "static int _edad"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 86,
+   "donde": null,
+   "detalle": "static bool _escConsumido"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 89,
+   "donde": null,
+   "detalle": "static bool Abierta"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 94,
+   "donde": null,
+   "detalle": "static Rectangle UltimoRect"
+  },
+  {
+   "archivo": "Content/UI/SelectorFlotante.cs",
+   "linea": 97,
+   "donde": null,
+   "detalle": "static bool EscConsumido"
+  },
+  {
+   "archivo": "Content/VFX/AgujeroPuroRenderer.cs",
+   "linea": 91,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/AgujeroPuroRenderer.cs",
+   "linea": 92,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/AgujeroPuroRenderer.cs",
+   "linea": 93,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/AgujeroPuroRenderer.cs",
+   "linea": 95,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/AgujeroPuroRenderer.cs",
+   "linea": 97,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/AgujeroPuroRenderer.cs",
+   "linea": 99,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static BasicEffect _fxPlano"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 69,
+   "donde": null,
+   "detalle": "static BasicEffect _fxTextura"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 71,
+   "donde": null,
+   "detalle": "static Texture2D _ruido"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 73,
+   "donde": null,
+   "detalle": "static bool _texturaProboFallar"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 98,
+   "donde": null,
+   "detalle": "static VertexPositionColorTexture[] _verts"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 119,
+   "donde": null,
+   "detalle": "static bool _geoRunasValida"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 121,
+   "donde": null,
+   "detalle": "static Vector2 _geoAnclaCentral"
+  },
+  {
+   "archivo": "Content/VFX/AlasAuroraLib.cs",
+   "linea": 123,
+   "donde": null,
+   "detalle": "static int _geoN"
+  },
+  {
+   "archivo": "Content/VFX/AlasVacioLib.cs",
+   "linea": 61,
+   "donde": null,
+   "detalle": "static BasicEffect _fxPlano"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 197,
+   "donde": null,
+   "detalle": "static Texture2D[] _ruido"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 366,
+   "donde": null,
+   "detalle": "static Texture2D[] _flipCuerpo"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 369,
+   "donde": null,
+   "detalle": "static Texture2D[] _flipLlamas"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 374,
+   "donde": null,
+   "detalle": "static Texture2D[] _flipBruma"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 657,
+   "donde": null,
+   "detalle": "static Emisor _emisorJugador"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 665,
+   "donde": null,
+   "detalle": "static uint _ultimaBarrida"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 3431,
+   "donde": null,
+   "detalle": "static Texture2D Pixel"
+  },
+  {
+   "archivo": "Content/VFX/AuraLib.cs",
+   "linea": 3453,
+   "donde": null,
+   "detalle": "static int EmisoresVivos"
+  },
+  {
+   "archivo": "Content/VFX/BrumaAscendidoBlackHoleRenderer.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/BrumaAscendidoBlackHoleRenderer.cs",
+   "linea": 127,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/BrumaAscendidoBlackHoleRenderer.cs",
+   "linea": 128,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/BrumaAscendidoBlackHoleRenderer.cs",
+   "linea": 130,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/BrumaAscendidoBlackHoleRenderer.cs",
+   "linea": 133,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/BrumaAscendidoBlackHoleRenderer.cs",
+   "linea": 136,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/BrumaBlackHoleRenderer.cs",
+   "linea": 114,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/BrumaBlackHoleRenderer.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/BrumaBlackHoleRenderer.cs",
+   "linea": 116,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/BrumaBlackHoleRenderer.cs",
+   "linea": 118,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/BrumaBlackHoleRenderer.cs",
+   "linea": 121,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/BrumaBlackHoleRenderer.cs",
+   "linea": 124,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static int _nHaz"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 134,
+   "donde": null,
+   "detalle": "static int _nPunto"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 140,
+   "donde": null,
+   "detalle": "static int _estCabeza"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 141,
+   "donde": null,
+   "detalle": "static int _nEst"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 146,
+   "donde": null,
+   "detalle": "static ulong _frameReg"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 151,
+   "donde": null,
+   "detalle": "static ulong _framePreparado"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 161,
+   "donde": null,
+   "detalle": "static Filter _filtro"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 162,
+   "donde": null,
+   "detalle": "static bool _filtroActivo"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 163,
+   "donde": null,
+   "detalle": "static bool _shaderFallo"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 164,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _texRuido"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 169,
+   "donde": null,
+   "detalle": "static RenderTarget2D _campo"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 198,
+   "donde": null,
+   "detalle": "static bool Activo"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 203,
+   "donde": null,
+   "detalle": "static bool HayCalorVivo"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 212,
+   "donde": null,
+   "detalle": "static ulong _framePintado"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 216,
+   "donde": null,
+   "detalle": "static ulong _frameRetro"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 220,
+   "donde": null,
+   "detalle": "static bool _retroFallo"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 224,
+   "donde": null,
+   "detalle": "static bool PorLente"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 228,
+   "donde": null,
+   "detalle": "static bool _campoSucio"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 232,
+   "donde": null,
+   "detalle": "static bool _porLente"
+  },
+  {
+   "archivo": "Content/VFX/CalorLib.cs",
+   "linea": 235,
+   "donde": null,
+   "detalle": "static int Fuentes"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 150,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 151,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _orb"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 152,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 155,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _bloom"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 156,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _wavy"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 157,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _psy"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 158,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _dend"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 160,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 163,
+   "donde": null,
+   "detalle": "static Texture2D Orb"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 166,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 171,
+   "donde": null,
+   "detalle": "static Ref<Effect> _sunShader"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 172,
+   "donde": null,
+   "detalle": "static Ref<Effect> _shineShader"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 173,
+   "donde": null,
+   "detalle": "static bool _sunShaderFailed"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 174,
+   "donde": null,
+   "detalle": "static bool _shineShaderFailed"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 590,
+   "donde": null,
+   "detalle": "static Color[] _rampaRoja"
+  },
+  {
+   "archivo": "Content/VFX/CicloEstelarRenderer.cs",
+   "linea": 591,
+   "donde": null,
+   "detalle": "static float _rampaRojaRg"
+  },
+  {
+   "archivo": "Content/VFX/CodigosLib.cs",
+   "linea": 57,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _star"
+  },
+  {
+   "archivo": "Content/VFX/CodigosLib.cs",
+   "linea": 60,
+   "donde": null,
+   "detalle": "static Texture2D Star"
+  },
+  {
+   "archivo": "Content/VFX/CodigosLib.cs",
+   "linea": 65,
+   "donde": null,
+   "detalle": "static Texture2D GlowOrb"
+  },
+  {
+   "archivo": "Content/VFX/CompasLib.cs",
+   "linea": 64,
+   "donde": null,
+   "detalle": "static bool Depuracion"
+  },
+  {
+   "archivo": "Content/VFX/CompasLib.cs",
+   "linea": 72,
+   "donde": null,
+   "detalle": "static bool _teclaDepuracionAntes"
+  },
+  {
+   "archivo": "Content/VFX/CoroEspectralRenderer.cs",
+   "linea": 200,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/CoroEspectralRenderer.cs",
+   "linea": 201,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _orb"
+  },
+  {
+   "archivo": "Content/VFX/CoroEspectralRenderer.cs",
+   "linea": 202,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/CoroEspectralRenderer.cs",
+   "linea": 204,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/CoroEspectralRenderer.cs",
+   "linea": 208,
+   "donde": null,
+   "detalle": "static Texture2D Orb"
+  },
+  {
+   "archivo": "Content/VFX/CoroEspectralRenderer.cs",
+   "linea": 212,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/CosmicAscendidoBlackHoleRenderer.cs",
+   "linea": 122,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/CosmicAscendidoBlackHoleRenderer.cs",
+   "linea": 123,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/CosmicAscendidoBlackHoleRenderer.cs",
+   "linea": 124,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/CosmicAscendidoBlackHoleRenderer.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/CosmicAscendidoBlackHoleRenderer.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/CosmicAscendidoBlackHoleRenderer.cs",
+   "linea": 132,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/CosmicBlackHoleRenderer.cs",
+   "linea": 119,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/CosmicBlackHoleRenderer.cs",
+   "linea": 120,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/CosmicBlackHoleRenderer.cs",
+   "linea": 121,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/CosmicBlackHoleRenderer.cs",
+   "linea": 123,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/CosmicBlackHoleRenderer.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/CosmicBlackHoleRenderer.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/DeadStarRenderer.cs",
+   "linea": 50,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/DeadStarRenderer.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/DeadStarRenderer.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/DeadStarRenderer.cs",
+   "linea": 57,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 169,
+   "donde": null,
+   "detalle": "static Texture2D _star"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 172,
+   "donde": null,
+   "detalle": "static Texture2D TexStar"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 247,
+   "donde": null,
+   "detalle": "static Texture2D TexRuido"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 255,
+   "donde": null,
+   "detalle": "static Texture2D TexRemolino"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 266,
+   "donde": null,
+   "detalle": "static Texture2D TexBits"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 273,
+   "donde": null,
+   "detalle": "static Texture2D TexRampa"
+  },
+  {
+   "archivo": "Content/VFX/EclipsePrimordialRenderer.cs",
+   "linea": 95,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow, _ring, _black, _orb, _star"
+  },
+  {
+   "archivo": "Content/VFX/EclipsePrimordialRenderer.cs",
+   "linea": 97,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/EclipsePrimordialRenderer.cs",
+   "linea": 100,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/EclipsePrimordialRenderer.cs",
+   "linea": 104,
+   "donde": null,
+   "detalle": "static Texture2D Black"
+  },
+  {
+   "archivo": "Content/VFX/EclipsePrimordialRenderer.cs",
+   "linea": 107,
+   "donde": null,
+   "detalle": "static Texture2D Orb"
+  },
+  {
+   "archivo": "Content/VFX/EclipsePrimordialRenderer.cs",
+   "linea": 111,
+   "donde": null,
+   "detalle": "static Texture2D StarTex"
+  },
+  {
+   "archivo": "Content/VFX/EcoLib.cs",
+   "linea": 93,
+   "donde": null,
+   "detalle": "static Eco _activo"
+  },
+  {
+   "archivo": "Content/VFX/EcoLib.cs",
+   "linea": 316,
+   "donde": null,
+   "detalle": "static bool Hablando"
+  },
+  {
+   "archivo": "Content/VFX/EcoLib.cs",
+   "linea": 319,
+   "donde": null,
+   "detalle": "static int ColasPendientes"
+  },
+  {
+   "archivo": "Content/VFX/EnjambrePrismaticoRenderer.cs",
+   "linea": 195,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/EnjambrePrismaticoRenderer.cs",
+   "linea": 197,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/EstelaLib.cs",
+   "linea": 72,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _trail, _glow"
+  },
+  {
+   "archivo": "Content/VFX/EstelaLib.cs",
+   "linea": 75,
+   "donde": null,
+   "detalle": "static Texture2D TrailTex"
+  },
+  {
+   "archivo": "Content/VFX/EstelaLib.cs",
+   "linea": 80,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/FormaLib.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static bool Depuracion"
+  },
+  {
+   "archivo": "Content/VFX/GlowUILib.cs",
+   "linea": 42,
+   "donde": null,
+   "detalle": "static Texture2D _glow"
+  },
+  {
+   "archivo": "Content/VFX/GlowUILib.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static Texture2D _pixel"
+  },
+  {
+   "archivo": "Content/VFX/GravLens.cs",
+   "linea": 100,
+   "donde": null,
+   "detalle": "static long _ordenSiguiente"
+  },
+  {
+   "archivo": "Content/VFX/GravLens.cs",
+   "linea": 103,
+   "donde": null,
+   "detalle": "static uint _frameDecay"
+  },
+  {
+   "archivo": "Content/VFX/HazLib.cs",
+   "linea": 164,
+   "donde": null,
+   "detalle": "static int _n"
+  },
+  {
+   "archivo": "Content/VFX/HazLib.cs",
+   "linea": 197,
+   "donde": null,
+   "detalle": "static float IntensidadGlobal"
+  },
+  {
+   "archivo": "Content/VFX/HazLib.cs",
+   "linea": 432,
+   "donde": null,
+   "detalle": "static float[] _alfaConducto"
+  },
+  {
+   "archivo": "Content/VFX/HazProyectadoLib.cs",
+   "linea": 81,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _haz, _borde, _cuerpo, _flujo"
+  },
+  {
+   "archivo": "Content/VFX/HazProyectadoLib.cs",
+   "linea": 82,
+   "donde": null,
+   "detalle": "static bool _cargadas"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 114,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _bloomTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _bladeTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 116,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _flareTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 117,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glowTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 119,
+   "donde": null,
+   "detalle": "static Texture2D BloomTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 123,
+   "donde": null,
+   "detalle": "static Texture2D BladeTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 127,
+   "donde": null,
+   "detalle": "static Texture2D FlareTex"
+  },
+  {
+   "archivo": "Content/VFX/LumenLib.cs",
+   "linea": 131,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/MagnetarRenderer.cs",
+   "linea": 65,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/MagnetarRenderer.cs",
+   "linea": 67,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/MareaGravitatoriaRenderer.cs",
+   "linea": 270,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/MareaGravitatoriaRenderer.cs",
+   "linea": 272,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 132,
+   "donde": null,
+   "detalle": "static RenderTarget2D _rt"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 137,
+   "donde": null,
+   "detalle": "static RenderTargetBinding[] _bindingsGuardados"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 141,
+   "donde": null,
+   "detalle": "static bool _pixelado"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 146,
+   "donde": null,
+   "detalle": "static uint _frameDelPase"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 153,
+   "donde": null,
+   "detalle": "static int _anidados"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 167,
+   "donde": null,
+   "detalle": "static bool _loteDelLlamadorAbierto"
+  },
+  {
+   "archivo": "Content/VFX/MediaResLib.cs",
+   "linea": 174,
+   "donde": null,
+   "detalle": "static BlendState _blendCapa"
+  },
+  {
+   "archivo": "Content/VFX/MoldeLib.cs",
+   "linea": 480,
+   "donde": null,
+   "detalle": "static Molde _ojoAlado"
+  },
+  {
+   "archivo": "Content/VFX/NeutronStarRenderer.cs",
+   "linea": 60,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/NeutronStarRenderer.cs",
+   "linea": 62,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs",
+   "linea": 119,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs",
+   "linea": 120,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs",
+   "linea": 121,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs",
+   "linea": 123,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoBlackHoleRenderer.cs",
+   "linea": 126,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoBlackHoleRenderer.cs",
+   "linea": 127,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoBlackHoleRenderer.cs",
+   "linea": 128,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoBlackHoleRenderer.cs",
+   "linea": 130,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoBlackHoleRenderer.cs",
+   "linea": 133,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/OlvidoBlackHoleRenderer.cs",
+   "linea": 136,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/OndaLib.cs",
+   "linea": 61,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow, _ring"
+  },
+  {
+   "archivo": "Content/VFX/OndaLib.cs",
+   "linea": 64,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/OndaLib.cs",
+   "linea": 69,
+   "donde": null,
+   "detalle": "static Texture2D RingTex"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static Color _flashColor"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static float _flashStrength"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static int _flashDuration"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 55,
+   "donde": null,
+   "detalle": "static int _flashAge"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 56,
+   "donde": null,
+   "detalle": "static int _flashCooldown"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 60,
+   "donde": null,
+   "detalle": "static Vector2 _flashOrigen"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 61,
+   "donde": null,
+   "detalle": "static bool _flashAnclado"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 63,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/OndaSystem.cs",
+   "linea": 66,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/OrbitaLib.cs",
+   "linea": 152,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/OrbitaLib.cs",
+   "linea": 153,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/OrbitaLib.cs",
+   "linea": 155,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/OrbitaLib.cs",
+   "linea": 158,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/PantallaLib.cs",
+   "linea": 118,
+   "donde": null,
+   "detalle": "static VinetaSlot _vineta"
+  },
+  {
+   "archivo": "Content/VFX/PantallaLib.cs",
+   "linea": 132,
+   "donde": null,
+   "detalle": "static bool _loteDeUiCerrado"
+  },
+  {
+   "archivo": "Content/VFX/PenduloJuicioRenderer.cs",
+   "linea": 255,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/PenduloJuicioRenderer.cs",
+   "linea": 256,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _orb"
+  },
+  {
+   "archivo": "Content/VFX/PenduloJuicioRenderer.cs",
+   "linea": 257,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/PenduloJuicioRenderer.cs",
+   "linea": 259,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/PenduloJuicioRenderer.cs",
+   "linea": 263,
+   "donde": null,
+   "detalle": "static Texture2D Orb"
+  },
+  {
+   "archivo": "Content/VFX/PenduloJuicioRenderer.cs",
+   "linea": 267,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/PulsarRenderer.cs",
+   "linea": 51,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/PulsarRenderer.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/PulsarRenderer.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/PulsarRenderer.cs",
+   "linea": 58,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 77,
+   "donde": null,
+   "detalle": "static float _trauma"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 79,
+   "donde": null,
+   "detalle": "static uint _frameTrauma"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 131,
+   "donde": null,
+   "detalle": "static float _fuerzaPantalla"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 132,
+   "donde": null,
+   "detalle": "static Color _tintePantalla"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 133,
+   "donde": null,
+   "detalle": "static int _ticksPantalla"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 134,
+   "donde": null,
+   "detalle": "static uint _framePantalla"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 137,
+   "donde": null,
+   "detalle": "static float FuerzaPantalla"
+  },
+  {
+   "archivo": "Content/VFX/PulsoLib.cs",
+   "linea": 140,
+   "donde": null,
+   "detalle": "static Color TintePantalla"
+  },
+  {
+   "archivo": "Content/VFX/PulsoSistema.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static Texture2D _pixel"
+  },
+  {
+   "archivo": "Content/VFX/PyraLib.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/PyraLib.cs",
+   "linea": 132,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/RayoLib.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static RayoParams Tormenta"
+  },
+  {
+   "archivo": "Content/VFX/RayoLib.cs",
+   "linea": 151,
+   "donde": null,
+   "detalle": "static RayoParams Arma"
+  },
+  {
+   "archivo": "Content/VFX/RayoLib.cs",
+   "linea": 229,
+   "donde": null,
+   "detalle": "static AnimRayo Clima"
+  },
+  {
+   "archivo": "Content/VFX/RayoLib.cs",
+   "linea": 242,
+   "donde": null,
+   "detalle": "static AnimRayo Arco"
+  },
+  {
+   "archivo": "Content/VFX/RayoLib.cs",
+   "linea": 265,
+   "donde": null,
+   "detalle": "static AnimRayo VenaTrueno"
+  },
+  {
+   "archivo": "Content/VFX/RayoLib.cs",
+   "linea": 564,
+   "donde": null,
+   "detalle": "static Texture2D Pixel"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 95,
+   "donde": null,
+   "detalle": "static BasicEffect _fx"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 98,
+   "donde": null,
+   "detalle": "static VertexPositionColor[] _verts"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 101,
+   "donde": null,
+   "detalle": "static int _profundidad"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 104,
+   "donde": null,
+   "detalle": "static int Profundidad"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 167,
+   "donde": null,
+   "detalle": "static int _nVerts"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 196,
+   "donde": null,
+   "detalle": "static BasicEffect _fxT"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 197,
+   "donde": null,
+   "detalle": "static VertexPositionColorTexture[] _vertsT"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 198,
+   "donde": null,
+   "detalle": "static int _nVertsT"
+  },
+  {
+   "archivo": "Content/VFX/RayoStrip.cs",
+   "linea": 314,
+   "donde": null,
+   "detalle": "static Vector2[] _normFaja"
+  },
+  {
+   "archivo": "Content/VFX/RedSupergiantRenderer.cs",
+   "linea": 49,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/RedSupergiantRenderer.cs",
+   "linea": 50,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _fireRing"
+  },
+  {
+   "archivo": "Content/VFX/RedSupergiantRenderer.cs",
+   "linea": 52,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/RedSupergiantRenderer.cs",
+   "linea": 56,
+   "donde": null,
+   "detalle": "static Texture2D FireRing"
+  },
+  {
+   "archivo": "Content/VFX/RelojArenaRenderer.cs",
+   "linea": 55,
+   "donde": null,
+   "detalle": "static float Escala"
+  },
+  {
+   "archivo": "Content/VFX/RelojArenaRenderer.cs",
+   "linea": 388,
+   "donde": null,
+   "detalle": "static Projectile _current"
+  },
+  {
+   "archivo": "Content/VFX/RelojArenaRenderer.cs",
+   "linea": 392,
+   "donde": null,
+   "detalle": "static Projectile CurrentProjectile"
+  },
+  {
+   "archivo": "Content/VFX/RelojArenaRenderer.cs",
+   "linea": 398,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/RelojArenaRenderer.cs",
+   "linea": 400,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.Portales.cs",
+   "linea": 35,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.Portales.cs",
+   "linea": 38,
+   "donde": null,
+   "detalle": "static Texture2D DiskTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 139,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _star, _glow, _ring, _orb"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 140,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _taperVelo, _taperCuerpo, _taperNucleo, _taperVoid"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 141,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _core"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 144,
+   "donde": null,
+   "detalle": "static Texture2D StarTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 149,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 154,
+   "donde": null,
+   "detalle": "static Texture2D RingTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 159,
+   "donde": null,
+   "detalle": "static Texture2D OrbTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 166,
+   "donde": null,
+   "detalle": "static Texture2D TaperVeloTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 171,
+   "donde": null,
+   "detalle": "static Texture2D TaperCuerpoTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 176,
+   "donde": null,
+   "detalle": "static Texture2D TaperNucleoTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 181,
+   "donde": null,
+   "detalle": "static Texture2D TaperVoidTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 186,
+   "donde": null,
+   "detalle": "static Texture2D CoreTex"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 1122,
+   "donde": null,
+   "detalle": "static float _pedido"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 1123,
+   "donde": null,
+   "detalle": "static float _actual"
+  },
+  {
+   "archivo": "Content/VFX/RiftLib.cs",
+   "linea": 1124,
+   "donde": null,
+   "detalle": "static uint _lastTick"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 129,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 130,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 134,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _bloom"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 135,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _wavy"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 136,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _psy"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 137,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _dend"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 139,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 142,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 146,
+   "donde": null,
+   "detalle": "static Ref<Effect> _sunShader"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 147,
+   "donde": null,
+   "detalle": "static Ref<Effect> _shineShader"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 148,
+   "donde": null,
+   "detalle": "static bool _sunShaderFailed"
+  },
+  {
+   "archivo": "Content/VFX/RuneSunRenderer.cs",
+   "linea": 149,
+   "donde": null,
+   "detalle": "static bool _shineShaderFailed"
+  },
+  {
+   "archivo": "Content/VFX/SierpesLib.cs",
+   "linea": 62,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _star"
+  },
+  {
+   "archivo": "Content/VFX/SierpesLib.cs",
+   "linea": 65,
+   "donde": null,
+   "detalle": "static Texture2D Star"
+  },
+  {
+   "archivo": "Content/VFX/SierpesLib.cs",
+   "linea": 70,
+   "donde": null,
+   "detalle": "static Texture2D GlowOrb"
+  },
+  {
+   "archivo": "Content/VFX/SierpesLib.cs",
+   "linea": 73,
+   "donde": null,
+   "detalle": "static Texture2D SoftGlow"
+  },
+  {
+   "archivo": "Content/VFX/SigiloLib.cs",
+   "linea": 113,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/SigiloLib.cs",
+   "linea": 115,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/SombrasLib.cs",
+   "linea": 432,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _tentaculoLiso"
+  },
+  {
+   "archivo": "Content/VFX/SombrasLib.cs",
+   "linea": 437,
+   "donde": null,
+   "detalle": "static float[] _anchosLisa"
+  },
+  {
+   "archivo": "Content/VFX/SombrasLib.cs",
+   "linea": 438,
+   "donde": null,
+   "detalle": "static float[] _brilloLisa"
+  },
+  {
+   "archivo": "Content/VFX/SombrasLib.cs",
+   "linea": 439,
+   "donde": null,
+   "detalle": "static Color[] _tintesLisa"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 182,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _haloTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 183,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _coreTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 184,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _chainTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 185,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _impactTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 186,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glowTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 188,
+   "donde": null,
+   "detalle": "static Texture2D HaloTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 192,
+   "donde": null,
+   "detalle": "static Texture2D CoreTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 201,
+   "donde": null,
+   "detalle": "static Texture2D ChainTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 205,
+   "donde": null,
+   "detalle": "static Texture2D ImpactTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 209,
+   "donde": null,
+   "detalle": "static Texture2D GlowTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 219,
+   "donde": null,
+   "detalle": "static Texture2D BandaTex"
+  },
+  {
+   "archivo": "Content/VFX/StormLib.cs",
+   "linea": 223,
+   "donde": null,
+   "detalle": "static Texture2D VenaTex"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 295,
+   "donde": null,
+   "detalle": "static PerfilSupremo _p"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 301,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 302,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 303,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 305,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 308,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/SupremoBlackHoleRenderer.cs",
+   "linea": 311,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/TajoLib.cs",
+   "linea": 53,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/TajoLib.cs",
+   "linea": 57,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/TelaLib.cs",
+   "linea": 62,
+   "donde": null,
+   "detalle": "static uint _tickUltimaPurga"
+  },
+  {
+   "archivo": "Content/VFX/TelaLib.cs",
+   "linea": 258,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _taperLuz"
+  },
+  {
+   "archivo": "Content/VFX/TelaLib.cs",
+   "linea": 259,
+   "donde": null,
+   "detalle": "static Texture2D TaperLuz"
+  },
+  {
+   "archivo": "Content/VFX/TiemposLib.cs",
+   "linea": 37,
+   "donde": null,
+   "detalle": "static int _congelado"
+  },
+  {
+   "archivo": "Content/VFX/TiemposLib.cs",
+   "linea": 41,
+   "donde": null,
+   "detalle": "static bool Congelado"
+  },
+  {
+   "archivo": "Content/VFX/TiemposLib.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static int CongeladoRestante"
+  },
+  {
+   "archivo": "Content/VFX/UmbralAscendidoBlackHoleRenderer.cs",
+   "linea": 166,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/UmbralAscendidoBlackHoleRenderer.cs",
+   "linea": 167,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/UmbralAscendidoBlackHoleRenderer.cs",
+   "linea": 168,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/UmbralAscendidoBlackHoleRenderer.cs",
+   "linea": 170,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/UmbralAscendidoBlackHoleRenderer.cs",
+   "linea": 173,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/UmbralAscendidoBlackHoleRenderer.cs",
+   "linea": 176,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/UmbralBlackHoleRenderer.cs",
+   "linea": 153,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/UmbralBlackHoleRenderer.cs",
+   "linea": 154,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/UmbralBlackHoleRenderer.cs",
+   "linea": 155,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _disk"
+  },
+  {
+   "archivo": "Content/VFX/UmbralBlackHoleRenderer.cs",
+   "linea": 157,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/UmbralBlackHoleRenderer.cs",
+   "linea": 160,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/VFX/UmbralBlackHoleRenderer.cs",
+   "linea": 163,
+   "donde": null,
+   "detalle": "static Texture2D Disk"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 133,
+   "donde": null,
+   "detalle": "static int QuadCount"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 255,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _softGlow"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 256,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 257,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glowOrb"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 299,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _destello4"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 321,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _novaBurst"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 348,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _destelloFinal"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 380,
+   "donde": null,
+   "detalle": "static Texture2D _arcoiris"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 464,
+   "donde": null,
+   "detalle": "static Texture2D _carne"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 558,
+   "donde": null,
+   "detalle": "static Texture2D _colmillo"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 624,
+   "donde": null,
+   "detalle": "static Texture2D _ventosa"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 680,
+   "donde": null,
+   "detalle": "static Texture2D _ojoRasgado"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 747,
+   "donde": null,
+   "detalle": "static Texture2D _pixel"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1005,
+   "donde": null,
+   "detalle": "static bool LoteAbierto"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1016,
+   "donde": null,
+   "detalle": "static bool SondaActiva"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1227,
+   "donde": null,
+   "detalle": "static bool _renderEspecial"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1228,
+   "donde": null,
+   "detalle": "static uint _frameDeCalidad"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1252,
+   "donde": null,
+   "detalle": "static int _quadsDelFrame"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1253,
+   "donde": null,
+   "detalle": "static uint _frameDelPresupuesto"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1296,
+   "donde": null,
+   "detalle": "static float _fpsSuave"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1302,
+   "donde": null,
+   "detalle": "static float _factorCalidad"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1310,
+   "donde": null,
+   "detalle": "static float FactorCalidad"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1410,
+   "donde": null,
+   "detalle": "static int _hiloPrincipal"
+  },
+  {
+   "archivo": "Content/VFX/VFXCore.cs",
+   "linea": 1419,
+   "donde": null,
+   "detalle": "static int QuadsDelFrame"
+  },
+  {
+   "archivo": "Content/VFX/WhiteDwarfRenderer.cs",
+   "linea": 43,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/VFX/WhiteDwarfRenderer.cs",
+   "linea": 44,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _hex"
+  },
+  {
+   "archivo": "Content/VFX/WhiteDwarfRenderer.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ring"
+  },
+  {
+   "archivo": "Content/VFX/WhiteDwarfRenderer.cs",
+   "linea": 47,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/VFX/WhiteDwarfRenderer.cs",
+   "linea": 54,
+   "donde": null,
+   "detalle": "static Texture2D Hex"
+  },
+  {
+   "archivo": "Content/VFX/WhiteDwarfRenderer.cs",
+   "linea": 57,
+   "donde": null,
+   "detalle": "static Texture2D Ring"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 156,
+   "donde": null,
+   "detalle": "static float _ritual"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 374,
+   "donde": null,
+   "detalle": "static float _leyLargo"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 375,
+   "donde": null,
+   "detalle": "static float _leyTiempo"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 376,
+   "donde": null,
+   "detalle": "static float _leyFantasma"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 833,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 834,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _flare"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 835,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ruido"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 836,
+   "donde": null,
+   "detalle": "static Color[] _ruidoRam"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 837,
+   "donde": null,
+   "detalle": "static int _ancho"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 838,
+   "donde": null,
+   "detalle": "static int _alto"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 843,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/RenglonFinal.cs",
+   "linea": 844,
+   "donde": null,
+   "detalle": "static Texture2D Flare"
+  },
+  {
+   "archivo": "Content/Weapons/Emperatriz/Equinoccio.cs",
+   "linea": 40,
+   "donde": null,
+   "detalle": "static uint _ultimoFrame"
+  },
+  {
+   "archivo": "Content/Weapons/GrimoireEternal.cs",
+   "linea": 104,
+   "donde": null,
+   "detalle": "static EstadoGrimorio EstadoEterno"
+  },
+  {
+   "archivo": "Content/Weapons/GrimoireEternal.cs",
+   "linea": 258,
+   "donde": null,
+   "detalle": "static uint _lastFireFrame"
+  },
+  {
+   "archivo": "Content/Weapons/GrimoireEternal.cs",
+   "linea": 259,
+   "donde": null,
+   "detalle": "static uint _lastMinionFrame"
+  },
+  {
+   "archivo": "Content/Weapons/GrimorioFlotante.cs",
+   "linea": 34,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _libro"
+  },
+  {
+   "archivo": "Content/Weapons/GrimorioHambrientoNervioso.cs",
+   "linea": 448,
+   "donde": null,
+   "detalle": "static EstadoGrimorio EstadoCompartido"
+  },
+  {
+   "archivo": "Content/Weapons/GrimorioHambrientoNervioso.cs",
+   "linea": 452,
+   "donde": null,
+   "detalle": "static Vector2 OjoTexel"
+  },
+  {
+   "archivo": "Content/Weapons/GrimorioHambrientoNervioso.cs",
+   "linea": 453,
+   "donde": null,
+   "detalle": "static float IrisEscala"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 302,
+   "donde": null,
+   "detalle": "static float _leyLargo"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 303,
+   "donde": null,
+   "detalle": "static float _leyTiempo"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 657,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _flare"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 658,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _glow"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 659,
+   "donde": null,
+   "detalle": "static Asset<Texture2D> _ruido"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 660,
+   "donde": null,
+   "detalle": "static Color[] _ruidoRam"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 661,
+   "donde": null,
+   "detalle": "static int _ruidoAncho"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 662,
+   "donde": null,
+   "detalle": "static int _ruidoAlto"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 673,
+   "donde": null,
+   "detalle": "static Texture2D Flare"
+  },
+  {
+   "archivo": "Content/Weapons/Investigaciones/MiradaDelEterno.cs",
+   "linea": 674,
+   "donde": null,
+   "detalle": "static Texture2D Glow"
+  },
+  {
+   "archivo": "Content/Weapons/Regla/LaReglaDelCielo.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "static int _combo"
+  }
+ ],
+ "C06": [
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaAnillosAviso» se lee en LoadData sin guardia y no se guarda nunca en el mismo archivo"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaCorona» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaDespertar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaEstelar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaExp» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaFormaEscupida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaFormasPartes» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaFuerza» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaIgnea» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaLibroCorrupto» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaManifestacion» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaMirada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaMordida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaOfrendaArma» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaOfrendaEsencias» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaOfrendaEstrellas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaOfrendaMineral» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaOfrendaMonedas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaPet» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaPoder» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaPrisa» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaPuno» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaSalvaje» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaSombraCuarentena» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaSombrasGastadas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaVampira» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«almaVeloz» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«bancoMonedas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/AlmaEternoGlobalItem.cs",
+   "linea": 941,
+   "donde": null,
+   "detalle": "«bancoMonedasCobrado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/ArrojadoGlobalItem.cs",
+   "linea": 260,
+   "donde": null,
+   "detalle": "«arrojado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/CorruptoGlobalItem.cs",
+   "linea": 49,
+   "donde": null,
+   "detalle": "«corrompido» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/ShardLevelItem.cs",
+   "linea": 378,
+   "donde": null,
+   "detalle": "«aethonLevel» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/ShardLevelItem.cs",
+   "linea": 378,
+   "donde": null,
+   "detalle": "«aethonPrimera5» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Globals/ShardLevelItem.cs",
+   "linea": 378,
+   "donde": null,
+   "detalle": "«aethonXP» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Items/Altar/LibroCorrupto.cs",
+   "linea": 121,
+   "donde": null,
+   "detalle": "«recibidoPor» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«aethonVeces» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«avisoNoConsagrado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«avisoOjosMax» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«eolLegado» se lee en LoadData sin guardia y no se guarda nunca en el mismo archivo"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«eolVeces» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«libroRecibido» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«libroUno» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«libroUsado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«mlLegado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«mlVeces» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«solesGigante» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/CazaJefesPlayer.cs",
+   "linea": 248,
+   "donde": null,
+   "detalle": "«sombrasDecimas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«almaIgnea» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«almaSalvaje» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«almaVampira» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«almaVeloz» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«bolsaCriaEntregada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«caidaRecibida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«corazonEstelar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«cronicaNarrada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«derrotaOleada10» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionCorona» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionExp» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionFuerza» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionMirada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionMordida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionPoder» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«devoracionPrisa» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«esenciasConsumidas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«firstLevelUpTriggered» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«furiaNivel» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«guardianDevorado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«loreDesbloqueado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«nivelDespertar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«petDespertar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«primeraVezCronista» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«punoTitan» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«resonanceShards» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Players/ShardPlayer.cs",
+   "linea": 1834,
+   "donde": null,
+   "detalle": "«ticksSinCoro» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  },
+  {
+   "archivo": "Content/Systems/LaCaidaSistema.cs",
+   "linea": 162,
+   "donde": null,
+   "detalle": "«llegoPrimerNpc» se lee en LoadWorldData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)"
+  }
+ ],
+ "C06_total_leidas": 75,
+ "C06_archivos": {
+  "Content/Globals/AlmaEternoGlobalItem.cs": 29,
+  "Content/Globals/ArrojadoGlobalItem.cs": 1,
+  "Content/Globals/CorruptoGlobalItem.cs": 1,
+  "Content/Globals/ShardLevelItem.cs": 3,
+  "Content/Items/Altar/LibroCorrupto.cs": 1,
+  "Content/Players/CazaJefesPlayer.cs": 12,
+  "Content/Players/ShardPlayer.cs": 27,
+  "Content/Systems/LaCaidaSistema.cs": 1
+ },
+ "C07": [
+  {
+   "archivo": "Content/Systems/ShardSyncSystem.cs",
+   "linea": null,
+   "donde": "Content/Systems/ShardSyncSystem.cs",
+   "detalle": "NetSend escribe 0 campos y NetReceive lee 1"
+  }
+ ],
+ "C08": [],
+ "C08_dinamicas": [],
+ "C08_en-US_solo": [
+  "Items.BolsaAjuarPortador.Tooltip",
+  "Items.BolsaFormaEterna.Tooltip",
+  "Items.BolsaMaestra.Tooltip",
+  "Items.CodiceHabilidades.Tooltip",
+  "Items.CoroDeLosProfundos.Tooltip",
+  "Items.ElOjoQueMira.Tooltip",
+  "Items.MundoInteriorEternoItem.Tooltip",
+  "Items.PlumaDelEscribaSanto.Tooltip",
+  "Projectiles.AbrazoNebulosaProjectile.DisplayName",
+  "Projectiles.AethonMenorOscuroPet.DisplayName",
+  "Projectiles.AethonMenorPet.DisplayName",
+  "Projectiles.AlasAuroraHalo.DisplayName",
+  "Projectiles.AnguilaSolarProjectile.DisplayName",
+  "Projectiles.AnilloEnfriamientoProjectile.DisplayName",
+  "Projectiles.AnilloRunicoDorsalHalo.DisplayName",
+  "Projectiles.AnillosSolRunicoHalo.DisplayName",
+  "Projectiles.AnillosSolaresHalo.DisplayName",
+  "Projectiles.ArcaneBolt.DisplayName",
+  "Projectiles.ArcoSobretensionProjectile.DisplayName",
+  "Projectiles.AtaqueFusionProjectile.DisplayName",
+  "Projectiles.AtaqueJefeProjectile.DisplayName",
+  "Projectiles.AtaqueOleadaProjectile.DisplayName",
+  "Projectiles.AuraJuicio2Ancla.DisplayName",
+  "Projectiles.AuraPortadorHalo.DisplayName",
+  "Projectiles.BoaEclipseProjectile.DisplayName",
+  "Projectiles.BocadoDelSueloProjectile.DisplayName",
+  "Projectiles.BrilloSolarHalo.DisplayName",
+  "Projectiles.BrumaAscendidoBlackHoleProjectile.DisplayName",
+  "Projectiles.BrumaBlackHoleProjectile.DisplayName",
+  "Projectiles.BrumaDeLaMuerteProjectile.DisplayName",
+  "Projectiles.BrumaNacimientoFX.DisplayName",
+  "Projectiles.CaidaDevoradaProjectile.DisplayName",
+  "Projectiles.CaravanaEspectralProjectile.DisplayName",
+  "Projectiles.CicloEstelarProjectile.DisplayName",
+  "Projectiles.CienpiesRunicoProjectile.DisplayName",
+  "Projectiles.CintaAuroraProjectile.DisplayName",
+  "Projectiles.CoguloDeTintaProjectile.DisplayName",
+  "Projectiles.ColapsoMagnetarProjectile.DisplayName",
+  "Projectiles.ColmilloSelladoProjectile.DisplayName",
+  "Projectiles.CometaErranteProjectile.DisplayName",
+  "Projectiles.CorazonColapsoProjectile.DisplayName",
+  "Projectiles.CoroEspectralProjectile.DisplayName",
+  "Projectiles.CoronaDePlumasProjectile.DisplayName",
+  "Projectiles.CosmicAscendidoBlackHoleProjectile.DisplayName",
+  "Projectiles.CosmicBlackHoleProjectile.DisplayName",
+  "Projectiles.CosmicShockwaveProjectile.DisplayName",
+  "Projectiles.CriaEstelarMinion.DisplayName",
+  "Projectiles.DagaEternaMinion.DisplayName",
+  "Projectiles.DanzaOrbesProjectile.DisplayName",
+  "Projectiles.DeadStarProjectile.DisplayName",
+  "Projectiles.DecretoEclipseProjectile.DisplayName",
+  "Projectiles.DerrameDeTintaProjectile.DisplayName",
+  "Projectiles.DesgarroCuanticoProjectile.DisplayName",
+  "Projectiles.DevoracionEterna.DisplayName",
+  "Projectiles.DignosFXProjectile.DisplayName",
+  "Projectiles.EclipsePrimordialProjectile.DisplayName",
+  "Projectiles.EmbestidaNovaProjectile.DisplayName",
+  "Projectiles.EminenciaAtrozProjectile.DisplayName",
+  "Projectiles.EnjambrePrismaticoProjectile.DisplayName",
+  "Projectiles.EscupidizoProjectile.DisplayName",
+  "Projectiles.EstallidoSelladoProjectile.DisplayName",
+  "Projectiles.EstrellaDeRunasProjectile.DisplayName",
+  "Projectiles.FaroDelEclipseHaz.DisplayName",
+  "Projectiles.FarolGuardianProjectile.DisplayName",
+  "Projectiles.FauceDevoradorProjectile.DisplayName",
+  "Projectiles.FiloHorizonteProjectile.DisplayName",
+  "Projectiles.FisuraDesgarroProjectile.DisplayName",
+  "Projectiles.FlageloEstelarProjectile.DisplayName",
+  "Projectiles.FlorQueFloreceProjectile.DisplayName",
+  "Projectiles.FolioErranteProjectile.DisplayName",
+  "Projectiles.FragmentoSupernovaMinion.DisplayName",
+  "Projectiles.GargantaVacioProjectile.DisplayName",
+  "Projectiles.GrietaDeTintaProjectile.DisplayName",
+  "Projectiles.GrimorioMenorPet.DisplayName",
+  "Projectiles.GrimorioNerviosoFlotante.DisplayName",
+  "Projectiles.GuardiaNovaProjectile.DisplayName",
+  "Projectiles.HazDelSelloProjectile.DisplayName",
+  "Projectiles.HazSolarSelladoProjectile.DisplayName",
+  "Projectiles.HeridaElectricaProjectile.DisplayName",
+  "Projectiles.IraSelladoProjectile.DisplayName",
+  "Projectiles.IraSerExteriorCeremoniaProjectile.DisplayName",
+  "Projectiles.JefeInteriorVoleaProjectile.DisplayName",
+  "Projectiles.JefeMiradaCieloProj.DisplayName",
+  "Projectiles.JefeMiradaProj.DisplayName",
+  "Projectiles.JefePruebaCProj.DisplayName",
+  "Projectiles.JefeRC2Proj.DisplayName",
+  "Projectiles.JefeRenglonesProj.DisplayName",
+  "Projectiles.JefeVeredictoProj.DisplayName",
+  "Projectiles.JuicioDosSolesProj.DisplayName",
+  "Projectiles.LaMiradaProyectil.DisplayName",
+  "Projectiles.LaMiradaRayo.DisplayName",
+  "Projectiles.LaUltimaPalabraProjectile.DisplayName",
+  "Projectiles.LagrimaSolarProjectile.DisplayName",
+  "Projectiles.LanzaAlbaProjectile.DisplayName",
+  "Projectiles.LanzaDeBrumaProjectile.DisplayName",
+  "Projectiles.LanzaRunicaProjectile.DisplayName",
+  "Projectiles.LenguaTintaProjectile.DisplayName",
+  "Projectiles.LenteAbismoProjectile.DisplayName",
+  "Projectiles.LeviatanEspectralProjectile.DisplayName",
+  "Projectiles.LivingPulsarMinion.DisplayName",
+  "Projectiles.LlegadaBrumaProjectile.DisplayName",
+  "Projectiles.LluviaMeteorosProjectile.DisplayName",
+  "Projectiles.MagnetarProjectile.DisplayName",
+  "Projectiles.ManadaAstralProjectile.DisplayName",
+  "Projectiles.ManchaDeTinta.DisplayName",
+  "Projectiles.MareaChicaProjectile.DisplayName",
+  "Projectiles.MareaGravitatoriaProjectile.DisplayName",
+  "Projectiles.MeteoroProjectile.DisplayName",
+  "Projectiles.MetronomoPulsarHalo.DisplayName",
+  "Projectiles.MiniEstallidoPet.DisplayName",
+  "Projectiles.MiradaCargaProj.DisplayName",
+  "Projectiles.MiradaRayoProj.DisplayName",
+  "Projectiles.NebulaJellyfishMinion.DisplayName",
+  "Projectiles.NebulaLightning.DisplayName",
+  "Projectiles.NeutronStarProjectile.DisplayName",
+  "Projectiles.NovaEncadenadaProjectile.DisplayName",
+  "Projectiles.NovaParryProjectile.DisplayName",
+  "Projectiles.OcasoBurstProjectile.DisplayName",
+  "Projectiles.OcasoShardProjectile.DisplayName",
+  "Projectiles.OjoEternoMinion.DisplayName",
+  "Projectiles.OjoTextoProjectile.DisplayName",
+  "Projectiles.OlvidoAscendidoBlackHoleProjectile.DisplayName",
+  "Projectiles.OlvidoBlackHoleProjectile.DisplayName",
+  "Projectiles.OuroborosAstralProjectile.DisplayName",
+  "Projectiles.PalabraCortadaDelSelloProjectile.DisplayName",
+  "Projectiles.PalabraCortadaProjectile.DisplayName",
+  "Projectiles.ParejaSelladoProjectile.DisplayName",
+  "Projectiles.PenduloJuicioProjectile.DisplayName",
+  "Projectiles.PetaloCortanteProjectile.DisplayName",
+  "Projectiles.PhoenixNovaProjectile.DisplayName",
+  "Projectiles.PlasmaStormProjectile.DisplayName",
+  "Projectiles.PliegueEspacioProjectile.DisplayName",
+  "Projectiles.PlumaPrimordialProjectile.DisplayName",
+  "Projectiles.PortalDimensionalProjectile.DisplayName",
+  "Projectiles.PortalRunicoProjectile.DisplayName",
+  "Projectiles.PortalTrioProjectile.DisplayName",
+  "Projectiles.PrimerTrazoFajo.DisplayName",
+  "Projectiles.PrimerTrazoHeld.DisplayName",
+  "Projectiles.PrimeraCenaProjectile.DisplayName",
+  "Projectiles.ProyectilDivinoProjectile.DisplayName",
+  "Projectiles.PulsarProjectile.DisplayName",
+  "Projectiles.PulsoEcoProjectile.DisplayName",
+  "Projectiles.PulsoPulsarProjectile.DisplayName",
+  "Projectiles.QuantumSplitProjectile.DisplayName",
+  "Projectiles.RafagaNovaProjectile.DisplayName",
+  "Projectiles.RafagaSolarProjectile.DisplayName",
+  "Projectiles.RayoConcentradoDelDiosProjectile.DisplayName",
+  "Projectiles.RayoConcentradoDosProjectile.DisplayName",
+  "Projectiles.RayoConvergenteProjectile.DisplayName",
+  "Projectiles.RayoGammaProjectile.DisplayName",
+  "Projectiles.RayoPrimordialProjectile.DisplayName",
+  "Projectiles.RayoSolarSelladoProjectile.DisplayName",
+  "Projectiles.RayosPruebaProjectile.DisplayName",
+  "Projectiles.RealityTearProjectile.DisplayName",
+  "Projectiles.RedSupergiantProjectile.DisplayName",
+  "Projectiles.RelojArenaProjectile.DisplayName",
+  "Projectiles.RencorPrimordialProjectile.DisplayName",
+  "Projectiles.RenglonCargaProj.DisplayName",
+  "Projectiles.RenglonLineaProj.DisplayName",
+  "Projectiles.RunaDelSelloProjectile.DisplayName",
+  "Projectiles.RunaFiguradaProjectile.DisplayName",
+  "Projectiles.RunaPesadaProjectile.DisplayName",
+  "Projectiles.RuneSunProjectile.DisplayName",
+  "Projectiles.RunicLightning.DisplayName",
+  "Projectiles.SakugaDelCielo.DisplayName",
+  "Projectiles.SelloDeRunasProjectile.DisplayName",
+  "Projectiles.SelloErranteProjectile.DisplayName",
+  "Projectiles.SelloGenesisHalo.DisplayName",
+  "Projectiles.SembradorPulsarProjectile.DisplayName",
+  "Projectiles.SierpeEstelarProjectile.DisplayName",
+  "Projectiles.SinfoniaPrimordialProjectile.DisplayName",
+  "Projectiles.SolDelJuicioProjectile.DisplayName",
+  "Projectiles.SolVivoProjectile.DisplayName",
+  "Projectiles.SombraDeLaPaginaJefeProjectile.DisplayName",
+  "Projectiles.SombraEspiralGuardianProjectile.DisplayName",
+  "Projectiles.SombraPaginaCaza.DisplayName",
+  "Projectiles.SombraPaginaEterno.DisplayName",
+  "Projectiles.SombraPaginaProjectile.DisplayName",
+  "Projectiles.StellarCometMinion.DisplayName",
+  "Projectiles.SunProjectile.DisplayName",
+  "Projectiles.SupernovaProjectile.DisplayName",
+  "Projectiles.SupremoAuroraBlackHoleProjectile.DisplayName",
+  "Projectiles.SupremoBlackHoleProjectile.DisplayName",
+  "Projectiles.TajoAstralProjectile.DisplayName",
+  "Projectiles.TajoDelVacioProj.DisplayName",
+  "Projectiles.TajoGuadanaProjectile.DisplayName",
+  "Projectiles.TelarEstrellaProjectile.DisplayName",
+  "Projectiles.TentaculoCosmicoProjectile.DisplayName",
+  "Projectiles.TentaculoEquinoccioProjectile.DisplayName",
+  "Projectiles.TentaculoSelladoProjectile.DisplayName",
+  "Projectiles.TormentaNebularProjectile.DisplayName",
+  "Projectiles.TresCasasProjectile.DisplayName",
+  "Projectiles.TrioRescoldoProjectile.DisplayName",
+  "Projectiles.TruenoPerlinProjectile.DisplayName",
+  "Projectiles.UmbralAscendidoBlackHoleProjectile.DisplayName",
+  "Projectiles.UmbralBlackHoleProjectile.DisplayName",
+  "Projectiles.UmbralRotoProjectile.DisplayName",
+  "Projectiles.VastagoDelEternoPet.DisplayName",
+  "Projectiles.VelaSolarProjectile.DisplayName",
+  "Projectiles.VenaTruenoProjectile.DisplayName",
+  "Projectiles.VerboDetonacionProjectile.DisplayName",
+  "Projectiles.VerboPrimordialProjectile.DisplayName",
+  "Projectiles.VersoVivoProjectile.DisplayName",
+  "Projectiles.ViboraGenesiacaProjectile.DisplayName",
+  "Projectiles.VozCuasarProjectile.DisplayName",
+  "Projectiles.WhiteDwarfProjectile.DisplayName",
+  "Projectiles.ZarpazoSelladoAvisoProjectile.DisplayName",
+  "Projectiles.ZarpazoSelladoProjectile.DisplayName"
+ ],
+ "C08_en-US_faltan": [],
+ "C08_es-MX_solo": [],
+ "C08_es-MX_faltan": [],
+ "C09": [],
+ "C10": [
+  {
+   "archivo": "Content/Globals/DespertarRequisitosGlobalItem.cs",
+   "linea": null,
+   "donde": "Content/Globals/DespertarRequisitosGlobalItem.cs",
+   "detalle": "1 usos de Main.LocalPlayer y ninguna mirada a quién es el jugador de esta pantalla o al modo de red"
+  },
+  {
+   "archivo": "Content/Globals/PuebloInquietudNPC.cs",
+   "linea": null,
+   "donde": "Content/Globals/PuebloInquietudNPC.cs",
+   "detalle": "1 usos de Main.LocalPlayer y ninguna mirada a quién es el jugador de esta pantalla o al modo de red"
+  }
+ ],
+ "C11": [
+  {
+   "archivo": "Content/Players/TraccionRecuerdoPlayer.cs",
+   "linea": 39,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/ArcoSobretensionProjectile.cs",
+   "linea": 89,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/DesgarrosNuevosProjectiles.cs",
+   "linea": 148,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/DesgarrosNuevosProjectiles3.cs",
+   "linea": 138,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/SembradorPulsarProjectile.cs",
+   "linea": 468,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/Cosmic/TajoAstralProjectile.cs",
+   "linea": 180,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/DagaEternaMinion.cs",
+   "linea": 858,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Projectiles/Jefes/SelladoArsenalProjectiles.cs",
+   "linea": 2921,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/VFX/PulsarRenderer.cs",
+   "linea": 222,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/ArcoSobretensionStaff.cs",
+   "linea": 59,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/CodigosVivosStaffs.cs",
+   "linea": 284,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/DesgarrosNuevosStaffs2.cs",
+   "linea": 130,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/DesgarrosNuevosStaffs3.cs",
+   "linea": 242,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/SierpesNuevasStaffs.cs",
+   "linea": 133,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/SierpesNuevasStaffs.cs",
+   "linea": 196,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/SierpesNuevasStaffs.cs",
+   "linea": 259,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/SierpesNuevasStaffs.cs",
+   "linea": 383,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/SierpesNuevasStaffs.cs",
+   "linea": 447,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Cosmic/SierpesNuevasStaffs.cs",
+   "linea": 633,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Definitivas/JuicioDosSoles.cs",
+   "linea": 79,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/Ojos/ElOjoQueMira.cs",
+   "linea": 569,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  },
+  {
+   "archivo": "Content/Weapons/PrimerTrazo.cs",
+   "linea": 85,
+   "donde": null,
+   "detalle": "normaliza una diferencia de posiciones sin mirar si mide 0"
+  }
+ ],
+ "C12": [
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 149,
+   "donde": null,
+   "detalle": "«_iface» (UserInterface) se usa sin mirar si es nulo"
+  },
+  {
+   "archivo": "Content/UI/LibroDelEternoUI.cs",
+   "linea": 192,
+   "donde": null,
+   "detalle": "«_iface» (UserInterface) se usa sin mirar si es nulo"
+  }
+ ],
+ "C13": [],
+ "C14": [
+  {
+   "archivo": "Content/Globals/InteriorInvocaGlobalItem.cs",
+   "linea": 38,
+   "donde": null,
+   "detalle": "colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 45,
+   "donde": null,
+   "detalle": "colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 46,
+   "donde": null,
+   "detalle": "colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo"
+  },
+  {
+   "archivo": "Content/Systems/RegistroSistema.cs",
+   "linea": 143,
+   "donde": null,
+   "detalle": "colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo"
+  },
+  {
+   "archivo": "Content/UI/AltarOfrendasUI.cs",
+   "linea": 158,
+   "donde": null,
+   "detalle": "colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo"
+  },
+  {
+   "archivo": "Content/VFX/DefinitivasLib.cs",
+   "linea": 210,
+   "donde": null,
+   "detalle": "colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo"
+  }
+ ]
+}

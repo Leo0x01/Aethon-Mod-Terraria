@@ -1,0 +1,465 @@
+BARRIDO DE PATRONES DE ERROR · v6.218 · 502 archivos .cs
+Un candidato es algo que hay que leer: no es un error hasta comprobarlo.
+
+══ C01 · proyectil recién nacido usado sin comprobar .active · 48 candidatos
+  Content/Globals/CultistasGlobalNPC.cs:136 · «pr» se usa tras nacer sin mirar .active
+      int pr = Projectile.NewProjectile(npc.GetSource_FromAI(),
+  Content/Globals/FaucesGlobalNPC.cs:687 · «p» se usa tras nacer sin mirar .active
+      int p = Projectile.NewProjectile(jefe.GetSource_FromAI(),
+  Content/Globals/FaucesGlobalNPC.cs:771 · «p» se usa tras nacer sin mirar .active
+      int p = Projectile.NewProjectile(dueño.GetSource_FromAI(),
+  Content/Globals/FaucesGlobalNPC.cs:896 · «p» se usa tras nacer sin mirar .active
+      int p = Projectile.NewProjectile(npc.GetSource_Death(),
+  Content/Globals/JefeInteriorGlobalNPC.cs:1193 · «_npx» se usa tras nacer sin mirar .active
+      int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+  Content/Globals/JefeInteriorGlobalNPC.cs:1208 · «_npx» se usa tras nacer sin mirar .active
+      int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+  Content/Globals/JefeInteriorGlobalNPC.cs:1223 · «_npx» se usa tras nacer sin mirar .active
+      int _npx = Projectile.NewProjectile(fuente, pos, vel, tipo, dano, 2f,
+  Content/Globals/JefeInteriorGlobalNPC.cs:1239 · «_npx» se usa tras nacer sin mirar .active
+      int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+  Content/Globals/OleadaNPC.cs:1740 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(jefe.GetSource_FromAI(), pos, vel, tipo,
+  Content/Globals/OleadaNPC.cs:1844 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(npc.GetSource_FromAI(), pos, vel,
+  Content/NPCs/AethonSellado.cs:705 · «idxS» se usa tras nacer sin mirar .active
+      int idxS = Projectile.NewProjectile(NPC.GetSource_FromAI(),
+  Content/NPCs/AethonSellado.cs:947 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center + off, Vector2.Zero,
+  Content/NPCs/AethonSelladoMotorDivino.cs:600 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
+  Content/NPCs/AethonSelladoMotorDivino.cs:659 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(NPC.GetSource_FromThis(), pos, vel,
+  Content/NPCs/GrimorioDormido.cs:236 · «pr» se usa tras nacer sin mirar .active
+      int pr = Projectile.NewProjectile(NPC.GetSource_FromAI(),
+  Content/Players/ApuestasPlayer.cs:87 · «nova» se usa tras nacer sin mirar .active
+      int nova = Projectile.NewProjectile(Player.GetSource_FromThis(),
+  Content/Projectiles/Cosmic/ApuestasProjectiles2.cs:193 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+  Content/Projectiles/Cosmic/DignosProjectiles.cs:138 · «fx» se usa tras nacer sin mirar .active
+      Projectile fx = Projectile.NewProjectileDirect(
+  Content/Projectiles/Cosmic/RayoConvergenteProjectile.cs:281 · «sol» se usa tras nacer sin mirar .active
+      Projectile sol = Projectile.NewProjectileDirect(
+  Content/Projectiles/Cosmic/RayoConvergenteProjectile.cs:391 · «agujero» se usa tras nacer sin mirar .active
+      Projectile agujero = Projectile.NewProjectileDirect(
+  Content/Projectiles/Cosmic/TormentaNebularProjectile.cs:340 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
+  Content/Projectiles/Cosmic/VerboPrimordialProjectiles.cs:214 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+  Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs:412 · «haz» se usa tras nacer sin mirar .active
+      Projectile haz = Projectile.NewProjectileDirect(
+  Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs:443 · «bruma» se usa tras nacer sin mirar .active
+      int bruma = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+  Content/Projectiles/Grimorio/EstrellaGrimorioProjectile.cs:406 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero,
+  Content/Projectiles/Jefes/ProyectilesDelSello.cs:703 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
+  Content/Projectiles/Jefes/ProyectilesDelSello.cs:1175 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
+  Content/Projectiles/Jefes/ProyectilesDelSello.cs:1311 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + ang.ToRotationVector2() * 30f,
+  Content/Projectiles/Jefes/ProyectilesDelSello.cs:1416 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
+  Content/Projectiles/Jefes/ProyectilesDelSello.cs:1693 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+  Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs:128 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(dios.GetSource_FromAI(), origen, Vector2.Zero,
+  Content/Projectiles/Sombras/SombraEspiralGuardianProjectile.cs:88 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(portador.GetSource_FromThis(),
+  Content/Projectiles/Sombras/SombraEspiralGuardianProjectile.cs:223 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(portador.GetSource_FromThis(),
+  Content/Projectiles/TresCasas/TresCasasProjectile.cs:246 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+  Content/Projectiles/TresCasas/TresCasasProjectile.cs:312 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+  Content/Systems/DespertarGrimorioSistema.cs:682 · «pr» se usa tras nacer sin mirar .active
+      int pr = Projectile.NewProjectile(p.GetSource_Misc("MesaDelEterno"),
+  Content/Systems/DespertarGrimorioSistema.cs:1386 · «pr» se usa tras nacer sin mirar .active
+      int pr = Projectile.NewProjectile(p.GetSource_Misc("Despertar"),
+  Content/Systems/DiagnosticoFestinSistema.cs:345 · «idxE» se usa tras nacer sin mirar .active
+      int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
+  Content/Systems/DiagnosticoFestinSistema.cs:437 · «idxE» se usa tras nacer sin mirar .active
+      int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
+  Content/Systems/DiagnosticoFestinSistema.cs:510 · «idxG» se usa tras nacer sin mirar .active
+      int idxG = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoGigante"),
+  Content/Weapons/Cosmic/ApuestasStaffs.cs:71 · «halo» se usa tras nacer sin mirar .active
+      int halo = Projectile.NewProjectile(player.GetSource_FromThis(),
+  Content/Weapons/Cosmic/ApuestasStaffs.cs:91 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(source, position, velocity, type, damage, knockback,
+  Content/Weapons/Definitivas/BastonDeLaGiganteRoja.cs:58 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(source, player.MountedCenter + rumbo * 60f, rumbo * 2f,
+  Content/Weapons/Definitivas/RenglonFinal.cs:236 · «renglon» se usa tras nacer sin mirar .active
+      Projectile renglon = Projectile.NewProjectileDirect(
+  Content/Weapons/GrimoireEternal.cs:1156 · «idxS» se usa tras nacer sin mirar .active
+      int idxS = Projectile.NewProjectile(source, cuerpo, Vector2.Zero, tipoSombra, damage, knockback,
+  Content/Weapons/Investigaciones/MiradaDelEterno.cs:213 · «rayo» se usa tras nacer sin mirar .active
+      Projectile rayo = Projectile.NewProjectileDirect(
+  Content/Weapons/Sombras/SombraDeLaPagina.cs:109 · «idxP» se usa tras nacer sin mirar .active
+      int idxP = Projectile.NewProjectile(source, player.MountedCenter, rumbo * 14f, type, damage, knockback,
+  Content/Weapons/TresCasas/ArmasTresCasas.cs:89 · «idx» se usa tras nacer sin mirar .active
+      int idx = Projectile.NewProjectile(source, ancla, Vector2.Zero,
+
+══ C02 · Main.player[target] sin comprobar que hay objetivo · 3 candidatos
+  Content/NPCs/AethonSellado.cs:1056 · usa Main.player[NPC.target] sin ver que el target sea válido cerca
+      Player presa = Main.player[NPC.target];
+  Content/NPCs/AethonSelladoMotorDivino.cs:286 · usa Main.player[NPC.target] sin ver que el target sea válido cerca
+      NPC.lifeMax += IncrementoDeVida(Main.player[NPC.target]);
+  Content/Projectiles/Jefes/JefeHacesProjectiles.cs:1617 · usa Main.player[jefe.target] sin ver que el target sea válido cerca
+      Player presa = Main.player[jefe.target];
+
+══ C03 · resultado de búsqueda (Find/IndexOf/First) usado sin comprobar · 2 candidatos
+  Content/Players/ShardPlayer.cs:1385 · «idx» viene de una búsqueda y se usa sin ver si está vacío
+      int idx = MuertesInteriorTipos.IndexOf(npcType);
+  Content/Systems/DespertarGrimorio.cs:227 · «i» viene de una búsqueda y se usa sin ver si está vacío
+      int i = System.Array.IndexOf(NivelesDeLaEstrella, nivel);
+
+══ C04 · catch vacío · 12 candidatos
+  AethonMod.cs:192 · catch vacío en una línea
+      catch { }
+  AethonMod.cs:211 · catch vacío en una línea
+      catch { }
+  AethonMod.cs:215 · catch vacío en una línea
+      catch { }
+  AethonMod.cs:305 · catch vacío en una línea
+      catch { }
+  AethonMod.cs:329 · catch vacío en una línea
+      try { v = array.GetValue(i); } catch { }
+  AethonMod.cs:334 · catch vacío en una línea
+      try { array.SetValue(null, i); } catch { }
+  Content/Effects/RecuerdosDelLibro.cs:79 · catch vacío en una línea
+      try { par.Value?.Dispose(); } catch { }
+  Content/Effects/RecuerdosDelLibro.cs:226 · catch vacío en una línea
+      catch { }
+  Content/Systems/RegistroSistema.cs:98 · catch vacío en una línea
+      catch { }
+  Content/Systems/RegistroSistema.cs:122 · catch vacío en una línea
+      catch { }
+  Content/Systems/RegistroSistema.cs:154 · catch vacío en una línea
+      catch { }
+  Content/Systems/RegistroSistema.cs:178 · catch vacío en una línea
+      catch { }
+
+══ C05 · campos estáticos mutables · 745 candidatos
+  AethonMod.cs:10 · static AethonMod Instance
+      public static AethonMod Instance => ModContent.GetInstance<AethonMod>();
+  Content/Buffs/AuraVacioBuff.cs:41 · static int DanoMaximoVivo
+      public static int DanoMaximoVivo;
+  Content/Buffs/AuraVacioBuff.cs:48 · static bool Trabajando
+      public static bool Trabajando;
+  Content/Coreografia/CamaraCine.cs:27 · static Vector2 _objetivo
+      private static Vector2 _objetivo;
+  Content/Coreografia/CamaraCine.cs:28 · static uint _frameInicio
+      private static uint _frameInicio;
+  Content/Coreografia/CamaraCine.cs:29 · static uint _duracion
+      private static uint _duracion;
+  Content/Coreografia/CamaraCine.cs:30 · static bool _activa
+      private static bool _activa;
+  Content/Coreografia/CineDeBruma.cs:43 · static float _peso
+      private static float _peso;
+  Content/Coreografia/CineDeBruma.cs:44 · static int _diosVisto
+      private static int _diosVisto = -1;
+  Content/Coreografia/CineDeBruma.cs:45 · static float _relojVisto
+      private static float _relojVisto = -1f;
+  Content/Coreografia/CineDeBruma.cs:46 · static float _reloj
+      private static float _reloj;
+  Content/Coreografia/CineDeBruma.cs:47 · static float _meta
+      private static float _meta;
+  Content/Coreografia/CineDeBruma.cs:48 · static Vector2 _foco
+      private static Vector2 _foco;
+  Content/DrawLayers/AuraJugadorCapas.cs:89 · static AuraPerfil _veloUno, _veloDos, _veloTres, _veloBrasa
+      private static AuraPerfil _veloUno, _veloDos, _veloTres, _veloBrasa;
+  Content/Effects/BlackHoleLensSystem.cs:140 · static RenderTarget2D _lensTarget
+      private static RenderTarget2D _lensTarget;
+  Content/Effects/BlackHoleLensSystem.cs:143 · static RenderTarget2D _lensTargetB
+      private static RenderTarget2D _lensTargetB;
+  Content/Effects/BlackHoleLensSystem.cs:146 · static Effect _distortionShader
+      private static Effect _distortionShader;
+  Content/Effects/BlackHoleLensSystem.cs:147 · static bool _shaderFailed
+      private static bool _shaderFailed;
+  Content/Effects/BlackHoleLensSystem.cs:263 · static int[] _tiposCaptura
+      private static int[] _tiposCaptura;
+  Content/Effects/BlackHoleLensSystem.cs:275 · static bool _compuestoEnEndCapture
+      private static bool _compuestoEnEndCapture;
+  Content/Effects/BlackHoleLensSystem.cs:280 · static ulong _frameEndCapture
+      private static ulong _frameEndCapture;
+  Content/Effects/Bruma/BrumaBrushes.cs:75 · static Texture2D[][] _puffs
+      private static Texture2D[][] _puffs = new Texture2D[Variantes][];
+  Content/Effects/Bruma/BrumaBrushes.cs:76 · static Texture2D[][] _vapors
+      private static Texture2D[][] _vapors = new Texture2D[VaporVariantes][];
+  Content/Effects/Bruma/BrumaFX.cs:86 · static int _frameQuads
+      private static int _frameQuads;
+  Content/Effects/Bruma/BrumaFX.cs:87 · static uint _frameId
+      private static uint _frameId;
+  Content/Effects/Bruma/BrumaFX.cs:112 · static Asset<Texture2D> _softGlow
+      private static Asset<Texture2D> _softGlow;
+  Content/Effects/Bruma/BrumaFX.cs:115 · static Texture2D SoftGlow
+      private static Texture2D SoftGlow =>
+  Content/Effects/Bruma/BrumaFX.cs:223 · static float VientoMundo
+      private static float VientoMundo => Main.windSpeedCurrent;
+  Content/Effects/CieloInteriorEterno.cs:69 · static bool Descargado
+      public static bool Descargado = false;
+  Content/Effects/CieloInteriorEterno.cs:72 · static Texture2D _piel
+      private static Texture2D _piel;
+  Content/Effects/CieloInteriorEterno.cs:73 · static Texture2D _chispa
+      private static Texture2D _chispa;
+  Content/Effects/CieloInteriorEterno.cs:74 · static bool _texturasProbadas
+      private static bool _texturasProbadas;
+  Content/Effects/CieloInteriorEterno.cs:834 · static CieloInteriorEterno _cielo
+      private static CieloInteriorEterno _cielo;
+  Content/Effects/ColaSierpeSky.cs:55 · static bool Descargado
+      public static bool Descargado = false;
+  Content/Effects/ColaSierpeSky.cs:535 · static ColaSierpeSky _cielo
+      private static ColaSierpeSky _cielo;
+  Content/Effects/PostProcessStack.cs:41 · static ReLogic.Content.Asset<Effect> _shader
+      private static ReLogic.Content.Asset<Effect> _shader;
+  Content/Effects/PostProcessStack.cs:42 · static bool _cargado
+      private static bool _cargado;
+  Content/Effects/PostProcessStack.cs:45 · static float _bloom
+      private static float _bloom = 0.30f;
+  Content/Effects/PostProcessStack.cs:46 · static float _aberracion
+      private static float _aberracion = 0.9f;
+  Content/Effects/PostProcessStack.cs:47 · static float _vineta
+      private static float _vineta = 0.24f;
+  Content/Effects/PostProcessStack.cs:110 · static RenderTarget2D _propio
+      private static RenderTarget2D _propio;
+  Content/Globals/CerrojoEsbirrosGlobalItem.cs:23 · static int _ultimoAviso
+      private static int _ultimoAviso;
+  Content/Globals/FaucesGlobalNPC.cs:120 · static int _cenaActiva
+      private static int _cenaActiva = -1;
+  Content/Globals/FaucesGlobalNPC.cs:126 · static int _cenaPortador
+      private static int _cenaPortador = -1;
+  Content/Globals/JefeInteriorGlobalNPC.cs:90 · static System.Reflection.FieldInfo _campoExperto
+      private static System.Reflection.FieldInfo _campoExperto = null;
+  Content/Globals/JefeInteriorGlobalNPC.cs:91 · static System.Reflection.FieldInfo _campoMaestro
+      private static System.Reflection.FieldInfo _campoMaestro = null;
+  Content/Globals/JefeInteriorGlobalNPC.cs:92 · static bool _reflexionLista
+      private static bool _reflexionLista = false;
+  Content/Globals/JefeInteriorGlobalNPC.cs:114 · static NPC[] _selladoObjeto
+      private static NPC[] _selladoObjeto = new NPC[Main.maxNPCs];
+  Content/Globals/JefeInteriorGlobalNPC.cs:115 · static int[] _selladoNivel
+      private static int[] _selladoNivel = new int[Main.maxNPCs];
+  Content/Globals/JefeInteriorGlobalNPC.cs:264 · static float _maxPerseguido
+      private static float _maxPerseguido = -1f;
+  Content/Globals/JefeInteriorGlobalNPC.cs:265 · static float _vidaPerseguida
+      private static float _vidaPerseguida = -1f;
+  Content/Globals/JefeInteriorGlobalNPC.cs:266 · static uint _ultimoCuadroBarra
+      private static uint _ultimoCuadroBarra;
+  Content/Globals/JefeInteriorGlobalNPC.cs:1305 · static bool _previo
+      private static bool _previo;
+  Content/Globals/JefeInteriorGlobalNPC.cs:1306 · static bool _aplicado
+      private static bool _aplicado;
+  Content/Globals/OleadaNPC.cs:115 · static bool NochePrestadaActiva
+      public static bool NochePrestadaActiva;
+  Content/Globals/OleadaNPC.cs:295 · static OleadaNPC _prestamoAbierto
+      private static OleadaNPC _prestamoAbierto = null;
+  Content/Globals/OleadaNPC.cs:300 · static System.Reflection.FieldInfo _campoExperto
+      private static System.Reflection.FieldInfo _campoExperto = null;
+  Content/Globals/OleadaNPC.cs:301 · static System.Reflection.FieldInfo _campoMaestro
+      private static System.Reflection.FieldInfo _campoMaestro = null;
+  Content/Globals/OleadaNPC.cs:302 · static bool _reflexionLista
+      private static bool _reflexionLista = false;
+  Content/Globals/PuebloChismesNPC.cs:107 · static ulong _ultimaBurla
+      private static ulong _ultimaBurla = 0;
+  … y 685 más
+
+══ C06 · datos guardados: clave leída sin guardia que falta en alguna partida · 75 candidatos
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaAnillosAviso» se lee en LoadData sin guardia y no se guarda nunca en el mismo archivo
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaCorona» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaDespertar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaEstelar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaExp» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaFormaEscupida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaFormasPartes» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaFuerza» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaIgnea» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaLibroCorrupto» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaManifestacion» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaMirada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaMordida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaOfrendaArma» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaOfrendaEsencias» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaOfrendaEstrellas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaOfrendaMineral» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaOfrendaMonedas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaPet» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaPoder» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaPrisa» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaPuno» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaSalvaje» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaSombraCuarentena» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaSombrasGastadas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaVampira» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «almaVeloz» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «bancoMonedas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/AlmaEternoGlobalItem.cs:941 · «bancoMonedasCobrado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/ArrojadoGlobalItem.cs:260 · «arrojado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/CorruptoGlobalItem.cs:49 · «corrompido» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/ShardLevelItem.cs:378 · «aethonLevel» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/ShardLevelItem.cs:378 · «aethonPrimera5» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Globals/ShardLevelItem.cs:378 · «aethonXP» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Items/Altar/LibroCorrupto.cs:121 · «recibidoPor» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(Item item, TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «aethonVeces» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «avisoNoConsagrado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «avisoOjosMax» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «eolLegado» se lee en LoadData sin guardia y no se guarda nunca en el mismo archivo
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «eolVeces» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «libroRecibido» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «libroUno» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «libroUsado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «mlLegado» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «mlVeces» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «solesGigante» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/CazaJefesPlayer.cs:248 · «sombrasDecimas» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «almaIgnea» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «almaSalvaje» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «almaVampira» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «almaVeloz» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «bolsaCriaEntregada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «caidaRecibida» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «corazonEstelar» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «cronicaNarrada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «derrotaOleada10» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «devoracionCorona» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «devoracionExp» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «devoracionFuerza» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  Content/Players/ShardPlayer.cs:1834 · «devoracionMirada» se lee en LoadData sin guardia y SOLO se guarda a veces (una partida sin esa clave no carga)
+      public override void LoadData(TagCompound tag)
+  … y 15 más
+
+══ C07 · red: escrituras y lecturas desparejas · 1 candidatos
+  Content/Systems/ShardSyncSystem.cs · NetSend escribe 0 campos y NetReceive lee 1
+
+══ C08 · claves de texto usadas en el código y ausentes de un idioma · 0 candidatos
+
+══ C09 · texto con más huecos {n} que argumentos · 0 candidatos
+
+══ C10 · Main.LocalPlayer en la lógica de entidades · 2 candidatos
+  Content/Globals/DespertarRequisitosGlobalItem.cs · 1 usos de Main.LocalPlayer y ninguna mirada a quién es el jugador de esta pantalla o al modo de red
+  Content/Globals/PuebloInquietudNPC.cs · 1 usos de Main.LocalPlayer y ninguna mirada a quién es el jugador de esta pantalla o al modo de red
+
+══ C11 · Normalize sobre una diferencia de posiciones sin mirar la longitud · 22 candidatos
+  Content/Players/TraccionRecuerdoPlayer.cs:39 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 hacia = Vector2.Normalize(p.Center - Player.Center);
+  Content/Projectiles/Cosmic/ArcoSobretensionProjectile.cs:89 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 aim = Vector2.Normalize(blanco - mano);
+  Content/Projectiles/Cosmic/DesgarrosNuevosProjectiles.cs:148 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(target - Projectile.Center);
+  Content/Projectiles/Cosmic/DesgarrosNuevosProjectiles3.cs:138 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(target - Projectile.Center);
+  Content/Projectiles/Cosmic/SembradorPulsarProjectile.cs:468 · normaliza una diferencia de posiciones sin mirar si mide 0
+      float aim = Vector2.Dot(Vector2.Normalize(npc.Center - Projectile.Center), dir);
+  Content/Projectiles/Cosmic/TajoAstralProjectile.cs:180 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2.Normalize(_destino - pos) * 1.6f, 140, MarcaOro, 0.6f);
+  Content/Projectiles/DagaEternaMinion.cs:858 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 d = Vector2.Normalize(presa.Center - Projectile.Center);
+  Content/Projectiles/Jefes/SelladoArsenalProjectiles.cs:2921 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Projectile.velocity = Vector2.Normalize(presa.Center - ancla) * 8f;
+  Content/VFX/PulsarRenderer.cs:222 · normaliza una diferencia de posiciones sin mirar si mide 0
+      float aim = Vector2.Dot(Vector2.Normalize(npc.Center - p.Center), dir);
+  Content/Weapons/Cosmic/ArcoSobretensionStaff.cs:59 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 aim = Vector2.Normalize(apuntado - mano);
+  Content/Weapons/Cosmic/CodigosVivosStaffs.cs:284 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/DesgarrosNuevosStaffs2.cs:130 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/DesgarrosNuevosStaffs3.cs:242 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/SierpesNuevasStaffs.cs:133 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/SierpesNuevasStaffs.cs:196 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/SierpesNuevasStaffs.cs:259 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/SierpesNuevasStaffs.cs:383 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/SierpesNuevasStaffs.cs:447 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Cosmic/SierpesNuevasStaffs.cs:633 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+  Content/Weapons/Definitivas/JuicioDosSoles.cs:79 · normaliza una diferencia de posiciones sin mirar si mide 0
+      if (d > 640f) punto = player.Center + Vector2.Normalize(punto - player.Center) * 640f;
+  Content/Weapons/Ojos/ElOjoQueMira.cs:569 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 dir = Vector2.Normalize(finP - inicio);
+  Content/Weapons/PrimerTrazo.cs:85 · normaliza una diferencia de posiciones sin mirar si mide 0
+      Vector2 mira = Vector2.Normalize(Main.MouseWorld - player.MountedCenter);
+
+══ C12 · interfaz de pantalla usada sin mirar si existe · 2 candidatos
+  Content/UI/LibroDelEternoUI.cs:149 · «_iface» (UserInterface) se usa sin mirar si es nulo
+      _iface.Update(gameTime);
+  Content/UI/LibroDelEternoUI.cs:192 · «_iface» (UserInterface) se usa sin mirar si es nulo
+      _iface.Draw(Main.spriteBatch, new GameTime());
+
+══ C13 · guardar/cargar y enviar/recibir sin pareja · 0 candidatos
+
+══ C14 · colecciones estáticas que nunca se vacían · 6 candidatos
+  Content/Globals/InteriorInvocaGlobalItem.cs:38 · colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo
+      private static readonly Dictionary<int, int> Mapa = new()
+  Content/Systems/RegistroSistema.cs:45 · colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo
+      private static readonly Dictionary<string, int> _cuentaPorFirma = new();
+  Content/Systems/RegistroSistema.cs:46 · colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo
+      private static readonly Dictionary<string, bool> _anunciado = new();
+  Content/Systems/RegistroSistema.cs:143 · colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo
+      public static List<string> Peores(int n = 5)
+  Content/UI/AltarOfrendasUI.cs:158 · colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo
+      internal static List<Item> CosecharCandidatos(bool paraTrío)
+  Content/VFX/DefinitivasLib.cs:210 · colección estática sin ninguna sentencia que vacíe o quite elementos en el archivo
+      private static readonly System.Collections.Generic.Dictionary<string, Texture2D> _cacheTex = new();

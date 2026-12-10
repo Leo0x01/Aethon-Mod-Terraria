@@ -1,0 +1,349 @@
+campos estáticos que guardan entidades o datos de una partida: 281
+de ellos, sin ninguna sentencia que los vacíe en su archivo: 173
+
+Content/Effects/Bruma/BrumaBrushes.cs:62 · tipo int[] · nombre TierSizes · asignaciones en el archivo: 1
+     private static readonly int[] TierSizes = { 64, 128, 160 };
+Content/Effects/Bruma/BrumaBrushes.cs:65 · tipo int[] · nombre TierFrames · asignaciones en el archivo: 1
+     private static readonly int[] TierFrames = { 6, 6, 4 };
+Content/Effects/Bruma/BrumaFX.cs:115 · tipo Texture2D · nombre SoftGlow · asignaciones en el archivo: 1
+     private static Texture2D SoftGlow =>
+Content/Effects/CieloInteriorEterno.cs:72 · tipo Texture2D · nombre _piel · asignaciones en el archivo: 1
+     private static Texture2D _piel;
+Content/Effects/CieloInteriorEterno.cs:73 · tipo Texture2D · nombre _chispa · asignaciones en el archivo: 1
+     private static Texture2D _chispa;
+Content/Effects/CieloInteriorEterno.cs:79 · tipo int[] · nombre SemillaLejos · asignaciones en el archivo: 1
+     private static readonly int[] SemillaLejos = { 7101, 7109, 7117, 7127, 7139, 7149, 7161 };
+Content/Effects/CieloInteriorEterno.cs:80 · tipo int[] · nombre SemillaMedio · asignaciones en el archivo: 1
+     private static readonly int[] SemillaMedio = { 7203, 7217, 7233, 7249 };
+Content/Effects/CieloInteriorEterno.cs:81 · tipo int[] · nombre SemillaCerca · asignaciones en el archivo: 1
+     private static readonly int[] SemillaCerca = { 7307, 7331, 7353 };
+Content/NPCs/ElCronista.cs:434 · tipo int[] · nombre UmbralesLore · asignaciones en el archivo: 1
+     public static readonly int[] UmbralesLore =
+Content/NPCs/PartituraSellado.cs:49 · tipo int[] · nombre SeccionDesde · asignaciones en el archivo: 1
+     public static readonly int[] SeccionDesde = { -1,
+Content/NPCs/PartituraSellado.cs:51 · tipo int[] · nombre SeccionHasta · asignaciones en el archivo: 1
+     public static readonly int[] SeccionHasta = { -1,
+Content/NPCs/PartituraSellado.cs:58 · tipo float[] · nombre SeccionBrio · asignaciones en el archivo: 1
+     public static readonly float[] SeccionBrio = { 0f,
+Content/Projectiles/Cosmic/EminenciaAtrozProjectile.cs:92 · tipo Texture2D · nombre DiscoNegro · asignaciones en el archivo: 1
+     private static Texture2D DiscoNegro =>
+Content/Projectiles/Cosmic/NovaEncadenadaProjectile.cs:42 · tipo float[] · nombre Radios · asignaciones en el archivo: 1
+     private static readonly float[] Radios = { 140f, 110f, 85f, 65f };
+Content/Projectiles/Cosmic/NovaEncadenadaProjectile.cs:45 · tipo float[] · nombre Mult · asignaciones en el archivo: 1
+     private static readonly float[] Mult = { 1f, 0.65f, 0.42f, 0.28f };
+Content/Projectiles/DagaEternaMinion.cs:744 · tipo Vector2[] · nombre TronoDelOjo · asignaciones en el archivo: 1
+     private static readonly Vector2[] TronoDelOjo =
+Content/Projectiles/Definitivas/DevoracionEterna.cs:184 · tipo Texture2D · nombre _texLibro · asignaciones en el archivo: 1
+     private static Texture2D _texLibro;
+Content/Projectiles/Definitivas/DevoracionEterna.cs:185 · tipo Texture2D · nombre _texMedio · asignaciones en el archivo: 1
+     private static Texture2D _texMedio;
+Content/Projectiles/Definitivas/DevoracionEterna.cs:186 · tipo Texture2D · nombre _texCerrado · asignaciones en el archivo: 1
+     private static Texture2D _texCerrado;
+Content/Projectiles/Definitivas/DevoracionEterna.cs:187 · tipo Texture2D · nombre _texIris · asignaciones en el archivo: 1
+     private static Texture2D _texIris;
+Content/Projectiles/Definitivas/RayoConcentradoDosProjectile.cs:106 · tipo Effect · nombre _shaderCache · asignaciones en el archivo: 1
+     private static Effect _shaderCache;
+Content/Projectiles/Definitivas/RayosPruebaProjectile.cs:173 · tipo Effect · nombre _shaderCache · asignaciones en el archivo: 1
+     private static Effect _shaderCache;
+Content/Projectiles/Jefes/ProyectilesDelSello.cs:157 · tipo Texture2D · nombre Abecedario · asignaciones en el archivo: 1
+     private static Texture2D Abecedario =>
+Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs:67 · tipo Effect · nombre _shaderCache · asignaciones en el archivo: 1
+     private static Effect _shaderCache;
+Content/Projectiles/Jefes/SelladoArsenalProjectiles.cs:1271 · tipo float[] · nombre Offsets · asignaciones en el archivo: 1
+     private static readonly float[] Offsets = { -420f, -280f, -140f, 0f, 140f, 280f, 420f };
+Content/Systems/DespertarGrimorio.cs:188 · tipo int[] · nombre NivelesDeLaEstrella · asignaciones en el archivo: 1
+     public static readonly int[] NivelesDeLaEstrella =
+Content/Systems/DespertarGrimorio.cs:205 · tipo int[] · nombre EstrellasPorPeldano · asignaciones en el archivo: 1
+     public static readonly int[] EstrellasPorPeldano =
+Content/Systems/DespertarGrimorio.cs:240 · tipo int[] · nombre HitoMasVeinte · asignaciones en el archivo: 1
+     public static readonly int[] HitoMasVeinte = { 55, 75, 95, 100, 120 };
+Content/Systems/GrimorioFuriaSistema.cs:406 · tipo Player · nombre Portador · asignaciones en el archivo: 1
+     public static Player Portador => (_jugador >= 0 && _jugador < Main.maxPlayers)
+Content/Systems/GrimorioFuriaSistema.cs:2048 · tipo Texture2D · nombre _iconoIris · asignaciones en el archivo: 1
+     private static Texture2D _iconoIris;
+Content/Systems/GrimorioFuriaSistema.cs:2049 · tipo Texture2D · nombre _iconoParpadoMedio · asignaciones en el archivo: 1
+     private static Texture2D _iconoParpadoMedio;
+Content/Systems/GrimorioFuriaSistema.cs:2050 · tipo Texture2D · nombre _iconoParpadoCerrado · asignaciones en el archivo: 1
+     private static Texture2D _iconoParpadoCerrado;
+Content/UI/ArbolHabilidadesUI.cs:82 · tipo Vector2[] · nombre Posiciones · asignaciones en el archivo: 1
+     private static readonly Vector2[] Posiciones =
+Content/UI/ArbolHabilidadesUI.cs:96 · tipo int[] · nombre Maximos · asignaciones en el archivo: 1
+     private static readonly int[] Maximos = { 1, 3, 3, 3, 3, 2, 3, 3, 2, 1 };
+Content/UI/LibroDelEternoUI.cs:417 · tipo Texture2D · nombre _pixel · asignaciones en el archivo: 1
+     private static Texture2D _pixel;
+Content/UI/LibroDelEternoUI.cs:418 · tipo Texture2D · nombre _glow · asignaciones en el archivo: 1
+     private static Texture2D _glow;
+Content/UI/LibroDelEternoUI.cs:956 · tipo int[] · nombre UmbralLore · asignaciones en el archivo: 1
+     private static readonly int[] UmbralLore =
+Content/VFX/AgujeroPuroRenderer.cs:95 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/AgujeroPuroRenderer.cs:97 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/AgujeroPuroRenderer.cs:99 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/AuraLib.cs:3431 · tipo Texture2D · nombre Pixel · asignaciones en el archivo: 1
+     private static Texture2D Pixel =>
+Content/VFX/BrumaAscendidoBlackHoleRenderer.cs:130 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/BrumaAscendidoBlackHoleRenderer.cs:133 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/BrumaAscendidoBlackHoleRenderer.cs:136 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/BrumaBlackHoleRenderer.cs:118 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/BrumaBlackHoleRenderer.cs:121 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/BrumaBlackHoleRenderer.cs:124 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/CicloEstelarRenderer.cs:160 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/CicloEstelarRenderer.cs:163 · tipo Texture2D · nombre Orb · asignaciones en el archivo: 1
+     private static Texture2D Orb =>
+Content/VFX/CicloEstelarRenderer.cs:166 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/CodigosLib.cs:60 · tipo Texture2D · nombre Star · asignaciones en el archivo: 1
+     private static Texture2D Star =>
+Content/VFX/CodigosLib.cs:65 · tipo Texture2D · nombre GlowOrb · asignaciones en el archivo: 1
+     private static Texture2D GlowOrb => VFXCore.GlowOrb;
+Content/VFX/CodigosLib.cs:510 · tipo int[] · nombre IdxAletas · asignaciones en el archivo: 1
+     public static readonly int[] IdxAletas = { 7, 13 };
+Content/VFX/CoroEspectralRenderer.cs:204 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/CoroEspectralRenderer.cs:208 · tipo Texture2D · nombre Orb · asignaciones en el archivo: 1
+     private static Texture2D Orb =>
+Content/VFX/CoroEspectralRenderer.cs:212 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/CosmicAscendidoBlackHoleRenderer.cs:126 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/CosmicAscendidoBlackHoleRenderer.cs:129 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/CosmicAscendidoBlackHoleRenderer.cs:132 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/CosmicBlackHoleRenderer.cs:123 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/CosmicBlackHoleRenderer.cs:126 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/CosmicBlackHoleRenderer.cs:129 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/DeadStarRenderer.cs:53 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/DeadStarRenderer.cs:57 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/DefinitivasLib.cs:169 · tipo Texture2D · nombre _star · asignaciones en el archivo: 0
+     private static Texture2D _star;
+Content/VFX/DefinitivasLib.cs:172 · tipo Texture2D · nombre TexStar · asignaciones en el archivo: 1
+     public static Texture2D TexStar => Pedir(ref _star, "");
+Content/VFX/DefinitivasLib.cs:247 · tipo Texture2D · nombre TexRuido · asignaciones en el archivo: 1
+     public static Texture2D TexRuido => Tex("");
+Content/VFX/DefinitivasLib.cs:255 · tipo Texture2D · nombre TexRemolino · asignaciones en el archivo: 1
+     public static Texture2D TexRemolino => Tex("");
+Content/VFX/DefinitivasLib.cs:266 · tipo Texture2D · nombre TexBits · asignaciones en el archivo: 1
+     public static Texture2D TexBits => Tex("");
+Content/VFX/DefinitivasLib.cs:273 · tipo Texture2D · nombre TexRampa · asignaciones en el archivo: 1
+     public static Texture2D TexRampa => Tex("");
+Content/VFX/EclipsePrimordialRenderer.cs:97 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/EclipsePrimordialRenderer.cs:100 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/EclipsePrimordialRenderer.cs:104 · tipo Texture2D · nombre Black · asignaciones en el archivo: 1
+     private static Texture2D Black =>
+Content/VFX/EclipsePrimordialRenderer.cs:107 · tipo Texture2D · nombre Orb · asignaciones en el archivo: 1
+     private static Texture2D Orb =>
+Content/VFX/EclipsePrimordialRenderer.cs:111 · tipo Texture2D · nombre StarTex · asignaciones en el archivo: 1
+     private static Texture2D StarTex =>
+Content/VFX/EnjambrePrismaticoRenderer.cs:197 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/EstelaLib.cs:75 · tipo Texture2D · nombre TrailTex · asignaciones en el archivo: 1
+     private static Texture2D TrailTex =>
+Content/VFX/EstelaLib.cs:80 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/EstelaLib.cs:236 · tipo float[] · nombre _lutHead · asignaciones en el archivo: 1
+     private static readonly float[] _lutHead = BuildLutPowSin(0.7f, MathHelper.PiOver2);
+Content/VFX/EstelaLib.cs:237 · tipo float[] · nombre _lutCenter · asignaciones en el archivo: 1
+     private static readonly float[] _lutCenter = BuildLutPowSin(0.8f, MathHelper.Pi);
+Content/VFX/EstelaLib.cs:238 · tipo float[] · nombre _lutComet · asignaciones en el archivo: 1
+     private static readonly float[] _lutComet = BuildLutPowF(1.5f);
+Content/VFX/GlowUILib.cs:42 · tipo Texture2D · nombre _glow · asignaciones en el archivo: 1
+     private static Texture2D _glow;
+Content/VFX/GlowUILib.cs:43 · tipo Texture2D · nombre _pixel · asignaciones en el archivo: 1
+     private static Texture2D _pixel;
+Content/VFX/HazLib.cs:134 · tipo float[] · nombre FilasNucleo · asignaciones en el archivo: 1
+     public static readonly float[] FilasNucleo =
+Content/VFX/HazLib.cs:146 · tipo float[] · nombre FilasVelo · asignaciones en el archivo: 1
+     public static readonly float[] FilasVelo =
+Content/VFX/LumenLib.cs:119 · tipo Texture2D · nombre BloomTex · asignaciones en el archivo: 1
+     private static Texture2D BloomTex =>
+Content/VFX/LumenLib.cs:123 · tipo Texture2D · nombre BladeTex · asignaciones en el archivo: 1
+     private static Texture2D BladeTex =>
+Content/VFX/LumenLib.cs:127 · tipo Texture2D · nombre FlareTex · asignaciones en el archivo: 1
+     private static Texture2D FlareTex =>
+Content/VFX/LumenLib.cs:131 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/LumenLib.cs:186 · tipo float[] · nombre _bloomScales · asignaciones en el archivo: 1
+     private static readonly float[] _bloomScales = { 4.1f, 2.85f, 1.5f, 0.8f };
+Content/VFX/LumenLib.cs:187 · tipo float[] · nombre _bloomAlphas · asignaciones en el archivo: 1
+     private static readonly float[] _bloomAlphas = { 0.25f, 0.67f, 0.70f, 1.0f };
+Content/VFX/MagnetarRenderer.cs:67 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/MareaGravitatoriaRenderer.cs:272 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/NeutronStarRenderer.cs:62 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs:123 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs:126 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/OlvidoAscendidoBlackHoleRenderer.cs:129 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/OlvidoBlackHoleRenderer.cs:130 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/OlvidoBlackHoleRenderer.cs:133 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/OlvidoBlackHoleRenderer.cs:136 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/OndaLib.cs:64 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/OndaLib.cs:69 · tipo Texture2D · nombre RingTex · asignaciones en el archivo: 1
+     private static Texture2D RingTex =>
+Content/VFX/OndaSystem.cs:66 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/OrbitaLib.cs:155 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/OrbitaLib.cs:158 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/PenduloJuicioRenderer.cs:259 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/PenduloJuicioRenderer.cs:263 · tipo Texture2D · nombre Orb · asignaciones en el archivo: 1
+     private static Texture2D Orb =>
+Content/VFX/PenduloJuicioRenderer.cs:267 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/PulsarRenderer.cs:54 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/PulsarRenderer.cs:58 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/PyraLib.cs:132 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/RayoLib.cs:564 · tipo Texture2D · nombre Pixel · asignaciones en el archivo: 1
+     private static Texture2D Pixel => VFXCore.Pixel;
+Content/VFX/RayoStrip.cs:116 · tipo float[] · nombre ColF · asignaciones en el archivo: 1
+     private static readonly float[] ColF = { -1f, -0.42f, 0f, 0.42f, 1f };
+Content/VFX/RayoStrip.cs:117 · tipo float[] · nombre ColA · asignaciones en el archivo: 1
+     private static readonly float[] ColA = { 0.03f, 0.10f, 0.24f, 0.10f, 0.03f };
+Content/VFX/RayoStrip.cs:120 · tipo float[] · nombre VenF · asignaciones en el archivo: 1
+     private static readonly float[] VenF = { -0.30f, 0f, 0.30f };
+Content/VFX/RayoStrip.cs:121 · tipo float[] · nombre VenA · asignaciones en el archivo: 1
+     private static readonly float[] VenA = { 0.14f, 0.85f, 0.14f };
+Content/VFX/RedSupergiantRenderer.cs:52 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/RedSupergiantRenderer.cs:56 · tipo Texture2D · nombre FireRing · asignaciones en el archivo: 1
+     private static Texture2D FireRing =>
+Content/VFX/RelojArenaRenderer.cs:392 · tipo Projectile · nombre CurrentProjectile · asignaciones en el archivo: 1
+     private static Projectile CurrentProjectile => _current;
+Content/VFX/RelojArenaRenderer.cs:400 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/RiftLib.Portales.cs:38 · tipo Texture2D · nombre DiskTex · asignaciones en el archivo: 1
+     private static Texture2D DiskTex =>
+Content/VFX/RiftLib.cs:144 · tipo Texture2D · nombre StarTex · asignaciones en el archivo: 1
+     private static Texture2D StarTex =>
+Content/VFX/RiftLib.cs:149 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/RiftLib.cs:154 · tipo Texture2D · nombre RingTex · asignaciones en el archivo: 1
+     private static Texture2D RingTex =>
+Content/VFX/RiftLib.cs:159 · tipo Texture2D · nombre OrbTex · asignaciones en el archivo: 1
+     private static Texture2D OrbTex =>
+Content/VFX/RiftLib.cs:166 · tipo Texture2D · nombre TaperVeloTex · asignaciones en el archivo: 1
+     private static Texture2D TaperVeloTex =>
+Content/VFX/RiftLib.cs:171 · tipo Texture2D · nombre TaperCuerpoTex · asignaciones en el archivo: 1
+     private static Texture2D TaperCuerpoTex =>
+Content/VFX/RiftLib.cs:176 · tipo Texture2D · nombre TaperNucleoTex · asignaciones en el archivo: 1
+     private static Texture2D TaperNucleoTex =>
+Content/VFX/RiftLib.cs:181 · tipo Texture2D · nombre TaperVoidTex · asignaciones en el archivo: 1
+     private static Texture2D TaperVoidTex =>
+Content/VFX/RiftLib.cs:186 · tipo Texture2D · nombre CoreTex · asignaciones en el archivo: 1
+     private static Texture2D CoreTex =>
+Content/VFX/RuneSunRenderer.cs:139 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/RuneSunRenderer.cs:142 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/SierpesLib.cs:65 · tipo Texture2D · nombre Star · asignaciones en el archivo: 1
+     private static Texture2D Star =>
+Content/VFX/SierpesLib.cs:70 · tipo Texture2D · nombre GlowOrb · asignaciones en el archivo: 1
+     private static Texture2D GlowOrb => VFXCore.GlowOrb;
+Content/VFX/SierpesLib.cs:73 · tipo Texture2D · nombre SoftGlow · asignaciones en el archivo: 1
+     private static Texture2D SoftGlow => VFXCore.SoftGlow;
+Content/VFX/SigiloLib.cs:115 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/StormLib.cs:188 · tipo Texture2D · nombre HaloTex · asignaciones en el archivo: 1
+     private static Texture2D HaloTex =>
+Content/VFX/StormLib.cs:192 · tipo Texture2D · nombre CoreTex · asignaciones en el archivo: 1
+     private static Texture2D CoreTex =>
+Content/VFX/StormLib.cs:201 · tipo Texture2D · nombre ChainTex · asignaciones en el archivo: 1
+     private static Texture2D ChainTex =>
+Content/VFX/StormLib.cs:205 · tipo Texture2D · nombre ImpactTex · asignaciones en el archivo: 1
+     private static Texture2D ImpactTex =>
+Content/VFX/StormLib.cs:209 · tipo Texture2D · nombre GlowTex · asignaciones en el archivo: 1
+     private static Texture2D GlowTex =>
+Content/VFX/StormLib.cs:219 · tipo Texture2D · nombre BandaTex · asignaciones en el archivo: 1
+     public static Texture2D BandaTex => HaloTex;
+Content/VFX/StormLib.cs:223 · tipo Texture2D · nombre VenaTex · asignaciones en el archivo: 1
+     public static Texture2D VenaTex => CoreTex;
+Content/VFX/StormLib.cs:239 · tipo float[] · nombre PilaW · asignaciones en el archivo: 1
+     public static readonly float[] PilaW = { 5.2f, 3.6f, 2.5f, 1.7f, 1.15f, 0.72f };
+Content/VFX/StormLib.cs:249 · tipo float[] · nombre PilaF · asignaciones en el archivo: 1
+     public static readonly float[] PilaF = { 0.06f, 0.09f, 0.13f, 0.19f, 0.28f, 0.42f };
+Content/VFX/SupremoBlackHoleRenderer.cs:305 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/SupremoBlackHoleRenderer.cs:308 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/SupremoBlackHoleRenderer.cs:311 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/TajoLib.cs:57 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/TajoLib.cs:105 · tipo float[] · nombre BandaF · asignaciones en el archivo: 1
+     private static readonly float[] BandaF = { 8f, 6f, 4.6f, 3.5f, 2.7f, 2.1f, 1.7f, 1.4f, 1.18f, 1f };
+Content/VFX/TajoLib.cs:106 · tipo float[] · nombre BandaA · asignaciones en el archivo: 1
+     private static readonly float[] BandaA = { 0.012f, 0.022f, 0.04f, 0.07f, 0.12f, 0.2f, 0.3f, 0.4f, 0.55f, 0.9f };
+Content/VFX/TajoLib.cs:107 · tipo float[] · nombre BandaN · asignaciones en el archivo: 1
+     private static readonly float[] BandaN = { 0f, 0f, 0f, 0f, 0f, 0f, 0.25f, 0.5f, 0.75f, 1f };
+Content/VFX/TajoLib.cs:393 · tipo float[] · nombre _lenteLut · asignaciones en el archivo: 1
+     private static readonly float[] _lenteLut = BuildLenteLut();
+Content/VFX/TelaLib.cs:259 · tipo Texture2D · nombre TaperLuz · asignaciones en el archivo: 1
+     private static Texture2D TaperLuz =>
+Content/VFX/UmbralAscendidoBlackHoleRenderer.cs:170 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/UmbralAscendidoBlackHoleRenderer.cs:173 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/UmbralAscendidoBlackHoleRenderer.cs:176 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/UmbralBlackHoleRenderer.cs:157 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/UmbralBlackHoleRenderer.cs:160 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/VFX/UmbralBlackHoleRenderer.cs:163 · tipo Texture2D · nombre Disk · asignaciones en el archivo: 1
+     private static Texture2D Disk =>
+Content/VFX/VFXCore.cs:380 · tipo Texture2D · nombre _arcoiris · asignaciones en el archivo: 1
+     private static Texture2D _arcoiris;
+Content/VFX/VFXCore.cs:464 · tipo Texture2D · nombre _carne · asignaciones en el archivo: 1
+     private static Texture2D _carne;
+Content/VFX/VFXCore.cs:558 · tipo Texture2D · nombre _colmillo · asignaciones en el archivo: 1
+     private static Texture2D _colmillo;
+Content/VFX/VFXCore.cs:624 · tipo Texture2D · nombre _ventosa · asignaciones en el archivo: 1
+     private static Texture2D _ventosa;
+Content/VFX/VFXCore.cs:680 · tipo Texture2D · nombre _ojoRasgado · asignaciones en el archivo: 1
+     private static Texture2D _ojoRasgado;
+Content/VFX/VFXCore.cs:747 · tipo Texture2D · nombre _pixel · asignaciones en el archivo: 1
+     private static Texture2D _pixel;
+Content/VFX/WhiteDwarfRenderer.cs:47 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     private static Texture2D Glow =>
+Content/VFX/WhiteDwarfRenderer.cs:54 · tipo Texture2D · nombre Hex · asignaciones en el archivo: 1
+     private static Texture2D Hex =>
+Content/VFX/WhiteDwarfRenderer.cs:57 · tipo Texture2D · nombre Ring · asignaciones en el archivo: 1
+     private static Texture2D Ring =>
+Content/Weapons/Definitivas/RenglonFinal.cs:843 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     public static Texture2D Glow => _glow?.Value;
+Content/Weapons/Definitivas/RenglonFinal.cs:844 · tipo Texture2D · nombre Flare · asignaciones en el archivo: 1
+     public static Texture2D Flare => _flare?.Value;
+Content/Weapons/Investigaciones/MiradaDelEterno.cs:673 · tipo Texture2D · nombre Flare · asignaciones en el archivo: 1
+     public static Texture2D Flare => _flare?.Value;
+Content/Weapons/Investigaciones/MiradaDelEterno.cs:674 · tipo Texture2D · nombre Glow · asignaciones en el archivo: 1
+     public static Texture2D Glow => _glow?.Value;

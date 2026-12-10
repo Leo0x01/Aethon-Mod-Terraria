@@ -1,0 +1,109 @@
+== quién fija Projectile.maxAI
+  (instrucciones que escriben o leen: 0)
+== quién lee Projectile.maxAI (si se amplía desde otro sitio)
+  (instrucciones que escriben o leen: 0)
+== ¿de qué largo son Projectile.ai y localAI?
+  ── Projectile::.ctor
+        IL_3B148D  ldarg.0      
+        IL_3B148E  ldsfld       Field maxAI
+        IL_3B1493  newarr       TypeRef System.Single
+     >> IL_3B1498  stfld        Field ai
+        IL_3B149D  ldarg.0      
+        IL_3B149E  ldsfld       Field maxAI
+        IL_3B14A3  newarr       TypeRef System.Single
+     >> IL_3B14A8  stfld        Field localAI
+        IL_3B14AD  ldarg.0      
+        IL_3B14AE  ldc.r4       1.0
+        IL_3B14B3  stfld        Field stepSpeed
+== TagCompound::Get (cuerpo entero)
+  ── TagCompound::Get (48 instrucciones)
+     IL_529CB4  ldarg.0      
+     IL_529CB5  ldarg.1      
+     IL_529CB6  ldloca.s     local(0x0000)
+     IL_529CB8  call         MethodSpec 
+     IL_529CBD  brtrue.s     5414205
+     IL_529CBF  ldloc.0      
+     IL_529CC0  box          TypeSpec 
+     IL_529CC5  brtrue.s     5414205
+     IL_529CC7  ldnull       
+     IL_529CC8  call         MethodSpec 
+     IL_529CCD  stloc.1      
+     IL_529CCE  leave.s      5414207
+     IL_529CD0  stloc.2      
+     IL_529CD1  ldloca.s     local(0x0003)
+     IL_529CD3  ldc.i4.s     34
+     IL_529CD5  ldc.i4.2     
+     IL_529CD6  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor
+     IL_529CDB  ldloca.s     local(0x0003)
+     IL_529CDD  ldstr        token tabla 112 fila 169196
+     IL_529CE2  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+     IL_529CE7  ldloca.s     local(0x0003)
+     IL_529CE9  ldtoken      TypeSpec 
+     IL_529CEE  call         MemberRef System.Type::GetTypeFromHandle
+     IL_529CF3  call         MethodSpec 
+     IL_529CF8  ldloca.s     local(0x0003)
+     IL_529CFA  ldstr        token tabla 112 fila 87136
+     IL_529CFF  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+     IL_529D04  ldloca.s     local(0x0003)
+     IL_529D06  ldstr        token tabla 112 fila 169250
+     IL_529D0B  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+     IL_529D10  ldloca.s     local(0x0003)
+     IL_529D12  ldarg.1      
+     IL_529D13  ldnull       
+     IL_529D14  newobj       MemberRef .?::.ctor
+     IL_529D19  call         MethodDef TagPrinter::Print
+     IL_529D1E  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted
+     IL_529D23  ldloca.s     local(0x0003)
+     IL_529D25  ldstr        token tabla 112 fila 18121
+     IL_529D2A  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+     IL_529D2F  ldloca.s     local(0x0003)
+     IL_529D31  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::ToStringAndClear
+     IL_529D36  ldloc.2      
+     IL_529D37  newobj       MemberRef System.IO.IOException::.ctor
+     IL_529D3C  throw        
+     IL_529D3D  ldloc.0      
+     IL_529D3E  ret          
+     IL_529D3F  ldloc.1      
+     IL_529D40  ret          
+== TagCompound::GetString (cuerpo entero)
+  ── TagCompound::GetString (4 instrucciones)
+     IL_529F65  ldarg.0      
+     IL_529F66  ldarg.1      
+     IL_529F67  call         MethodSpec 
+     IL_529F6C  ret          
+== el evaluador de LocalizedText.FormatWith (cuerpo entero)
+  ── <>c__DisplayClass9_0::<FormatWith>b__0 (34 instrucciones)
+     IL_6AE7B0  ldarg.1      
+     IL_6AE7B1  callvirt     MemberRef System.Text.RegularExpressions.Match::get_Groups
+     IL_6AE7B6  ldc.i4.1     
+     IL_6AE7B7  callvirt     MemberRef System.Text.RegularExpressions.GroupCollection::get_Item
+     IL_6AE7BC  callvirt     MemberRef System.Text.RegularExpressions.Capture::get_Length
+     IL_6AE7C1  brfalse.s    7006153
+     IL_6AE7C3  ldstr        token tabla 112 fila 4458
+     IL_6AE7C8  ret          
+     IL_6AE7C9  ldarg.1      
+     IL_6AE7CA  callvirt     MemberRef System.Text.RegularExpressions.Match::get_Groups
+     IL_6AE7CF  ldc.i4.2     
+     IL_6AE7D0  callvirt     MemberRef System.Text.RegularExpressions.GroupCollection::get_Item
+     IL_6AE7D5  callvirt     MemberRef System.Object::ToString
+     IL_6AE7DA  stloc.0      
+     IL_6AE7DB  ldarg.0      
+     IL_6AE7DC  ldfld        Field properties
+     IL_6AE7E1  ldloc.0      
+     IL_6AE7E2  ldc.i4.0     
+     IL_6AE7E3  callvirt     MemberRef System.ComponentModel.PropertyDescriptorCollection::Find
+     IL_6AE7E8  stloc.1      
+     IL_6AE7E9  ldloc.1      
+     IL_6AE7EA  brfalse.s    7006215
+     IL_6AE7EC  ldloc.1      
+     IL_6AE7ED  ldarg.0      
+     IL_6AE7EE  ldfld        Field obj
+     IL_6AE7F3  callvirt     MemberRef System.ComponentModel.PropertyDescriptor::GetValue
+     IL_6AE7F8  dup          
+     IL_6AE7F9  brtrue.s     7006209
+     IL_6AE7FB  pop          
+     IL_6AE7FC  ldstr        token tabla 112 fila 4458
+     IL_6AE801  callvirt     MemberRef System.Object::ToString
+     IL_6AE806  ret          
+     IL_6AE807  ldstr        token tabla 112 fila 4458
+     IL_6AE80C  ret          
