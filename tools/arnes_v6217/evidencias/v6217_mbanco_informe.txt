@@ -1,0 +1,58 @@
+ARNÉS DE AETHON SELLADO — modo mbanco · 21 líneas
+ticks=750 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo mbanco; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 8
+  SONDA de la v6.217 · el doble-toque no activó la embestida o el pago no es 200 (maná 20)
+  SONDA de la v6.217 · la embestida bloquea el mando: sigue el rumbo viejo tras pulsar la otra dirección
+  SONDA de la v6.217 · la embestida no acepta la diagonal
+  SONDA de la v6.217 · la embestida volvió a cobrar maná: 20
+  SONDA de la v6.217 · la embestida no se puede reactivar tras terminar (maná 20)
+  SONDA de la v6.217 · la segunda embestida cobró más de 200: 20
+  SONDA de la v6.217 · la órbita no gira: 0.000 rad/s
+  SONDA de la v6.217 · el movimiento durante/después de la embestida no es el esperado: 15 ticks fuera de ley
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.67s] MBANCO v6.217: el muñeco se monta a 560 px de altura · montado=True · el arnés le fija la Y y deja el eje X al juego
+[t=1.00s] MBANCO v6.217: nacen 6 ojos del muñeco (proyectil 1204)
+[t=1.80s] v6.217 · EL DASH por el doble-toque de D (los gatillos del teclado del propio mod, t=100 y t=108): VueloDash=False · maná=20 (de 400) · rumbo=(-0.00, -1.00)
+[t=1.80s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · el doble-toque no activó la embestida o el pago no es 200 (maná 20)
+[t=1.87s] v6.217 · DURANTE la embestida se pulsa A (t=112): el rumbo pasa a (-0.00, -1.00)
+[t=1.87s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida bloquea el mando: sigue el rumbo viejo tras pulsar la otra dirección
+[t=1.93s] v6.217 · DURANTE la embestida se pulsa A+W (t=116): el rumbo pasa a (-0.00, -1.00)
+[t=1.93s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida no acepta la diagonal
+[t=2.67s] v6.217 · a t=160 (52 t tras nacer): la embestida ya terminó sola=True · maná=20
+[t=2.67s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida volvió a cobrar maná: 20
+[t=3.47s] v6.217 · LA REACTIVACIÓN (doble-toque D en t=200 y t=208, maná devuelto a 400 en t=196): VueloDash=False · maná=20
+[t=3.47s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la embestida no se puede reactivar tras terminar (maná 20)
+[t=4.08s] v6.217 · a t=245 la segunda embestida terminó sola=True · maná=20
+[t=4.08s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la segunda embestida cobró más de 200: 20
+[t=8.03s] v6.217 · LOS OJOS CON LA MONTURA: 121 t, 6 ojos · el hueco mayor de la rueda: media 1.080 rad (62°, el justo sería 60°), máximo 1.080 · radios 39.8±0.8 px · giro 0.000 rad/s
+[t=8.03s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · la órbita no gira: 0.000 rad/s
+[t=8.33s] v6.217 · el muñeco se baja (Dismount): montado=False
+[t=12.03s] v6.217 · LOS OJOS A PIE (contraste: el abanico de la casa): 121 t, 6 ojos · el hueco mayor de la rueda: media 2.620 rad (150°, el justo sería 60°), máximo 2.620 · radios 40.1±0.7 px · giro 0.000 rad/s
+[t=12.17s] v6.217 · EL EJE X DEL JUEGO (desplazamiento por tick): con A durante la embestida -0.72 (negativo = va hacia la izquierda, por encima del crucero de 9,9) · con D durante la segunda embestida 9.88 · con D tras la embestida 9.89 · ticks fuera de ley=15 · teletransportes del banco=1 · errores del gancho=0
+[t=12.17s] VIOLACIÓN DEL LOTE en SONDA de la v6.217 · el movimiento durante/después de la embestida no es el esperado: 15 ticks fuera de ley

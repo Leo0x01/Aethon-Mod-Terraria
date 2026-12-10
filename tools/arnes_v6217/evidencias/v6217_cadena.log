@@ -1,0 +1,7 @@
+1
+EXIT v6217_vacio codigo=0
+EXIT v6217_mbanco codigo=1
+EXIT rc2 codigo=1
+EXIT montura codigo=1
+244 logs/v6217_bancos.txt
+CADENA_TERMINADA

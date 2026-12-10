@@ -1,0 +1,9 @@
+Sistema.cs parcheado
+V6217.cs en el namespace AethonArnes
+lanzador: 0 líneas tocadas · menciona V6217.cs: False · lista explícita: False
+47:pkill -9 -f "tModLoader.dll -build" 2>/dev/null; pkill -9 -f "AethonArnes.csproj" 2>/dev/null; sleep 1
+Gl.cs
+Localization
+Sistema.cs
+V6217.cs
+build.txt
