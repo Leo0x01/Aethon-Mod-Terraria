@@ -1,3 +1,18 @@
-[arnés] compilando el arnés contra AethonMod.tmod (f5879c3db07a)…
+[arnés] compilando el arnés contra AethonMod.tmod (7d9dd7933ab7)…
 [arnés] Compilation finished with 0 errors and 1 warnings
 [arnés] servidor lanzado · modo=ai · 100 s de pelea · ataques forzados: 20
+
+════ EL VEREDICTO DEL ARNÉS (v6217_rc2 · modo ai) ════
+  fin: ARNES_FIN 0
+  informe: 16972 B
+  cargó AethonMod 
+  excepciones en el servidor: 0
+  NaN=0 · auto-daño al jefe: 1 veces / 1 de vida · esbirros que pierden vida solos: 0
+  LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=227 · estrellados=3
+  VIOLACIONES DEL LOTE: 0
+  registro de la casa: FALLOS=0 · AVISOS=0
+  [t=0.50s] ATAQUE FORZADO: 20 (en pelea desde el tick 0: uno cada vez, en orden)
+  [t=5.50s] ATAQUE FORZADO → 20 (veces: 1)
+  [t=15.37s] ATAQUE FORZADO: lista agotada (20) — la elección vuelve a ser del dios
+  → ARNÉS EN VERDE
+FIN

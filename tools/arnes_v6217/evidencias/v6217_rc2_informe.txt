@@ -1,43 +1,44 @@
-ARNÉS DE AETHON SELLADO — modo ai · 104 líneas
+ARNÉS DE AETHON SELLADO — modo ai · 102 líneas
 ticks=6000 · fase final=3 · fotos=0
-NaN=0 · auto-daño al jefe: 3 veces / 3 de vida · esbirros que pierden vida solos: 0
+NaN=0 · auto-daño al jefe: 1 veces / 1 de vida · esbirros que pierden vida solos: 0
 PRESENTACIÓN: NACER duró 300 t · la pelea empezó en el tick 330
-daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=27637 · tentáculos=0
-máximo de proyectiles hostiles a la vez=101 · máximo de tentáculos vivos=7 · nacimientos de tentáculo=8
-LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=426 · estrellados=5
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=55316 · tentáculos=0
+máximo de proyectiles hostiles a la vez=90 · máximo de tentáculos vivos=7 · nacimientos de tentáculo=8
+LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=227 · estrellados=3
   el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
-  los tentáculos nacen a 0..0 px del jefe y como mínimo a 261 px del jugador · nacidos pegados al jugador: 0
-proyectiles AMISTOSOS vistos: 668 ticks · vanilla#1
+  los tentáculos nacen a 0..0 px del jefe y como mínimo a 326 px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 756 ticks · vanilla#1
 esbirros: nacidos 1 · máximo a la vez 1 · tipos: OjoDelSelloMinion
 ── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
   ÓRBITA (la corona estirada): — (no vista)
   LATIGAZO: — (no vista)
   EXTENDIDA (la página gigante): — (no vista)
-  RECOGERSE: p5 0 · mediana 0 · p95 668 (22320 lecturas)
+  RECOGERSE: p5 0 · mediana 0 · p95 640 (22320 lecturas)
     ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
     — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
 ── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
-  runas nacidas 48 · máximo a la vez 48 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+  runas nacidas 42 · máximo a la vez 42 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
 ataque forzado: 20 · veces impuesto: 1
 rugidos: 1
-ataques vistos: 0,5,6,7,8,10,11,12,13,14,17,18,19,20
-tipos de proyectil hostiles vistos: EstrellaDeRunasProjectile,HazDelSelloProjectile,LanzaRunicaProjectile,RunaDelSelloProjectile,RunaFiguradaProjectile,RunaPesadaProjectile,SolDelJuicioProjectile,SombraDeLaPaginaJefeProjectile
-nacimientos por tipo: [SombraDeLaPaginaJefeProjectile, 8], [RunaDelSelloProjectile, 330], [HazDelSelloProjectile, 4], [LanzaRunicaProjectile, 3], [SolDelJuicioProjectile, 8], [EstrellaDeRunasProjectile, 7], [RunaFiguradaProjectile, 48], [RunaPesadaProjectile, 12]
+ataques vistos: 0,1,5,6,7,8,10,12,13,14,16,17,18,19,20
+tipos de proyectil hostiles vistos: EstrellaDeRunasProjectile,HazDelSelloProjectile,RunaDelSelloProjectile,RunaFiguradaProjectile,RunaPesadaProjectile,SolDelJuicioProjectile,SombraDeLaPaginaJefeProjectile
+nacimientos por tipo: [SombraDeLaPaginaJefeProjectile, 8], [RunaDelSelloProjectile, 342], [HazDelSelloProjectile, 4], [RunaFiguradaProjectile, 42], [EstrellaDeRunasProjectile, 12], [SolDelJuicioProjectile, 5], [RunaPesadaProjectile, 12]
 ── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
-  ATAQUE 0: 1 ejec. · duración 300/151 t · pico proyectiles 9 · CONTACTO proyectiles 3 t / 1 eventos (potencial 366) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 350..481 (media 439)
-  ATAQUE 5: 2 ejec. · duración 300/87 t · pico proyectiles 34 · CONTACTO proyectiles 10 t / 1 eventos (potencial 540) · contacto tentáculos 10 t · contacto cuerpo 18 t · distancia jefe-presa 16..453 (media 148)
-  ATAQUE 6: 1 ejec. · duración 233 t · pico proyectiles 25 · CONTACTO proyectiles 1 t / 1 eventos (potencial 54) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 347..596 (media 535)
-  ATAQUE 7: 1 ejec. · duración 171 t · pico proyectiles 60 · CONTACTO proyectiles 47 t / 6 eventos (potencial 4415) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 321..488 (media 417)
-  ATAQUE 8: 1 ejec. · duración 381 t · pico proyectiles 28 · CONTACTO proyectiles 73 t / 15 eventos (potencial 3805) · contacto tentáculos 336 t · contacto cuerpo 0 t · distancia jefe-presa 385..774 (media 652)
-  ATAQUE 10: 1 ejec. · duración 171 t · pico proyectiles 101 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 509..951 (media 693)
-  ATAQUE 11: 2 ejec. · duración 65/81 t · pico proyectiles 37 · CONTACTO proyectiles 9 t / 2 eventos (potencial 432) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 198..628 (media 410)
-  ATAQUE 12: 1 ejec. · duración 461 t · pico proyectiles 91 · CONTACTO proyectiles 128 t / 18 eventos (potencial 9077) · contacto tentáculos 28 t · contacto cuerpo 4 t · distancia jefe-presa 17..973 (media 408)
-  ATAQUE 13: 2 ejec. · duración 31/180 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 30 t · contacto cuerpo 5 t · distancia jefe-presa 17..455 (media 243)
-  ATAQUE 14: 2 ejec. · duración 131/131 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 430..564 (media 466)
-  ATAQUE 17: 1 ejec. · duración 151 t · pico proyectiles 34 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 167..395 (media 323)
-  ATAQUE 18: 2 ejec. · duración 191/191 t · pico proyectiles 66 · CONTACTO proyectiles 73 t / 9 eventos (potencial 4166) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 406..545 (media 468)
-  ATAQUE 19: 2 ejec. · duración 47/151 t · pico proyectiles 86 · CONTACTO proyectiles 69 t / 7 eventos (potencial 4782) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 374..590 (media 442)
-  ATAQUE 20: 4 ejec. · duración 591/591/591/591 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 25 t · distancia jefe-presa 110..801 (media 395)
+  ATAQUE 0: 0 ejec. · duración 300 t · pico proyectiles 1 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 418..418 (media 418)
+  ATAQUE 1: 1 ejec. · duración 195 t · pico proyectiles 27 · CONTACTO proyectiles 23 t / 5 eventos (potencial 1679) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 380..503 (media 451)
+  ATAQUE 5: 1 ejec. · duración 300 t · pico proyectiles 11 · CONTACTO proyectiles 10 t / 1 eventos (potencial 540) · contacto tentáculos 15 t · contacto cuerpo 35 t · distancia jefe-presa 16..453 (media 138)
+  ATAQUE 6: 1 ejec. · duración 233 t · pico proyectiles 25 · CONTACTO proyectiles 7 t / 2 eventos (potencial 420) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 248..527 (media 456)
+  ATAQUE 7: 1 ejec. · duración 171 t · pico proyectiles 43 · CONTACTO proyectiles 46 t / 3 eventos (potencial 4048) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 320..409 (media 369)
+  ATAQUE 8: 2 ejec. · duración 41/381 t · pico proyectiles 40 · CONTACTO proyectiles 40 t / 10 eventos (potencial 1920) · contacto tentáculos 723 t · contacto cuerpo 0 t · distancia jefe-presa 339..801 (media 608)
+  ATAQUE 10: 1 ejec. · duración 171 t · pico proyectiles 77 · CONTACTO proyectiles 13 t / 1 eventos (potencial 949) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 255..451 (media 325)
+  ATAQUE 12: 1 ejec. · duración 461 t · pico proyectiles 90 · CONTACTO proyectiles 150 t / 15 eventos (potencial 10530) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 293..941 (media 391)
+  ATAQUE 13: 2 ejec. · duración 31/180 t · pico proyectiles 7 · CONTACTO proyectiles 0 t / 0 eventos (potencial 0) · contacto tentáculos 1033 t · contacto cuerpo 5 t · distancia jefe-presa 15..385 (media 260)
+  ATAQUE 14: 2 ejec. · duración 131/128 t · pico proyectiles 57 · CONTACTO proyectiles 18 t / 2 eventos (potencial 1266) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 322..508 (media 456)
+  ATAQUE 16: 1 ejec. · duración 191 t · pico proyectiles 86 · CONTACTO proyectiles 132 t / 13 eventos (potencial 9266) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 337..485 (media 430)
+  ATAQUE 17: 2 ejec. · duración 151/151 t · pico proyectiles 34 · CONTACTO proyectiles 164 t / 20 eventos (potencial 15314) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 323..898 (media 399)
+  ATAQUE 18: 1 ejec. · duración 191 t · pico proyectiles 64 · CONTACTO proyectiles 42 t / 5 eventos (potencial 3142) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 366..539 (media 472)
+  ATAQUE 19: 2 ejec. · duración 47/151 t · pico proyectiles 16 · CONTACTO proyectiles 23 t / 4 eventos (potencial 1643) · contacto tentáculos 0 t · contacto cuerpo 0 t · distancia jefe-presa 361..922 (media 611)
+  ATAQUE 20: 4 ejec. · duración 591/591/591/591 t · pico proyectiles 34 · CONTACTO proyectiles 63 t / 10 eventos (potencial 4599) · contacto tentáculos 0 t · contacto cuerpo 25 t · distancia jefe-presa 182..966 (media 454)
 ── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo ai; solo corre en el modo «montura») ──
 ── v6.214 — LAS ENTREGAS AL ENTRAR AL MUNDO (el gancho real TestingPlayer.OnEnterWorld) ──
   fallos distintos 0 · resultado: VERDE
@@ -47,106 +48,104 @@ VIOLACIONES DEL LOTE: 0
 registro de la casa: FALLOS=0 · AVISOS=0
 ── las líneas ──
 [t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
 [t=0.50s] v6.217 · el contador de RC2 instalado sobre RayoConcentradoDelDiosProjectile.Spawn
 [t=0.50s] modo=ai · jefe en el hueco 2 · mundo normal · vida del jefe 52136000 · daño del jefe 488 · forzar fases=True
 [t=0.50s] ATAQUE FORZADO: 20 (en pelea desde el tick 0: uno cada vez, en orden)
 [t=0.52s] ESTADO inicial NACER
-[t=0.52s] DIAGNÓSTICO: el JEFE saltó 33846 px en un tick ({X:0 Y:0} → {X:33544 Y:4511} · vel={X:0 Y:0} · vel del muñeco={X:116.58984 Y:59.180664} · ataque=0)
-[t=2.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
-[t=4.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
+[t=0.52s] DIAGNÓSTICO: el JEFE saltó 33901 px en un tick ({X:0 Y:0} → {X:33672 Y:3935} · vel={X:0 Y:0} · vel del muñeco={X:116.58984 Y:45.78076} · ataque=0)
+[t=2.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
+[t=4.00s] resumen: fase=1 estado=0 ataque=0 sombras=0 proys=0 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
 [t=5.50s] ATAQUE FORZADO → 20 (veces: 1)
 [t=5.50s] ESTADO NACER → PELEA (duró 299 t)
 [t=5.52s] ATAQUE 0 → 20 (el 0 duró 300 t)
-[t=6.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
-[t=8.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
-[t=10.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
-[t=12.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
-[t=14.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33544,4511)
+[t=6.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
+[t=8.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
+[t=10.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
+[t=12.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
+[t=14.00s] resumen: fase=1 estado=1 ataque=20 sombras=1 proys=1 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33672,3935)
 [t=15.37s] ATAQUE FORZADO: lista agotada (20) — la elección vuelve a ser del dios
 [t=15.37s] ATAQUE 20 → 5 (el 20 duró 591 t)
-[t=16.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=2 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33771,4834)
-[t=17.25s] AVISO: proyectil AMISTOSO (cae sobre NPCs = puede morder al jefe): vanilla#1 · hueco=5 · dueño=255 · aiStyle=1 · hostil=False · vida=1199 · pos={X:34059.08 Y:4824.2617} · vel={X:-10.095085 Y:-1.7382811} · daño=8 · inventario0=[0]=Bolsa Maestra [1]=The Wings Bag [2]=La Bolsa de las Armas Definitivas [3]=La Bolsa de las Investigaciones [4]=The Auras Bag [5]=Eco del Despertar [6]=Target Dummy [7]=Black Test Dummy [8]=Eclipse Lighthouse [9]=Crowned Sun  · NPCs≤1400px=Jake(@27px) Aethon (Sealed)(@421px) 
-[t=18.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=6 vidaJefe=1.000 potencialAlMuñeco=540 pos=(33492,4796)
-[t=20.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=10 vidaJefe=1.000 potencialAlMuñeco=540 pos=(33282,5002)
+[t=16.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=2 vidaJefe=1.000 potencialAlMuñeco=0 pos=(33899,4258)
+[t=18.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=6 vidaJefe=1.000 potencialAlMuñeco=540 pos=(33620,4211)
+[t=20.00s] resumen: fase=1 estado=1 ataque=5 sombras=1 proys=10 vidaJefe=1.000 potencialAlMuñeco=540 pos=(33416,4326)
 [t=20.37s] ATAQUE 5 → 6 (el 5 duró 300 t)
-[t=22.00s] resumen: fase=1 estado=1 ataque=6 sombras=1 proys=17 vidaJefe=1.000 potencialAlMuñeco=594 pos=(33331,5235)
-[t=24.00s] resumen: fase=1 estado=1 ataque=6 sombras=1 proys=17 vidaJefe=1.000 potencialAlMuñeco=594 pos=(33331,5235)
+[t=22.00s] resumen: fase=1 estado=1 ataque=6 sombras=1 proys=17 vidaJefe=1.000 potencialAlMuñeco=960 pos=(33471,4557)
+[t=24.00s] resumen: fase=1 estado=1 ataque=6 sombras=1 proys=17 vidaJefe=1.000 potencialAlMuñeco=960 pos=(33472,4558)
 [t=24.25s] ATAQUE 6 → 19 (el 6 duró 233 t)
 [t=25.00s] === FASE 2 forzada (vida al 66 %) ===
 [t=25.03s] ATAQUE 19 → 13 (el 19 duró 47 t)
 [t=25.55s] ATAQUE 13 → 20 (el 13 duró 31 t)
-[t=26.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1814 pos=(33348,4645)
-[t=28.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1814 pos=(33348,4644)
-[t=30.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1814 pos=(33348,4644)
-[t=32.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1814 pos=(33348,4644)
-[t=34.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1814 pos=(33348,4644)
-[t=35.40s] ATAQUE 20 → 0 (el 20 duró 591 t)
-[t=36.00s] resumen: fase=2 estado=1 ataque=0 sombras=6 proys=9 vidaJefe=0.660 potencialAlMuñeco=1814 pos=(33325,4593)
-[t=37.92s] ATAQUE 0 → 18 (el 0 duró 151 t)
-[t=38.00s] resumen: fase=2 estado=1 ataque=18 sombras=6 proys=8 vidaJefe=0.660 potencialAlMuñeco=2180 pos=(33288,4686)
-[t=40.00s] resumen: fase=2 estado=1 ataque=18 sombras=6 proys=45 vidaJefe=0.660 potencialAlMuñeco=4363 pos=(32922,4461)
-[t=41.10s] ATAQUE 18 → 7 (el 18 duró 191 t)
-[t=41.10s] DIAGNÓSTICO: el JEFE saltó 422 px en un tick ({X:32950.145 Y:4534.6123} → {X:33371.805 Y:4560.2676} · vel={X:0 Y:0} · vel del muñeco={X:2.8945312 Y:0.84814453} · ataque=7)
-[t=42.00s] resumen: fase=2 estado=1 ataque=7 sombras=6 proys=52 vidaJefe=0.660 potencialAlMuñeco=4363 pos=(33372,4560)
-[t=43.95s] ATAQUE 7 → 11 (el 7 duró 171 t)
-[t=43.95s] DIAGNÓSTICO: el JEFE saltó 349 px en un tick ({X:33371.805 Y:4560.2676} → {X:33583.773 Y:4283.134} · vel={X:0 Y:0} · vel del muñeco={X:-0.62890625 Y:0} · ataque=11)
-[t=44.00s] resumen: fase=2 estado=1 ataque=11 sombras=6 proys=37 vidaJefe=0.660 potencialAlMuñeco=8778 pos=(33584,4283)
+[t=26.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1875 pos=(33480,4010)
+[t=27.98s] AVISO: proyectil AMISTOSO (cae sobre NPCs = puede morder al jefe): vanilla#1 · hueco=6 · dueño=255 · aiStyle=1 · hostil=False · vida=1199 · pos={X:34310.703 Y:4248.688} · vel={X:-9.322194 Y:-1.3121505} · daño=8 · inventario0=[0]=Bolsa Maestra [1]=The Wings Bag [2]=La Bolsa de las Armas Definitivas [3]=La Bolsa de las Investigaciones [4]=The Auras Bag [5]=Eco del Despertar [6]=Target Dummy [7]=Black Test Dummy [8]=Eclipse Lighthouse [9]=Crowned Sun  · NPCs≤1400px=Jake(@26px) Aethon (Sealed)(@864px) Green Slime(@463px) Bunny(@183px) 
+[t=28.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1875 pos=(33480,4010)
+[t=30.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1875 pos=(33480,4010)
+[t=32.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1875 pos=(33480,4010)
+[t=34.00s] resumen: fase=2 estado=1 ataque=20 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1875 pos=(33480,4010)
+[t=35.40s] ATAQUE 20 → 1 (el 20 duró 591 t)
+[t=36.00s] resumen: fase=2 estado=1 ataque=1 sombras=6 proys=6 vidaJefe=0.660 potencialAlMuñeco=1875 pos=(33405,4065)
+[t=38.00s] resumen: fase=2 estado=1 ataque=1 sombras=6 proys=27 vidaJefe=0.660 potencialAlMuñeco=2824 pos=(33372,4174)
+[t=38.65s] ATAQUE 1 → 10 (el 1 duró 195 t)
+[t=40.00s] resumen: fase=2 estado=1 ataque=10 sombras=6 proys=77 vidaJefe=0.660 potencialAlMuñeco=4503 pos=(33170,4133)
+[t=41.50s] ATAQUE 10 → 7 (el 10 duró 171 t)
+[t=41.50s] DIAGNÓSTICO: el JEFE saltó 430 px en un tick ({X:33170.066 Y:4132.7593} → {X:33579.54 Y:4003.0732} · vel={X:0 Y:0} · vel del muñeco={X:3.5234375 Y:0.37402344} · ataque=7)
+[t=42.00s] resumen: fase=2 estado=1 ataque=7 sombras=6 proys=18 vidaJefe=0.660 potencialAlMuñeco=5843 pos=(33580,4003)
+[t=44.00s] resumen: fase=2 estado=1 ataque=7 sombras=6 proys=43 vidaJefe=0.660 potencialAlMuñeco=8551 pos=(33580,4003)
+[t=44.35s] ATAQUE 7 → 8 (el 7 duró 171 t)
 [t=45.00s] === FASE 3 forzada (vida al 33 %) ===
-[t=45.03s] ATAQUE 11 → 13 (el 11 duró 65 t)
+[t=45.03s] ATAQUE 8 → 13 (el 8 duró 41 t)
 [t=45.03s] RUGIDO empieza (180)
-[t=45.50s] IRA: nace el colosal OjoDelSelloMinion (sombras vivas=7, hueco 1)
-[t=46.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33526,4636)
-[t=48.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33324,4548)
+[t=45.50s] IRA: nace el colosal OjoDelSelloMinion (sombras vivas=7, hueco 3)
+[t=46.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33646,4029)
+[t=48.00s] resumen: fase=3 estado=1 ataque=13 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33451,3971)
 [t=48.03s] ATAQUE 13 → 20 (el 13 duró 180 t)
 [t=48.03s] RUGIDO termina (duró 180 t)
-[t=50.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33325,4549)
-[t=52.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33325,4549)
-[t=54.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33325,4549)
-[t=56.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33325,4549)
-[t=57.88s] ATAQUE 20 → 14 (el 20 duró 591 t)
-[t=58.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33347,4544)
-[t=60.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33060,4635)
-[t=60.07s] ATAQUE 14 → 20 (el 14 duró 131 t)
-[t=62.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33033,4640)
-[t=64.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33033,4640)
-[t=66.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33033,4640)
-[t=68.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33033,4640)
-[t=69.92s] ATAQUE 20 → 14 (el 20 duró 591 t)
-[t=70.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33059,4626)
-[t=72.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8778 pos=(33419,4608)
-[t=72.10s] ATAQUE 14 → 18 (el 14 duró 131 t)
-[t=74.00s] resumen: fase=3 estado=1 ataque=18 sombras=7 proys=47 vidaJefe=0.330 potencialAlMuñeco=10245 pos=(33067,4501)
-[t=75.28s] ATAQUE 18 → 10 (el 18 duró 191 t)
-[t=76.00s] resumen: fase=3 estado=1 ataque=10 sombras=7 proys=69 vidaJefe=0.330 potencialAlMuñeco=10761 pos=(32902,4537)
-[t=78.00s] resumen: fase=3 estado=1 ataque=10 sombras=7 proys=53 vidaJefe=0.330 potencialAlMuñeco=10761 pos=(32901,4535)
-[t=78.13s] ATAQUE 10 → 12 (el 10 duró 171 t)
-[t=80.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=11 vidaJefe=0.330 potencialAlMuñeco=12460 pos=(33911,5074)
-[t=82.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=43 vidaJefe=0.330 potencialAlMuñeco=14925 pos=(33065,5108)
-[t=84.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=75 vidaJefe=0.330 potencialAlMuñeco=16846 pos=(33265,4599)
-[t=85.82s] ATAQUE 12 → 19 (el 12 duró 461 t)
-[t=86.00s] resumen: fase=3 estado=1 ataque=19 sombras=7 proys=85 vidaJefe=0.330 potencialAlMuñeco=20722 pos=(33854,4529)
-[t=88.00s] resumen: fase=3 estado=1 ataque=19 sombras=7 proys=9 vidaJefe=0.330 potencialAlMuñeco=23400 pos=(33855,4529)
-[t=88.33s] ATAQUE 19 → 8 (el 19 duró 151 t)
-[t=90.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=10 vidaJefe=0.330 potencialAlMuñeco=24037 pos=(32752,4550)
-[t=92.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=19 vidaJefe=0.330 potencialAlMuñeco=24037 pos=(33114,4444)
-[t=94.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=28 vidaJefe=0.330 potencialAlMuñeco=26821 pos=(33053,4550)
-[t=94.68s] ATAQUE 8 → 11 (el 8 duró 381 t)
-[t=94.68s] DIAGNÓSTICO: el JEFE saltó 1183 px en un tick ({X:32905.027 Y:4495.0767} → {X:33933.24 Y:5080.8223} · vel={X:0 Y:0} · vel del muñeco={X:-3.265625 Y:-1.8686523} · ataque=11)
-[t=96.00s] resumen: fase=3 estado=1 ataque=11 sombras=7 proys=24 vidaJefe=0.330 potencialAlMuñeco=27637 pos=(33485,4836)
-[t=96.03s] ATAQUE 11 → 17 (el 11 duró 81 t)
-[t=98.00s] resumen: fase=3 estado=1 ataque=17 sombras=7 proys=12 vidaJefe=0.330 potencialAlMuñeco=27637 pos=(33558,4515)
-[t=98.55s] ATAQUE 17 → 5 (el 17 duró 151 t)
-[t=100.00s] v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=4 · bien (UN disparo, o ninguno si el umbral ya firmó)=4 · con 2 o más=0 · sin disparo=0 · RC2 del CUERPO del dios=3 · RC2 de los ojos de la Ira=1 · separación mínima entre dos disparos (cuerpo u ojos)=744 t (la ley pide 90 o más) · disparos que NO nacieron porque otro del dios acababa de salir=1 · ojos de la Ira que dispararon=1 (con UN disparo: 1) · contador instalado=True
+[t=50.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33452,3971)
+[t=52.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33452,3971)
+[t=54.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33452,3971)
+[t=56.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33452,3971)
+[t=57.88s] ATAQUE 20 → 8 (el 20 duró 591 t)
+[t=58.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(33556,3945)
+[t=60.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=13 vidaJefe=0.330 potencialAlMuñeco=8551 pos=(34238,3971)
+[t=62.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=22 vidaJefe=0.330 potencialAlMuñeco=9511 pos=(34068,3870)
+[t=64.00s] resumen: fase=3 estado=1 ataque=8 sombras=7 proys=18 vidaJefe=0.330 potencialAlMuñeco=10471 pos=(34471,3984)
+[t=64.23s] ATAQUE 8 → 17 (el 8 duró 381 t)
+[t=66.00s] resumen: fase=3 estado=1 ataque=17 sombras=7 proys=12 vidaJefe=0.330 potencialAlMuñeco=11976 pos=(33792,3867)
+[t=66.75s] ATAQUE 17 → 18 (el 17 duró 151 t)
+[t=68.00s] resumen: fase=3 estado=1 ataque=18 sombras=7 proys=56 vidaJefe=0.330 potencialAlMuñeco=26144 pos=(33808,3997)
+[t=69.93s] ATAQUE 18 → 14 (el 18 duró 191 t)
+[t=70.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=55 vidaJefe=0.330 potencialAlMuñeco=27056 pos=(34034,3907)
+[t=72.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=27626 pos=(34307,4017)
+[t=72.12s] ATAQUE 14 → 19 (el 14 duró 131 t)
+[t=74.00s] resumen: fase=3 estado=1 ataque=19 sombras=7 proys=9 vidaJefe=0.330 potencialAlMuñeco=27626 pos=(34294,3993)
+[t=74.63s] ATAQUE 19 → 12 (el 19 duró 151 t)
+[t=76.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=11 vidaJefe=0.330 potencialAlMuñeco=28718 pos=(33748,4432)
+[t=78.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=41 vidaJefe=0.330 potencialAlMuñeco=31319 pos=(33759,4594)
+[t=80.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=73 vidaJefe=0.330 potencialAlMuñeco=35059 pos=(33450,4153)
+[t=82.00s] resumen: fase=3 estado=1 ataque=12 sombras=7 proys=86 vidaJefe=0.330 potencialAlMuñeco=38680 pos=(33434,3962)
+[t=82.32s] ATAQUE 12 → 16 (el 12 duró 461 t)
+[t=84.00s] resumen: fase=3 estado=1 ataque=16 sombras=7 proys=25 vidaJefe=0.330 potencialAlMuñeco=44792 pos=(34089,3992)
+[t=85.50s] ATAQUE 16 → 20 (el 16 duró 191 t)
+[t=86.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=34 vidaJefe=0.330 potencialAlMuñeco=50413 pos=(34349,4063)
+[t=88.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=52749 pos=(34349,4063)
+[t=90.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=52749 pos=(34349,4063)
+[t=92.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=52749 pos=(34349,4063)
+[t=94.00s] resumen: fase=3 estado=1 ataque=20 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=52749 pos=(34349,4063)
+[t=95.35s] ATAQUE 20 → 17 (el 20 duró 591 t)
+[t=96.00s] resumen: fase=3 estado=1 ataque=17 sombras=7 proys=9 vidaJefe=0.330 potencialAlMuñeco=52749 pos=(33671,3938)
+[t=97.87s] ATAQUE 17 → 14 (el 17 duró 151 t)
+[t=98.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=34 vidaJefe=0.330 potencialAlMuñeco=54620 pos=(33573,3963)
+[t=100.00s] v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=4 · bien (UN disparo; o ninguno si el umbral ya firmó, si otro disparo del dios acaba de nacer o si un cambio de fase cortó el ataque)=4 · con 2 o más=0 · sin disparo=0 · RC2 del CUERPO del dios=3 · RC2 de los ojos de la Ira=1 · separación mínima entre dos disparos (cuerpo u ojos)=1181 t (la ley pide 90 o más) · disparos que NO nacieron porque otro del dios acababa de salir=1 · ojos de la Ira que dispararon=1 (con UN disparo: 1) · contador instalado=True
 [t=100.00s]   ataque 20: t 331→921 (590 t) · al entrar firmada=0 pendiente=0 · RC2 nacidos=1 · el disparo en el paso=20
-[t=100.00s]   ataque 20: t 1532→2123 (591 t) · al entrar firmada=1 pendiente=0 · RC2 nacidos=0 · el disparo en el paso=-1
-[t=100.00s]   ataque 20: t 2881→3472 (591 t) · al entrar firmada=1 pendiente=0 · RC2 nacidos=0 · el disparo en el paso=-1
-[t=100.00s]   ataque 20: t 3603→4194 (591 t) · al entrar firmada=0 pendiente=0 · RC2 nacidos=1 · el disparo en el paso=20
+[t=100.00s]   ataque 20: t 1532→2123 (591 t) · al entrar firmada=1 pendiente=0 · RC2 nacidos=0 · el disparo en el paso=-1 · sin disparo: el umbral ya había firmado
+[t=100.00s]   ataque 20: t 2881→3472 (591 t) · al entrar firmada=1 pendiente=0 · RC2 nacidos=0 · el disparo en el paso=-1 · sin disparo: el umbral ya había firmado
+[t=100.00s]   ataque 20: t 5129→5720 (591 t) · al entrar firmada=0 pendiente=0 · RC2 nacidos=1 · el disparo en el paso=20
 [t=100.00s] t=350 el CUERPO del dios dispara SU RC2, firmado por el paso 20 del ataque 20 (la piscina) · ataque=20 paso=20 firmada=0 pendiente=0
 [t=100.00s] t=1501 _mSentenciaPendiente 0→2 ataque=13 paso=0
 [t=100.00s] t=1531 el CUERPO del dios dispara SU RC2, firmado por la sentencia del umbral · ataque=13 paso=30 firmada=1 pendiente=0
 [t=100.00s] t=1532 _mSentenciaPendiente 2→0 ataque=20 paso=0
 [t=100.00s] t=2701 _mSentenciaPendiente 0→3 ataque=13 paso=0
 [t=100.00s] t=2881 _mSentenciaPendiente 3→0 ataque=20 paso=-1
-[t=100.00s] t=3623 el CUERPO del dios dispara SU RC2, firmado por el paso 20 del ataque 20 (la piscina) · ataque=20 paso=20 firmada=0 pendiente=0
-[t=100.00s] t=2879 el ojo de la Ira nº 1 dispara SU RC2 (el fin de su ceremonia)
-[t=100.00s] resumen: fase=3 estado=1 ataque=5 sombras=7 proys=33 vidaJefe=0.330 potencialAlMuñeco=27637 pos=(33763,4949)
+[t=100.00s] t=5149 el CUERPO del dios dispara SU RC2, firmado por el paso 20 del ataque 20 (la piscina) · ataque=20 paso=20 firmada=0 pendiente=0
+[t=100.00s] t=2878 el ojo de la Ira nº 3 dispara SU RC2 (el fin de su ceremonia)
+[t=100.00s] resumen: fase=3 estado=1 ataque=14 sombras=7 proys=7 vidaJefe=0.330 potencialAlMuñeco=55316 pos=(33543,3983)
