@@ -1,0 +1,64 @@
+ARNÉS DE AETHON SELLADO — modo guardado · 28 líneas
+ticks=90 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo guardado; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 7
+  SONDA de la v6.218 · la poción de vida sigue doble después de cargar la partida (100 frente a 200 esperados)
+  SONDA de la v6.218 · la poción de vida sigue doble después de viajar por red (100 frente a 200 esperados)
+  SONDA de la v6.218 · la poción de maná sigue doble después de cargar la partida (100 frente a 200 esperados)
+  SONDA de la v6.218 · la poción de maná sigue doble después de viajar por red (100 frente a 200 esperados)
+  SONDA de la v6.218 · la duración del efecto sigue duplicada después de cargar la partida (28800 ticks)
+  SONDA de la v6.218 · «ya vio el aviso de los anillos» vuelve del guardado (el aviso no se repite en cada partida)
+  SONDA de la v6.218 · «ya vio el aviso de los anillos» viaja por red
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=1.50s] v6.218 · GUARDADO · el muñeco  activo=True · red=2
+[t=1.50s] v6.218 · GUARDADO · HECHO DEL MOTOR — clave ausente → entero=0 · booleano=False · largo=0 · lista=0 elementos
+[t=1.50s] v6.218 · GUARDADO · BIEN — el motor lee una clave ausente como 0 / false / lista vacía (las partidas viejas no fallan) · clave ausente → entero=0 · booleano=False · largo=0 · lista=0 elementos
+[t=1.50s] v6.218 · GUARDADO · BIEN — la caza de jefes (5 datos de libro, 4 avisos, las sombras y 2 puertas) vuelve íntegra del guardado · {   int "cazaPuertas" [3, 7],   int "mlVeces" = 3,   int "eolVeces" = 2,   int "aethonVeces" = 5,   byte "mlLegado" = 1,   byte "libroUno" = 1,   byte "libroUsado" = 1,   byte "libroRecibido" = 1,   byte "avisoOjosMax" = 1,   byte "avisoNoConsagrado" = 1,   int "solesGigante" = 9,   int "sombrasDecimas" = 420 }
+[t=1.50s] v6.218 · GUARDADO · BIEN — el nivel del grimorio (nivel 7 · 1234 de experiencia) vuelve del guardado · nivel 7 · experiencia 1234
+[t=1.50s] v6.218 · GUARDADO · BIEN — «ya vio las cinco estrellas» vuelve del guardado
+[t=1.50s] v6.218 · GUARDADO · BIEN — la poción de vida cura el doble desde que se consagra · 200 frente a 100
+[t=1.50s] v6.218 · GUARDADO · MAL — la poción de vida sigue doble después de cargar la partida · 100 frente a 200 esperados
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · la poción de vida sigue doble después de cargar la partida (100 frente a 200 esperados)
+[t=1.50s] v6.218 · GUARDADO · MAL — la poción de vida sigue doble después de viajar por red · 100 frente a 200 esperados
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · la poción de vida sigue doble después de viajar por red (100 frente a 200 esperados)
+[t=1.50s] v6.218 · GUARDADO · BIEN — la poción de vida sigue doble al copiarse (partir la pila, soltarla) · 200 frente a 200 esperados
+[t=1.50s] v6.218 · GUARDADO · BIEN — la poción de maná cura el doble desde que se consagra · 200 frente a 100
+[t=1.50s] v6.218 · GUARDADO · MAL — la poción de maná sigue doble después de cargar la partida · 100 frente a 200 esperados
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · la poción de maná sigue doble después de cargar la partida (100 frente a 200 esperados)
+[t=1.50s] v6.218 · GUARDADO · MAL — la poción de maná sigue doble después de viajar por red · 100 frente a 200 esperados
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · la poción de maná sigue doble después de viajar por red (100 frente a 200 esperados)
+[t=1.50s] v6.218 · GUARDADO · BIEN — la poción de maná sigue doble al copiarse (partir la pila, soltarla) · 200 frente a 200 esperados
+[t=1.50s] v6.218 · GUARDADO · BIEN — la duración del efecto se duplica al consagrar (regeneración) · 57600 frente a 28800 ticks
+[t=1.50s] v6.218 · GUARDADO · MAL — la duración del efecto sigue duplicada después de cargar la partida · 28800 ticks
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · la duración del efecto sigue duplicada después de cargar la partida (28800 ticks)
+[t=1.50s] v6.218 · GUARDADO · MAL — «ya vio el aviso de los anillos» vuelve del guardado (el aviso no se repite en cada partida)
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · «ya vio el aviso de los anillos» vuelve del guardado (el aviso no se repite en cada partida)
+[t=1.50s] v6.218 · GUARDADO · MAL — «ya vio el aviso de los anillos» viaja por red
+[t=1.50s] VIOLACIÓN DEL LOTE en SONDA de la v6.218 · «ya vio el aviso de los anillos» viaja por red
+[t=1.50s] v6.218 · GUARDADO · BIEN — una partida sin datos guardados carga sin errores (7 datos del jugador · 9 datos del mundo)

@@ -1,0 +1,52 @@
+== TagCompound::Get (cuerpo entero)
+   IL_529CB4  ldarg.0      
+   IL_529CB5  ldarg.1      
+   IL_529CB6  ldloca.s     local(0x0000)
+   IL_529CB8  call         MethodSpec sin dueño (AttributeError)::TryGet
+   IL_529CBD  brtrue.s     5414205
+   IL_529CBF  ldloc.0      
+   IL_529CC0  box          TypeSpec
+   IL_529CC5  brtrue.s     5414205
+   IL_529CC7  ldnull       
+   IL_529CC8  call         MethodSpec sin dueño (AttributeError)::Deserialize
+   IL_529CCD  stloc.1      
+   IL_529CCE  leave.s      5414207
+   IL_529CD0  stloc.2      
+   IL_529CD1  ldloca.s     local(0x0003)
+   IL_529CD3  ldc.i4.s     34
+   IL_529CD5  ldc.i4.2     
+   IL_529CD6  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::.ctor
+   IL_529CDB  ldloca.s     local(0x0003)
+   IL_529CDD  ldstr        string token(0x700294EC)
+   IL_529CE2  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+   IL_529CE7  ldloca.s     local(0x0003)
+   IL_529CE9  ldtoken      TypeSpec
+   IL_529CEE  call         MemberRef System.Type::GetTypeFromHandle
+   IL_529CF3  call         MethodSpec sin dueño (AttributeError)::AppendFormatted
+   IL_529CF8  ldloca.s     local(0x0003)
+   IL_529CFA  ldstr        string token(0x70015460)
+   IL_529CFF  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+   IL_529D04  ldloca.s     local(0x0003)
+   IL_529D06  ldstr        string token(0x70029522)
+   IL_529D0B  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+   IL_529D10  ldloca.s     local(0x0003)
+   IL_529D12  ldarg.1      
+   IL_529D13  ldnull       
+   IL_529D14  newobj       MemberRef .?::.ctor
+   IL_529D19  call         MethodDef TagPrinter::Print
+   IL_529D1E  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendFormatted
+   IL_529D23  ldloca.s     local(0x0003)
+   IL_529D25  ldstr        string token(0x700046C9)
+   IL_529D2A  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::AppendLiteral
+   IL_529D2F  ldloca.s     local(0x0003)
+   IL_529D31  call         MemberRef System.Runtime.CompilerServices.DefaultInterpolatedStringHandler::ToStringAndClear
+   IL_529D36  ldloc.2      
+   IL_529D37  newobj       MemberRef System.IO.IOException::.ctor
+   IL_529D3C  throw        
+   IL_529D3D  ldloc.0      
+   IL_529D3E  ret          
+   IL_529D3F  ldloc.1      
+   IL_529D40  ret          
+== llama TagCompound ContainsKey
+no se encontró TagCompound::TryGetValue
+FIN

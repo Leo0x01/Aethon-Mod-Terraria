@@ -1,0 +1,26 @@
+[bancos] v6218_red · modo=red · 30s · ataques='' · 18:20:32
+[bancos] v6218_red · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_red · VIOLACIONES DEL LOTE: 1
+[bancos] v6218_red · registro de la casa: FALLOS=1 · AVISOS=0
+[bancos] v6218_red · excepciones en el log del servidor: 1
+[bancos] v6218_vacio · modo=vacio · 14s · ataques='' · 18:21:29
+[bancos] v6218_vacio · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_vacio · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_vacio · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_vacio · excepciones en el log del servidor: 0
+[bancos] v6218_mbanco · modo=mbanco · 13s · ataques='' · 18:22:35
+[bancos] v6218_mbanco · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_mbanco · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_mbanco · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_mbanco · excepciones en el log del servidor: 0
+[bancos] v6218_rc2 · modo=ai · 100s · ataques='20' · 18:23:46
+[bancos] v6218_rc2 · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_rc2 · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_rc2 · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_rc2 · excepciones en el log del servidor: 0
+[bancos] v6218_montura · modo=montura · 100s · ataques='' · 18:26:23
+[bancos] v6218_montura · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_montura · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_montura · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_montura · excepciones en el log del servidor: 0
+[bancos] TODOS LOS BANCOS TERMINARON · 18:28:59

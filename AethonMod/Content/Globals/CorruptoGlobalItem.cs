@@ -46,6 +46,21 @@ namespace AethonMod.Content.Globals
             if (Corrompido) tag["corrompido"] = true;
         }
 
+        /// <summary>v6.218 — el doble de la poción consagrada no viaja ni en el
+        /// guardado ni por red (el juego no guarda esos campos): se vuelve a
+        /// aplicar sobre el ítem recién nacido, que trae sus valores de fábrica.</summary>
+        private static void VolverADoblarLaPocion(Item item)
+        {
+            if (item == null) return;
+            try
+            {
+                if (item.healLife > 0) item.healLife *= 2;
+                if (item.healMana > 0) item.healMana *= 2;
+                if (item.buffType > 0 && item.buffTime > 0) item.buffTime *= 2;
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CorruptoGlobalItem", exRegistro); }
+        }
+
         public override void LoadData(Item item, TagCompound tag)
         {
             Corrompido = tag.GetBool("corrompido");
@@ -53,7 +68,7 @@ namespace AethonMod.Content.Globals
             //     SetDefaults lo devuelve a su rareza ORIGINAL al cargar —
             //     aquí se re-aplica la corrupta para que el nombre tenga SU
             //     color en TODAS partes (tooltip Y barra rápida).
-            if (Corrompido) VestirLaRareza(item);
+            if (Corrompido) { VestirLaRareza(item); VolverADoblarLaPocion(item); }
         }
 
         public override void NetSend(Item item, BinaryWriter writer)
@@ -65,7 +80,7 @@ namespace AethonMod.Content.Globals
         {
             try { Corrompido = reader.ReadBoolean(); }
             catch { Corrompido = false; }
-            if (Corrompido) VestirLaRareza(item);
+            if (Corrompido) { VestirLaRareza(item); VolverADoblarLaPocion(item); }
         }
 
         // ================================================================

@@ -63,6 +63,7 @@ namespace AethonMod.Content.Systems
                     case EcoRed.MsgCambiarHorario:
                     case EcoRed.MsgForzarCaida:
                     case EcoRed.MsgDevoracion:
+                    case EcoRed.MsgTiro:   // v6.218 — el plato que el portador arrojó (lo marca el servidor)
                         // v6.50.1 — Rewind 1 byte: EcoRed lee el TIPO de
                         // nuevo (su propio switch lo necesita para el filtro).
                         // v6.50.2 — MsgPrepararOleadas (10) en el mismo grupo

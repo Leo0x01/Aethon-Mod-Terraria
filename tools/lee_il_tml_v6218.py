@@ -186,6 +186,17 @@ elif modo == 'busca':
                 if sys.argv[4] in texto(p):
                     print('  ── %s::%s (%d instrucciones)' % (tipo.TypeName, e.row.Name, len(cuerpo)))
                     contexto(cuerpo, i, contexto_n)
+elif modo == 'lista':
+    # los métodos de un tipo (o solo los que contienen un texto): para ubicar
+    # el nombre real de un método antes de volcarlo
+    for tipo in T.TypeDef.rows:
+        if str(tipo.TypeName) != sys.argv[2]:
+            continue
+        for e in tipo.MethodList:
+            if len(sys.argv) > 3 and sys.argv[3] not in str(e.row.Name):
+                continue
+            cuerpo = cuerpo_de(e.row)
+            print('   %s (%s)' % (e.row.Name, '%d instrucciones' % len(cuerpo) if cuerpo else 'sin cuerpo'))
 elif modo == 'tamano':
     cuerpo = cuerpo_de(metodo(sys.argv[2], '.cctor'))
     if cuerpo:

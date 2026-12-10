@@ -1,0 +1,43 @@
+ARNÉS DE AETHON SELLADO — modo red · 14 líneas
+ticks=90 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo red; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=1.50s] v6.218 · RED · el muñeco  activo=True · red=2 · dedicado=True
+[t=1.50s] v6.218 · RED · BIEN — el banco captura lo que el mod pone en el cable · cabecera 4 bytes · cola 0
+[t=1.50s] v6.218 · RED · BIEN — el poder devorado llega al portador (poder 777 · experiencia 123456789 · despertar 4 · esencias 321) · BIEN · sin leer 0 de 83 bytes · errores nuevos 0 · leídos poder 777 · experiencia 123456789 · despertar 4 · esencias 321 · paquete de 83 bytes
+[t=1.50s] v6.218 · RED · BIEN — la dádiva de la caída llega a su portador (la marca del libro recibido) · BIEN · sin leer 0 de 2 bytes · errores nuevos 0 · paquete de 2 bytes
+[t=1.50s] v6.218 · RED · BIEN — el hambre del grimorio se envía y se lee entero sin errores · BIEN · sin leer 0 de 12 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — el latido de experiencia se envía y se lee entero sin errores · BIEN · sin leer 0 de 15 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — los niveles de los libros se envía y se lee entero sin errores · BIEN · sin leer 0 de 13 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — la crónica del testigo se envía y se lee entero sin errores · BIEN · sin leer 0 de 12 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — la voz del libro se envía y se lee entero sin errores · BIEN · sin leer 0 de 39 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — el aviso del plato arrojado llega al servidor y el servidor marca el plato · BIEN · sin leer 0 de 22 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — el pedido de libros (al entrar al mundo) se atiende sin errores · BIEN · sin leer 0 de 1 bytes · errores nuevos 0
+[t=1.50s] v6.218 · RED · BIEN — la carnada preparada (3 oleadas) llega al servidor sin errores · BIEN · sin leer 0 de 2 bytes · errores nuevos 0

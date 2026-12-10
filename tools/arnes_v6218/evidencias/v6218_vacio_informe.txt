@@ -1,0 +1,41 @@
+ARNÉS DE AETHON SELLADO — modo vacio · 12 líneas
+ticks=720 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo vacio; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=1.03s] v6.217 · VACÍO · Aethon Sellado: buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · Aethon Recuerdo (AethonBoss): buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · Aethon Recuerdo (Oscuro): buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · El Recuerdo Completo: buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
+[t=1.03s] v6.217 · VACÍO · el testigo (limo azul): buffImmune[Quemadura del Vacío]=False · AddBuff(Quemadura, 300) FUE ACEPTADO (mal)
+[t=11.00s] v6.217 · VACÍO · Aethon Sellado: inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 52136000→52136000
+[t=11.00s] v6.217 · VACÍO · Aethon Recuerdo (AethonBoss): inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 2400000→2400000
+[t=11.00s] v6.217 · VACÍO · Aethon Recuerdo (Oscuro): inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 1400000→1400000
+[t=11.00s] v6.217 · VACÍO · El Recuerdo Completo: inmune=True · AddBuff directo rechazado · ticks con marca del aura=0 de 601 vivos · la quemadura metida a la fuerza se borró sola · vida 3000000→3000000
+[t=11.00s] v6.217 · VACÍO · el testigo: ticks ardiendo=69 · con lifeRegen negativo=69 · vida mínima=4 · el ancla del aura viva 601 t de 601 · recorridos de su IA=21 · errores=0 

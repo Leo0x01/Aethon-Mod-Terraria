@@ -1,0 +1,101 @@
+        IL_13D715  stsfld       Field availableRecipeY
+        IL_13D71A  ldc.i4       256
+        IL_13D71F  newarr       TypeDef Terraria.Player
+     >> IL_13D724  stsfld       Field player
+        IL_13D729  ldc.i4       256
+        IL_13D72E  newarr       TypeDef Terraria.Player
+        IL_13D733  stsfld       Field playerVisualClone
+        IL_13D724  stsfld       Field player
+        IL_13D729  ldc.i4       256
+        IL_13D72E  newarr       TypeDef Terraria.Player
+     >> IL_13D733  stsfld       Field playerVisualClone
+        IL_13D738  ldc.i4       256
+        IL_13D73D  newarr       TypeRef System.Boolean
+        IL_13D742  stsfld       Field countsAsHostForGameplay
+== escribe Item healLife
+        IL_29C47  ret          
+        IL_29C48  ldarg.0      
+     >> IL_29C49  ldfld        Field healLife
+        IL_29C4E  ldc.i4.0     
+        IL_29C4F  ble.s        171091
+     ↑ Item::get_CanBeQuickUsed · ldfld
+        IL_2CFDA  ldarg.0      
+        IL_2CFDB  ldc.i4.s     15
+     >> IL_2CFDD  stfld        Field healLife
+        IL_2CFE2  ldarg.0      
+        IL_2CFE3  ldsfld       Field CommonMaxStack
+     ↑ Item::SetDefaults1 · stfld
+        IL_2D84B  ldarg.0      
+        IL_2D84C  ldc.i4.s     50
+     >> IL_2D84E  stfld        Field healLife
+        IL_2D853  ldarg.0      
+        IL_2D854  ldc.i4.s     9
+     ↑ Item::SetDefaults1 · stfld
+        IL_30A34  ldarg.0      
+        IL_30A35  ldc.i4.s     20
+     >> IL_30A37  stfld        Field healLife
+        IL_30A3C  ldarg.0      
+        IL_30A3D  ldc.i4.s     9
+     ↑ Item::SetDefaults1 · stfld
+        IL_32186  ldarg.0      
+        IL_32187  ldc.i4.s     100
+     >> IL_32189  stfld        Field healLife
+        IL_3218E  ldarg.0      
+        IL_3218F  ldc.i4.s     9
+     ↑ Item::SetDefaults1 · stfld
+        IL_33013  ldarg.0      
+        IL_33014  ldc.i4.s     90
+     >> IL_33016  stfld        Field healLife
+        IL_3301B  ldarg.0      
+        IL_3301C  ldc.i4.s     9
+     ↑ Item::SetDefaults1 · stfld
+        IL_38C4D  ldarg.0      
+        IL_38C4E  ldc.i4       150
+     >> IL_38C53  stfld        Field healLife
+        IL_38C58  ldarg.0      
+        IL_38C59  ldc.i4.s     9
+     ↑ Item::SetDefaults1 · stfld
+        IL_45884  ldarg.0      
+        IL_45885  ldc.i4.s     80
+     >> IL_45887  stfld        Field healLife
+        IL_4588C  ldarg.0      
+        IL_4588D  ldc.i4.s     9
+     ↑ Item::SetDefaults2 · stfld
+        IL_525C7  ldarg.0      
+        IL_525C8  ldc.i4.s     80
+     >> IL_525CA  stfld        Field healLife
+        IL_525CF  ldarg.0      
+        IL_525D0  ldc.i4.s     9
+     ↑ Item::SetDefaults2 · stfld
+        IL_572FB  ldarg.0      
+        IL_572FC  ldc.i4.s     120
+     >> IL_572FE  stfld        Field healLife
+        IL_57303  ldarg.0      
+        IL_57304  ldc.i4.2     
+     ↑ Item::SetDefaults3 · stfld
+        IL_5FD76  ldarg.0      
+        IL_5FD77  ldc.i4.s     70
+     >> IL_5FD79  stfld        Field healLife
+        IL_5FD7E  ldarg.0      
+        IL_5FD7F  ldc.i4.s     9
+     ↑ Item::SetDefaults4 · stfld
+        IL_67F1E  ldarg.0      
+        IL_67F1F  ldc.i4       200
+     >> IL_67F24  stfld        Field healLife
+        IL_67F29  ldarg.0      
+        IL_67F2A  ldc.i4.s     9
+     ↑ Item::SetDefaults4 · stfld
+        IL_7F616  ldarg.0      
+        IL_7F617  ldarg.3      
+     >> IL_7F618  stfld        Field healLife
+        IL_7F61D  ret          
+     ↑ Item::DefaultToHealingPotion · stfld
+        IL_80249  ldarg.0      
+        IL_8024A  ldc.i4.0     
+     >> IL_8024B  stfld        Field healLife
+        IL_80250  ldarg.0      
+        IL_80251  ldc.i4.0     
+     ↑ Item::ResetStats · stfld
+== llama NPC TargetClosestNPC
+  (0 instrucciones en total)
+FIN

@@ -1,0 +1,17 @@
+[arnés] compilando el arnés contra AethonMod.tmod (fb84d4638b41)…
+[arnés] Compilation finished with 0 errors and 1 warnings
+[arnés] servidor lanzado · modo=red · 30 s de pelea · ataques forzados: ninguno
+
+════ EL VEREDICTO DEL ARNÉS (v6218_red_antes · modo red) ════
+  fin: ARNES_FIN 0
+  informe: 5423 B
+  cargó AethonMod 
+  excepciones en el servidor: 1
+  NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+  LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  VIOLACIONES DEL LOTE: 3
+  registro de la casa: FALLOS=1 · AVISOS=0
+  → ARNÉS EN ROJO
+23276:registro de la casa: FALLOS=1 · AVISOS=0
+23277:  1× EcoRed · EndOfStreamException · Unable to read beyond the end of the stream.
+FIN

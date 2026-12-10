@@ -1,0 +1,181 @@
+──── Content/Systems/EcoRed.cs · líneas con /MsgTiro|MsgDevoracion|MsgTomarCaida/
+  118 public const byte MsgTomarCaida = 14;
+  122 public const byte MsgDevoracion = 16;
+  140 public const byte MsgTiro = 17;
+  456 p.Write(MsgDevoracion);
+  564 if (Main.netMode == NetmodeID.Server && tipo == MsgTiro)
+  584 tipo == MsgTomarCaida || tipo == MsgForzarCaida))
+  600 else if (tipo == MsgTomarCaida)
+  798 case MsgDevoracion:
+  897 case MsgTomarCaida:
+  970 p.Write(MsgTomarCaida);
+ 1011 p.Write(MsgTiro);
+ 1036 p.Write(MsgTomarCaida);
+──── Content/Systems/ShardSyncSystem.cs · líneas con /case EcoRed\./
+   47 case EcoRed.MsgVoz:
+   48 case EcoRed.MsgHambre:
+   49 case EcoRed.MsgLatidoXp:
+   50 case EcoRed.MsgLibro:
+   51 case EcoRed.MsgCronica:
+   52 case EcoRed.MsgPedirLibros:
+   53 case EcoRed.MsgPrepararOleadas:
+   54 case EcoRed.MsgAmbienteOleada:
+   55 case EcoRed.MsgTomarCaida:
+   63 case EcoRed.MsgCambiarHorario:
+   64 case EcoRed.MsgForzarCaida:
+   65 case EcoRed.MsgDevoracion:
+──── Content/Systems/EcoRed.cs:440-460
+  440         {
+  441             try
+  442             {
+  443                 if (Main.netMode != NetmodeID.Server) return;
+  444                 if (portador == null || !portador.active) return;
+  445 
+  446                 // v6.51.6 — LOS NÚMEROS SON DEL LIBRO (la letra: el
+  447                 // despertar y las estadísticas son exclusivas de cada
+  448                 // grimorio): se leen del ETERNO ACTIVO del portador (en
+  449                 // la mano primero; si no, el primero del inventario).
+  450                 var alma = global::AethonMod.Content.Globals.AlmaEternoGlobalItem
+  451                     .De(global::AethonMod.Content.Globals.AlmaEternoGlobalItem.Activo(portador));
+  452                 if (alma == null) return;
+  453 
+  454                 EnviarPaquete(portador, p =>
+  455                 {
+  456                     p.Write(MsgDevoracion);
+  457                     p.Write(alma.DevoracionPoder);
+  458                     p.Write(alma.DevoracionExp);
+  459                     p.Write(alma.DevoracionFuerza);
+  460                     p.Write(alma.DevoracionPrisa);
+──── Content/Systems/EcoRed.cs:556-572
+  556                     Content.Items.RelojDeArenaDelEscriba.GiroLocal(dia, quien);
+  557                     return;
+  558                 }
+  559 
+  560                 // v6.96 — EL TIRO DEL PORTADOR (solo server): el cliente
+  561                 // marcó el plato que su portador arrojó — la AUTORIDAD
+  562                 // busca el gemelo (huella + lugar) y lo marca en SU
+  563                 // mundo. Sin doble puerta: el que come es el server.
+  564                 if (Main.netMode == NetmodeID.Server && tipo == MsgTiro)
+  565                 {
+  566                     int quienTiro = reader.ReadByte();
+  567                     int tipoPlato = reader.ReadInt32();
+  568                     int pilaPlato = reader.ReadInt32();
+  569                     int prefijoPlato = reader.ReadInt32();
+  570                     float xPlato = reader.ReadSingle();
+  571                     float yPlato = reader.ReadSingle();
+  572                     global::AethonMod.Content.Globals.ArrojadoGlobalItem
+──── Content/Systems/EcoRed.cs:596-604
+  596                             // con la foto de entrada (el altar come aunque
+  597                             // el portador esté desconectado).
+  598                             SincronizarDevoracion(solicitante);
+  599                         }
+  600                         else if (tipo == MsgTomarCaida)
+  601                         {
+  602                             // v6.50.117 — LA MANO EXTENDIDA: el destinatario
+  603                             // clicó «Extender la mano» en la ventana del
+  604                             // Grimorio Dormido — el libro, el ítem y la marca
+──── Content/Systems/EcoRed.cs:630-650
+  630                             if (spc != null && oleadas >= 1 && oleadas <= 11)
+  631                                 spc.OleadasPreparadasRemoto = oleadas;
+  632                         }
+  633                     }
+  634                     return;
+  635                 }
+  636 
+  637                 byte destinatario = reader.ReadByte();
+  638 
+  639                 // LA DOBLE PUERTA: la voz de OTRO grimorio no me llega.
+  640                 // v6.50.1 — el HOST (listen server: netMode Server con
+  641                 // pantalla propia) también es destinatario legítimo: sus
+  642                 // paquetes viajan por la entrega local de EnviarPaquete.
+  643                 // En dedicado el jugador 0 es REMOTO: Main.dedServ lo
+  644                 // distingue.
+  645                 bool soyYo = Main.netMode == NetmodeID.MultiplayerClient ||
+  646                              (Main.netMode == NetmodeID.Server && !Main.dedServ);
+  647                 if (!soyYo || destinatario != Main.myPlayer)
+  648                     return;
+  649 
+  650                 switch (tipo)
+──── Content/Systems/EcoRed.cs:896-908
+  896 
+  897                     case MsgTomarCaida:
+  898                     {
+  899                         // v6.50.117 — LA DÁDIVA LLEGÓ: la autoridad entregó
+  900                         // el Grimorio del Eterno de LA CAÍDA — la marca local
+  901                         // (persiste en el .plr del portador) + la sensación
+  902                         // del pacto (sonido + bruma violeta).
+  903                         byte _ = reader.ReadByte(); // el destinatario (la doble puerta ya filtró)
+  904                         LaCaidaSistema.RecibirDadiva();
+  905                         break;
+  906                     }
+  907                 }
+  908             }
+──── Content/Systems/EcoRed.cs:1004-1040
+ 1004         public static void AvisarTiroDelPortador(int quien, int tipo, int pila,
+ 1005             int prefijo, float x, float y)
+ 1006         {
+ 1007             try
+ 1008             {
+ 1009                 if (Main.netMode != NetmodeID.MultiplayerClient) return;
+ 1010                 ModPacket p = AethonMod.Instance.GetPacket();
+ 1011                 p.Write(MsgTiro);
+ 1012                 p.Write((byte)quien);
+ 1013                 p.Write(tipo);
+ 1014                 p.Write(pila);
+ 1015                 p.Write(prefijo);
+ 1016                 p.Write(x);
+ 1017                 p.Write(y);
+ 1018                 p.Send();
+ 1019             }
+ 1020             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+ 1021         }
+ 1022 
+ 1023         /// <summary>
+ 1024         /// v6.50.117 — LA DÁDIVA VIAJA (server → SU portador): la
+ 1025         /// autoridad entregó el libro de LA CAÍDA — el cliente del
+ 1026         /// destinatario marca su .plr (CaidaRecibida) y siente el pacto.
+ 1027         /// Llamado desde LaCaidaSistema.TomarElLibro (rama server).
+ 1028         /// </summary>
+ 1029         public static void OtorgarCaida(Player portador)
+ 1030         {
+ 1031             try
+ 1032             {
+ 1033                 if (Main.netMode != NetmodeID.Server) return;
+ 1034                 EnviarPaquete(portador, p =>
+ 1035                 {
+ 1036                     p.Write(MsgTomarCaida);
+ 1037                     p.Write((byte)portador.whoAmI);
+ 1038                 });
+ 1039             }
+ 1040             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+──── Content/Globals/CorruptoGlobalItem.cs:46-58
+   46             if (Corrompido) tag["corrompido"] = true;
+   47         }
+   48 
+   49         public override void LoadData(Item item, TagCompound tag)
+   50         {
+   51             Corrompido = tag.GetBool("corrompido");
+   52             // v6.89 — LA RAREZA VUELVE A VESTIRSE (rare no viaja en el save:
+   53             //     SetDefaults lo devuelve a su rareza ORIGINAL al cargar —
+   54             //     aquí se re-aplica la corrupta para que el nombre tenga SU
+   55             //     color en TODAS partes (tooltip Y barra rápida).
+   56             if (Corrompido) VestirLaRareza(item);
+   57         }
+   58 
+──── Content/Globals/CorruptoGlobalItem.cs:108-120
+  108             // LA POCIÓN DOBLE: lo que la poción HACE, ×2 (la cura, el
+  109             // maná que DEVUELVE y la duración del efecto — cualquier
+  110             // poción, vanilla o de mods: los campos son del item).
+  111             // OJO: item.mana (el COSTO de maná de las armas) JAMÁS se
+  112             // toca — duplicarlo castigaría al portador.
+  113             try
+  114             {
+  115                 if (item.healLife > 0) item.healLife *= 2;
+  116                 if (item.healMana > 0) item.healMana *= 2;
+  117                 if (item.buffType > 0 && item.buffTime > 0) item.buffTime *= 2;
+  118             }
+  119             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CorruptoGlobalItem", exRegistro); }
+  120 
+──── Content/Globals/AlmaEternoGlobalItem.cs · líneas con /almaAnillosAviso|AnillosAvisoVivido/
+   80 public bool AnillosAvisoVivido = false;
+  962 AnillosAvisoVivido = tag.GetBool("almaAnillosAviso");

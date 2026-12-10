@@ -1,0 +1,6 @@
+A: AethonMod 6.217 · 585 archivos · 28170932 B · md5 f5879c3db07a89e30386631d3829ee46
+B: AethonMod 6.217 · 585 archivos · 28165707 B · md5 fb84d4638b418e6988c6b9e93bc732c2
+Solo en A: 0 · Solo en B: 0
+En los dos: 585 archivos · idénticos: 583 · distintos: 2
+   distinto · AethonMod.dll · A 2301440 B · B 2300416 B (diferencia -1024 B)
+   distinto · AethonMod.pdb · A 979700 B · B 979800 B (diferencia +100 B)

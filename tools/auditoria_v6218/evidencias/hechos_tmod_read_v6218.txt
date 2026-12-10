@@ -1,0 +1,161 @@
+== TmodFile::Read (cuerpo entero)
+   IL_540D24  ldarg.0      
+   IL_540D25  ldarg.0      
+   IL_540D26  ldfld        Field path
+   IL_540D2B  call         MemberRef System.IO.File::OpenRead
+   IL_540D30  stfld        Field fileStream
+   IL_540D35  ldarg.0      
+   IL_540D36  ldfld        Field fileStream
+   IL_540D3B  newobj       MemberRef System.IO.BinaryReader::.ctor
+   IL_540D40  stloc.0      
+   IL_540D41  call         MemberRef System.Text.Encoding::get_ASCII
+   IL_540D46  ldloc.0      
+   IL_540D47  ldc.i4.4     
+   IL_540D48  callvirt     MemberRef System.IO.BinaryReader::ReadBytes
+   IL_540D4D  callvirt     MemberRef System.Text.Encoding::GetString
+   IL_540D52  ldstr        string token(0x700323AB)
+   IL_540D57  call         MemberRef System.String::op_Inequality
+   IL_540D5C  brfalse.s    5508457
+   IL_540D5E  ldstr        string token(0x70032491)
+   IL_540D63  newobj       MemberRef System.Exception::.ctor
+   IL_540D68  throw        
+   IL_540D69  ldarg.0      
+   IL_540D6A  ldloc.0      
+   IL_540D6B  callvirt     MemberRef System.IO.BinaryReader::ReadString
+   IL_540D70  newobj       MemberRef System.Version::.ctor
+   IL_540D75  call         MethodDef TmodFile::set_TModLoaderVersion
+   IL_540D7A  ldarg.0      
+   IL_540D7B  ldloc.0      
+   IL_540D7C  ldc.i4.s     20
+   IL_540D7E  callvirt     MemberRef System.IO.BinaryReader::ReadBytes
+   IL_540D83  call         MethodDef TmodFile::set_Hash
+   IL_540D88  ldarg.0      
+   IL_540D89  ldloc.0      
+   IL_540D8A  ldc.i4       256
+   IL_540D8F  callvirt     MemberRef System.IO.BinaryReader::ReadBytes
+   IL_540D94  call         MethodDef TmodFile::set_Signature
+   IL_540D99  ldloc.0      
+   IL_540D9A  callvirt     MemberRef System.IO.BinaryReader::ReadInt32
+   IL_540D9F  ldarg.0      
+   IL_540DA0  ldarg.0      
+   IL_540DA1  ldfld        Field fileStream
+   IL_540DA6  callvirt     MemberRef System.IO.Stream::get_Position
+   IL_540DAB  stfld        Field hashStartPos
+   IL_540DB0  conv.i8      
+   IL_540DB1  ldarg.0      
+   IL_540DB2  ldfld        Field fileStream
+   IL_540DB7  callvirt     MemberRef System.IO.Stream::get_Length
+   IL_540DBC  ldarg.0      
+   IL_540DBD  ldfld        Field hashStartPos
+   IL_540DC2  sub          
+   IL_540DC3  beq.s        5508565
+   IL_540DC5  ldstr        string token(0x700324BF)
+   IL_540DCA  call         MethodDef Language::GetTextValue
+   IL_540DCF  newobj       MemberRef System.Exception::.ctor
+   IL_540DD4  throw        
+   IL_540DD5  nop          
+   IL_540DD6  ldarg.0      
+   IL_540DD7  call         MethodDef TmodFile::get_TModLoaderVersion
+   IL_540DDC  ldc.i4.0     
+   IL_540DDD  ldc.i4.s     11
+   IL_540DDF  newobj       MemberRef System.Version::.ctor
+   IL_540DE4  call         MemberRef System.Version::op_LessThan
+   IL_540DE9  brfalse.s    5508598
+   IL_540DEB  ldarg.0      
+   IL_540DEC  call         MethodDef TmodFile::Upgrade
+   IL_540DF1  leave        5508822
+   IL_540DF6  ldarg.0      
+   IL_540DF7  ldloc.0      
+   IL_540DF8  callvirt     MemberRef System.IO.BinaryReader::ReadString
+   IL_540DFD  call         MethodDef TmodFile::set_Name
+   IL_540E02  ldarg.0      
+   IL_540E03  ldloc.0      
+   IL_540E04  callvirt     MemberRef System.IO.BinaryReader::ReadString
+   IL_540E09  newobj       MemberRef System.Version::.ctor
+   IL_540E0E  call         MethodDef TmodFile::set_Version
+   IL_540E13  ldc.i4.0     
+   IL_540E14  stloc.1      
+   IL_540E15  ldarg.0      
+   IL_540E16  ldloc.0      
+   IL_540E17  callvirt     MemberRef System.IO.BinaryReader::ReadInt32
+   IL_540E1C  newarr       TypeDef .FileEntry
+   IL_540E21  stfld        Field fileTable
+   IL_540E26  ldc.i4.0     
+   IL_540E27  stloc.3      
+   IL_540E28  br.s         5508721
+   IL_540E2A  ldloc.0      
+   IL_540E2B  callvirt     MemberRef System.IO.BinaryReader::ReadString
+   IL_540E30  ldloc.1      
+   IL_540E31  ldloc.0      
+   IL_540E32  callvirt     MemberRef System.IO.BinaryReader::ReadInt32
+   IL_540E37  ldloc.0      
+   IL_540E38  callvirt     MemberRef System.IO.BinaryReader::ReadInt32
+   IL_540E3D  ldnull       
+   IL_540E3E  newobj       MethodDef FileEntry::.ctor
+   IL_540E43  stloc.s      local(0x0004)
+   IL_540E45  ldarg.0      
+   IL_540E46  ldfld        Field fileTable
+   IL_540E4B  ldloc.3      
+   IL_540E4C  ldloc.s      local(0x0004)
+   IL_540E4E  stelem.ref   
+   IL_540E4F  ldarg.0      
+   IL_540E50  ldfld        Field files
+   IL_540E55  ldloc.s      local(0x0004)
+   IL_540E57  callvirt     MethodDef FileEntry::get_Name
+   IL_540E5C  ldloc.s      local(0x0004)
+   IL_540E5E  callvirt     MemberRef .?::set_Item
+   IL_540E63  ldloc.1      
+   IL_540E64  ldloc.s      local(0x0004)
+   IL_540E66  callvirt     MethodDef FileEntry::get_CompressedLength
+   IL_540E6B  add          
+   IL_540E6C  stloc.1      
+   IL_540E6D  ldloc.3      
+   IL_540E6E  ldc.i4.1     
+   IL_540E6F  add          
+   IL_540E70  stloc.3      
+   IL_540E71  ldloc.3      
+   IL_540E72  ldarg.0      
+   IL_540E73  ldfld        Field fileTable
+   IL_540E78  ldlen        
+   IL_540E79  conv.i4      
+   IL_540E7A  blt.s        5508650
+   IL_540E7C  ldarg.0      
+   IL_540E7D  ldfld        Field fileStream
+   IL_540E82  callvirt     MemberRef System.IO.Stream::get_Position
+   IL_540E87  conv.i4      
+   IL_540E88  stloc.2      
+   IL_540E89  ldarg.0      
+   IL_540E8A  ldfld        Field fileTable
+   IL_540E8F  stloc.s      local(0x0005)
+   IL_540E91  ldc.i4.0     
+   IL_540E92  stloc.s      local(0x0006)
+   IL_540E94  br.s         5508782
+   IL_540E96  ldloc.s      local(0x0005)
+   IL_540E98  ldloc.s      local(0x0006)
+   IL_540E9A  ldelem.ref   
+   IL_540E9B  dup          
+   IL_540E9C  callvirt     MethodDef FileEntry::get_Offset
+   IL_540EA1  ldloc.2      
+   IL_540EA2  add          
+   IL_540EA3  callvirt     MethodDef FileEntry::set_Offset
+   IL_540EA8  ldloc.s      local(0x0006)
+   IL_540EAA  ldc.i4.1     
+   IL_540EAB  add          
+   IL_540EAC  stloc.s      local(0x0006)
+   IL_540EAE  ldloc.s      local(0x0006)
+   IL_540EB0  ldloc.s      local(0x0005)
+   IL_540EB2  ldlen        
+   IL_540EB3  conv.i4      
+   IL_540EB4  blt.s        5508758
+   IL_540EB6  leave.s      5508822
+   IL_540EB8  stloc.s      local(0x0007)
+   IL_540EBA  ldarg.0      
+   IL_540EBB  call         MethodDef TmodFile::VerifyHash
+   IL_540EC0  brtrue.s     5508820
+   IL_540EC2  ldstr        string token(0x700324BF)
+   IL_540EC7  call         MethodDef Language::GetTextValue
+   IL_540ECC  ldloc.s      local(0x0007)
+   IL_540ECE  newobj       MemberRef System.Exception::.ctor
+   IL_540ED3  throw        
+   IL_540ED4  rethrow      
+   IL_540ED6  ret          

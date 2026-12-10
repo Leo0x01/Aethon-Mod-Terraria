@@ -1,0 +1,21 @@
+== TagIO::Deserialize (cuerpo entero)
+   IL_52A418  ldarg.0      
+   IL_52A419  isinst       TypeSpec
+   IL_52A41E  brfalse.s    5415977
+   IL_52A420  ldarg.0      
+   IL_52A421  unbox.any    TypeSpec
+   IL_52A426  stloc.0      
+   IL_52A427  ldloc.0      
+   IL_52A428  ret          
+   IL_52A429  ldtoken      TypeSpec
+   IL_52A42E  call         MemberRef System.Type::GetTypeFromHandle
+   IL_52A433  ldarg.0      
+   IL_52A434  call         MethodDef TagIO::Deserialize
+   IL_52A439  unbox.any    TypeSpec
+   IL_52A43E  ret          
+== TagCompound::GetList (cuerpo entero)
+   IL_529F6E  ldarg.0      
+   IL_529F6F  ldarg.1      
+   IL_529F70  call         MethodSpec sin dueño (AttributeError)::Get
+   IL_529F75  ret          
+FIN

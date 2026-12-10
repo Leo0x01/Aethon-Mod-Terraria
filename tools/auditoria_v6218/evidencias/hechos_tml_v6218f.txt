@@ -1,0 +1,4 @@
+no se encontró NetMessage::SendModData
+no se encontró NetConnection::get_IsAlive
+no se encontró NetConnection::get_IsConnected
+FIN

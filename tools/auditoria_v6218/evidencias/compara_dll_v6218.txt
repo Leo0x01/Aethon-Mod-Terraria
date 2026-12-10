@@ -1,0 +1,8 @@
+A: 1034 tipos · 8073 métodos · 5589 campos · md5 del archivo 1b2dd774afc8eea20699276595da64ad
+B: 1034 tipos · 8073 métodos · 5589 campos · md5 del archivo a053020c9080803b8970f6adcaef89d1
+campos solo en A: []
+campos solo en B: []
+métodos con nombre propio: 7759 en A · 7759 en B · distintos: 0
+métodos fabricados por el compilador: 314 en A · 314 en B · bolsas de código iguales: SÍ
+métodos sin código (declarados en otra parte): 60 · que no se pudieron leer: 0 en A · 0 en B
+TODOS los cuerpos de método del ensamblado (sin mirar nombres): 8013 en A · 8013 en B · iguales: SÍ

@@ -454,6 +454,7 @@ namespace AethonMod.Content.Systems
                 EnviarPaquete(portador, p =>
                 {
                     p.Write(MsgDevoracion);
+                    p.Write((byte)portador.whoAmI);   // v6.218 — el destinatario (el lector lo lee siempre)
                     p.Write(alma.DevoracionPoder);
                     p.Write(alma.DevoracionExp);
                     p.Write(alma.DevoracionFuerza);
@@ -900,7 +901,8 @@ namespace AethonMod.Content.Systems
                         // el Grimorio del Eterno de LA CAÍDA — la marca local
                         // (persiste en el .plr del portador) + la sensación
                         // del pacto (sonido + bruma violeta).
-                        byte _ = reader.ReadByte(); // el destinatario (la doble puerta ya filtró)
+                        // v6.218 — el destinatario ya lo leyó la doble puerta: el
+                        // paquete trae tipo + destinatario y nada más.
                         LaCaidaSistema.RecibirDadiva();
                         break;
                     }

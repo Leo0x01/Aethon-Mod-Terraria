@@ -1,0 +1,15 @@
+[arnés] compilando el arnés contra AethonMod.tmod (f9990bfe94d9)…
+[arnés] Compilation finished with 0 errors and 1 warnings
+[arnés] servidor lanzado · modo=montura · 100 s de pelea · ataques forzados: ninguno
+
+════ EL VEREDICTO DEL ARNÉS (v6218_montura · modo montura) ════
+  fin: ARNES_FIN 0
+  informe: 51515 B
+  cargó AethonMod 
+  excepciones en el servidor: 0
+  NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+  LEY DE DISTANCIA: velocidad de crucero máx del dios=17.5 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=244 · estrellados=4
+  VIOLACIONES DEL LOTE: 0
+  registro de la casa: FALLOS=0 · AVISOS=0
+  → ARNÉS EN VERDE
+FIN rc=0

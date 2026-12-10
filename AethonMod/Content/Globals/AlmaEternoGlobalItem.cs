@@ -934,6 +934,7 @@ namespace AethonMod.Content.Globals
                         listaC.Add(new TagCompound { ["t"] = kv.Key, ["n"] = kv.Value });
                     tag["bancoItemsCobrado"] = listaC;
                 }
+                if (AnillosAvisoVivido) tag["almaAnillosAviso"] = true;   // v6.218 — se leía pero nunca se guardaba
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AlmaEternoGlobalItem", exRegistro); }
         }
@@ -1062,7 +1063,7 @@ namespace AethonMod.Content.Globals
         {
             try
             {
-                writer.Write((byte)5);                    // versión del alma (v6.93: el banco del devoro)
+                writer.Write((byte)6);                    // versión del alma (v6.218: el aviso de los anillos)
                 writer.Write(NivelDespertar);
                 writer.Write(PetDelDespertar);
                 // v6.150 — LA FORMA ETERNA DEL LIBRO (partes + escupida
@@ -1108,6 +1109,7 @@ namespace AethonMod.Content.Globals
                     writer.Write(kv.Key);
                     writer.Write(kv.Value);
                 }
+                writer.Write(AnillosAvisoVivido);   // v6.218 — el aviso de los anillos viaja con el libro
             }
             catch { writer.Write((byte)0); }
         }
@@ -1182,6 +1184,8 @@ namespace AethonMod.Content.Globals
                         if (cT > 0 && cN > 0) BancoItemsCobrado[cT] = cN;
                     }
                 }
+                if (ver >= 6)
+                    AnillosAvisoVivido = reader.ReadBoolean();   // v6.218 — el aviso de los anillos
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AlmaEternoGlobalItem", exRegistro); }
         }

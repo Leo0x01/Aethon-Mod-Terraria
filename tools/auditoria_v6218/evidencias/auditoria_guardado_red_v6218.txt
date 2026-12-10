@@ -1,0 +1,45 @@
+CLASES CON GUARDADO Y/O CARGA (TagCompound): 18
+
+── 1) CLAVES QUE SE LEEN Y NINGÚN MÉTODO DE SU ARCHIVO ESCRIBE: 7
+   Content/Globals/AlmaEternoGlobalItem.cs · «almaAnillosAviso»
+   Content/Players/CazaJefesPlayer.cs · «eolLegado»
+   Content/Systems/LaCaidaSistema.cs · «altares»
+   Content/UI/AltarOfrendasUI.cs · «altarRelleno»
+   Content/Weapons/Investigaciones/TrioDelEterno.cs · «trio»
+   Content/Weapons/Investigaciones/TrioDelEterno.cs · «trioAlb»
+   Content/Weapons/Investigaciones/TrioDelEterno.cs · «trioSel»
+
+── 2) CLAVES QUE SE ESCRIBEN Y NADIE LEE: 3
+   Content/Players/ShardPlayer.cs · «devoracionV2»
+   Content/Systems/MunecoPersistenteSistema.cs · «x»
+   Content/Systems/MunecoPersistenteSistema.cs · «y»
+
+── 3) CLAVES ESCRITAS SOLO DENTRO DE UN «IF» Y LEÍDAS SIN MIRAR SI EXISTEN: 13
+   Content/Globals/AlmaEternoGlobalItem.cs · «bancoItems» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Globals/AlmaEternoGlobalItem.cs · «bancoItemsCobrado» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Globals/AlmaEternoGlobalItem.cs · «n» (se escribe solo a veces; 2 lectura sin ContainsKey)
+   Content/Globals/AlmaEternoGlobalItem.cs · «t» (se escribe solo a veces; 2 lectura sin ContainsKey)
+   Content/Globals/ShardLevelItem.cs · «aethonLevel» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Globals/ShardLevelItem.cs · «aethonXP» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Players/EscuadronPersistPlayer.cs · «dagasDanos» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Players/EscuadronPersistPlayer.cs · «dagasTipos» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Players/EscuadronPersistPlayer.cs · «ojosDanos» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Players/EscuadronPersistPlayer.cs · «ojosMejoras» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Players/EscuadronPersistPlayer.cs · «ojosNiveles» (se escribe solo a veces; 1 lectura sin ContainsKey)
+   Content/Systems/AltarUnicoSistema.cs · «altarUnicoX» (se escribe solo a veces; 2 lectura sin ContainsKey)
+   Content/Systems/AltarUnicoSistema.cs · «altarUnicoY» (se escribe solo a veces; 2 lectura sin ContainsKey)
+
+── 4) PAQUETES DE EcoRed: VALORES ESCRITOS (sin contar el tipo) FRENTE A LOS LEÍDOS
+   MsgAmbienteOleada      escritos [] (línea []) · leídos [59] (línea [537])
+   MsgCambiarHorario      escritos [3] (línea [1056]) · leídos [58] (línea [549])
+   MsgCronica             escritos [6] (línea [386]) · leídos [5] (línea [857])
+   MsgDevoracion          escritos [19] (línea [456]) · leídos [19] (línea [798])
+   MsgForzarCaida         escritos [0] (línea [988]) · leídos [1] (línea [609])
+   MsgHambre              escritos [8] (línea [245]) · leídos [7] (línea [664])
+   MsgLatidoXp            escritos [5] (línea [297]) · leídos [4] (línea [691])
+   MsgLibro               escritos [6] (línea [335]) · leídos [5] (línea [737])
+   MsgPedirLibros         escritos [0] (línea [928]) · leídos [1] (línea [590])
+   MsgPrepararOleadas     escritos [1] (línea [949]) · leídos [] (línea [])
+   MsgTiro                escritos [6] (línea [1011]) · leídos [55] (línea [564])
+   MsgTomarCaida          escritos [0, 1] (línea [970, 1036]) · leídos [1, 1] (línea [897, 600])
+   MsgVoz                 escritos [7] (línea [178]) · leídos [6] (línea [652])

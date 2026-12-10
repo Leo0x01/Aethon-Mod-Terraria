@@ -1,0 +1,235 @@
+──  1 · Content/Globals/CultistasGlobalNPC.cs:136 · «pr» · HAY GUARDA
+         136 int pr = Projectile.NewProjectile(npc.GetSource_FromAI(),
+         141 if (pr >= 0)
+         143 var mp = Main.projectile[pr];
+         151 // presa por la vía de siempre — GlobalNPCXP).
+──  2 · Content/Globals/FaucesGlobalNPC.cs:687 · «p» · HAY GUARDA
+         687 int p = Projectile.NewProjectile(jefe.GetSource_FromAI(),
+         688 jefe.Center, Vector2.Zero, ModContent.ProjectileType<PrimeraCenaProjectile>(),
+         689 0, 0f, Main.myPlayer, jefe.whoAmI, portador.whoAmI);
+         690 if (p >= 0) Main.projectile[p].timeLeft = LargoPrimeraCena + 120;
+         699 /// Arranca la devoración SIN pasar por checkDead (la llaman los
+         703 public static void Iniciar(NPC npc, byte estilo)
+         705 if (npc == null || !npc.active) return;
+──  3 · Content/Globals/FaucesGlobalNPC.cs:771 · «p» · HAY GUARDA
+         771 int p = Projectile.NewProjectile(dueño.GetSource_FromAI(),
+         772 dueño.Center, Vector2.Zero, ModContent.ProjectileType<FauceDevoradorProjectile>(),
+         774 if (p >= 0) Main.projectile[p].timeLeft = LargoFestin + 90;
+         782 public override bool CheckDead(NPC npc)
+         784 // 2ª pasada (o muerte post-festín): la muerte REAL de vanilla.
+         786 //     «los jefes de las oleadas no deben contar para los
+         789 //     identidad en el sello y type/netID en 0 — NI flags,
+──  4 · Content/Globals/FaucesGlobalNPC.cs:896 · «p» · HAY GUARDA
+         896 int p = Projectile.NewProjectile(npc.GetSource_Death(),
+         897 npc.Center, Vector2.Zero, ModContent.ProjectileType<FauceDevoradorProjectile>(),
+         898 0, 0f, Main.myPlayer, npc.whoAmI, estilo);
+         899 if (p >= 0) Main.projectile[p].timeLeft = LargoFestin + 90;
+         907 //  el festín o la CENA viven, el preso NO recibe golpes de NADIE
+         908 //  (ítem, proyectil u otro NPC) — además del dontTakeDamage y el
+         911 public override bool? CanBeHitByProjectile(NPC npc, Projectile projectile)
+──  5 · Content/Globals/JefeInteriorGlobalNPC.cs:1193 · «_npx» · HAY GUARDA
+        1193 int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+        1195 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1196 Main.projectile[_npx].timeLeft = vidaUtil;
+        1208 int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+        1210 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1211 Main.projectile[_npx].timeLeft = vidaUtil;
+──  6 · Content/Globals/JefeInteriorGlobalNPC.cs:1208 · «_npx» · HAY GUARDA
+        1208 int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+        1210 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1211 Main.projectile[_npx].timeLeft = vidaUtil;
+        1223 int _npx = Projectile.NewProjectile(fuente, pos, vel, tipo, dano, 2f,
+        1225 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1226 Main.projectile[_npx].timeLeft = vidaUtil;
+──  7 · Content/Globals/JefeInteriorGlobalNPC.cs:1223 · «_npx» · HAY GUARDA
+        1223 int _npx = Projectile.NewProjectile(fuente, pos, vel, tipo, dano, 2f,
+        1225 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1226 Main.projectile[_npx].timeLeft = vidaUtil;
+        1239 int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+        1241 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1242 Main.projectile[_npx].timeLeft = vidaUtil;
+──  8 · Content/Globals/JefeInteriorGlobalNPC.cs:1239 · «_npx» · HAY GUARDA
+        1239 int _npx = Projectile.NewProjectile(fuente, npc.Center, vel, tipo, dano, 2f,
+        1241 if (_npx >= 0 && _npx < Main.maxProjectiles)
+        1242 Main.projectile[_npx].timeLeft = vidaUtil;
+──  9 · Content/Globals/OleadaNPC.cs:1740 · «idx» · HAY GUARDA
+        1740 int idx = Projectile.NewProjectile(jefe.GetSource_FromAI(), pos, vel, tipo,
+        1742 if (idx < 0 || idx >= Main.maxProjectiles) return null;
+        1743 Projectile p = Main.projectile[idx];
+── 10 · Content/Globals/OleadaNPC.cs:1844 · «idx» · HAY GUARDA
+        1844 int idx = Projectile.NewProjectile(npc.GetSource_FromAI(), pos, vel,
+        1848 if (idx < 0 || idx >= Main.maxProjectiles) return;
+        1849 Projectile p = Main.projectile[idx];
+── 11 · Content/NPCs/AethonSellado.cs:705 · «idxS» · HAY GUARDA
+         705 int idxS = Projectile.NewProjectile(NPC.GetSource_FromAI(),
+         710 if (idxS >= 0 && Main.projectile[idxS].ModProjectile is
+         722 Main.projectile[idxS].netUpdate = true;
+── 12 · Content/NPCs/AethonSellado.cs:947 · «idx» · HAY GUARDA
+         947 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center + off, Vector2.Zero,
+         949 if (idx >= 0 && idx < Main.maxProjectiles &&
+         950 Main.projectile[idx].ModProjectile is global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile bruma)
+         957 Main.projectile[idx].netUpdate = true;
+── 13 · Content/NPCs/AethonSelladoMotorDivino.cs:600 · «idx» · HAY GUARDA
+         600 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
+         602 if (idx >= 0 && idx < Main.maxProjectiles &&
+         603 Main.projectile[idx].ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra)
+         614 Main.projectile[idx].netUpdate = true;
+── 14 · Content/NPCs/AethonSelladoMotorDivino.cs:659 · «idx» · HAY GUARDA
+         659 int idx = Projectile.NewProjectile(NPC.GetSource_FromThis(), pos, vel,
+         661 if (idx >= 0 && idx < Main.maxProjectiles)
+         663 if (Main.projectile[idx].ModProjectile is T hijo)
+         668 Main.projectile[idx].netUpdate = true;
+         670 return idx;
+── 15 · Content/NPCs/GrimorioDormido.cs:236 · «pr» · HAY GUARDA
+         236 int pr = Projectile.NewProjectile(NPC.GetSource_FromAI(),
+         240 if (pr >= 0 && pr < Main.projectile.Length)
+         241 Main.projectile[pr].timeLeft = 260;
+── 16 · Content/Players/ApuestasPlayer.cs:87 · «nova» · HAY GUARDA
+          87 int nova = Projectile.NewProjectile(Player.GetSource_FromThis(),
+          92 if (nova >= 0)
+          93 Main.projectile[nova].CritChance = 100;
+── 17 · Content/Projectiles/Cosmic/ApuestasProjectiles2.cs:193 · «idx» · HAY GUARDA
+         193 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+         197 if (idx >= 0 && fusion)
+         198 Main.projectile[idx].CritChance = Math.Max(Main.projectile[idx].CritChance, 25);
+── 18 · Content/Projectiles/Cosmic/DignosProjectiles.cs:138 · «fx» · SIN GUARDA A LA VISTA
+         138 Projectile fx = Projectile.NewProjectileDirect(
+         142 fx.timeLeft = vida;
+── 19 · Content/Projectiles/Cosmic/RayoConvergenteProjectile.cs:281 · «sol» · SIN GUARDA A LA VISTA
+         281 Projectile sol = Projectile.NewProjectileDirect(
+         287 sol.timeLeft = 480;
+         290 //     agujeros negros runicos y los soles runicos» y
+         292 //     de nacimiento de un sol runico?»): el Item122 de
+         293 //     vanilla MUERE en el momento en que el sol APARECE
+── 20 · Content/Projectiles/Cosmic/RayoConvergenteProjectile.cs:391 · «agujero» · SIN GUARDA A LA VISTA
+         391 Projectile agujero = Projectile.NewProjectileDirect(
+         395 agujero.timeLeft = 600;
+── 21 · Content/Projectiles/Cosmic/TormentaNebularProjectile.cs:340 · «idx» · HAY GUARDA
+         340 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
+         343 if (idx >= 0)
+         346 Main.projectile[idx].timeLeft = i == 3 ? 3600 : 180;
+         347 Main.projectile[idx].tileCollide = false;    // atraviesa paredes
+         348 Main.projectile[idx].netUpdate = true;
+── 22 · Content/Projectiles/Cosmic/VerboPrimordialProjectiles.cs:214 · «idx» · HAY GUARDA
+         214 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+         219 if (idx >= 0)
+         220 Main.projectile[idx].ai[0] = Movimiento;
+── 23 · Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs:412 · «haz» · SIN GUARDA A LA VISTA
+         412 Projectile haz = Projectile.NewProjectileDirect(
+         423 if (haz.ModProjectile is RayosPruebaProjectile rp)
+         429 haz.rotation = rumbo.ToRotation();
+         430 haz.DamageType = DamageClass.Magic;   // «se considera ataque magico»
+         431 haz.netUpdate = true;
+── 24 · Content/Projectiles/Definitivas/IraSerExteriorCeremonia.cs:443 · «bruma» · HAY GUARDA
+         443 int bruma = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+         447 if (bruma >= 0 && bruma < Main.maxProjectiles)
+         449 Main.projectile[bruma].localAI[0] = haz.whoAmI;
+         450 Main.projectile[bruma].timeLeft = 30;
+         451 Main.projectile[bruma].netUpdate = true;
+         457 //  mundo, debajo de la interfaz): la bruma blanca y morada, los
+── 25 · Content/Projectiles/Grimorio/EstrellaGrimorioProjectile.cs:406 · «idx» · HAY GUARDA
+         406 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero,
+         409 if (idx >= 0)
+         411 Main.projectile[idx].timeLeft = 120;                     // ~2 s
+         412 Main.projectile[idx].netUpdate = true;
+         414 if (Main.projectile[idx].ModProjectile is global::AethonMod.Content.Projectiles.Cosmic.TormentaNebularProjectile t)
+── 26 · Content/Projectiles/Jefes/ProyectilesDelSello.cs:703 · «idx» · HAY GUARDA
+         703 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
+         705 if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+         711 Main.projectile[idx].netUpdate = true;
+── 27 · Content/Projectiles/Jefes/ProyectilesDelSello.cs:1175 · «idx» · HAY GUARDA
+        1175 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
+        1177 if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+        1183 Main.projectile[idx].netUpdate = true;
+── 28 · Content/Projectiles/Jefes/ProyectilesDelSello.cs:1311 · «idx» · HAY GUARDA
+        1311 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + ang.ToRotationVector2() * 30f,
+        1313 if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+        1319 Main.projectile[idx].netUpdate = true;
+── 29 · Content/Projectiles/Jefes/ProyectilesDelSello.cs:1416 · «idx» · HAY GUARDA
+        1416 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
+        1418 if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+        1424 Main.projectile[idx].netUpdate = true;
+── 30 · Content/Projectiles/Jefes/ProyectilesDelSello.cs:1693 · «idx» · HAY GUARDA
+        1693 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+        1696 if (idx >= 0 && idx < Main.maxProjectiles &&
+        1697 Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+        1703 Main.projectile[idx].netUpdate = true;
+── 31 · Content/Projectiles/Jefes/RayoConcentradoDelDiosProjectile.cs:128 · «idx» · HAY GUARDA
+         128 int idx = Projectile.NewProjectile(dios.GetSource_FromAI(), origen, Vector2.Zero,
+         131 if (idx >= 0 && idx < Main.maxProjectiles)
+         132 Main.projectile[idx].timeLeft = cargaReal + LaserTicks + 90;
+         133 return idx;
+── 32 · Content/Projectiles/Sombras/SombraEspiralGuardianProjectile.cs:88 · «idx» · HAY GUARDA
+          88 int idx = Projectile.NewProjectile(portador.GetSource_FromThis(),
+          92 if (idx >= 0 && idx < Main.maxProjectiles)
+          94 Main.projectile[idx].timeLeft = DURACION;
+          95 Main.projectile[idx].netUpdate = true;
+          97 return idx;
+── 33 · Content/Projectiles/Sombras/SombraEspiralGuardianProjectile.cs:223 · «idx» · HAY GUARDA
+         223 int idx = Projectile.NewProjectile(portador.GetSource_FromThis(),
+         227 if (idx < 0 || idx >= Main.maxProjectiles) return;
+         228 Projectile p = Main.projectile[idx];
+── 34 · Content/Projectiles/TresCasas/TresCasasProjectile.cs:246 · «idx» · HAY GUARDA
+         246 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+         251 if (idx >= 0) Main.projectile[idx].netUpdate = true;
+── 35 · Content/Projectiles/TresCasas/TresCasasProjectile.cs:312 · «idx» · HAY GUARDA
+         312 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
+         317 if (idx >= 0) Main.projectile[idx].netUpdate = true;
+── 36 · Content/Systems/DespertarGrimorioSistema.cs:682 · «pr» · HAY GUARDA
+         682 int pr = Projectile.NewProjectile(p.GetSource_Misc("MesaDelEterno"),
+         687 if (pr >= 0)
+         689 var mp = Main.projectile[pr];
+── 37 · Content/Systems/DespertarGrimorioSistema.cs:1386 · «pr» · HAY GUARDA
+        1386 int pr = Projectile.NewProjectile(p.GetSource_Misc("Despertar"),
+        1391 if (pr >= 0)
+        1392 Main.projectile[pr].timeLeft = 300;
+        1397 new Color(178, 110, 236), rugido: true, escala: 0.72f, prioridad: true);
+── 38 · Content/Systems/DiagnosticoFestinSistema.cs:345 · «idxE» · HAY GUARDA
+         345 int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
+         349 if (idxE < 0) { Decir("E1-FALLO: la estrella no nació"); _fase = 9; return; }
+         350 _estrellaE1 = Main.projectile[idxE];
+         351 Decir("E1-INVOCACIÓN: muñeco whoAmI=" + _munecoE1.whoAmI + " a 300 px · estrella al 120 whoAmI=" + idxE +
+         352 " · daño=" + Main.projectile[idxE].damage + " · tileCollide=" + Main.projectile[idxE].tileCollide);
+── 39 · Content/Systems/DiagnosticoFestinSistema.cs:437 · «idxE» · HAY GUARDA
+         437 int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
+         441 if (idxE < 0) { Decir("E2-FALLO: la estrella no nació"); _fase = 9; return; }
+         442 _estrellaE2 = Main.projectile[idxE];
+         443 Decir("E2-INVOCACIÓN: estrella al 0 whoAmI=" + idxE + " · tileCollide=" + Main.projectile[idxE].tileCollide
+── 40 · Content/Systems/DiagnosticoFestinSistema.cs:510 · «idxG» · HAY GUARDA
+         510 int idxG = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoGigante"),
+         514 if (idxG < 0) { Decir("E3-FALLO: la gigante no nació"); _fase = 9; return; }
+         515 _gigante = Main.projectile[idxG];
+         516 Decir("E3-INVOCACIÓN: la Gigante Roja nace (whoAmI=" + idxG + " · daño del frenesí=" +
+         517 Main.projectile[idxG].ai[1] + ") · muñeco 400.000 de vida a 160 px");
+── 41 · Content/Weapons/Cosmic/ApuestasStaffs.cs:71 · «halo» · HAY GUARDA
+          71 int halo = Projectile.NewProjectile(player.GetSource_FromThis(),
+          75 if (halo >= 0)
+          76 Main.projectile[halo].timeLeft = 60;
+── 42 · Content/Weapons/Cosmic/ApuestasStaffs.cs:91 · «idx» · HAY GUARDA
+          91 int idx = Projectile.NewProjectile(source, position, velocity, type, damage, knockback,
+          93 if (idx >= 0 && (perfecta || buena))
+          94 Main.projectile[idx].CritChance = 100;   // el crítico garantizado
+── 43 · Content/Weapons/Definitivas/BastonDeLaGiganteRoja.cs:58 · «idx» · HAY GUARDA
+          58 int idx = Projectile.NewProjectile(source, player.MountedCenter + rumbo * 60f, rumbo * 2f,
+          60 if (idx >= 0)
+          62 Main.projectile[idx].timeLeft = 3600;
+          63 Main.projectile[idx].netUpdate = true;
+── 44 · Content/Weapons/Definitivas/RenglonFinal.cs:236 · «renglon» · SIN GUARDA A LA VISTA
+         236 Projectile renglon = Projectile.NewProjectileDirect(
+         241 renglon.netUpdate = true;
+── 45 · Content/Weapons/GrimoireEternal.cs:1156 · «idxS» · HAY GUARDA
+        1156 int idxS = Projectile.NewProjectile(source, cuerpo, Vector2.Zero, tipoSombra, damage, knockback,
+        1158 if (idxS >= 0 && idxS < Main.maxProjectiles &&
+        1159 Main.projectile[idxS].ModProjectile is
+        1162 Main.projectile[idxS].timeLeft = vidaSombras;
+        1170 Main.projectile[idxS].netUpdate = true;
+── 46 · Content/Weapons/Investigaciones/MiradaDelEterno.cs:213 · «rayo» · SIN GUARDA A LA VISTA
+         213 Projectile rayo = Projectile.NewProjectileDirect(
+         218 rayo.netUpdate = true;
+── 47 · Content/Weapons/Sombras/SombraDeLaPagina.cs:109 · «idxP» · HAY GUARDA
+         109 int idxP = Projectile.NewProjectile(source, player.MountedCenter, rumbo * 14f, type, damage, knockback,
+         111 if (idxP >= 0 && idxP < Main.maxProjectiles && sombrasUsadas > 0)
+         112 Main.projectile[idxP].localAI[0] = sombrasUsadas;   // viajan con la mordida
+── 48 · Content/Weapons/TresCasas/ArmasTresCasas.cs:89 · «idx» · HAY GUARDA
+          89 int idx = Projectile.NewProjectile(source, ancla, Vector2.Zero,
+          92 if (idx >= 0) Main.projectile[idx].netUpdate = true;
