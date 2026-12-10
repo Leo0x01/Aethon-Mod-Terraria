@@ -329,6 +329,15 @@ namespace AethonArnes
             // conector es un NRE (ruido del arnés, no del mod)
             Netplay.Clients[0].Socket ??= new SocketFalso();
             Netplay.Clients[0].Id = 0;
+            // EL ALIADO CONECTADO (v6.217): el aliado (hueco 1) nace como un
+            // jugador conectado de verdad y el juego lo actualiza; el mod le
+            // manda sus ecos de red con ModPacket.Send(1), que usa
+            // Clients[1].Socket sin mirar si existe. Sin conector es un NRE
+            // dentro de tModLoader (ruido del arnés, no del mod: un cliente
+            // conectado de verdad trae su conector).
+            Netplay.Clients[1].Socket ??= new SocketFalso();
+            Netplay.Clients[1].Id = 1;
+            Registrar("red: el hueco 1 (el aliado) trae conector falso=" + (Netplay.Clients[1].Socket != null) + " · Id=" + Netplay.Clients[1].Id);
 
             _centro = new Vector2(Main.spawnTileX * 16f + 8f, Main.spawnTileY * 16f + 8f);
             // el JUGADOR FALSO (hueco 0): vivo, con mucha vida, sin defensa
@@ -1942,7 +1951,23 @@ namespace AethonArnes
                 //    arreglos vienen VACÍOS (FindBuffIndex lee buffType[n]
                 //    y muere si la lista no está llena) — se le regala el
                 //    ANCHO REAL que usa el juego (Player.maxBuffs) ──
+                // EL JUGADOR DE VERDAD (v6.217): el objeto que el arranque deja en
+                // cada hueco nace ANTES de cargar los mods y su buffImmune mide
+                // el largo original del juego (355), así que AddBuff con un buff
+                // del mod (el 373) revienta y el reparto, que está protegido,
+                // lo salta. Cuando un cliente se conecta de verdad el juego
+                // vuelve a crear el jugador del hueco (MessageBuffer.GetData y
+                // RemoteClient.Reset: Main.player[n] = new Player()); aquí se
+                // hace lo mismo, para medir al aliado de verdad.
                 Player aliado = Main.player[1];
+                if (aliado == null || aliado.buffImmune == null || aliado.buffImmune.Length < global::Terraria.ModLoader.BuffLoader.BuffCount)
+                {
+                    aliado = new Player();
+                    aliado.whoAmI = 1;
+                    Main.player[1] = aliado;
+                    Registrar("v6.217 · el aliado nace como un jugador conectado de verdad (new Player): buffImmune=" + aliado.buffImmune.Length
+                        + " casillas · buffs cargados=" + global::Terraria.ModLoader.BuffLoader.BuffCount);
+                }
                 aliado.active = true;
                 aliado.dead = false;
                 // LA VIDA DEL MILLÓN (como el muñeco): el modo montura pelea,

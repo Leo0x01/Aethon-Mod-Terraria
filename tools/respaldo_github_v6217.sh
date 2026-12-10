@@ -19,7 +19,9 @@ for f in "$S"/*6217*; do
   b=$(basename "$f")
   if [ -d "$f" ]; then mkdir -p "$R/tools/$b"; cp -r "$f/." "$R/tools/$b/"; else cp "$f" "$R/tools/$b"; fi
 done
-for b in publica_v6216.sh lee_api_v6216.py lee_reloj_tml.py sube_wip_v6215.sh clona_repo_v6210.sh restaura_entorno_v6209.sh arnes_v6210.sh; do
+# los de publicación y lanzamiento de los que derivan los de la v6.217, y los
+# lectores de la IL de tModLoader.dll (sus nombres no llevan el número de versión)
+for b in publica_v6216.sh lee_api_v6216.py lee_reloj_tml.py lee_arrays_tml.py lee_cuenta_ids_tml.py lee_token_tml.py lee_crea_jugadores_tml.py sube_wip_v6215.sh clona_repo_v6210.sh restaura_entorno_v6209.sh arnes_v6210.sh; do
   [ -f "$S/$b" ] && cp "$S/$b" "$R/tools/$b"
 done
 
@@ -44,6 +46,10 @@ todos son "todo o nada" y avisan si ya estaban aplicados):
 | `patch_arnes_v6217e.py` | el contador de IA y la prueba del hueco 0 |
 | `patch_arnes_v6217f.py` | los ganchos PreAI y PostAI: reloj, velocidad y distancia al puesto antes y después de la IA |
 | `patch_arnes_v6217g.py` | el reloj se presta en PreAI y se retira el relleno del hueco 0 |
+| `patch_arnes_v6217h.py` | el diagnóstico del aliado: número del buff, largos de los arreglos de buffs y condiciones del reparto |
+| `patch_arnes_v6217i.py` | el aliado nace como un jugador conectado de verdad; el testigo del hueco sin conectar; el veredicto del RC2 conoce la activación cortada por un cambio de fase |
+| `patch_arnes_v6217j.py` | el hueco del aliado trae conector de red (el mod le manda sus ecos de red) |
+| `patch_arnes_v6217k.py` | el testigo del hueco sin conectar es de solo lectura (la excepción a propósito ensuciaba el log del servidor) |
 
 **El reloj prestado.** En el servidor sin cabezas `Main.GlobalTimeWrappedHourly` se queda en 0
 (lo fija `Main.DoUpdate` cada tick desde `GameTime`, y ese bucle no corre en el arnés). Como la
@@ -54,8 +60,22 @@ de la IA del mod: prestado ahí, el primer ojo de cada tick entraba con el reloj
 quedaba clavado en su puesto (un hueco de la rueda que no era un fallo del mod). En una partida
 real el juego fija el reloj una vez por tick, antes de cualquier ojo.
 
-`tools/lee_reloj_tml.py` lee en la IL de `tModLoader.dll` quién escribe ese reloj (necesita
-`pip install dnfile dncil`).
+**El aliado del banco.** El objeto que el arranque deja en cada hueco de jugador nace ANTES de
+cargar los mods y su `buffImmune` mide el largo original del juego (355); el buff de la Presencia
+Estelar es el 373, así que `AddBuff` revienta y el reparto del mod (que está protegido contra
+eso) lo salta. Eso es lo que le pasa a un hueco sin conectar; cuando un cliente se conecta de
+verdad el juego vuelve a crear el jugador del hueco (`MessageBuffer.GetData` y
+`RemoteClient.Reset`: `Main.player[n] = new Player()`), y ese jugador ya trae el largo de los
+buffs del mod. Desde el parche i el banco hace lo mismo (por eso el aliado recibe la Presencia) y
+desde el parche j le pone conector de red, porque el juego pasa a actualizarlo y el mod le manda
+sus ecos con `ModPacket.Send(1)`.
+
+**Los lectores de la IL** (necesitan `pip install dnfile dncil`; solo leen `tModLoader.dll`):
+`tools/lee_reloj_tml.py` (quién escribe el reloj), `tools/lee_crea_jugadores_tml.py` (quién
+llama al constructor de `Player`), `tools/lee_arrays_tml.py` (el largo de `buffType` y
+`buffImmune`), `tools/lee_cuenta_ids_tml.py` (quién escribe `BuffID.Count`) y
+`tools/lee_token_tml.py` (un método con el dueño de cada token; `*` como tipo busca una
+instrucción en todo el ensamblado).
 
 **Tras un reinicio del sandbox** (borra `/home/z/my-project/arnes`):
 
@@ -91,7 +111,7 @@ fi
 
 git -C "$R" add -A -f "$DEST" "$R/tools"/*6217* \
   "$R/tools/publica_v6216.sh" "$R/tools/lee_api_v6216.py" "$R/tools/sube_wip_v6215.sh" \
-  "$R/tools/clona_repo_v6210.sh" "$R/tools/restaura_entorno_v6209.sh" "$R/tools/arnes_v6210.sh" 2>/dev/null
+  "$R/tools/clona_repo_v6210.sh" "$R/tools/restaura_entorno_v6209.sh" "$R/tools/arnes_v6210.sh" "$R"/tools/lee_*_tml.py 2>/dev/null
 echo "[respaldo] preparado en el clon:"
 git -C "$R" status --short | cut -c1-110 | head -40
 echo "[respaldo] $(git -C "$R" status --short | wc -l) rutas · evidencias: $(ls "$DEST/evidencias" | wc -l) archivos"

@@ -22,6 +22,7 @@ namespace AethonArnes
         private static int _rc2Total, _rc2PendienteAntes, _acDesde, _acFirmada, _acPendiente, _acNacidos, _acPaso, _rc2Bien, _rc2Dobles, _rc2SinDisparo, _rc2Ultimo = -100000, _rc2Separacion = int.MaxValue;
         private static readonly List<string> _rc2Acts = new(), _rc2Ojos = new(), _rc2Notas = new();
         private static readonly Dictionary<int, int> _rc2PorOjo = new();
+        private static int _acCumplidos, _acSuprimidos;
         private static int _relojMin = int.MaxValue, _relojMax, _relojLeido, _relojControl = -1, _relojRegenHasta = -1, _relojVisto, _desmonteVisto, _anillosVisto, _dash217, _dash217Visto;
         private static int _mbXMal, _mbTele, _mbGanchoError;
         private static float _mbY, _mbXAntes, _mbIzq, _mbDer, _mbCru;
@@ -42,7 +43,7 @@ namespace AethonArnes
             _desmontarEn = int.MaxValue;
             _rc2Listo = _rc2En20 = _rc2Cerrado = _vacioCerrado = _mbCerrado = false;
             _rc2Total = _rc2PendienteAntes = _acDesde = _acFirmada = _acPendiente = _acNacidos = _acPaso = _rc2Bien = _rc2Dobles = _rc2SinDisparo = 0;
-            _rc2Ultimo = -100000; _rc2Separacion = int.MaxValue;
+            _rc2Ultimo = -100000; _rc2Separacion = int.MaxValue; _acCumplidos = _acSuprimidos = 0;
             _rc2Acts.Clear(); _rc2Ojos.Clear(); _rc2Notas.Clear(); _rc2PorOjo.Clear();
             _relojMin = int.MaxValue; _relojMax = _relojLeido = _relojVisto = _desmonteVisto = _anillosVisto = _dash217 = _dash217Visto = 0;
             _relojControl = _relojRegenHasta = -1;
@@ -52,7 +53,7 @@ namespace AethonArnes
             for (int i = 0; i < 5; i++) { _vacioIdx[i] = -1; _vacioMarcado[i] = _vacioVivos[i] = 0; _vacioRed[i] = false; }
             _ojoAngAntes = null; _ojoTicks = _ojoN = 0; _ojoHuecoSuma = _ojoHuecoMax = _ojoRadio = _ojoRot = _ojoRadioMedio = 0f;
             _ojoRelojInicio = _ojoRelojFin = 0f;
-            _mbManaTrasGirar = _mbManaTrasDiagonal = -1; _presTestigo = -1; _presMuertes = _npcVivos = _npcConBuff = _aliadoVivos = _aliadoConBuff = _presVisto = _aliadoApagado = 0;
+            _mbManaTrasGirar = _mbManaTrasDiagonal = -1; _aliadoLeido = 0; _presTestigo = -1; _presMuertes = _npcVivos = _npcConBuff = _aliadoVivos = _aliadoConBuff = _presVisto = _aliadoApagado = 0;
             _orbitaAntes = null; _orbitaReloj = 0f; _relojNatural217 = -1f; Array.Clear(_aiOjos, 0, _aiOjos.Length);
             Array.Clear(_preIaNatural, 0, _preIaNatural.Length); Array.Clear(_preIaReloj, 0, _preIaReloj.Length);
             Array.Clear(_postIaReloj, 0, _postIaReloj.Length); Array.Clear(_postIaV, 0, _postIaV.Length); Array.Clear(_postIaDist, 0, _postIaDist.Length);
@@ -138,14 +139,24 @@ namespace AethonArnes
                     _rc2En20 = true; _acDesde = _tick; _acNacidos = 0; _acPaso = -1;
                     _acFirmada = Lee217(sellado, "_mSentenciaYaFirmada", 0);
                     _acPendiente = Lee217(sellado, "_mSentenciaPendiente", 0);
+                    _acCumplidos = Lee217(sellado, "RC2Cumplidos", 0);
                 }
                 else if (!en20 && _rc2En20)
                 {
                     _rc2En20 = false;
+                    // SIN disparo hay tres motivos legítimos: el umbral ya había
+                    // firmado al entrar, otro disparo del dios acaba de nacer (la
+                    // ley lo cumple sin disparar) o un cambio de fase cortó el
+                    // ataque antes de su paso 20 (que llega a los ~20 t).
+                    _acSuprimidos = Lee217(sellado, "RC2Cumplidos", 0) - _acCumplidos;
+                    string sinDisparo = _acFirmada != 0 ? "el umbral ya había firmado"
+                        : (_acSuprimidos > 0 ? "otro disparo del dios acababa de nacer (cumplido sin disparar)"
+                        : (_tick - _acDesde < 30 ? "cortada por un cambio de fase a los " + (_tick - _acDesde) + " t, antes del paso 20" : "SIN MOTIVO"));
                     if (_acNacidos > 1) _rc2Dobles++;
-                    else if (_acNacidos == 1) _rc2Bien++;
-                    else if (_acFirmada != 0) _rc2Bien++; else _rc2SinDisparo++;
-                    _rc2Acts.Add("  ataque 20: t " + _acDesde + "→" + _tick + " (" + (_tick - _acDesde) + " t) · al entrar firmada=" + _acFirmada + " pendiente=" + _acPendiente + " · RC2 nacidos=" + _acNacidos + " · el disparo en el paso=" + _acPaso);
+                    else if (_acNacidos == 1 || !sinDisparo.Equals("SIN MOTIVO")) _rc2Bien++;
+                    else _rc2SinDisparo++;
+                    _rc2Acts.Add("  ataque 20: t " + _acDesde + "→" + _tick + " (" + (_tick - _acDesde) + " t) · al entrar firmada=" + _acFirmada + " pendiente=" + _acPendiente + " · RC2 nacidos=" + _acNacidos + " · el disparo en el paso=" + _acPaso
+                        + (_acNacidos == 0 ? " · sin disparo: " + sinDisparo : ""));
                 }
                 int pendiente = Lee217(sellado, "_mSentenciaPendiente", 0);
                 if (pendiente != _rc2PendienteAntes)
@@ -164,7 +175,7 @@ namespace AethonArnes
             int cumplidos = -1;
             if (_idxJefe >= 0 && _idxJefe < Main.maxNPCs && Main.npc[_idxJefe] != null && Main.npc[_idxJefe].active && Main.npc[_idxJefe].ModNPC is AethonSellado diosVivo)
                 cumplidos = Lee217(diosVivo, "RC2Cumplidos", -1);
-            Registrar("v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=" + _rc2Acts.Count + " · bien (UN disparo, o ninguno si el umbral ya firmó)=" + _rc2Bien + " · con 2 o más=" + _rc2Dobles + " · sin disparo=" + _rc2SinDisparo + " · RC2 del CUERPO del dios=" + _rc2Total + " · RC2 de los ojos de la Ira=" + ojosDisparos + " · separación mínima entre dos disparos (cuerpo u ojos)=" + (_rc2Separacion == int.MaxValue ? "—" : "" + _rc2Separacion + " t (la ley pide 90 o más)") + " · disparos que NO nacieron porque otro del dios acababa de salir=" + cumplidos + " · ojos de la Ira que dispararon=" + ojos + " (con UN disparo: " + ojosBien + ") · contador instalado=" + _rc2Listo);
+            Registrar("v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=" + _rc2Acts.Count + " · bien (UN disparo; o ninguno si el umbral ya firmó, si otro disparo del dios acaba de nacer o si un cambio de fase cortó el ataque)=" + _rc2Bien + " · con 2 o más=" + _rc2Dobles + " · sin disparo=" + _rc2SinDisparo + " · RC2 del CUERPO del dios=" + _rc2Total + " · RC2 de los ojos de la Ira=" + ojosDisparos + " · separación mínima entre dos disparos (cuerpo u ojos)=" + (_rc2Separacion == int.MaxValue ? "—" : "" + _rc2Separacion + " t (la ley pide 90 o más)") + " · disparos que NO nacieron porque otro del dios acababa de salir=" + cumplidos + " · ojos de la Ira que dispararon=" + ojos + " (con UN disparo: " + ojosBien + ") · contador instalado=" + _rc2Listo);
             foreach (string l in _rc2Acts) Registrar(l);
             foreach (string l in _rc2Notas) Registrar(l);
             foreach (string l in _rc2Ojos) Registrar(l);
@@ -214,6 +225,7 @@ namespace AethonArnes
             }
             if (_anillosVisto == 0 && t >= 120) { _anillosVisto = t; SondaAnillosV6217(p); }
             PresenciaV6217(p, t);
+            DiagnosticoDelAliado217(p, t);
             if (_dash217 > 0 && _dash217Visto == 0 && t >= _dash217 + 60)
             {
                 _dash217Visto = t;
@@ -271,6 +283,42 @@ namespace AethonArnes
                 _npcVivos++;
                 if (TieneElBuff217(n.buffType, n.buffTime, _presenciaBuff)) _npcConBuff++;
             }
+        }
+
+        private static int _aliadoLeido;
+
+        private static void DiagnosticoDelAliado217(Player p, int t)
+        {
+            if (_aliadoLeido != 0 || t < 300 || _presenciaJugador < 0 || _presenciaBuff <= 0) return;
+            _aliadoLeido = t;
+            Player aliado = Main.player[_presenciaJugador];
+            if (aliado == null) return;
+            string Largo(int[] a) => a == null ? "nulo" : "" + a.Length;
+            string LargoB(bool[] a) => a == null ? "nulo" : "" + a.Length;
+            var mp = p.GetModPlayer<global::AethonMod.Content.Mounts.AndarEstelarPlayer>();
+            Registrar("v6.217 · DIAGNÓSTICO DEL ALIADO t=" + t + " · buff de la Presencia=" + _presenciaBuff
+                + " · BuffID.Count=" + BuffID.Count + " · hueco del aliado=" + _presenciaJugador + " · hueco del jinete=" + p.whoAmI
+                + " · el jinete reparte: Andando=" + mp.Andando + " montado=" + (p.mount.Active && p.mount.Type == ModContent.MountType<global::AethonMod.Content.Mounts.AndarEstelarMount>())
+                + " red=" + Main.netMode
+                + " · JINETE: buffType=" + Largo(p.buffType) + " buffTime=" + Largo(p.buffTime) + " buffImmune=" + LargoB(p.buffImmune)
+                + " · ALIADO: buffType=" + Largo(aliado.buffType) + " buffTime=" + Largo(aliado.buffTime) + " buffImmune=" + LargoB(aliado.buffImmune)
+                + " · las condiciones del reparto sobre el aliado: es el jinete=" + (_presenciaJugador == p.whoAmI)
+                + " activo=" + aliado.active + " muerto=" + aliado.dead
+                + " distancia=" + (int)Vector2.Distance(aliado.Center, p.Center) + " px (el tope es 1250)"
+                + " buffImmune más corto que el buff=" + (aliado.buffImmune == null || aliado.buffImmune.Length <= _presenciaBuff));
+            // EL TESTIGO DEL HUECO VIEJO: el objeto del arranque (hueco 2, sin
+            // conectar) y el mismo AddBuff que usa el reparto. Debe reventar:
+            // por eso el reparto solo llega a jugadores conectados de verdad.
+            // El aliado (hueco 1) ya nace como un jugador conectado.
+            // Solo lectura: provocar la excepción a propósito la dejaba en el
+            // log del servidor y el lanzador cuenta toda excepción del log.
+            Player viejo = Main.player[2];
+            int largoViejo = viejo?.buffImmune?.Length ?? -1;
+            Registrar("v6.217 · EL HUECO VIEJO (hueco 2, sin conectar): buffImmune=" + largoViejo + " casillas y el buff de la Presencia es el " + _presenciaBuff
+                + (largoViejo <= _presenciaBuff
+                    ? " → AddBuff reventaría (IndexOutOfRange): por eso el reparto del mod, que está protegido, lo salta"
+                    : " → el reparto del mod sí le llegaría")
+                + " · el aliado (hueco 1) trae el buff de la Presencia=" + TieneElBuff217(aliado.buffType, aliado.buffTime, _presenciaBuff));
         }
 
         private static bool TieneElBuff217(int[] tipos, int[] tiempos, int buff)
