@@ -1,0 +1,229 @@
+═══ 1. LOS HITOS «POR NIVEL»: ¿LOS MUESTRA ALGÚN SITIO? ═══
+   «HitoPieza»: 8 apariciones fuera de los archivos de texto
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3037  HitoPieza1: ✦ NIVEL 200 — LA FORMA ETERNA SE CONSTRUYE: LA BRASA DEL ECLIPSE entra al panteón.
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3038  HitoPieza2: ✦ NIVEL 300 — pieza 2/8: EL ANILLO RÚNICO DORSAL.
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3039  HitoPieza3: ✦ NIVEL 400 — pieza 3/8: EL SELLO DEL GÉNESIS.
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3040  HitoPieza4: ✦ NIVEL 500 — pieza 4/8: LOS ANILLOS DEL SOL RÚNICO.
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3041  HitoPieza5: ✦ NIVEL 600 — pieza 5/8: EL BRILLO DE LOS SOLES RÚNICOS.
+   «HitoManifestacion»: 1 apariciones fuera de los archivos de texto
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3045  HitoManifestacion: ✦✦ NIVEL 1000 — LA FORMA ETERNA SE MANIFIESTA ✦✦
+   «HitoMaximo»: 2 apariciones fuera de los archivos de texto
+       AethonMod/Localization/es-ES_Mods.AethonMod.hjson:3036  HitoMaximo: ✧✧ ¡DESPERTAR 100: LA IRA DE UN SER EXTERIOR + TODO el daño de invocación del escuadrón +30 %! La cima completa: Aethon ×1, Moon Lord ×10 y Emperatriz ×5 paga
+       AethonMod/Content/Systems/DespertarGrimorio.cs:1351  case 100: return "Mods.AethonMod.Despertar.HitoMaximo";
+   «HitoEscuadron»: 0 apariciones fuera de los archivos de texto
+   «Despertar.Hito»: 13 apariciones fuera de los archivos de texto
+       AethonMod/Content/Systems/DespertarGrimorio.cs:1339  case 10: return "Mods.AethonMod.Despertar.HitoMejora1";
+       AethonMod/Content/Systems/DespertarGrimorio.cs:1340  case 15: return "Mods.AethonMod.Despertar.HitoSol";
+       AethonMod/Content/Systems/DespertarGrimorio.cs:1341  case 20: return "Mods.AethonMod.Despertar.HitoMascota";
+       AethonMod/Content/Systems/DespertarGrimorio.cs:1342  case 30: return "Mods.AethonMod.Despertar.HitoAgujeros";
+       AethonMod/Content/Systems/DespertarGrimorio.cs:1343  case 40: return "Mods.AethonMod.Despertar.HitoMejora2";
+   las claves Hito* del bloque Despertar (es-MX) y si alguna aparece en el código:
+     HitoMejora1            usada en código: True
+     HitoSol                usada en código: True
+     HitoMascota            usada en código: True
+     HitoAgujeros           usada en código: True
+     HitoMejora2            usada en código: True
+     HitoSol2               usada en código: True
+     HitoAscendidos         usada en código: True
+     HitoMejora3            usada en código: True
+     HitoSol3               usada en código: True
+     HitoMejora4            usada en código: True
+     HitoAgujeros2          usada en código: True
+     HitoSupremo            usada en código: True
+     HitoMaximo             usada en código: True
+     HitoPieza1             usada en código: True
+     HitoPieza2             usada en código: True
+     HitoPieza3             usada en código: True
+     HitoPieza4             usada en código: True
+     HitoPieza5             usada en código: True
+     HitoPieza6             usada en código: True
+     HitoPieza7             usada en código: True
+     HitoPieza8             usada en código: True
+     HitoManifestacion      usada en código: True
+     HitoTitulo             usada en código: True
+
+═══ 2. LA VENTANA DEL CIELO: ¿CUÁNTOS PELDAÑOS DIBUJA? ═══
+     CieloDespiertoUI.cs:30  //   · LA ESCALERA (derecha, con rueda del ratón): los CIEN peldaños,
+     CieloDespiertoUI.cs:32  //     arma del peldaño (con sus sprites y «¿la llevas en la bolsa?»),
+     CieloDespiertoUI.cs:33  //     la alternativa mineral, las esencias y el dinero del peldaño
+     CieloDespiertoUI.cs:80  private static readonly Color TintaDorado = new(255, 215, 120);
+     CieloDespiertoUI.cs:81  private static readonly Color TintaVerde = new(120, 235, 150);
+     CieloDespiertoUI.cs:82  private static readonly Color TintaRojo = new(255, 120, 120);
+     CieloDespiertoUI.cs:84  private static readonly Color TintaApagado = new(120, 120, 140);
+     CieloDespiertoUI.cs:118  Systems.DespertarGrimorio.NivelMax);
+     CieloDespiertoUI.cs:145  // llegar a 120 y actualizarse siempre en caso de que
+     CieloDespiertoUI.cs:147  // futuro»): {1} = NivelMax — nunca más un 100 duro.
+     CieloDespiertoUI.cs:149  despertar, Content.Systems.DespertarGrimorio.NivelMax);
+     CieloDespiertoUI.cs:213  /// <summary>EL DINERO COMPACTO (para la línea del peldaño vivo): el
+     CieloDespiertoUI.cs:292  //  EL PANEL DERECHO — LA ESCALERA (los CIEN peldaños, con rueda)
+     CieloDespiertoUI.cs:302  string titular = Language.GetTextValue(Clave("CieloLaEscalera"));
+     CieloDespiertoUI.cs:339  // === LAS FILAS (los CIEN peldaños) ===
+     CieloDespiertoUI.cs:341  // v6.86 — la escalera ahora son CIEN peldaños (antes 50).
+     CieloDespiertoUI.cs:342  float altoTotal = Systems.DespertarGrimorio.NivelMax * paso;
+     CieloDespiertoUI.cs:348  for (int n = 1; n <= Systems.DespertarGrimorio.NivelMax; n++)
+     CieloDespiertoUI.cs:355  bool vivo = n == siguiente && despertar < Systems.DespertarGrimorio.NivelMax;
+     CieloDespiertoUI.cs:356  DibujarPeldano(sb, pixel, panel, clip, fy, paso, yo, alma, n, completado, vivo, despertar);
+     CieloDespiertoUI.cs:369  RasterizerState.CullCounterClockwise, null, Main.UIScaleMatrix);
+     CieloDespiertoUI.cs:386  private static void DibujarPeldano(SpriteBatch sb, Texture2D pixel,
+   -- los comentarios de cabecera
+     14  // ======================================================================
+     15  //  v6.67 — EL CIELO DEL DESPERTAR: LA VENTANA DE MISIONES (la letra
+     16  //  del usuario: «necesitamos crear alguna interfaz nueva para algun
+     17  //  item o algo asi que tenga una ventana nueva donde aparezca un
+     18  //  checklist con todos los requisitos para el despertar, y que estos
+     19  //  sean dados como una mision, por ejemplo matar todos los jefes
+     20  //  necesarios con un checlist que lo marque […] y tambien con las
+     21  //  armas que necesita el grimorio para despertar o lingotes, asi el
+     22  //  jugador puede ir completando los requisitos de cualquier nivel de
+     23  //  despertar aunque no este ahi»).
+     24  //
+     25  //  LA VENTANA (la abre EL OJO DEL CIELO — el ítem de la textura del
+     26  //  cielo): dos paneles que son UNA LISTA DE MISIONES viva:
+     27  //   · LA CAZA (izquierda): los 17 jefes del camino, con SU nivel y
+     28  //     su estado — CAÍDO (dorado: la bandera del mundo o el registro
+     29  //     del cazador: crédito retroactivo DE VERDAD) o pendiente.
+     30  //   · LA ESCALERA (derecha, con rueda del ratón): los CIEN peldaños,
+     31  //     cada uno con TODOS sus requisitos — el jefe de su puerta, el
+     32  //     arma del peldaño (con sus sprites y «¿la llevas en la bolsa?»),
+     33  //     la alternativa mineral, las esencias y el dinero del peldaño
+     34  //     VIVO (con los contadores de la mesa en tiempo real), el hito
+     35  //     que abre o el micropoder que entrega.
+     36  //
+     37  //  TODO es lectura: la ventana no toca al mundo (pura pantalla de
+     38  //  cliente — el patrón BarraConjuro de la casa).
+     39  // ======================================================================
+     42  // === EL ESTADO (cliente puro) ===
+     47  /// <summary>¿EL CIELO está abierto?</summary>
+     50  /// <summary>EL CIELO SE ABRE (o se cierra — lo llama el Ojo del Cielo).</summary>
+
+═══ 3. EL JEFE: ¿CUÁNTOS OJOS ORBITAN? ═══
+     AethonMod/Content/NPCs/AethonSellado.cs:23  //  de animar correctamente su ojo y sus once ojos […] no toques nada
+     AethonMod/Content/NPCs/AethonSellado.cs:26  //  ademas que sus once ojos esten rodeandolos bien animados con su
+     AethonMod/Content/NPCs/AethonSellado.cs:44  //  LA CORONA DE LOS ONCE OJOS: once ojos LO RODEAN (una órbita
+     AethonMod/Content/NPCs/AethonSellado.cs:115  //  · CoroDeLosOnce · 2/3 · 36/30 · propio (ojo-minion + 0,60 el
+     AethonMod/Content/NPCs/AethonSellado.cs:154  CoroDeLosOnce,        // existente: el coro + la luz canónica (v6.180)
+     AethonMod/Content/NPCs/AethonSellado.cs:177  private const int OJOS = 11;        // los once ojos (la letra)
+     AethonMod/Content/NPCs/AethonSellado.cs:285  //            de los once responde a la gigante — el test.
+     AethonMod/Content/NPCs/AethonSellado.cs:318  //     TotalHP (Normal 9,6 M · Experto 11 M · Venganza 12 M ·
+     AethonMod/Content/NPCs/AethonSellado.cs:910  //  los once ojos) — todas PEGADAS al dios mientras se llenan (90 t);
+     AethonMod/Content/NPCs/AethonSellado.cs:1020  //  LA GEOMETRÍA DE LA CORONA (los once ojos alrededor)
+     AethonMod/Content/NPCs/AethonSellado.cs:1100  int semilla = (int)(VFXCore.Hash01(NPC.whoAmI, 7, 11) * 8f);
+     AethonMod/Content/NPCs/AethonSellado.cs:1319  // LA MISMA proporción: 32 × 0,2773 × 1,30 ≈ 11,6 px — el
+     AethonMod/Content/NPCs/AethonSellado.cs:1416  float h1 = VFXCore.Hash01(semilla, k, 11);
+     AethonMod/Content/NPCs/AethonSellado.cs:1542  //  dios — se hincha, los once ojos de su corona convergen hacia él
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:31  //   · TRES ATAQUES NUEVOS (15 · 16 · 17): LA PÁGINA GIRATORIA, EL PORTAL
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:52  //     los 3 ojos-esbirro → las 5 embestidas → el anillo que barre un
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:76  //  11  TELEPORT + DASH      desaparece y embiste, con rastro de letras
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:82  //  17  HIJAS DE LA CORONA   3/4/5 estrellas de runas nacen de los ojos del dios, buscan y estallan
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:136  private const byte A_TELEPORT_DASH = 11;
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:142  private const byte A_HIJAS_DE_LA_CORONA = 17;  // v6.203
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:246  private const float VELOCIDAD_MAX = 17.5f;   // el jugador con botas ~21-24 px/t: SIEMPRE más rápido
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:266  //    (11.000.000+10.000.000)×2,66 = 55.860.000 · zenit
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:1307  NPC.velocity = rumbo * 17.5f;
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:1336  // a 55 px/t — FlotarHacia la acota a 17,5: el jugador puede
+     AethonMod/Content/NPCs/AethonSelladoMotorDivino.cs:1647  // a lo sumo a VELOCIDAD_MAX (17,5) — vuelve, no teletransporta.
+
+═══ 4. EL ARCHIVO en-US: MEDIDA ROBUSTA ═══
+   es-MX: 3777 líneas con texto · 3058 con letras · 1426 con letras españolas (á é í ó ú ñ ¿ ¡) = 46.6 %
+   en-US: 3964 líneas con texto · 3260 con letras · 1018 con letras españolas (á é í ó ú ñ ¿ ¡) = 31.2 %
+   líneas idénticas en la misma fila de ambos archivos: 18 de 4650 filas de es-MX
+   ¿el archivo en-US declara español en algún sitio?
+     en-US:2  // con EL MISMO TEXTO ESPAÑOL. tModLoader cae al en-US cuando la cultura
+     en-US:5  // «Grimorio · Nv X»). NO es un idioma del mod — es el mismo español
+     en-US:130  Busca en todo el inventario.
+     en-US:142  Todo lo que muera en la oleada k paga XP ×(k+1); la especial, ×15.
+     en-US:252  golpe, la carne que fluye, TODO dibujado por el motor.
+     en-US:295  «No todo lo que un libro recuerda cabe en sus páginas.
+     en-US:424  Todo lo que cruzan queda ELECTRIFICADO.
+     en-US:443  Los cuatro bastones que empezaron todo.
+     en-US:558  3 s de carga → EL HAZ CONTINUO carmesí-ámbar que perfora TODO.
+     en-US:1011  El rayo de Terraria de verdad y todo el arsenal eléctrico.
+     en-US:1028  todo), LA MORDIDA (el glotón que mastica a mordidas de
+     en-US:1163  la onda viaja al borde y TODO lo de dentro recibe el corte.
+     en-US:1198  todo enemigo dentro del polígono recibe ×2.2 por estrella.
+     en-US:1270  La enana negra: lo que queda cuando todo se apaga.
+     en-US:1364  Corrompe a todo enemigo dentro del círculo.
+     en-US:1405  Quema a todo enemigo dentro del corazón.
+     en-US:1435  Atraviesa todo lo que toca y gira hacia el enemigo más cercano.
+     en-US:1447  Todo orbe quema al que toca: sol ×1.0, planetas ×0.7, lunas ×0.5.
+     en-US:1478  La cabeza atraviesa todo · la espina quema ×0.4 · una sierpe a la vez.
+     en-US:1661  Golpea todo lo que toca (90×90) · cada impacto sucesivo pesa menos.
+     en-US:1718  todo lo que la cruza sangra, y los proyectiles enemigos que la tocan
+     en-US:1959  distorsión, bloom y glow, TODO por código.
+     en-US:2022  CÓMELA (clic): +0,1% de daño PERMANENTE a todo lo que hagas,
+     en-US:2137  blanco-violeta. El conducto onírico: todo fundido, como mirar
+     en-US:2209  todo lo que toque (daño sostenido, 4 s). La tinta corre con
+     en-US:2278  TrioTodoDevuelto: "{0} weapons returned to your inventory."
+     en-US:2300  y de ahí en adelante TODO lo que nazca de estudiar el arte
+     en-US:2555  KingSlime2: Un rey de gelatina: todo el reino en el cuerpo, ni un hueso en el trono. El grimorio lo bebe de un trago y eructa un trueno azul.
+     en-US:2559  EyeofCthulhu3: Cthulhu lo perdió todo menos la vista. El grimorio se queda la vista: ahora mira lo que TÚ miras, cuando quiere.
+     en-US:2567  BrainofCthulhu2: El cerebro carmesí pensó que podía con todo. El grimorio lo piensa por él ahora — y lo piensa HAMBRIENTO.
+     en-US:2575  WallofFlesh1: El muro que separaba los mundos arde hasta las cenizas. El grimorio traga su hambre antigua y DESPIERTA: desde hoy, todo lo que muera vale el doble.
+     en-US:2580  QueenSlime3: La reina saltarina se desinfla en confeti. El grimorio lo barre con la lengua — TODO, hasta el último confeti.
+     en-US:2606  MoonLord2: El Señor de la Luna suelta la última luz y todo se queda quieto. El grimorio cierra el menú: «banquete terminado — volveré a abrir al alba».
+     en-US:2612  //     «todos los dialogos del momento en el que el grimorio del eterno
+     en-US:2653  Juicio: LA OLEADA FINAL: TODOS LOS GUARDIANES A LA VEZ. El juicio del libro empieza…
+     en-US:2673  Arrojadiza1: Lanzar cosas… así empezó todo, ¿sabes?
+     en-US:2676  Arco1: ¿Un arco? Ya me comí arqueros mejores. Todos acabaron en una página.
+     en-US:2678  Arco3: Tensa esa cuerda todo lo que quieras. Yo ya estoy tenso.
+     en-US:2685  Infierno1: El grimorio tiene hambre… y aquí abajo todo sabe a azufre.
+     en-US:2719  Superficie2: Hierba, zombis y ojos nocturnos. Menú de todos los días.
+     en-US:2746  OleadaEspecial: EL JUICIO: los SEIS guardianes a la vez, ×15 en TODO. El festín final.
+     en-US:2923  Dormido6: …las Z se me acaban. Cuando se acaben del todo, abriré el ojo. Todavía no. Todavía… zZz.
+     en-US:2932  Mmm… el cielo te mandó un DOBLE caído — y todo lo caído me pertenece.
+     en-US:2945  DevoradoTooltip: Festín del portador: {0} esencias corruptas comidas (+{1}% de daño a TODO tu ataque)
+     en-US:2972  Voz2: Siento los anillos, portador. TODOS los anillos.
+     en-US:3024  MigracionPoder: ✦ El viejo poder devorado ({0} esencias) pasa a su portador: +{1}% de daño a TODO.
+     en-US:3034  EsenciaLigadaBolsa: ✧ El Grimorio del Eterno está EN LA BOLSA: el festín al 25% (sácalo a la mano para todo su poder)
+     en-US:3035  EsenciaLigadaNada: ✧ Sin el Grimorio del Eterno encima, el festín DUERME (en la mano: todo · en la bolsa: 25% · en cofre: nada)
+     en-US:3042  HitoMascota: ✧ ¡DESPERTAR 20: la mascota minigrimorio + TODO el daño de invocación del escuadrón +10 %!
+     en-US:3044  HitoMejora2: ✧ ¡DESPERTAR 40: la MEJORA 2 de los ojos + TODO el daño de invocación del escuadrón +15 %!
+     en-US:3046  HitoAscendidos: ✧ ¡DESPERTAR 60: los agujeros ASCENDIDOS + TODO el daño de invocación del escuadrón +20 %!
+     en-US:3049  HitoMejora4: ✧ ¡DESPERTAR 80: la MEJORA FINAL de los ojos + TODO el daño de invocación del escuadrón +25 %!
+     en-US:3052  HitoMaximo: ✧✧ ¡DESPERTAR 100: LA IRA DE UN SER EXTERIOR + TODO el daño de invocación del escuadrón +30 %! La cima completa: Aethon ×1, Moon Lord ×10 y Emperatriz ×5 pagadas en la puerta — EL HAZ resp
+     en-US:3065  CaminoMascota: la mascota + TODO el daño de invocación del escuadrón +10 %
+     en-US:3126  DanoGrimorio: +{0}% de daño a TODO el grimorio
+     en-US:3127  NotaFinal: (las armas y los materiales se CONSAGRAN en el Altar de la Consagración; las esencias y el dinero se comen SIN sello — solo déjalos caer. Todo se suelta ENFRENTE del jugador con el grimorio
+     en-US:3269  // raro») — TODO sobre HazLib, la librería de haces de la casa.
+     en-US:3322  AethonBoss1: AETHON. El grimorio mismo, digerido. Sabe a principio de todo… y a mí mismo.
+     en-US:3407  //     respetuoso, desconfianza, ternura triste y asombro: nadie dice «monstruo»; todos bajan la voz.
+     en-US:3470  Grimorio4: Ningún signo vital explica que tu vecindario amaneciera con el pulso sincronizado. Sesenta y uno. Todos. Sesenta y uno.
+     en-US:3531  GrimorioMenor1: El Grimorio Menor deshizo la costura de mi camisa favorita y la volvió a coser con hilo de tinta. La costura cuenta una historia: era la lista de todos los que usaron esa camisa. Yo so
+     en-US:3583  Mascota1: Jo, jo, jo... tu mascota desenvolvió los regalos ANTES de Navidad. Se llevó todo MENOS el carbón. ¿Quién rechaza el carbón? ¡Me cae bien!
+     en-US:3591  GrimorioMenor1: Jo, jo, jo… tu Grimorio Menor desenvolvió los regalos ANTES de Navidad. Se llevó todo menos el carbón. ¿Quién rechaza el carbón? ¡Me cae bien!
+     en-US:3592  GrimorioMenor2: Le pregunté al Menor qué quería de regalo. Abrió una páginita: mi lista, la de todos los regalos del mundo… con una estrellita al margen. La cerré. La cerré con llave.
+     en-US:3609  GrimorioMenor4: El Menor me siguió todo el día y mi sombrero de hongo quedó con forma de marcapáginas. Me cayó bien. Me cayó bien y me dio miedo, y en el bosque eso significa lo mismo.
+     en-US:3615  Mascota3: Se llevó volando mi jetpack de pruebas. Lo devolvió MEJORADO. Lo desmonté por despecho: acertaba en TODO. Lo monté igual. Vuela mejor. La odio y la adoro.
+     en-US:3628  Mascota1: Tu mascota se revolcó en mis tintes y deja huellitas de arcoíris por el TECHO. Ya no lavo nada: lo EXHIBO todo.
+     en-US:3635  Grimorio4: Teñí una banda del color de tus ojos. Amaneció color MIEL, y en la mesa la palabra «DULCE» en rojo. Yo vendí TODO mi rojo el mes pasado.
+     en-US:3637  GrimorioMenor2: El Menor se revolcó en mis tintes y dejó huellitas de tinta por el techo. Ya no lavo nada: lo exhibo todo. El tinte de arriba es el más pedido. ¿Quién pide el techo? La gente. La gente
+     en-US:3662  Grimorio1: Cerca del libro mis circuitos captan un susurro anterior al binario. Todo ceros. Y los ceros se van COMIENDO a los unos. Es una cuenta atrás, hermano.
+     en-US:3669  GrimorioMenor4: El Menor se conectó a mi puerto de diagnóstico y leyó TODO. Después me cerró la puerta del pecho con suavidad, como se cierra un libro que ya está leído. Eso fue ayer. Hoy no duermo.
+     en-US:3677  Grimorio1: Intenté pintar tu libro y salió un rectángulo negro. Pinté OTRA COSA: rectángulo negro. TODOS mis lienzos. Y el último... sigue HÚMEDO.
+     en-US:3692  Grimorio1: Los espíritus hablan de todo. De tu libro NO hablan: se quedan en silencio, mirando al suelo. Un muerto en silencio es un grito.
+     en-US:3721  Mascota4: ¡Todos piden «el peinado de la casa de la luz»! ¡Es CABELLO REVUELTO DE DORMIR! ¡Tu mascota duerme en todas las cabezas del pueblo y yo me hago de oro!
+     en-US:3722  Grimorio1: Desde que llegó el libro, todos los que se sientan en mi silla sueñan lo mismo: una página volteándose. Lenta. TODOS. Y yo anoche soñé la página con MI nombre. La corté en el sueño. Despert
+     en-US:3729  GrimorioMenor4: El Menor eligió el color del mes de mi salón: violeta de tinta. Tinte violeta no existe. Lo mezclé. EXISTE. El salón huele a página vieja y la fila llega a la esquina: todo el pueblo q
+     en-US:3734  Mascota2: ¡La cría me ayudó a pescar! Metió la colita, los peces se acercaron a mirar... ¡y los saqué TODOS! ¡Glu, glu!
+     en-US:3744  GrimorioMenor4: El Menor se sentó en mi caja de cebos y los gusanos se pusieron en fila. Los gusanos no se ponen en fila. Ese día se pusieron. Pesqué con respeto y devolví todo: el lago sabe quién man
+     en-US:3751  Mascota4: ¡Aprendió a servir cerveza SIN DERRAMAR! ¿Sabes cuántos escuderos he entrenado? ¡Y derraman TODOS! ¡La contrato, con mandil y sueldo!
+     en-US:3757  GrimorioMenor2: El Menor se posó en el barril de hidromiel y el hidromiel maduró UNA estación en una noche. La casa lo llama «el barril del Menor». El barril no da para todos: el barril da para el que
+     en-US:3778  Mascota1: ¡TU MASCOTA ES MI PÁGINA FAVORITA DEL BESTIARIO! ¡Le hice solapa, brillo, TODO! ¡Y se meció al verse! ¿Sabes lo que es que tu bestiario te QUIERA? ¡Lloré!
+     en-US:3783  Grimorio2: La página del animal perfecto llevaba años y años sin dejarse escribir. Anoche amaneció ESCRITA, con mi letra. Dice: «lo vimos todos, y todos lo olvidamos». ¿Quiénes son TODOS?
+     en-US:3795  Mascota3: ¡Tu cría me trajo una flor del jardín REAL! ¿Cómo entró? ¿Cómo la cortó? ¡Y replantó el esqueje de lado, con las raíces mirando a la luna! ¡Su cortesía tiene MÉTODO!
+     en-US:3797  Grimorio1: Yo saludo a todos. Traté de saludar a tu libro: se INCLINÓ. Lenta, profunda, exacta. Conozco esas reverencias: son de las cortes VIEJAS. Ese libro recuerda los modales de cuando se inclinab
+     en-US:3798  Grimorio2: Un príncipe me dijo: «todo reino tiene una deuda, y toda deuda un cobrador». Tu libro no es un reino: es el COBRADOR. Anoche sonó la aldaba de mi puerta, tres veces, como pidiendo audiencia
+     en-US:3800  Grimorio4: Papá me enseñó a oír lo que la gente no dice. Y este pueblo no dice NADA: sonríe con los dientes apretados y mira al suelo cuando pasas con ese libro. Y anoche, con la ventana abierta, oí a
+     en-US:3809  Mascota2: Tu mascota es el alma del barrio: saluda, juega... y roba un pan. UN PAN ENTERO, flotando, con su dueño detrás pidiendo perdón. El pan nunca apareció. El perdón lo dio todo el pueblo.
+     en-US:3813  Grimorio2: ¿Te has fijado en que ya nadie sueña? Pregúntale a alguien qué soñó: te mirará con una sonrisita y dirá «nada». Todos sueñan «nada» desde que llegaste con ese libro. Yo soñaba. Era buena so
+     en-US:3825  Merchant: Antes de hablar de precios: el Grimorio Menor me debe CINCO monedas en concepto de mordiscos. Nada personal. Aquí se cobra todo.
+     en-US:3840  Painter: El Grimorio Menor cruzó mi estudio y mis lienzos amanecieron con dientecitos de tinta. Es arte. Arte MOLESTO. ¡Que se inscriba de musa, como todo el mundo!
+     en-US:3848  Princess: Como princesa debo ser amable, así que lo digo con cariño: controla a tu Grimorio Menor, ¿sí? ¡Porfa! Dicho con TODO el afecto diplomático disponible. ¡Que es mucho!
+     en-US:3958  LoreIntro: — Grimorio del Eterno, susurrado durante la onceava noche de hambre Todo portador se hace, tarde o temprano, la misma pregunta.
+     en-US:3972  LoreIII_ElGrimoriodelEter: El arma principal es la forma sellada del dios: la cúspide de la magia no porque conozca todos los hechizos, sino porque todos los hechizos son migas caídas de su mesa —frag
+     en-US:3978  LoreIV_Elaburrimientoyla: El aburrimiento de Aethon no es tristeza: es saturación, el estado de un paladar que ya probó todo lo que el vacío tiene en carta. Un dios aburrido no se entristece —se apaga
+     en-US:4223  TrioDesequiparTodo: Unequip all
+     en-US:4243  ResetHecho: ✦ El árbol vuelve a su semilla: todos los puntos devueltos.
+     en-US:4246  Desc0: El ancla del árbol — siempre viva, siempre gratis. Todo crece desde aquí.
+     en-US:4248  Desc1: +8% de daño (todo tipo) por nivel.
+FIN

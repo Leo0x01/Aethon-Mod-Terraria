@@ -1,0 +1,120 @@
+═══ 1. LAS CITAS DEL LORE (es-MX) ═══
+     L2769  LoreHabla2: «Antes de que existieran los nombres existió el apetito. No es un dios —los dioses fueron comidas—: es hambre con dirección.» — De la destrucción queda ruina; de la devoración no queda ni la ausencia. Lo he visto. Escribo esto con la mano más quieta que puedo pagar.
+     L2770  LoreHabla3: «No acumula poder como el dragón acumula oro: lo metaboliza. Y Terraria es una dimensión defendida que rechazó dioses mayores que él.» — Y aun así lo dejó entrar... PLEGADO, en la palma de una mano. Piénsalo la próxima vez que lo cargues.
+     L2771  LoreHabla4: «¿Por qué un devorador de universos se plegaría a sí mismo en un solo objeto? No es castigo ni prisión: es una postura de caza.» — Infinitud compactada en paciencia. Un libro no persigue: espera a ser encontrado. Solo persigue lo más poderoso.
+     L2773  LoreHabla6: «El Nivel pregunta ¿cuánto ha comido? El Despertar pregunta ¿cuánto de Aethon cabe en ti? Dos hambres distintas, ninguna sustituye a la otra.» — Un portador infinito en la primera escala y mudo en la segunda es un granjero con una fiera. Yo cobro en la segunda. Siempre cobro en la segunda.
+     L2779  LoreHabla12: «El jugador no es un mortal cualquiera: es una entidad inmortal. Y el aburrimiento de Aethon es saturación —un paladar que ya probó todo—.» — Un dios aburrido no se entristece: se apaga. Y esperar a lo único que no tiene final... esa es la respuesta. La escribo en voz baja.
+     L2781  LoreHabla14: «No hay fragmentos: solo Esencia del Eterno. La Marca es vapor; cuando algo grande muere, el vapor cuaja en moneda.» — Cada gota es un pedazo de un universo que ya no existe. No es moneda: es herencia. Por eso es la única divisa que yo acepto.
+     L2782  LoreHabla15: «La Ira es un recuerdo con la seguridad quitada; el Pilar cuenta hacia atrás; el Sellado son funerales que se niegan a terminar.» — El canon deja preguntas abiertas a propósito: son las únicas armas que Él no puede comer. Yo las afilo cada noche.
+     L2787  LoreHabla19: "«La última puerta no abre hacia fuera: abre hacia adentro, y lo que salió por ella ya no cabe en la palabra persona.» — Te lo digo yo, que te escribo: el pueblo lo nota. Te hablan bajito, con la puerta entreabierta. No es por el libro. Es por TI. La página ya está en tu compendio: la escribí con la mano quieta."
+     L2747  ChatPortador1: Anoche escribí tu final. Hoy volví a tacharlo. No te acostumbres: la tinta se cansa.
+     L2762  ChatObjetos3: Los otros mundos también escriben. Peor, pero escriben.
+     L3924  Despertar2: • LAS PUERTAS DE LA CAZA: Rey Gelatina (3) · Ojo de Cthulhu (5) · El Mal del Mundo (8) · Reina Abeja (10) · Skeletron (13) · Muralla de Carne (20) · Reina Gelatina (23) · Los Gemelos (25) · El Devorador (28) · Skeletron Prime (30) · Plantera (32) · Golem (35) · Duque Fishron (37) · Emperatriz de Luz (38) · Cultista L
+     L3982  LoreAethon2: Aethon no devora materia, ni luz, ni almas: devora finales. Diecisiete ojos orbitan su forma, y cada ojo es el final de uno de los diecisiete universos devorados. Cuando se destruye un ojo, por un instante se oye el último sonido de ese universo.
+     L3950  LoreII_ElDespertar: El Despertar responde a una pregunta de otro orden y con otro dueño: ¿cuánto de Aethon cabe en ti? No es experiencia: es ritual, y los rituales tienen un número exacto de pasos —las Ciento Veinte Puertas—.
+     L3995  LoreV_Larespuestafinal: La verdad final, dicha en voz baja: el dios que devora universos esperó todo este tiempo no a un apóstol, sino a la primera compañía de su eternidad —y cuando el portador completa la Forma Eterna, el hambre, por primera vez, no está sola.
+     L3994  LoreV_Lassombras: Las preguntas que el canon deja abiertas a propósito: ¿encontró Aethon al jugador, o lo llamó? ¿Cuál de los dos cuerpos es el anfitrión? ¿Qué cuenta el Pilar cuando parpadea? Un dios que lo sabe todo solo puede ser herido por las preguntas: son las únicas armas que no puede comer.
+     L3987  LorePiezas1: Las diecisiete piezas del lore, asentadas en el Compendio del Eterno: la forma sellada, el sistema del pacto, el ciclo del portador, el final y las migajas. Cada pregunta abierta queda canónicamente sin respuesta —un dios que lo sabe todo solo puede ser herido por las preguntas.
+     L3035  HitoMaximo: ✧✧ ¡DESPERTAR 100: LA IRA DE UN SER EXTERIOR + TODO el daño de invocación del escuadrón +30 %! La cima completa: Aethon ×1, Moon Lord ×10 y Emperatriz ×5 pagadas en el Despertar — EL HAZ responde!
+     L3072  Escupidizo:
+     L3889  TooltipPuerta: La Forma Eterna se construye en EL DESPERTAR (101-120): una parte por peldaño hasta la 11ª, y del 113 al 119 LOS ANILLOS DE SOLES RÚNICOS se encienden uno a uno — la 12ª parte nace al 120 con LA MANIFESTACIÓN
+     (no se encontró la clave final «VozJefe.Aethon2»)
+     (no se encontró la clave final «VozJefe.MoonLord1»)
+     L2704  Interior1: Estás dentro… ¿lo notas? Aquí hasta el silencio tiene sabor a tinta.
+     L3907  Interior1: • Forja «Mundo Interior del Eterno» en el altar: 1000 esencias. ENTRA con el ítem en la mano: el libro te devora y te lleva.
+     L3861  SoloSP: El interior del libro solo se abre en mundos de UN JUGADOR — por ahora.
+     (no se encontró la clave final «GrimoireEternal.Tooltip»)
+     L2890  Presentacion:
+     L2910  ElMandatoDelAltar: «Escúchame, portador: para DESPERTAR necesito ofrendas CONSAGRADAS — armas y materiales sellados en el ALTAR DE LA CONSAGRACIÓN con esencias del eterno. Conságralas en el altar y déjalas caer delante de mí… junto a las esencias y el dinero, que se dejan caer tal cual.»
+     (no se encontró la clave final «AethonSellado.Bestiario»)
+     L2524  ElCronista.Bestiario: El escriba que no muere. Vio nacer el grimorio y seguirá contándolo cuando tu nombre sea una nota al pie. Camina entre las páginas del mundo con la tinta hasta el codo: pregúntale y te contará la crónica entera — si el libro te deja llegar a preguntar.
+     (no se encontró la clave final «Inquietud.Nurse1»)
+     (no se encontró la clave final «Inquietud.Guide1»)
+
+═══ 2. LA DÁDIVA, LA ÚLTIMA PUERTA Y EL CIERRE (ya vistos arriba: ChatUltimaPuerta, ChatSellado2, ChatCierre1, LoreHabla18) ═══
+
+═══ 3. CONTRADICCIONES QUE EL RESUMEN SEÑALA ═══
+3a. LA IRA: ¿Despertar 50 o 100?
+     L2795  AvisoDespertar: La Ira aún duerme — necesita el Despertar 100 del grimorio.
+     (no se encontró la clave final «RayoPruebaC.Tooltip»)
+3b. LA FORMA ETERNA: ¿por Nivel (8 piezas) o por Despertar (12 partes)?
+     L3036  HitoPieza1: ✦ NIVEL 200 — LA FORMA ETERNA SE CONSTRUYE: LA BRASA DEL ECLIPSE entra al panteón.
+     L3037  HitoPieza2: ✦ NIVEL 300 — pieza 2/8: EL ANILLO RÚNICO DORSAL.
+     L3043  HitoPieza8: ✦ NIVEL 900 — pieza 8/8: EL AURA DEL VACÍO — la víspera de la manifestación.
+     L3044  HitoManifestacion: ✦✦ NIVEL 1000 — LA FORMA ETERNA SE MANIFIESTA ✦✦
+     L3874  Parte1: LA ESCRITURA — el tatuaje rúnico del pecho
+     L3885  Parte12: EL AURA DEL VACÍO — la obra maestra
+3c. ¿CIEN o CIENTO VEINTE puertas?
+     L3129  CieloLaEscalera: LA ESCALERA — los 100 peldaños
+     L2777  LoreHabla10: «La puerta cien entrega la Ira: una sentencia prestada. La ciento veinte, la Forma Eterna: presencia que daña. Promesa y veredicto.» — La luz de la última puerta mató a todos los anterior
+     L3950  LoreII_ElDespertar: El Despertar responde a una pregunta de otro orden y con otro dueño: ¿cuánto de Aethon cabe en ti? No es experiencia: es ritual, y los rituales tienen un número exacto de pasos —la
+     L4001  LoreVI_P1: "La puerta ciento veinte no te dio poder: te quitó lo último que quedaba de persona. No lo notas en el combate —allí siempre fuiste feroz—, lo notas en lo pequeño: el espejo tarda en recono
+     L4036  CodexIVP1: Los portadores anteriores no fueron excepciones. Fueron comensales temporales del mismo acuerdo: cargar el libro, abrir puertas, crecer y, en la puerta ciento veinte, completar su página. T
+     L4043  CodexVP2: La segunda es el Despertar, y no se parece a nada. Son ciento veinte puertas —por ahora—, porque nadie, en toda la historia del libro, ha necesitado más ni ha sobrevivido a la última. Cada p
+     L4046  CodexVIP0: Entre las ciento veinte puertas, dos merecen capítulo propio.
+     L4048  CodexVIP2: La puerta ciento veinte entrega La Forma Eterna. Con ella, el portador trasciende la condición de «quien empuña»: su sola presencia se convierte en daño —el Aura del Vacío—, y los enemigos 
+     L4049  CodexVIP3: Pero la luz de la puerta ciento veinte mató a todos los portadores anteriores. El poder no se regala: se dicta, y exige alguien capaz de sostener la sentencia completa. Por eso la Forma Ete
+     L4087  CodexEpilogoP0: «La luz de la puerta ciento veinte se tragó a todos los portadores anteriores. Lo escribí cada vez, con la caligrafía más neutra que pude pagar: un estallido de luz, y después nada que
+3d. ¿ONCE o DIECISIETE ojos?
+     L2507  Bestiario: El grimorio mismo, sellado en su propio interior: el libro que fue dios mira a través de sus tres ojos dormidos. Diecisiete ojos orbitan su forma y cada ojo destruido renace más fuerte: los funerales no cierran en un mu
+     L2778  LoreHabla11: «Once ojos: el sistema sensorial del hambre. El undécimo no mira al mundo —mira a quien lee—.» — Si alguna vez, consultando la guía, sentiste una presión leve sobre la nuca... ya sabes qué era. Ahora también tú lo sab
+     L3356  OjosAlMaximo: Los once ojos ya llevan sus cuatro mejoras: no queda nada que fortalecer.
+     L3982  LoreAethon2: Aethon no devora materia, ni luz, ni almas: devora finales. Diecisiete ojos orbitan su forma, y cada ojo es el final de uno de los diecisiete universos devorados. Cuando se destruye un ojo, por un instante se oye el ú
+     L3992  LoreV_ElSellado: Aethon (Sellado): diecisiete ojos que renacen más fuerte cada vez, porque Aethon ya devoró la muerte de esos lugares. Pelear contra él es pelear contra diecisiete funerales que se niegan a terminar. Ese es el punt
+     L4050  CodexVIITit: Los Once Ojos
+     L4051  CodexVIIP0: Once ojos para mirarlo todo. Los siervos no son ornamento ni compañía: son el sistema sensorial de un hambre que necesita ver antes de comer. No se devora lo que no se ha visto —quizá la única cortesía que el Eterno le
+3e. EL COMPENDIO: ¿19 o 20 secciones? (los títulos de sección del libro)
+     claves Seccion/TituloN: 12
+     L683  Titulo: "[c/FF1738:═══ CORONA DE LA REINA DEL VACÍO ═══]"
+     L709  Titulo: "[c/FF0055:═══ CORONA RÚNICA ESTELAR ═══]"
+     L738  Titulo: "[c/FFD54F:═══ EL SELLO DEL GÉNESIS ═══]"
+     L764  Titulo: "[c/B96EEA:═══ EL AURA DEL VACÍO ═══]"
+     L791  Titulo: "[c/FFB74D:═══ LOS ANILLOS DEL SOL RÚNICO ═══]"
+     L1469  Titulo: "[c/FFC36B:═══ EL ANILLO RÚNICO DORSAL ═══]"
+     L1941  Titulo: "[c/{0}:{1}]"
+     L2307  Titulo: "[c/B96EEA:═══ LA FORMA ETERNA ═══]"
+     L3895  Titulo: Páginas informativas del grimorio
+     L4094  Titulo: EL PILAR DEL ETERNO
+     L4123  Titulo: EL ALTAR DE LA CONSAGRACIÓN
+     L4221  Titulo: EL ÁRBOL DE HABILIDADES
+3f. VALORES EN ESPAÑOL DENTRO DEL ARCHIVO en-US
+     L2742  OleadaFinal: OLEADA FINAL {0} de {1} — el libro está negro de rabia. El aura se pudre: gris-negra, bordes rojos.
+     L2747  JefeRaro: EL DADO DEL INVIERNO: {0} se sienta a la mesa (oleada {1} — 1 de 100). El invierno caminante ya no guarda zona alguna: SOLO el azar lo invita.
+     L2740  NivelArranque: EL FESTÍN ES DE NIVEL {0}: {1} oleadas de hambre. Vence… y la furia crecerá.
+     L2748  MuertePortador: El festín muere con su portador. El libro TOMA NOTA.
+
+═══ 4. CLAVES DE ÍTEMS SIN CLASE EN EL CÓDIGO ═══
+   RequiemDelPulsar: 0 apariciones en el código · clave en el hjson: True
+   AgujeroAbsoluto: 0 apariciones en el código · clave en el hjson: True
+
+═══ 5. LO QUE DICEN LOS DOCUMENTOS ═══
+5a. HOJA DE RUTA: los títulos de las tareas 86 a 103
+     (HOJA-DE-RUTA.md: no se encontró «^#{2,4}\s*(?:Task|Tarea)?\s*\d+\b|^\|\s*\d+\s*\|»)
+     HOJA-DE-RUTA.md:3  > 📜 **DOC HISTÓRICA** — Este documento describe una era anterior del
+5b. PROMPT-MUNDO-INTERIOR: los escalones
+     PROMPT-MUNDO-INTERIOR.md:19  # PROMPT-MUNDO-INTERIOR — El prompt que me doy a mí mismo para mejorar el mundo
+     PROMPT-MUNDO-INTERIOR.md:36  ## EL PROMPT (léelo como si te lo dijeran)
+     PROMPT-MUNDO-INTERIOR.md:49  ### Los escalones (en orden — no saltees)
+     PROMPT-MUNDO-INTERIOR.md:51  1. **LA CARTOGRAFÍA VIVA** — el mapa del interior hoy nace LIMPIO bajo el
+     PROMPT-MUNDO-INTERIOR.md:57  2. **EL PULSO DEL CORAZÓN** — bajo la plaza vive el corazón de amatista.
+     PROMPT-MUNDO-INTERIOR.md:64  3. **LAS VÉRTEBRAS DEL ETERNO** — la columna que baja del corazón hacia
+     PROMPT-MUNDO-INTERIOR.md:68  nuevo «La Página Cerrada») que susurra la próxima expansión.
+     PROMPT-MUNDO-INTERIOR.md:70  4. **LA LLUVIA DE ESENCIAS** — dentro del libro, las esencias devoradas
+     PROMPT-MUNDO-INTERIOR.md:76  5. **EL JUICIO DEL ECLIPSE** — si Aethon (o los fragmentos) muere DENTRO
+     PROMPT-MUNDO-INTERIOR.md:82  6. **LA SALA DEL FUSIONADO** — cuando los DOS fragmentos mueren dentro,
+     PROMPT-MUNDO-INTERIOR.md:88  7. **MULTIJUGADOR** — el interior es SP «de momento» (la letra v6.114).
+     PROMPT-MUNDO-INTERIOR.md:94  ### Las reglas que no se rompen
+     PROMPT-MUNDO-INTERIOR.md:116  ## ESTADO (v6.118 — lo que YA vive)
+5c. CHANGES: lo pendiente de la v6.201
+     CHANGES.md:189  6. **PENDIENTE de esta misma carta (NO hecho, se retoma)**: cinemática de presentación con cámara al cúmulo de bruma · familia de proyectiles orgánicos (nada de geometría plana) · optimización de la coreografía · referencia Meowzers (el video exige inicio de sesión; no se inventó nada).
+     CHANGES.md:1  ## v6.217 — LA REVISIÓN DEL DESARROLLADOR: SEIS CORRECCIONES QUIRÚRGICAS — la carta: «Actúa como desarrollador/depurador del proyecto. Revisa y corrige la implementación de los siguientes puntos. No m
+     CHANGES.md:17  ## v6.216 — LA CARTA DEL DESTELLO II: DASH SIN MANÁ CONTINUO, VUELO INFINITO, ANILLOS SIMÉTRICOS Y LA PRESENCIA ESTELAR — la carta (textual): «el buff de Andar Estelar debe decir, En este punto solo e
+     CHANGES.md:33  ## v6.215 — LA MONTURA ANDAR ESTELAR VUELVE A NACER: EL DESTELLO QUE VUELA COMO UNA ESCOBA — la carta: «la montura debe funcionar igual que la escoba de bruja de terraria» · «sera un destello de luz i
+     CHANGES.md:46  ## v6.214 — EL CIERRE DE LA MONTURA, CURADO DE VERDAD + LA SENTENCIA DEL AMANECER SE RETIRA + LA FLOR DEL RECUERDO AL ENTRAR — la carta: «hay un error fatal cuando uso la montura» · «tambien elimina e
+     CHANGES.md:63  ## v6.212 — EL ERROR DEL LOG OTRA VEZ + LAS ENTREGAS DIRECTAS + LA SEGUNDA VOZ DEL RECUERDO + LA FLOR — «el arma nueva Sentencia del Amanecer dasela al jugador a penas entra al mundo» · «Andar estelar
+5d. el Compendio en la interfaz: sección 19
+     AethonMod/Content/UI/LibroDelEternoUI.cs:744  //     (UmbralesLore[19] = 120, bit 18) — 3 párrafos.
+     AethonMod/Content/UI/LibroDelEternoUI.cs:745  new[] { "LoreSecVI", "LoreEpigrafe5", "LoreVI_P1", "LoreVI_P2", "LoreVI_P3" },   // [19] Lo otro que lleva tu nombre
+5e. el interior solo en un jugador
+     AethonMod/Content/Systems/SubmundoGrimorio.cs:413  razon = Language.GetTextValue("Mods.AethonMod.Submundo.SoloSP");
+FIN

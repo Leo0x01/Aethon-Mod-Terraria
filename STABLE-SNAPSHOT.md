@@ -1,3 +1,5 @@
+> **v6.218 (estable en curso):** la auditoría — cinco errores de guardado y de red corregidos (el aviso del plato arrojado, el poder devorado, la dádiva de la caída, el doble de la poción consagrada y el aviso de los anillos), dos bancos nuevos del arnés y las observaciones que esperan letra. Detalle: ESTADO_v6.218.md · .tmod 28165811 B · md5 f9990bfe94d9bb3fd1b6e995f5d0a831
+
 > **v6.217 (estable en curso):** la revisión del desarrollador — iconos de buff a 32×32, un solo RC2 por activación del ataque 20, la embestida corta de 22 t que obedece al mando, el vuelo infinito, los dos anillos rúnicos del sistema de los Soles Rúnicos, la órbita única de los ojos con la montura y la inmunidad de Aethon Sellado y Aethon Recuerdo a la quemadura del vacío. Detalle: ESTADO_v6.217.md · .tmod 28167595 B · md5 1d462fec62db04836665a532cfcf7045
 
 # STABLE SNAPSHOT

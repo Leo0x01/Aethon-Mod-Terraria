@@ -1,0 +1,128 @@
+═══ 1. LA FORMA ETERNA: ¿NIVEL (8 piezas) o DESPERTAR (12 partes)? ═══
+     (el código no usa la clave «HitoPieza»)
+     (el código no usa la clave «HitoManifestacion»)
+     AethonMod/Content/Players/FormaEternaPlayer.cs:74  0 => "Mods.AethonMod.FormaEterna.Parte1",
+     AethonMod/Content/Players/FormaEternaPlayer.cs:86  _ => "Mods.AethonMod.FormaEterna.Parte1",
+     AethonMod/Content/Players/FormaEternaPlayer.cs:85  11 => "Mods.AethonMod.FormaEterna.Parte12",
+     (el código no usa la clave «TooltipPuerta»)
+--- el texto completo de HitoPieza1 y de FormaEterna.Parte2
+     L348  EcoDelDespertar: {
+     L2323  BolsaFormaEterna: {
+     L2952  Despertar: {
+     L3036  HitoPieza1: ✦ NIVEL 200 — LA FORMA ETERNA SE CONSTRUYE: LA BRASA DEL ECLIPSE entra al panteón.
+     L3037  HitoPieza2: ✦ NIVEL 300 — pieza 2/8: EL ANILLO RÚNICO DORSAL.
+     L3038  HitoPieza3: ✦ NIVEL 400 — pieza 3/8: EL SELLO DEL GÉNESIS.
+     L3039  HitoPieza4: ✦ NIVEL 500 — pieza 4/8: LOS ANILLOS DEL SOL RÚNICO.
+     L3040  HitoPieza5: ✦ NIVEL 600 — pieza 5/8: EL BRILLO DE LOS SOLES RÚNICOS.
+     L3041  HitoPieza6: ✦ NIVEL 700 — pieza 6/8: LA FORMA ASCENDIDA.
+     L3042  HitoPieza7: ✦ NIVEL 800 — pieza 7/8: LAS OFANIM — las ruedas de Ezequiel.
+     L3043  HitoPieza8: ✦ NIVEL 900 — pieza 8/8: EL AURA DEL VACÍO — la víspera de la manifestación.
+     L3201  MostrarFormaEterna: {
+     L3873  FormaEterna: {
+     L3875  Parte2: EL PRIMER ANILLO — el anillo rúnico interior
+     L3876  Parte3: EL SEGUNDO ANILLO — el anillo del agujero negro
+
+═══ 2. ¿CIEN PELDAÑOS O CIENTO VEINTE PUERTAS? ═══
+     L3118  	// v6.89 — LA ENTREGA GARANTIZADA (la letra: «tienes que darle el
+     L3119  	// libro corrupto al jugador»): al llegar al 19, el Eterno te lo
+     L3120  	// escupe a la bolsa — la puerta nace con su llave puesta.
+     L3121  	CieloTitulo: EL CIELO DEL DESPERTAR
+     L3122  	// v6.67 — EL CIELO DEL DESPERTAR: la ventana de misiones (la abre el
+     L3123  	// ítem El Ojo del Cielo — la textura del cielo de la letra).
+     L3124  	CieloSubtitulo: Las misiones del camino — completa los requisitos de cualquier nivel, aunque aún no estés ahí
+     L3125  	CieloDespertarActual: Despertar {0}/{1}
+     L3126  	CieloSinLibro: Sin el Grimorio del Eterno encima — el cielo no ve tu escalera
+     L3127  	CieloPista: Rueda del ratón: desplazar la escalera · clic derecho o [X]: cerrar
+     L3128  	CieloLaCaza: LA CAZA — los jefes del camino
+     L3129  	CieloLaEscalera: LA ESCALERA — los 100 peldaños
+     L3130  	CieloCaido: CAÍDO ✓
+     L3131  	CieloSeExigeEn: se exige en el nivel {0}
+     L3132  	CieloNivel: Nivel {0}
+     L3133  	CieloVivo: EL PELDAÑO VIVO
+     L3134  	CieloCompleto: completo ✓
+     L3135  	CieloArmaPagada: arma devorada ✓
+     AethonMod/Content/UI/CieloDespiertoUI.cs:302  string titular = Language.GetTextValue(Clave("CieloLaEscalera"));
+═══ 3. LOS OJOS: ¿ONCE O DIECISIETE? ═══
+--- el texto de la fila 2507 y sus vecinas (¿bajo qué clave está?)
+     L2496  	AltarPrismaTile.DisplayName: Altar Prisma
+     L2497  	// v6.144 — el nombre que faltaba
+     L2498  	BrumaAltarTile.DisplayName: Altar de la Bruma
+     L2499  	// v6.144 — el nombre que faltaba
+     L2500  	PaginaDelEternoTile.DisplayName: Página del Eterno
+     L2501  	// v6.144 — el nombre que faltaba
+     L2502  	PilarPrismaTile.DisplayName: El Pilar del Eterno
+     L2503  
+     L2504  	AethonSellado: {
+     L2505  		// v6.144 — THE SEALED GOD: the grimoire itself, giant
+     L2506  		DisplayName: Aethon (Sellado)
+     L2507  		Bestiario: El grimorio mismo, sellado en su propio interior: el libro que fue dios mira a través de sus tres ojos dormidos. Diecisiete ojos orbitan su forma y cada ojo destruido renace más fuerte: los funerales no cierran en un 
+     L2508  	}
+     L2509  
+     L2510  		AethonSelladoOjo.DisplayName: Ojo Sellado
+     L2511  	OjoSelladoMinion: {
+--- cuántos ojos crea el jefe y cuántos miembros el escuadrón
+     MotorDivino:37  //     de los ojos son los OjoSelladoMinion de la casa, no proyectiles);
+     MotorDivino:52  //     los 3 ojos-esbirro → las 5 embestidas → el anillo que barre un
+     MotorDivino:66  //   3  OJOS DEL SELLO       2/3/4 ojos MINION que orbitan y se zambullen (máx. 4 vivos)
+     MotorDivino:82  //  17  HIJAS DE LA CORONA   3/4/5 estrellas de runas nacen de los ojos del dios, buscan y estallan
+     MotorDivino:330  case A_OJOS_DEL_SELLO: PasoOjosDelSello(presa); break;
+     AethonMod/Content/Systems/WeaponScaling.cs:145  public const int EscuadronEterno = 11;
+     AethonMod/Content/Projectiles/DagaEternaMinion.cs:76  public const int TechoDagas = 5;
+     AethonMod/Content/Weapons/Investigaciones/CetroDagasEterno.cs:45  public const int TechoOjos = 11;
+
+═══ 4. LA IRA: ¿DESPERTAR 100? ¿DICE 50 EN ALGÚN SITIO? ═══
+     (el código no usa la clave «RayoPruebaC»)
+     L2107  RayoPruebaC: {
+
+═══ 5. CLAVES DE TEXTO SIN USO EN EL CÓDIGO (muestra) ═══
+     (el código no usa la clave «RequiemDelPulsarStaff»)
+     (el código no usa la clave «AgujeroAbsolutoStaff»)
+     AethonMod/Content/Globals/PuebloInquietudNPC.cs:21  /// dice UNA de SUS líneas de inquietud (Pueblo.Inquietud.&lt;clave&gt;1..n en el
+     AethonMod/Content/Globals/PuebloInquietudNPC.cs:82  string texto = Language.GetTextValue("Mods.AethonMod.Pueblo.Inquietud." + clave + (indice + 1));
+     AethonMod/Content/Players/ShardPlayer.cs:485  var eterno = global::AethonMod.Content.Weapons.GrimoireEternal.EstadoEterno;
+     AethonMod/Content/Systems/WeaponScaling.cs:228  d *= 1f + Content.Weapons.GrimoireEternal.PeldanoDe(nivel).Dano;
+     AethonMod/Content/Systems/AtaquesCombinadosSistema.cs:1012  * (1f + Content.Weapons.GrimoireEternal.PeldanoDe(Math.Max(1, nivel)).Dano)
+     … 16 usos en total
+     AethonMod/Content/Systems/EcoSistema.cs:18  /// Los TEXTOS viven en el hjson (Eco.VozJefe.*): nada de diálogos
+     AethonMod/Content/Systems/EcoSistema.cs:146  string claveBase = "Mods.AethonMod.Eco.VozJefe." + clave;
+     AethonMod/Content/Systems/EcoSistema.cs:149  claveBase = "Mods.AethonMod.Eco.VozJefe.Desconocido";
+     … 4 usos en total
+     (el código no usa la clave «ChatPortador1»)
+
+═══ 6. EL ARCHIVO en-US: ¿CUÁNTO ESTÁ TRADUCIDO? ═══
+   claves es-MX: 2189 · en-US: 2399 · en común: 2171
+   SOLO en es-MX (al inglés le faltan): 18
+   SOLO en en-US: 228
+   en común con el MISMO texto: 1456 de 2171 (67.1 %)
+   de los cuales sin letras (solo números/símbolos, no necesitan traducción): 131
+   con letras iguales en los dos idiomas (¿sin traducir?): 1325
+   …de ellas con palabras españolas evidentes: 1059
+   muestra de las que faltan solo en es-MX:
+     Items.AuraDeJuicio2Item.El aura silenciosa = nada sobre el portador — el vacío solo existe
+     Items.FormaAscendidaItem.paso — la apoteosis entera. Sin alas y sin haz de luz = la
+     Items.FormaAscendidaOchoItem.LAS OFANIM — la octava luz = LAS RUEDAS DENTRO DE RUEDAS de Ezequiel.
+     Items.FormaAscendidaOchoItem.La paleta de las ruedas = blanco fuego al centro, oro vivo al medio
+     Items.BolsaDeAlasPrisma.Las CINCO alas de código de la casa (v6.113 — la purga) = las
+     Items.JuicioDosSoles.EL ATAQUE DEFINITIVO DE LUZ Y OSCURIDAD = mantén el clic y los DOS SOLES
+     Items.JuicioDosSoles.sentencia… y ESTALLA en LA NOVA = el doble círculo de bruma dorada, la
+     Items.TajoDelVacio.EL TAJO-HAZ = cada uso clava HASTA TRES TAJOS cerca de tus enemigos
+     Items.TajoDelVacio.MORADOS que arden = la lágrima de vacío que se clava como aguja y
+     Items.BolsaSuperforja.LAS ARMAS DEFINITIVAS DE LA SUPERFORJA = El Juicio de los Dos Soles
+     Items.CetroDagasEterno.EL CETRO DEL ESCUADRÓN COMPLETO = una sola vara y TODO a la vez.
+     Items.TrioDelEterno.El atril del fusionado = sostiene hasta TRES armas y dispara SUS
+   muestra de las que son iguales con letras:
+     Mods.AethonMod.DisplayName = Aethon, el Grimorio Eterno
+     Items.LaReglaDelCielo.DisplayName = La Regla del Cielo
+     Items.LaReglaDelCielo.Tooltip = La katana del cielo: cada uso desata UN TAJO de media luna donde miras — el filo blanco re
+     Items.LibroCorrupto.DisplayName = Libro Consagrado
+     Items.LibroCorrupto.Tooltip = ''' ✦ Un libro con la misma forma que los de la mazmorra… pero NEGRO.
+     Items.LibroCorrupto.· Se consigue = CONSAGRANDO UN TOMO DE HECHIZOS (el que vende el Mago) en el Altar de la Consagración — la
+     Items.LibroAzul.DisplayName = Libro Azul
+     Items.LibroAzul.Tooltip = ''' El arma del árbol de habilidades.
+     Items.LibroAzul.Clic derecho = abre el ÁRBOL DE HABILIDADES (los puntos nacen del nivel de ESTE arma: 3 + nivel/5).
+     Items.LibroAzul.Clic izquierdo = la descarga azul (daño 12 + nivel·2).
+     Items.LibroAzul.Nada que ver con el grimorio = el árbol es del LIBRO.
+     Items.ResonanceShard.DisplayName = Fragmento de Resonancia
+   ¿hay valores con español en en-US bajo Furia/Oleadas? (claves que empiezan por Furia)
+     11 de 13 claves de Furia son idénticas en ambos idiomas
+FIN

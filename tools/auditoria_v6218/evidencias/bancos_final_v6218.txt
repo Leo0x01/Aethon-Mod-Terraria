@@ -1,0 +1,30 @@
+[bancos] build: 28165811 B · md5 f9990bfe94d9bb3fd1b6e995f5d0a831 · 2026-12-10 18:48:35
+[bancos] v6218_guardado · modo=guardado · 30s · 18:48:35
+[bancos] v6218_guardado · rc=0 · 0 cierre del lanzador
+[bancos] v6218_guardado · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_guardado · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_guardado · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_guardado · líneas BIEN: 17 · excepciones en el log del servidor: 0
+[bancos] v6218_red · modo=red · 30s · 18:49:31
+[bancos] v6218_red · rc=0 · 0 cierre del lanzador
+[bancos] v6218_red · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_red · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_red · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_red · líneas BIEN: 11 · excepciones en el log del servidor: 0
+[bancos] v6218_vacio · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_vacio · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_vacio · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_vacio · líneas BIEN: 0 · excepciones en el log del servidor: 0
+[bancos] v6218_mbanco · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_mbanco · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_mbanco · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_mbanco · líneas BIEN: 0 · excepciones en el log del servidor: 0
+[bancos] v6218_rc2 · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_rc2 · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_rc2 · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_rc2 · líneas BIEN: 0 · excepciones en el log del servidor: 0
+[bancos] v6218_montura · NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+[bancos] v6218_montura · VIOLACIONES DEL LOTE: 0
+[bancos] v6218_montura · registro de la casa: FALLOS=0 · AVISOS=0
+[bancos] v6218_montura · líneas BIEN: 0 · excepciones en el log del servidor: 0
+[bancos] FIN · 2026-12-10 18:50:28
