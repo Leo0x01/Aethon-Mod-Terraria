@@ -7,7 +7,7 @@
 # El token SOLO entra por curl -K (stdin) — jamás en argv ni impreso.
 set -u
 TMOD=/home/z/my-project/download/v6.217/AethonMod_v6.217.tmod
-MD5_ESPERADO="1d462fec62db04836665a532cfcf7045"
+MD5_ESPERADO="f5879c3db07a89e30386631d3829ee46"
 TAG="v6.217"
 REPO="Leo0x01/Aethon-Mod-Terraria"
 PAT_FILE=/home/z/my-project/.secrets/github_pat.txt

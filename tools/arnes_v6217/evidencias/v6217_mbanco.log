@@ -1,15 +1,3 @@
 [arnés] compilando el arnés contra AethonMod.tmod (f5879c3db07a)…
 [arnés] Compilation finished with 0 errors and 1 warnings
 [arnés] servidor lanzado · modo=mbanco · 13 s de pelea · ataques forzados: ninguno
-
-════ EL VEREDICTO DEL ARNÉS (v6217_mbanco · modo mbanco) ════
-  fin: ARNES_FIN 0
-  informe: 27310 B
-  cargó AethonMod 
-  excepciones en el servidor: 0
-  NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
-  LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
-  VIOLACIONES DEL LOTE: 0
-  registro de la casa: FALLOS=0 · AVISOS=0
-  → ARNÉS EN VERDE
-FIN

@@ -1,4 +1,4 @@
-ARNÉS DE AETHON SELLADO — modo vacio · 11 líneas
+ARNÉS DE AETHON SELLADO — modo vacio · 12 líneas
 ticks=720 · fase final=1 · fotos=0
 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
 PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
@@ -28,6 +28,7 @@ VIOLACIONES DEL LOTE: 0
 registro de la casa: FALLOS=0 · AVISOS=0
 ── las líneas ──
 [t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
 [t=1.03s] v6.217 · VACÍO · Aethon Sellado: buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
 [t=1.03s] v6.217 · VACÍO · Aethon Recuerdo (AethonBoss): buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado
 [t=1.03s] v6.217 · VACÍO · Aethon Recuerdo (Oscuro): buffImmune[Quemadura del Vacío]=True · AddBuff(Quemadura, 300) rechazado

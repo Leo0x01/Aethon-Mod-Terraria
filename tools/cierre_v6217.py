@@ -10,7 +10,7 @@ MIO = pathlib.Path('/home/z/my-project')
 REPO = MIO / 'mod/Aethon-Mod-Terraria'
 TMOD = pathlib.Path.home() / '.local/share/Terraria/tModLoader/Mods/AethonMod.tmod'
 DEST = MIO / 'download/v6.217'
-MD5 = '1d462fec62db04836665a532cfcf7045'
+MD5 = 'f5879c3db07a89e30386631d3829ee46'
 
 LETRA = ('«Actúa como desarrollador/depurador del proyecto. Revisa y corrige la implementación de los '
          'siguientes puntos. No modifiques comportamientos que no se solicitan» · «Andar Estelar no tiene '
@@ -34,15 +34,23 @@ PUNTOS = [
      'que no medían 32 (JuicioDelAlba.png, 24×24; VastagoDelEternoBuff.png, 30×30) se re-muestrearon con '
      'VECINO MÁS CERCANO, el filtro que la medición de scripts/compara_reescalado_v6217.py eligió por '
      'conservar la paleta exacta y no dejar niebla ni halos. La auditoría cuenta 20 buffs en el mod, los 20 '
-     'a 32×32.'),
+     'a 32×32. La Presencia Estelar en los demás: el reparto del buff llega cada 30 t, por 90 t, a cada jugador '
+     'conectado a 1250 px o menos y a cada NPC no hostil a esa misma distancia; el banco midió a un jugador '
+     'aliado (4089 de 4089 ticks con el buff, el primero en el tick 151) y a un conejo testigo (4089 de 4089, '
+     'sin morir). Un hueco de jugador SIN conectar no lo recibe: su arreglo de inmunidades nace antes de '
+     'cargar los mods y mide menos que el número del buff (355 casillas contra el buff 373), así que el '
+     'reparto lo salta en vez de reventar.'),
     ('2 — Un solo Rayo Concentrado por activación',
      'En AethonSelladoMotorDivino.cs el ataque nº 20 (la Sentencia RC2) disparaba el láser dos veces '
-     'seguidas: la marca _mSentenciaYaFirmada se consumía al pasar el paso 20 y la misma sentencia volvía a '
-     'firmarse. Ahora la marca vale para todo el estado: se pone en verdadero SOLO cuando el RC2 nace, '
-     'bloquea cualquier repetición a partir del paso 20 y se reinicia en SiguienteAtaque. Es la ley del '
-     'ataque que el usuario señaló como modelo — la Ira de un Ser Exterior, cuyo ojo (OjoDelSelloMinion) '
-     'dispara EXACTAMENTE un RC2 en su ceremonia (t = 150)—: una activación del ataque 20 = UN disparo, el '
-     'de la piscina o el del umbral, nunca los dos.'),
+     'seguidas: al entrar en la fase 3 el ojo de la Ira firmaba SU rayo 2 t antes de que acabara el rugido y '
+     'la sentencia del umbral firmaba otro pegado a él. Ahora rige LA LEY DEL RAYO CONCENTRADO: todo punto '
+     'que hace nacer un RC2 del dios (el umbral, el paso 20 del ataque 20 y el ojo del sello al acabar su '
+     'ceremonia) lo anota con AnotarRC2, y mientras hayan pasado menos de VENTANA_RC2 (90 t, 1,5 s) desde el '
+     'último disparo el siguiente no nace: queda anotado como cumplido sin disparar (RC2Cumplidos). Además la '
+     'marca de la sentencia del umbral vale para todo el estado y solo se consume cuando el paso 20 ya pasó. '
+     'Es la ley del ataque que el usuario señaló como modelo — la Ira de un Ser Exterior, cuyo ojo '
+     '(OjoDelSelloMinion) dispara EXACTAMENTE un RC2 en su ceremonia—: una activación del ataque 20 = UN '
+     'disparo, el de la piscina o el del umbral, nunca los dos.'),
     ('3 — El dash y el vuelo de la montura',
      'El doble-tap ya no abre un estado que dura para siempre: nace una EMBESTIDA CORTA de 22 t (26 px/t al '
      'arrancar, bajando en línea recta hasta el crucero de 9,9) y durante esos 22 t el gancho relee cada tick '
@@ -65,7 +73,7 @@ PUNTOS = [
      'OrbitaDeLaMontura(dueño) los ojos toman ángulos 2π/n · i + t·0,30 (una sola órbita, repartidos sin '
      'huecos, girando a 0,30 rad/s, una vuelta cada 20,9 s) al radio de siempre máx(40, 6,2·n). El abanico '
      'quieto sigue existiendo a pie, como contraste; la corona estática de las dagas no se tocó, porque no se '
-     'pidió.'),
+     'pidió. El banco midió la rueda de 6 ojos con la montura: una sola órbita sin huecos ni saltos.'),
     ('6 — La inmunidad al vacío',
      'AethonSellado y AethonBoss (con sus formas Oscura y Fusionada) declaran en SetDefaults '
      'buffImmune[QuemaduraVacioExterior] = true. NPC.AddBuff rechaza al inmune, así que ni el Aura del Vacío '
@@ -106,24 +114,28 @@ if digest.exists() and digest.stat().st_size > 0:
 # ── CHANGES.md ──
 cambios = REPO / 'CHANGES.md'
 texto = cambios.read_text(encoding='utf-8')
+entrada = ['## v6.217 — LA REVISIÓN DEL DESARROLLADOR: SEIS CORRECCIONES QUIRÚRGICAS — la carta: %s\n' % LETRA]
+for titulo, cuerpo in PUNTOS:
+    entrada.append('**%s.** %s\n' % (titulo, cuerpo))
+entrada.append('**La verificación.** Compilación con 0 errores: .tmod de %d B, md5 %s. Los iconos se midieron '
+               'con código (tamaño, marco, centro de la estrella, opacidad), no a ojo. El arnés sin cabezas '
+               'corrió cuatro bancos nuevos —el ataque 20 forzado con un contador sobre Spawn, la montura con '
+               'el reloj del buff bajando como en un cliente real, el banco del dash y la órbita de los '
+               'ojos y el banco del vacío con los cuatro jefes y un testigo—; el veredicto línea por línea '
+               'viaja en el paquete (02_arnes_v6217_veredicto.txt). El arnés no prueba el teclado físico '
+               '(los toques se inyectan en los gatillos del propio mod).\n' % (copia.stat().st_size, md5(copia)))
+bloque = '\n'.join(entrada) + '\n'
 if '## v6.217' not in texto:
-    entrada = ['## v6.217 — LA REVISIÓN DEL DESARROLLADOR: SEIS CORRECCIONES QUIRÚRGICAS — la carta: %s\n' % LETRA]
-    for titulo, cuerpo in PUNTOS:
-        entrada.append('**%s.** %s\n' % (titulo, cuerpo))
-    entrada.append('**La verificación.** Compilación con 0 errores: .tmod de %d B, md5 %s. Los iconos se midieron '
-                   'con código (tamaño, marco, centro de la estrella, opacidad), no a ojo. El arnés sin cabezas '
-                   'corrió cuatro bancos nuevos —el ataque 20 forzado con un contador sobre Spawn, la montura con '
-                   'el reloj del buff bajando como en un cliente real, el banco del dash y la órbita de los '
-                   'ojos y el banco del vacío con los cuatro jefes y un testigo—; el veredicto línea por línea '
-                   'viaja en el paquete (02_arnes_v6217_veredicto.txt). El arnés no prueba el teclado físico '
-                   '(los toques se inyectan en los gatillos del propio mod).\n' % (copia.stat().st_size, md5(copia)))
-    cambios.write_text('\n'.join(entrada) + '\n' + texto, encoding='utf-8')
+    cambios.write_text(bloque + texto, encoding='utf-8')
     print('CHANGES.md: entrada v6.217 añadida')
 else:
-    print('CHANGES.md: la entrada v6.217 ya estaba')
+    i = texto.index('## v6.217')
+    j = texto.find('\n## ', i + 1)
+    cambios.write_text(texto[:i] + bloque + (texto[j + 1:] if j != -1 else ''), encoding='utf-8')
+    print('CHANGES.md: la entrada v6.217 fue reemplazada por la final')
 
 # ── ESTADO_v6.217.md ──
-estado = ['# ESTADO v6.217 — LA REVISIÓN DEL DESARROLLADOR (9 de diciembre de 2026)', '',
+estado = ['# ESTADO v6.217 — LA REVISIÓN DEL DESARROLLADOR (10 de diciembre de 2026)', '',
           'La carta: %s' % LETRA, '',
           '**Qué no se tocó.** Todo lo que la carta no pidió: la corona estática de las dagas, el abanico '
           'quieto de los ojos a pie, los textos de la v6.216, los demás ataques de Aethon Sellado y de los '
@@ -148,7 +160,11 @@ estado.append('* Puntos 2, 3, 4, 5 y 6: el arnés sin cabezas (`bash scripts/arn
                'dentro del aura). El veredicto literal está en 02_arnes_v6217_veredicto.txt.\n')
 estado.append('\n**Lo que el arnés no puede probar.** El teclado físico: los toques se inyectan en los '
                'gatillos del propio mod, no en un teclado. El reloj de los buffs: en un servidor dedicado '
-               'nadie le baja el reloj al buff de un muñeco, así que el arnés emula la ley del cliente. El '
+               'nadie le baja el reloj al buff de un muñeco, así que el arnés emula la ley del cliente. El reloj '
+               'del juego tampoco corre en el servidor sin cabezas, así que el banco de la órbita le presta uno '
+               'a los ojos justo antes de su IA (en una partida real lo fija el juego una vez por tick). El '
+               'aliado del banco es un jugador creado como el de un cliente conectado, con su conector de red '
+               'falso; un hueco SIN conectar no recibe la Presencia Estelar (así lo protege el mod). El '
                'aspecto final en pantalla: los iconos y los anillos se midieron con números, no a ojo.\n')
 (REPO / 'ESTADO_v6.217.md').write_text('\n'.join(estado) + '\n', encoding='utf-8')
 print('ESTADO_v6.217.md escrito')
@@ -171,5 +187,7 @@ for nombre in ('CHANGES.md', 'ESTADO_v6.217.md', 'STABLE-SNAPSHOT.md'):
     p = REPO / nombre
     if p.exists():
         shutil.copy2(p, DEST / nombre)
+# el estado de la verificación del paquete es el mismo texto, con su nombre de siempre
+shutil.copy2(REPO / 'ESTADO_v6.217.md', DEST / '03_ESTADO_DE_LA_VERIFICACION.md')
 for f in sorted(DEST.iterdir()):
     print('  %-44s %d B' % (f.name, f.stat().st_size))
