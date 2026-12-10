@@ -108,11 +108,22 @@ namespace AethonMod.Content.NPCs
                     NPC dios = Dios;
                     if (dios != null && dios.active && Main.netMode != NetmodeID.MultiplayerClient)
                     {
-                        Projectiles.Jefes.RayoConcentradoDelDiosProjectile.Spawn(
-                            dios, NPC, NPC.Center, (int)(dios.damage * 1.30f),
-                            (int)dios.ai[1]);   // el reloj del dios viaja en ai[1] (RelojCoreo)
-                        Terraria.Audio.SoundEngine.PlaySound(
-                            SoundID.Item122.WithPitchOffset(-0.9f).WithVolumeScale(0.9f), NPC.Center);
+                        // v6.217 — LA LEY DEL RAYO CONCENTRADO (un disparo por
+                        // ciclo): si el dios acaba de firmar SU sentencia (el
+                        // umbral de fase), la ceremonia del ojo ya está
+                        // cumplida y no nace un segundo rayo pegado al primero.
+                        global::AethonMod.Content.NPCs.AethonSellado sellado =
+                            dios.ModNPC as global::AethonMod.Content.NPCs.AethonSellado;
+                        if (sellado == null || !sellado.RC2RecienNacido)
+                        {
+                            Projectiles.Jefes.RayoConcentradoDelDiosProjectile.Spawn(
+                                dios, NPC, NPC.Center, (int)(dios.damage * 1.30f),
+                                (int)dios.ai[1]);   // el reloj del dios viaja en ai[1] (RelojCoreo)
+                            if (sellado != null) sellado.AnotarRC2();
+                            Terraria.Audio.SoundEngine.PlaySound(
+                                SoundID.Item122.WithPitchOffset(-0.9f).WithVolumeScale(0.9f), NPC.Center);
+                        }
+                        else sellado.AnotarRC2Cumplido();   // la ley: el rayo de este ciclo ya nació
                         NPC.netUpdate = true;
                     }
                 }

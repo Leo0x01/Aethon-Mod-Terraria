@@ -184,6 +184,26 @@ namespace AethonMod.Content.NPCs
         /// al cambiar de ataque — antes solo se miraba en el paso 0 y la
         /// sentencia del umbral disparaba DOS rayos seguidos).</summary>
         private bool _mSentenciaYaFirmada;
+        // v6.217 — LA LEY DEL RAYO CONCENTRADO: UN disparo por ciclo. Aquí
+        // queda el tick en que nació el último RC2 del dios —el del umbral,
+        // el de la piscina o el del ojo del sello—. Si otro nació hace menos
+        // de VENTANA_RC2, el que iba a salir ya está cumplido y no nace.
+        // Era lo que pasaba al entrar en la fase 3: el ojo de la Ira firmaba
+        // SU rayo 2 t antes de que acabara el rugido y la sentencia del
+        // umbral firmaba otro pegado a él (dos rayos seguidos).
+        private uint _mUltimoRC2Tick;
+        private bool _mHayRC2;
+        private const uint VENTANA_RC2 = 90u;   // 1,5 s
+        /// <summary>Cuántos disparos no nacieron porque otro del dios acababa
+        /// de salir (la prueba de que la ley trabaja; la lee el arnés).</summary>
+        internal int RC2Cumplidos;
+        /// <summary>True si un RC2 de este dios nació hace menos de VENTANA_RC2.</summary>
+        internal bool RC2RecienNacido
+            => _mHayRC2 && Main.GameUpdateCount - _mUltimoRC2Tick < VENTANA_RC2;
+        /// <summary>Lo llama todo punto que hace nacer un RC2 de este dios.</summary>
+        internal void AnotarRC2() { _mUltimoRC2Tick = Main.GameUpdateCount; _mHayRC2 = true; }
+        /// <summary>Lo llama el que no dispara porque el rayo del ciclo ya nació.</summary>
+        internal void AnotarRC2Cumplido() { RC2Cumplidos++; }
 
         // ── EL CONTRATO PÚBLICO CON EL ARSENAL (su dibujo lo lee) ──
         public const bool SemillaSecreta = true;
@@ -478,11 +498,21 @@ namespace AethonMod.Content.NPCs
                 // v6.217 — la bandera dice la verdad: el RC2 del umbral YA
                 // salió (se firma al disparar, no antes).
                 _mSentenciaYaFirmada = true;
-                // el daño de la sentencia crece con la fase (1,25 × 1,35^fase)
-                float mod = faseSentencia >= 3 ? 1.35f * 1.45f : 1.35f;
-                Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
-                    DañoDivino(mod), (int)NPC.ai[1]);
-                SonarJefe("Sellado_Presagio", 1.0f);
+                // v6.217 — UN disparo por ciclo: si un RC2 del dios acaba de
+                // nacer (el ojo del sello, al terminar su ceremonia), la
+                // sentencia del umbral ya está cumplida y no sale un segundo
+                // rayo pegado al primero. La sacudida y la viñeta del cambio
+                // de fase siguen igual.
+                if (!RC2RecienNacido)
+                {
+                    // el daño de la sentencia crece con la fase (1,25 × 1,35^fase)
+                    float mod = faseSentencia >= 3 ? 1.35f * 1.45f : 1.35f;
+                    Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
+                        DañoDivino(mod), (int)NPC.ai[1]);
+                    AnotarRC2();
+                    SonarJefe("Sellado_Presagio", 1.0f);
+                }
+                else AnotarRC2Cumplido();   // la ley: el rayo de este ciclo ya nació
                 if (!Main.dedServ)
                 {
                     Pantalla.Sacudir(3f, 0.4f, "Sellado-umbral");
@@ -1463,13 +1493,20 @@ namespace AethonMod.Content.NPCs
             //     disparo): la bandera vale durante TODO el estado y solo se
             //     consume cuando el paso 20 ya pasó.
             bool esDelUmbral = _mSentenciaYaFirmada;
+            // v6.217 — y tampoco nace pegado a otro del mismo dios (la ley del
+            // RC2: un disparo por ciclo — véase VENTANA_RC2).
             if (_mPaso == 20 && EsHost && Main.netMode != NetmodeID.MultiplayerClient && !esDelUmbral)
             {
-                // ══ EL RC2 DEL GRIMORIO, DISPARADO POR EL DIOS ══
-                Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
-                    DañoDivino(1.35f), (int)NPC.ai[1]);
-                SonarJefe("Sellado_Rugido", 0.8f, pitch: -0.2f);
-                NPC.netUpdate = true;
+                if (RC2RecienNacido) AnotarRC2Cumplido();   // la ley: el rayo de este ciclo ya nació
+                else
+                {
+                    // ══ EL RC2 DEL GRIMORIO, DISPARADO POR EL DIOS ══
+                    Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
+                        DañoDivino(1.35f), (int)NPC.ai[1]);
+                    AnotarRC2();
+                    SonarJefe("Sellado_Rugido", 0.8f, pitch: -0.2f);
+                    NPC.netUpdate = true;
+                }
             }
             if (esDelUmbral && _mPaso >= 20)
                 _mSentenciaYaFirmada = false;   // consumida: el paso 20 pasó sin su disparo propio

@@ -35,6 +35,7 @@ namespace AethonArnes
         private static float[] _ojoAngAntes;
         private static int _ojoTicks, _ojoN;
         private static float _ojoHuecoSuma, _ojoHuecoMax, _ojoRadio, _ojoRot, _ojoRadioMedio;
+        private static float _ojoRelojInicio, _ojoRelojFin;
 
         public static void ReiniciarV6217()
         {
@@ -50,6 +51,9 @@ namespace AethonArnes
             _vacioTestigoVidaMin = int.MaxValue; _vacioErrorTexto = "";
             for (int i = 0; i < 5; i++) { _vacioIdx[i] = -1; _vacioMarcado[i] = _vacioVivos[i] = 0; _vacioRed[i] = false; }
             _ojoAngAntes = null; _ojoTicks = _ojoN = 0; _ojoHuecoSuma = _ojoHuecoMax = _ojoRadio = _ojoRot = _ojoRadioMedio = 0f;
+            _ojoRelojInicio = _ojoRelojFin = 0f;
+            _mbManaTrasGirar = _mbManaTrasDiagonal = -1; _presTestigo = -1; _presMuertes = _npcVivos = _npcConBuff = _aliadoVivos = _aliadoConBuff = _presVisto = _aliadoApagado = 0;
+            _orbitaAntes = null; _orbitaReloj = 0f;
         }
 
         private static void PrepararSinJefeV6217()
@@ -69,7 +73,7 @@ namespace AethonArnes
                 Func<Func<NPC, NPC, Vector2, int, int, int, int>, NPC, NPC, Vector2, int, int, int, int> gancho = (orig, dios, ojo, origen, daño, reloj, carga) =>
                 {
                     int idx = orig(dios, ojo, origen, daño, reloj, carga);
-                    try { AnotarRC2(dios); }
+                    try { AnotarRC2(dios, ojo, idx >= 0); }
                     catch (Exception ex) { AvisoUnaVez("rc217", "v6.217: el anotador de RC2 falló: " + ex.Message); }
                     return idx;
                 };
@@ -91,22 +95,33 @@ namespace AethonArnes
             return porDefecto;
         }
 
-        private static void AnotarRC2(NPC dios)
+        private static void AnotarRC2(NPC dios, NPC ojo, bool nacio)
         {
-            if (dios == null) return;
-            if (dios.ModNPC is OjoDelSelloMinion)
-            {
-                int c; _rc2PorOjo.TryGetValue(dios.whoAmI, out c);
-                _rc2PorOjo[dios.whoAmI] = c + 1;
-                _rc2Ojos.Add("t=" + _tick + " el ojo de la Ira nº " + dios.whoAmI + " dispara SU RC2");
-                return;
-            }
+            if (dios == null || !nacio) return;
             if (dios.whoAmI != _idxJefe || !(dios.ModNPC is AethonSellado)) return;
-            _rc2Total++;
-            int paso = Lee217(dios.ModNPC, "_mPaso", -1);
-            _rc2Notas.Add("t=" + _tick + " ataque=" + Lee217(dios.ModNPC, "_mAtaque", -1) + " paso=" + paso + " firmada=" + Lee217(dios.ModNPC, "_mSentenciaYaFirmada", 0) + " pendiente=" + Lee217(dios.ModNPC, "_mSentenciaPendiente", 0));
+            // El ojo del sello dispara con Spawn(dios, ojo, …): el dios va de
+            // PRIMERO, así que el disparo se atribuye por el SEGUNDO. (La
+            // primera vuelta del contador miraba el primero y le cargaba al
+            // dios el disparo del ojo.)
+            bool delOjo = ojo != null && ojo != dios && ojo.ModNPC is OjoDelSelloMinion;
+            // LA LEY DEL MOD (v6.217): ningún RC2 del dios nace pegado a otro
+            // — cuerpo y ojos por igual.
             if (_rc2Ultimo > -100000) _rc2Separacion = Math.Min(_rc2Separacion, _tick - _rc2Ultimo);
             _rc2Ultimo = _tick;
+            if (delOjo)
+            {
+                int c; _rc2PorOjo.TryGetValue(ojo.whoAmI, out c);
+                _rc2PorOjo[ojo.whoAmI] = c + 1;
+                _rc2Ojos.Add("t=" + _tick + " el ojo de la Ira nº " + ojo.whoAmI + " dispara SU RC2 (el fin de su ceremonia)");
+                return;
+            }
+            _rc2Total++;
+            int paso = Lee217(dios.ModNPC, "_mPaso", -1);
+            _rc2Notas.Add("t=" + _tick + " el CUERPO del dios dispara SU RC2, firmado por "
+                + (paso == 20 ? "el paso 20 del ataque 20 (la piscina)" : "la sentencia del umbral")
+                + " · ataque=" + Lee217(dios.ModNPC, "_mAtaque", -1) + " paso=" + paso
+                + " firmada=" + Lee217(dios.ModNPC, "_mSentenciaYaFirmada", 0)
+                + " pendiente=" + Lee217(dios.ModNPC, "_mSentenciaPendiente", 0));
             if (_rc2En20) { _acNacidos++; _acPaso = paso; }
         }
 
@@ -142,9 +157,12 @@ namespace AethonArnes
 
         private static void VeredictoRC2()
         {
-            int ojos = 0, ojosBien = 0;
-            foreach (KeyValuePair<int, int> kv in _rc2PorOjo) { ojos++; if (kv.Value == 1) ojosBien++; }
-            Registrar("v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=" + _rc2Acts.Count + " · bien (UN disparo, o ninguno si el umbral ya firmó)=" + _rc2Bien + " · con 2 o más=" + _rc2Dobles + " · sin disparo=" + _rc2SinDisparo + " · RC2 del jefe=" + _rc2Total + (_rc2Total > 1 ? " · separación mínima entre dos=" + _rc2Separacion + " t" : "") + " · ojos de la Ira que dispararon=" + ojos + " (con UN disparo: " + ojosBien + ") · contador instalado=" + _rc2Listo);
+            int ojos = 0, ojosBien = 0, ojosDisparos = 0;
+            foreach (KeyValuePair<int, int> kv in _rc2PorOjo) { ojos++; ojosDisparos += kv.Value; if (kv.Value == 1) ojosBien++; }
+            int cumplidos = -1;
+            if (_idxJefe >= 0 && _idxJefe < Main.maxNPCs && Main.npc[_idxJefe] != null && Main.npc[_idxJefe].active && Main.npc[_idxJefe].ModNPC is AethonSellado diosVivo)
+                cumplidos = Lee217(diosVivo, "RC2Cumplidos", -1);
+            Registrar("v6.217 · RC2 · EL VEREDICTO: activaciones del ataque 20=" + _rc2Acts.Count + " · bien (UN disparo, o ninguno si el umbral ya firmó)=" + _rc2Bien + " · con 2 o más=" + _rc2Dobles + " · sin disparo=" + _rc2SinDisparo + " · RC2 del CUERPO del dios=" + _rc2Total + " · RC2 de los ojos de la Ira=" + ojosDisparos + " · separación mínima entre dos disparos (cuerpo u ojos)=" + (_rc2Separacion == int.MaxValue ? "—" : "" + _rc2Separacion + " t (la ley pide 90 o más)") + " · disparos que NO nacieron porque otro del dios acababa de salir=" + cumplidos + " · ojos de la Ira que dispararon=" + ojos + " (con UN disparo: " + ojosBien + ") · contador instalado=" + _rc2Listo);
             foreach (string l in _rc2Acts) Registrar(l);
             foreach (string l in _rc2Notas) Registrar(l);
             foreach (string l in _rc2Ojos) Registrar(l);
@@ -152,7 +170,8 @@ namespace AethonArnes
             if (!_rc2Listo || _rc2Acts.Count == 0) { FalloSonda(S217, "el banco no pudo ejercitar el ataque 20 (contador=" + _rc2Listo + ", activaciones=" + _rc2Acts.Count + ")"); return; }
             if (_rc2Dobles > 0) FalloSonda(S217, "HUBO activaciones del ataque 20 con dos RC2 (" + _rc2Dobles + ")");
             if (_rc2SinDisparo > 0) FalloSonda(S217, "activaciones del ataque 20 sin ningún RC2 (" + _rc2SinDisparo + ")");
-            if (_rc2Separacion < 30) FalloSonda(S217, "dos RC2 del jefe seguidos: " + _rc2Separacion + " t de separación");
+            if (_rc2Separacion < 90) FalloSonda(S217, "dos RC2 nacieron pegados: " + _rc2Separacion + " t de separación (la ley del mod pide 90 como mínimo)");
+            if (cumplidos < 0) FalloSonda(S217, "no se pudo leer RC2Cumplidos del dios");
         }
 
         // ═══ P3b: EL RELOJ DEL CLIENTE (en un server nadie le baja el reloj al buff) ═══
@@ -180,6 +199,7 @@ namespace AethonArnes
                 bool viva = p.mount.Active && p.FindBuffIndex(buffMontura) >= 0;
                 Registrar("v6.217 · LA MONTURA TRAS " + (t - _relojControl) + " t (" + ((t - _relojControl) / 60) + " s) con el reloj bajando: montado=" + p.mount.Active + " · su buff sigue=" + (p.FindBuffIndex(buffMontura) >= 0) + " · reloj del buff " + _relojMin + ".." + _relojMax + " t (" + _relojLeido + " lecturas) · el control se apagó en el tick " + (_relojRegenHasta < 0 ? "?" : "" + (_relojRegenHasta - _relojControl)) + " relativo");
                 if (!viva) FalloSonda(S217, "LA MONTURA SE DESACTIVÓ sola a los " + (t - _relojControl) + " t");
+                VeredictoPresencia217();
                 if (_relojRegenHasta > _relojControl + 600 + 5) FalloSonda(S217, "el control (Regeneración, 600 t) no se apagó: el reloj emulado no baja");
             }
             if (t == _desmontarEn) { Registrar("v6.217 · LA BAJADA A MANO: mount.Dismount() tras " + (t - _relojControl) + " t montado"); p.mount.Dismount(p); }
@@ -191,6 +211,7 @@ namespace AethonArnes
                 if (!baja) FalloSonda(S217, "la montura no se apaga al bajarla a mano");
             }
             if (_anillosVisto == 0 && t >= 120) { _anillosVisto = t; SondaAnillosV6217(p); }
+            PresenciaV6217(p, t);
             if (_dash217 > 0 && _dash217Visto == 0 && t >= _dash217 + 60)
             {
                 _dash217Visto = t;
@@ -198,6 +219,120 @@ namespace AethonArnes
                 Registrar("v6.217 · la embestida se apaga sola: 60 t después de activarla VueloDash=" + sigue + " · DashCorto=" + global::AethonMod.Content.Mounts.AndarEstelarMount.DashCorto);
                 if (sigue) FalloSonda(S217, "la embestida no termina sola");
             }
+        }
+
+        private static int _mbManaTrasGirar = -1, _mbManaTrasDiagonal = -1;
+        private static void Mana217(Player p, int cantidad)
+        {
+            p.statManaMax2 = 400;
+            p.statMana = cantidad;
+        }
+
+        // ── LA PRESENCIA ESTELAR (la carta: los aliados y los NPC no hostiles
+        //    la reciben). El aliado fantasma del arnés se mantenía vivo un
+        //    tick por segundo; el reparto del mod ocurre cada 30 t. Ahora se
+        //    le tiene vivo y al lado CADA tick, y se añade un conejo (NPC no
+        //    hostil) como segundo testigo. ──
+        private static int _presTestigo = -1, _presMuertes, _npcVivos, _npcConBuff, _aliadoVivos, _aliadoConBuff, _presVisto, _aliadoApagado;
+        private static void PresenciaV6217(Player p, int t)
+        {
+            if (_presenciaJugador < 0 || _presenciaBuff <= 0) return;
+            Player aliado = Main.player[_presenciaJugador];
+            if (aliado != null)
+            {
+                if (!aliado.active || aliado.dead) _aliadoApagado++;
+                aliado.active = true; aliado.dead = false;
+                if (aliado.statLife <= 0) aliado.statLife = 1000;
+                aliado.Center = p.Center + new Vector2(60f, 0f); aliado.velocity = Vector2.Zero;
+                if (t > 150)
+                {
+                    _aliadoVivos++;
+                    if (TieneElBuff217(aliado.buffType, aliado.buffTime, _presenciaBuff)) { _aliadoConBuff++; if (_presVisto == 0) _presVisto = t; }
+                }
+            }
+            if (_presTestigo < 0 && t == 120)
+            {
+                _presTestigo = NPC.NewNPC(p.GetSource_FromThis(), (int)p.Center.X + 100, (int)p.Center.Y, NPCID.Bunny);
+                Registrar("v6.217 · el testigo de la Presencia Estelar: nace un conejo (NPC no hostil) a 100 px del jinete · hueco=" + _presTestigo);
+            }
+            if (_presTestigo < 0 || _presTestigo >= Main.maxNPCs) return;
+            NPC n = Main.npc[_presTestigo];
+            if (!n.active)
+            {
+                if (t % 30 == 0) { _presTestigo = NPC.NewNPC(p.GetSource_FromThis(), (int)p.Center.X + 100, (int)p.Center.Y, NPCID.Bunny); _presMuertes++; }
+                return;
+            }
+            n.Center = p.Center + new Vector2(100f, 0f); n.velocity = Vector2.Zero;
+            n.lifeMax = Math.Max(n.lifeMax, 100000); n.life = n.lifeMax;   // un conejo de 5 de vida muere al primer golpe del jefe
+            if (t > 150)
+            {
+                _npcVivos++;
+                if (TieneElBuff217(n.buffType, n.buffTime, _presenciaBuff)) _npcConBuff++;
+            }
+        }
+
+        private static bool TieneElBuff217(int[] tipos, int[] tiempos, int buff)
+        {
+            if (tipos == null || tiempos == null) return false;
+            for (int b = 0; b < tipos.Length && b < tiempos.Length; b++)
+                if (tipos[b] == buff && tiempos[b] > 0) return true;
+            return false;
+        }
+
+        private static void VeredictoPresencia217()
+        {
+            Player aliado = Main.player[_presenciaJugador];
+            bool tiene = aliado != null && TieneElBuff217(aliado.buffType, aliado.buffTime, _presenciaBuff);
+            Registrar("v6.217 · LA PRESENCIA ESTELAR EN LOS ALIADOS Y LOS NPC: el jugador aliado, vivo y a 60 px del jinete cada tick, tiene el buff=" + tiene
+                + " · ticks con el buff=" + _aliadoConBuff + " de " + _aliadoVivos + " (el primero en el tick " + _presVisto + ")"
+                + " · ticks en que el juego lo tenía apagado o muerto antes de recogerlo=" + _aliadoApagado
+                + " · el conejo testigo (NPC no hostil, a 100 px): ticks con el buff=" + _npcConBuff + " de " + _npcVivos + " vivos · muertes del conejo=" + _presMuertes);
+            if (_aliadoVivos < 300 || _aliadoConBuff < _aliadoVivos * 9 / 10) FalloSonda(S217, "el aliado vivo y a 60 px no recibe la Presencia Estelar: " + _aliadoConBuff + " de " + _aliadoVivos + " ticks");
+            if (_npcVivos < 300 || _npcConBuff < _npcVivos * 9 / 10) FalloSonda(S217, "el NPC no hostil no recibe la Presencia Estelar: " + _npcConBuff + " de " + _npcVivos + " ticks");
+        }
+
+        // ── LA ÓRBITA Y EL RELOJ DEL JUEGO: la órbita de los ojos gira con
+        //    Main.GlobalTimeWrappedHourly. Se lee cuánto avanza ese reloj en
+        //    el servidor del arnés y, aparte, se adelanta 2 s de golpe: los
+        //    ojos deben girar 2 s × 0,30 rad/s = 0,600 rad. ──
+        private static float[] _orbitaAntes;
+        private static float _orbitaReloj;
+        private static void PruebaDelRelojDeLaOrbita(Player p, int t)
+        {
+            if (t == 480)
+            {
+                _orbitaAntes = AngulosDeLosOjos(p); _orbitaReloj = Main.GlobalTimeWrappedHourly;
+                return;
+            }
+            if (t >= 481 && t <= 492) { Main.GlobalTimeWrappedHourly = _orbitaReloj + 2f; return; }
+            if (t != 493) return;
+            float[] ahora = AngulosDeLosOjos(p);
+            Main.GlobalTimeWrappedHourly = _orbitaReloj + 13f / 60f;
+            float giro = 0f; int n = 0;
+            if (_orbitaAntes != null && ahora != null && _orbitaAntes.Length == ahora.Length)
+                for (int i = 0; i < ahora.Length; i++)
+                {
+                    float d = ahora[i] - _orbitaAntes[i];
+                    while (d > MathHelper.Pi) d -= MathHelper.TwoPi;
+                    while (d < -MathHelper.Pi) d += MathHelper.TwoPi;
+                    giro += d; n++;
+                }
+            float media = n > 0 ? giro / n : 0f;
+            Registrar("v6.217 · LA ÓRBITA RESPONDE AL RELOJ: con el reloj del juego adelantado 2 s de golpe, " + n + " ojos giraron de media "
+                + media.ToString("0.000") + " rad (lo justo son 0,600: 2 s × 0,30 rad/s) · reloj " + _orbitaReloj.ToString("0.000") + " → " + (_orbitaReloj + 2f).ToString("0.000")
+                + " · dayRate=" + Main.dayRate + " · GameUpdateCount=" + Main.GameUpdateCount);
+            if (n < 2 || Math.Abs(media - 0.60f) > 0.08f) FalloSonda(S217, "la órbita no sigue el reloj del juego: giró " + media.ToString("0.000") + " rad en " + n + " ojos");
+        }
+
+        private static float[] AngulosDeLosOjos(Player p)
+        {
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            List<Projectile> ojos = new();
+            for (int i = 0; i < Main.maxProjectiles; i++) { Projectile pr = Main.projectile[i]; if (pr != null && pr.active && pr.type == tipoOjo && pr.owner == p.whoAmI) ojos.Add(pr); }
+            Vector2 centro = p.MountedCenter;
+            float[] ang = new float[ojos.Count];
+            for (int i = 0; i < ojos.Count; i++) ang[i] = (float)Math.Atan2(ojos[i].Center.Y - centro.Y, ojos[i].Center.X - centro.X);
+            return ang;
         }
 
         private static void SondaDashV6217(Player p)
@@ -298,6 +433,8 @@ namespace AethonArnes
             float[] ang = new float[n]; float rMin = float.MaxValue, rMax = 0f, suma = 0f;
             for (int i = 0; i < n; i++) { Vector2 d = ojos[i].Center - centro; ang[i] = (float)Math.Atan2(d.Y, d.X); float r = d.Length(); rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); suma += r; }
             _ojoTicks++; _ojoN = Math.Max(_ojoN, n);
+            if (_ojoTicks == 1) _ojoRelojInicio = Main.GlobalTimeWrappedHourly;
+            _ojoRelojFin = Main.GlobalTimeWrappedHourly;
             _ojoRadio = Math.Max(_ojoRadio, rMax - rMin); _ojoRadioMedio = suma / n;
             float[] orden = (float[])ang.Clone(); Array.Sort(orden);
             float hueco = 0f;
@@ -316,12 +453,16 @@ namespace AethonArnes
         {
             if (_ojoTicks == 0) { FalloSonda(S217, "la órbita de los ojos no se pudo medir"); return; }
             float media = _ojoHuecoSuma / _ojoTicks, radPorSegundo = _ojoRot / (_ojoTicks / 60f), ideal = MathHelper.TwoPi / _ojoN;
-            Registrar("v6.217 · LOS OJOS " + (montado ? "CON LA MONTURA" : "A PIE (contraste: el abanico de la casa)") + ": " + _ojoTicks + " t, " + _ojoN + " ojos · el hueco mayor de la rueda: media " + media.ToString("0.000") + " rad (" + MathHelper.ToDegrees(media).ToString("0") + "°, el justo sería " + MathHelper.ToDegrees(ideal).ToString("0") + "°), máximo " + _ojoHuecoMax.ToString("0.000") + " · radios " + _ojoRadioMedio.ToString("0.0") + "±" + (_ojoRadio / 2f).ToString("0.0") + " px · giro " + radPorSegundo.ToString("0.000") + " rad/s");
+            Registrar("v6.217 · LOS OJOS " + (montado ? "CON LA MONTURA" : "A PIE (contraste: el abanico de la casa)") + ": " + _ojoTicks + " t, " + _ojoN + " ojos · el hueco mayor de la rueda: media " + media.ToString("0.000") + " rad (" + MathHelper.ToDegrees(media).ToString("0") + "°, el justo sería " + MathHelper.ToDegrees(ideal).ToString("0") + "°), máximo " + _ojoHuecoMax.ToString("0.000") + " · radios " + _ojoRadioMedio.ToString("0.0") + "±" + (_ojoRadio / 2f).ToString("0.0") + " px · giro " + radPorSegundo.ToString("0.000") + " rad/s · el reloj del juego avanzó "
+                + (_ojoRelojFin - _ojoRelojInicio).ToString("0.000") + " en " + _ojoTicks + " t (a 60 t/s serían "
+                + (_ojoTicks / 60f).ToString("0.000") + ")");
             if (montado)
             {
                 if (media > ideal + 0.10f || _ojoHuecoMax > ideal + 0.25f) FalloSonda(S217, "los ojos orbitan con huecos: hueco " + media.ToString("0.000") + " rad de " + ideal.ToString("0.000") + " justos");
                 if (_ojoRadio > 6f) FalloSonda(S217, "los ojos no comparten una sola órbita: radios diseminados " + _ojoRadio.ToString("0.0") + " px");
-                if (Math.Abs(radPorSegundo - 0.30f) > 0.10f) FalloSonda(S217, "la órbita no gira: " + radPorSegundo.ToString("0.000") + " rad/s");
+                // el giro solo se exige si el reloj del juego avanzó en el servidor
+            if (_ojoRelojFin - _ojoRelojInicio > 1f && Math.Abs(radPorSegundo - 0.30f) > 0.10f)
+                FalloSonda(S217, "la órbita no gira: " + radPorSegundo.ToString("0.000") + " rad/s");
             }
             _ojoTicks = 0; _ojoN = 0; _ojoHuecoSuma = _ojoHuecoMax = _ojoRadio = _ojoRot = 0f; _ojoAngAntes = null;
         }
@@ -357,10 +498,13 @@ namespace AethonArnes
                 }
                 Registrar("MBANCO v6.217: nacen 6 ojos del muñeco (proyectil " + tipoOjo + ")");
             }
-            if (t == 100 || t == 108 || t == 200 || t == 208) LlamarAlGancho217(p, "Right");
-            if (t == 104 || t == 204) LlamarAlGancho217(p, "");
-            if (t == 112) LlamarAlGancho217(p, "Left");
-            if (t == 116) LlamarAlGancho217(p, "LeftUp");
+            // EL MANÁ: el juego re-clampa el del muñeco a su máximo viejo (20)
+            // en cuanto puede; se pone justo antes de cada llamada al gancho,
+            // como hace la sonda de la montura.
+            if (t == 100 || t == 108 || t == 200 || t == 208) { Mana217(p, 400); LlamarAlGancho217(p, "Right"); }
+            if (t == 104 || t == 204) { Mana217(p, 400); LlamarAlGancho217(p, ""); }
+            if (t == 112) { Mana217(p, 200); LlamarAlGancho217(p, "Left"); _mbManaTrasGirar = p.statMana; }
+            if (t == 116) { Mana217(p, 200); LlamarAlGancho217(p, "LeftUp"); _mbManaTrasDiagonal = p.statMana; }
             if (t == 108)
             {
                 Vector2 r = global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo;
@@ -372,12 +516,14 @@ namespace AethonArnes
                 Vector2 r = global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo;
                 Registrar("v6.217 · DURANTE la embestida se pulsa A (t=112): el rumbo pasa a (" + r.X.ToString("0.00") + ", " + r.Y.ToString("0.00") + ")");
                 if (r.X > -0.99f) FalloSonda(S217, "la embestida bloquea el mando: sigue el rumbo viejo tras pulsar la otra dirección");
+                if (_mbManaTrasGirar != 200) FalloSonda(S217, "girar la embestida volvió a cobrar maná: " + _mbManaTrasGirar);
             }
             if (t == 116)
             {
                 Vector2 r = global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo;
                 Registrar("v6.217 · DURANTE la embestida se pulsa A+W (t=116): el rumbo pasa a (" + r.X.ToString("0.00") + ", " + r.Y.ToString("0.00") + ")");
                 if (Math.Abs(r.X + 0.707f) > 0.06f || Math.Abs(r.Y + 0.707f) > 0.06f) FalloSonda(S217, "la embestida no acepta la diagonal");
+                if (_mbManaTrasDiagonal != 200) FalloSonda(S217, "la diagonal de la embestida volvió a cobrar maná: " + _mbManaTrasDiagonal);
             }
             if (t >= 119 && t <= 128) p.controlLeft = true;
             if (t >= 121 && t <= 126) { _mbIzq += dx; if (dx >= -10.5f) _mbXMal++; }
@@ -389,13 +535,11 @@ namespace AethonArnes
                 bool sigue = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash || global::AethonMod.Content.Mounts.AndarEstelarMount.DashCorto > 0;
                 Registrar("v6.217 · a t=160 (52 t tras nacer): la embestida ya terminó sola=" + !sigue + " · maná=" + p.statMana);
                 if (sigue) FalloSonda(S217, "la embestida no termina sola");
-                if (p.statMana < 200) FalloSonda(S217, "la embestida volvió a cobrar maná: " + p.statMana);
             }
-            if (t == 196) p.statMana = 400;
             if (t == 208)
             {
                 bool activa = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash;
-                Registrar("v6.217 · LA REACTIVACIÓN (doble-toque D en t=200 y t=208, maná devuelto a 400 en t=196): VueloDash=" + activa + " · maná=" + p.statMana);
+                Registrar("v6.217 · LA REACTIVACIÓN (doble-toque D en t=200 y t=208, maná puesto a 400 justo antes de cada toque): VueloDash=" + activa + " · maná=" + p.statMana);
                 if (!activa || p.statMana != 200) FalloSonda(S217, "la embestida no se puede reactivar tras terminar (maná " + p.statMana + ")");
             }
             if (t == 245)
@@ -403,10 +547,10 @@ namespace AethonArnes
                 bool sigue = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash;
                 Registrar("v6.217 · a t=245 la segunda embestida terminó sola=" + !sigue + " · maná=" + p.statMana);
                 if (sigue) FalloSonda(S217, "la segunda embestida no termina sola");
-                if (p.statMana < 200) FalloSonda(S217, "la segunda embestida cobró más de 200: " + p.statMana);
             }
             if (t >= 360 && t <= 480) VentanaDeOjos(p);
-            if (t == 482) CierreDeOjos(true);
+            if (t == 481) CierreDeOjos(true);
+            PruebaDelRelojDeLaOrbita(p, t);
             if (t == 500) { p.mount.Dismount(p); Registrar("v6.217 · el muñeco se baja (Dismount): montado=" + p.mount.Active); }
             if (t >= 600 && t <= 720) VentanaDeOjos(p);
             if (t == 722) CierreDeOjos(false);
