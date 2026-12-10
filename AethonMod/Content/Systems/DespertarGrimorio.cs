@@ -1349,6 +1349,28 @@ namespace AethonMod.Content.Systems
                 case 85: return "Mods.AethonMod.Despertar.HitoAgujeros2";
                 case 90: return "Mods.AethonMod.Despertar.HitoSupremo";
                 case 100: return "Mods.AethonMod.Despertar.HitoMaximo";
+                // v6.219 — LAS PUERTAS DE LA FORMA ETERNA (101-120): antes
+                //     devolvían null y ningún aviso salía al subirlas (los
+                //     textos «por nivel» de la v6.142 eran de otra escalera
+                //     que ya no existe). 101-111 construyen las partes
+                //     1-11; 112 enciende los anillos de soles rúnicos
+                //     (HitoAnillos — el detalle de cada anillo lo avisa el
+                //     vestido); 120 es la 12ª parte + LA MANIFESTACIÓN
+                //     (HitoManifestacion — el destello lo dibuja
+                //     FormaEternaPlayer, este aviso es el del hito).
+                case 101: return "Mods.AethonMod.Despertar.HitoPieza1";
+                case 102: return "Mods.AethonMod.Despertar.HitoPieza2";
+                case 103: return "Mods.AethonMod.Despertar.HitoPieza3";
+                case 104: return "Mods.AethonMod.Despertar.HitoPieza4";
+                case 105: return "Mods.AethonMod.Despertar.HitoPieza5";
+                case 106: return "Mods.AethonMod.Despertar.HitoPieza6";
+                case 107: return "Mods.AethonMod.Despertar.HitoPieza7";
+                case 108: return "Mods.AethonMod.Despertar.HitoPieza8";
+                case 109: return "Mods.AethonMod.Despertar.HitoPieza9";
+                case 110: return "Mods.AethonMod.Despertar.HitoPieza10";
+                case 111: return "Mods.AethonMod.Despertar.HitoPieza11";
+                case 112: return "Mods.AethonMod.Despertar.HitoAnillos";
+                case 120: return "Mods.AethonMod.Despertar.HitoManifestacion";
                 default: return null;
             }
         }

@@ -267,9 +267,18 @@ namespace AethonMod.Content.NPCs
         //    (100.000.000+10.000.000)×2,66 = 292.600.000) ──
         private int VidaTotalDeidad()
         {
-            if (SemillaSecreta && Main.zenithWorld) return 292_600_000;
-            if (Main.expertMode) return 55_860_000;   // maestro también es experto
-            return 52_136_000;
+            // v6.219 — LA TABLA + EL INCREMENTO DEL GRIMORIO. Antes el incremento
+            //     vivía SOLO en el gancho ApplyDifficultyAndPlayerScaling, y ese
+            //     gancho NUNCA corría: vanilla lo llama desde NPC.ScaleStats, que se
+            //     retira al primer vistazo para un NPC de mod que no es townNPC ni
+            //     lleva el flag del set de vanilla (verificado en el IL del motor y
+            //     con el banco vidadios del arnés: la vida nacía SIEMPRE en la tabla
+            //     desnuda). SetDefaults — que SÍ corre al nacer — es quien fija la
+            //     vida, así que el incremento se suma AQUÍ, sobre la tabla.
+            int tabla = SemillaSecreta && Main.zenithWorld ? 292_600_000
+                : Main.expertMode ? 55_860_000      // maestro también es experto
+                : 52_136_000;
+            return tabla + IncrementoDeVida(PortadorConMayorDespertar());
         }
 
         private static int IncrementoDeVida(Player presa)
@@ -282,8 +291,39 @@ namespace AethonMod.Content.NPCs
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
+            // v6.219 — EL GANCHO QUE VANILLA NO LLAMA: el motor solo invoca este
+            //     gancho desde NPC.ScaleStats, y esa función se retira para un NPC
+            //     de mod que no es townNPC ni lleva el flag del set de vanilla
+            //     (verificado en el IL y con el banco vidadios: la vida del dios
+            //     nacía SIEMPRE en la tabla, con incremento o sin él). La vida de
+            //     verdad — tabla + incremento del grimorio — la fija
+            //     VidaTotalDeidad, que SetDefaults ejecuta al nacer. Este gancho
+            //     conserva el ajuste de dificultad de la casa y NADA MÁS: si
+            //     sumara el incremento aquí también, se contaría dos veces.
             NPC.lifeMax = (int)System.Math.Round(NPC.lifeMax * bossAdjustment / (Main.masterMode ? 3f : 2f));
-            NPC.lifeMax += IncrementoDeVida(Main.player[NPC.target]);
+        }
+
+        /// <summary>v6.219 — EL PORTADOR CON MÁS DESPERTAR CONECTADO (la
+        /// presa más nutrida de la sala). El dios aún no tiene objetivo:
+        /// coge al portador de mayor nivel de despertar entre los
+        /// jugadores activos; si nadie lleva el grimorio, devuelve null y
+        /// el incremento es 0 (la tabla desnuda, como vanilla).</summary>
+        private static Player PortadorConMayorDespertar()
+        {
+            Player mejor = null;
+            int nivelMejor = 0;
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player q = Main.player[i];
+                if (q == null || !q.active || q.dead) continue;
+                int nivel = Systems.DespertarGrimorio.NivelDe(q);
+                if (nivel > nivelMejor)
+                {
+                    nivelMejor = nivel;
+                    mejor = q;
+                }
+            }
+            return mejor;
         }
 
         // ════════════════════════════════════════════════════════════

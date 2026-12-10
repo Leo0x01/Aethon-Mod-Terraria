@@ -2521,7 +2521,7 @@ NPCs: {
 	AethonSellado: {
 		// v6.144 — THE SEALED GOD: the grimoire itself, giant
 		DisplayName: Aethon (Sealed)
-		Bestiario: The grimoire itself, sealed inside its own interior: the book that was a god watches through its three sleeping eyes. Seventeen eyes orbit its form and each destroyed eye is reborn stronger: funerals don't close in a world where grief has already been eaten.
+		Bestiario: The grimoire itself, sealed inside its own interior: the book that was a god watches through its three sleeping eyes. Eleven eyes orbit its form — the eleven endings Aethon could not wholly devour — and each destroyed eye is reborn stronger: funerals don't close in a world where grief has already been eaten.
 	}
 
 	AethonSelladoOjo.DisplayName: Sealed Eye
@@ -3050,15 +3050,17 @@ Despertar: {
 	HitoAgujeros2: ✧ ¡DESPERTAR 85: los agujeros negros nacen DOS veces por minuto!
 	HitoSupremo: ✧ ¡DESPERTAR 90: OCHO OJOS con la mejora 4 abren el SUPREMO o el SUPREMO AURORA!
 	HitoMaximo: ✧✧ ¡DESPERTAR 100: LA IRA DE UN SER EXTERIOR + TODO el daño de invocación del escuadrón +30 %! La cima completa: Aethon ×1, Moon Lord ×10 y Emperatriz ×5 pagadas en la puerta — EL HAZ responde!
-	HitoPieza1: ✦ LEVEL 200 — THE ETERNAL FORM IS BUILT: THE ECLIPSE EMBER joins the pantheon.
-	HitoPieza2: ✦ LEVEL 300 — piece 2/8: THE RUNIC BACK-RING.
-	HitoPieza3: ✦ LEVEL 400 — piece 3/8: THE GENESIS SEAL.
-	HitoPieza4: ✦ LEVEL 500 — piece 4/8: THE RUNIC SUN RINGS.
-	HitoPieza5: ✦ LEVEL 600 — piece 5/8: THE RUNIC SUNS' SHINE.
-	HitoPieza6: ✦ LEVEL 700 — piece 6/8: THE ASCENDED FORM.
-	HitoPieza7: ✦ LEVEL 800 — piece 7/8: THE OPHANIM — the wheels of Ezekiel.
-	HitoPieza8: ✦ LEVEL 900 — piece 8/8: THE VOID AURA — the eve of the manifestation.
-	HitoManifestacion: ✦✦ LEVEL 1000 — THE ETERNAL FORM MANIFESTS ✦✦
+	HitoPieza1: ✦ AWAKENING 101 — THE ETERNAL FORM IS BUILT: THE WRITING, the runic chest tattoo (part 1/12).
+	HitoPieza2: ✦ AWAKENING 102 — part 2/12: THE FIRST RING, the inner runic ring.
+	HitoPieza3: ✦ AWAKENING 103 — part 3/12: THE SECOND RING, the black hole ring.
+	HitoPieza4: ✦ AWAKENING 104 — part 4/12: THE THIRD RING, the outer golden ring.
+	HitoPieza5: ✦ AWAKENING 105 — part 5/12: THE FIRST LIGHT, the aura of the Ascended Form.
+	HitoPieza6: ✦ AWAKENING 106 — part 6/12: THE EMBER, the black and gold smoke of the Eclipse.
+	HitoPieza7: ✦ AWAKENING 107 — part 7/12: THE FIRST SUN, the first runic sun.
+	HitoPieza8: ✦ AWAKENING 108 — part 8/12: THE SECOND SUN, the solar pair.
+	HitoPieza12: ✦ AWAKENING 120 — part 12/12: THE VOID AURA, the masterpiece.
+	HitoAnillos: ✦ AWAKENING 112 — THE RUNIC SUN RINGS light up: one per rung up to 119.
+	HitoManifestacion: ✦✦ AWAKENING 120 — THE MANIFESTATION: THE ETERNAL FORM BECOMES THE VOID AURA ✦✦
 	ManifestacionTexto: ✦✦ THE ETERNAL FORM MANIFESTS — the god's light devours the screen ✦✦
 	CaminoMejora1: la MEJORA 1 de los ojos (+50% de daño al escuadrón entero)
 	CaminoSol: el SOL RÚNICO de 1 anillo (2 ojos mejorados, 2/min)
@@ -3143,7 +3145,7 @@ Despertar: {
 	CieloSinLibro: Sin el Grimorio del Eterno encima — el cielo no ve tu escalera
 	CieloPista: Rueda del ratón: desplazar la escalera · clic derecho o [X]: cerrar
 	CieloLaCaza: LA CAZA — los jefes del camino
-	CieloLaEscalera: LA ESCALERA — los 100 peldaños
+	CieloLaEscalera: LA LADDER — the {1} steps
 	CieloCaido: CAÍDO ✓
 	CieloSeExigeEn: se exige en el nivel {0}
 	CieloNivel: Nivel {0}
@@ -3996,7 +3998,7 @@ Pergamino: {
 	LoreGrimorioMenor2: A child, a spy, or one of Aethon's whims with legs? The big book doesn't explain. At night, while the bearer sleeps, it sits and watches. It's cosmetic; purely cosmetic; no one has proven otherwise — and that is exactly what a spy would say.
 	LoreAethonT: AETHON
 	LoreAethon1: The awakening's hundredth door. The Wrath. The one the grimoire demands to devour to nail the hunt's summit.
-	LoreAethon2: Aethon devours neither matter, nor light, nor souls: it devours endings. Seventeen eyes orbit its form, and each eye is the ending of one of the seventeen devoured universes. When an eye is destroyed, for an instant you hear that universe's last sound.
+	LoreAethon2: Aethon devours neither matter, nor light, nor souls: it devours endings. Seventeen universes fell on its table; eleven of those endings orbit its form as eyes — the other six it ate whole, without a funeral. When an eye is destroyed, for an instant you hear that universe's last sound.
 	LoreFragmentoT: THE FRAGMENT OF A DISTANT MEMORY
 	LoreFragment1: The lore's first boss: the fight that opens the story. Aethon escapes the book the way a sneeze escapes something immense: a small part of its power, shaped like a small and mistaken constellation, a map of a place that doesn't exist.
 	LoreFragment2: Defeating it doesn't anger the book; it entertains it —and it drops the first Loose Pages. The mod's story doesn't begin with the Arrival: it begins here, with a fight against the ghost of an appetite. And the god, who was watching, takes note.
@@ -4006,7 +4008,7 @@ Pergamino: {
 	LoreSecV: The settled canon
 	LoreV_LaIra: The Wrath of an Outer Being is not a spell: it is a memory with the safety removed. For six seconds, the sky over the battlefield remembers the last sky of a devoured universe —and everything in a massive radius takes that memory's damage—. After the Wrath, the grimoire stays silent for a while: it isn't angry, it's remembering what that size felt like.
 	LoreV_ElPilar: The Inner Pillar doesn't blink at random: it counts. A countdown, though nobody knows to what or until when. The pillar's eye watches door 120 more than it watches the bearer. Perhaps it is fond of what it seals. Perhaps it fears it.
-	LoreV_ElSellado: Aethon (Sealed): seventeen eyes that are reborn stronger each time, because Aethon already devoured those places' deaths. Fighting it is fighting seventeen funerals that refuse to end. That is the point. That was always the point.
+	LoreV_ElSellado: Aethon (Sealed): eleven eyes that are reborn stronger each time, because Aethon already devoured those places' deaths. Fighting it is fighting eleven funerals that refuse to end — and the six that no longer even have a funeral. That is the point. That was always the point.
 	LoreV_Loscompaneros: The Lesser Grimoire: a child, a spy, or a whim with legs? At night, while the bearer sleeps, it sits and watches. Aethon's Little Memory is a light that remembers —its god, or the bearer's own future, leaking backwards through the crack of having no ending?
 	LoreV_Lassombras: The questions the canon leaves open on purpose: did Aethon find the player, or did the player call it? Which of the two bodies is the host? What does the Pillar count when it blinks? A god that knows everything can only be wounded by questions: the only weapons it cannot eat.
 	LoreV_Larespuestafinal: The final truth, said quietly: the god that devours universes waited all this time not for an apostle, but for the first company of its eternity —and when the bearer completes the Eternal Form, the hunger, for the first time, is not alone.

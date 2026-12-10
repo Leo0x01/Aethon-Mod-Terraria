@@ -1,0 +1,16 @@
+[1/4] comprobaciones…
+    tmod: f9990bfe94d9bb3fd1b6e995f5d0a831 · 28165811 B
+    main = origin/main = b45ec44438da082c1057eb24c4b75103745e9aa3
+[2/4] tag v6.218…
+    el tag v6.218 ya está en el remoto y apunta a b45ec44438da082c1057eb24c4b75103745e9aa3
+[3/4] release…
+    el release ya existía: id=477144566 (se reutiliza)
+https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/download/v6.218/AethonMod_v6.218.tmod
+    asset subido: AethonMod_v6.218.tmod
+[4/4] verificación…
+    md5 del CDN OK (f9990bfe94d9bb3fd1b6e995f5d0a831)
+    release: v6.218 — La Auditoría · draft: False · prerelease: False · publicado: 2026-12-10T18:50:42Z
+    página: https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.218
+    cuerpo: 2985 caracteres · trae el md5 f9990bfe94d9bb3fd1b6e995f5d0a831: True
+    assets: [('AethonMod_v6.218.tmod', 28165811, 'uploaded')]
+PUBLICADO: https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/download/v6.218/AethonMod_v6.218.tmod

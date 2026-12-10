@@ -2505,7 +2505,7 @@ NPCs: {
 	AethonSellado: {
 		// v6.144 — THE SEALED GOD: the grimoire itself, giant
 		DisplayName: Aethon (Sellado)
-		Bestiario: El grimorio mismo, sellado en su propio interior: el libro que fue dios mira a través de sus tres ojos dormidos. Diecisiete ojos orbitan su forma y cada ojo destruido renace más fuerte: los funerales no cierran en un mundo donde el duelo ya fue comido.
+		Bestiario: El grimorio mismo, sellado en su propio interior: el libro que fue dios mira a través de sus tres ojos dormidos. Once ojos orbitan su forma — los once finales que Aethon no alcanzó a devorar del todo — y cada ojo destruido renace más fuerte: los funerales no cierran en un mundo donde el duelo ya fue comido.
 	}
 
 	AethonSelladoOjo.DisplayName: Ojo Sellado
@@ -3034,15 +3034,17 @@ Despertar: {
 	HitoAgujeros2: ✧ ¡DESPERTAR 85: los agujeros negros nacen DOS veces por minuto!
 	HitoSupremo: ✧ ¡DESPERTAR 90: OCHO OJOS con la mejora 4 abren el SUPREMO o el SUPREMO AURORA!
 	HitoMaximo: ✧✧ ¡DESPERTAR 100: LA IRA DE UN SER EXTERIOR + TODO el daño de invocación del escuadrón +30 %! La cima completa: Aethon ×1, Moon Lord ×10 y Emperatriz ×5 pagadas en el Despertar — EL HAZ responde!
-	HitoPieza1: ✦ NIVEL 200 — LA FORMA ETERNA SE CONSTRUYE: LA BRASA DEL ECLIPSE entra al panteón.
-	HitoPieza2: ✦ NIVEL 300 — pieza 2/8: EL ANILLO RÚNICO DORSAL.
-	HitoPieza3: ✦ NIVEL 400 — pieza 3/8: EL SELLO DEL GÉNESIS.
-	HitoPieza4: ✦ NIVEL 500 — pieza 4/8: LOS ANILLOS DEL SOL RÚNICO.
-	HitoPieza5: ✦ NIVEL 600 — pieza 5/8: EL BRILLO DE LOS SOLES RÚNICOS.
-	HitoPieza6: ✦ NIVEL 700 — pieza 6/8: LA FORMA ASCENDIDA.
-	HitoPieza7: ✦ NIVEL 800 — pieza 7/8: LAS OFANIM — las ruedas de Ezequiel.
-	HitoPieza8: ✦ NIVEL 900 — pieza 8/8: EL AURA DEL VACÍO — la víspera de la manifestación.
-	HitoManifestacion: ✦✦ NIVEL 1000 — LA FORMA ETERNA SE MANIFIESTA ✦✦
+	HitoPieza1: ✦ DESPERTAR 101 — LA FORMA ETERNA SE CONSTRUYE: LA ESCRITURA, el tatuaje rúnico del pecho (parte 1/12).
+	HitoPieza2: ✦ DESPERTAR 102 — parte 2/12: EL PRIMER ANILLO, el anillo rúnico interior.
+	HitoPieza3: ✦ DESPERTAR 103 — parte 3/12: EL SEGUNDO ANILLO, el anillo del agujero negro.
+	HitoPieza4: ✦ DESPERTAR 104 — parte 4/12: EL TERCER ANILLO, el anillo exterior dorado.
+	HitoPieza5: ✦ DESPERTAR 105 — parte 5/12: LA PRIMERA LUZ, el aura de la Forma Ascendida.
+	HitoPieza6: ✦ DESPERTAR 106 — parte 6/12: LA BRASA, el humo negro y oro del Eclipse.
+	HitoPieza7: ✦ DESPERTAR 107 — parte 7/12: EL PRIMER SOL, el primer sol rúnico.
+	HitoPieza8: ✦ DESPERTAR 108 — parte 8/12: EL SEGUNDO SOL, la pareja solar.
+	HitoPieza12: ✦ DESPERTAR 120 — parte 12/12: EL AURA DEL VACÍO, la obra maestra.
+	HitoAnillos: ✦ DESPERTAR 112 — LOS ANILLOS DE SOLES RÚNICOS se encienden: uno por peldaño hasta el 119.
+	HitoManifestacion: ✦✦ DESPERTAR 120 — LA MANIFESTACIÓN: LA FORMA ETERNA SE CONVIERTE EN EL AURA DEL VACÍO ✦✦
 	ManifestacionTexto: ✦✦ LA FORMA ETERNA SE MANIFIESTA — la luz del dios devora la pantalla ✦✦
 	CaminoMejora1: la MEJORA 1 de los ojos (+50% de daño al escuadrón entero)
 	CaminoSol: el SOL RÚNICO de 1 anillo (2 ojos mejorados, 2/min)
@@ -3127,7 +3129,7 @@ Despertar: {
 	CieloSinLibro: Sin el Grimorio del Eterno encima — el cielo no ve tu escalera
 	CieloPista: Rueda del ratón: desplazar la escalera · clic derecho o [X]: cerrar
 	CieloLaCaza: LA CAZA — los jefes del camino
-	CieloLaEscalera: LA ESCALERA — los 100 peldaños
+	CieloLaEscalera: LA ESCALERA — los {1} peldaños
 	CieloCaido: CAÍDO ✓
 	CieloSeExigeEn: se exige en el nivel {0}
 	CieloNivel: Nivel {0}
@@ -3980,7 +3982,7 @@ Pergamino: {
 	LoreGrimorioMenor2: ¿Un hijo, un espía o un capricho de Aethon con patas? El libro grande no explica. De noche, mientras el portador duerme, se sienta a mirarlo. Es cosmético; es puramente cosmético; nadie ha demostrado lo contrario, y eso es exactamente lo que diría un espía.
 	LoreAethonT: AETHON
 	LoreAethon1: La puerta cien del despertar. La Ira. Aquel que el grimorio exige devorar para clavar la cima de la caza.
-	LoreAethon2: Aethon no devora materia, ni luz, ni almas: devora finales. Diecisiete ojos orbitan su forma, y cada ojo es el final de uno de los diecisiete universos devorados. Cuando se destruye un ojo, por un instante se oye el último sonido de ese universo.
+	LoreAethon2: Aethon no devora materia, ni luz, ni almas: devora finales. Diecisiete universos cayeron en su mesa; once de esos finales orbitan su forma como ojos — los otros seis los comió enteros, sin funeral. Cuando se destruye un ojo, por un instante se oye el último sonido de ese universo.
 	LoreFragmentoT: EL FRAGMENTO DE UN RECUERDO LEJANO
 	LoreFragment1: El primer jefe del lore: la pelea que abre la historia. Aethon se le escapa al libro como se le escapa un estornudo a algo inmenso: una pequeña parte de su poder, con forma de constelación pequeña y equivocada, de mapa de un lugar que no existe.
 	LoreFragment2: Derrotarlo no enfada al libro; lo divierte —y deja caer las primeras Páginas Sueltas. La historia del mod no empieza con la Llegada: empieza aquí, con una pelea contra el fantasma de un apetito. Y el dios, que estaba mirando, toma nota.
@@ -3990,7 +3992,7 @@ Pergamino: {
 	LoreSecV: El canon asentado
 	LoreV_LaIra: La Ira de un Ser Exterior no es un hechizo: es un recuerdo con la seguridad quitada. Durante seis segundos, el cielo sobre el campo de batalla recuerda el último cielo de un universo devorado —y todo en un radio masivo recibe el daño de ese recuerdo—. Después de la Ira, el grimorio no susurra durante un rato: no está enojado, está recordando cómo era ser de ese tamaño.
 	LoreV_ElPilar: El Pilar Interior no parpadea al azar: cuenta. Es una cuenta regresiva, aunque nadie sabe de qué ni hasta cuándo. El ojo del pilar mira la puerta del 120 más de lo que mira al portador. Quizá le tiene cariño a lo que encierra. Quizá le tiene miedo.
-	LoreV_ElSellado: Aethon (Sellado): diecisiete ojos que renacen más fuerte cada vez, porque Aethon ya devoró la muerte de esos lugares. Pelear contra él es pelear contra diecisiete funerales que se niegan a terminar. Ese es el punto. Ese siempre fue el punto.
+	LoreV_ElSellado: Aethon (Sellado): once ojos que renacen más fuerte cada vez, porque Aethon ya devoró la muerte de esos lugares. Pelear contra él es pelear contra once funerales que se niegan a terminar — y contra los seis que ya no tienen ni funeral. Ese es el punto. Ese siempre fue el punto.
 	LoreV_Loscompaneros: El Grimorio Menor: ¿hijo, espía o capricho con patas? De noche, mientras el portador duerme, se sienta a mirarlo. El Pequeño Recuerdo de Aethon es una luz que recuerda —¿a su dios, o al futuro del propio portador, filtrándose hacia atrás en el tiempo por la rendija de no tener final?
 	LoreV_Lassombras: Las preguntas que el canon deja abiertas a propósito: ¿encontró Aethon al jugador, o lo llamó? ¿Cuál de los dos cuerpos es el anfitrión? ¿Qué cuenta el Pilar cuando parpadea? Un dios que lo sabe todo solo puede ser herido por las preguntas: son las únicas armas que no puede comer.
 	LoreV_Larespuestafinal: La verdad final, dicha en voz baja: el dios que devora universos esperó todo este tiempo no a un apóstol, sino a la primera compañía de su eternidad —y cuando el portador completa la Forma Eterna, el hambre, por primera vez, no está sola.

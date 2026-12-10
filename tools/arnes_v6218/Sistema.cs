@@ -362,6 +362,7 @@ namespace AethonArnes
 
             // v6.218 — los bancos «guardado» y «red» tampoco necesitan jefe
             if (_modo == "vacio" || _modo == "mbanco" || _modo == "guardado" || _modo == "red") { PrepararSinJefeV6217(); return; }   // v6.217
+            if (_modo == "vidadios") { PrepararSinJefeV6217(); return; }   // v6.219: el banco del nacer (mide la vida AL NACER; no pelea)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
             // mismo que hace AethonSellado.Invocar)
@@ -396,6 +397,13 @@ namespace AethonArnes
             if (_modo == "vacio") { PasoVacio(); return; }     // v6.217
             if (_modo == "guardado") { PasoGuardado(); return; }   // v6.218: lo guardado vuelve íntegro
             if (_modo == "red") { PasoRed(); return; }             // v6.218: lo escrito es lo leído
+            if (_modo == "vidadios") { PasoVidaDios219(); return; }   // v6.219: el incremento del grimorio en la vida del dios
+            if (_tick >= _total)
+            {
+                Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);
+                Terminar(_sondaFallos > 0 || _entregasFallos > 0 ? 6 : 0);
+                return;   // v6.219 — sin jefe (vidadios) también hay que cerrar limpio
+            }
             if (_idxJefe < 0 || _idxJefe >= Main.maxNPCs) { Registrar("no se pudo crear el jefe"); Terminar(2); return; }
             NPC jefe = Main.npc[_idxJefe];
             if ((!jefe.active || jefe.life <= 0) && !_muerteDisparada)

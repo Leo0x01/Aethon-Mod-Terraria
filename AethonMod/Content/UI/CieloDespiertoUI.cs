@@ -27,7 +27,7 @@ namespace AethonMod.Content.UI
     //   · LA CAZA (izquierda): los 17 jefes del camino, con SU nivel y
     //     su estado — CAÍDO (dorado: la bandera del mundo o el registro
     //     del cazador: crédito retroactivo DE VERDAD) o pendiente.
-    //   · LA ESCALERA (derecha, con rueda del ratón): los CIEN peldaños,
+    //   · LA ESCALERA (derecha, con rueda del ratón): los peldaños de DespertarGrimorio.NivelMax,
     //     cada uno con TODOS sus requisitos — el jefe de su puerta, el
     //     arma del peldaño (con sus sprites y «¿la llevas en la bolsa?»),
     //     la alternativa mineral, las esencias y el dinero del peldaño
@@ -289,7 +289,7 @@ namespace AethonMod.Content.UI
         }
 
         // ================================================================
-        //  EL PANEL DERECHO — LA ESCALERA (los CIEN peldaños, con rueda)
+        //  EL PANEL DERECHO — LA ESCALERA (los peldaños de NivelMax, con rueda)
         // ================================================================
         private static int DibujarLaEscalera(SpriteBatch sb, Texture2D pixel,
             Rectangle panel, Player yo, Globals.AlmaEternoGlobalItem alma,
@@ -299,7 +299,8 @@ namespace AethonMod.Content.UI
             sb.Draw(pixel, panel, TintaPanel * 0.92f);
             Marco(sb, pixel, panel, TintaVivo * 0.55f);
 
-            string titular = Language.GetTextValue(Clave("CieloLaEscalera"));
+            string titular = Language.GetTextValue(Clave("CieloLaEscalera"),
+                Systems.DespertarGrimorio.NivelMax);   // v6.219 — {1} = los peldaños de verdad (120), nunca un 100 duro
             Utils.DrawBorderString(sb, titular, new Vector2(panel.Center.X, panel.Y + 14f),
                 TintaVivo, 0.92f, 0.5f, 0.4f);
 
@@ -336,9 +337,9 @@ namespace AethonMod.Content.UI
                 scroll += _ultimaRueda - rueda;   // rueda arriba = positivo = subir
             _ultimaRueda = rueda;
 
-            // === LAS FILAS (los CIEN peldaños) ===
+            // === LAS FILAS (los peldaños de NivelMax) ===
             const float paso = 62f;
-            // v6.86 — la escalera ahora son CIEN peldaños (antes 50).
+            // v6.86 — la escalera creció de 50 a 100; hoy son las NivelMax (v6.219: 120).
             float altoTotal = Systems.DespertarGrimorio.NivelMax * paso;
             float maxScroll = MathHelper.Max(0f, altoTotal - clip.Height);
             scroll = (int)MathHelper.Clamp(scroll, 0f, maxScroll);
