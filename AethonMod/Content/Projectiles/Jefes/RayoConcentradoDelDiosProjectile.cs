@@ -143,7 +143,21 @@ namespace AethonMod.Content.Projectiles.Jefes
                 ModContent.ProjectileType<RayoConcentradoDelDiosProjectile>(),
                 daño, 0f, dios.target, 0f, cargaReal, ojo.whoAmI);
             if (idx >= 0 && idx < Main.maxProjectiles)
-                Main.projectile[idx].timeLeft = cargaReal + LaserTicks + 90;
+            {
+                // v6.221 — LA CARGA SE ESCRIBE SIEMPRE. El juego solo guarda
+                // ai[0..2] al nacer un proyectil cuando el dueño es el jugador
+                // local (Owner == Main.myPlayer). Este rayo nace con dueño «la
+                // presa del dios»: en un jugador único coinciden, pero en un
+                // servidor dedicado Main.myPlayer vale 255 y el rayo nacía sin
+                // carga, sin ojo y encendido desde el primer tick. Lo destapó
+                // el arnés al lanzar el rayo por este mismo Spawn.
+                Projectile rayo = Main.projectile[idx];
+                rayo.ai[0] = 0f;
+                rayo.ai[1] = cargaReal;
+                rayo.ai[2] = ojo.whoAmI;
+                rayo.timeLeft = cargaReal + LaserTicks + 90;
+                rayo.netUpdate = true;
+            }
             return idx;
         }
 

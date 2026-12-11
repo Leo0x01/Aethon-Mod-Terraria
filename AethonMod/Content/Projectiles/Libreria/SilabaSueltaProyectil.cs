@@ -19,8 +19,19 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Hasta dónde busca enemigo (px).</summary>
         public const float RadioDeBusca = 480f;
 
-        /// <summary>El giro máximo por tick (radianes): persigue, no persigue perfecto.</summary>
+        /// <summary>El giro máximo por tick (radianes) con la presa lejos: persigue, no persigue perfecto.</summary>
         public const float Giro = 0.055f;
+
+        /// <summary>Cuánto puede crecer ese giro al acercarse a la presa (la tinta se cuela hasta la letra).</summary>
+        public const float GiroCerca = 8f;
+
+        /// <summary>La distancia a la que la sílaba empieza a frenar (px).</summary>
+        public const float FrenaDesde = 140f;
+
+        /// <summary>Lo menos que corre cerca de la presa, como parte de su velocidad de crucero.</summary>
+        public const float LoMenosQueCorre = 0.45f;
+
+        private float _crucero = -1f;
 
         /// <summary>Si la sílaba ya encontró a quién perseguir (lo lee el arnés).</summary>
         public bool Persigue { get; private set; }
@@ -45,10 +56,19 @@ namespace AethonMod.Content.Projectiles.Libreria
             Persigue = presa != null;
             if (presa != null)
             {
+                float distancia = Vector2.Distance(presa.Center, Projectile.Center);
+                // CERCA DE LA PRESA la tinta gira más y frena. Sin esto, la sílaba
+                // que sale en perpendicular describía círculos de 13 / 0,055 = 236 px
+                // de radio alrededor del enemigo, sin llegar a tocarlo jamás.
+                float giro = Giro * MathHelper.Clamp(1f + 220f / System.Math.Max(distancia, 1f), 1f, GiroCerca);
                 float deseado = (presa.Center - Projectile.Center).ToRotation();
                 float diferencia = MathHelper.WrapAngle(deseado - Projectile.velocity.ToRotation());
                 Projectile.velocity = Projectile.velocity.RotatedBy(
-                    System.Math.Clamp(diferencia, -Giro, Giro));
+                    System.Math.Clamp(diferencia, -giro, giro));
+                // Y frena al acercarse: la tinta se posa sobre la letra.
+                if (_crucero < 0f) _crucero = Projectile.velocity.Length();
+                float corre = MathHelper.Clamp(distancia / FrenaDesde, LoMenosQueCorre, 1f);
+                Projectile.velocity = Projectile.velocity.SafeNormalize(Vector2.UnitY) * (_crucero * corre);
             }
 
             // EL TEMBLOR de la letra recién escrita (el glifo va de pie).

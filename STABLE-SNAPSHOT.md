@@ -1,7 +1,7 @@
 
 ## v6.221
 
-Bancos del arnés: CON BANCOS EN ROJO O SIN TERMINAR. Detalle en `ESTADO_v6.221.md` y `VERIFICACION_v6.221.md`.
+Bancos del arnés sobre la compilación md5 9dd50875acb12917ae8e307bb841470e: armas sin informe · densidad sin informe · los otros nueve pendientes de volver a correr (SIN PUBLICAR). Detalle en `ESTADO_v6.221.md` y `VERIFICACION_v6.221.md`.
 
 > **v6.219 (estable en curso):** la auditoría — cinco errores de guardado y de red corregidos (el aviso del plato arrojado, el poder devorado, la dádiva de la caída, el doble de la poción consagrada y el aviso de los anillos), dos bancos nuevos del arnés y las observaciones que esperan letra. Detalle: ESTADO_v6.219.md · .tmod 28166563 B · md5 876c2a82c337bbcd47e6d1ba33459b06
 
