@@ -8,8 +8,84 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
+	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
+	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
+	AgujaDelAlba: {
+		DisplayName: Aguja del Alba
+		Tooltip:
+			'''
+			   Una aguja de luz cálida y muy rápida que atraviesa hasta tres enemigos
+			   Deja la estela de brillo delgada de la librería de efectos
+			'''
+	}
+
+	DardoDelTrueno: {
+		DisplayName: Dardo del Trueno
+		Tooltip:
+			'''
+			   Un dardo eléctrico que encadena con hasta dos enemigos cercanos
+			   Deja la estela de rayo de la librería de efectos
+			'''
+	}
+
+	FarolDeLava: {
+		DisplayName: Farol de Lava
+		Tooltip:
+			'''
+			   Lanza un globo de lava en parábola: estalla, daña en zona y prende a los enemigos
+			   Deja la estela de lava de la librería de efectos
+			'''
+	}
+
+	SilabaSuelta: {
+		DisplayName: Sílaba Suelta
+		Tooltip:
+			'''
+			   Un glifo de tinta que persigue al enemigo más cercano
+			   Deja la estela de tinta de la librería de efectos
+			'''
+	}
+
+	BarridoDeCometa: {
+		DisplayName: Barrido de Cometa
+		Tooltip:
+			'''
+			   Un cometa que vuelve a tu mano y atraviesa a los enemigos a la ida y a la vuelta
+			   Deja el barrido ancho de la librería de efectos
+			'''
+	}
+
+	FaroDePlasma: {
+		DisplayName: Faro de Plasma
+		Tooltip:
+			'''
+			   Mantén apretado el botón de uso: un haz de plasma de 720 px que prende a los enemigos
+			   El haz de plasma de cinco capas de la librería de efectos
+			'''
+	}
+
+	FaroDeEscarcha: {
+		DisplayName: Faro de Escarcha
+		Tooltip:
+			'''
+			   Mantén apretado el botón de uso: un haz de escarcha de 720 px que escarcha a los enemigos
+			   El haz de escarcha de cinco capas de la librería de efectos
+			'''
+	}
+
+	BolsaDeLasArmasDeEfectos: {
+		DisplayName: Bolsa de las Armas de Efectos
+		Tooltip:
+			'''
+			Las siete armas nacidas de la librería de estelas.
+			La Aguja del Alba, el Dardo del Trueno, el Farol de Lava, la Sílaba Suelta,
+			el Barrido de Cometa, el Faro de Plasma y el Faro de Escarcha
+			'''
+		Entregado: La Bolsa de las Armas de Efectos llega a tu inventario.
+	}
+
 	// v6.189 — THE CRYSTAL SIGH (T9, the letter: "crea una nueva arma simple que
-	// dispare el mismo proyectil basico que el grimorio del eterno").
+	// dispara el mismo proyectil basico que el grimorio del eterno").
 	SuspiroDelCristal: {
 		DisplayName: Suspiro del Cristal
 		Tooltip:
@@ -4603,6 +4679,12 @@ Projectiles: {
 	// SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
 	// FlorQueFloreceProjectile.DisplayName: Flor Que Florece Projectile
 	// PetaloCortanteProjectile.DisplayName: Petalo Cortante Projectile
+	// AgujaDelAlbaProyectil.DisplayName: Aguja Del Alba Proyectil
+	// BarridoDeCometaProyectil.DisplayName: Barrido De Cometa Proyectil
+	// DardoDelTruenoProyectil.DisplayName: Dardo Del Trueno Proyectil
+	// FaroDePlasmaProyectil.DisplayName: Faro De Plasma Proyectil
+	// FarolDeLavaProyectil.DisplayName: Farol De Lava Proyectil
+	// SilabaSueltaProyectil.DisplayName: Silaba Suelta Proyectil
 }
 
 Registro: {

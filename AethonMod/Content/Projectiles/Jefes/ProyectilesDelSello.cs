@@ -333,6 +333,18 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// <summary>La semilla de dibujo (determinista: el asiento del proyectil).</summary>
         protected int Semilla => Projectile.whoAmI * 31 + 7;
 
+        /// <summary>v6.221 — LA DENSIDAD DEL DIOS en los estallidos de la familia (la
+        /// carta: «necesita lanzar un numero mayor de proyectiles»): un estallido
+        /// que soltaba `cantidad` letras suelta las de la fase del dios (×1,5 ·
+        /// ×1,75 · ×2 — nunca menos de una más). Sin dios vivo: una más.</summary>
+        protected int LetrasDelEstallido(int cantidad)
+        {
+            NPC dios = Dios;
+            if (dios == null || !dios.active) return cantidad + 1;
+            return global::AethonMod.Content.NPCs.AethonSellado.Densos(
+                global::AethonMod.Content.NPCs.AethonSellado.DensidadDe(dios), cantidad);
+        }
+
         /// <summary>La apagada final (los últimos 20 t de vida se funden).</summary>
         protected float Apagado => Projectile.timeLeft < 20f ? MathHelper.Clamp(Projectile.timeLeft / 20f, 0f, 1f) : 1f;
 
@@ -361,28 +373,210 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// <summary>El dibujo entero del proyectil (todo determinista).</summary>
         protected abstract void Pintar(float tiempo);
 
+        // ── v6.221 · EL LOTE ÚNICO DE LA FAMILIA ──────────────────────────────
+        // LA LETRA (textual): «el jefe Aethon Sellado necesita lanzar un numero
+        // mayor de proyectiles». Con el doble de letras en pantalla, el dibujo
+        // de antes (cada proyectil cerraba el lote del juego, abría el suyo
+        // aditivo, dibujaba y volvía a abrir el del juego: 4 cambios de lote
+        // por proyectil por fotograma) multiplicaba los vaciados de la
+        // tarjeta gráfica y podía congelar la pantalla (el precedente de la
+        // v6.202). Ahora EL LÍDER PINTA A LA FAMILIA: el juego llama al
+        // PreDraw de los proyectiles en orden de asiento; el primero de la
+        // familia que ve (el de menor asiento en pantalla) abre UN lote
+        // aditivo, dibuja a todos los demás con el mismo lote y lo devuelve
+        // al juego como estaba. El dibujo es idéntico (la mezcla aditiva no
+        // depende del orden) y los cambios de lote bajan de 4 por proyectil
+        // a 3 por fotograma, haya las letras que haya.
+        //
+        // Lo conservan con su propio lote los miembros que dibujan con
+        // primitivas de vértices o con otra mezcla (LotePropio): el haz.
+        /// <summary>True en el miembro que abre y cierra SU lote (primitivas de vértices).</summary>
+        protected virtual bool LotePropio => false;
+
+        /// <summary>Lo que se ve fuera del borde de la pantalla y todavía se dibuja (px).</summary>
+        private const int MargenDeLaFamilia = 320;
+
+        private static int _lider = -1;                       // el asiento del líder de este pase
+        private static uint _liderTick = uint.MaxValue;       // el tick del juego en que se eligió
+        private static Vector2 _liderCamara = new Vector2(float.NaN, float.NaN);
+        private static Vector2 _liderTamano = new Vector2(float.NaN, float.NaN);
+        private static bool _pintandoLaFamilia;               // true MIENTRAS el líder pinta a todos
+
+        /// <summary>Diagnóstico (lo lee el arnés): lotes que abrió la familia en su último pase de dibujo (deben ser 1).</summary>
+        public static int LotesDelUltimoPase { get; private set; }
+        /// <summary>Diagnóstico: miembros que pintó el líder en su último pase.</summary>
+        public static int PintadosDelUltimoPase { get; private set; }
+        /// <summary>Diagnóstico: pases de dibujo que completó el líder desde que se cargó el mod.</summary>
+        public static int PasesDeLaFamilia { get; private set; }
+        /// <summary>Diagnóstico: pases que terminaron con el lote del juego cerrado (deben ser 0).</summary>
+        public static int PasesRotos { get; private set; }
+        /// <summary>Diagnóstico: récord de miembros pintados en un solo pase.</summary>
+        public static int MaximoPintadosEnUnPase { get; private set; }
+
+        /// <summary>
+        /// El rectángulo de lo que se ve, en coordenadas del mundo: el mismo
+        /// con el que el juego decide si dibuja un proyectil (la cámara);
+        /// si la cámara no sirve (el servidor del arnés la deja sin estrenar),
+        /// el que describen la posición y el tamaño de la pantalla.
+        /// </summary>
+        private static bool RectanguloDeLaVista(out Rectangle vista)
+        {
+            Vector2 o = Main.Camera.ScaledPosition;
+            Vector2 t = Main.Camera.ScaledSize;
+            bool camaraUtil = !float.IsNaN(o.X) && !float.IsNaN(o.Y) && !float.IsNaN(t.X) && !float.IsNaN(t.Y)
+                && !float.IsInfinity(o.X) && !float.IsInfinity(o.Y) && !float.IsInfinity(t.X) && !float.IsInfinity(t.Y)
+                && t.X > 0f && t.Y > 0f && t.X < 100000f && t.Y < 100000f;
+            var dePantalla = new Rectangle((int)Main.screenPosition.X, (int)Main.screenPosition.Y, Main.screenWidth, Main.screenHeight);
+            bool pantallaUtil = Main.screenWidth > 0 && Main.screenHeight > 0;
+            if (camaraUtil)
+            {
+                var deCamara = new Rectangle((int)o.X, (int)o.Y, (int)t.X, (int)t.Y);
+                // las dos tienen que contar lo mismo: si no, manda la pantalla
+                if (!pantallaUtil || deCamara.Intersects(dePantalla)) { vista = deCamara; return true; }
+            }
+            if (pantallaUtil) { vista = dePantalla; return true; }
+            vista = default;
+            return false;   // no hay con quién medir: todos cuentan como visibles
+        }
+
+        private static Rectangle Crecida(Rectangle r, int margen)
+            => new Rectangle(r.X - margen, r.Y - margen, r.Width + margen * 2, r.Height + margen * 2);
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
-            VFXCore.CerrarLoteSiAbierto();
-            try { Pintar(Main.GlobalTimeWrappedHourly); }
-            catch (Exception exRegistro)
-            { Registro.Fallo("ProyectilDelSello." + GetType().Name, exRegistro); }
-            finally
+            if (LotePropio)
             {
-                // el cierre extra: un helper de vértices (RayoStrip) puede
-                // dejar un lote ADITIVO abierto — vanilla quiere el suyo
+                // el camino de siempre: el miembro de primitivas abre y cierra SU lote
                 VFXCore.CerrarLoteSiAbierto();
-                VFXCore.ReabrirLoteVanilla();
+                try { Pintar(Main.GlobalTimeWrappedHourly); }
+                catch (Exception exRegistro)
+                { Registro.Fallo("ProyectilDelSello." + GetType().Name, exRegistro); }
+                finally
+                {
+                    // el cierre extra: un helper de vértices (RayoStrip) puede
+                    // dejar un lote ADITIVO abierto — vanilla quiere el suyo
+                    VFXCore.CerrarLoteSiAbierto();
+                    VFXCore.ReabrirLoteVanilla();
+                }
+                return false;
             }
-            return false;   // TODO lo pinta esta rutina
+            PintarLaFamilia(Main.GlobalTimeWrappedHourly);
+            return false;   // lo pinta esta rutina
         }
 
-        /// <summary>ABRE el lote aditivo de la familia (coords de pantalla, la matriz del juego).</summary>
-        protected static void AbrirElLote() => VFXCore.AbrirAdditive();
+        /// <summary>
+        /// v6.221 — EL LÍDER PINTA A LA FAMILIA. Elige al líder una vez por
+        /// fotograma y cámara (el menor asiento de la familia que el juego
+        /// va a dibujar) y, si quien llama ES el líder, lo dibuja todo.
+        /// </summary>
+        private void PintarLaFamilia(float tiempo)
+        {
+            bool vistaUtil = RectanguloDeLaVista(out Rectangle vista);
+            uint tick = Main.GameUpdateCount;
+            if (_liderTick != tick || _liderCamara != Main.Camera.ScaledPosition || _liderTamano != Main.Camera.ScaledSize)
+            {
+                _liderTick = tick;
+                _liderCamara = Main.Camera.ScaledPosition;
+                _liderTamano = Main.Camera.ScaledSize;
+                _lider = -1;
+                for (int i = 0; i < Main.maxProjectiles && vistaUtil; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    // activo, con tipo y no oculto: lo mismo que exige el juego para dibujarlo
+                    if (p == null || !p.active || p.hide || !(p.ModProjectile is ProyectilDelSello miembro) || miembro.LotePropio) continue;
+                    // la misma cuenta del juego: el hitbox del proyectil contra la cámara crecida por su margen
+                    if (!p.Hitbox.Intersects(Crecida(vista, ProjectileID.Sets.DrawScreenCheckFluff[p.type]))) continue;
+                    _lider = i;
+                    break;
+                }
+                if (_lider < 0)
+                {
+                    // la vista no cuadra con quien está recibiendo el trato: no se
+                    // puede medir — manda quien llama y se dibuja a toda la familia
+                    _lider = Projectile.whoAmI;
+                    vistaUtil = false;
+                }
+            }
+            if (Projectile.whoAmI != _lider) return;    // a este lo pinta el líder
 
-        /// <summary>CIERRA el lote de la familia (por sonda: cero excepciones).</summary>
-        protected static void CerrarElLote() => VFXCore.CerrarLoteSiAbierto();
+            int lotes = 0, pintados = 0, familia = 0;
+            _pintandoLaFamilia = true;
+            VFXCore.CerrarLoteSiAbierto();
+            try
+            {
+                VFXCore.AbrirAdditive();
+                lotes++;
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p == null || !p.active || p.hide || !(p.ModProjectile is ProyectilDelSello miembro) || miembro.LotePropio) continue;
+                    if (vistaUtil && !p.Hitbox.Intersects(Crecida(vista, MargenDeLaFamilia + ProjectileID.Sets.DrawScreenCheckFluff[p.type]))) continue;
+                    familia++;
+                    // un ayudante con lote propio (el pozo del portal) pudo dejar el lote de la familia cerrado
+                    if (VFXCore.SondaActiva && !VFXCore.LoteAbierto) { VFXCore.AbrirAdditive(); lotes++; }
+                    try { miembro.Pintar(tiempo); pintados++; }
+                    catch (Exception exRegistro)
+                    {
+                        Registro.Fallo("ProyectilDelSello." + miembro.GetType().Name, exRegistro);
+                        // no se sabe en qué quedó el lote: se repone limpio y sigue el siguiente
+                        VFXCore.CerrarLoteSiAbierto();
+                        VFXCore.AbrirAdditive();
+                        lotes++;
+                    }
+                }
+            }
+            finally
+            {
+                _pintandoLaFamilia = false;
+                // EL CONTRATO DE LA CASA: se sale con el lote del juego ABIERTO
+                VFXCore.CerrarLoteSiAbierto();
+                VFXCore.ReabrirLoteVanilla();
+                LotesDelUltimoPase = lotes;
+                PintadosDelUltimoPase = pintados;
+                PasesDeLaFamilia++;
+                if (pintados > MaximoPintadosEnUnPase) MaximoPintadosEnUnPase = pintados;
+                if (VFXCore.SondaActiva && !VFXCore.LoteAbierto) PasesRotos++;
+            }
+        }
+
+        /// <summary>
+        /// ABRE el lote aditivo de la familia (coords de pantalla, la matriz del juego).
+        /// v6.221: mientras el líder pinta a todos la familia ya está dentro de UN lote — no hace nada.
+        /// </summary>
+        protected static void AbrirElLote()
+        {
+            if (_pintandoLaFamilia) return;
+            VFXCore.AbrirAdditive();
+        }
+
+        /// <summary>
+        /// CIERRA el lote de la familia (por sonda: cero excepciones).
+        /// v6.221: lo cierra el líder cuando terminó con TODOS.
+        /// </summary>
+        protected static void CerrarElLote()
+        {
+            if (_pintandoLaFamilia) return;
+            VFXCore.CerrarLoteSiAbierto();
+        }
+
+        /// <summary>
+        /// v6.221 — CIERRA el lote para que un ayudante con lote propio (el pozo
+        /// de bruma del portal) abra el suyo. Dentro del pase de la familia
+        /// cierra el lote compartido; fuera, el que esté vivo.
+        /// </summary>
+        protected static void CerrarParaUnAjeno() => VFXCore.CerrarLoteSiAbierto();
+
+        /// <summary>
+        /// v6.221 — lo contrario: el ayudante ajeno terminó; se cierra lo que
+        /// haya dejado abierto y, si la familia estaba en su pase, se vuelve a
+        /// abrir el lote compartido para que sigan los demás.
+        /// </summary>
+        protected static void ReponerTrasUnAjeno()
+        {
+            VFXCore.CerrarLoteSiAbierto();
+            if (_pintandoLaFamilia) VFXCore.AbrirAdditive();
+        }
 
         public override void SendExtraAI(BinaryWriter writer) => writer.Write(Jefe);
         public override void ReceiveExtraAI(BinaryReader reader) => Jefe = reader.ReadInt32();
@@ -693,7 +887,8 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         private void Estallar()
         {
-            int cuantos = Projectile.ai[2] <= 52f ? 8 : 6;
+            // v6.221 — la runa pesada estalla en 12 · 14 · 16 letras (9 · 11 · 12 la corta)
+            int cuantos = LetrasDelEstallido(Projectile.ai[2] <= 52f ? 8 : 6);
             int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
             int daño = (int)(Projectile.damage * 0.8f);
             float base0 = VFXCore.Hash01(Projectile.whoAmI, 5, 9) * MathHelper.TwoPi;
@@ -1167,10 +1362,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             Projectile.hostile = false;     // el estallido es solo luz: muerden las letras
             int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
             float base0 = VFXCore.Hash01(Projectile.whoAmI, 5, 9) * MathHelper.TwoPi;
-            for (int k = 0; k < 12; k++)
+            // v6.221 — la estrella estalla en 18 · 21 · 24 letras (antes 12), una de cada cuatro azul
+            int cuantos = LetrasDelEstallido(12);
+            for (int k = 0; k < cuantos; k++)
             {
-                bool azul = k % 4 == 0;     // 9 doradas + 3 azules
-                Vector2 dir = (base0 + k * MathHelper.TwoPi / 12f).ToRotationVector2();
+                bool azul = k % 4 == 0;
+                Vector2 dir = (base0 + k * MathHelper.TwoPi / cuantos).ToRotationVector2();
                 float rap = azul ? 8.5f : 5.5f;
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
                     Main.myPlayer, 0f, rap, 0f);
@@ -1305,9 +1502,11 @@ namespace AethonMod.Content.Projectiles.Jefes
             if (presa == null) return;
             float baseAng = (presa.Center - Projectile.Center).ToRotation();
             int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
-            for (int k = -1; k <= 1; k++)
+            // v6.221 — cada trío lleva 5 · 5 · 6 letras cazadoras en su mismo arco (±0,24 rad)
+            int letras = LetrasDelEstallido(3);
+            for (int k = 0; k < letras; k++)
             {
-                float ang = baseAng + k * 0.24f;
+                float ang = baseAng + (k - (letras - 1) * 0.5f) * (0.48f / (letras - 1));
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + ang.ToRotationVector2() * 30f,
                     ang.ToRotationVector2() * 6.5f, tipo, Projectile.damage, 0f, Main.myPlayer, 0f, 6.5f, -0.030f);
                 if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
@@ -1335,8 +1534,8 @@ namespace AethonMod.Content.Projectiles.Jefes
             Vector2 c = Projectile.Center - Main.screenPosition;
             int sem = Semilla;
 
-            // EL POZO (la masa oscura del interior — un lote de masa)
-            VFXCore.CerrarLoteSiAbierto();
+            // EL POZO (la masa oscura del interior — un lote de masa propio dentro del pase de la familia)
+            CerrarParaUnAjeno();
             BrumaFX.BeginMass();
             try
             {
@@ -1344,7 +1543,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             }
             catch (Exception exRegistro)
             { Registro.Fallo("PortalRunico.Masa", exRegistro); }
-            finally { VFXCore.CerrarLoteSiAbierto(); }
+            finally { ReponerTrasUnAjeno(); }
 
             // LOS DOS AROS de runas (el exterior dorado al derecho · el interior violeta al revés)
             AbrirElLote();
@@ -1408,10 +1607,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             Projectile.damage = 0;
             int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
             float base0 = VFXCore.Hash01(Projectile.whoAmI, 7, 3) * MathHelper.TwoPi;
-            for (int k = 0; k < 10; k++)
+            // v6.221 — el sello revienta en 15 · 18 · 20 letras (antes 10), alternando carmín y violeta
+            int cuantos = LetrasDelEstallido(10);
+            for (int k = 0; k < cuantos; k++)
             {
                 bool violeta = k % 2 == 1;
-                Vector2 dir = (base0 + k * MathHelper.TwoPi / 10f).ToRotationVector2();
+                Vector2 dir = (base0 + k * MathHelper.TwoPi / cuantos).ToRotationVector2();
                 float rap = violeta ? 7f : 9.5f;
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
                     Main.myPlayer, 0f, rap, violeta ? -0.016f : 0f);
@@ -1479,6 +1680,8 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         // ai[0] = reloj · ai[1] = giro por tick (rad, con signo) · ai[2] = largo (px)
         private static readonly int[] UltimoGolpe = new int[Main.maxPlayers];
+        /// <summary>v6.221 — el haz dibuja con primitivas de vértices y con tinta en mezcla alfa: conserva SU lote.</summary>
+        protected override bool LotePropio => true;
         public override void SetStaticDefaults() { ProjectileID.Sets.DrawScreenCheckFluff[Type] = 3200; }
         public override void SetDefaults()
         {
@@ -1681,14 +1884,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                 { Volume = 0.85f, MaxInstances = 2 }, Projectile.Center);
                 global::AethonMod.Content.VFX.Pantalla.Sacudir(5f, 0.4f, "Sellado-juicio-solar");
             }
-            // EL ROCÍO DEL JUICIO: 9 runas solares en abanico
+            // EL ROCÍO DEL JUICIO: runas solares en abanico (v6.221: 14 · 16 · 18 — antes 9)
             if (LlevaElReloj)
             {
                 int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
                 float base0 = VFXCore.Hash01(Projectile.whoAmI, 7, 21) * MathHelper.TwoPi;
-                for (int k = 0; k < 9; k++)
+                int cuantos = LetrasDelEstallido(9);
+                for (int k = 0; k < cuantos; k++)
                 {
-                    Vector2 dir = (base0 + k * MathHelper.TwoPi / 9f).ToRotationVector2();
+                    Vector2 dir = (base0 + k * MathHelper.TwoPi / cuantos).ToRotationVector2();
                     float rap = k % 3 == 0 ? 8f : 5.5f;
                     int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                         Projectile.Center, dir * rap, tipo, dañoRocío, 0f,

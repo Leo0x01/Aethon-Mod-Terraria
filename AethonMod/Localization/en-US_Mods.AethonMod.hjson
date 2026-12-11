@@ -8,8 +8,84 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
+	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
+	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
+	AgujaDelAlba: {
+		DisplayName: Dawn Needle
+		Tooltip:
+			'''
+			   A fast needle of warm light that pierces up to three enemies
+			   Leaves the thin glow trail of the effects library
+			'''
+	}
+
+	DardoDelTrueno: {
+		DisplayName: Thunder Dart
+		Tooltip:
+			'''
+			   An electric dart that chains to up to two nearby enemies
+			   Leaves the lightning trail of the effects library
+			'''
+	}
+
+	FarolDeLava: {
+		DisplayName: Lava Lantern
+		Tooltip:
+			'''
+			   Throws a glob of lava in an arc: it bursts, damages an area and sets enemies on fire
+			   Leaves the lava trail of the effects library
+			'''
+	}
+
+	SilabaSuelta: {
+		DisplayName: Loose Syllable
+		Tooltip:
+			'''
+			   An ink glyph that chases the nearest enemy
+			   Leaves the ink trail of the effects library
+			'''
+	}
+
+	BarridoDeCometa: {
+		DisplayName: Comet Sweep
+		Tooltip:
+			'''
+			   A comet that returns to your hand and pierces enemies on the way out and back
+			   Leaves the wide sweep of the effects library
+			'''
+	}
+
+	FaroDePlasma: {
+		DisplayName: Plasma Beacon
+		Tooltip:
+			'''
+			   Hold the use button: a 720 px plasma beam that sets enemies on fire
+			   The five-layer plasma beam of the effects library
+			'''
+	}
+
+	FaroDeEscarcha: {
+		DisplayName: Frost Beacon
+		Tooltip:
+			'''
+			   Hold the use button: a 720 px frost beam that frosts enemies
+			   The five-layer frost beam of the effects library
+			'''
+	}
+
+	BolsaDeLasArmasDeEfectos: {
+		DisplayName: Bag of Effect Weapons
+		Tooltip:
+			'''
+			The seven weapons born from the trail library.
+			The Dawn Needle, the Thunder Dart, the Lava Lantern, the Loose Syllable,
+			the Comet Sweep, the Plasma Beacon and the Frost Beacon
+			'''
+		Entregado: The Bag of Effect Weapons arrives in your inventory.
+	}
+
 	// v6.189 — THE CRYSTAL SIGH (T9, the letter: "crea una nueva arma simple que
-	// dispare el mismo proyectil basico que el grimorio del eterno").
+	// dispara el mismo proyectil basico que el grimorio del eterno").
 	SuspiroDelCristal: {
 		DisplayName: Crystal Sigh
 		Tooltip:
@@ -4619,6 +4695,12 @@ Projectiles: {
 	SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
 	FlorQueFloreceProjectile.DisplayName: Flor Que Florece Projectile
 	PetaloCortanteProjectile.DisplayName: Petalo Cortante Projectile
+	AgujaDelAlbaProyectil.DisplayName: Aguja Del Alba Proyectil
+	BarridoDeCometaProyectil.DisplayName: Barrido De Cometa Proyectil
+	DardoDelTruenoProyectil.DisplayName: Dardo Del Trueno Proyectil
+	FaroDePlasmaProyectil.DisplayName: Faro De Plasma Proyectil
+	FarolDeLavaProyectil.DisplayName: Farol De Lava Proyectil
+	SilabaSueltaProyectil.DisplayName: Silaba Suelta Proyectil
 }
 
 Registro: {

@@ -913,6 +913,12 @@ namespace AethonMod.Content.Items.Bolsas
             // (la letra: «ponlo en una bolsa y esa bolsa ponla dentro de
             // la Bolsa Maestra junto con todas las demas bolsas»).
             l.Add((ModContent.ItemType<BolsaAjuarPortador>(), 1));
+            // v6.221 — LA BOLSA DE LAS ARMAS DE EFECTOS (bolsa 30 del cofre):
+            // las SIETE armas nacidas de la librería de estelas de la v6.220
+            // (la letra: «con lo nuevo crea nuevas armas, luego ponlas en una
+            // bolsa y dasela al jugador») — también DIRECTO en la mano al
+            // entrar al mundo (TestingPlayer.OnEnterWorld).
+            l.Add((ModContent.ItemType<BolsaDeLasArmasDeEfectos>(), 1));
             // v6.100 — LA BOLSA DEL TALLER MURIÓ con el taller entero (la
             // letra: las armas de la bolsa del taller y las de las tres
             // casas SE BORRAN). Sus dos favoritos (Coro y Pluma) y la

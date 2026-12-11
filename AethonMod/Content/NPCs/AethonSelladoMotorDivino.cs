@@ -59,28 +59,46 @@
 //     ataque se ANUNCIA con elegancia) y el RITMO (sin respiro, todo
 //     telegrafiado pero veloz).
 //
-//  LA MEZCLA (los 19 ataques de la numeración):
+//  LA MEZCLA (los 19 ataques de la numeración). v6.221 — LA DENSIDAD DEL
+//  DIOS (la carta: «el jefe Aethon Sellado necesita lanzar un numero mayor
+//  de proyectiles»): las TANDAS de cada ataque crecen por fase (×1,5 · ×1,75
+//  · ×2, y nunca menos de una letra más; Densos, abajo) con las cadencias
+//  de siempre; el rayo concentrado llega a 6000 px de conducto (antes 2600).
+//  Los números de cada línea son los de la fase 1 → la fase 3.
 //   0  LANZAS PREDICTIVAS   la línea de runas que se escribe hacia el FUTURO y el asta que lo cruza
-//   1  LETRAS CAZADORAS     4 ráfagas de 5 letras curvas + 2 cazadoras lentas por ráfaga
+//                           (5 · 5 · 6 lanzas por oleada, antes 3)
+//   1  LETRAS CAZADORAS     4 ráfagas de letras curvas + cazadoras lentas por ráfaga
+//                           (8 · 9 · 10 letras y 3 · 4 · 4 cazadoras; antes 5 y 2)
 //   2  ESPIRAL DE LETRAS    3 (4 en f3) brazos que giran — el hueco entre brazos es el punto seguro
+//                           (2 · 3 · 4 letras por brazo; antes 1)
 //   3  OJOS DEL SELLO       2/3/4 ojos MINION que orbitan y se zambullen (máx. 4 vivos)
 //   4  LLUVIA DE RUNAS      lluvia lenta de letras + runas pesadas que caen sobre el FUTURO y estallan
+//                           (8 · 9 · 10 letras por gota y 3 · 4 · 4 runas pesadas por tanda; antes 5 y 2)
 //   5  CINCO EMBESTIDAS     5 (7 en f3) embestidas anunciadas, con rastro de letras
-//   6  JAULA Y HAZ          14/16 letras cierran el anillo; dos haces opuestos barren desde el dios
+//                           (8 · 9 · 10 letras en la corona del arranque; antes 5)
+//   6  JAULA Y HAZ          21 · 25 · 32 letras cierran el anillo (antes 14/16); dos haces opuestos barren
+//                           desde el dios
 //   7  BULLET ESTRELLA      teleport + INVULNERABLE + la lluvia de runas y dos estrellas que estallan
+//                           (9 · 11 · 16 puntas por oleada; antes 6/8)
 //   8  TRAMPA ESPIRAL       v6.210: las sombras ASOMAN en espiral sobre la presa, CIERRAN sin piedad y
 //                           DRENAN el 2 % de SU VIDA MÁXIMA por tentáculo durante 5 s (inevitable);
 //                           mientras absorben, el dios SE ALEJA (la carta)
 //   9  ESPIRAL INVERTIDA    dos espirales que CONVERGEN girando sobre el FUTURO de la presa
+//                           (30 · 35 · 40 runas por espiral y 18 · 21 · 24 en el anillo de salida)
 //  10  ANILLOS RÚNICOS      3 círculos de runas que se expanden girando + las cazadoras
+//                           (18 · 21 · 28 runas el primer anillo y 6 · 7 · 8 cazadoras)
 //  11  TELEPORT + DASH      desaparece y embiste, con rastro de letras
 //  12  RAYO GIGANTE (f3)    dos haces de 2200 px que giran contra la órbita del dios
+//                           (3 · 4 · 4 runas pesadas por tanda; antes 2)
 //  13  REPOSO               la pausa elegante que anuncia
 //  14  PALABRAS CORTADAS    tres palabras se escriben y un tajo recorre cada una (f2+)
 //  15  (LIBRE — la página giratoria MURIÓ en la v6.210: la corona ya no se muestra)
 //  16  PORTAL TRÍO          tres portales de runas alrededor de la presa escupen letras cazadoras
+//                           (5 · 5 · 6 letras por portal; antes 3)
 //  17  HIJAS DE LA CORONA   3/4/5 estrellas de runas nacen de los ojos del dios, buscan y estallan
+//                           (18 · 21 · 24 letras por estrella; antes 12)
 //  18  JUICIO SOLAR         los soles del grimorio llueven sobre el FUTURO (v6.205)
+//                           (14 · 16 · 18 letras en el rocío del sol; antes 9)
 //  19  FILO QUE PERSIGUE    v6.210: la pausa que antes SE MOVÍA hacia el jugador ahora NO se mueve
 //                           (la carta): el dios queda CLAVADO y lanza LA RUNA FILO que persigue a la
 //                           presa durante 3 s (Sellado_Rayo — la runa canta Sellado_RayoGuia)
@@ -162,6 +180,10 @@ namespace AethonMod.Content.NPCs
         private int _mGolpeActual;         // el contador de las 5 embestidas
         private Vector2 _mPuntoFuturo;
         private float _mAnguloEspiral;
+        // v6.221 — LA DENSIDAD DE LA RONDA DE LANZAS (cuántas nacieron y con qué
+        // hueco: las repuntadas miran el futuro de CADA lanza — solo las lee el lado que lleva la lógica)
+        private int _mLanzas = 3;
+        private int _mEntreLanzas = 14;
         // LAS PALABRAS CORTADAS: el dios recuerda las tres palabras que escribió
         // (solo las lee el lado que lleva la lógica: no viaja por la red)
         private readonly Vector2[] _mPalabraOrigen = new Vector2[3];
@@ -793,6 +815,103 @@ namespace AethonMod.Content.NPCs
         }
 
         // ════════════════════════════════════════════════════════════
+        //  v6.221 — LA DENSIDAD DEL DIOS. LA LETRA: «el jefe Aethon
+        //  Sellado necesita lanzar un numero mayor de proyectiles».
+        //
+        //  Cada ráfaga, anillo y figura lleva MÁS letras según la fase de
+        //  vida: ×1,5 con la vida entera, ×1,75 por debajo del 66 % y ×2
+        //  por debajo del 33 % (y nunca menos de una letra más que antes).
+        //  Se multiplican LOS TAMAÑOS de cada tanda; las cadencias, los
+        //  avisos y la duración de los ataques NO cambian: el dios lanza
+        //  más de golpe, no más deprisa. Los abanicos conservan SU ÁNGULO
+        //  TOTAL (las letras salen más juntas), los anillos reparten las
+        //  letras por todo el círculo y las figuras conservan SU GEOMETRÍA
+        //  (más runas por brazo). El dibujo lo aguanta la familia: desde
+        //  esta versión se pinta entera en UN lote por fotograma
+        //  (ProyectilDelSello — el líder pinta a todos).
+        //
+        //  LA VÁLVULA: si ya viven 600 letras de la familia (el juego
+        //  solo tiene 1000 asientos de proyectil y en él caben más cosas),
+        //  las tandas vuelven a su tamaño de siempre hasta que baje la
+        //  marea — el dios nunca llena la casa.
+        // ════════════════════════════════════════════════════════════
+        /// <summary>El multiplicador de letras de la fase del dios (1,5 · 1,75 · 2).</summary>
+        internal static float DensidadDe(NPC dios)
+        {
+            if (dios == null || dios.lifeMax <= 0) return 1.5f;
+            float frac = (float)dios.life / dios.lifeMax;
+            return frac <= 0.33f ? 2f : frac <= 0.66f ? 1.75f : 1.5f;
+        }
+
+        /// <summary>`cantidad` letras con la densidad `densidad` (nunca menos de una más).</summary>
+        internal static int Densos(float densidad, int cantidad)
+            => System.Math.Max(cantidad + 1, (int)(cantidad * densidad + 0.5f));
+
+        private const int TOPE_DENSIDAD = 600;
+        private uint _mDensidadTick = uint.MaxValue;
+        private int _mFamiliaVivos;
+
+        /// <summary>Cuántos miembros de la familia del sello viven (contados una vez por tick).</summary>
+        private int FamiliaViva()
+        {
+            if (_mDensidadTick != Main.GameUpdateCount)
+            {
+                _mDensidadTick = Main.GameUpdateCount;
+                int vivos = 0;
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p != null && p.active && p.ModProjectile is Sello.ProyectilDelSello) vivos++;
+                }
+                _mFamiliaVivos = vivos;
+            }
+            return _mFamiliaVivos;
+        }
+
+        /// <summary>El tamaño de la tanda de este dios ahora (con la válvula de la casa).</summary>
+        private int Densos(int cantidad)
+        {
+            if (FamiliaViva() >= TOPE_DENSIDAD) return cantidad;
+            return Densos(DensidadDe(NPC), cantidad);
+        }
+
+        /// <summary>El paso angular de un abanico de `puntas` letras que conserva un ángulo total de `total` rad.</summary>
+        private static float PasoDelAbanico(int puntas, float total)
+            => puntas > 1 ? total / (puntas - 1) : 0f;
+
+        /// <summary>v6.221 — EL ABANICO de letras: `puntas` letras de `tinte` repartidas
+        /// entre `desde` y `desde + total` rad. Con `alterna` la curva va alternada
+        /// (derecha · izquierda), como los abanicos viejos de la casa.</summary>
+        private void Abanico(float desde, float total, int puntas, float rapidez, float modificador,
+            byte tinte, float escala, float curva, byte alfabeto, bool alterna = true)
+        {
+            if (puntas <= 0) return;
+            float paso = PasoDelAbanico(puntas, total);
+            for (int k = 0; k < puntas; k++)
+            {
+                bool par = k % 2 == 0;
+                Letra(NPC.Center, (desde + k * paso).ToRotationVector2() * rapidez, modificador,
+                    tinte, escala, curva * (alterna ? (par ? 1f : -1f) : 1f), alfabeto);
+            }
+        }
+
+        /// <summary>v6.221 — LA CORONA (anillo) de `puntas` letras alrededor del dios,
+        /// repartidas por todo el círculo, alternando oro (a `rapidez`) y violeta
+        /// (a `rapidez + salto`).</summary>
+        private void Corona(int puntas, float rapidez, float salto, float giro, float modificador, float curva)
+        {
+            if (puntas <= 0) return;
+            for (int s = 0; s < puntas; s++)
+            {
+                float ang = s * MathHelper.TwoPi / puntas + giro;
+                bool oro = s % 2 == 0;
+                Letra(NPC.Center, ang.ToRotationVector2() * (rapidez + (oro ? 0f : salto)), modificador,
+                    oro ? RUNA_ORO : RUNA_VIOLETA, 1.0f, curva * (oro ? 1f : -1f),
+                    oro ? GLIFO_VACIO : GLIFO_ABISMO);
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
         //  LOS ATAQUES (la mezcla — cada uno con su referencia)
         // ════════════════════════════════════════════════════════════
 
@@ -821,23 +940,28 @@ namespace AethonMod.Content.NPCs
         //    se escriben); luego tres astas de runa cruzan esos puntos ──
         private void PasoLanzasPredictivas(Player presa)
         {
-            const int cuantas = 3;
+            const int cuantasViejas = 3;
             const int senal = 36;
-            const int entre = 14;
+            const int entreViejo = 14;
             if (_mPaso == 0)
             {
                 NPC.velocity *= 0.4f;
-                for (int i = 0; i < cuantas; i++)
+                // v6.221 — MÁS LANZAS (5 · 5 · 6): nacen en la MISMA ventana de aviso
+                // de siempre (el hueco entre lanzas se reparte: la última avisa a los
+                // 60–64 t, como antes) y cada una sigue escribiéndose hacia SU futuro.
+                _mLanzas = EsHost ? Densos(cuantasViejas) : cuantasViejas;
+                _mEntreLanzas = System.Math.Max(4, (cuantasViejas - 1) * entreViejo / System.Math.Max(1, _mLanzas - 1));
+                for (int i = 0; i < _mLanzas; i++)
                 {
-                    float adelanto = 10f + i * entre;
+                    float adelanto = 10f + i * _mEntreLanzas;
                     Parir<Sello.LanzaRunicaProjectile>(NPC.Center, Vector2.Zero, 0, 0f,
-                        senal + i * entre, _mFaseVida >= 3 ? 19f : 16f,
+                        senal + i * _mEntreLanzas, _mFaseVida >= 3 ? 19f : 16f,
                         l => { l.Objetivo = Prediccion(presa, adelanto); l.DañoDeVuelo = DañoDivino(1.0f); });
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.2f), NPC.Center);
             }
             // LA SEÑAL VIVA: mientras se escribe, cada lanza vuelve a mirar el futuro
-            if (_mPaso > 0 && _mPaso % 6 == 0 && _mPaso < senal + (cuantas - 1) * entre && EsHost)
+            if (_mPaso > 0 && _mPaso % 6 == 0 && _mPaso < senal + (_mLanzas - 1) * _mEntreLanzas && EsHost)
                 RepuntarLanzas(presa);
             // el dios se aparta a un flanco mientras las astas vuelan
             if (_mPaso > 8)
@@ -857,12 +981,12 @@ namespace AethonMod.Content.NPCs
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active || p.type != tipo) continue;
                 if (p.ModProjectile is Sello.LanzaRunicaProjectile lanza && lanza.Jefe == NPC.whoAmI)
-                    lanza.Repuntar(Prediccion(presa, 10f + (n++) * 14f));
+                    lanza.Repuntar(Prediccion(presa, 10f + (n++) * _mEntreLanzas));
             }
         }
 
-        // ── LAS LETRAS CAZADORAS (dragón): 4 ráfagas de 5 letras doradas en
-        //    abanico con curva alternada + 2 cazadoras violetas lentas por ráfaga ──
+        // ── LAS LETRAS CAZADORAS (dragón): 4 ráfagas de letras doradas en
+        //    abanico con curva alternada + las cazadoras violetas lentas por ráfaga ──
         private void PasoLetrasCazadoras(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(
@@ -873,13 +997,12 @@ namespace AethonMod.Content.NPCs
             if (_mPaso > 20 && _mPaso < 20 + cada * rafagas && (_mPaso - 20) % cada == 0)
             {
                 float baseAng = (presa.Center - NPC.Center).ToRotation();
-                for (int k = -2; k <= 2; k++)
-                    Letra(NPC.Center, (baseAng + k * 0.13f).ToRotationVector2() * 9f, 0.6f,
-                        RUNA_ORO, 1.0f, 0.022f * ((k % 2 == 0) ? 1f : -1f), GLIFO_SOLAR);
+                // v6.221 — el abanico dorado conserva SU ÁNGULO (0,52 rad) y lleva
+                // 8 · 9 · 10 letras (antes 5)
+                Abanico(baseAng - 0.26f, 0.52f, Densos(5), 9f, 0.6f, RUNA_ORO, 1.0f, 0.022f, GLIFO_SOLAR);
                 // LAS CAZADORAS: lentas, se vuelven hacia la presa a los 30 t
-                for (int k = 0; k < 2; k++)
-                    Letra(NPC.Center, (baseAng + (k == 0 ? -0.5f : 0.5f)).ToRotationVector2() * 5.5f, 0.6f,
-                        RUNA_VIOLETA, 1.25f, -0.028f, GLIFO_ABISMO);
+                // (3 · 4 · 4 en el mismo arco de siempre: ±0,5 rad)
+                Abanico(baseAng - 0.5f, 1.0f, Densos(2), 5.5f, 0.6f, RUNA_VIOLETA, 1.25f, -0.028f, GLIFO_ABISMO);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.1f).WithVolumeScale(0.6f), NPC.Center);
             }
             if (_mPaso >= 20 + cada * rafagas + 30) SiguienteAtaque(presa);
@@ -895,14 +1018,20 @@ namespace AethonMod.Content.NPCs
             _mAnguloEspiral += _mFaseVida >= 3 ? 0.060f : 0.050f;
             if (_mPaso > 16 && _mPaso < 16 + cada * 15 && (_mPaso - 16) % cada == 0)
             {
+                // v6.221 — CADA BRAZO ESCUPE UN TÁNDEM: 2 · 3 · 4 letras por brazo
+                // según la fase (antes una). Salen por el MISMO rumbo a distinta
+                // velocidad: el brazo se alarga y se hace un haz tupido, y el
+                // HUECO entre brazos (el punto seguro que rota) conserva su tamaño.
+                int tandem = _mFaseVida + 1;
                 for (int b = 0; b < brazos; b++)
                 {
                     float ang = _mAnguloEspiral + b * MathHelper.TwoPi / brazos;
                     // los brazos alternan violeta (curva a un lado) y oro (al otro)
                     bool violeta = b % 2 == 0;
-                    Letra(NPC.Center, ang.ToRotationVector2() * 8.2f, 0.5f,
-                        violeta ? RUNA_VIOLETA : RUNA_ORO, 1.1f, 0.010f * (violeta ? 1f : -1f),
-                        violeta ? GLIFO_ABISMO : GLIFO_VACIO);
+                    for (int j = 0; j < tandem; j++)
+                        Letra(NPC.Center, ang.ToRotationVector2() * (8.2f - j * 1.5f), 0.5f,
+                            violeta ? RUNA_VIOLETA : RUNA_ORO, 1.1f, 0.010f * (violeta ? 1f : -1f),
+                            violeta ? GLIFO_ABISMO : GLIFO_VACIO);
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.1f).WithVolumeScale(0.35f), NPC.Center);
             }
@@ -962,19 +1091,22 @@ namespace AethonMod.Content.NPCs
             if (_mPaso > 34 && _mPaso < 118 && (_mPaso - 34) % cada == 0)
             {
                 float baseAng = (presa.Center - NPC.Center).ToRotation();
-                for (int c = -2; c <= 2; c++)
-                    Letra(NPC.Center, (baseAng + c * 0.15f).ToRotationVector2() * 6.4f, 0.5f,
-                        RUNA_ORO, 1.0f, 0f, GLIFO_SOLAR);
+                // v6.221 — el abanico conserva SU ÁNGULO (0,6 rad) y lleva 8 · 9 · 10 letras (antes 5)
+                Abanico(baseAng - 0.30f, 0.60f, Densos(5), 6.4f, 0.5f, RUNA_ORO, 1.0f, 0f, GLIFO_SOLAR);
             }
             int cadaPesada = _mFaseVida >= 3 ? 20 : 30;
             if (_mPaso > 40 && _mPaso < 118 && (_mPaso - 40) % cadaPesada == 0)
             {
-                // TRES TANDAS de dos runas pesadas: cada una más lejos en el futuro
+                // TRES TANDAS de runas pesadas: cada una más lejos en el futuro
+                // (v6.221: 3 · 4 · 4 por tanda en vez de dos, repartidas por el mismo ancho de ±70 px)
                 float volada = (_mPaso - 40) / cadaPesada;     // 0 · 1 · 2
                 float vuelo = _mFaseVida >= 3 ? 46f : 62f;
-                for (int k = 0; k < 2; k++)
-                    LanzarRunaPesada(Prediccion(presa, vuelo + volada * 16f)
-                        + new Vector2((k == 0 ? -70f : 70f), 0f), vuelo);
+                int pesadas = Densos(2);
+                for (int k = 0; k < pesadas; k++)
+                {
+                    float lado = (k - (pesadas - 1) * 0.5f) * (140f / (pesadas - 1));
+                    LanzarRunaPesada(Prediccion(presa, vuelo + volada * 16f) + new Vector2(lado, 0f), vuelo);
+                }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.45f), NPC.Center);
             }
             if (_mPaso >= 170) SiguienteAtaque(presa);
@@ -1017,13 +1149,23 @@ namespace AethonMod.Content.NPCs
                 // cerca pero ESQUIVABLE de lejos (la carta de la distancia).
                 NPC.velocity = rumbo * (_mFaseVida >= 3 ? 16f : 13f);
                 SonarJefe("Sellado_LatigazoDoble", 0.55f, pitch: 0.3f);
+                // v6.221 — EL EMPUJÓN DEL ARRANQUE: una corona lenta de letras
+                // (8 · 9 · 10) nace del dios al partir — se lee como el estallido
+                // de la embestida y se esquiva quedándose entre sus radios
+                if (EsHost) Corona(Densos(5), 4.2f, 3.5f, rumbo.ToRotation(), 0.4f, 0.012f);
             }
             else if (t < duracion)
             {
                 NPC.velocity *= 0.978f;
                 // DEJA letras a su paso (el rastro de la referencia 1)
+                // v6.221 — un PAR de letras por gota (las dos orillas del rastro)
                 if (t % 12 == 0 && EsHost)
-                    Letra(NPC.Center, NPC.velocity.SafeNormalize(Vector2.UnitX) * 2.2f, 0.45f, RUNA_ORO, 0.9f, 0.02f, GLIFO_SOLAR);
+                {
+                    Vector2 rumbo = NPC.velocity.SafeNormalize(Vector2.UnitX);
+                    Vector2 orilla = new Vector2(-rumbo.Y, rumbo.X) * 16f;
+                    Letra(NPC.Center - orilla, rumbo * 2.2f, 0.45f, RUNA_ORO, 0.9f, 0.02f, GLIFO_SOLAR);
+                    Letra(NPC.Center + orilla, rumbo * 2.2f, 0.45f, RUNA_ORO, 0.9f, 0.02f, GLIFO_SOLAR);
+                }
                 if (t == duracion - 1)
                 {
                     _mGolpeActual++;
@@ -1037,9 +1179,11 @@ namespace AethonMod.Content.NPCs
         //    CONCENTRADO que barre desde el dios ──
         private void PasoJaulaYHaz(Player presa)
         {
-            int cuantos = _mFaseVida >= 3 ? 16 : 14;
             if (_mPaso == 16 && EsHost)
             {
+                // v6.221 — la jaula lleva 21 · 25 · 32 letras (antes 14/16): el
+                // anillo alrededor de la presa se cierra más tupido
+                int cuantos = Densos(_mFaseVida >= 3 ? 16 : 14);
                 float giro0 = (presa.Center - NPC.Center).ToRotation() + 0.11f;
                 for (int a = 0; a < cuantos; a++)
                 {
@@ -1090,17 +1234,12 @@ namespace AethonMod.Content.NPCs
             if (solape) cadencia += 8;   // piedad: encima del jugador, escupe menos
             if (_mPaso > 20 && _mPaso < 96 && (_mPaso - 20) % cadencia == 0)
             {
-                int puntas = _mFaseVida >= 3 ? 8 : 6;
-                if (solape) puntas -= 2;  // piedad: dos puntas menos
-                float giro = _mPaso * 0.045f;
-                for (int s = 0; s < puntas; s++)
-                {
-                    float ang = s * MathHelper.TwoPi / puntas + giro;
-                    float rapidez = 7f + (s % 2) * 4f;
-                    Letra(NPC.Center, ang.ToRotationVector2() * rapidez, 0.55f,
-                        (s % 2 == 0) ? RUNA_ORO : RUNA_VIOLETA, 1.0f, 0.015f * ((s % 2 == 0) ? 1f : -1f),
-                        (s % 2 == 0) ? GLIFO_VACIO : GLIFO_ABISMO);
-                }
+                // v6.221 — 9 · 11 · 16 puntas por oleada (antes 6/8), repartidas
+                // por todo el círculo con su giro de siempre; la piedad por
+                // solape quita TRES puntas (antes dos)
+                int puntas = Densos(_mFaseVida >= 3 ? 8 : 6);
+                if (solape) puntas = System.Math.Max(4, puntas - 3);
+                Corona(puntas, 7f, 4f, _mPaso * 0.045f, 0.55f, 0.015f);
             }
             // v6.203 — LAS ESTRELLAS DE RUNAS (el arsenal del Grimorio): dos
             // estrellas nacen del dios, BUSCAN a la presa y estallan en corona
@@ -1179,9 +1318,8 @@ namespace AethonMod.Content.NPCs
                 if (EsHost && (_mPaso - 60) % 45 == 0)
                 {
                     float ang = (presa.Center - NPC.Center).ToRotation();
-                    for (int k = -1; k <= 1; k++)
-                        Letra(NPC.Center, (ang + k * 0.24f).ToRotationVector2() * 6.5f, 0.4f,
-                            RUNA_CARMIN, 1.05f, -0.018f, GLIFO_ABISMO);
+                    // v6.221 — el rocío lleva 5 · 5 · 6 letras carmín en su mismo arco (0,48 rad)
+                    Abanico(ang - 0.24f, 0.48f, Densos(3), 6.5f, 0.4f, RUNA_CARMIN, 1.05f, -0.018f, GLIFO_ABISMO, alterna: false);
                 }
             }
             if (_mPaso == 60 + TRAMPA_DURACION && EsHost)
@@ -1240,7 +1378,8 @@ namespace AethonMod.Content.NPCs
         //    entre sol y sol (el rocío del juicio). ──
         private void PasoJuicioSolar(Player presa)
         {
-            int cuantos = _mFaseVida >= 3 ? 5 : _mFaseVida == 2 ? 4 : 3;
+            // v6.221 — UN SOL MÁS por fase (4 · 5 · 6): siguen cayendo uno cada 26 t
+            int cuantos = _mFaseVida >= 3 ? 6 : _mFaseVida == 2 ? 5 : 4;
             // el dios se echa atrás y alza la mirada: los soles caen del cielo
             Vector2 puesto = presa.Center + new Vector2(
                 NPC.Center.X < presa.Center.X ? -380f : 380f, -320f);
@@ -1257,13 +1396,11 @@ namespace AethonMod.Content.NPCs
                     (cual % 2 == 0 ? -1f : 1f) * 60f * cual, -520f);
                 Parir<Sello.SolDelJuicioProjectile>(cuna, Vector2.UnitY * 13f, DañoDivino(0.85f));
             }
-            // EL ROCÍO: runas solares entre sol y sol
+            // EL ROCÍO: runas solares entre sol y sol (v6.221: 5 · 5 · 6 letras en su mismo arco de ±0,22 rad)
             if (_mPaso >= 34 && _mPaso < 20 + cuantos * 26 && (_mPaso - 34) % 26 == 0 && EsHost)
             {
                 float ang = (presa.Center - NPC.Center).ToRotation();
-                for (int k = -1; k <= 1; k++)
-                    Letra(NPC.Center, (ang + k * 0.22f).ToRotationVector2() * 7.5f, 0.4f,
-                        RUNA_ORO, 1.0f, 0.018f, GLIFO_SOLAR);
+                Abanico(ang - 0.22f, 0.44f, Densos(3), 7.5f, 0.4f, RUNA_ORO, 1.0f, 0.018f, GLIFO_SOLAR);
             }
             if (_mPaso >= 190) SiguienteAtaque(presa);
         }
@@ -1278,18 +1415,16 @@ namespace AethonMod.Content.NPCs
             if (_mPaso == 20 && EsHost)
             {
                 Vector2 ancla = Prediccion(presa, 40f);
-                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, ancla, 20, 4, 1f, RUNA_CARMIN, GLIFO_VACIO, 1.15f);
-                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, ancla, 20, 4, -1f, RUNA_VIOLETA, GLIFO_ABISMO, 1.15f);
+                // v6.221 — cada espiral lleva 30 · 35 · 40 runas (antes 20): más runas por brazo
+                int cuenta = Densos(20);
+                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, ancla, cuenta, 4, 1f, RUNA_CARMIN, GLIFO_VACIO, 1.15f);
+                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, ancla, cuenta, 4, -1f, RUNA_VIOLETA, GLIFO_ABISMO, 1.15f);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.6f).WithVolumeScale(0.6f), NPC.Center);
             }
             if (_mPaso == 90 && EsHost)
             {
-                // LA SALIDA: el anillo de letras que se abre desde el dios
-                for (int s = 0; s < 12; s++)
-                {
-                    float ang = s * MathHelper.TwoPi / 12 + 0.26f;
-                    Letra(NPC.Center, ang.ToRotationVector2() * 8f, 0.5f, RUNA_ORO, 1.0f);
-                }
+                // LA SALIDA: el anillo de letras que se abre desde el dios (v6.221: 18 · 21 · 24)
+                Corona(Densos(12), 8f, 0f, 0.26f, 0.5f, 0f);
             }
             if (_mPaso >= 150) SiguienteAtaque(presa);
         }
@@ -1303,7 +1438,8 @@ namespace AethonMod.Content.NPCs
             if (_mPaso == 20 || _mPaso == 50 || _mPaso == 80)
             {
                 int anillo = (_mPaso - 20) / 30;
-                int cuenta = (_mFaseVida >= 3 ? 14 : 12) + anillo * 2;
+                // v6.221 — el anillo lleva 18 · 21 · 28 runas el primero (antes 12/14), dos más por anillo
+                int cuenta = Densos((_mFaseVida >= 3 ? 14 : 12) + anillo * 2);
                 LanzarFigura(Sello.RunaFiguradaProjectile.FIG_CIRCULO, NPC.Center, cuenta, 0,
                     (anillo % 2 == 0) ? 1f : -1f,
                     anillo == 0 ? RUNA_ORO : anillo == 1 ? RUNA_AZUL : RUNA_CARMIN,
@@ -1312,9 +1448,11 @@ namespace AethonMod.Content.NPCs
             }
             if ((_mPaso == 35 || _mPaso == 65 || _mPaso == 95) && EsHost)
             {
-                for (int k = 0; k < 4; k++)
+                // v6.221 — 6 · 7 · 8 cazadoras entre anillo y anillo (antes 4), repartidas por el círculo
+                int cazadoras = Densos(4);
+                for (int k = 0; k < cazadoras; k++)
                 {
-                    float ang = k * MathHelper.TwoPi / 4 + _mPaso * 0.02f;
+                    float ang = k * MathHelper.TwoPi / cazadoras + _mPaso * 0.02f;
                     Letra(NPC.Center, ang.ToRotationVector2() * 5.5f, 0.55f, RUNA_VIOLETA, 1.2f, -0.016f, GLIFO_ABISMO);
                 }
             }
@@ -1335,6 +1473,9 @@ namespace AethonMod.Content.NPCs
                 NPC.velocity = Vector2.Zero;
                 NPC.netUpdate = true;
                 SonarJefe("Sellado_Teletransporte", 0.9f);   // v6.205: dissolve → vacío → restallo
+                // v6.221 — EL RESTALLO DE LA LLEGADA: una corona lenta de letras
+                // (8 · 9 · 10) nace donde reaparece el dios
+                if (EsHost) Corona(Densos(5), 4.6f, 3.5f, ang, 0.4f, 0.012f);
             }
             else if (_mPaso < telegrafo)
             {
@@ -1350,8 +1491,14 @@ namespace AethonMod.Content.NPCs
             else
             {
                 NPC.velocity *= 0.972f;
+                // v6.221 — un PAR de letras por gota del rastro (las dos orillas)
                 if (_mPaso % 10 == 0 && EsHost)
-                    Letra(NPC.Center, NPC.velocity.SafeNormalize(Vector2.UnitX) * 2.2f, 0.4f, RUNA_ORO, 0.9f, 0.025f, GLIFO_SOLAR);
+                {
+                    Vector2 rumbo = NPC.velocity.SafeNormalize(Vector2.UnitX);
+                    Vector2 orilla = new Vector2(-rumbo.Y, rumbo.X) * 16f;
+                    Letra(NPC.Center - orilla, rumbo * 2.2f, 0.4f, RUNA_ORO, 0.9f, 0.025f, GLIFO_SOLAR);
+                    Letra(NPC.Center + orilla, rumbo * 2.2f, 0.4f, RUNA_ORO, 0.9f, 0.025f, GLIFO_SOLAR);
+                }
                 if (_mPaso >= telegrafo + 60) SiguienteAtaque(presa);
             }
         }
@@ -1380,9 +1527,16 @@ namespace AethonMod.Content.NPCs
                     System.MathF.Cos(_mAnguloEspiral), System.MathF.Sin(_mAnguloEspiral)) * 340f;
                 FlotarHacia(anillo, 0.08f, 0.12f);
                 // LAS RUNAS PESADAS que acompañan el trazado (cada 60 t)
+                // v6.221 — 3 · 4 · 4 por tanda (antes dos), repartidas por el mismo ancho de ±90 px
                 if (EsHost && (_mPaso - 30) % 60 == 0)
-                    for (int k = 0; k < 2; k++)
-                        LanzarRunaPesada(Prediccion(presa, 50f) + new Vector2((k == 0 ? -90f : 90f), 0f), 50f);
+                {
+                    int pesadas = Densos(2);
+                    for (int k = 0; k < pesadas; k++)
+                    {
+                        float lado = (k - (pesadas - 1) * 0.5f) * (180f / (pesadas - 1));
+                        LanzarRunaPesada(Prediccion(presa, 50f) + new Vector2(lado, 0f), 50f);
+                    }
+                }
             }
             else if (_mPaso >= 30)
             {
@@ -1451,7 +1605,8 @@ namespace AethonMod.Content.NPCs
         {
             Vector2 puesto = presa.Center + new Vector2(0f, -340f);
             FlotarHacia(puesto, 0.08f, 0.12f);   // v6.205: el paso acotado (esquivable)
-            int cuantas = _mFaseVida >= 3 ? 5 : _mFaseVida == 2 ? 3 : 2;
+            // v6.221 — UNA ESTRELLA MÁS por fase: 3 · 4 · 6 (antes 2/3/5)
+            int cuantas = _mFaseVida >= 3 ? 6 : _mFaseVida == 2 ? 4 : 3;
             if (_mPaso >= 20 && _mPaso < 20 + cuantas * 12 && (_mPaso - 20) % 12 == 0 && EsHost)
             {
                 int cual = (_mPaso - 20) / 12;
@@ -1477,8 +1632,10 @@ namespace AethonMod.Content.NPCs
         {
             // QUIETO DEL TODO (la carta: sin el pasito hacia el jugador)
             NPC.velocity *= 0.86f;
-            int cuantos = _mFaseVida >= 3 ? 2 : 1;
-            int cada = cuantos > 1 ? 66 : 0;
+            // v6.221 — UN FILO MÁS por fase: 2 · 2 · 3 (antes 1/1/2), repartidos
+            // por la misma pausa (el último sale a los 104 t, antes a los 90)
+            int cuantos = _mFaseVida >= 3 ? 3 : 2;
+            int cada = 120 / cuantos;
             for (int c = 0; c < cuantos; c++)
             {
                 int t0 = 24 + c * cada;

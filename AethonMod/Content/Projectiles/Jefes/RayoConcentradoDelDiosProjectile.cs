@@ -57,7 +57,20 @@ namespace AethonMod.Content.Projectiles.Jefes
         // golpe de percusión más cercano (±18 t) en Spawn.
         private const int CargaTicks = 180;
         private const int LaserTicks = 360;
-        private const float LargoCono = 2600f;   // un dios sellado no necesita los 3500 del arma
+
+        // v6.221 — LA LETRA: «el ataque de rayo concentrado que hace debe
+        // llegar mas lejos a la distancia, actualmente es muy corto, necesita
+        // ser mas largo». El conducto media 2600 px, pero el plasma del shader
+        // se APAGA antes de la punta (caída del eje completa en el 34 % y
+        // nula en el 76 % del conducto): se veía un rayo de unos 1976 px que
+        // además HERÍA hasta 2600 px — donde el jugador no veía nada. Ahora
+        // el conducto mide 6000 px (2,3 veces): el plasma llega a 4560 px en
+        // el eje (2,3 veces lo que se veía) y la COLISIÓN se corta donde el
+        // plasma se apaga (ALCANCE VISIBLE), nunca más allá. El shader NO se
+        // toca: sus texturas viajan estiradas por el conducto.
+        public const float LargoCono = 6000f;
+        /// <summary>Hasta dónde HIERE el rayo: donde el plasma del eje se apaga (76 % del conducto).</summary>
+        public const float AlcanceVisible = LargoCono * 0.76f;
 
         public float Time => Projectile.ai[0];
         public float EnciendeEn => Projectile.ai[1];   // la carga real (en ticks del reloj LOCAL del proyectil)
@@ -97,7 +110,8 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         public override void SetStaticDefaults()
         {
-            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 5000;
+            // v6.221: el margen de dibujo cubre el conducto entero (el ojo puede quedar fuera de pantalla y la punta dentro)
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 7000;
         }
 
         public override void SetDefaults()
@@ -223,8 +237,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Vector2 dir = Projectile.rotation.ToRotationVector2();
                     float k = realSize;
                     Lighting.AddLight(Projectile.Center, cLuz.R / 255f * 1.8f * k, cLuz.G / 255f * 1.7f * k, cLuz.B / 255f * 1.5f * k);
-                    Lighting.AddLight(Projectile.Center + dir * 900f, cLuz.R / 255f * 1.2f * k, cLuz.G / 255f * 1.1f * k, cLuz.B / 255f * 0.9f * k);
-                    Lighting.AddLight(Projectile.Center + dir * 1800f, cLuz.R / 255f * 0.9f * k, cLuz.G / 255f * 0.8f * k, cLuz.B / 255f * 0.7f * k);
+                    // v6.221 — las luces acompañan al plasma hasta donde se ve
+                    Lighting.AddLight(Projectile.Center + dir * (AlcanceVisible * 0.33f), cLuz.R / 255f * 1.2f * k, cLuz.G / 255f * 1.1f * k, cLuz.B / 255f * 0.9f * k);
+                    Lighting.AddLight(Projectile.Center + dir * (AlcanceVisible * 0.66f), cLuz.R / 255f * 0.9f * k, cLuz.G / 255f * 0.8f * k, cLuz.B / 255f * 0.7f * k);
                 }
 
                 // EL SONIDO EN LOOP (el del arma — la utilidad de la casa)
@@ -259,7 +274,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float grow = (float)Math.Pow(
                     Utils.GetLerpValue(EnciendeEn - 20, EnciendeEn + 40, Time, true) *
                     Utils.GetLerpValue(EnciendeEn + LaserTicks + 60, EnciendeEn + LaserTicks, Time, true), 3f);
-                return DefinitivasLib.Cono(targetHitbox, Projectile.Center, LargoCono * (0.5f + grow * 0.5f),
+                // v6.221 — el cono que HIERE llega hasta donde el plasma se ve
+                // (AlcanceVisible), no hasta la punta oscura del conducto
+                return DefinitivasLib.Cono(targetHitbox, Projectile.Center, AlcanceVisible * (0.5f + grow * 0.5f),
                     Projectile.rotation, 0.28f * Math.Max(grow, 0.02f));
             }
             return false;

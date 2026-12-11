@@ -201,6 +201,36 @@ namespace AethonMod.Content.Players
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
 
+            // ==============================================================
+            //  v6.221 — LA BOLSA DE LAS ARMAS DE EFECTOS, DIRECTO A LA MANO
+            //  (la carta: «con lo nuevo crea nuevas armas, luego ponlas en
+            //  una bolsa y dasela al jugador»): las siete armas nacidas de la
+            //  librería de estelas viajan en SU bolsa y la bolsa nace en el
+            //  inventario del portador al entrar al mundo — en cualquier modo
+            //  de juego, UNA por jugador si no la lleva (la regla R8: ninguna
+            //  arma nueva se queda sin llegar al jugador). El mismo blindaje
+            //  de la casa que la Flor del Recuerdo y el Andar Estelar.
+            // ==============================================================
+            try
+            {
+                int tipoEfectos = ModContent.ItemType<BolsaDeLasArmasDeEfectos>();
+                bool llevaEfectos = false;
+                for (int k = 0; k < 58; k++)
+                {
+                    Item it = Player.inventory[k];
+                    if (it != null && !it.IsAir && it.type == tipoEfectos) { llevaEfectos = true; break; }
+                }
+                if (!llevaEfectos)
+                {
+                    Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoEfectos, 1);
+                    if (Player.whoAmI == Main.myPlayer && !Main.dedServ)
+                        Main.NewText(Terraria.Localization.Language.GetTextValue(
+                                "Mods.AethonMod.Items.BolsaDeLasArmasDeEfectos.Entregado"),
+                            new Microsoft.Xna.Framework.Color(190, 200, 255));
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TestingPlayer", exRegistro); }
+
 
             // v6.50.10 — ARMADURA: PlayerLoader.OnEnterWorld NO envuelve el
             // hook en try/catch (IL-verificado contra el tML 2026.07.3.0 —

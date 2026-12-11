@@ -197,6 +197,16 @@ namespace AethonMod.Content.VFX
             // la tinta y el humo
             Registrar("PalabraCortadaProjectile", who => RecetasVFX.EstelaDeTinta(new Color(126, 62, 200), 20f));
             Registrar("QuantumSplitProjectile", who => RecetasVFX.EstelaDeHumo(new Color(150, 110, 255), 30f));
+
+            // v6.221 — LAS ARMAS DE LA LIBRERÍA (la letra: «con lo nuevo crea
+            // nuevas armas, luego ponlas en una bolsa y dasela al jugador»):
+            // cinco de las siete armas nuevas llevan estela de la librería; los
+            // dos faros sostenidos dibujan su propio haz de cinco capas.
+            Registrar("AgujaDelAlbaProyectil", who => RecetasVFX.EstelaDeBrilloDelgada(new Color(255, 236, 170), 9f));
+            Registrar("DardoDelTruenoProyectil", who => RecetasVFX.EstelaDeRayo(new Color(190, 230, 255), 14f));
+            Registrar("FarolDeLavaProyectil", who => RecetasVFX.EstelaDeLava(new Color(255, 150, 50), 30f));
+            Registrar("SilabaSueltaProyectil", who => RecetasVFX.EstelaDeTinta(new Color(126, 62, 200), 20f));
+            Registrar("BarridoDeCometaProyectil", who => RecetasVFX.EstelaBarrida(new Color(205, 195, 255), 56f));
         }
 
         public override void PostSetupContent()

@@ -1,5 +1,13 @@
 ## v6.219 — LA AUDITORÍA: CINCO ERRORES DE GUARDADO Y DE RED, CORREGIDOS — la carta: «Vida de Aethon Sellado: el incremento del grimorio siempre suma 0… son 120… Textos de la Forma Eterna… Los ojos de Aethon: tres textos dicen diecisiete; el jefe y el escuadrón tienen once» — los cuatro pendientes de la auditoría v6.218, resueltos.
 
+## v6.221 — Las Armas de la Librería, la densidad del dios y el rayo largo
+
+- Siete armas de la librería de efectos (5 con estela y 2 de haz canalizado) y sus proyectiles.
+- Bolsa de las Armas de Efectos: en la Bolsa Maestra y entregada al entrar al mundo.
+- Densidad del Aethon Sellado ×1,5 · ×1,75 · ×2 con válvula de 600; rayo concentrado hasta 4560 px.
+- La familia del sello se pinta en un solo lote por fotograma.
+
+
 **1 — La vida del dios crece con el grimorio.** El incremento del grimorio en la vida de Aethon Sellado vivía en el gancho ApplyDifficultyAndPlayerScaling, y ese gancho NUNCA corría: vanilla solo lo invoca desde NPC.ScaleStats, que se retira al primer vistazo para un NPC de mod que no es townNPC ni lleva el flag del set de vanilla (verificado en el IL del motor). La vida nacía SIEMPLE en la tabla desnuda (52.136.000 en mundo normal), con incremento presente o ausente. Ahora el incremento se suma en VidaTotalDeidad — que SetDefaults ejecuta al nacer — tomando al portador con MÁS Despertar conectado (la regla de vanilla para elegir a quién desafiar). Sin grimorios en la sala, la vida sigue siendo la tabla. El banco «vidadios» del arnés lo mide tres veces: sin grimorio (la tabla exacta), con un grimorio de Despertar 60 (la tabla + (vida+maná)×defensa÷despertar) y con dos portadores (coge al de más Despertar).
 
 **2 — La escalera dice 120.** La ventana «El Cielo del Despertar» dibuja los NivelMax = 120 peldaños del Despertar y su título decía «LA ESCALERA — los 100 peldaños». El título lleva ahora {1} = el número de peldaños de verdad, la misma regla que ya usaba la línea «Despertar {0}/{1}» («nunca más un 100 duro»). Corregido en es-MX, es-ES y en-US, y el código de la ventana pasa el número con el texto.

@@ -1,3 +1,8 @@
+
+## v6.221
+
+Bancos del arnés: CON BANCOS EN ROJO O SIN TERMINAR. Detalle en `ESTADO_v6.221.md` y `VERIFICACION_v6.221.md`.
+
 > **v6.219 (estable en curso):** la auditoría — cinco errores de guardado y de red corregidos (el aviso del plato arrojado, el poder devorado, la dádiva de la caída, el doble de la poción consagrada y el aviso de los anillos), dos bancos nuevos del arnés y las observaciones que esperan letra. Detalle: ESTADO_v6.219.md · .tmod 28166563 B · md5 876c2a82c337bbcd47e6d1ba33459b06
 
 > **v6.218 (estable en curso):** la auditoría — cinco errores de guardado y de red corregidos (el aviso del plato arrojado, el poder devorado, la dádiva de la caída, el doble de la poción consagrada y el aviso de los anillos), dos bancos nuevos del arnés y las observaciones que esperan letra. Detalle: ESTADO_v6.218.md · .tmod 28165811 B · md5 f9990bfe94d9bb3fd1b6e995f5d0a831
