@@ -1,10 +1,20 @@
-## v6.221 — Las Armas de la Librería, la densidad del dios y el rayo largo (sin publicar aún)
+## v6.221 — Las Armas de la Librería, la densidad del dios y el rayo largo
 
 - Siete armas de la librería de efectos (5 con estela y 2 de haz canalizado) y sus proyectiles.
 - Bolsa de las Armas de Efectos: en la Bolsa Maestra y entregada al entrar al mundo.
 - El Aethon Sellado lanza más letras: ×1,5 · ×1,75 · ×2 por fase, con válvula de 600 letras vivas.
 - El rayo concentrado hiere hasta 4570 px medidos (antes 1976 px) y ya no nace sin carga en un servidor dedicado.
 - La familia del sello se pinta en un solo lote por fotograma.
+
+## v6.220 — La librería de estelas y máscaras de efectos
+
+- Estudio del paquete de efectos VFX (solo como dato) y 374 texturas nuevas propias, con nombres en español.
+- La librería de la casa para efectos nuevos: máscaras con tratamientos, curvas, estela pintada con cinta,
+  haz por capas y trece recetas que pintan los 14 proyectiles del mod.
+- Tres correcciones del arnés: el nacimiento de cada casilla de proyectil, el recorte del haz a 420 px y
+  la coordenada de textura que daba la vuelta en la punta de la estela.
+- Ninguna referencia externa al paquete queda en el mod.
+
 
 ## v6.219 — LA AUDITORÍA: CINCO ERRORES DE GUARDADO Y DE RED, CORREGIDOS — la carta: «Vida de Aethon Sellado: el incremento del grimorio siempre suma 0… son 120… Textos de la Forma Eterna… Los ojos de Aethon: tres textos dicen diecisiete; el jefe y el escuadrón tienen once» — los cuatro pendientes de la auditoría v6.218, resueltos.
 

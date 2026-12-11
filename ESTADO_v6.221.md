@@ -1,13 +1,12 @@
 # ESTADO v6.221 — Las Armas de la Librería, la densidad del dios y el rayo largo
 
-**Carta del usuario:** «continúa con lo que pueda faltar» · «con lo nuevo crea nuevas armas, luego ponlas en una
-bolsa y dásela al jugador» · «el jefe Aethon Sellado necesita lanzar un número mayor de proyectiles» ·
-«el ataque de rayo concentrado que hace debe llegar más lejos a la distancia, actualmente es muy corto».
+**Carta del usuario:** «continúa con lo que pueda faltar» · «con lo nuevo crea nuevas armas, luego ponlas
+en una bolsa y dásela al jugador» · «el jefe Aethon Sellado necesita lanzar un número mayor de
+proyectiles» · «el ataque de rayo concentrado que hace debe llegar más lejos a la distancia,
+actualmente es muy corto, necesita ser más largo».
 
-**Estado: SIN PUBLICAR.** Compilación con 0 errores y 0 avisos: .tmod de 39113901 B, md5 9dd50875acb12917ae8e307bb841470e.
-Sobre esa compilación pasaron dos bancos del arnés: «armas» (RESUMEN: 42 comprobaciones · BIEN 42 · MAL 0 · resultado: VERDE) y «densidad» (RESUMEN: 19 comprobaciones · BIEN 19 · MAL 0 · resultado: VERDE).
-Los otros nueve bancos de la casa todavía no se han vuelto a correr sobre esta compilación, así que la
-versión no pasa a main ni tiene etiqueta ni release todavía.
+**Resultado de los bancos del arnés sobre esta compilación: LOS ONCE EN VERDE** (11 bancos · md5 del
+.tmod 9dd50875acb12917ae8e307bb841470e · 39113901 B). Compilación con 0 errores y 0 avisos.
 
 ## 1. Las siete armas de la librería
 
@@ -53,14 +52,15 @@ familia del sello llega a 600 miembros vivos, las tandas vuelven a su tamaño an
 | 16 | 24 | 28 | 32 |
 | 20 | 30 | 35 | 40 |
 
-Letras de la familia que lanza cada ataque, medidas por el banco (fase 1 · 2 · 3): ataque 1: 33 · 39 · 42   ataque 2: 84 · 126 · 224   ataque 4: 160 · 207 · 395   ataque 5: 60 · 65 · 98   ataque 6: 23 · 27 · 34   ataque 7: 56 · 67 · 74   ataque 9: 78 · 91 · 104   ataque 10: 81 · 95 · 120   ataque 12: 189 · 291 · 330   ataque 16: 45 · 45 · 54   ataque 17: 39 · 46 · 54   ataque 18: 80 · 110 · 150.
+Letras de la familia que lanza cada ataque, medidas por el banco (fase 1 · 2 · 3): ataque 1: 33 · 39 · 42   ataque 2: 84 · 126 · 224   ataque 4: 160 · 207 · 395   ataque 5: 60 · 65 · 98   ataque 6: 23 · 27 · 34   ataque 7: 56 · 67 · 71   ataque 9: 78 · 91 · 104   ataque 10: 81 · 95 · 120   ataque 12: 188 · 291 · 331   ataque 16: 45 · 45 · 54   ataque 17: 39 · 46 · 54   ataque 18: 80 · 110 · 150.
 Los cuatro ataques cuya cuenta se conoce letra a letra dan exacto en las tres fases: Letras cazadoras
 21 antes → 33 · 39 · 42; Espiral 42 → 84 · 126 · 224; Jaula y haz 16 → 23 · 27 · 34; Anillos rúnicos
-54 → 81 · 95 · 120.
+54 → 81 · 95 · 120. El banco acredita cada letra al ataque que la parió (por linaje), y en la corrida
+en verde apartó 475 letras nacidas de proyectiles del respiro.
 
 ## 4. El rayo concentrado llega más lejos
 
-DENSIDAD · MEDIDA — alcance que hiere el rayo: 4570 px (antes de la v6.221: 1976 px = 2600 × 0,76) · constante LargoCono 6000 · constante AlcanceVisible 4560 · margen de dibujo 7000. El cono pasa de 2600 a 6000 px (`LargoCono`), lo que hiere y se ve llega a 4560 px (`AlcanceVisible`)
+v6.221 · DENSIDAD · MEDIDA — alcance que hiere el rayo: 4570 px (antes de la v6.221: 1976 px = 2600 × 0,76) · constante LargoCono 6000 · constante AlcanceVisible 4560 · margen de dibujo 7000. El cono pasa de 2600 a 6000 px (`LargoCono`), lo que hiere y se ve llega a 4560 px (`AlcanceVisible`)
 y el margen de dibujo es de 7000 px. Sigue siendo un cono estrecho: a 3000 px fuera del cono no hiere.
 
 **Un defecto corregido que halló el arnés.** El rayo nace con dueño «la presa del dios», y el juego solo
@@ -74,12 +74,19 @@ El banco lo comprueba lanzando el rayo por el camino real del juego con un dueñ
 En cada fotograma el líder de la familia pinta a todas las letras (antes cada letra abría y cerraba su
 propio lote de primitivas).
 
-## 6. Los bancos sobre esta compilación
+## 6. Los once bancos sobre esta compilación
 
-- «armas» (sin jefe, 75 s): RESUMEN: 42 comprobaciones · BIEN 42 · MAL 0 · resultado: VERDE.
-- «densidad» (con el dios, 470 s): RESUMEN: 19 comprobaciones · BIEN 19 · MAL 0 · resultado: VERDE.
-- Pendientes de volver a correr sobre esta compilación: banco, mbanco, vacio, guardado, red, vidadios,
-  estelas, rc2 y montura (`bash scripts/bancos_v6221.sh` los corre todos).
+- v6221_armas · armas · 75 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 [t=1.23s] v6.221 · ARMAS · BIEN — la Aguja del Alba corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=2.08s] v6.221 · ARMAS · BIEN — el Dardo del Trueno corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=3.27s] v6.221 · ARMAS · BIEN — el Farol de Lava corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=5.28s] v6.221 · ARMAS · BIEN — la Sílaba Suelta corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=8.80s] v6.221 · ARMAS · BIEN — el Barrido de Cometa corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=9.57s] v6.221 · ARMAS · BIEN — el FaroDePlasma corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=10.43s] v6.221 · ARMAS · BIEN — el FaroDeEscarcha corre sin avisar al registro de la casa · fallos 0 · esperados 0 [t=10.55s] v6.221 · ARMAS · BIEN — el registro de la casa solo tiene los avisos de este banco (ninguna prueba hizo saltar el suyo) · fallos 0 · → ARNÉS EN VERDE
+- v6221_densidad · densidad · 470 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 3 veces / 41708800 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 [t=162.05s] v6.221 · DENSIDAD · BIEN — el registro de la casa solo tiene los avisos de este banco · fallos 0 · al empezar 0 · avisos del banco → ARNÉS EN VERDE
+- v6221_banco · banco · 150 s ·  —  fin: ARNES_FIN 0 → ARNÉS EN VERDE
+- v6221_mbanco · mbanco · 150 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_vacio · vacio · 150 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_guardado · guardado · 150 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_red · red · 150 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_vidadios · vidadios · 25 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_estelas · estelas · 60 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_rc2 · ai · 110 s · 8;19;20 —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
+- v6221_montura · montura · 110 s ·  —  fin: ARNES_FIN 0 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0 VIOLACIONES DEL LOTE: 0 registro de la casa: FALLOS=0 · AVISOS=0 → ARNÉS EN VERDE
 
 ## Los límites de esta verificación
 

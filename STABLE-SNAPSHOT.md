@@ -1,7 +1,7 @@
 
 ## v6.221
 
-Bancos del arnés sobre la compilación md5 9dd50875acb12917ae8e307bb841470e: armas sin informe · densidad sin informe · los otros nueve pendientes de volver a correr (SIN PUBLICAR). Detalle en `ESTADO_v6.221.md` y `VERIFICACION_v6.221.md`.
+Bancos del arnés sobre la compilación md5 9dd50875acb12917ae8e307bb841470e: LOS ONCE EN VERDE. Detalle en `ESTADO_v6.221.md` y `VERIFICACION_v6.221.md`.
 
 > **v6.219 (estable en curso):** la auditoría — cinco errores de guardado y de red corregidos (el aviso del plato arrojado, el poder devorado, la dádiva de la caída, el doble de la poción consagrada y el aviso de los anillos), dos bancos nuevos del arnés y las observaciones que esperan letra. Detalle: ESTADO_v6.219.md · .tmod 28166563 B · md5 876c2a82c337bbcd47e6d1ba33459b06
 
@@ -52,6 +52,11 @@ La versión estable actual es la **v6.201** (descarga: [AethonMod_v6.201.tmod](h
 # SNAPSHOT ESTABLE — v6.200 — LA CURA DE LOS TRES BUGS GRAVES + EL MOTOR DE LAS TRES REFERENCIAS
 
 > **PUBLICADA — release de GitHub · md5 2fa1af079847816a49fb75fa180049c6 — AethonMod_v6.200.tmod · tML 2026.10.3.1**
+
+## v6.220
+
+Banco «estelas» del arnés: 95 de 95 comprobaciones en verde (md5 ab92308297a4efbbd2def55aed2af6e9). Detalle en `ESTADO_v6.220.md` y `VERIFICACION_v6.220.md`.
+
 
 ## LOS PUNTOS DE LA SESIÓN 47 (v6.200)
 
