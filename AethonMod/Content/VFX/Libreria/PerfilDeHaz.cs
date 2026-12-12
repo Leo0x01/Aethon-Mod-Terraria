@@ -103,6 +103,17 @@ namespace AethonMod.Content.VFX
         /// golpea donde el jugador no ve luz.</summary>
         public float AlcanceDeColision = 1f;
 
+        /// <summary>EL SEMIÁNGULO DEL CONO QUE HIERE (v6.222 — la lección del
+        /// banco densidad). 0 = la colisión es la SILUETA COMPLETA del
+        /// conducto (todas las armas del jugador: si lo ves, te pega). Un haz
+        /// de jefe puede declarar aquí el cono ESTRECHO de la casa: en la
+        /// v6.221 el rayo del dios DIBUJABA un conducto enorme pero hería con
+        /// un cono de 0,28 rad — la carga se lee, el cono se esquiva en
+        /// perpendicular — y el motor nuevo de la silueta lo convirtió en un
+        /// haz de 6098 px de alcance y 1965 px de semiancho. Con semiángulo,
+        /// el haz del jefe vuelve a medir lo que siempre midió.</summary>
+        public float SemianguloDeColision = 0f;
+
         /// <summary>Los ticks que tarda el conducto en abrirse del todo y en
         /// cerrarse (60 = la Ira, que «late» al encenderse; 10 = un latigazo
         /// seco). El golpe empieza al tercio de la apertura.</summary>

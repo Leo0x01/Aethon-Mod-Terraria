@@ -170,6 +170,11 @@ namespace AethonMod.Content.VFX
             Perfil.Ancho = 0.85f;
             Perfil.Aguja = 1f;
             Perfil.AlcanceDeColision = 0.76f;
+            // v6.222 — EL CONO ESTRECHO DE LA CASA (la lección del banco
+            // densidad): el rayo del dios DIBUJA el conducto enorme de
+            // siempre pero HIERE con el cono de 0,28 rad de la v6.221 — la
+            // carga se lee, el cono se esquiva EN PERPENDICULAR.
+            Perfil.SemianguloDeColision = 0.28f;
             Perfil.BajaLaMusica = false;
             Perfil.SacudidaSostenida = 6.5f;
             Perfil.SacudidaDeEncendido = 9f;

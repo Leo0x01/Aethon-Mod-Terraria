@@ -870,6 +870,11 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 case EST_MIRADA: EstadoMirada(target); break;
                 case EST_MIRADA_CIELO: EstadoMiradaCielo(target); break;
                 case EST_PRUEBAC: EstadoPruebaC(target); break;
+                // v6.222 — EL FARO SE CABLEA DE VERDAD: el estado del
+                // veredicto ESTABA en el sorteo y en la danza pero nadie lo
+                // ejecutaba (el ataque salía elegido y caía en el default:
+                // el dios volvía a la órbita sin dispararlo). Ahora sí.
+                case EST_VEREDICTO: EstadoVeredicto(target); break;
 
                 default:
                     // v6.50.117 — LOS ESTADOS DEL FUSIONADO (los ≥30: El
@@ -2006,27 +2011,30 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
 
             if (_tickEstado == 1)
             {
-                // v6.104 — LA MONEDA DEL 50%: la MITAD de las veces, LA
-                // MIRADA acompaña a la rueda — MISMO sentido horario,
-                // MISMA velocidad (VelSync = la velocidad angular de la
-                // rueda: la mezcla de la letra).
+                // LA MONEDA DEL 50%: la MITAD de las veces, un SÉPTIMO haz
+                // acompaña a la rueda — MISMO sentido horario, MISMA
+                // velocidad (el séptimo renglón de la letra).
                 bool mezcla = Main.rand.NextBool();
                 float velRueda = Furia ? 0.024f : 0.015f;
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                        NPC.Center, Vector2.Zero,
-                        ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefeRenglonesProj>(),
-                        Math.Max(1, (int)(NPC.damage * 0.70f)), 2f, Main.myPlayer,
-                        0f, NPC.whoAmI, Furia ? 1f : 0f);
+                    // v6.222 — LA RUEDA DE SEIS ES AHORA SEIS IRAS (la carta:
+                    // «el tambien debe usar la Ira de un ser exterior»): el
+                    // viejo JefeRenglonesProj se retira; cada renglón es un
+                    // haz de la librería única naciendo a 230 px del jefe y
+                    // girando a la velocidad de la rueda de siempre.
+                    int daño = Math.Max(1, (int)(NPC.damage * 0.70f));
+                    for (int k = 0; k < 6; k++)
+                        IraDelRecuerdo.Lanzar(NPC,
+                            new ConductaIraDeLaRueda(k * MathHelper.TwoPi / 6f, 230f, velRueda),
+                            daño);
                     if (mezcla)
-                        Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                            NPC.Center, Vector2.Zero,
-                            ModContent.ProjectileType
-                                <global::AethonMod.Content.Projectiles.Jefes.JefeMiradaProj>(),
-                            Math.Max(1, (int)(NPC.damage * 0.75f)), 2f, Main.myPlayer,
-                            0f, NPC.whoAmI, velRueda);
+                        // EL SÉPTIMO: la vieja Mirada de la rueda — un haz
+                        // LARGO (3000 px) nacido en el propio jefe (radio 0:
+                        // la boca es su centro) girando con la rueda.
+                        IraDelRecuerdo.Lanzar(NPC,
+                            new ConductaIraDeLaRueda(0f, 0f, velRueda, 3000f),
+                            Math.Max(1, (int)(NPC.damage * 0.75f)));
                 }
                 Terraria.Audio.SoundEngine.PlaySound(
                     SoundID.Item122.WithPitchOffset(-0.35f), NPC.Center);
@@ -2040,11 +2048,15 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
 
         /// <summary>
         /// EL RAYO CONCENTRADO DEL DIOS — EL ATAQUE DEFINITIVO (la firma
-        /// que abre LA FURIA): 90 t de carga (los DOS anillos de runas con
-        /// la paleta del conjuro creciendo alrededor del dios) y 300 t de
-        /// cono barriendo la arena — el temblor sostenido y el loop grave
-        /// de la casa. El dios SE DETIENE a canalizar (solo la deriva):
-        /// la carga se lee, el cono se esquiva corriendo EN PERPENDICULAR.
+        /// que abre LA FURIA): 90 t de carga y 300 t de cono barriendo la
+        /// arena — el temblor sostenido y el loop grave de la casa. El dios
+        /// SE DETIENE a canalizar (solo la deriva): la carga se lee, el
+        /// cono se esquiva corriendo EN PERPENDICULAR.
+        /// v6.222 — EL RECUEERDO DISPARA LA IRA (la carta: «el tambien debe
+        /// usar la Ira de un ser exterior»): el viejo JefeRC2Proj se retira
+        /// y el definitivo es AHORA un haz de la librería única — misma
+        /// luz, misma pila de capas, misma corona que el grimorio y el
+        /// Sello — con la conducta de siempre.
         /// </summary>
         private void EstadoRC2(Player target)
         {
@@ -2063,12 +2075,9 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
                 SonarRecuerdo("Recuerdo_Rayo", 0.95f);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                        NPC.Center, Vector2.Zero,
-                        ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefeRC2Proj>(),
-                        Math.Max(1, (int)(NPC.damage * 1.05f)), 3f, Main.myPlayer,
-                        0f, NPC.whoAmI, NPC.target);
+                    IraDelRecuerdo.Lanzar(NPC,
+                        new ConductaIraConcentradaDelRecuerdo(),
+                        Math.Max(1, (int)(NPC.damage * 1.05f)));
                 }
                 NPC.netUpdate = true;
             }
@@ -2077,20 +2086,17 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         }
 
         /// <summary>
-        /// LA MIRADA DEL DIOS — v6.211 — AHORA ES EL RAYO CONCENTRADO
-        /// (la carta: «el rayo que lanza es la mirada del eterno, ese
-        /// esta mal, lo que debe lanzar es el rayo concentrado»): el
-        /// ataque que antes disparaba JefeMiradaProj (el rayo del ARMA
-        /// La Mirada del Eterno) dispara ahora JefeRC2Proj — EL RAYO
-        /// CONCENTRADO DEL DIOS: la MISMA animación del grimorio del
-        /// eterno (la carga del conjuro → el CONO que barre media onda
-        /// ±1,5 rad → el loop grave), con el jefe QUIETO mientras
-        /// sentencia (la deriva viva apenas lo mece). Se esquiva
-        /// corriendo EN PERPENDICULAR al cono.
+        /// LA MIRADA DEL DIOS — v6.211 era el rayo concentrado; v6.222 — LA
+        /// IRA DEL RECUEERDO (la carta: «el tambien debe usar la Ira de un
+        /// ser exterior»): la MISMA conducta del definitivo (carga 90 t →
+        /// cono 300 t que barre) con la luz de la Ira, disparada desde el
+        /// cuerpo del jefe. El jefe QUIETO mientras sentencia (la deriva
+        /// viva apenas lo mece). Se esquiva corriendo EN PERPENDICULAR al
+        /// cono.
         /// </summary>
         private void EstadoMirada(Player target)
         {
-            // v6.211 — LA CARGA LO CLAVA: el rayo concentrado no se
+            // LA CARGA LO CLAVA: el rayo concentrado no se
             // canaliza persiguiendo — la deriva viva apenas lo mece.
             if (_tickEstado <= 100)
                 NPC.velocity = Vector2.Lerp(NPC.velocity,
@@ -2100,21 +2106,14 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
 
             if (_tickEstado == 1)
             {
-                // v6.211 — EL RAYO CON SU SFX: el silbido del conjuro que
+                // EL RAYO CON SU SFX: el silbido del conjuro que
                 // se arma (0,45 s) en cada carga.
                 SonarRecuerdo("Recuerdo_Telegrafo", 0.8f);
-                // v6.211 — ══ EL RAYO CONCENTRADO (la carta: «lo que debe
-                // lanzar es el rayo concentrado»): JefeRC2Proj — la MISMA
-                // animación del grimorio (carga 90 t → cono 300 t que
-                // barre) disparada desde el cuerpo del jefe ══
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                        NPC.Center, Vector2.Zero,
-                        ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefeRC2Proj>(),
-                        Math.Max(1, (int)(NPC.damage * 1.05f)), 3f, Main.myPlayer,
-                        0f, NPC.whoAmI, NPC.target);
+                    IraDelRecuerdo.Lanzar(NPC,
+                        new ConductaIraConcentradaDelRecuerdo(),
+                        Math.Max(1, (int)(NPC.damage * 1.05f)));
                 }
                 EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Mirada", PaletaVioleta);
                 NPC.netUpdate = true;
@@ -2146,12 +2145,25 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             {
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                        NPC.Center, Vector2.Zero,
-                        ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefeMiradaCieloProj>(),
-                        Math.Max(1, (int)(NPC.damage * 0.85f)), 2f, Main.myPlayer,
-                        0f, NPC.whoAmI, NPC.target);
+                    // v6.222 — LA REJILLA DEL CIELO ES AHORA DOCE IRAS (la
+                    // carta: «el tambien debe usar la Ira de un ser
+                    // exterior»): el viejo JefeMiradaCieloProj se retira; las
+                    // SEIS VERTICALES y las SEIS HORIZONTALES nacen YA EN SU
+                    // SITIO (la boca de cada línea viaja con el proyectil: se
+                    // reconstruye igual en todas las máquinas), donde estaba
+                    // la presa, con los cinco actos de siempre (aviso → fuego
+                    // → diagonal → segundo fuego → disolución).
+                    int daño = Math.Max(1, (int)(NPC.damage * 0.85f));
+                    Vector2 centro = target.Center;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        // las verticales (rumbo 0), cada una a su lado del centro
+                        IraDelRecuerdo.Lanzar(NPC, new ConductaIraDeLaRejilla(), daño,
+                            centro + new Vector2((k - 1) * 190f, 0f), 0f);
+                        // las horizontales (rumbo π/2), desplazadas en Y
+                        IraDelRecuerdo.Lanzar(NPC, new ConductaIraDeLaRejilla(), daño,
+                            centro + new Vector2(0f, (k - 1) * 150f), MathHelper.PiOver2);
+                    }
                 }
                 Terraria.Audio.SoundEngine.PlaySound(
                     SoundID.Item122.WithPitchOffset(-0.5f), NPC.Center);
@@ -2189,12 +2201,16 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             {
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                        NPC.Center, Vector2.Zero,
-                        ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefePruebaCProj>(),
-                        Math.Max(1, (int)(NPC.damage * 0.95f)), 3f, Main.myPlayer,
-                        0f, NPC.whoAmI, NPC.target);
+                    // v6.222 — EL SUEÑO ES AHORA LA IRA (la carta: «el tambien
+                    // debe usar la Ira de un ser exterior»): el viejo
+                    // JefePruebaCProj se retira; el conducto onírico es un haz
+                    // de la librería con la carga de los SEIS SOLES y el cono
+                    // que persigue más rápido y barre más ancho. LA LEY que lo
+                    // dispara (DOS ataques previos en fase 3) sigue viva en
+                    // ElegirAtaque.
+                    IraDelRecuerdo.Lanzar(NPC,
+                        new ConductaIraDelSueno(),
+                        Math.Max(1, (int)(NPC.damage * 0.95f)));
                 }
                 EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.PruebaC", PaletaVioleta);
                 NPC.netUpdate = true;
@@ -2223,12 +2239,14 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             {
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(NPC.GetSource_FromAI(),
-                        NPC.Center, Vector2.Zero,
-                        ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Jefes.JefeVeredictoProj>(),
-                        Math.Max(1, (int)(NPC.damage * 0.95f)), 3f, Main.myPlayer,
-                        0f, NPC.whoAmI, NPC.target);
+                    // v6.222 — EL FARO DEL VEREDICTO ES AHORA LA IRA (la
+                    // carta: «el tambien debe usar la Ira de un ser
+                    // exterior»): el viejo JefeVeredictoProj se retira; el
+                    // radar de la carga y el barrido de 2,7 rad en 135 t son
+                    // un haz de la librería con la línea de radar propia.
+                    IraDelRecuerdo.Lanzar(NPC,
+                        new ConductaIraDelFaro(),
+                        Math.Max(1, (int)(NPC.damage * 0.95f)));
                 }
                 EcoRed.AnunciarMundo("Mods.AethonMod.Jefe.Aethon.Veredicto", PaletaOro);
                 OndaLib.Kick(6f, 14);

@@ -380,7 +380,10 @@ namespace AethonArnes
                 string mensaje = Lang.CreateDeathMessage("Jugador", -1, -1, 0, -1, mp.Type, 0).ToString();
                 if (nombre.Length > 0 && mensaje.Contains(nombre)) conMensaje++;
                 if (mp.GetType() == typeof(HazHostilDeEfectosProjectile)) { nombreDelHaz = nombre; mensajeDelHaz = mensaje; }
-                if (mp.Name == "JefeRC2Proj") mensajeDelDios = mensaje;
+                // v6.222 — el rayo del dios Aethon Recuerdo TAMBIÉN es la Ira de un
+                // Ser Exterior (la carta): ya no existe un proyectil propio que
+                // medir; el mismo haz hostil de la librería es su rayo.
+                if (mp.Name == "JefeRC2Proj") mensajeDelDios = mensaje;   // retirado en la v6.222: queda vacío a propósito
                 if (mp.Name == "HazDelSelloProjectile" || mp.Name == "HazSolarSelladoProjectile") mensajeDelSello += " ‹" + mensaje + "›";
             }
             string clavePlantilla = "DeathSource.Projectile";
@@ -404,7 +407,7 @@ namespace AethonArnes
             else
                 C222("en inglés el haz del jefe Aethon Sellado mata como «Wrath of an Outer Being» (ya no como «Concentrated»)",
                     mensajeDelHaz.Contains("Wrath of an Outer Being") && !mensajeDelHaz.Contains("Concentrated"), "mensaje " + mensajeDelHaz);
-            aviso = "en " + idioma + " — el haz del jefe: " + mensajeDelHaz + " · el rayo del dios Aethon (otro jefe): " + mensajeDelDios + " · " + mensajeDelSello;
+            aviso = "en " + idioma + " — el haz del jefe (Aethon Sellado y Aethon Recuerdo, el mismo de la librería): " + mensajeDelHaz + " · " + mensajeDelSello;
             Registrar("v6.222 · ARMAS222 · MEDIDA — mensajes de muerte reales " + aviso);
 
             // Los jefes que matan por contacto: su nombre entra en el mensaje de contacto.

@@ -238,6 +238,58 @@ namespace AethonArnes
             Main.OnTickForThirdPartySoftwareOnly += Latido;
         }
 
+        // ── LA SONDA DEL MOTOR DE HACES (v6.222) ────────────────────────────
+        // El ancho de un haz de la librería (Efectos.Conducto.AnchoDe) tiene un
+        // factor Utils.GetLerpValue(1.01f, 0.7f, progreso) con from > to: la
+        // documentación del juego no dice qué devuelve en ese caso y del
+        // resultado depende si el haz del jefe hiere donde se ve. Se mide AQUÍ,
+        // dentro del juego de verdad, y se registra el semiancho que hiere a
+        // 3000 px de la boca (el banco «densidad» de la v6.221 medía el cono
+        // del haz VIEJO del Sello; esto mide el motor NUEVO de la librería).
+        private static void SondaDelMotorDeHaces()
+        {
+            float a1 = Utils.GetLerpValue(1.01f, 0.7f, 0.2f, true);
+            float a2 = Utils.GetLerpValue(1.01f, 0.7f, 0.5f, true);
+            float a3 = Utils.GetLerpValue(1.01f, 0.7f, 0.7f, true);
+            float a4 = Utils.GetLerpValue(1.01f, 0.7f, 0.84f, true);
+            float cierre = Utils.GetLerpValue(360f, 300f, 200f, true);   // el cierre del motor: debería ser 1
+            Registrar("SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = "
+                + a1.ToString("0.###", CultureInfo.InvariantCulture) + " / "
+                + a2.ToString("0.###", CultureInfo.InvariantCulture) + " / "
+                + a3.ToString("0.###", CultureInfo.InvariantCulture) + " / "
+                + a4.ToString("0.###", CultureInfo.InvariantCulture)
+                + " · cierre (360→300) en t=200 = " + cierre.ToString("0.###", CultureInfo.InvariantCulture)
+                + " (debería ser 1)");
+            // El semiancho que hiere a 3000 px de la boca con el perfil del haz
+            // del jefe (Ira: Ancho 0.85 · Aguja 1): AnchoDe tal cual el motor.
+            global::AethonMod.Content.VFX.PerfilDeHaz perfil =
+                new global::AethonMod.Content.VFX.ConductaIraDelJefe().Perfil;
+            for (int k = 1; k <= 3; k++)
+            {
+                float distancia = 1000f * k;
+                float progreso = distancia / perfil.Largo;
+                float semiancho = SemianchoDeHaces(perfil, progreso);
+                Registrar("SONDA DEL MOTOR · el haz del jefe a " + distancia.ToString("0", CultureInfo.InvariantCulture)
+                    + " px de la boca (fracción " + progreso.ToString("0.###", CultureInfo.InvariantCulture)
+                    + " de un conducto de " + perfil.Largo.ToString("0", CultureInfo.InvariantCulture)
+                    + " px): semiancho que hiere " + semiancho.ToString("0", CultureInfo.InvariantCulture)
+                    + " px · ángulo " + (MathHelper.ToDegrees(MathF.Atan2(semiancho, distancia))).ToString("0.0", CultureInfo.InvariantCulture)
+                    + "° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)");
+            }
+        }
+
+        /// <summary>Efectos.Conducto.AnchoDe con tiempo 0, tamaño 1 y sin
+        /// cierre: el ancho en pleno disparo (lo que el banco lateral mide).</summary>
+        private static float SemianchoDeHaces(global::AethonMod.Content.VFX.PerfilDeHaz perfil, float progreso)
+        {
+            float arranque = MathF.Pow(MathF.Max(0f, progreso), 0.8f);
+            float tope = MathF.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progreso, true));
+            float aguja = MathHelper.Lerp(1f, perfil.Aguja,
+                MathF.Pow(Utils.GetLerpValue(0.84f, 1f, progreso, true), 1.35f));
+            return arranque * tope * aguja * 3500f * perfil.Ancho
+                * (1.1f + MathF.Cos(0f) * (0.08f - progreso * 0.06f));
+        }
+
         public override void OnWorldUnload()
         {
             Main.OnTickForThirdPartySoftwareOnly -= Latido;
@@ -366,6 +418,8 @@ namespace AethonArnes
             if (_modo == "estelas") { PrepararSinJefeV6217(); return; }
             if (_modo == "armas") { PrepararSinJefeV6217(); return; }   // v6.220: el banco de la librería de estelas y máscaras (mide; no pelea)
             if (_modo == "armas222") { PrepararSinJefeV6217(); return; }   // v6.222: las 26 armas de la librería combinada, los mensajes de muerte y la bolsa
+            if (_modo == "recuerdo222") { PrepararSinJefeV6217(); return; }   // v6.222: los seis haces nuevos del jefe Aethon Recuerdo (el banco crea a su propio jefe)
+            SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
             // mismo que hace AethonSellado.Invocar)
@@ -404,6 +458,7 @@ namespace AethonArnes
             if (_modo == "estelas") { PasoEstelas220(); return; }
             if (_modo == "armas") { PasoArmas221(); return; }     // v6.220: catálogo, curvas, píxeles, historia, geometría y estelas de proyectiles
             if (_modo == "armas222") { PasoArmas222(); return; }  // v6.222: las 26 armas nuevas en juego, mensajes de muerte, bolsa y entrega
+            if (_modo == "recuerdo222") { PasoRecuerdo222(); return; }   // v6.222: los seis haces nuevos del jefe Aethon Recuerdo
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);

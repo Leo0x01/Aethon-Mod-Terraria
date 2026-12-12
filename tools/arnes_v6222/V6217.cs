@@ -63,6 +63,7 @@ namespace AethonArnes
         {
             _idxJefe = -1;
             _rastros = new Rastro[Main.maxProjectiles];
+            SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             _preparado = true;
         }
 

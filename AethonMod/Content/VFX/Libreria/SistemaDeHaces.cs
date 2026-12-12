@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 using AethonMod.Content.Projectiles.Libreria;
@@ -48,6 +49,18 @@ namespace AethonMod.Content.VFX
             Efectos.Conducto.Registrar(new ConductaPenduloEmpapado());
             Efectos.Conducto.Registrar(new ConductaBrujulaQueFija());
             Efectos.Conducto.Registrar(new ConductaRelojDeLasDosLunas());
+
+            // ── EL JEFE AETHON RECUERDO TAMBIÉN DISPARA LA IRA (v6.222) ────
+            // La carta: «el tambien debe usar la Ira de un ser exterior». Sus
+            // seis haces viejos se retiran; estas son sus conductas, con los
+            // tiempos y los daños de siempre. Al FINAL del catálogo: el
+            // número de cada conducta viaja en ai[1] y las de arriba ya
+            // tienen los suyos.
+            Efectos.Conducto.Registrar(new ConductaIraConcentradaDelRecuerdo());
+            Efectos.Conducto.Registrar(new ConductaIraDelSueno());
+            Efectos.Conducto.Registrar(new ConductaIraDeLaRueda(0f, 230f, 0.015f));   // el modelo de la rueda: los renglones nacen con su ángulo en la rotación
+            Efectos.Conducto.Registrar(new ConductaIraDeLaRejilla());   // el modelo de la rejilla: sus doce líneas nacen ya en su sitio (boca y rumbo en el proyectil)
+            Efectos.Conducto.Registrar(new ConductaIraDelFaro());
 
             On_Main.UpdateAudio += BajarLaMusica;
         }

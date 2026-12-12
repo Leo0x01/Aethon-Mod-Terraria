@@ -299,6 +299,20 @@ namespace AethonMod.Content.VFX
             public static bool Toca(Trazo trazo, Vector2 centro, float radio, float crece)
             {
                 Preparar(trazo);
+                // EL CONO ESTRECHO DE LOS JEFES (v6.222): cuando el perfil
+                // declara semiángulo, el haz hiere con el cono de la casa —
+                // el del Rayo Concentrado de siempre: la carga se lee y se
+                // esquiva EN PERPENDICULAR — y no con la silueta entera del
+                // conducto, que en un haz de 6000 px es enorme (el banco
+                // densidad midió 1965 px de semiancho a media distancia).
+                if (trazo.Perfil.SemianguloDeColision > 0f)
+                {
+                    float largo = trazo.Perfil.Largo * (0.5f + 0.5f * MathF.Max(0f, MathF.Min(1f, crece)))
+                        * MathHelper.Clamp(trazo.Perfil.AlcanceDeColision, 0.02f, 1f) * _fraccionReal;
+                    return Recursos.Cono(new Rectangle((int)(centro.X - radio), (int)(centro.Y - radio),
+                        (int)(radio * 2f), (int)(radio * 2f)), trazo.Boca, largo, trazo.Rumbo,
+                        trazo.Perfil.SemianguloDeColision * MathF.Max(crece, 0.02f));
+                }
                 int paso = Puntos / Divisiones;
                 float alcance = MathHelper.Clamp(trazo.Perfil.AlcanceDeColision, 0.02f, 1f) * _fraccionReal;
                 int tope = (int)(Puntos * alcance);

@@ -872,6 +872,11 @@ namespace AethonArnes
 
         private static string PruebaDelRayo221(Projectile pr, out bool cerca, out bool nuevo, out bool lejos, out bool lateral, out int alcance)
         {
+            // v6.222 — EL CONO ESTRECHO DE LA CASA VUELVE AL HAZ DEL DIOS: el
+            // motor nuevo hería por silueta completa (medido: 6098 px de
+            // alcance · 967 px de lado a 3000 px) y la v6.221 hería con un cono
+            // de 0,28 rad y 4560 px. El perfil declara SemianguloDeColision y
+            // el conducto dibuja lo mismo de siempre; el banco mide el CONO.
             Vector2 dir = pr.rotation.ToRotationVector2(), ladoV = new Vector2(-dir.Y, dir.X);
             MethodInfo col = _v221TipoRayo.GetMethod("Colliding", BindingFlags.Public | BindingFlags.Instance);
             bool Toca(float d, float l)
@@ -915,12 +920,15 @@ namespace AethonArnes
                 // estricto. El juego no guardaría ai al nacer; el mod la escribe siempre.
                 // ai[1] lleva el número de conducta y, en los decimales, la carga: la
                 // carga real va de CargaTicks − 72 a CargaTicks + 72 (el encuadre musical).
+                // v6.222 — TOLERANCIA DE REDONDEO: la carga viaja como
+                // enteros/1000 en float32 y al reconstruirse puede bailar una
+                // diezmilésima (252 → 252,00009): se mide con margen.
                 int numero = rayo == null ? -1 : (int)MathF.Floor(rayo.ai[1]);
                 float cargaNacimiento = rayo == null ? -1f : (rayo.ai[1] - numero) * 1000f;
                 bool cargaBien = rayo != null && rayo.owner != Main.myPlayer
                     && rayo.ai[0] == 0f
                     && numero == global::AethonMod.Content.VFX.Efectos.Conducto.NumeroDe(typeof(ConductaIraDelJefe))
-                    && cargaNacimiento >= IraDelJefe.CargaTicks - 72f && cargaNacimiento <= IraDelJefe.CargaTicks + 72f
+                    && cargaNacimiento >= IraDelJefe.CargaTicks - 72f && cargaNacimiento <= IraDelJefe.CargaTicks + 72f + 0.01f
                     && rayo.ai[2] == jefe.whoAmI;
                 C221("el haz del dios nace con su conducta (Ira de un Ser Exterior), su carga y su ojo aunque el dueño no sea el jugador local (servidor dedicado)",
                     cargaBien, "dueño " + (rayo == null ? "?" : rayo.owner.ToString()) + " · jugador local " + Main.myPlayer
@@ -959,11 +967,14 @@ namespace AethonArnes
                 + " · perfil " + nombreDelPerfil + " · largo del conducto " + largoDelPerfil + " · alcance de colisión " + alcanceDelPerfil
                 + " · margen de dibujo " + ProjectileID.Sets.DrawScreenCheckFluff[pr.type]);
             // El alcance que hiere se mide dos veces: por la geometría (la búsqueda de más arriba) y por el perfil.
-            C221("las medidas del haz son las de la v6.221 (conducto 6000 · alcance 4560 · margen de dibujo 7000) y el alcance medido las cumple",
+            // v6.222 — el perfil declara ADEMÁS el semiángulo del cono (0,28 = el de la casa).
+            C221("las medidas del haz son las de la v6.222 (conducto 6000 · cono 0,28 rad · alcance 4560 · margen de dibujo 7000) y el alcance medido las cumple",
                 perfil != null && perfil.Nombre == "Ira de un Ser Exterior" && perfil.Largo == 6000f
                 && MathF.Abs(perfil.AlcanceDeColision - 0.76f) < 0.0001f
+                && MathF.Abs(perfil.SemianguloDeColision - 0.28f) < 0.0001f
                 && ProjectileID.Sets.DrawScreenCheckFluff[pr.type] >= 7000 && alcance >= 4400 && alcance <= 4600,
                 "perfil " + nombreDelPerfil + " · conducto " + largoDelPerfil + " · alcance " + alcanceDelPerfil
+                + " · cono " + (perfil == null ? "?" : perfil.SemianguloDeColision.ToString("0.00"))
                 + " · margen " + ProjectileID.Sets.DrawScreenCheckFluff[pr.type] + " · medido " + alcance + " px");
             pr.active = false;
             _v221Proyectil = -1;
