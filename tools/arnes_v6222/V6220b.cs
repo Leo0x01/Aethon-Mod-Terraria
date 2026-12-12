@@ -162,11 +162,11 @@ namespace AethonArnes
         private static void NacerProyectiles220()
         {
             string[] clases = SistemaDeEstelas.ClasesRegistradas();
-            // v6.222 — 29 clases: las 19 de siempre + las 10 armas de estela nuevas.
-            C220("el mod apunta 29 clases de proyectil con su estela", clases.Length == 29 && SistemaDeEstelas.Registradas == 29,
+            // v6.223 — 30 clases: las 19 de siempre + las 10 armas de estela + el Metrónomo Tardío.
+            C220("el mod apunta 30 clases de proyectil con su estela", clases.Length == 30 && SistemaDeEstelas.Registradas == 30,
                 clases.Length + " clases: " + string.Join(", ", clases));
             string[] sinResolver = SistemaDeEstelas.ClasesSinResolver();
-            C220("las 29 clases se encontraron en el contenido del mod", sinResolver.Length == 0 && SistemaDeEstelas.Resueltas == 29,
+            C220("las 30 clases se encontraron en el contenido del mod", sinResolver.Length == 0 && SistemaDeEstelas.Resueltas == 30,
                 "resueltas " + SistemaDeEstelas.Resueltas + (sinResolver.Length > 0 ? " · sin resolver: " + string.Join(", ", sinResolver) : ""));
 
             InstalarCongelador220();
@@ -197,9 +197,9 @@ namespace AethonArnes
                     SistemaDeEstelas.TieneEstela(pr.type) && Efectos.Mascaras.Ficha(pintura.Mascara) != null && pintura.Ancho > 0f,
                     "tipo " + pr.type + " · máscara " + pintura.Mascara + " · ancho " + F220(pintura.Ancho) + " px");
             }
-            C220("nacieron los 29 proyectiles de prueba", nacidos == 29, "nacidos " + nacidos);
+            C220("nacieron los 30 proyectiles de prueba", nacidos == 30, "nacidos " + nacidos);
             C220("el juego avisó del nacimiento de cada proyectil de prueba (el aviso de nacimientos de la librería)",
-                SistemaDeEstelas.Nacimientos == avisosAntes + nacidos && sinAviso == 0 && nacidos == 29,
+                SistemaDeEstelas.Nacimientos == avisosAntes + nacidos && sinAviso == 0 && nacidos == 30,
                 "avisos " + avisosAntes + " → " + SistemaDeEstelas.Nacimientos + " · casillas sin aviso " + sinAviso);
             _v220NacidosEn = _tick;
         }

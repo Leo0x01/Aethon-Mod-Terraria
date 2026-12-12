@@ -130,6 +130,29 @@ namespace AethonMod.Content.Dusts
     }
 
     /// <summary>
+    /// PolvoChispaTardia — v6.223 — LA CHISPA TARDÍA: el reloj invertido del
+    /// Metrónomo Tardío (el arma única de la v6.223, basada en el Delayed
+    /// Tardus Metron de Asuka R♯ de Guilty Gear). Soltarla cerca del núcleo
+    /// mientras el cubo vuela; cuando las caras se cierran, la esfera la
+    /// escupe en abanico con las esquirlas del estallido.
+    /// </summary>
+    public class PolvoChispaTardia : PolvoDeLaLibreria
+    {
+        public override string Texture => "AethonMod/Content/Dusts/PolvoChispaTardia";
+
+        public override bool Update(Dust dust)
+        {
+            dust.position += dust.velocity;
+            dust.velocity *= 0.95f;
+            // el péndulo del reloj invertido: va y viene mientras se apaga
+            dust.rotation += MathF.Sin(dust.alpha * 0.25f) * 0.18f;
+            if (!Fundir(dust, 5, 0.982f)) return false;
+            Luz(dust, 0.3f);
+            return false;
+        }
+    }
+
+    /// <summary>
     /// PolvoFragmentoDeEstela — v6.222 — LA ESQUIRLA DE ESTELA: una astilla
     /// larga y puntiaguda que se desprende de las estelas de luz. Siempre
     /// mira hacia donde vuela (se lee como un trazo en movimiento).

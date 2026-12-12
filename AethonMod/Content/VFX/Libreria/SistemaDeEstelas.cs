@@ -224,6 +224,12 @@ namespace AethonMod.Content.VFX
             Registrar("VelaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeHumo(new Color(255, 226, 170), 20f));
             Registrar("CuernoDeLaMareaProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(96, 232, 236), 40f));
             Registrar("ArpaDeEstrellasProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(new Color(230, 200, 255), 10f));
+
+            // v6.223 — el arma única: la esfera solar del Metrónomo Tardío
+            // deja una estela degradada ámbar→blanca (el rastro del sol que
+            // viaja dentro de su cubo de caras espaciales).
+            Registrar("MetronomoTardioProyectil", who => Efectos.Recetas.EstelaDegradada(
+                new Color(255, 170, 60), new Color(255, 244, 200), 24f));
         }
 
         public override void PostSetupContent()

@@ -253,6 +253,19 @@ Items: {
 			'''
 	}
 
+	// v6.223 — THE UNIQUE WEAPON OF THE VERSION: the Tardy Metronome, based
+	// on Asuka R. Kreutz's Delayed Tardus Metron from Guilty Gear Strive.
+	MetronomoTardio: {
+		DisplayName: Metrónomo Tardío
+		Tooltip:
+			'''
+			Dispara una esfera solar dentro de un cubo de caras despegadas
+			Cada cara refleja el espacio con su propio color
+			Golpea hasta tres veces con el compás tardío del original
+			Al cerrarse las caras, el cubo brilla y estalla
+			'''
+	}
+
 	// v6.222 — FIN DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en)
 	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
 	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
@@ -4688,6 +4701,7 @@ Projectiles: {
 	VelaDelAlbaProyectil.DisplayName: Vela del Alba
 	CuernoDeLaMareaProyectil.DisplayName: Cuerno de la Marea
 	ArpaDeEstrellasProyectil.DisplayName: Estrella del Arpa
+	MetronomoTardioProyectil.DisplayName: Esfera del Metrónomo Tardío
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Agujero Rúnico Puro
 	AuraJuicio2Ancla.DisplayName: Ancla del Aura del Vacío

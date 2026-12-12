@@ -6,6 +6,7 @@ El Grimorio del Eterno que cargas no es un arma: es Aethon, una entidad primigen
 - Árboles de habilidades procedurales y absorción de armas del juego + mods.
 - LA BIBLIOTECA ÚNICA (v6.222): un solo motor de haces y estelas para TODO el mod — la Ira de un Ser Exterior, 26 armas nuevas (16 de haz, 10 de estela) y los seis haces del jefe Aethon Recuerdo.
 - EL RECUERDO VISTE RUNAS (v6.222): los ataques de Aethon Recuerdo van coronados de runas luminosas; tres polvos rúnicos nuevos escriben en el aire mientras pelea.
+- EL METRÓNOMO TARDÍO (v6.223): el arma única de la versión, basada en el Delayed Tardus Metron de Asuka R. Kreutz — una esfera solar dentro de un cubo de caras espaciales despegadas que golpea tres veces, se cierra, brilla y estalla. Llega en la Bolsa de los Efectos.
 - Bioma Sagrario Hueco con mineral propio.
 - LAS OLEADAS DEL HAMBRE: el festín del libro (oleadas que escalan por nivel y bioma).
 - AETHON, EL GRIMORIO ETERNO: el jefe final de 5 fases — la prueba del propio libro.

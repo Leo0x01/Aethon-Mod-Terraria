@@ -85,6 +85,8 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<VelaDelAlba>(), 1));
             l.Add((ModContent.ItemType<CuernoDeLaMarea>(), 1));
             l.Add((ModContent.ItemType<ArpaDeEstrellas>(), 1));
+            // ── EL ARMA ÚNICA DE LA v6.223 ──
+            l.Add((ModContent.ItemType<MetronomoTardio>(), 1));    // la esfera solar en su cubo de caras espaciales
             return l;
         }
 
@@ -110,7 +112,7 @@ namespace AethonMod.Content.Items.Bolsas
         }
 
         /// <summary>Si el tipo es una de las veintiséis armas nuevas de la v6.222.</summary>
-        private static bool EsNuevaDeLaV6222(int tipo)
+        public static bool EsNuevaDeLaV6222(int tipo)
         {
             return tipo == ModContent.ItemType<IraDeUnSerExterior>()
                 || tipo == ModContent.ItemType<IraDeUnSerExteriorAlba>()
@@ -137,7 +139,8 @@ namespace AethonMod.Content.Items.Bolsas
                 || tipo == ModContent.ItemType<AnillosDelVacio>()
                 || tipo == ModContent.ItemType<VelaDelAlba>()
                 || tipo == ModContent.ItemType<CuernoDeLaMarea>()
-                || tipo == ModContent.ItemType<ArpaDeEstrellas>();
+                || tipo == ModContent.ItemType<ArpaDeEstrellas>()
+                || tipo == ModContent.ItemType<MetronomoTardio>();     // v6.223: el arma única
         }
     }
 }

@@ -420,6 +420,7 @@ namespace AethonArnes
             if (_modo == "armas222") { PrepararSinJefeV6217(); return; }   // v6.222: las 26 armas de la librería combinada, los mensajes de muerte y la bolsa
             if (_modo == "recuerdo222") { PrepararSinJefeV6217(); return; }   // v6.222: los seis haces nuevos del jefe Aethon Recuerdo (el banco crea a su propio jefe)
             if (_modo == "runas222") { PrepararSinJefeV6217(); return; }   // v6.222: la capa de runas del Recuerdo y sus tres polvos (auditoría de texturas y física de polvo)
+            if (_modo == "metronomo223") { PrepararSinJefeV6217(); return; }   // v6.223: el arma única de la versión (texturas, fases, multi-hit, estallido y entrega)
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -461,6 +462,7 @@ namespace AethonArnes
             if (_modo == "armas222") { PasoArmas222(); return; }  // v6.222: las 26 armas nuevas en juego, mensajes de muerte, bolsa y entrega
             if (_modo == "recuerdo222") { PasoRecuerdo222(); return; }   // v6.222: los seis haces nuevos del jefe Aethon Recuerdo
             if (_modo == "runas222") { PasoRunas222(); return; }   // v6.222: la capa de runas del Recuerdo y sus tres polvos
+            if (_modo == "metronomo223") { PasoMetronomo223(); return; }   // v6.223: el arma única de la versión
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);
