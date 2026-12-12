@@ -73,6 +73,12 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// </summary>
         public static Projectile Nacer<T>(IEntitySource fuente, Vector2 boca, float rumbo, int daño,
             float retroceso, int dueño, ConductaDeHaz conducta, int ancla = 0) where T : HazDeLaLibreria
+            => Nacer(fuente, ModContent.ProjectileType<T>(), boca, rumbo, daño, retroceso, dueño, conducta, ancla);
+
+        /// <summary>Lo mismo, con el tipo de proyectil ya resuelto (lo usan las
+        /// armas de haz de la librería, que conocen el suyo).</summary>
+        public static Projectile Nacer(IEntitySource fuente, int tipoDeHaz, Vector2 boca, float rumbo, int daño,
+            float retroceso, int dueño, ConductaDeHaz conducta, int ancla = 0)
         {
             Type tipoDeConducta = conducta != null ? conducta.GetType() : typeof(ConductaIraDelGrimorio);
             int modelo = Efectos.Conducto.NumeroDe(tipoDeConducta);
@@ -85,7 +91,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
             float carga = conducta != null ? MathHelper.Clamp(conducta.Carga, 0f, 999f) : 0f;
             Projectile p = Projectile.NewProjectileDirect(fuente, boca, rumbo.ToRotationVector2(),
-                ModContent.ProjectileType<T>(), daño, retroceso, dueño, 0f, modelo + carga / 1000f, ancla);
+                tipoDeHaz, daño, retroceso, dueño, 0f, modelo + carga / 1000f, ancla);
             p.rotation = rumbo;
 
             // LECCIÓN v6.221: en un servidor dedicado tModLoader no guarda
@@ -183,7 +189,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             // LA ENVOLVENTE DE TAMAÑO: nace en cero, tarda ~60 ticks en
             // abrirse del todo y se cierra en los últimos 60.
-            float objetivo = EnvolventeDeTamaño(tiempo, carga, fin);
+            float objetivo = EnvolventeDeTamaño(perfil, tiempo, carga, fin);
             _conducta.TamañoObjetivo = objetivo;
             _conducta.TamañoReal = MathHelper.Lerp(_conducta.TamañoReal, objetivo, 0.1f);
             EnvolventeDeMusica = Utils.GetLerpValue(carga - 15f, carga + 40f, tiempo, true)
@@ -292,10 +298,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             float tiempo = Projectile.ai[0];
             float carga = _conducta.Carga;
             float fin = carga + _conducta.Laser;
-            if (tiempo <= carga + 20f || tiempo >= fin + 10f) return false;
-            float crece = MathF.Pow(
-                Utils.GetLerpValue(carga - 20f, carga + 40f, tiempo, true)
-                * Utils.GetLerpValue(fin + 60f, fin, tiempo, true), 3f);
+            if (tiempo <= InicioDelGolpe(_conducta.Perfil, carga) || tiempo >= fin + 10f) return false;
+            float crece = EnvolventeDeTamaño(_conducta.Perfil, tiempo, carga, fin);
             Vector2 centro = targetHitbox.Center();
             float radio = MathF.Max(targetHitbox.Width, targetHitbox.Height) * 0.5f;
             return Efectos.Conducto.Toca(RellenarTrazo(), centro, radio, crece);
@@ -345,27 +349,40 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (Main.netMode == NetmodeID.MultiplayerClient && Projectile.owner != Main.myPlayer)
             {
                 // ESTA MÁQUINA SOLO RECIBE EL HAZ (la IA corre en su dueño y
-                // en el servidor): su boca y su rumbo son los sincronizados,
-                // y su tamaño se lee del reloj que viaja en ai[0].
-                float tiempo = Projectile.ai[0];
-                float carga = _conducta.Carga;
+                // en el servidor): su boca y su rumbo son los sincronizados.
                 _conducta.Boca = Projectile.Center;
                 _conducta.Rumbo = Projectile.rotation;
-                _conducta.TamañoReal = EnvolventeDeTamaño(tiempo, carga, carga + _conducta.Laser);
+                // Lo que solo depende del reloj (el perfil de cada fase, la
+                // ráfaga que toca) lo rehace la conducta con el reloj recibido.
+                _conducta.AlDibujarse();
+                float tiempo = Projectile.ai[0];
+                float carga = _conducta.Carga;
+                _conducta.TamañoReal = EnvolventeDeTamaño(_conducta.Perfil, tiempo, carga, carga + _conducta.Laser);
             }
             Efectos.Trazo trazo = RellenarTrazo();
             Efectos.Conducto.Dibujar(trazo);
             _conducta.DibujarExtra(trazo);
         }
 
-        /// <summary>LA ENVOLVENTE DE TAMAÑO: nace en cero, tarda ~60 ticks en
-        /// abrirse del todo y se cierra en los últimos 60.</summary>
-        private static float EnvolventeDeTamaño(float tiempo, float carga, float fin)
+        /// <summary>LA ENVOLVENTE DE TAMAÑO: nace en cero, tarda la apertura
+        /// del perfil en abrirse del todo y se cierra antes de apagarse.</summary>
+        private static float EnvolventeDeTamaño(PerfilDeHaz perfil, float tiempo, float carga, float fin)
         {
+            float apertura = MathF.Max(4f, perfil.Apertura);
             return MathF.Pow(
-                Utils.GetLerpValue(carga - 20f, carga + 60f, tiempo, true)
-                * Utils.GetLerpValue(fin + 60f, fin, tiempo, true), 3f);
+                Utils.GetLerpValue(carga - PreludioDeApertura(perfil), carga + apertura, tiempo, true)
+                * Utils.GetLerpValue(fin + apertura, fin, tiempo, true), 3f);
         }
+
+        /// <summary>Los ticks de envoltorio que preceden al encendido: el
+        /// tercio de la apertura (mínimo 2, máximo 20).</summary>
+        private static float PreludioDeApertura(PerfilDeHaz perfil)
+            => MathF.Max(2f, MathF.Min(20f, MathF.Max(4f, perfil.Apertura) / 3f));
+
+        /// <summary>El primer tick en que el conducto YA HIERE: al tercio de la
+        /// apertura (la Ira: 20 ticks; un latigazo seco: casi al instante).</summary>
+        private static float InicioDelGolpe(PerfilDeHaz perfil, float carga)
+            => carga + PreludioDeApertura(perfil);
 
         public override bool PreDraw(ref Color lightColor) => false;
 

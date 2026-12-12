@@ -95,8 +95,23 @@ namespace AethonMod.Content.VFX
         public float Largo = 3500f;
 
         /// <summary>Hasta qué fracción de su ancho se afila la punta (0,06 =
-        /// aguja; 0,3 = punta roma).</summary>
+        /// aguja; 0,3 = punta roma; 1 = sin aguja, el cono del jefe).</summary>
         public float Aguja = 0.06f;
+
+        /// <summary>Hasta qué fracción del conducto HIERE el haz (1 = hasta la
+        /// punta). El haz del jefe corta donde su plasma se apaga (0,76): nunca
+        /// golpea donde el jugador no ve luz.</summary>
+        public float AlcanceDeColision = 1f;
+
+        /// <summary>Los ticks que tarda el conducto en abrirse del todo y en
+        /// cerrarse (60 = la Ira, que «late» al encenderse; 10 = un latigazo
+        /// seco). El golpe empieza al tercio de la apertura.</summary>
+        public float Apertura = 60f;
+
+        /// <summary>Si el conducto MUERE en el primer bloque sólido. La Ira
+        /// atraviesa el mundo (es un conjuro); las armas que lo piden son luz
+        /// que se detiene en la piedra.</summary>
+        public bool SeDetieneEnTiles = false;
 
         // ── LA BOCA ───────────────────────────────────────────────────────
         /// <summary>La implosión de soles rúnicos de la carga.</summary>

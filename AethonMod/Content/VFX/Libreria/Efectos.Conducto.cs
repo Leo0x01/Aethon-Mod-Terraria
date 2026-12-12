@@ -79,6 +79,13 @@ namespace AethonMod.Content.VFX
             private static float _tamaño;
             private static float _activo;
             private static float _fin;
+            private static float _fraccionReal;
+
+            /// <summary>Qué fracción del conducto llega viva hasta el final en el
+            /// último trazo preparado (1 = llega entero; menos si un muro lo
+            /// cortó). La leen las conductas para sembrar su impacto en el muro.</summary>
+            public static float FraccionReal => _fraccionReal;
+
             private static float _kCapa;
             private static bool _preparado;
 
@@ -205,18 +212,45 @@ namespace AethonMod.Content.VFX
 
             /// <summary>La actividad del conducto: 0 mientras carga, 1 mientras
             /// dispara y un fundido suave durante el minuto de ticks siguiente.</summary>
-            public static float Actividad(float tiempo, float carga, float laser)
-                => Utils.GetLerpValue(carga - 30f, carga + 70f, tiempo, true)
-                    * Utils.GetLerpValue(carga + laser + 60f, carga + laser, tiempo, true);
+        public static float Actividad(float tiempo, float carga, float laser)
+            => Actividad(60f, tiempo, carga, laser);
 
-            /// <summary>Llena la polilínea del frame: recta desde la boca o el
-            /// camino propio del haz, remuestreado por longitud.</summary>
-            private static void Preparar(Trazo trazo)
-            {
-                _activo = Actividad(trazo.Tiempo, trazo.Carga, trazo.Laser);
+        /// <summary>Lo mismo, con LA APERTURA del perfil: un haz que se abre
+        /// en 10 ticks llega a su largo completo en 10 ticks (no en 70), y un
+        /// conjuro que se abre en 60 sigue creciendo durante un segundo.</summary>
+        public static float Actividad(PerfilDeHaz perfil, float tiempo, float carga, float laser)
+            => Actividad(MathF.Max(4f, perfil.Apertura), tiempo, carga, laser);
+
+        private static float Actividad(float apertura, float tiempo, float carga, float laser)
+        {
+            float preludio = MathF.Max(2f, apertura / 3f);
+            return Utils.GetLerpValue(carga - preludio, carga + apertura, tiempo, true)
+                * Utils.GetLerpValue(carga + laser + apertura, carga + laser, tiempo, true);
+        }
+
+        /// <summary>Llena la polilínea del frame: recta desde la boca o el
+        /// camino propio del haz, remuestreado por longitud.</summary>
+        private static void Preparar(Trazo trazo)
+        {
+            _activo = Actividad(trazo.Perfil, trazo.Tiempo, trazo.Carga, trazo.Laser);
+                _fraccionReal = 1f;
                 if (trazo.Camino == null || trazo.Camino.Length < 2)
                 {
                     float largo = trazo.Perfil.Largo * (0.5f + _activo * 0.5f);
+                    if (trazo.Perfil.SeDetieneEnTiles)
+                    {
+                        // EL MURO: si el perfil lo pide, el conducto muere en el
+                        // primer bloque sólido. La misma línea que se dibuja es la
+                        // que hiere: el jugador nunca recibe un golpe tras un muro.
+                        Vector2 paso = new Vector2(largo / Puntos, 0f).RotatedBy(trazo.Rumbo);
+                        for (int i = 8; i < Puntos; i += 8)
+                        {
+                            if (!Collision.SolidCollision(trazo.Boca + paso * i, 2, 2)) continue;
+                            _fraccionReal = Math.Max(8, i - 8) / (float)Puntos;
+                            largo *= _fraccionReal;
+                            break;
+                        }
+                    }
                     for (int i = 0; i < Puntos; i++)
                     {
                         _puntos[i] = trazo.Boca + new Vector2(largo * (i / (float)Puntos), 0f)
@@ -266,7 +300,9 @@ namespace AethonMod.Content.VFX
             {
                 Preparar(trazo);
                 int paso = Puntos / Divisiones;
-                for (int i = 0; i + paso < Puntos; i += paso)
+                float alcance = MathHelper.Clamp(trazo.Perfil.AlcanceDeColision, 0.02f, 1f) * _fraccionReal;
+                int tope = (int)(Puntos * alcance);
+                for (int i = 0; i + paso < tope; i += paso)
                 {
                     Vector2 a = _puntos[i];
                     Vector2 tramo = _puntos[i + paso] - a;

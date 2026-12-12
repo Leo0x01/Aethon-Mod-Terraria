@@ -42,6 +42,10 @@ namespace AethonMod.Content.VFX
         /// <summary>Los ticks de láser.</summary>
         public float Laser = 600f;
 
+        /// <summary>Cada cuántos ticks puede golpear al mismo enemigo (6 = la
+        /// Ira: diez golpes por segundo; 20 = un haz pesado y lento).</summary>
+        public int CadaCuantoGolpea = 6;
+
         /// <summary>Hacia dónde mira el conducto (radianes).</summary>
         public float Rumbo;
 
@@ -91,6 +95,9 @@ namespace AethonMod.Content.VFX
         internal void Vincular(Projectile proyectil)
         {
             Proyectil = proyectil;
+            // LA CADENCIA es de la conducta: un haz pesado golpea cada 20 ticks,
+            // una aguja ráfaga cada 3.
+            proyectil.localNPCHitCooldown = System.Math.Clamp(CadaCuantoGolpea, 1, 120);
             AlNacer();
         }
 
@@ -102,6 +109,15 @@ namespace AethonMod.Content.VFX
 
         /// <summary>CADA TICK: mueve la boca, decide el rumbo y el camino.</summary>
         public virtual void CadaTick()
+        {
+        }
+
+        /// <summary>ANTES DE CADA DIBUJO, en TODAS las máquinas (también en las
+        /// que solo reciben el haz por red y no ejecutan <see cref="CadaTick"/>).
+        /// Aquí la conducta rehace el estado que SOLO depende del reloj (qué
+        /// perfil toca, qué ráfaga del programa suena), para que el haz se vea
+        /// igual en todas partes. No debe tener efectos secundarios.</summary>
+        public virtual void AlDibujarse()
         {
         }
 

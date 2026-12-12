@@ -164,6 +164,12 @@ namespace AethonMod.Content.VFX
             Perfil = PerfilDeHaz.Ira();
             Perfil.Nombre = "Ira de un Ser Exterior";
             Perfil.Largo = 6000f;
+            // EL CONO DEL JEFE, INTACTO: el 85 % del ancho y sin aguja (el
+            // conducto del jugador sí se afila), y hiere solo hasta donde su
+            // plasma se apaga (el 76 % de su largo).
+            Perfil.Ancho = 0.85f;
+            Perfil.Aguja = 1f;
+            Perfil.AlcanceDeColision = 0.76f;
             Perfil.BajaLaMusica = false;
             Perfil.SacudidaSostenida = 6.5f;
             Perfil.SacudidaDeEncendido = 9f;
