@@ -194,7 +194,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                             toCenter.Normalize();
                             npc.velocity += toCenter * 0.8f;
                         }
-                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), 360); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("BrumaAscendidoBlackHoleProjectile", exRegistro); }
+                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), 360); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("BrumaAscendidoBlackHoleProjectile", exRegistro); }
                     }
                     // v6.50 — GolpeMotor (el cauce del motor: crítica real,
                     // varianza, on-hit y sync MP del propio motor).

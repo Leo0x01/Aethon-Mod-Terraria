@@ -15,7 +15,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// (30 ticks, radio 220) y luego caen 8 METEOROS escalonados (uno
     /// cada 4 ticks) en posiciones deterministas dentro de la zona:
     /// cada uno cae en diagonal con estela de fuego y al tocar suelo o
-    /// enemigo EXPLOTA (×1.0, radio 70) con quemadura cósmica. Un solo
+    /// enemigo EXPLOTA (×1.0, radio 70) con quemadura del vacío exterior. Un solo
     /// director en campo: el nuevo se come al viejo.
     /// </summary>
     public class LluviaMeteorosStaff : ModItem
@@ -45,7 +45,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             tooltips.Add(new TooltipLine(Mod, "S2",
                 "[c/FFF3DC:Marca la zona del cursor: 30 ticks de telégrafo ámbar y caen 8 meteoros]"));
             tooltips.Add(new TooltipLine(Mod, "S3",
-                "[c/FFB96F:Cada meteoro cae en diagonal con estela de fuego y estalla ×1.0 en radio 70 · quemadura cósmica]"));
+                "[c/FFB96F:Cada meteoro cae en diagonal con estela de fuego y estalla ×1.0 en radio 70 · quemadura del vacío exterior]"));
             tooltips.Add(new TooltipLine(Mod, "S4",
                 "[c/78788C:Una piedra cada 4 ticks · las posiciones son deterministas · sin maná]"));
         }

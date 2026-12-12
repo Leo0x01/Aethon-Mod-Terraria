@@ -748,13 +748,20 @@ namespace AethonMod.Content.VFX
 
         protected override int PolvoDelArma => PolvoDe<PolvoAnilloDeOnda>();
 
+        public override void AlNacer() => _columna = Boca;
+
         protected override void AlCadaTick()
         {
             ProgramarRafagas(Rayo, Respiro, Cantidad);
             Player dueno = DueñoVivo;
             if (dueno == null) return;
-            if (!Disparando && MandaElCursor)
-                _columna = new Vector2(Main.MouseWorld.X, Main.MouseWorld.Y - Altura);
+            if (!Disparando)
+            {
+                if (MandaElCursor) _columna = new Vector2(Main.MouseWorld.X, Main.MouseWorld.Y - Altura);
+                // LAS DEMÁS MÁQUINAS no tienen el cursor del dueño: siguen la
+                // columna que les llega por la red (la posición del proyectil).
+                else _columna = Proyectil.Center;
+            }
             Boca = _columna;
             Rumbo = MathHelper.PiOver2;
             Sostener(dueno);

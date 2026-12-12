@@ -120,7 +120,7 @@ def tipo_de(clase, visto=None):
 gritos = []
 
 
-def texto_efectivo(clase, decls):
+def texto_efectivo(clase, decls, visto=None):
     """(modo, entrada) — la textura principal que el CLIENTE va a pedir."""
     abstracta = False
     prestamo = None
@@ -138,6 +138,28 @@ def texto_efectivo(clase, decls):
         if p.startswith('Terraria/'):
             return 'vanilla', None
         return 'prestada', p[len('AethonMod/'):] if p.startswith('AethonMod/') else p
+    # v6.222 — EL PRÉSTAMO HEREDADO: tML resuelve la propiedad virtual sobre
+    # la INSTANCIA, así que una hija sin cuerpo (los haces y las estelas de la
+    # librería, las hijas del Sello) pide la misma ruta que su clase base del
+    # mod, aunque la base sea abstracta. Sin esta mirada el guardián pedía un
+    # PNG propio que el juego nunca carga.
+    visto = visto or set()
+    visto.add(clase)
+    for base in herencia.get(clase, []):
+        if base in posiciones and base not in visto:
+            for ruta, texto, ini, _cabecera in posiciones[base]:
+                marcas = sorted(decls_por_archivo[ruta])
+                i = marcas.index(ini)
+                cuerpo = texto[ini:marcas[i + 1] if i + 1 < len(marcas) else len(texto)]
+                prestada = PRESTADA.search(cuerpo)
+                if prestada:
+                    p = prestada.group(1)
+                    if p.startswith('Terraria/'):
+                        return 'vanilla', None
+                    return 'prestada', p[len('AethonMod/'):] if p.startswith('AethonMod/') else p
+            modo, entrada = texto_efectivo(base, posiciones[base], visto)
+            if modo in ('prestada', 'vanilla'):
+                return modo, entrada
     carpeta = os.path.dirname(decls[0][0])[len(RAIZ.rstrip('/')) + 1:]
     return 'propia', f'{carpeta}/{clase}'
 
@@ -240,7 +262,8 @@ except ImportError:
     PARSER = 'FALLBACK de la casa (pip install hjson para el parser real)'
 
 LOC = os.path.join(RAIZ, 'Localization')
-IDIOMAS = ['es-ES', 'es-MX', 'en-US']
+# v6.222 — dos idiomas: el español vive solo en es-ES (es-MX nunca se cargaba).
+IDIOMAS = ['es-ES', 'en-US']
 
 
 def aplanar(texto, prefijo='Mods.AethonMod.'):
@@ -314,12 +337,12 @@ for idioma in IDIOMAS:
         claves = {}
     sets_idioma[idioma] = claves
 print(f'    parser: {PARSER} — '
-      + ('LOS 3 VIVEN ✔' if not hjson_rotos else f'¡{hjson_rotos} ROTOS!'))
+      + ('LOS 2 VIVEN ✔' if not hjson_rotos else f'¡{hjson_rotos} ROTOS!'))
 for idioma in IDIOMAS:
     print(f'      {idioma}: {len(sets_idioma[idioma])} claves')
 
 # === (4) LAS CLAVES VIVAS (y los placeholders que parean) ===
-print('(4) LAS CLAVES VIVAS (GetTextValue → es-ES/es-MX viva; en-US avisa):')
+print('(4) LAS CLAVES VIVAS (GetTextValue → es-ES viva; en-US avisa):')
 sin_clave = 0
 dinamicas_clave = 0
 deudas_en_us = []

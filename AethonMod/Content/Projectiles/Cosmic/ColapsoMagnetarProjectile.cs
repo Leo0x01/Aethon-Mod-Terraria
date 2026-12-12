@@ -32,7 +32,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///     (250+330·carga)·easeOutCubic (hasta 580 px) que SOLO DAÑA
     ///     CON EL FRENTE (banda delgada barrida tick a tick — el vacío
     ///     central ya barrido NO golpea dos veces): daño
-    ///     base·(1.4+1.1·carga) → 308..550, Quemadura Cósmica 20 s.
+    ///     base·(1.4+1.1·carga) → 308..550, Quemadura del vacío exterior 20 s.
     ///   · EL OVERCLOCK (~85 ticks): la superviviente gira a ×4.7 con
     ///     haces ×1.55 y daño de haces ×1.6, y muere en un destello.
     ///
@@ -376,7 +376,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 1.5f, true);
                 // El plasma del haz reaviva la quemadura (servidor).
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColapsoMagnetarProjectile", exRegistro); }
+                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColapsoMagnetarProjectile", exRegistro); }
             }
         }
 
@@ -413,7 +413,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, Projectile.knockBack * 2f, true);
                 // La reconexión magnética chamusca durante 20 s (servidor).
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColapsoMagnetarProjectile", exRegistro); }
+                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ColapsoMagnetarProjectile", exRegistro); }
             }
         }
 

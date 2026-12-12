@@ -75,7 +75,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// <summary>El contador del decaimiento: ×4.83 el primero, mín ×0.2.</summary>
         private const int NumInicial = 255;
 
-        /// <summary>Quemadura Cósmica al caer el corte (3 s).</summary>
+        /// <summary>Quemadura del vacío exterior al caer el corte (3 s).</summary>
         private const int QuemaduraTicks = 180;
 
         // === LA PALETA (el eclipse: negro-violeta + fuego ámbar) ===
@@ -203,7 +203,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// LA EJECUCIÓN CÍCLICA: la onda llegó al borde — TODO enemigo
         /// dentro del círculo recibe un corte ordenado por distancia al
         /// centro (daño `base·(0.2 + num/55)`, num=255 decreciente: ×4.83
-        /// el primero, mínimo ×0.2) + Quemadura Cósmica 3 s (de servidor).
+        /// el primero, mínimo ×0.2) + Quemadura del vacío exterior 3 s (de servidor).
         /// Game feel solo si hubo víctimas: flash + kick + tajo.
         /// v6.50 — GolpeMotor (el cauce del motor: crítica real, varianza,
         /// on-hit y sync MP del propio motor).
@@ -236,7 +236,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 0f, true);
                 // El decreto quema 3 s con cada corte (servidor).
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DecretoEclipseProjectile", exRegistro); }
+                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DecretoEclipseProjectile", exRegistro); }
             }
 
             // EL GAME FEEL del tajo (solo con víctimas).

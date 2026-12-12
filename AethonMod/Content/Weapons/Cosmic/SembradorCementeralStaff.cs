@@ -58,7 +58,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             tooltips.Add(new TooltipLine(Mod, "S3",
                 "[c/FF9EC4:Golpe de anclaje a plena potencia · el giro se acelera y DOS haces-faro opuestos barren a ×0.25]"));
             tooltips.Add(new TooltipLine(Mod, "S4",
-                "[c/78788C:Máximo 3 púlsares: la nueva siembra se come a la más vieja · la quemadura cósmica · sin maná]"));
+                "[c/78788C:Máximo 3 púlsares: la nueva siembra se come a la más vieja · la quemadura del vacío exterior · sin maná]"));
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source,

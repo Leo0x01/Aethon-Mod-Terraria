@@ -156,6 +156,22 @@ namespace AethonMod.Content.Weapons.Libreria
         protected override int Uso => 30;
         protected override float Retroceso => 3f;
         protected override int Mana => 9;
+
+        /// <summary>
+        /// EL ARMA QUE CAE DEL CIELO: el haz no nace en la mano, nace ya en su
+        /// columna (sobre el cursor). El cursor solo lo conoce la máquina del
+        /// dueño; la posición de nacimiento del proyectil sí viaja a todas las
+        /// demás (es el mensaje de siempre), así que el servidor y los otros
+        /// jugadores ven la primera columna donde cae de verdad.
+        /// </summary>
+        protected override void Disparar(IEntitySource fuente, Vector2 boca, float rumbo,
+            int daño, float retroceso, Player jugador)
+        {
+            Vector2 columna = new Vector2(Main.MouseWorld.X, Main.MouseWorld.Y - ConductaColumnaDelCielo.Altura);
+            Projectile haz = HazDeLaLibreria.Nacer(fuente, TipoDeHaz, columna, MathHelper.PiOver2, daño, retroceso,
+                jugador.whoAmI, CrearConducta());
+            if (haz != null) haz.DamageType = Item.DamageType;
+        }
     }
 
     /// <summary>El Veredicto del Alba: la lente baja escaneando el suelo y congela el golpe.</summary>
@@ -167,6 +183,19 @@ namespace AethonMod.Content.Weapons.Libreria
         protected override int Uso => 34;
         protected override float Retroceso => 3f;
         protected override int Mana => 11;
+
+        /// <summary>
+        /// LA LENTE NACE SOBRE EL CURSOR (no en la mano): por la misma razón que
+        /// la Columna del Cielo — la posición de nacimiento viaja a todas las
+        /// máquinas y el cursor no.
+        /// </summary>
+        protected override void Disparar(IEntitySource fuente, Vector2 boca, float rumbo,
+            int daño, float retroceso, Player jugador)
+        {
+            Projectile haz = HazDeLaLibreria.Nacer(fuente, TipoDeHaz, Main.MouseWorld, MathHelper.PiOver2, daño,
+                retroceso, jugador.whoAmI, CrearConducta());
+            if (haz != null) haz.DamageType = Item.DamageType;
+        }
     }
 
     /// <summary>El Hilo que Cose: el conducto pasa por hasta cinco enemigos, cosiéndolos.</summary>

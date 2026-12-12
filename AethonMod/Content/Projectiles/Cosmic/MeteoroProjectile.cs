@@ -16,7 +16,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// y cae en DIAGONAL constante. Lleva una LENGUA DE FUEGO (PyraLib)
     /// anclada en la cabeza apuntando CONTRA la caída + ascuas que va
     /// soltando. Al tocar suelo o enemigo EXPLOTA: onda pequeña + chispas,
-    /// daño ×1.0 radio 70 + Quemadura Cósmica 3 s.
+    /// daño ×1.0 radio 70 + Quemadura del vacío exterior 3 s.
     /// </summary>
     public class MeteoroProjectile : ModProjectile
     {
@@ -119,7 +119,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Explotar();
         }
 
-        /// <summary>EL IMPACTO: ×1.0 radio 70 + Quemadura Cósmica 3 s + la onda pequeña.</summary>
+        /// <summary>EL IMPACTO: ×1.0 radio 70 + Quemadura del vacío exterior 3 s + la onda pequeña.</summary>
         private void Explotar()
         {
             _explotada = true;
@@ -138,7 +138,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     if (Vector2.DistanceSquared(npc.Center, Projectile.Center) > alcance * alcance) continue;
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 3f, true);
                     if (Main.netMode != NetmodeID.MultiplayerClient)
-                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), 180); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MeteoroProjectile", exRegistro); }
+                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), 180); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MeteoroProjectile", exRegistro); }
                 }
             }
 

@@ -26,7 +26,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   · LA CACERÍA (150..280 suave, luego mordisco): persigue al enemigo
     ///     más cercano curvando con giro acelerado; tras 280 ticks apunta
     ///     DIRECTO a velocidad fija. Hasta 18 golpes con i-frames propios
-    ///     de 5 ticks por objetivo y quemadura cósmica de 7 s.
+    ///     de 5 ticks por objetivo y quemadura del vacío exterior de 7 s.
     ///   · EL FINAL: al desvanecerse (o verter las 18 lágrimas) EXPLOTA —
     ///     daño de área ×1.5 en radio 90 con kick pequeño — y muere.
     ///
@@ -68,7 +68,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// <summary>El multiplicador de daño del área de la explosión.</summary>
         private const float DañoExplosion = 1.5f;
 
-        /// <summary>La duración de la quemadura cósmica: 7 s.</summary>
+        /// <summary>La duración de la quemadura del vacío exterior: 7 s.</summary>
         private const int QuemaduraTicks = 420;
 
         // === EL VISUAL ===
@@ -256,7 +256,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
         /// <summary>
         /// EL MORDISCO: contacto circular con i-frames PROPIOS de 5 ticks por
-        /// objetivo, quemadura cósmica de 7 s y tope de 18 golpes (al 18º la
+        /// objetivo, quemadura del vacío exterior de 7 s y tope de 18 golpes (al 18º la
         /// gota REVIENTA). v6.50 — GolpeMotor (el cauce del motor: crítica
         /// real, varianza, on-hit y sync MP del propio motor).
         /// </summary>
@@ -279,8 +279,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 2f, true);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    // El metal fundido se pega: quemadura cósmica 7 s (el debuff de la casa).
-                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LagrimaSolarProjectile", exRegistro); }
+                    // El metal fundido se pega: quemadura del vacío exterior 7 s (el debuff de la casa).
+                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LagrimaSolarProjectile", exRegistro); }
 
                     _golpes++;
                     if (_golpes >= MaxGolpes)
@@ -321,7 +321,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 4f, true);
                     // La quemadura del área: server/SP (autoridad del debuff).
                     if (Main.netMode != NetmodeID.MultiplayerClient)
-                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LagrimaSolarProjectile", exRegistro); }
+                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), QuemaduraTicks); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LagrimaSolarProjectile", exRegistro); }
                 }
             }
 

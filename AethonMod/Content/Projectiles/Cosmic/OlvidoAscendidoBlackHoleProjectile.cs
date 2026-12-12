@@ -197,7 +197,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                             toCenter.Normalize();
                             npc.velocity += toCenter * 0.8f;
                         }
-                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), 360); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OlvidoAscendidoBlackHoleProjectile", exRegistro); }
+                        try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), 360); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OlvidoAscendidoBlackHoleProjectile", exRegistro); }
                     }
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, auraDamage, 0f, true);
                 }

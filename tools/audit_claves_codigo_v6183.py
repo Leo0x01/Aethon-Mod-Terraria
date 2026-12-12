@@ -33,7 +33,9 @@ import hjson
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))  # .../mod/tools
 MOD = os.path.join(RAIZ, '..', 'AethonMod')
-CULTURAS = ['es-MX', 'es-ES', 'en-US']
+# v6.222 — DOS idiomas: el español vive SOLO en es-ES (Terraria no tiene
+# cultura es-MX: ese archivo nunca se cargaba) y en-US es el espejo/fallback.
+CULTURAS = ['es-ES', 'en-US']
 
 # ── LA TABLA DE HELPERS: (archivo, método, prefijo de categoría) ──
 # Todo helper NUEVO que arme claves se declara aquí o el gate no lo ve
@@ -131,28 +133,23 @@ def main():
     variantes = bases_variantes()
 
     # ── 4. PARIDAD ──────────────────────────────────────────────
-    # es-MX == es-ES EXACTO (fatal). en-US: lo que FALTA es fatal;
-    # lo que SOBRA en en-US son los fósiles autogenerados por el
-    # build de tML (Projectiles.*.DisplayName / Items.*.Tooltip
-    # con valor por defecto) — INFO, no crudo para nadie.
-    mx, es, us = (vivas[c] for c in CULTURAS)
-    for k in sorted(mx - es):
-        fallos.append(f'PARIDAD es-ES sin clave: {k}')
-    for k in sorted(es - mx):
-        fallos.append(f'PARIDAD es-MX sin clave: {k}')
-    for k in sorted((mx | es) - us):
+    # es-ES y en-US con el MISMO juego de claves (fatal si no): en-US es
+    # el fallback de los idiomas sin traducción y es-ES el español real.
+    # Lo que SOBRA en en-US son fósiles: DisplayName/Tooltip autogenerados
+    # por el build de tML (INFO, no crudo para nadie); lo demás es fallo.
+    es, us = (vivas[c] for c in CULTURAS)
+    for k in sorted(es - us):
         fallos.append(f'PARIDAD en-US sin clave (fallback roto): {k}')
-    fossil = sorted(us - mx - es)
+    for k in sorted(us - es):
+        if re.search(r'\.(DisplayName|Tooltip)$', k):
+            continue
+        fallos.append(f'PARIDAD es-ES sin clave: {k}')
+    fossil = sorted(us - es)
     if fossil:
-        malos = [k for k in fossil
-                 if not re.search(r'\.(DisplayName|Tooltip)$', k)]
-        if malos:
-            for k in malos:
-                fallos.append(f'PARIDAD en-US fósil raro: {k}')
         avisos.append(f'INFO en-US fósiles autogenerados por el build: '
                       f'{len(fossil)} (todos .DisplayName/.Tooltip)')
 
-    todas = mx | es | us
+    todas = es | us
 
     # ── 1. DIRECTAS ─────────────────────────────────────────────
     directo = re.compile(r'"(Mods\.AethonMod\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)"')
@@ -240,7 +237,7 @@ def main():
             print(f'  ✗ {f_}')
         sys.exit(1)
     print(f'GUARDIÁN DE LAS LLAVES: TODO VIVE ✔ '
-          f'({len(mx)} claves × {len(CULTURAS)} idiomas, '
+          f'({len(es)} claves × {len(CULTURAS)} idiomas, '
           f'{len(HELPERS)} helpers, {len(BASES_DYNAMICAS)} bases dinámicas)')
 
 

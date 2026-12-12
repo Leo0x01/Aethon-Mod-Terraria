@@ -61,6 +61,9 @@ namespace AethonMod.Content.VFX
                 if (Vector2.Distance(Boca, PuntaHastaElMuro(Perfil.Largo)) > 40f) _lente.Y += 0.9f;
             }
             else if (MandaElCursor) _lente = Main.MouseWorld;
+            // LAS DEMÁS MÁQUINAS no tienen el cursor del dueño: siguen la lente
+            // que les llega por la red (la posición del proyectil).
+            else _lente = Proyectil.Center;
             Boca = _lente;
             Rumbo = MathHelper.PiOver2;
             Sostener(dueno);

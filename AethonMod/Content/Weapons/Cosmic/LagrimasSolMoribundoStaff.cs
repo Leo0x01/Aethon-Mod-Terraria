@@ -23,7 +23,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     ///     se enciende de chamuscado a oro.
     ///   · LA CACERÍA: tras la órbita persigue al enemigo más cercano —
     ///     curva suave → mordisco fijo — con hasta 18 golpes (i-frames de
-    ///     5 ticks por objetivo) y quemadura cósmica de 7 s.
+    ///     5 ticks por objetivo) y quemadura del vacío exterior de 7 s.
     ///   · EL FINAL: al desvanecerse EXPLOTA en área ×1.5 (radio 90).
     ///
     /// v6.28 — sin maná (regla del usuario: todos los bastones del mod son
@@ -57,7 +57,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             tooltips.Add(new TooltipLine(Mod, "S2",
                 "[c/FFD98A:Derrama 3 lágrimas que orbitan 2,5 s encendiéndose de chamuscado a oro]"));
             tooltips.Add(new TooltipLine(Mod, "S3",
-                "[c/FF7A4A:Luego cazan sin descanso: hasta 18 mordiscos con quemadura cósmica · estallido final ×1.5]"));
+                "[c/FF7A4A:Luego cazan sin descanso: hasta 18 mordiscos con quemadura del vacío exterior · estallido final ×1.5]"));
             tooltips.Add(new TooltipLine(Mod, "S4",
                 "[c/78788C:Gotas de metal fundido que se estiran con la velocidad · sin maná]"));
         }

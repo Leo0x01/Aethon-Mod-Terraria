@@ -3200,6 +3200,9 @@ Despertar: {
 	HitoPieza6: ✦ AWAKENING 106 — part 6/12: THE EMBER, the black and gold smoke of the Eclipse.
 	HitoPieza7: ✦ AWAKENING 107 — part 7/12: THE FIRST SUN, the first runic sun.
 	HitoPieza8: ✦ AWAKENING 108 — part 8/12: THE SECOND SUN, the solar pair.
+	HitoPieza9: ✦ AWAKENING 109 — part 9/12: THE THIRD SUN, the full choir of suns.
+	HitoPieza10: ✦ AWAKENING 110 — part 10/12: THE OPHANIM, the wheels of Ezekiel.
+	HitoPieza11: ✦ AWAKENING 111 — part 11/12: THE MANTLE, the veil that joins the pantheon.
 	HitoPieza12: ✦ AWAKENING 120 — part 12/12: THE VOID AURA, the masterpiece.
 	HitoAnillos: ✦ AWAKENING 112 — THE RUNIC SUN RINGS light up: one per rung up to 119.
 	HitoManifestacion: ✦✦ AWAKENING 120 — THE MANIFESTATION: THE ETERNAL FORM BECOMES THE VOID AURA ✦✦
@@ -4441,24 +4444,24 @@ Buffs: {
 	}
 
 	AethonMenorBuff: {
-		DisplayName: Aethon Menor Buff
-		Description: Mods.AethonMod.Buffs.AethonMenorBuff.Description
+		DisplayName: "Memory of Aethon"
+		Description: "A small memory of something greater lights your way"
 	}
 
 	AuraVacioBuff: {
-		DisplayName: Aura Vacio Buff
-		Description: Mods.AethonMod.Buffs.AuraVacioBuff.Description
-		Trabajando: ✦ El vacío está cobrando una presa
+		DisplayName: "Void Aura"
+		Description: "The void power of an Outer Being surrounds you, hurting everything that comes close"
+		Trabajando: "✦ The void is claiming prey"
 	}
 
 	CriaEstelarBuff: {
-		DisplayName: Cria Estelar Buff
-		Description: Mods.AethonMod.Buffs.CriaEstelarBuff.Description
+		DisplayName: "Stellar Hatchling"
+		Description: "A hatchling stellar serpent swims at your side and hunts your enemies"
 	}
 
 	DagaEternaBuff: {
-		DisplayName: Daga Eterna Buff
-		Description: Mods.AethonMod.Buffs.DagaEternaBuff.Description
+		DisplayName: "Eternal Dagger"
+		Description: "The devoured dagger orbits its prey"
 	}
 
 	// ═══ v6.211 — THE STELLAR STRIDE MOUNT (the letter) ═══
@@ -4473,327 +4476,305 @@ Buffs: {
 	}
 
 	FragmentoSupernovaBuff: {
-		DisplayName: Fragmento Supernova Buff
-		Description: Mods.AethonMod.Buffs.FragmentoSupernovaBuff.Description
+		DisplayName: "Supernova Fragment"
+		Description: "A winged singularity floats at your shoulder, firing bursts and rays at your enemies"
 	}
 
 	GrimorioMenorBuff: {
-		DisplayName: Grimorio Menor Buff
-		Description: Mods.AethonMod.Buffs.GrimorioMenorBuff.Description
-	}
-
-	JuicioDelAlba: {
-		DisplayName: Juicio Del Alba
-		Description: Mods.AethonMod.Buffs.JuicioDelAlba.Description
+		DisplayName: "Lesser Grimoire"
+		Description: "A small grimoire, mischievous and curious"
 	}
 
 	LivingPulsarBuff: {
-		DisplayName: Living Pulsar Buff
-		Description: Mods.AethonMod.Buffs.LivingPulsarBuff.Description
+		DisplayName: "Living Pulsar"
+		Description: "A neutron star spins at your side, its beams raking your enemies"
 	}
 
-	MundoInteriorBuff.DisplayName: Mundo Interior
+	MundoInteriorBuff.DisplayName: "Inner World"
 
 	NebulaJellyfishBuff: {
-		DisplayName: Nebula Jellyfish Buff
-		Description: Mods.AethonMod.Buffs.NebulaJellyfishBuff.Description
+		DisplayName: "Nebula Jellyfish"
+		Description: "A nebula jellyfish drifts at your side in pulses of gravity"
 	}
 
 	// v6.185 — LA EXTIRPACIÓN: OcasoActivoBuff murió con su arma (la letra: «borra las siguientes armas»).
 	OjoEternoBuff: {
-		DisplayName: Ojo Eterno Buff
-		Description: Mods.AethonMod.Buffs.OjoEternoBuff.Description
-	}
-
-	QuemaduraCosmica: {
-		DisplayName: Quemadura Cosmica
-		Description: Mods.AethonMod.Buffs.QuemaduraCosmica.Description
+		DisplayName: "Eyes of the Eternal"
+		Description: "The grimoire's eyes float in a crown and fire their black mist ray"
 	}
 
 	QuemaduraVacioExterior: {
-		DisplayName: Quemadura Vacio Exterior
-		Description: Mods.AethonMod.Buffs.QuemaduraVacioExterior.Description
+		DisplayName: "Outer Void Burn"
+		Description: "The black flames of the void consume you: inside the aura, 1 to {0} damage per tick depending on how close you are to its bearer — and when the aura lets go of you, you KEEP BURNING for 5 more seconds with 1% of your max life every half second"
 	}
 
 	// v6.185 — LA EXTIRPACIÓN: SobrecalentadoBuff murió con su arma (la letra: «borra las siguientes armas»).
 	StellarCometBuff: {
-		DisplayName: Stellar Comet Buff
-		Description: Mods.AethonMod.Buffs.StellarCometBuff.Description
+		DisplayName: "Stellar Comet"
+		Description: "A living comet orbits you and dives onto your enemies"
 	}
 
 	VacioExterior: {
-		DisplayName: Vacio Exterior
-		Description: The Void Fire recognizes its master and grants a small improvement
+		DisplayName: "Outer Void"
+		Description: "The Void Fire recognizes its master and grants a small improvement"
 	}
 
 	VastagoDelEternoBuff: {
-		DisplayName: Vastago Del Eterno Buff
-		Description: Mods.AethonMod.Buffs.VastagoDelEternoBuff.Description
+		DisplayName: "Offshoot of the Eternal"
+		Description: "An offshoot of the cosmos shaped like a book: it breathes, blinks and follows you as you fly"
 	}
 
 	LaMarcaSilenciosa: {
 		DisplayName: La Marca Silenciosa
-		Description: Mods.AethonMod.Buffs.LaMarcaSilenciosa.Description
+		Description: "The eye marked you: the void's burn finds you"
 	}
 }
 
 Projectiles: {
 	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
-	IraDeUnSerExteriorProyectil.DisplayName: "Ira de un Ser Exterior"
-	IraDeUnSerExteriorAlbaProyectil.DisplayName: "Ira of the Dawn"
-	IraDeUnSerExteriorEclipseProyectil.DisplayName: "Ira of the Eclipse"
-	IraDeUnSerExteriorMareaProyectil.DisplayName: "Ira of the Tide"
-	AgujaDelCometaProyectil.DisplayName: "Needle of the Comet"
-	PrismaDeLosSieteAngulosProyectil.DisplayName: "Prism of the Seven Angles"
-	SerpienteDeTintaProyectil.DisplayName: "Serpent of Ink"
-	LatigoDeCometaProyectil.DisplayName: "Whip of the Comet"
-	OjosDelEspejoProyectil.DisplayName: "Eye of the Mirror"
-	ColumnaDelCieloProyectil.DisplayName: "Pillar of the Sky"
-	VeredictoDelAlbaProyectil.DisplayName: "Verdict of Dawn"
-	HiloQueCoseProyectil.DisplayName: "Thread that Sews"
-	TruenoDelEcoProyectil.DisplayName: "Thunder of the Echo"
-	PenduloEmpapadoProyectil.DisplayName: "Drenched Pendulum"
-	BrujulaQueFijaProyectil.DisplayName: "Compass that Fixes"
-	RelojDeLasDosLunasProyectil.DisplayName: "Clock of the Two Moons"
-	ChispaRunicaProyectil.DisplayName: "Runic Spark"
-	FuegoFatuoProyectil.DisplayName: "Will-o'-the-Wisp"
-	AbanicoDePlumasProyectil.DisplayName: "Feather of the Fan"
-	JabalinaDeEscarchaProyectil.DisplayName: "Javelin of Frost"
-	RelampagoEncadenadoProyectil.DisplayName: "Chained Lightning"
-	CometaDeTintaProyectil.DisplayName: "Comet of Ink"
-	AnillosDelVacioProyectil.DisplayName: "Ring of the Void"
-	VelaDelAlbaProyectil.DisplayName: "Candle of Dawn"
-	CuernoDeLaMareaProyectil.DisplayName: "Horn of the Tide"
-	ArpaDeEstrellasProyectil.DisplayName: "Star of the Harp"
+		IraDeUnSerExteriorProyectil.DisplayName: "Wrath of an Outer Being"
+		IraDeUnSerExteriorAlbaProyectil.DisplayName: "Wrath of the Dawn"
+		IraDeUnSerExteriorEclipseProyectil.DisplayName: "Wrath of the Eclipse"
+		IraDeUnSerExteriorMareaProyectil.DisplayName: "Wrath of the Tide"
+		AgujaDelCometaProyectil.DisplayName: "Needle of the Comet"
+		PrismaDeLosSieteAngulosProyectil.DisplayName: "Prism of the Seven Angles"
+		SerpienteDeTintaProyectil.DisplayName: "Serpent of Ink"
+		LatigoDeCometaProyectil.DisplayName: "Whip of the Comet"
+		OjosDelEspejoProyectil.DisplayName: "Eye of the Mirror"
+		ColumnaDelCieloProyectil.DisplayName: "Pillar of the Sky"
+		VeredictoDelAlbaProyectil.DisplayName: "Verdict of Dawn"
+		HiloQueCoseProyectil.DisplayName: "Thread that Sews"
+		TruenoDelEcoProyectil.DisplayName: "Thunder of the Echo"
+		PenduloEmpapadoProyectil.DisplayName: "Drenched Pendulum"
+		BrujulaQueFijaProyectil.DisplayName: "Compass that Fixes"
+		RelojDeLasDosLunasProyectil.DisplayName: "Clock of the Two Moons"
+		ChispaRunicaProyectil.DisplayName: "Runic Spark"
+		FuegoFatuoProyectil.DisplayName: "Will-o'-the-Wisp"
+		AbanicoDePlumasProyectil.DisplayName: "Feather of the Fan"
+		JabalinaDeEscarchaProyectil.DisplayName: "Javelin of Frost"
+		RelampagoEncadenadoProyectil.DisplayName: "Chained Lightning"
+		CometaDeTintaProyectil.DisplayName: "Comet of Ink"
+		AnillosDelVacioProyectil.DisplayName: "Ring of the Void"
+		VelaDelAlbaProyectil.DisplayName: "Candle of Dawn"
+		CuernoDeLaMareaProyectil.DisplayName: "Horn of the Tide"
+		ArpaDeEstrellasProyectil.DisplayName: "Star of the Harp"
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
-		AgujeroRunicoPuroProjectile.DisplayName: Pure Runic Black Hole
-	IraSelladoProjectile.DisplayName: Ira Sellado Projectile
-	AuraJuicio2Ancla.DisplayName: Aura Juicio2 Ancla
-	CoronaDePlumasProjectile.DisplayName: Corona De Plumas Projectile
-	DerrameDeTintaProjectile.DisplayName: Derrame De Tinta Projectile
-	AethonMenorOscuroPet.DisplayName: Aethon Menor Oscuro Pet
-	AethonMenorPet.DisplayName: Aethon Menor Pet
-	AlasAuroraHalo.DisplayName: Alas Aurora Halo
-	AnilloRunicoDorsalHalo.DisplayName: Anillo Runico Dorsal Halo
-	AnillosSolaresHalo.DisplayName: Anillos Solares Halo
-	AnillosSolRunicoHalo.DisplayName: Anillos Sol Runico Halo
-	AuraPortadorHalo.DisplayName: Aura Portador Halo
-	BrilloSolarHalo.DisplayName: Brillo Solar Halo
-	EscupidizoProjectile.DisplayName: Escupidizo Projectile
-	GrimorioMenorPet.DisplayName: Grimorio Menor Pet
-	MiniEstallidoPet.DisplayName: Mini Estallido Pet
-	SelloGenesisHalo.DisplayName: Sello Genesis Halo
-	VastagoDelEternoPet.DisplayName: Vastago Del Eterno Pet
-	AbrazoNebulosaProjectile.DisplayName: Abrazo Nebulosa Projectile
-	AnguilaSolarProjectile.DisplayName: Anguila Solar Projectile
-	AnilloEnfriamientoProjectile.DisplayName: Anillo Enfriamiento Projectile
-	ArcoSobretensionProjectile.DisplayName: Arco Sobretension Projectile
-	BoaEclipseProjectile.DisplayName: Boa Eclipse Projectile
-	BrumaAscendidoBlackHoleProjectile.DisplayName: Bruma Ascendido Black Hole Projectile
-	BrumaBlackHoleProjectile.DisplayName: Bruma Black Hole Projectile
-	BrumaNacimientoFX.DisplayName: Bruma Nacimiento F X
-	CaravanaEspectralProjectile.DisplayName: Caravana Espectral Projectile
-	CicloEstelarProjectile.DisplayName: Ciclo Estelar Projectile
-	CienpiesRunicoProjectile.DisplayName: Cienpies Runico Projectile
-	CintaAuroraProjectile.DisplayName: Cinta Aurora Projectile
-	ColapsoMagnetarProjectile.DisplayName: Colapso Magnetar Projectile
-	CometaErranteProjectile.DisplayName: Cometa Errante Projectile
-	CorazonColapsoProjectile.DisplayName: Corazon Colapso Projectile
-	CoroEspectralProjectile.DisplayName: Coro Espectral Projectile
-	CosmicAscendidoBlackHoleProjectile.DisplayName: Cosmic Ascendido Black Hole Projectile
-	CosmicBlackHoleProjectile.DisplayName: Cosmic Black Hole Projectile
-	CosmicShockwaveProjectile.DisplayName: Cosmic Shockwave Projectile
-	CriaEstelarMinion.DisplayName: Cria Estelar Minion
-	DanzaOrbesProjectile.DisplayName: Danza Orbes Projectile
-	DeadStarProjectile.DisplayName: Dead Star Projectile
-	DecretoEclipseProjectile.DisplayName: Decreto Eclipse Projectile
-	DesgarroCuanticoProjectile.DisplayName: Desgarro Cuantico Projectile
-	DignosFXProjectile.DisplayName: Dignos F X Projectile
-	EclipsePrimordialProjectile.DisplayName: Eclipse Primordial Projectile
-	EmbestidaNovaProjectile.DisplayName: Embestida Nova Projectile
-	EminenciaAtrozProjectile.DisplayName: Eminencia Atroz Projectile
-	EnjambrePrismaticoProjectile.DisplayName: Enjambre Prismatico Projectile
-	FarolGuardianProjectile.DisplayName: Farol Guardian Projectile
-	FiloHorizonteProjectile.DisplayName: Filo Horizonte Projectile
-	FisuraDesgarroProjectile.DisplayName: Fisura Desgarro Projectile
-	FlageloEstelarProjectile.DisplayName: Flagelo Estelar Projectile
-	FolioErranteProjectile.DisplayName: Folio Errante Projectile
-	FragmentoSupernovaMinion.DisplayName: Fragmento Supernova Minion
-	GargantaVacioProjectile.DisplayName: Garganta Vacio Projectile
-	GuardiaNovaProjectile.DisplayName: Guardia Nova Projectile
-	HeridaElectricaProjectile.DisplayName: Herida Electrica Projectile
-	LagrimaSolarProjectile.DisplayName: Lagrima Solar Projectile
-	LanzaAlbaProjectile.DisplayName: Lanza Alba Projectile
-	LenguaTintaProjectile.DisplayName: Lengua Tinta Projectile
-	LenteAbismoProjectile.DisplayName: Lente Abismo Projectile
-	LeviatanEspectralProjectile.DisplayName: Leviatan Espectral Projectile
-	LivingPulsarMinion.DisplayName: Living Pulsar Minion
-	LluviaMeteorosProjectile.DisplayName: Lluvia Meteoros Projectile
-	MagnetarProjectile.DisplayName: Magnetar Projectile
-	ManadaAstralProjectile.DisplayName: Manada Astral Projectile
-	MareaChicaProjectile.DisplayName: Marea Chica Projectile
-	MareaGravitatoriaProjectile.DisplayName: Marea Gravitatoria Projectile
-	MeteoroProjectile.DisplayName: Meteoro Projectile
-	MetronomoPulsarHalo.DisplayName: Metronomo Pulsar Halo
-	NebulaJellyfishMinion.DisplayName: Nebula Jellyfish Minion
-	NebulaLightning.DisplayName: Nebula Lightning
-	NeutronStarProjectile.DisplayName: Neutron Star Projectile
-	NovaEncadenadaProjectile.DisplayName: Nova Encadenada Projectile
-	NovaParryProjectile.DisplayName: Nova Parry Projectile
-	OcasoBurstProjectile.DisplayName: Ocaso Burst Projectile
-	OcasoShardProjectile.DisplayName: Ocaso Shard Projectile
-	OjoTextoProjectile.DisplayName: Ojo Texto Projectile
-	OlvidoAscendidoBlackHoleProjectile.DisplayName: Olvido Ascendido Black Hole Projectile
-	OlvidoBlackHoleProjectile.DisplayName: Olvido Black Hole Projectile
-	OuroborosAstralProjectile.DisplayName: Ouroboros Astral Projectile
-	PenduloJuicioProjectile.DisplayName: Pendulo Juicio Projectile
-	PliegueEspacioProjectile.DisplayName: Pliegue Espacio Projectile
-	PlumaPrimordialProjectile.DisplayName: Pluma Primordial Projectile
-	PortalDimensionalProjectile.DisplayName: Portal Dimensional Projectile
-	PulsarProjectile.DisplayName: Pulsar Projectile
-	PulsoEcoProjectile.DisplayName: Pulso Eco Projectile
-	PulsoPulsarProjectile.DisplayName: Pulso Pulsar Projectile
-	RafagaNovaProjectile.DisplayName: Rafaga Nova Projectile
-	RafagaSolarProjectile.DisplayName: Rafaga Solar Projectile
-	RayoConvergenteProjectile.DisplayName: Rayo Convergente Projectile
-	RayoGammaProjectile.DisplayName: Rayo Gamma Projectile
-	RayoPrimordialProjectile.DisplayName: Rayo Primordial Projectile
-	RealityTearProjectile.DisplayName: Reality Tear Projectile
-	RedSupergiantProjectile.DisplayName: Red Supergiant Projectile
-	RelojArenaProjectile.DisplayName: Reloj Arena Projectile
-	RencorPrimordialProjectile.DisplayName: Rencor Primordial Projectile
-	RuneSunProjectile.DisplayName: Rune Sun Projectile
-	RunicLightning.DisplayName: Runic Lightning
-	SelloErranteProjectile.DisplayName: Sello Errante Projectile
-	SembradorPulsarProjectile.DisplayName: Sembrador Pulsar Projectile
-	SierpeEstelarProjectile.DisplayName: Sierpe Estelar Projectile
-	SinfoniaPrimordialProjectile.DisplayName: Sinfonia Primordial Projectile
-	SolVivoProjectile.DisplayName: Sol Vivo Projectile
-	StellarCometMinion.DisplayName: Stellar Comet Minion
-	SunProjectile.DisplayName: Sun Projectile
-	SupremoAuroraBlackHoleProjectile.DisplayName: Supremo Aurora Black Hole Projectile
-	SupremoBlackHoleProjectile.DisplayName: Supremo Black Hole Projectile
-	TajoAstralProjectile.DisplayName: Tajo Astral Projectile
-	TajoGuadanaProjectile.DisplayName: Tajo Guadana Projectile
-	TelarEstrellaProjectile.DisplayName: Telar Estrella Projectile
-	TentaculoCosmicoProjectile.DisplayName: Tentaculo Cosmico Projectile
-	TentaculoEquinoccioProjectile.DisplayName: Tentaculo Equinoccio Projectile
-	TormentaNebularProjectile.DisplayName: Tormenta Nebular Projectile
-	TruenoPerlinProjectile.DisplayName: Trueno Perlin Projectile
-	UmbralAscendidoBlackHoleProjectile.DisplayName: Umbral Ascendido Black Hole Projectile
-	UmbralBlackHoleProjectile.DisplayName: Umbral Black Hole Projectile
-	UmbralRotoProjectile.DisplayName: Umbral Roto Projectile
-	VelaSolarProjectile.DisplayName: Vela Solar Projectile
-	VenaTruenoProjectile.DisplayName: Vena Trueno Projectile
-	VerboDetonacionProjectile.DisplayName: Verbo Detonacion Projectile
-	VerboPrimordialProjectile.DisplayName: Verbo Primordial Projectile
-	VersoVivoProjectile.DisplayName: Verso Vivo Projectile
-	ViboraGenesiacaProjectile.DisplayName: Vibora Genesiaca Projectile
-	VozCuasarProjectile.DisplayName: Voz Cuasar Projectile
-	WhiteDwarfProjectile.DisplayName: White Dwarf Projectile
-	DagaEternaMinion.DisplayName: Daga Eterna Minion
-	DevoracionEterna.DisplayName: Devoracion Eterna
-	IraSerExteriorCeremoniaProjectile.DisplayName: Ira Ser Exterior Ceremonia Projectile
-	LaUltimaPalabraProjectile.DisplayName: La Ultima Palabra Projectile
-	HazDeEfectosProjectile.DisplayName: Ira de un Ser Exterior
-	HazHostilDeEfectosProjectile.DisplayName: Ira de un Ser Exterior
-	PalabraCortadaProjectile.DisplayName: Palabra Cortada Projectile
-	PortalTrioProjectile.DisplayName: Portal Trio Projectile
-	TrioRescoldoProjectile.DisplayName: Trio Rescoldo Projectile
-	FaroDelEclipseHaz.DisplayName: Faro Del Eclipse Haz
-	AtaqueFusionProjectile.DisplayName: Ataque Fusion Projectile
-	AtaqueJefeProjectile.DisplayName: Ataque Jefe Projectile
-	JefeInteriorVoleaProjectile.DisplayName: Jefe Interior Volea Projectile
-	JefeMiradaCieloProj.DisplayName: Jefe Mirada Cielo Proj
-	JefeMiradaProj.DisplayName: Jefe Mirada Proj
-	JefePruebaCProj.DisplayName: Jefe Prueba C Proj
-	JefeRC2Proj.DisplayName: Jefe R C2 Proj
-	JefeRenglonesProj.DisplayName: Jefe Renglones Proj
-	JefeVeredictoProj.DisplayName: Jefe Veredicto Proj
-	LlegadaBrumaProjectile.DisplayName: Llegada Bruma Projectile
-	GrimorioNerviosoFlotante.DisplayName: Grimorio Nervioso Flotante
-	SombraPaginaCaza.DisplayName: Sombra Pagina Caza
-	SombraPaginaEterno.DisplayName: Sombra Pagina Eterno
-	OjoEternoMinion.DisplayName: Ojo Eterno Minion
-	AtaqueOleadaProjectile.DisplayName: Ataque Oleada Projectile
-	PrimerTrazoFajo.DisplayName: Primer Trazo Fajo
-	PrimerTrazoHeld.DisplayName: Primer Trazo Held
-	SakugaDelCielo.DisplayName: Sakuga Del Cielo
-	BocadoDelSueloProjectile.DisplayName: Bocado Del Suelo Projectile
-	CaidaDevoradaProjectile.DisplayName: Caida Devorada Projectile
-	FauceDevoradorProjectile.DisplayName: Fauce Devorador Projectile
-	GrietaDeTintaProjectile.DisplayName: Grieta De Tinta Projectile
-	ManchaDeTinta.DisplayName: Mancha De Tinta
-	PrimeraCenaProjectile.DisplayName: Primera Cena Projectile
-	SombraPaginaProjectile.DisplayName: Sombra Pagina Projectile
-	TresCasasProjectile.DisplayName: Tres Casas Projectile
-	PhoenixNovaProjectile.DisplayName: Phoenix Nova Projectile
-	PlasmaStormProjectile.DisplayName: Plasma Storm Projectile
-	QuantumSplitProjectile.DisplayName: Quantum Split Projectile
-	SupernovaProjectile.DisplayName: Supernova Projectile
-	JuicioDosSolesProj.DisplayName: Juicio Dos Soles Proj
-	RenglonCargaProj.DisplayName: Renglon Carga Proj
-	RenglonLineaProj.DisplayName: Renglon Linea Proj
-	TajoDelVacioProj.DisplayName: Tajo Del Vacio Proj
-	MiradaCargaProj.DisplayName: Mirada Carga Proj
-	MiradaRayoProj.DisplayName: Mirada Rayo Proj
-	LaMiradaProyectil.DisplayName: La Mirada Proyectil
-	LaMiradaRayo.DisplayName: La Mirada Rayo
-	ArcaneBolt.DisplayName: Arcane Bolt
-	HazSolarSelladoProjectile.DisplayName: Haz Solar Sellado Projectile
-	RayoSolarSelladoProjectile.DisplayName: Rayo Solar Sellado Projectile
-	EstallidoSelladoProjectile.DisplayName: Estallido Sellado Projectile
-	ParejaSelladoProjectile.DisplayName: Pareja Sellado Projectile
-	EstrellaGrimorioProjectile.DisplayName: Grimoire Star
-	GiganteRojaProjectile.DisplayName: Red Giant
-	BrumaNacimientoIraProjectile.DisplayName: Birth Mist
-	SolCoronadoNovaProjectile.DisplayName: Sol Coronado Nova Projectile
-	SolCoronadoProjectile.DisplayName: Sol Coronado Projectile
-	BrumaNovaGiganteProjectile.DisplayName: Bruma Nova Gigante Projectile
-	ZonaEstallidoGiganteProjectile.DisplayName: Zona Estallido Gigante Projectile
-	AnilloPruebasSelladoProjectile.DisplayName: Anillo Pruebas Sellado Projectile
-	ChispaSelladaProjectile.DisplayName: Chispa Sellada Projectile
-	ColumnaNebularSelladoProjectile.DisplayName: Columna Nebular Sellado Projectile
-	CometaEclipseSelladoProjectile.DisplayName: Cometa Eclipse Sellado Projectile
-	DimensionNegraSelladaProjectile.DisplayName: Dimension Negra Sellada Projectile
-	EstrellaHijaSelladaProjectile.DisplayName: Estrella Hija Sellada Projectile
-	GiganteEsclavaSelladaProjectile.DisplayName: Gigante Esclava Sellada Projectile
-	MiradaSelladaProjectile.DisplayName: Mirada Sellada Projectile
-	OchoSelladoProjectile.DisplayName: Ocho Sellado Projectile
-	PaginaArrancadaSelladaProjectile.DisplayName: Pagina Arrancada Sellada Projectile
-	RunaSpiralSelladaProjectile.DisplayName: Runa Spiral Sellada Projectile
-	SelloInvertidoSelladoProjectile.DisplayName: Sello Invertido Sellado Projectile
-	SolNebularSelladoProjectile.DisplayName: Sol Nebular Sellado Projectile
-	TelegrafoSelladoProjectile.DisplayName: Telegrafo Sellado Projectile
-	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar Sellado Projectile
-	SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
-	ProyectilDivinoProjectile.DisplayName: Proyectil Divino Projectile
-	TentaculoSelladoProjectile.DisplayName: Tentaculo Sellado Projectile
-	CoguloDeTintaProjectile.DisplayName: Cogulo De Tinta Projectile
-	ColmilloSelladoProjectile.DisplayName: Colmillo Sellado Projectile
-	HazDelSelloProjectile.DisplayName: Haz Del Sello Projectile
-	LanzaDeBrumaProjectile.DisplayName: Lanza De Bruma Projectile
-	ZarpazoSelladoAvisoProjectile.DisplayName: Zarpazo Sellado Aviso Projectile
-	ZarpazoSelladoProjectile.DisplayName: Zarpazo Sellado Projectile
-	SombraDeLaPaginaJefeProjectile.DisplayName: Sombra De La Pagina Jefe Projectile
-	BrumaDeLaMuerteProjectile.DisplayName: Bruma De La Muerte Projectile
-	EstrellaDeRunasProjectile.DisplayName: Estrella De Runas Projectile
-	LanzaRunicaProjectile.DisplayName: Lanza Runica Projectile
-	PalabraCortadaDelSelloProjectile.DisplayName: Palabra Cortada Del Sello Projectile
-	PortalRunicoProjectile.DisplayName: Portal Runico Projectile
-	RunaDelSelloProjectile.DisplayName: Runa Del Sello Projectile
-	RunaFiguradaProjectile.DisplayName: Runa Figurada Projectile
-	RunaPesadaProjectile.DisplayName: Runa Pesada Projectile
-	SelloDeRunasProjectile.DisplayName: Sello De Runas Projectile
-	SolDelJuicioProjectile.DisplayName: Sol Del Juicio Projectile
-	FlorQueFloreceProjectile.DisplayName: Flor Que Florece Projectile
-	PetaloCortanteProjectile.DisplayName: Petalo Cortante Projectile
-	AgujaDelAlbaProyectil.DisplayName: Aguja Del Alba Proyectil
-	BarridoDeCometaProyectil.DisplayName: Barrido De Cometa Proyectil
-	DardoDelTruenoProyectil.DisplayName: Dardo Del Trueno Proyectil
-	FaroDePlasmaProyectil.DisplayName: Faro De Plasma Proyectil
-	FarolDeLavaProyectil.DisplayName: Farol De Lava Proyectil
-	SilabaSueltaProyectil.DisplayName: Silaba Suelta Proyectil
+		AgujeroRunicoPuroProjectile.DisplayName: "Pure Runic Black Hole"
+		AuraJuicio2Ancla.DisplayName: "Void Aura Anchor"
+		CoronaDePlumasProjectile.DisplayName: "Crown of Feathers"
+		DerrameDeTintaProjectile.DisplayName: "Ink Spill"
+		AethonMenorOscuroPet.DisplayName: "Dark Lesser Aethon"
+		AethonMenorPet.DisplayName: "Lesser Aethon"
+		AlasAuroraHalo.DisplayName: "Aurora Wings"
+		AnilloRunicoDorsalHalo.DisplayName: "Dorsal Runic Circle"
+		AnillosSolaresHalo.DisplayName: "Solar Rings"
+		AnillosSolRunicoHalo.DisplayName: "Runic Sun Rings"
+		AuraPortadorHalo.DisplayName: "Aura Bearer"
+		BrilloSolarHalo.DisplayName: "Solar Glow"
+		EscupidizoProjectile.DisplayName: "Spit-Out"
+		GrimorioMenorPet.DisplayName: "Lesser Grimoire"
+		MiniEstallidoPet.DisplayName: "Mini Burst"
+		SelloGenesisHalo.DisplayName: "Genesis Seals"
+		VastagoDelEternoPet.DisplayName: "Offshoot of the Eternal"
+		AbrazoNebulosaProjectile.DisplayName: "Embrace of the Nebula"
+		AnguilaSolarProjectile.DisplayName: "Solar Eel"
+		AnilloEnfriamientoProjectile.DisplayName: "Cooldown Ring"
+		ArcoSobretensionProjectile.DisplayName: "Arc Surge Beam"
+		BoaEclipseProjectile.DisplayName: "Eclipse Boa"
+		BrumaAscendidoBlackHoleProjectile.DisplayName: "Ascended Mist Black Hole"
+		BrumaBlackHoleProjectile.DisplayName: "Mist Black Hole"
+		BrumaNacimientoFX.DisplayName: "Birth Mist"
+		CaravanaEspectralProjectile.DisplayName: "Spectral Caravan"
+		CicloEstelarProjectile.DisplayName: "Stellar Cycle"
+		CienpiesRunicoProjectile.DisplayName: "Runic Centipede"
+		CintaAuroraProjectile.DisplayName: "Aurora Ribbon"
+		ColapsoMagnetarProjectile.DisplayName: "Star of the Magnetar Collapse"
+		CometaErranteProjectile.DisplayName: "Wandering Comet"
+		CorazonColapsoProjectile.DisplayName: "Heart of the Collapse"
+		CoroEspectralProjectile.DisplayName: "Spectral Choir"
+		CosmicAscendidoBlackHoleProjectile.DisplayName: "Ascended Cosmic Black Hole"
+		CosmicBlackHoleProjectile.DisplayName: "Cosmic Black Hole"
+		CosmicShockwaveProjectile.DisplayName: "Cosmic Shockwave"
+		CriaEstelarMinion.DisplayName: "Stellar Hatchling"
+		DanzaOrbesProjectile.DisplayName: "Dance of the Orbs"
+		DeadStarProjectile.DisplayName: "Dead Star"
+		DecretoEclipseProjectile.DisplayName: "Circle of the Eclipse Decree"
+		DesgarroCuanticoProjectile.DisplayName: "Quantum Tear"
+		DignosFXProjectile.DisplayName: "Theater of the Worthy"
+		EclipsePrimordialProjectile.DisplayName: "Primordial Eclipse"
+		EmbestidaNovaProjectile.DisplayName: "Aegis Charge"
+		EminenciaAtrozProjectile.DisplayName: "Congregation of Spirits"
+		EnjambrePrismaticoProjectile.DisplayName: "Prismatic Swarm"
+		FarolGuardianProjectile.DisplayName: "Guardian Lantern"
+		FiloHorizonteProjectile.DisplayName: "Edge of the Horizon"
+		FisuraDesgarroProjectile.DisplayName: "Tear Fissure"
+		FlageloEstelarProjectile.DisplayName: "Stellar Scourge"
+		FolioErranteProjectile.DisplayName: "Wandering Folio"
+		FragmentoSupernovaMinion.DisplayName: "Supernova Fragment"
+		GargantaVacioProjectile.DisplayName: "Throat of the Void"
+		GuardiaNovaProjectile.DisplayName: "Nova Guard"
+		HeridaElectricaProjectile.DisplayName: "Electric Wound"
+		LagrimaSolarProjectile.DisplayName: "Tear of the Dying Sun"
+		LanzaAlbaProjectile.DisplayName: "Spear of Dawn"
+		LenguaTintaProjectile.DisplayName: "Ink Tongue"
+		LenteAbismoProjectile.DisplayName: "Lens of the Abyss"
+		LeviatanEspectralProjectile.DisplayName: "Spectral Leviathan"
+		LivingPulsarMinion.DisplayName: "Living Pulsar"
+		LluviaMeteorosProjectile.DisplayName: "Meteor Rain"
+		MagnetarProjectile.DisplayName: "Magnetar"
+		ManadaAstralProjectile.DisplayName: "Astral Pack"
+		MareaChicaProjectile.DisplayName: "Minor Tide Wave"
+		MareaGravitatoriaProjectile.DisplayName: "Gravitational Tide"
+		MeteoroProjectile.DisplayName: "Meteor"
+		MetronomoPulsarHalo.DisplayName: "Pulsar Metronome"
+		NebulaJellyfishMinion.DisplayName: "Nebula Jellyfish"
+		NebulaLightning.DisplayName: "Jellyfish's Electric Whip"
+		NeutronStarProjectile.DisplayName: "Neutron Star"
+		NovaEncadenadaProjectile.DisplayName: "Chained Nova"
+		NovaParryProjectile.DisplayName: "Parry Nova"
+		OjoTextoProjectile.DisplayName: "Eye of the Text"
+		OlvidoAscendidoBlackHoleProjectile.DisplayName: "Ascended Oblivion Black Hole"
+		OlvidoBlackHoleProjectile.DisplayName: "Black Hole of Oblivion"
+		OuroborosAstralProjectile.DisplayName: "Astral Ouroboros"
+		PenduloJuicioProjectile.DisplayName: "Pendulum of Judgment"
+		PliegueEspacioProjectile.DisplayName: "Space Fold"
+		PlumaPrimordialProjectile.DisplayName: "Primordial Feather"
+		PortalDimensionalProjectile.DisplayName: "Dimensional Portal"
+		PulsarProjectile.DisplayName: "Pulsar"
+		PulsoEcoProjectile.DisplayName: "Quantum Echo Pulse"
+		PulsoPulsarProjectile.DisplayName: "Metronome Pulse"
+		RafagaNovaProjectile.DisplayName: "Nova Burst"
+		RafagaSolarProjectile.DisplayName: "Solar Sail Burst"
+		RayoConvergenteProjectile.DisplayName: "Convergent Ray"
+		RayoPrimordialProjectile.DisplayName: "Primordial Lightning Impact"
+		RedSupergiantProjectile.DisplayName: "Red Supergiant"
+		RelojArenaProjectile.DisplayName: "Cosmic Hourglass"
+		RencorPrimordialProjectile.DisplayName: "Primordial Grudge"
+		RuneSunProjectile.DisplayName: "Runic Sun"
+		RunicLightning.DisplayName: "Runic Lightning"
+		SelloErranteProjectile.DisplayName: "Wandering Seal"
+		SembradorPulsarProjectile.DisplayName: "Sower's Pulsar Anchor"
+		SierpeEstelarProjectile.DisplayName: "Stellar Serpent"
+		SinfoniaPrimordialProjectile.DisplayName: "Spark of the Primordial Symphony"
+		SolVivoProjectile.DisplayName: "Living Sun"
+		StellarCometMinion.DisplayName: "Stellar Comet"
+		SunProjectile.DisplayName: "Plasma Sun"
+		SupremoAuroraBlackHoleProjectile.DisplayName: "Supreme Aurora Black Hole"
+		SupremoBlackHoleProjectile.DisplayName: "Supreme Black Hole"
+		TajoAstralProjectile.DisplayName: "Astral Slash"
+		TajoGuadanaProjectile.DisplayName: "Scythe Slash"
+		TelarEstrellaProjectile.DisplayName: "Loom Star"
+		TentaculoCosmicoProjectile.DisplayName: "Tentacle of the Void"
+		TentaculoEquinoccioProjectile.DisplayName: "Equinox of Apathy"
+		TormentaNebularProjectile.DisplayName: "Nebular Storm"
+		TruenoPerlinProjectile.DisplayName: "Perlin Lightning Arc"
+		UmbralAscendidoBlackHoleProjectile.DisplayName: "Ascended Threshold Black Hole"
+		UmbralBlackHoleProjectile.DisplayName: "Threshold Black Hole"
+		UmbralRotoProjectile.DisplayName: "Broken Threshold"
+		VelaSolarProjectile.DisplayName: "Solar Sail"
+		VenaTruenoProjectile.DisplayName: "Fall of the Thunder-Vein Dragon"
+		VerboDetonacionProjectile.DisplayName: "Detonation of the Word"
+		VerboPrimordialProjectile.DisplayName: "Primordial Word"
+		VersoVivoProjectile.DisplayName: "Living Verse"
+		ViboraGenesiacaProjectile.DisplayName: "Genesiac Viper"
+		WhiteDwarfProjectile.DisplayName: "White Dwarf"
+		DagaEternaMinion.DisplayName: "Eternal Dagger"
+		DevoracionEterna.DisplayName: "Eternal Devouring"
+		IraSerExteriorCeremoniaProjectile.DisplayName: "Ceremony of the Wrath of an Outer Being"
+		LaUltimaPalabraProjectile.DisplayName: "The Last Word"
+		HazDeEfectosProjectile.DisplayName: "Wrath of an Outer Being"
+		HazHostilDeEfectosProjectile.DisplayName: "Wrath of an Outer Being"
+		PalabraCortadaProjectile.DisplayName: "Severed Word"
+		PortalTrioProjectile.DisplayName: "Trio Trigger"
+		TrioRescoldoProjectile.DisplayName: "Trio Ember"
+		FaroDelEclipseHaz.DisplayName: "Eclipse Beacon Beam"
+		AtaqueFusionProjectile.DisplayName: "Teeth of the Memory"
+		AtaqueJefeProjectile.DisplayName: "Boss Arsenal Attack"
+		JefeInteriorVoleaProjectile.DisplayName: "Inner World Volley"
+		JefeMiradaCieloProj.DisplayName: "Gaze from the Sky"
+		JefeMiradaProj.DisplayName: "Gaze of the God"
+		JefePruebaCProj.DisplayName: "God's Test Beam"
+		JefeRC2Proj.DisplayName: "Concentrated Ray of the God"
+		JefeRenglonesProj.DisplayName: "Six Lines of the God"
+		JefeVeredictoProj.DisplayName: "Verdict Beam of the God"
+		LlegadaBrumaProjectile.DisplayName: "Arrival Mist"
+		GrimorioNerviosoFlotante.DisplayName: "Restless Grimoire"
+		SombraPaginaCaza.DisplayName: "Hunting Page Shadow"
+		SombraPaginaEterno.DisplayName: "Shadow of the Eternal's Page"
+		OjoEternoMinion.DisplayName: "Eternal Eye"
+		AtaqueOleadaProjectile.DisplayName: "Wave Attack"
+		PrimerTrazoFajo.DisplayName: "First Stroke Bundle"
+		PrimerTrazoHeld.DisplayName: "First Stroke"
+		SakugaDelCielo.DisplayName: "Sakuga from the Sky"
+		BocadoDelSueloProjectile.DisplayName: "Bite from the Ground"
+		CaidaDevoradaProjectile.DisplayName: "Devoured Fall"
+		FauceDevoradorProjectile.DisplayName: "Devouring Maw"
+		GrietaDeTintaProjectile.DisplayName: "Ink Rift"
+		ManchaDeTinta.DisplayName: "Ink Stain"
+		PrimeraCenaProjectile.DisplayName: "First Feast"
+		SombraPaginaProjectile.DisplayName: "The Shadow of the Page"
+		TresCasasProjectile.DisplayName: "Fire of the Three Houses"
+		PhoenixNovaProjectile.DisplayName: "Phoenix Nova"
+		PlasmaStormProjectile.DisplayName: "Plasma Storm"
+		QuantumSplitProjectile.DisplayName: "Quantum Split"
+		SupernovaProjectile.DisplayName: "Supernova"
+		JuicioDosSolesProj.DisplayName: "Judgment of the Two Suns"
+		RenglonCargaProj.DisplayName: "Line Citation"
+		RenglonLineaProj.DisplayName: "Final Line"
+		TajoDelVacioProj.DisplayName: "Slash of the Void"
+		MiradaCargaProj.DisplayName: "Gaze Charge"
+		MiradaRayoProj.DisplayName: "Gaze Ray of the Eternal"
+		LaMiradaProyectil.DisplayName: "Eye of the Gaze"
+		LaMiradaRayo.DisplayName: "Gaze Ray"
+		ArcaneBolt.DisplayName: "Arcane Bolt of the Grimoire"
+		HazSolarSelladoProjectile.DisplayName: "Concentrated Solar Beam of the Seal"
+		RayoSolarSelladoProjectile.DisplayName: "Solar Ray of the Seal"
+		EstallidoSelladoProjectile.DisplayName: "Sealed Light Burst"
+		ParejaSelladoProjectile.DisplayName: "Golden-Violet Pair of the Seal"
+		EstrellaGrimorioProjectile.DisplayName: "Grimoire Star"
+		GiganteRojaProjectile.DisplayName: "Red Giant"
+		BrumaNacimientoIraProjectile.DisplayName: "Birth Mist of the Wrath"
+		SolCoronadoNovaProjectile.DisplayName: "Nova of the Crowned Sun"
+		SolCoronadoProjectile.DisplayName: "Crowned Sun"
+		BrumaNovaGiganteProjectile.DisplayName: "Mist Nova of the Red Giant"
+		ZonaEstallidoGiganteProjectile.DisplayName: "Burst Zone of the Red Giant"
+		AnilloPruebasSelladoProjectile.DisplayName: "Test Ring of the Seal"
+		ChispaSelladaProjectile.DisplayName: "Sealed Spark"
+		ColumnaNebularSelladoProjectile.DisplayName: "Nebular Pillar of the Seal"
+		CometaEclipseSelladoProjectile.DisplayName: "Comet of the Sealed Eclipse"
+		DimensionNegraSelladaProjectile.DisplayName: "Sealed Black Dimension"
+		EstrellaHijaSelladaProjectile.DisplayName: "Sealed Daughter Star"
+		GiganteEsclavaSelladaProjectile.DisplayName: "Sealed Enslaved Giant"
+		MiradaSelladaProjectile.DisplayName: "Sealed Gaze"
+		OchoSelladoProjectile.DisplayName: "Eight Sealed Eyes"
+		PaginaArrancadaSelladaProjectile.DisplayName: "Torn Page of the Seal"
+		RunaSpiralSelladaProjectile.DisplayName: "Sealed Spiral Rune"
+		SelloInvertidoSelladoProjectile.DisplayName: "Inverted Seal"
+		SolNebularSelladoProjectile.DisplayName: "Sealed Nebular Sun"
+		TelegrafoSelladoProjectile.DisplayName: "Sealed Telegraph"
+		TormentaSolarSelladoProjectile.DisplayName: "Solar Storm of the Seal"
+		SombraEspiralGuardianProjectile.DisplayName: "Guardian's Spiral Shadow"
+		ProyectilDivinoProjectile.DisplayName: "Divine Projectile"
+		HazDelSelloProjectile.DisplayName: "Beam of the Seal"
+		SombraDeLaPaginaJefeProjectile.DisplayName: "Shadow of the Boss's Page"
+		BrumaDeLaMuerteProjectile.DisplayName: "Mist of the Last Page"
+		EstrellaDeRunasProjectile.DisplayName: "Star of Runes"
+		LanzaRunicaProjectile.DisplayName: "Runic Spear"
+		PalabraCortadaDelSelloProjectile.DisplayName: "Severed Word of the Seal"
+		PortalRunicoProjectile.DisplayName: "Runic Portal"
+		RunaDelSelloProjectile.DisplayName: "Rune of the Seal"
+		RunaFiguradaProjectile.DisplayName: "Figured Rune"
+		RunaPesadaProjectile.DisplayName: "Heavy Rune"
+		SelloDeRunasProjectile.DisplayName: "Seal of Runes"
+		SolDelJuicioProjectile.DisplayName: "Sun of Judgment"
+		FlorQueFloreceProjectile.DisplayName: "Blooming Flower"
+		PetaloCortanteProjectile.DisplayName: "Cutting Petal"
+		AgujaDelAlbaProyectil.DisplayName: "Needle of Dawn"
+		BarridoDeCometaProyectil.DisplayName: "Comet Sweep"
+		DardoDelTruenoProyectil.DisplayName: "Thunder Dart"
+		FaroDePlasmaProyectil.DisplayName: "Plasma Beacon"
+		FarolDeLavaProyectil.DisplayName: "Lava Lantern"
+		SilabaSueltaProyectil.DisplayName: "Loose Syllable"
 }
 
 Registro: {

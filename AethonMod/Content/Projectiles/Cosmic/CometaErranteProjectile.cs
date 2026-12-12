@@ -313,7 +313,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         _golpeNucleo[npc.whoAmI] = (int)_age;
                         Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmgNucleo, 3f, true);
                         if (Main.netMode != NetmodeID.MultiplayerClient)
-                            try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaErranteProjectile", exRegistro); }
+                            try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaErranteProjectile", exRegistro); }
                     }
                 }
 
@@ -343,7 +343,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 if (Vector2.DistanceSquared(npc.Center, Projectile.Center) > alcance * alcance) continue;
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 5f, true);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraCosmica>(), 300); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaErranteProjectile", exRegistro); }
+                    try { npc.AddBuff(ModContent.BuffType<Content.Buffs.QuemaduraVacioExterior>(), 300); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CometaErranteProjectile", exRegistro); }
             }
 
             if (Main.netMode != NetmodeID.Server)

@@ -21,7 +21,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     ///   · LA EJECUCIÓN CÍCLICA: cada 15 ticks una onda viaja del centro
     ///     al borde (~8 ticks) y al llegar TODO enemigo del círculo recibe
     ///     un corte por PRIORIDAD — el más cercano al centro paga ×4.8,
-    ///     decayendo hasta ×0.2 — más Quemadura Cósmica 3 s.
+    ///     decayendo hasta ×0.2 — más Quemadura del vacío exterior 3 s.
     ///   · LA MARCA DEL OJO: cada enemigo del área lleva un ojo que lo
     ///     mira; su pupila vertical SE CONTRAE justo antes del tajo.
     ///   · LOS GLIFOS: 24 glifos rúnicos alrededor del anillo que se
@@ -62,7 +62,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             tooltips.Add(new TooltipLine(Mod, "S3",
                 "[c/FFD680:Cada 15 ticks la onda llega al borde y EJECUTA: el más cercano al centro paga ×4,8]"));
             tooltips.Add(new TooltipLine(Mod, "S4",
-                "[c/78788C:La pupila del ojo se contrae antes del tajo · quemadura cósmica 3 s · un decreto en campo · sin maná]"));
+                "[c/78788C:La pupila del ojo se contrae antes del tajo · quemadura del vacío exterior 3 s · un decreto en campo · sin maná]"));
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source,

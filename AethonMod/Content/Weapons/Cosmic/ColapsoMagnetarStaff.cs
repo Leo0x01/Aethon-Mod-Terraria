@@ -24,7 +24,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     ///     se contrae mientras la CARGA sube 0→1.
     ///   · EL STARQUAKE: anillo expansivo de hasta 580 px que SOLO
     ///     golpea con el FRENTE — daño 1.4×..2.5× (308..550) y
-    ///     Quemadura Cósmica 20 s.
+    ///     Quemadura del vacío exterior 20 s.
     ///   · EL OVERCLOCK: la superviviente gira ×4.7 con haces ×1.55 y
     ///     daño ×1.6, y muere en un destello.
     ///
