@@ -464,7 +464,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // LA LUZ del conducto: la paleta del conjuro en 3 puntos.
             if (!Main.dedServ && Tiempo > Carga - 10f)
             {
-                Color cLuz = RayoConcentradoDosProjectile.ColorConjuro(Tiempo);
+                Color cLuz = PaletaDeLaIra.En(Tiempo);
                 float k = Math.Max(_tamaño, 0.15f);
                 Vector2 dir = Projectile.rotation.ToRotationVector2();
                 Lighting.AddLight(Projectile.Center,
@@ -501,8 +501,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// lo largo del eje — el gradiente camina con el mundo.</summary>
         private static Color TinteCono(float p)
         {
-            Color c = RayoConcentradoDosProjectile
-                .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f);
+            Color c = PaletaDeLaIra.En(Main.GlobalTimeWrappedHourly * 60f + p * 48f);
             float nace = MathHelper.Clamp(p / 0.04f, 0f, 1f);
             float muere = MathHelper.Clamp((1f - p) / 0.10f, 0f, 1f);
             return c * (nace * muere * (0.75f + 0.25f * _tamaño));
@@ -510,8 +509,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         private static Color TinteVeloRC2(float p)
         {
-            Color c = RayoConcentradoDosProjectile
-                .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 24f);
+            Color c = PaletaDeLaIra.En(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 24f);
             float nace = MathHelper.Clamp(p / 0.05f, 0f, 1f);
             float muere = MathHelper.Clamp((1f - p) / 0.12f, 0f, 1f);
             return c * (nace * muere) * 0.34f;
@@ -585,8 +583,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                                 for (int i = 0; i < n; i++)
                                 {
                                     float ang = giro + i * MathHelper.TwoPi / n;
-                                    Color runa = RayoConcentradoDosProjectile
-                                        .ColorConjuro(Tiempo * 1.5f + i * 4f + anillo * 24f);
+                                    Color runa = PaletaDeLaIra.En(Tiempo * 1.5f + i * 4f + anillo * 24f);
                                     Main.spriteBatch.Draw(estrella,
                                         centro + ang.ToRotationVector2() * radio, null,
                                         runa * 0.85f, ang + MathHelper.PiOver2, ojo,
@@ -616,7 +613,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // VFXCore (nada de spriteBatch directo con el lote del
                     // juego — la casa).
                     {
-                        Color cBase = RayoConcentradoDosProjectile.ColorConjuro(Tiempo);
+                        Color cBase = PaletaDeLaIra.En(Tiempo);
                         Color cLuz = new Color(
                             (byte)MathHelper.Lerp(255, cBase.R, 0.35f),
                             (byte)MathHelper.Lerp(252, cBase.G, 0.35f),
@@ -1317,7 +1314,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // LA LUZ del conducto: la paleta del conjuro en 3 puntos.
             if (!Main.dedServ && Tiempo > Carga - 10f)
             {
-                Color cLuz = RayoConcentradoDosProjectile.ColorConjuro(Tiempo);
+                Color cLuz = PaletaDeLaIra.En(Tiempo);
                 float k = Math.Max(_tamPrueba, 0.15f);
                 Vector2 dir = Projectile.rotation.ToRotationVector2();
                 Lighting.AddLight(Projectile.Center,
@@ -1353,8 +1350,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// RC2/arma-C de la casa) con EL NACIMIENTO/MUERTE suaves.</summary>
         private static Color TintePrueba(float p)
         {
-            Color c = RayoConcentradoDosProjectile
-                .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f);
+            Color c = PaletaDeLaIra.En(Main.GlobalTimeWrappedHourly * 60f + p * 48f);
             float nace = MathHelper.Clamp(p / 0.04f, 0f, 1f);
             // LA AGUJA: la punta se afila a ×0.06 (la letra del arma-C)
             float muere = MathHelper.Clamp((1f - p) / 0.08f, 0f, 1f);
@@ -1414,8 +1410,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                                 float radio = MathHelper.Lerp(
                                     320f + 200f * ((i * 0.37f) % 1f), 40f, caida);
                                 Vector2 pos = centro + ang.ToRotationVector2() * radio;
-                                Color c = RayoConcentradoDosProjectile
-                                    .ColorConjuro(Tiempo * 1.4f + i * 5f);
+                                Color c = PaletaDeLaIra.En(Tiempo * 1.4f + i * 5f);
                                 Main.spriteBatch.Draw(destello, pos, null,
                                     c * (0.35f + 0.60f * r), ang + MathHelper.PiOver2,
                                     destello.Size() * 0.5f,
@@ -1448,16 +1443,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                             HacesVida.Rampa(Tiempo - Carga + 10f, Laser + 30f);
                         // (1) EL GLOW EXTERIOR — la bruma del sueño (×2.6).
                         Efectos.Haces.PrepararCono(boca, punta, 60f * _tamPrueba + 5f, 210f * _tamPrueba + 10f, 0f, 48);
-                        Efectos.Haces.Dibujar(p => RayoConcentradoDosProjectile
-                            .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 20f)
+                        Efectos.Haces.Dibujar(p => PaletaDeLaIra.En(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 20f)
                             * (MathHelper.Clamp(p / 0.05f, 0f, 1f)
                                * MathHelper.Clamp((1f - p) / 0.12f, 0f, 1f)) * 0.16f,
                             null, Efectos.Haces.FilasVelo);
 
                         // (2) EL GLOW INTERIOR — la envolvente (×1.9).
                         Efectos.Haces.PrepararCono(boca, punta, 42f * _tamPrueba + 4f, 150f * _tamPrueba + 8f, 0f, 52);
-                        Efectos.Haces.Dibujar(p => RayoConcentradoDosProjectile
-                            .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 10f)
+                        Efectos.Haces.Dibujar(p => PaletaDeLaIra.En(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 10f)
                             * (MathHelper.Clamp(p / 0.05f, 0f, 1f)
                                * MathHelper.Clamp((1f - p) / 0.10f, 0f, 1f)) * 0.30f,
                             null, Efectos.Haces.FilasVelo);
@@ -1485,8 +1478,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                                 float anchoP = 26f + 62f * MathF.Pow(p, 0.8f);
                                 Vector2 posBorde = boca + dir * (punta - boca).Length() * p
                                     + new Vector2(-dir.Y, dir.X) * anchoBorde * ((i % 2 == 0) ? 1f : -1f);
-                                Color c = RayoConcentradoDosProjectile
-                                    .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + i * 12f);
+                                Color c = PaletaDeLaIra.En(Main.GlobalTimeWrappedHourly * 60f + i * 12f);
                                 float tam = (18f + 10f * (i % 3)) * _tamPrueba;
                                 Main.spriteBatch.Draw(destello2, posBorde, null,
                                     c * (0.55f * _tamPrueba), 0f, destello2.Size() * 0.5f,

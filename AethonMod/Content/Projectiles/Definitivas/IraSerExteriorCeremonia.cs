@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using AethonMod.Content.Projectiles.Libreria;
 using AethonMod.Content.VFX;
 using AethonMod.Content.Effects.Bruma;
 
@@ -154,6 +155,10 @@ namespace AethonMod.Content.Projectiles.Definitivas
         private static int _ownerCache = -1;
         private static Projectile _ritualCache = null;
 
+        /// <summary>v6.222 — la luz de la Ira (la paleta que viste la
+        /// corona de la ceremonia: la misma del haz de la librería).</summary>
+        private static readonly PerfilDeHaz PerfilDeLaIra = PerfilDeHaz.Ira();
+
         /// <summary>EL ANCLA VIVA del dueño (o null): los ojos orbitan en
         /// corona cerrada el punto que ella marca — es SU círculo.
         /// v6.60.2 — LA VUELTA SIGUE EN EL DISPARO (la letra: «estos
@@ -187,13 +192,14 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // escaneo de arriba la encuentra PRIMERO).
             if (_ritualCache == null)
             {
-                int tipoHaz = ModContent.ProjectileType<RayosPruebaProjectile>();
+                // v6.222 — el haz de la Ira es el de la librería única, con
+                // la conducta del grimorio.
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
-                    if (p == null || !p.active || p.type != tipoHaz ||
-                        p.owner != ownerWhoAmI) continue;
-                    if (p.ModProjectile is RayosPruebaProjectile haz && haz.EsIra)
+                    if (p == null || !p.active || p.owner != ownerWhoAmI) continue;
+                    if (p.ModProjectile is HazDeEfectosProjectile haz
+                        && haz.Conducta is ConductaIraDelGrimorio)
                     {
                         _ritualCache = p;
                         break;
@@ -404,29 +410,16 @@ namespace AethonMod.Content.Projectiles.Definitivas
 
             int dano = Math.Max(1, (int)Dano);
 
-            // EL HAZ — LA RECETA C (2 = EL SUEÑO) con Time YA EN el
-            // disparo (ChargeTime): el estallido de soles MURIÓ con la
-            // letra nueva (v6.60.2: nada de estrellitas en el disparo) —
-            // la transición ceremonia→conducto se lee con LA IGNICIÓN del
-            // segundo tick (el hitstop y el temblor: MOVIMIENTO, no luz).
-            Projectile haz = Projectile.NewProjectileDirect(
-                Projectile.GetSource_FromAI(),
-                Projectile.Center, Vector2.Zero,
-                ModContent.ProjectileType<RayosPruebaProjectile>(),
-                dano, 4f, Projectile.owner,
-                RayosPruebaProjectile.ChargeTime * 1f,  // Time = ChargeTime: YA DISPARA
-                2f,                                      // ai[1] — legado del slot de receta (la C, la única)
-                Projectile.owner * 1f);                  // el dueño
+            // EL HAZ — v6.222: LA IRA DE UN SER EXTERIOR de la librería única
+            // (Efectos.Conducto), naciendo YA DISPARANDO (carga 0): el
+            // estallido de soles MURIÓ con la letra nueva (v6.60.2: nada de
+            // estrellitas en el disparo) — la transición ceremonia→conducto
+            // se lee con LA IGNICIÓN del segundo tick (el hitstop y el
+            // temblor: MOVIMIENTO, no luz).
+            Projectile haz = HazDeEfectosProjectile.Nacer<HazDeEfectosProjectile>(
+                Projectile.GetSource_FromAI(), Projectile.Center, rumbo.ToRotation(),
+                dano, 4f, Projectile.owner, new ConductaIraDelGrimorio());
 
-            // EL MODO IRA (viaja por SendExtraAI en el paquete del spawn):
-            // boca fija en el centro del ritual + el blanco perseguido.
-            if (haz.ModProjectile is RayosPruebaProjectile rp)
-            {
-                rp.EsIra = true;
-                rp.CentroIra = Projectile.Center;
-                rp.targetRotation = rumbo.ToRotation();
-            }
-            haz.rotation = rumbo.ToRotation();
             haz.DamageType = DamageClass.Magic;   // «se considera ataque magico»
             haz.netUpdate = true;
 
@@ -541,7 +534,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
         //  nacimiento, la implosión de soles y la semilla que crece.
         //  (El método murió con sus tres llamadas: la de ESTA ceremonia
         //  en DibujarRitual, la del haz de la Ira y la del arma-C
-        //  durante la ceremonia — ambas en RayosPruebaProjectile.)
+        //  durante la ceremonia — ambas en el proyectil del arma, retirado.)
         // ================================================================
 
         /// <summary>EL DIBUJO COMPLETO DEL RITUAL — lo llama
@@ -654,10 +647,10 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     OrbitaLib.CoronaConjuro(posPantalla, rCorona, time,
                         alphaMul: 0.55f + 0.45f * prog, glyphMul: 1.8f,
                         blanco: Color.Lerp(
-                            RayosPruebaProjectile.ColorConjuro(semilla + 6f),
+                            PerfilDeLaIra.ColorEn(semilla + 6f),
                             new Color(255, 246, 255), 0.58f),
-                        dorado: RayosPruebaProjectile.ColorConjuro(semilla + 18f),
-                        violeta: RayosPruebaProjectile.ColorConjuro(semilla + 30f));
+                        dorado: PerfilDeLaIra.ColorEn(semilla + 18f),
+                        violeta: PerfilDeLaIra.ColorEn(semilla + 30f));
                     OrbitaLib.CerrarBatch();
                 }
                 catch

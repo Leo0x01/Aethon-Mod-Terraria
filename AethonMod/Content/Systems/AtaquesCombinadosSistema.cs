@@ -7,6 +7,7 @@ using Terraria.ModLoader;
 using Terraria.Localization;
 using AethonMod.Content.VFX;
 using AethonMod.Content.Projectiles.Definitivas;
+using AethonMod.Content.Projectiles.Libreria;
 
 namespace AethonMod.Content.Systems
 {
@@ -395,15 +396,14 @@ namespace AethonMod.Content.Systems
                         // haz viejo vive sus últimos 80 ticks (dos haces
                         // 80 ticks, sí — el dibujado los lleva TODOS:
                         // HazSobreElMundoSistema escanea la lista entera).
-                        int tipoHaz = ModContent.ProjectileType<RayosPruebaProjectile>();
                         bool hazVivo = false;
                         if (!IRA_MODO_PRUEBA)
                         {
                             for (int i = 0; i < Main.maxProjectiles; i++)
                             {
                                 Projectile ph = Main.projectile[i];
-                                if (ph != null && ph.active && ph.type == tipoHaz &&
-                                    ph.owner == p.whoAmI)
+                                if (ph != null && ph.active && ph.owner == p.whoAmI
+                                    && ph.ModProjectile is HazDeLaLibreria)
                                 {
                                     hazVivo = true;
                                     break;

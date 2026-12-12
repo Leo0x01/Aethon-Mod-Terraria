@@ -643,11 +643,6 @@ Items: {
 		Tooltip: Chispa de pruebas de la casa
 	}
 
-	ProjBeam: {
-		DisplayName: Rayo de Prueba
-		Tooltip: Arma de pruebas de la casa
-	}
-
 	TestMagicRingV2: {
 		DisplayName: Anillo Mágico de Prueba V2
 		Tooltip: Anillo de pruebas II de la casa
@@ -2158,20 +2153,6 @@ Items: {
 			'''
 	}
 
-	RayoConcentradoDos: {
-		DisplayName: Rayo Concentrado 2
-		Tooltip:
-			'''
-			EL ATAQUE DEFINITIVO: 300 ticks de carga absorbiendo soles
-			rúnicos, 800 de láser — el cono de 3500 px con el plasma
-			de la casa (CarnePlasma × SegundoRuido × RampaGlow +
-			BitsChispa en doble AND) y EL GRADIENTE PRISMÁTICO que
-			viaja a lo largo (el color del mod, de punta a punta).
-			Círculos rúnicos de conjuro en la boca, temblor sostenido,
-			música callada al 30 % y vuelo infinito mientras vive.
-			'''
-	}
-
 	FlorDelRecuerdo: {
 		DisplayName: La Flor del Recuerdo
 		Tooltip: Una flor que florece donde apuntas — seis pétalos que se abren girando y estallan en cuchillas. La animación del video, hecha arma.
@@ -2182,22 +2163,6 @@ Items: {
 		DisplayName: Andar Estelar
 		Tooltip: Cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano ¿Que eres ahora?
 		Entregado: La estrella cardinal de 9 puntas desciende a tu inventario — el Andar Estelar es tuyo.
-	}
-
-	RayoPruebaC: {
-		DisplayName: Rayo de Prueba C — El Sueño
-		Tooltip:
-			'''
-			EL RAYO DE PRUEBA C — EL SUEÑO: LA GANADORA (las copias A y B
-			murieron con la elección: esta ES la definitiva). El desenfoque
-			máximo: bruma ambiental ×3.6, DOBLE envolvente de glow (×2.5 +
-			×1.9), núcleo suave ×0.28 y 6 soles de 4 puntas con su núcleo
-			blanco-violeta. El conducto onírico: todo fundido, como mirar
-			el rayo a través de un velo.
-			Y es EL HAZ DE LA IRA DE UN SER EXTERIOR: el ataque del
-			despertar 50 del grimorio eterno — el círculo del escuadrón,
-			la bruma blanco-morada, los círculos rúnicos y EL HAZ.
-			'''
 	}
 
 	JuicioDosSoles: {
@@ -4585,8 +4550,8 @@ Projectiles: {
 	// DevoracionEterna.DisplayName: Devoracion Eterna
 	// IraSerExteriorCeremoniaProjectile.DisplayName: Ira Ser Exterior Ceremonia Projectile
 	// LaUltimaPalabraProjectile.DisplayName: La Ultima Palabra Projectile
-	// RayoConcentradoDosProjectile.DisplayName: Rayo Concentrado Dos Projectile
-	// RayosPruebaProjectile.DisplayName: Rayos Prueba Projectile
+	HazDeEfectosProjectile.DisplayName: Ira de un Ser Exterior
+	HazHostilDeEfectosProjectile.DisplayName: Ira de un Ser Exterior
 	// PalabraCortadaProjectile.DisplayName: Palabra Cortada Projectile
 	// PortalTrioProjectile.DisplayName: Portal Trio Projectile
 	// TrioRescoldoProjectile.DisplayName: Trio Rescoldo Projectile
@@ -4656,7 +4621,6 @@ Projectiles: {
 	SolNebularSelladoProjectile.DisplayName: Sol Nebular Sellado
 	TelegrafoSelladoProjectile.DisplayName: Telégrafo Sellado
 	TormentaSolarSelladoProjectile.DisplayName: Tormenta Solar del Sellado
-	// RayoConcentradoDelDiosProjectile.DisplayName: Rayo Concentrado Del Dios Projectile
 	// SombraEspiralGuardianProjectile.DisplayName: Sombra Espiral Guardian Projectile
 	// ProyectilDivinoProjectile.DisplayName: Proyectil Divino Projectile
 	// TentaculoSelladoProjectile.DisplayName: Tentaculo Sellado Projectile

@@ -84,36 +84,6 @@ namespace AethonMod.Content.Weapons
         public override void AddRecipes() { CreateRecipe().AddIngredient(ItemID.Wood, 5).Register(); }
     }
 
-    // === PROJ BEAM (funciona) ===
-    public class ProjBeam : ModItem
-    {
-        public override void SetStaticDefaults() { }
-        public override void SetDefaults()
-        {
-            Item.damage = 10; Item.DamageType = DamageClass.Generic;
-            Item.width = 28; Item.height = 30;
-            Item.useTime = 20; Item.useAnimation = 20;
-            Item.useStyle = ItemUseStyleID.HoldUp;
-            Item.autoReuse = true; Item.shoot = 931; Item.shootSpeed = 12f;
-            Item.mana = 0; Item.noMelee = true;
-            Item.rare = ItemRarityID.Quest; Item.UseSound = SoundID.Item8;
-        }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
-        {
-            // v6.50.2 — FIX (ai[] post-spawn no viaja): como TestMagicRing —
-            // el flag 4001 viaja como ai1 del spawn.
-            Projectile.NewProjectile(source, position, velocity, type, damage, knockback,
-                player.whoAmI, 0f, 4001f);
-            return false;
-        }
-        public override void ModifyTooltips(List<TooltipLine> tooltips)
-        {
-            tooltips.Add(new TooltipLine(Mod, "T", "[c/00FFFF:═══ PROJ BEAM ═══]"));
-            tooltips.Add(new TooltipLine(Mod, "D", "[c/B388FF:Rayo de energía con lens flare y bloom]"));
-        }
-        public override void AddRecipes() { CreateRecipe().AddIngredient(ItemID.Wood, 5).Register(); }
-    }
-
     // === TEST MAGIC RING V2 (funciona) ===
     public class TestMagicRingV2 : ModItem
     {

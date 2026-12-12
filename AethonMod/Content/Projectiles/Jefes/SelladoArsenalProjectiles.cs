@@ -330,7 +330,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
 
         /// <summary>EL RAYO CONCENTRADO DEL SELLO (N7b — la firma de la
-        /// casa copiada del RayoConcentradoDos): núcleo blanco + halo
+        /// casa, nacida del antiguo Rayo Concentrado 2): núcleo blanco + halo
         /// dorado + bordes que CHISPEAN con quads jitterados a lo largo
         /// de la línea (Hash01 determinista), ancho que PULSA
         /// (anchoNominal ± 8 px). Origen y fin EXACTOS. Dibuja directo
@@ -2074,7 +2074,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  DE 7 PUNTAS en la fase del rayo (la estrella del sello, quads),
     //  3 TRENZAS de bruma detrás (BrumaFX, deterministas) y al MORIR se
     //  cierra y se deshace en bruma. EL RAYO (la receta del arma de
-    //  verdad — RayoConcentradoDosProjectile): FASE CARGA 36 t (la
+    //  verdad — el PerfilDeHaz de la librería de haces): FASE CARGA 36 t (la
     //  retícula + el PUNTO DE CONVERGENCIA que crece en la pupila —
     //  quads que se acortan hacia el centro, sonido Sellado_Rayo), FASE
     //  RAYO 20 t (RayoConcentradoSellado: núcleo blanco + halo dorado +
@@ -2236,7 +2236,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // === 1. LA RETÍCULA GIRATORIA (la carga) + EL PUNTO DE
             //     CONVERGENCIA: las líneas de carga SE ACORTAN hacia el
             //     centro a medida que carga (quads que convergen — la
-            //     firma del RayoConcentradoDos) ===
+            //     firma del antiguo Rayo Concentrado 2) ===
             VFXCore.Begin();
             if (fase == 0)
             {

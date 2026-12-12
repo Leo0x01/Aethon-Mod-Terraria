@@ -523,10 +523,10 @@ namespace AethonMod.Content.NPCs
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
                 // v6.211 — LA SENTENCIA DEL UMBRAL (la carta: «que si o si
-                // lance uno siempre al cambiar cada fase»): EL RAYO
-                // CONCENTRADO DEL DIOS — la MISMA animación del grimorio
-                // del eterno (RayoConcentradoDelDiosProjectile.Spawn: el
-                // mismo encuadre a la percusión de la partida) disparado
+                // lance uno siempre al cambiar cada fase»): LA IRA DE UN
+                // SER EXTERIOR — la MISMA animación del grimorio del
+                // eterno (IraDelJefe.Disparar: el mismo encuadre a la
+                // percusión de la partida) disparado
                 // por el CUERPO del dios en cada cambio de fase. Primero
                 // el cine y el aviso; el rayo sale cuando el REPOSO del
                 // cine termina (paso 30 — véase PasoReposo).
@@ -545,9 +545,10 @@ namespace AethonMod.Content.NPCs
         /// cada cambio de fase (la carta: «que si o si lance uno siempre al
         /// cambiar cada fase, y la animacion debe ser la misma que se usa en
         /// el grimorio del eterno para el rayo concentrado»). LA MISMA
-        /// animación: el mismo proyectil y el mismo Spawn del grimorio
-        /// (RayoConcentradoDelDiosProjectile.Spawn — el RC2 de verdad con SU
-        /// shader, SU corona rúnica, SUS soles y SU encuadre a la percusión),
+        /// animación: el mismo haz y el mismo perfil del grimorio
+        /// (IraDelJefe.Disparar desde la v6.222 — la Ira de un Ser Exterior
+        /// con SU shader, SU corona rúnica, SUS soles y SU encuadre a la
+        /// percusión),
         /// con la boca en el CUERPO del dios y la mira en la presa.</summary>
         private void FirmarLaSentenciaDelUmbral(Player presa)
         {
@@ -569,7 +570,7 @@ namespace AethonMod.Content.NPCs
                 {
                     // el daño de la sentencia crece con la fase (1,25 × 1,35^fase)
                     float mod = faseSentencia >= 3 ? 1.35f * 1.45f : 1.35f;
-                    Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
+                    VFX.IraDelJefe.Disparar(NPC, NPC, NPC.Center,
                         DañoDivino(mod), (int)NPC.ai[1]);
                     AnotarRC2();
                     SonarJefe("Sellado_Presagio", 1.0f);
@@ -1656,8 +1657,8 @@ namespace AethonMod.Content.NPCs
         //    del eterno, que a partir de la fase 2 lanze de forma aleatorio
         //    un rayo concentrado el jefe se quedaria detenido lanzando el
         //    rayo y eso le daria oportunidad al jugador de esquivar».
-        //    EL RAYO DE VERDAD: RayoConcentradoDelDiosProjectile — el RC2
-        //    del Grimorio del Eterno (mismo shader de plasma, misma corona
+        //    EL RAYO DE VERDAD: IraDelJefe.Disparar — la Ira de un Ser
+        //    Exterior del Grimorio del Eterno (mismo shader, misma corona
         //    rúnica, mismos soles) disparado por EL PROPIO DIOS: la boca
         //    viaja con su cuerpo y la mira es la presa. El dios queda
         //    DETENIDO los ~9 s de la sentencia (carga encuadrada al golpe
@@ -1698,7 +1699,7 @@ namespace AethonMod.Content.NPCs
                 else
                 {
                     // ══ EL RC2 DEL GRIMORIO, DISPARADO POR EL DIOS ══
-                    Sello.RayoConcentradoDelDiosProjectile.Spawn(NPC, NPC, NPC.Center,
+                    VFX.IraDelJefe.Disparar(NPC, NPC, NPC.Center,
                         DañoDivino(1.35f), (int)NPC.ai[1]);
                     AnotarRC2();
                     SonarJefe("Sellado_Rugido", 0.8f, pitch: -0.2f);

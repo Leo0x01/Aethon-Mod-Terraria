@@ -49,7 +49,6 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<Items.SeerOrb>(), 1));
             l.Add((ModContent.ItemType<Weapons.TestMagicRing>(), 1));
             l.Add((ModContent.ItemType<Weapons.TestSparkle>(), 1));
-            l.Add((ModContent.ItemType<Weapons.ProjBeam>(), 1));
             l.Add((ModContent.ItemType<Weapons.TestMagicRingV2>(), 1));
             // v6.50.76 — EL PRISMA DE PAISAJES FUE RETIRADO: era el tester
             // de CieloLib (la librería del fondo eliminada — la que rompía
@@ -958,18 +957,15 @@ namespace AethonMod.Content.Items.Bolsas
 
         protected override Color ColorFiesta => new Color(255, 214, 120);
 
-        protected override string Nota => "Los ataques definitivos: el RC2, El Sueño y El Renglón Final";
+        protected override string Nota => "Los ataques definitivos: El Renglón Final y la Ira de un Ser Exterior (en la Bolsa de las Armas de Efectos)";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
             return new List<(int, int)>
             {
-                (ModContent.ItemType<RayoConcentradoDos>(), 1),
-                // v6.59 — LA COPIA GANADORA: los rayos de prueba A y B
-                // murieron con la elección («me quedare con rayo de prueba
-                // C el sueño, el resto los puedes borrar»); C — EL SUEÑO —
-                // es LA definitiva (y el haz de la Ira de un Ser Exterior).
-                (ModContent.ItemType<RayoPruebaC>(), 1),
+                // v6.222 — El Rayo Concentrado 2 y Rayo de Prueba C — El Sueño
+                // se retiraron: el haz de la casa es LA IRA DE UN SER
+                // EXTERIOR, que vive en la Bolsa de las Armas de Efectos.
                 // v6.93 — EL RENGLÓN FINAL: la primera definitiva de Efectos.Haces
                 // (la citación → el renglón que gira → el punto final).
                 (ModContent.ItemType<RenglonFinal>(), 1)

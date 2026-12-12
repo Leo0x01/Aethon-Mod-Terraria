@@ -6,6 +6,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.Effects.Bruma;
 using AethonMod.Content.VFX;
+using AethonMod.Content.Projectiles.Libreria;
 
 namespace AethonMod.Content.Projectiles.Definitivas
 {
@@ -49,8 +50,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             _edad++;
             int idx = (int)Projectile.localAI[0];
             Projectile haz = idx >= 0 && idx < Main.maxProjectiles ? Main.projectile[idx] : null;
-            bool vivo = haz != null && haz.active
-                        && haz.type == ModContent.ProjectileType<RayosPruebaProjectile>();
+            bool vivo = haz != null && haz.active && haz.ModProjectile is HazDeLaLibreria;
             if (vivo)
             {
                 Projectile.Center = haz.Center;   // el centro del círculo de los minions

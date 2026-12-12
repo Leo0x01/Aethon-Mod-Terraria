@@ -116,7 +116,7 @@ namespace AethonMod.Content.NPCs
                             dios.ModNPC as global::AethonMod.Content.NPCs.AethonSellado;
                         if (sellado == null || !sellado.RC2RecienNacido)
                         {
-                            Projectiles.Jefes.RayoConcentradoDelDiosProjectile.Spawn(
+                            VFX.IraDelJefe.Disparar(
                                 dios, NPC, NPC.Center, (int)(dios.damage * 1.30f),
                                 (int)dios.ai[1]);   // el reloj del dios viaja en ai[1] (RelojCoreo)
                             if (sellado != null) sellado.AnotarRC2();

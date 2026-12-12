@@ -1,0 +1,802 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.Graphics;
+using Terraria.ID;
+using Terraria.ModLoader;
+using AethonMod.Content.Effects.Bruma;
+
+namespace AethonMod.Content.VFX
+{
+    public static partial class Efectos
+    {
+        /// <summary>
+        /// Efectos.Conducto — v6.222 — EL MOTOR ÚNICO DE LOS HACES.
+        ///
+        /// LA LETRA: «combínalas, modifícalas o edítalas para hacerlas mejor y
+        /// convertirla en una única librería la cual será usada para crear
+        /// todas las estelas y haces del mod, incluyendo el ataque Ira de un
+        /// Ser Exterior».
+        ///
+        /// Antes de esta versión el haz de la Ira vivía dentro del proyectil
+        /// de un arma de prueba que ya se retiró, el haz del jefe era otro
+        /// proyectil distinto y cada uno traía
+        /// SU pila de capas. AHORA hay UN solo motor: este. Cualquier haz del
+        /// mod es un <see cref="Trazo"/> (dónde nace, hacia dónde mira, su
+        /// polilínea y su reloj) vestido con un <see cref="PerfilDeHaz"/> (la
+        /// luz y los efectos). El grimorio del eterno, el jefe Aethon Sellado y
+        /// todas las armas de haz dibujan POR AQUÍ.
+        ///
+        /// LA PILA DE CAPAS (la de la Ira, intacta): la MISMA polilínea de
+        /// 1500 puntos se dibuja siete veces, de atrás hacia adelante —
+        /// bruma, resplandor, segundo resplandor, cuerpo (el shader de plasma
+        /// o su respaldo), alma, núcleo y velo de perlin. Las capas de luz van
+        /// con el shader de sprites de siempre (presente en cualquier
+        /// tarjeta): los bordes se funden en curva, sin esquinas.
+        ///
+        /// LOS EFECTOS NUEVOS (v6.222): relámpagos que trepan por el conducto
+        /// (Efectos.Cintas), anillos de onda que viajan por el haz, soles de
+        /// cuatro puntas que corren por sus márgenes y polvo que suelta el
+        /// plasma. Se encienden y se apagan desde el perfil: un haz con
+        /// relámpagos y un haz sin ellos usan el mismo motor.
+        ///
+        /// EL CONTRATO DEL LOTE: <see cref="Dibujar"/> entra y sale con el lote
+        /// de vanilla ABIERTO (lo llama el sistema «el haz sobre el mundo»,
+        /// después de todo el mundo y antes de la interfaz). El motor guarda
+        /// el estado del frame en campos estáticos que leen los delegados de
+        /// cada capa: no es reentrante (no se dibuja un haz dentro de otro).
+        /// </summary>
+        public static partial class Conducto
+        {
+            /// <summary>Los puntos de la polilínea que alimenta todas las capas.</summary>
+            public const int Puntos = 1500;
+
+            /// <summary>Los tramos en que se mide la colisión (1500 / 200).</summary>
+            private const int Divisiones = 200;
+
+            private static readonly Vector2[] _puntos = new Vector2[Puntos];
+            private static readonly float[] _rotas = new float[Puntos];
+            private static readonly VertexStrip _strip = new VertexStrip();
+            private static readonly Vector2[] _arco = new Vector2[28];
+            private static float[] _acumulado = new float[128];
+            private static Texture2D _perlin;
+            private static Effect _shader;
+            private static bool _shaderFallo;
+
+            // ── EL CATÁLOGO DE CONDUCTAS ─────────────────────────────────────
+            // Una conducta es lo que el haz HACE (dónde vive su boca, a quién
+            // mira); un perfil es cómo LUCE. Las conductas se registran una
+            // vez al cargar el mod y viajan en ai[1] como un número.
+            private static readonly List<ConductaDeHaz> _modelos = new List<ConductaDeHaz>();
+            private static readonly Dictionary<Type, int> _ids = new Dictionary<Type, int>();
+
+            // ── EL ESTADO DEL FRAME (lo leen los delegados de las capas) ────
+            private static PerfilDeHaz _perfil;
+            private static float _tiempo;
+            private static float _reloj;
+            private static float _tamaño;
+            private static float _activo;
+            private static float _fin;
+            private static float _kCapa;
+            private static bool _preparado;
+
+            /// <summary>Registra una conducta y devuelve su número. Registrar
+            /// dos veces la misma clase no la duplica.</summary>
+            public static int Registrar(ConductaDeHaz modelo)
+            {
+                if (modelo == null) return -1;
+                Type tipo = modelo.GetType();
+                if (_ids.TryGetValue(tipo, out int ya)) return ya;
+                _ids[tipo] = _modelos.Count;
+                _modelos.Add(modelo);
+                return _modelos.Count - 1;
+            }
+
+            /// <summary>El número de una conducta registrada (−1 si no lo está).</summary>
+            public static int NumeroDe(Type tipo)
+                => tipo != null && _ids.TryGetValue(tipo, out int id) ? id : -1;
+
+            /// <summary>El número de una conducta registrada (−1 si no lo está).</summary>
+            public static int NumeroDe<T>() where T : ConductaDeHaz => NumeroDe(typeof(T));
+
+            /// <summary>La conducta de un número, recién creada para un haz.</summary>
+            public static ConductaDeHaz Crear(int numero)
+            {
+                if (numero < 0 || numero >= _modelos.Count) return null;
+                return (ConductaDeHaz)Activator.CreateInstance(_modelos[numero].GetType());
+            }
+
+            /// <summary>La plantilla de una conducta (solo lectura: su perfil
+            /// y sus tiempos).</summary>
+            public static ConductaDeHaz Plantilla(int numero)
+                => numero >= 0 && numero < _modelos.Count ? _modelos[numero] : null;
+
+            /// <summary>Cuántas conductas hay registradas.</summary>
+            public static int Registradas => _modelos.Count;
+
+            /// <summary>Vacía el catálogo (al descargar el mod).</summary>
+            public static void Vaciar()
+            {
+                _modelos.Clear();
+                _ids.Clear();
+            }
+
+            // ── EL RUIDO PERLIN DEL VELO ─────────────────────────────────────
+            /// <summary>EL VELO DE PERLIN (256², gris, horneado una sola vez):
+            /// el Perlin de gradiente de la casa × el perfil vertical de la
+            /// rampa, para que nazca y muera en negro en los mismos límites del
+            /// cuerpo.</summary>
+            public static Texture2D VeloDePerlin
+            {
+                get
+                {
+                    if (_perlin != null && !_perlin.IsDisposed) return _perlin;
+                    if (Main.dedServ) return null;
+                    const int Lado = 256;
+                    var datos = new Color[Lado * Lado];
+                    for (int y = 0; y < Lado; y++)
+                    {
+                        float v = y / (float)(Lado - 1);
+                        float dv = v - 0.5f;
+                        float perfil = MathF.Exp(-(dv * dv) / (2f * 0.122f * 0.122f));
+                        for (int x = 0; x < Lado; x++)
+                        {
+                            float n = BrumaNoise.WarpedFbm(x * 0.045f, y * 0.045f, 1701, 3f, 5);
+                            byte g = (byte)(MathHelper.Clamp((0.30f + n * 0.40f) * perfil, 0f, 1f) * 255f);
+                            datos[y * Lado + x] = new Color(g, g, g, 255);
+                        }
+                    }
+                    _perlin = new Texture2D(Main.graphics.GraphicsDevice, Lado, Lado);
+                    _perlin.SetData(datos);
+                    return _perlin;
+                }
+            }
+
+            private static Effect ShaderDelCuerpo()
+            {
+                if (_shaderFallo) return null;
+                if (_shader != null && !_shader.IsDisposed) return _shader;
+                try
+                {
+                    _shader = ModContent.Request<Effect>(
+                        "AethonMod/Content/Effects/Shaders/HazConcentradoShader",
+                        ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+                    return _shader;
+                }
+                catch
+                {
+                    _shaderFallo = true;
+                    return null;
+                }
+            }
+
+            // ── LA GEOMETRÍA ─────────────────────────────────────────────────
+            /// <summary>El ancho del conducto en un punto: arranque · tope ·
+            /// aguja · cierre · tamaño · 3500 · respiración. Es LA MISMA
+            /// función que dibuja las capas y la que mide la colisión: si lo
+            /// ves, te pega.</summary>
+            /// <param name="fin">El tick en que el conductor termina de disparar
+            /// (carga + láser): a partir de ahí se estrangula antes de apagarse.</param>
+            public static float AnchoDe(PerfilDeHaz perfil, float progreso, float tiempo,
+                float tamaño, float fin)
+            {
+                float arranque = MathF.Pow(MathF.Max(0f, progreso), 0.8f);
+                float tope = MathF.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progreso, true));
+                float aguja = MathHelper.Lerp(1f, perfil.Aguja,
+                    MathF.Pow(Utils.GetLerpValue(0.84f, 1f, progreso, true), 1.35f));
+                // LA ESTRANGULACIÓN FINAL: el conducto colapsa a una aguja
+                // antes de apagarse — el haz se cierra como una boca y muere.
+                float cierre01 = Utils.GetLerpValue(fin, fin + 45f, tiempo, true);
+                float cierre = MathHelper.Lerp(1f, 0.07f, cierre01 * cierre01);
+                return arranque * tope * aguja * cierre * MathF.Max(0f, tamaño) * 3500f * perfil.Ancho
+                    * (1.1f + MathF.Cos(tiempo) * (0.08f - progreso * 0.06f));
+            }
+
+            /// <summary>LA COLA QUE SE DISUELVE: el último 22 % del conducto
+            /// se funde hasta perderse (pleno hasta el 78 %, nada en la punta).</summary>
+            public static float ColaSuave(float progreso)
+            {
+                if (progreso <= 0.78f) return 1f;
+                float t = Utils.GetLerpValue(0.78f, 1f, progreso, true);
+                return 1f - (float)Math.Pow(t, 1.7);
+            }
+
+            /// <summary>La actividad del conducto: 0 mientras carga, 1 mientras
+            /// dispara y un fundido suave durante el minuto de ticks siguiente.</summary>
+            public static float Actividad(float tiempo, float carga, float laser)
+                => Utils.GetLerpValue(carga - 30f, carga + 70f, tiempo, true)
+                    * Utils.GetLerpValue(carga + laser + 60f, carga + laser, tiempo, true);
+
+            /// <summary>Llena la polilínea del frame: recta desde la boca o el
+            /// camino propio del haz, remuestreado por longitud.</summary>
+            private static void Preparar(Trazo trazo)
+            {
+                _activo = Actividad(trazo.Tiempo, trazo.Carga, trazo.Laser);
+                if (trazo.Camino == null || trazo.Camino.Length < 2)
+                {
+                    float largo = trazo.Perfil.Largo * (0.5f + _activo * 0.5f);
+                    for (int i = 0; i < Puntos; i++)
+                    {
+                        _puntos[i] = trazo.Boca + new Vector2(largo * (i / (float)Puntos), 0f)
+                            .RotatedBy(trazo.Rumbo);
+                        _rotas[i] = trazo.Rumbo;
+                    }
+                }
+                else
+                {
+                    Remuestrear(trazo.Camino);
+                }
+                _preparado = true;
+            }
+
+            private static void Remuestrear(Vector2[] camino)
+            {
+                if (_acumulado.Length < camino.Length) _acumulado = new float[camino.Length];
+                _acumulado[0] = 0f;
+                for (int i = 1; i < camino.Length; i++)
+                    _acumulado[i] = _acumulado[i - 1] + Vector2.Distance(camino[i - 1], camino[i]);
+                float total = _acumulado[camino.Length - 1];
+                if (total < 1f)
+                {
+                    Vector2 fin = camino[camino.Length - 1];
+                    for (int i = 0; i < Puntos; i++) { _puntos[i] = fin; _rotas[i] = 0f; }
+                    return;
+                }
+                int k = 1;
+                for (int i = 0; i < Puntos; i++)
+                {
+                    float objetivo = total * i / (Puntos - 1);
+                    while (k < camino.Length - 1 && _acumulado[k] < objetivo) k++;
+                    float tramo = _acumulado[k] - _acumulado[k - 1];
+                    float f = tramo > 0.001f
+                        ? MathHelper.Clamp((objetivo - _acumulado[k - 1]) / tramo, 0f, 1f) : 0f;
+                    _puntos[i] = Vector2.Lerp(camino[k - 1], camino[k], f);
+                    if (i > 0) _rotas[i] = (_puntos[i] - _puntos[i - 1]).ToRotation();
+                }
+                _rotas[0] = _rotas[1];
+            }
+
+            /// <summary>LA COLISIÓN POR SILUETA: el objetivo toca el haz si
+            /// algún tramo del conducto pasa a menos de su ancho real (más el
+            /// radio del objetivo). Mide contra la MISMA polilínea que se
+            /// dibuja: no hay caja central que golpee donde el ojo no ve luz.</summary>
+            public static bool Toca(Trazo trazo, Vector2 centro, float radio, float crece)
+            {
+                Preparar(trazo);
+                int paso = Puntos / Divisiones;
+                for (int i = 0; i + paso < Puntos; i += paso)
+                {
+                    Vector2 a = _puntos[i];
+                    Vector2 tramo = _puntos[i + paso] - a;
+                    float largo2 = tramo.LengthSquared();
+                    float u = largo2 > 0.0001f
+                        ? MathHelper.Clamp(Vector2.Dot(centro - a, tramo) / largo2, 0f, 1f) : 0f;
+                    float distancia = Vector2.Distance(centro, a + tramo * u);
+                    float semi = AnchoDe(trazo.Perfil, (i + u * paso) / (float)Puntos,
+                        trazo.Tiempo, trazo.TamañoReal, trazo.Carga + trazo.Laser)
+                        * MathF.Max(crece, 0.02f);
+                    if (distancia <= semi + radio) return true;
+                }
+                return false;
+            }
+
+            /// <summary>Un punto del conducto en la fracción «u» (0 = boca,
+            /// 1 = punta), en coordenadas de mundo.</summary>
+            public static Vector2 PuntoEn(Trazo trazo, float u)
+            {
+                Preparar(trazo);
+                return _puntos[(int)(MathHelper.Clamp(u, 0f, 1f) * (Puntos - 1))];
+            }
+
+            /// <summary>EL POLVO DEL CONDUCTO: siembra brasas a lo largo del
+            /// haz, dentro de su ancho real, con el color que viaja por la
+            /// paleta en ese punto. Lo llama la IA del proyectil (nunca el
+            /// dibujo: el polvo nace en el turno de actualización).</summary>
+            public static void SembrarPolvo(Trazo trazo, int tipo, int cantidad, float empuje)
+            {
+                if (Main.dedServ || tipo <= 0 || cantidad <= 0) return;
+                Preparar(trazo);
+                PerfilDeHaz perfil = trazo.Perfil;
+                float fin = trazo.Carga + trazo.Laser;
+                for (int i = 0; i < cantidad; i++)
+                {
+                    float u = Main.rand.NextFloat() * 0.82f;
+                    int idx = (int)(u * (Puntos - 1));
+                    Vector2 eje = _rotas[idx].ToRotationVector2();
+                    Vector2 perp = eje.RotatedBy(MathHelper.PiOver2);
+                    float semi = MathF.Min(AnchoDe(perfil, u, trazo.Tiempo, trazo.TamañoReal, fin), 220f);
+                    Vector2 pos = _puntos[idx] + perp * (semi * Main.rand.NextFloat(-0.9f, 0.9f));
+                    Vector2 velocidad = perp * Main.rand.NextFloat(-1f, 1f) * empuje - eje * 0.3f;
+                    Dust.NewDustPerfect(pos, tipo, velocidad, 0,
+                        perfil.ColorEn(trazo.Reloj - u * perfil.Ciclo), Main.rand.NextFloat(0.5f, 1.1f));
+                }
+            }
+
+            // ── EL DIBUJO ────────────────────────────────────────────────────
+            /// <summary>EL DIBUJO COMPLETO DE UN HAZ: la boca (soles de carga,
+            /// bruma, corona y aros) y la pila de capas del conducto, con los
+            /// efectos del perfil. Entra y sale con el lote de vanilla abierto.</summary>
+            public static void Dibujar(Trazo trazo)
+            {
+                if (Main.dedServ || trazo == null || trazo.Perfil == null) return;
+                PerfilDeHaz perfil = trazo.Perfil;
+                Texture2D rampa = Recursos.TexRampa;
+                Texture2D anillo = VFXCore.Ring;
+                if (rampa == null || anillo == null) return;
+
+                float carga = trazo.Carga, laser = trazo.Laser, tiempo = trazo.Tiempo;
+                _perfil = perfil;
+                _tiempo = tiempo;
+                _reloj = trazo.Reloj;
+                _tamaño = trazo.TamañoReal;
+                _fin = carga + laser;
+                _preparado = false;
+                if (tiempo >= carga - 20f) Preparar(trazo);
+
+                float encendido = Utils.GetLerpValue(MathF.Min(50f, carga), carga, tiempo, true)
+                    * Utils.GetLerpValue(carga + laser + 50f, carga + laser + 20f, tiempo, true);
+                Vector2 boca = trazo.Boca - Main.screenPosition;
+                bool disparando = tiempo >= carga && tiempo < carga + laser;
+
+                // (1) LA BRUMA QUE CAE A LA BOCA (la Ira): nace en el círculo
+                //     del escuadrón y se entrega al punto de nacimiento.
+                if (perfil.BrumaDeBoca && trazo.BrumaDeBoca && disparando)
+                    DibujarBrumaDeBoca(trazo, boca);
+
+                // (2) LA BOCA: soles de carga, soles que corren por el haz y
+                //     la esfera del nacimiento (el lote aditivo de la casa).
+                VFXCore.CerrarLoteSiAbierto();
+                VFXCore.Begin();
+                try
+                {
+                    if (perfil.SolesDeCarga && tiempo < carga)
+                        Soles.SolesRunicosCarga(trazo.Boca,
+                            Utils.GetLerpValue(MathF.Min(20f, carga * 0.1f), carga, tiempo, true),
+                            Main.GlobalTimeWrappedHourly,
+                            radioLejos: perfil.RadioDeCarga, radioVar: perfil.RadioDeCarga * 0.625f,
+                            corazon: 0.5f, colorCorazon: perfil.Corazon);
+                    if (perfil.SolesConducto && disparando && _preparado) SolesDelConducto(perfil);
+                    if (perfil.EsferaDeNacimiento && disparando) EsferaDelNacimiento(trazo.Boca, carga, laser, tiempo);
+                }
+                catch (Exception ex)
+                {
+                    global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto", ex);
+                    VFXCore.CerrarLoteSiAbierto();
+                }
+                VFXCore.FlushAdditive();
+                VFXCore.ReabrirLoteVanilla();
+
+                // (3) LA CORONA RÚNICA Y LOS AROS
+                {
+                    float numP = MathF.Pow(MathHelper.Clamp(encendido, 0f, 1f), 0.8f);
+                    float respira = 1f + 0.04f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5.1f);
+                    float rCorona = MathHelper.Lerp(70f, 26f, numP) * respira;
+                    if (perfil.Corona)
+                    {
+                        try
+                        {
+                            OrbitaLib.AbrirAdditive();
+                            OrbitaLib.CoronaConjuro(boca, rCorona, Main.GlobalTimeWrappedHourly,
+                                alphaMul: 0.55f + 0.45f * encendido, glyphMul: 1.8f,
+                                blanco: Color.Lerp(perfil.ColorEn(trazo.Reloj + 6f), new Color(255, 246, 255), 0.58f),
+                                dorado: perfil.ColorEn(trazo.Reloj + 18f),
+                                violeta: perfil.ColorEn(trazo.Reloj + 30f));
+                            OrbitaLib.CerrarBatch();
+                        }
+                        catch (Exception ex)
+                        {
+                            global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto", ex);
+                            VFXCore.CerrarLoteSiAbierto();
+                        }
+                        VFXCore.ReabrirLoteVanilla();
+                    }
+                    if (perfil.Anillos)
+                    {
+                        Vector2 tamAnillo = VFXCore.RingQuadSize(rCorona);
+                        Main.EntitySpriteDraw(anillo, boca, null,
+                            Recursos.Alfa(perfil.ColorEn(trazo.Reloj + 6f), 0.80f * encendido),
+                            Main.GlobalTimeWrappedHourly * 0.7f, anillo.Size() * 0.5f, tamAnillo,
+                            SpriteEffects.None, 0f);
+                        Vector2 tamAnillo2 = VFXCore.RingQuadSize(rCorona * 1.38f);
+                        Main.EntitySpriteDraw(anillo, boca, null,
+                            Recursos.Alfa(perfil.ColorEn(trazo.Reloj + 18f), 0.50f * encendido),
+                            -Main.GlobalTimeWrappedHourly * 0.5f + 2.1f, anillo.Size() * 0.5f, tamAnillo2,
+                            SpriteEffects.None, 0f);
+                    }
+                }
+
+                // (4) LA PILA DE CAPAS DEL CONDUCTO
+                if (_preparado)
+                {
+                    GraphicsDevice gd = Main.graphics.GraphicsDevice;
+                    Texture2D carne = Recursos.TexRuido;
+                    Texture2D bits = Recursos.TexBits;
+                    Texture2D segunda = Recursos.TexRemolino;
+                    bool conShader = perfil.CuerpoConShader && carne != null && bits != null && segunda != null;
+                    Effect shader = conShader ? ShaderDelCuerpo() : null;
+                    VFXCore.CerrarLoteSiAbierto();
+                    gd.BlendState = BlendState.Additive;
+                    try
+                    {
+                        CapaRampa(gd, rampa, perfil.GrosorBruma, perfil.AlfaBruma, ColorBruma);
+                        CapaRampa(gd, rampa, perfil.GrosorResplandor, perfil.AlfaResplandor, ColorResplandor);
+                        CapaRampa(gd, rampa, perfil.GrosorResplandor2, perfil.AlfaResplandor2, ColorResplandor2);
+                        if (shader != null)
+                        {
+                            // EL CUERPO — el plasma que hierve (el shader, intacto).
+                            shader.Parameters["uTransformMatrix"].SetValue(Main.GameViewMatrix.NormalizedTransformationmatrix);
+                            shader.Parameters["uTexturaCarne"].SetValue(carne);
+                            shader.Parameters["uTexturaSegunda"].SetValue(segunda);
+                            shader.Parameters["uTexturaRampa"].SetValue(rampa);
+                            shader.Parameters["uTexturaBits"].SetValue(bits);
+                            shader.Parameters["uTime"].SetValue(-trazo.Reloj * 0.025f);
+                            shader.Parameters["uEscalaV"].SetValue(MathHelper.Clamp(_tamaño, 0.18f, 1f));
+                            shader.CurrentTechnique.Passes[0].Apply();
+                            _strip.PrepareStripWithProceduralPadding(_puntos, _rotas, ColorDelCuerpo, AnchoDelCuerpo,
+                                -Main.screenPosition, true);
+                            _strip.DrawTrail();
+                            Main.pixelShader.CurrentTechnique.Passes[0].Apply();
+                        }
+                        else
+                        {
+                            // EL CUERPO DE RESPALDO: la carne de plasma por el
+                            // shader de siempre (la pila se ve igual sin .fx).
+                            CapaRampa(gd, carne ?? rampa, 1f, 1f, ColorDelRespaldo);
+                        }
+                        CapaRampa(gd, rampa, perfil.GrosorAlma, perfil.AlfaAlma, ColorAlma);
+                        CapaRampa(gd, rampa, perfil.GrosorNucleo, perfil.AlfaNucleo, ColorNucleo);
+                        if (perfil.GrosorPerlin > 0f && perfil.AlfaPerlin > 0f)
+                            CapaRampa(gd, VeloDePerlin, perfil.GrosorPerlin, perfil.AlfaPerlin, ColorPerlin);
+                    }
+                    catch (Exception ex)
+                    {
+                        global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto", ex);
+                    }
+                    finally
+                    {
+                        gd.BlendState = BlendState.AlphaBlend;
+                        VFXCore.RestaurarLoteVanilla();
+                    }
+
+                    // (5) LOS EFECTOS DEL PERFIL: relámpagos y anillos de onda.
+                    try
+                    {
+                        if (perfil.Relampagos > 0 && _activo > 0.1f) RelampagosDelConducto(perfil);
+                        if (perfil.Ondas > 0f && _activo > 0.05f) OndasDelConducto(trazo, perfil, anillo);
+                    }
+                    catch (Exception ex)
+                    {
+                        global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto", ex);
+                        VFXCore.RestaurarLoteVanilla();
+                    }
+                }
+
+                VFXCore.RestaurarLoteVanilla();
+            }
+
+            /// <summary>LA BRUMA DE LA IRA: la cuna que viste los círculos, el
+            /// velo del lanzamiento, la cinta continua que cae a la boca y la
+            /// fuente que exhala el nacimiento.</summary>
+            private static void DibujarBrumaDeBoca(Trazo trazo, Vector2 boca)
+            {
+                PerfilDeHaz perfil = trazo.Perfil;
+                float carga = trazo.Carga, laser = trazo.Laser, tiempo = trazo.Tiempo;
+                float rCorona = 26f * (1f + 0.04f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5.1f));
+                // El techo lo pone el anillo íntimo de la corona; si el
+                // escuadrón aprieta más, su círculo manda (nada asoma).
+                float techo = 0.94f * 2.02f * rCorona;
+                if (trazo.RadioDelCirculo > 0f)
+                    techo = MathF.Min(techo, MathF.Max(40f, trazo.RadioDelCirculo) * 0.94f);
+                float anillo = techo;
+                Vector2 centro = trazo.RadioDelCirculo > 0f
+                    ? trazo.CentroDelCirculo - Main.screenPosition : boca;
+                float aliento = Utils.GetLerpValue(carga, carga + 20f, tiempo, true)
+                    * Utils.GetLerpValue(carga + laser, carga + laser - 90f, tiempo, true);
+                float tCol = Utils.GetLerpValue(carga, carga + 48f, tiempo, true);
+                bool naciendo = tiempo < carga + 48f;
+                float tVelo = Utils.GetLerpValue(carga, carga + 55f, tiempo, true);
+                float reloj = Main.GlobalTimeWrappedHourly;
+                try
+                {
+                    VFXCore.CerrarLoteSiAbierto();
+                    BrumaFX.BeginMass();
+                    BrumaFX.Cloud(boca, anillo * 0.92f, perfil.BrumaClara, 77, reloj * 0.8f,
+                        puffs: 7, alpha: 0.30f * aliento);
+                    BrumaFX.Cloud(boca, anillo * 0.55f, perfil.BrumaBlanca, 83, reloj * 1.1f,
+                        puffs: 4, alpha: 0.24f * aliento);
+                    if (tVelo < 1f)
+                    {
+                        float retirada = 1f - tVelo;
+                        BrumaFX.Cloud(boca, MathHelper.Lerp(anillo * 0.75f, anillo * 0.55f, tVelo),
+                            perfil.BrumaClara, 91, reloj * 1.4f, puffs: 9,
+                            alpha: 0.50f * retirada * (1f - 0.35f * tVelo) * aliento);
+                        BrumaFX.Cloud(boca, MathHelper.Lerp(anillo * 0.40f, anillo * 0.28f, tVelo),
+                            perfil.BrumaBlanca, 97, reloj * 1.7f, puffs: 5,
+                            alpha: 0.55f * retirada * retirada * aliento);
+                    }
+                    // LA CINTA CONTINUA: diez bocanadas nacen en el anillo y
+                    // caen a la boca; el alfa se entrega en la llegada.
+                    const int ciclo = 72;
+                    for (int i = 0; i < 10; i++)
+                    {
+                        int h = i * 37 + 11;
+                        float desfase = VFXCore.Hash01(h, 5, 3) * ciclo;
+                        float t = ((Main.GameUpdateCount % (ulong)ciclo) + desfase) % ciclo / (float)ciclo;
+                        float ang = VFXCore.Hash01(h, 7, 11) * MathHelper.TwoPi;
+                        float r0 = anillo * (0.55f + 0.30f * VFXCore.Hash01(h, 13, 17));
+                        Vector2 naceEn = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * r0;
+                        Vector2 pos = Vector2.Lerp(naceEn, boca, t * t);
+                        float radio = (13f + 9f * VFXCore.Hash01(h, 19, 23)) * (1f - 0.62f * t);
+                        float nace = Utils.GetLerpValue(0f, 0.12f, t, true);
+                        BrumaFX.Cloud(pos, Math.Max(5f, radio),
+                            i % 2 == 0 ? perfil.BrumaClara : perfil.BrumaVioleta,
+                            h, reloj, puffs: 2, alpha: 0.42f * nace * (1f - t * t * t) * aliento);
+                    }
+                    if (naciendo)
+                    {
+                        for (int i = 0; i < 8; i++)
+                        {
+                            int h = i * 41 + 211;
+                            float ang = VFXCore.Hash01(h, 5, 3) * MathHelper.TwoPi;
+                            float r0 = anillo * (0.55f + 0.35f * VFXCore.Hash01(h, 7, 11));
+                            Vector2 naceEn = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * r0;
+                            Vector2 pos = Vector2.Lerp(naceEn, boca, tCol * tCol);
+                            float radio = (18f + 12f * VFXCore.Hash01(h, 13, 17)) * (1f - 0.68f * tCol);
+                            BrumaFX.Cloud(pos, Math.Max(6f, radio),
+                                i % 2 == 0 ? perfil.BrumaClara : perfil.BrumaVioleta,
+                                h, reloj, puffs: 2 + (i & 1), alpha: 0.50f * (1f - tCol * tCol * tCol));
+                        }
+                        for (int i = 0; i < 7; i++)
+                        {
+                            int h = 900 + i * 43 + 29;
+                            float ang = VFXCore.Hash01(h, 5, 3) * MathHelper.TwoPi;
+                            float r0 = anillo * (0.50f + 0.30f * VFXCore.Hash01(h, 7, 11));
+                            Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * r0
+                                * (1f - 0.18f * tCol);
+                            float radio = (16f + 11f * VFXCore.Hash01(h, 13, 17)) * (1f + 0.35f * tCol);
+                            BrumaFX.Cloud(pos, radio,
+                                i % 2 == 0 ? perfil.BrumaBlanca : perfil.BrumaVioleta,
+                                h, reloj * 0.9f, puffs: 2, alpha: 0.34f * (1f - tCol) * (1f - tCol));
+                        }
+                    }
+                    // LA FUENTE DEL LANZAMIENTO: la boca exhala y la bruma cae
+                    // de vuelta al punto donde nace el haz.
+                    float tFt = Utils.GetLerpValue(carga, carga + 70f, tiempo, true);
+                    if (tFt > 0f && tFt < 1f)
+                    {
+                        for (int i = 0; i < 9; i++)
+                        {
+                            int h = 1700 + i * 53;
+                            float arranca = VFXCore.Hash01(h, 5, 3) * 0.55f;
+                            float t = MathHelper.Clamp((tFt - arranca) / (1f - arranca), 0f, 1f);
+                            if (t <= 0f) continue;
+                            float ang = -MathHelper.PiOver2 + (VFXCore.Hash01(h, 7, 11) - 0.5f) * 1.5f;
+                            float alto = 70f + 25f * VFXCore.Hash01(h, 13, 17);
+                            float arco = MathF.Sin(t * MathHelper.Pi);
+                            Vector2 pos = boca + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (alto * arco);
+                            float radio = (9f + 6f * VFXCore.Hash01(h, 19, 23)) * (0.6f + 0.4f * arco);
+                            BrumaFX.Cloud(pos, radio,
+                                i % 2 == 0 ? perfil.BrumaBlanca : perfil.BrumaVioleta,
+                                h, reloj, puffs: 2,
+                                alpha: (0.22f + 0.28f * arco + 0.25f * t * t * t) * aliento);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto", ex);
+                }
+                finally
+                {
+                    try { Main.spriteBatch.End(); }
+                    catch (Exception ex) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto", ex); }
+                    VFXCore.CerrarLoteSiAbierto();
+                }
+            }
+
+            /// <summary>LOS SOLES DEL CONDUCTO: destellos de cuatro puntas que
+            /// nacen en la boca y corren por los márgenes del haz hacia la
+            /// punta, apagándose al llegar.</summary>
+            private static void SolesDelConducto(PerfilDeHaz perfil)
+            {
+                const int cuenta = 7;
+                for (int i = 0; i < cuenta; i++)
+                {
+                    int h = 2400 + i * 61;
+                    float fase = Recursos.Frac(_reloj / 52f + VFXCore.Hash01(h, 3, 5));
+                    float u = 0.05f + 0.86f * fase;
+                    int idx = (int)(u * (Puntos - 1));
+                    Vector2 perp = _rotas[idx].ToRotationVector2().RotatedBy(MathHelper.PiOver2);
+                    float semi = MathF.Min(AnchoDe(perfil, u, _tiempo, _tamaño, _fin) * 0.16f, 34f);
+                    float lado = (i & 1) == 0 ? 1f : -1f;
+                    float arde = _activo * MathF.Sin(fase * MathHelper.Pi);
+                    Soles.SolRunico4Puntas(_puntos[idx] + perp * (semi * lado),
+                        8f + 7f * VFXCore.Hash01(h, 7, 11), arde, 0f, 0.5f, perfil.Corazon);
+                }
+            }
+
+            /// <summary>LA ESFERA DEL NACIMIENTO: el corazón luminoso de la
+            /// boca mientras dispara (núcleo blanco, manto cálido, halo y el
+            /// punto de luz con su destello en cruz).</summary>
+            private static void EsferaDelNacimiento(Vector2 boca, float carga, float laser, float tiempo)
+            {
+                float late = 0.74f + 0.26f * MathF.Sin(Main.GlobalTimeWrappedHourly * 6.2f);
+                float aliento = Utils.GetLerpValue(carga, carga + 12f, tiempo, true)
+                    * Utils.GetLerpValue(carga + laser, carga + laser - 60f, tiempo, true);
+                const float radio = 13f;
+                VFXCore.Quad(boca, new Color(216, 198, 255) * (0.30f * late * aliento), new Vector2(radio * 3.1f));
+                VFXCore.Quad(boca, new Color(246, 238, 255) * (0.55f * late * aliento), new Vector2(radio * 1.8f));
+                VFXCore.Quad(boca, new Color(255, 252, 255) * (0.85f * late * aliento), new Vector2(radio));
+                float lateP = 0.78f + 0.22f * MathF.Sin(Main.GlobalTimeWrappedHourly * 8.6f);
+                const float punto = 2.2f;
+                VFXCore.Quad(boca, new Color(236, 228, 255) * (0.60f * lateP * aliento), new Vector2(punto * 8.0f, punto * 1.15f));
+                VFXCore.Quad(boca, new Color(236, 228, 255) * (0.60f * lateP * aliento), new Vector2(punto * 1.15f, punto * 8.0f));
+                VFXCore.Quad(boca, new Color(255, 253, 255) * (0.95f * lateP * aliento), new Vector2(punto));
+            }
+
+            /// <summary>LOS RELÁMPAGOS DEL CONDUCTO: arcos cortos que trepan a
+            /// lo largo del haz, dentro de su ancho real, re-germinando cada
+            /// tres ticks.</summary>
+            private static void RelampagosDelConducto(PerfilDeHaz perfil)
+            {
+                for (int k = 0; k < perfil.Relampagos; k++)
+                {
+                    int semilla = (int)(_reloj / 3f) * 131 + k * 977 + 13;
+                    float u0 = VFXCore.Hash01(semilla, 3, 5) * 0.72f;
+                    float largo = 0.10f + 0.16f * VFXCore.Hash01(semilla, 7, 11);
+                    int n = _arco.Length;
+                    for (int i = 0; i < n; i++)
+                    {
+                        float u = MathHelper.Clamp(u0 + largo * i / (n - 1f), 0f, 1f);
+                        int idx = (int)(u * (Puntos - 1));
+                        Vector2 perp = _rotas[idx].ToRotationVector2().RotatedBy(MathHelper.PiOver2);
+                        float semi = MathF.Min(AnchoDe(perfil, u, _tiempo, _tamaño, _fin) * 0.20f, 44f);
+                        float borde = (i == 0 || i == n - 1) ? 0.15f : 1f;
+                        float j = (VFXCore.Hash01(semilla + i * 7, 13, 17) - 0.5f) * 2f * semi * borde;
+                        _arco[i] = _puntos[idx] + perp * j;
+                    }
+                    Color halo = perfil.ColorEn(_reloj - k * 9f);
+                    Cintas.Filamento(_arco, 5f, Recursos.Alfa(halo, 0.55f), Color.White, 0.8f,
+                        StormTaper.Center, semilla, flick: 2);
+                }
+            }
+
+            /// <summary>LOS ANILLOS DE ONDA: aros que nacen en la boca y
+            /// viajan por el conducto hasta la punta, del ancho del haz en
+            /// cada punto.</summary>
+            private static void OndasDelConducto(Trazo trazo, PerfilDeHaz perfil, Texture2D anillo)
+            {
+                float separacion = 260f / MathF.Max(0.05f, perfil.Ondas);
+                float largoVisible = perfil.Largo * (0.5f + _activo * 0.5f);
+                float avance = Recursos.Frac(_reloj * 9f / separacion) * separacion;
+                for (float d = avance; d < largoVisible * 0.88f; d += separacion)
+                {
+                    float u = d / MathF.Max(1f, largoVisible);
+                    int idx = Math.Min(Puntos - 1, (int)(u * (Puntos - 1)));
+                    float semi = MathF.Min(AnchoDe(perfil, u, _tiempo, _tamaño, _fin) * 0.9f, 900f);
+                    float alfa = 0.55f * _activo * ColaSuave(u);
+                    if (alfa <= 0.01f) continue;
+                    Vector2 pos = _puntos[idx] - Main.screenPosition;
+                    Main.EntitySpriteDraw(anillo, pos, null,
+                        Recursos.Alfa(perfil.ColorEn(_reloj - u * perfil.Ciclo), alfa),
+                        _rotas[idx], anillo.Size() * 0.5f, VFXCore.RingQuadSize(semi),
+                        SpriteEffects.None, 0f);
+                }
+            }
+
+            /// <summary>UNA CAPA DE LUZ: el shader de sprites de siempre con la
+            /// rampa gaussiana (0 en el borde, pico al centro) — el borde se
+            /// funde en curva por píxel.</summary>
+            private static void CapaRampa(GraphicsDevice gd, Texture2D rampa, float grosor, float alfa,
+                VertexStrip.StripColorFunction color)
+            {
+                if (rampa == null || grosor <= 0f || alfa <= 0f) return;
+                _kCapa = grosor;
+                gd.Textures[0] = rampa;
+                Main.pixelShader.CurrentTechnique.Passes[0].Apply();
+                _strip.PrepareStripWithProceduralPadding(_puntos, _rotas, color, AnchoDeLaCapa,
+                    -Main.screenPosition, true);
+                _strip.DrawTrail();
+            }
+
+            // ── LOS COLORES DE CADA CAPA (rgb premultiplicado por el alfa) ──
+            private static float AnchoDeLaCapa(float progreso)
+                => AnchoDe(_perfil, progreso, _tiempo, _tamaño, _fin) * _kCapa;
+
+            /// <summary>El ancho del cuerpo de plasma: el conducto a su ancho
+            /// de siempre (el shader lleva su propio realce en los bordes).</summary>
+            private static float AnchoDelCuerpo(float progreso)
+                => AnchoDe(_perfil, progreso, _tiempo, _tamaño, _fin);
+
+            private static Color ColorBruma(float progreso)
+            {
+                Color c = _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo);
+                // OSCURECIDA — el «negro» del conjuro: la bruma es la sombra luminosa.
+                Color sombra = new Color((byte)(c.R * 0.42f), (byte)(c.G * 0.34f), (byte)(c.B * 0.52f));
+                return sombra * (_perfil.AlfaBruma * _activo) * ColaSuave(progreso);
+            }
+
+            private static Color ColorResplandor(float progreso)
+                => _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo)
+                    * (_perfil.AlfaResplandor * _activo) * ColaSuave(progreso);
+
+            private static Color ColorResplandor2(float progreso)
+                => Color.Lerp(_perfil.ColorEn(_reloj - progreso * _perfil.Ciclo), new Color(255, 246, 255), 0.28f)
+                    * (_perfil.AlfaResplandor2 * _activo) * ColaSuave(progreso);
+
+            /// <summary>El color del cuerpo cuando el shader no está (la
+            /// paleta viajando al 62 %).</summary>
+            private static Color ColorDelRespaldo(float progreso)
+                => _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo) * (0.62f * _activo) * ColaSuave(progreso);
+
+            /// <summary>El color del cuerpo del shader: la paleta que viaja a
+            /// lo largo, con la cola entregándose al final.</summary>
+            private static Color ColorDelCuerpo(float progreso)
+            {
+                Color color = _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo);
+                color.A = 0;
+                return color * _tamaño * ColaSuave(progreso);
+            }
+
+            private static Color ColorAlma(float progreso)
+                => Color.Lerp(_perfil.Blanco, _perfil.Violeta, 0.42f)
+                    * (_perfil.AlfaAlma * _activo) * ColaSuave(progreso);
+
+            private static Color ColorNucleo(float progreso)
+                => Color.Lerp(_perfil.NucleoClaro, _perfil.NucleoVioleta, 0.35f)
+                    * (_perfil.AlfaNucleo * _activo) * ColaSuave(progreso);
+
+            /// <summary>El color del velo de perlin: la paleta lavada a
+            /// blanco-violeta (el ruido se lee como luz que corre).</summary>
+            private static Color ColorPerlin(float progreso)
+                => Color.Lerp(_perfil.ColorEn(_reloj - progreso * _perfil.Ciclo), new Color(235, 228, 255), 0.55f)
+                    * (_perfil.AlfaPerlin * _activo) * ColaSuave(progreso);
+        }
+
+        /// <summary>
+        /// Trazo — v6.222 — EL ESTADO DE UN HAZ EN UN FRAME: lo que
+        /// <see cref="Conducto"/> necesita para dibujar y medir un haz. Lo
+        /// rellena el proyectil del haz cada tick con los datos de su conducta.
+        /// </summary>
+        public sealed class Trazo
+        {
+            /// <summary>La luz y los efectos del haz.</summary>
+            public PerfilDeHaz Perfil = new PerfilDeHaz();
+
+            /// <summary>El punto donde nace el conducto (coordenadas de mundo).</summary>
+            public Vector2 Boca;
+
+            /// <summary>Hacia dónde mira el conducto (radianes).</summary>
+            public float Rumbo;
+
+            /// <summary>Los ticks de vida del haz.</summary>
+            public float Tiempo;
+
+            /// <summary>El reloj del color (avanza un tick por tick).</summary>
+            public float Reloj;
+
+            /// <summary>La envolvente de tamaño (0 al nacer, 1 en pleno disparo).</summary>
+            public float TamañoReal = 1f;
+
+            /// <summary>Los ticks de carga.</summary>
+            public float Carga;
+
+            /// <summary>Los ticks de láser.</summary>
+            public float Laser;
+
+            /// <summary>El camino propio del haz (null = conducto recto).</summary>
+            public Vector2[] Camino;
+
+            /// <summary>Si la bruma de la boca conoce el círculo del escuadrón.</summary>
+            public bool BrumaDeBoca;
+
+            /// <summary>El centro del círculo donde nace la bruma (mundo).</summary>
+            public Vector2 CentroDelCirculo;
+
+            /// <summary>El radio del círculo donde nace la bruma (0 = no hay).</summary>
+            public float RadioDelCirculo;
+        }
+    }
+}

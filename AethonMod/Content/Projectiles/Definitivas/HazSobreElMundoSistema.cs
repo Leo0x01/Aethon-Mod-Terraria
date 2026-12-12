@@ -4,6 +4,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
+using AethonMod.Content.Projectiles.Libreria;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Projectiles.Definitivas
@@ -63,21 +64,19 @@ namespace AethonMod.Content.Projectiles.Definitivas
     // ====================================================================
     public class HazSobreElMundoSistema : ModSystem
     {
-        /// <summary>El tipo de las copias del RC2 (cacheado al cargar).</summary>
-        private static int _tipoHaz;
-
         /// <summary>El tipo de la ceremonia de la Ira de un Ser Exterior.</summary>
         private static int _tipoCeremonia;
 
         /// <summary>Los pozos cero-GC de la casa: las listas se reusan cada
-        /// frame (nunca un new por frame).</summary>
-        private static readonly List<RayosPruebaProjectile> _haces = new List<RayosPruebaProjectile>(4);
+        /// frame (nunca un new por frame). Los haces son TODOS los de la
+        /// librería (v6.222): la Ira del grimorio, la del jefe y los de las
+        /// armas, sin importar su conducta.</summary>
+        private static readonly List<HazDeLaLibreria> _haces = new List<HazDeLaLibreria>(4);
         private static readonly List<IraSerExteriorCeremoniaProjectile> _rituales =
             new List<IraSerExteriorCeremoniaProjectile>(2);
 
         public override void OnModLoad()
         {
-            _tipoHaz = ModContent.ProjectileType<RayosPruebaProjectile>();
             _tipoCeremonia = ModContent.ProjectileType<IraSerExteriorCeremoniaProjectile>();
         }
 
@@ -109,7 +108,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             {
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active) continue;
-                if (p.type == _tipoHaz && p.ModProjectile is RayosPruebaProjectile haz)
+                if (p.ModProjectile is HazDeLaLibreria haz)
                     _haces.Add(haz);
                 else if (p.type == _tipoCeremonia &&
                     p.ModProjectile is IraSerExteriorCeremoniaProjectile ritual)
@@ -148,7 +147,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     }
                     for (int i = 0; i < _haces.Count; i++)
                     {
-                        try { _haces[i].DibujarAtaque(); }
+                        try { _haces[i].DibujarElConjuro(); }
                         catch { VFXCore.CerrarLoteSiAbierto(); }
                     }
                 }

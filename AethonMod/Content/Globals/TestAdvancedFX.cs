@@ -16,7 +16,6 @@ namespace AethonMod.Content.Globals
     /// Flags:
     /// 3003 = TestMagicRing
     /// 3004 = TestSparkle
-    /// 4001 = ProjBeam
     /// 4006 = TestMagicRingV2
     /// </summary>
     public class TestAdvancedFX : GlobalProjectile
