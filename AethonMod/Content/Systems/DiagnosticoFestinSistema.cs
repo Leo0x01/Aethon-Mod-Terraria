@@ -96,7 +96,7 @@ namespace AethonMod.Content.Systems
             {
                 if (Main.netMode != 2 || _fase == 9) return;
                 if (Netplay.Clients[0].Socket != null) return;   // ya vive
-                Netplay.Clients[0].Socket = new SocketFalso();
+                Netplay.Clients[0].Socket = new EnchufeFalso();
                 Netplay.Clients[0].IsActive = true;
                 Decir("SOCKET FALSO plantado — el mundo del banco tickea de verdad");
             }
@@ -128,8 +128,8 @@ namespace AethonMod.Content.Systems
                         yo.position = new Vector2(Main.spawnTileX * 16f, (Main.spawnTileY - 6) * 16f);
                         for (int k = 0; k < 59; k++) yo.inventory[k] = new Item();
                         yo.inventory[0].SetDefaults(ModContent.ItemType
-                            <global::AethonMod.Content.Weapons.GrimoireEternal>());
-                        var sp = yo.GetModPlayer<Players.ShardPlayer>();
+                            <global::AethonMod.Content.Weapons.GrimorioEterno>());
+                        var sp = yo.GetModPlayer<Players.JugadorDeFragmentos>();
                         sp.JefesDevorados.Clear();          // la primera cena es del que nunca lo devoró
                         Decir("ESCENA OK: portador en (" + (int)yo.Center.X + "," + (int)yo.Center.Y +
                             ") con el Eterno en la barra — devorados=" + sp.JefesDevorados.Count);
@@ -234,7 +234,7 @@ namespace AethonMod.Content.Systems
                         if (_ticks >= 470)
                         {
                             bool presaMurio = _presaA == null || !_presaA.active || _presaA.life <= 0;
-                            var spA = yo.GetModPlayer<Players.ShardPlayer>();
+                            var spA = yo.GetModPlayer<Players.JugadorDeFragmentos>();
                             bool registrado = spA.JefesDevorados.Contains(NPCID.EaterofWorldsHead);
                             bool exito = _cenaNacio && presaMurio && registrado;
                             _veredictoA = exito
@@ -335,7 +335,7 @@ namespace AethonMod.Content.Systems
                         duenoBanco.statLife = 400; duenoBanco.statLifeMax = 400;
                         Vector2 posMuneco = yo.Center + new Vector2(300f, 0f);
                         int idxM = NPC.NewNPC(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
-                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>());
+                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>());
                         if (idxM < 0) { Decir("E1-FALLO: el muñeco no nació"); _fase = 9; return; }
                         _munecoE1 = Main.npc[idxM];
                         _munecoE1.lifeMax = 5000; _munecoE1.life = 5000;
@@ -344,7 +344,7 @@ namespace AethonMod.Content.Systems
                         Vector2 rumbo = (posMuneco - yo.Center).SafeNormalize(Vector2.UnitX);
                         int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
                             yo.Center, rumbo * 12f,
-                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
+                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProyectil>(),
                             60, 0f, Main.myPlayer, 120f, 4242f, 0f);
                         if (idxE < 0) { Decir("E1-FALLO: la estrella no nació"); _fase = 9; return; }
                         _estrellaE1 = Main.projectile[idxE];
@@ -422,7 +422,7 @@ namespace AethonMod.Content.Systems
                             }
                         Vector2 posMuneco = yo.Center + new Vector2(300f, 0f);
                         int idxM = NPC.NewNPC(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
-                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>());
+                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>());
                         if (idxM < 0) { Decir("E2-FALLO: el muñeco no nació"); _fase = 9; return; }
                         _munecoE2 = Main.npc[idxM];
                         _munecoE2.lifeMax = 5000; _munecoE2.life = 5000;
@@ -436,7 +436,7 @@ namespace AethonMod.Content.Systems
                         Vector2 rumbo = (_munecoE2.Center - yo.Center).SafeNormalize(Vector2.UnitX);
                         int idxE = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoEstrella"),
                             yo.Center, rumbo * 12f,
-                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
+                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProyectil>(),
                             60, 0f, Main.myPlayer, 0f, 777f, 0f);
                         if (idxE < 0) { Decir("E2-FALLO: la estrella no nació"); _fase = 9; return; }
                         _estrellaE2 = Main.projectile[idxE];
@@ -502,14 +502,14 @@ namespace AethonMod.Content.Systems
                         MatarTodoCosmico();
                         Vector2 posMuneco = yo.Center + new Vector2(160f, 0f);
                         int idxM = NPC.NewNPC(new Terraria.DataStructures.EntitySource_Misc("BancoGigante"),
-                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>());
+                            (int)posMuneco.X, (int)posMuneco.Y, ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>());
                         if (idxM < 0) { Decir("E3-FALLO: el muñeco no nació"); _fase = 9; return; }
                         _munecoE3 = Main.npc[idxM];
                         _munecoE3.lifeMax = 400000; _munecoE3.life = 400000;
                         _munecoE3.velocity = Vector2.Zero;
                         int idxG = Projectile.NewProjectile(new Terraria.DataStructures.EntitySource_Misc("BancoGigante"),
                             yo.Center, Vector2.Zero,
-                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
+                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProyectil>(),
                             60, 0f, Main.myPlayer, 0f, 560f, 0f);
                         if (idxG < 0) { Decir("E3-FALLO: la gigante no nació"); _fase = 9; return; }
                         _gigante = Main.projectile[idxG];
@@ -543,8 +543,8 @@ namespace AethonMod.Content.Systems
                             //     onda StyleNova de textura: la de vanilla aplicaba la quemadura normal)
                             if (_ticks == 880)
                             {
-                                int tipoNova = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProjectile>();
-                                int tipoZona = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProjectile>();
+                                int tipoNova = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProyectil>();
+                                int tipoZona = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProyectil>();
                                 foreach (Projectile pr in Main.ActiveProjectiles)
                                 {
                                     if (!pr.active) continue;
@@ -665,7 +665,7 @@ namespace AethonMod.Content.Systems
         private static bool HayTormenta()
         {
             int tipo = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Cosmic.TormentaNebularProjectile>();
+                <global::AethonMod.Content.Projectiles.Cosmic.TormentaNebularProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
@@ -697,19 +697,19 @@ namespace AethonMod.Content.Systems
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC n = Main.npc[i];
-                if (n != null && n.active && n.type == ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>())
+                if (n != null && n.active && n.type == ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>())
                     n.active = false;
             }
             int[] tipos =
             {
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.TormentaNebularProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProjectile>(),
-                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProjectile>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.TormentaNebularProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EnanaBlancaProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EstrellaMuertaProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.EstrellaGrimorioProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.BrumaNovaGiganteProyectil>(),
+                ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.ZonaEstallidoGiganteProyectil>(),
             };
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
@@ -719,11 +719,11 @@ namespace AethonMod.Content.Systems
             }
         }
 
-        /// <summary>¿Vive el proyectil del cine (PrimeraCenaProjectile)?</summary>
+        /// <summary>¿Vive el proyectil del cine (PrimeraCenaProyectil)?</summary>
         private static bool HayCine()
         {
             int tipoCine = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.PrimeraCenaProjectile>();
+                <global::AethonMod.Content.Projectiles.Sombras.PrimeraCenaProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
@@ -751,7 +751,7 @@ namespace AethonMod.Content.Systems
     /// siempre que no dice nada — el servidor cree que hay un cliente y
     /// Main.Update tickea el mundo (decompile Main.cs:6038: el bucle idle
     /// solo actualiza con Netplay.HasClients).</summary>
-    public class SocketFalso : ISocket
+    public class EnchufeFalso : ISocket
     {
         public void Close() { }
         public bool IsConnected() => true;

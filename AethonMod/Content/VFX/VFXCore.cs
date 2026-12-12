@@ -14,7 +14,7 @@ namespace AethonMod.Content.VFX
     /// VFXCore — v6.03 — EL NÚCLEO DE LA BIBLIOTECA VISUAL AETHON.
     ///
     /// Idea central: todos los efectos de brillo del mod (coronas, discos,
-    /// rayos, halos) se describen como LISTAS DE CUADROS DE LUZ (GlowQuad:
+    /// rayos, halos) se describen como LISTAS DE CUADROS DE LUZ (CuadroDeResplandor:
     /// posición en MUNDO, color, escala, rotación) y luego se "vuelcan" al
     /// destino que haga falta con UNA sola llamada:
     ///
@@ -49,7 +49,7 @@ namespace AethonMod.Content.VFX
         /// muestrea POR BANDAS para que la textura FLUYA continua a lo
         /// largo del cuerpo.
         /// </summary>
-        public struct GlowQuad
+        public struct CuadroDeResplandor
         {
             public Vector2 Position;
             public Color Color;
@@ -61,7 +61,7 @@ namespace AethonMod.Content.VFX
         }
 
         /// <summary>Buffer reutilizable de cuadros (evita GC por frame).</summary>
-        private static readonly List<GlowQuad> _quads = new List<GlowQuad>(512);
+        private static readonly List<CuadroDeResplandor> _quads = new List<CuadroDeResplandor>(512);
 
         /// <summary>Prepara el buffer para recibir un efecto nuevo.</summary>
         public static void Begin()
@@ -72,7 +72,7 @@ namespace AethonMod.Content.VFX
         /// <summary>Añade un cuadro de luz (posición en coords de mundo).</summary>
         public static void Quad(Vector2 position, Color color, Vector2 scale, float rotation = 0f)
         {
-            _quads.Add(new GlowQuad { Position = position, Color = color, Scale = scale, Rotation = rotation, Texture = null, Source = null });
+            _quads.Add(new CuadroDeResplandor { Position = position, Color = color, Scale = scale, Rotation = rotation, Texture = null, Source = null });
         }
 
         /// <summary>v6.50.67 — Añade un cuadro con RECTÁNGULO FUENTE (para
@@ -82,13 +82,13 @@ namespace AethonMod.Content.VFX
         public static void QuadSrc(Vector2 position, Color color, Vector2 scale, float rotation, Texture2D texture, Rectangle source)
         {
             if (texture == null || source.Width <= 0 || source.Height <= 0) return;
-            _quads.Add(new GlowQuad { Position = position, Color = color, Scale = scale, Rotation = rotation, Texture = texture, Source = source });
+            _quads.Add(new CuadroDeResplandor { Position = position, Color = color, Scale = scale, Rotation = rotation, Texture = texture, Source = source });
         }
 
         /// <summary>Añade un cuadro con TEXTURA propia (Ring, GlowOrb...).</summary>
         public static void Quad(Vector2 position, Color color, Vector2 scale, Texture2D texture)
         {
-            _quads.Add(new GlowQuad { Position = position, Color = color, Scale = scale, Rotation = 0f, Texture = texture });
+            _quads.Add(new CuadroDeResplandor { Position = position, Color = color, Scale = scale, Rotation = 0f, Texture = texture });
         }
 
         /// <summary>v6.08 — Cuadro con TEXTURA propia Y ROTACIÓN: cintas de
@@ -96,13 +96,13 @@ namespace AethonMod.Content.VFX
         /// cometa, rastros de acreción...).</summary>
         public static void Quad(Vector2 position, Color color, Vector2 scale, float rotation, Texture2D texture)
         {
-            _quads.Add(new GlowQuad { Position = position, Color = color, Scale = scale, Rotation = rotation, Texture = texture });
+            _quads.Add(new CuadroDeResplandor { Position = position, Color = color, Scale = scale, Rotation = rotation, Texture = texture });
         }
 
         /// <summary>Añade un cuadro circular (atajo: escala uniforme).</summary>
         public static void Quad(Vector2 position, Color color, float scale)
         {
-            _quads.Add(new GlowQuad { Position = position, Color = color, Scale = new Vector2(scale, scale), Rotation = 0f, Texture = null });
+            _quads.Add(new CuadroDeResplandor { Position = position, Color = color, Scale = new Vector2(scale, scale), Rotation = 0f, Texture = null });
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace AethonMod.Content.VFX
             float len = delta.Length();
             if (len < 0.5f || grosor <= 0f || color.A == 0) return;
 
-            _quads.Add(new GlowQuad
+            _quads.Add(new CuadroDeResplandor
             {
                 Position = a + delta * 0.5f,
                 Color = color,
@@ -188,7 +188,7 @@ namespace AethonMod.Content.VFX
                 int y0 = (int)(v01 * (texture.Height - bandas));
                 var src = new Rectangle(0, y0, texture.Width, bandas);
 
-                _quads.Add(new GlowQuad
+                _quads.Add(new CuadroDeResplandor
                 {
                     Position = centro,
                     Color = color,
@@ -236,7 +236,7 @@ namespace AethonMod.Content.VFX
                 int y0 = (int)(v01 * (texture.Height - bandas));
                 var src = new Rectangle(0, y0, texture.Width, bandas);
 
-                _quads.Add(new GlowQuad
+                _quads.Add(new CuadroDeResplandor
                 {
                     Position = centro,
                     Color = c,
@@ -263,7 +263,7 @@ namespace AethonMod.Content.VFX
             {
                 if (_softGlow == null)
                     _softGlow = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/SoftGlow");
+                        "AethonMod/Content/Effects/Procedural/ResplandorSuave");
                 return _softGlow.Value;
             }
         }
@@ -276,7 +276,7 @@ namespace AethonMod.Content.VFX
             {
                 if (_glowOrb == null)
                     _glowOrb = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/GlowOrb");
+                        "AethonMod/Content/Effects/OrbeDeResplandor");
                 return _glowOrb.Value;
             }
         }
@@ -288,7 +288,7 @@ namespace AethonMod.Content.VFX
             {
                 if (_ring == null)
                     _ring = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/Ring");
+                        "AethonMod/Content/Effects/Procedural/Anillo");
                 return _ring.Value;
             }
         }
@@ -336,7 +336,7 @@ namespace AethonMod.Content.VFX
                 {
                     if (_novaBurst == null)
                         _novaBurst = ModContent.Request<Texture2D>(
-                            "AethonMod/Content/Effects/Procedural/NovaBurst");
+                            "AethonMod/Content/Effects/Procedural/EstallidoDeNova");
                     return _novaBurst.IsLoaded ? _novaBurst.Value : null;
                 }
                 catch { return null; }
@@ -559,7 +559,7 @@ namespace AethonMod.Content.VFX
 
         // v6.202 — LA PIEL DEL ABISMO SE JUBILÓ (la carta: «borra la textura
         // TentaculoAbismo.png realmente no son necesarias»): la propiedad y su
-        // campo murieron con su último consumidor (SombrasLib.MasaAbismo).
+        // campo murieron con su último consumidor (LibreriaDeSombras.MasaAbismo).
 
         /// <summary>
         /// v6.50.67 — EL COLMILLO DE HUESO (48×48, horneado): aguja curva
@@ -842,7 +842,7 @@ namespace AethonMod.Content.VFX
                 Vector2 screen = Main.screenPosition;
                 for (int i = 0; i < _quads.Count; i++)
                 {
-                    GlowQuad q = _quads[i];
+                    CuadroDeResplandor q = _quads[i];
                     if (q.Color.A == 0) continue;
 
                     Texture2D tex = q.Texture ?? defaultTex;
@@ -870,7 +870,7 @@ namespace AethonMod.Content.VFX
         /// <summary>
         /// v6.50.23 — VUELCA EL BUFFER CON BLENDING ALFA: la capa que
         /// OSCURECE. La hermana gemela de <see cref="FlushAdditive"/> para
-        /// el patrón Bruma de AuraLib (la Brasa del Eclipse) — el humo
+        /// el patrón Bruma de LibreriaDeAuras (la Brasa del Eclipse) — el humo
         /// negro de los bordes que NO puede existir en el lote aditivo
         /// (negro = suma 0 = invisible: para oscurecer hay que SALIR del
         /// aditivo). EL MISMO CONTRATO ATÓMICO de la casa (sonda +
@@ -912,7 +912,7 @@ namespace AethonMod.Content.VFX
                 Vector2 screen = Main.screenPosition;
                 for (int i = 0; i < _quads.Count; i++)
                 {
-                    GlowQuad q = _quads[i];
+                    CuadroDeResplandor q = _quads[i];
                     if (q.Color.A == 0) continue;
 
                     Texture2D tex = q.Texture ?? defaultTex;
@@ -955,7 +955,7 @@ namespace AethonMod.Content.VFX
 
             for (int i = 0; i < _quads.Count; i++)
             {
-                GlowQuad q = _quads[i];
+                CuadroDeResplandor q = _quads[i];
                 if (q.Color.A == 0) continue;
 
                 Texture2D tex = q.Texture ?? defaultTex;
@@ -1080,7 +1080,7 @@ namespace AethonMod.Content.VFX
         /// parámetros EXACTOS del pase de entidades. Los sprites ya en
         /// cola se vuelcan con el blend con el que fueron encolados y el
         /// pase continúa limpio. Es LA SALIDA correcta de todo PreDraw
-        /// que haya usado Efectos.Cintas (gorros de StormLib incluidos).
+        /// que haya usado Efectos.Cintas (gorros de LibreriaDeTormentas incluidos).
         /// </summary>
         public static void RestaurarLoteVanilla()
         {
@@ -1153,7 +1153,7 @@ namespace AethonMod.Content.VFX
         /// dummies normales NO son objetivo del mod (los homing no los
         /// persiguen, las auras no los marcan), SOLO reciben los
         /// golpes físicos del motor, como en el juego base. EL DUMMY
-        /// NEGRO (DummyNegroNPC) declara CanBeChasedBy[Type]=true y
+        /// NEGRO (MunecoNegroNPC) declara CanBeChasedBy[Type]=true y
         /// por ESTA MISMA PUERTA recibe TODOS los ataques del
         /// grimorio.
         /// Consecuencias medibles (todas = comportamiento vanilla):
@@ -1184,7 +1184,7 @@ namespace AethonMod.Content.VFX
         /// SLOTS 1..3 del dispositivo los dejan PEGADOS si el frame termina a
         /// mitad de pase (pausa, teleport, excepción) — y el siguiente dibujo
         /// que use esos slots sale CORROMPIDO. Este barrido los anula al
-        /// cerrar el pase de tiles (lo llama VFXCoreSystem.PostDrawTiles):
+        /// cerrar el pase de tiles (lo llama SistemaDeVFXCore.PostDrawTiles):
         /// un solo lugar, cero víctimas.
         /// </summary>
         internal static void Janitor()
@@ -1212,7 +1212,7 @@ namespace AethonMod.Content.VFX
 
         /// <summary>Las familias de efectos que PUEDEN no dibujarse según la
         /// configuración del jugador (v6.31 — el quality-gate de la casa).</summary>
-        public enum CalidadFX
+        public enum CalidadDeVFX
         {
             /// <summary>Post-proceso de pantalla (bloom propio, aberración fuerte).</summary>
             PostProceso,
@@ -1235,7 +1235,7 @@ namespace AethonMod.Content.VFX
         /// Trippy no es API pública en tML 2026.07: el gate es conservador
         /// con lo disponible, listo para ensancharse).
         /// </summary>
-        public static bool CalidadPermitida(CalidadFX f)
+        public static bool CalidadPermitida(CalidadDeVFX f)
         {
             uint frame = Main.GameUpdateCount;
             if (frame != _frameDeCalidad)
@@ -1311,7 +1311,7 @@ namespace AethonMod.Content.VFX
 
         /// <summary>
         /// v6.34 — REPORTA los FPS reales del juego. v6.49 (auditoría
-        /// AUD-C): la llama CalidadFpsSystem.PostUpdateEverything — el
+        /// AUD-C): la llama SistemaDeCalidadDeFps.PostUpdateEverything — el
         /// "nadie la llama" del comentario viejo era doc-rot.
         /// Lógica: media móvil EXPONENCIAL (0.9·prev + 0.1·fps) y el factor
         /// de calidad RESPIRA con ella — si el promedio cae por debajo de
@@ -1340,7 +1340,7 @@ namespace AethonMod.Content.VFX
         //  v6.49 — LA HIGIENE DEL NÚCLEO (hallazgo AUD-C: "todas las
         //  hermanas tienen Reiniciar; el núcleo no"). El búfer, las
         //  texturas perezosas y el presupuesto se sueltan al recargar
-        //  el mod / cambiar de mundo — lo llama DiagnosticoVFXSystem
+        //  el mod / cambiar de mundo — lo llama SistemaDeDiagnosticoDeVFX
         //  (que también es el overlay F8 de la casa).
         // ------------------------------------------------------------------
 
@@ -1353,7 +1353,7 @@ namespace AethonMod.Content.VFX
         /// la textura es una OPERACIÓN GRÁFICA («most FNA3D audio/graphics
         /// functions must be called on the main thread» —
         /// ThreadStateException al salir del mundo). EL FUNERAL ENCOLADO,
-        /// el patrón de AuraLib.Reiniciar: capturar, despegar y dejar que
+        /// el patrón de LibreriaDeAuras.Reiniciar: capturar, despegar y dejar que
         /// el hilo principal lo entierre (Main.QueueMainThreadAction); si
         /// ya estamos EN el hilo principal, entierro inmediato.
         /// </summary>
@@ -1409,7 +1409,7 @@ namespace AethonMod.Content.VFX
         /// </summary>
         private static int _hiloPrincipal = -1;
 
-        /// <summary>v6.50.56 — APRENDE el hilo principal (lo llama VFXCoreSystem.PostDrawTiles).</summary>
+        /// <summary>v6.50.56 — APRENDE el hilo principal (lo llama SistemaDeVFXCore.PostDrawTiles).</summary>
         internal static void AprenderHiloPrincipal()
         {
             _hiloPrincipal = System.Threading.Thread.CurrentThread.ManagedThreadId;
@@ -1444,7 +1444,7 @@ namespace AethonMod.Content.VFX
         /// <summary>
         /// v6.56.9 — EL TINTE ALPHA-GATE CANÓNICO: la SEGUNDA familia de
         /// "Tint" — RGB INTACTO, alfa = intensidad (la familia del vacío:
-        /// UmbralBlackHoleRenderer, OrbitaLib.Tint…). Fusión de las ~13
+        /// RenderizadorDeUmbralAgujeroNegro, LibreriaDeOrbitas.Tint…). Fusión de las ~13
         /// copias privadas detectadas. JAMÁS intercambiable con el
         /// premultiplicado Tint(c, f).
         /// </summary>
@@ -1456,7 +1456,7 @@ namespace AethonMod.Content.VFX
 
         /// <summary>
         /// v6.56.9 — EL ABRIR ADDITIVE CANÓNICO: el patrón CON SONDA de la
-        /// casa desde v6.50.58 (antes vivía solo en OrbitaLib.AbrirAdditive,
+        /// casa desde v6.50.58 (antes vivía solo en LibreriaDeOrbitas.AbrirAdditive,
         /// que ahora es un alias delgado de este). Cierra cualquier lote
         /// ajeno vivo ANTES del Begin (CerrarLoteSiAbierto — cero
         /// first-chance) y abre el SpriteBatch en ADITIVO con la matriz del
@@ -1522,10 +1522,10 @@ namespace AethonMod.Content.VFX
     }
 
     /// <summary>
-    /// VFXCoreSystem — v6.50.2 — FIX: EL SUBSISTEMA QUE NADIE LLAMABA.
+    /// SistemaDeVFXCore — v6.50.2 — FIX: EL SUBSISTEMA QUE NADIE LLAMABA.
     /// RegisterLayer/FlushOcclusion/Janitor existían desde v6.31 como
     /// la protección documentada (volcar las capas de oclusión y anular
-    /// las texturas que RuneSunRenderer/CicloEstelarRenderer/SunProjectile/
+    /// las texturas que RenderizadorDeSolRunico/RenderizadorDeCicloEstelar/SolProyectil/
     /// BlackHoleProjectile dejan BIND-EADAS en los slots 1..3 del
     /// dispositivo), pero grep-verificado NADIE invocaba la puerta
     /// pública: la protección jamás corrió (subsistema muerto — el doc
@@ -1540,19 +1540,19 @@ namespace AethonMod.Content.VFX
     /// entidades de cada frame (las texturas bind-eadas por los
     /// renderizadores del frame anterior ya no contaminan el dibujado
     /// siguiente). (v6.56 — la purga de la auditoría §3 retiró las capas
-    /// de oclusión muertas — enum VFXLayer, registro, RegisterLayer y el
+    /// de oclusión muertas — enum CapaDeVFX, registro, RegisterLayer y el
     /// FlushOcclusion vacío, nadie registraba capas — y con ellas la
     /// llamada: lo que queda conectado aquí es el barrendero de los
     /// slots, el Janitor.)
     ///
     /// EL GUARD (netMode == Server) es el MISMO de todo el stack VFX de
-    /// la casa (ParticleManager.PostDrawTiles, RuneSun, auras…): devuelve
+    /// la casa (AdministradorDeParticulas.PostDrawTiles, RuneSun, auras…): devuelve
     /// al servidor dedicado Y AL HOST del listen-server (netMode 2), donde
     /// este mod no renderiza nada — no hay slots que limpiar ahí
     /// (el Janitor se auto-guarda igual, doble puerta). En el menú no
     /// hay mundo ni renderizadores registrando nada.
     /// </summary>
-    public class VFXCoreSystem : ModSystem
+    public class SistemaDeVFXCore : ModSystem
     {
         /// <summary>
         /// EL PUNTO ÚNICO DE LA HIGIENE: corre el Janitor — la limpieza

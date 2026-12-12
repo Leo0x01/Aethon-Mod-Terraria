@@ -55,7 +55,7 @@ namespace AethonMod.Content.Globals
                 if (npc.type == ModContent.NPCType<Content.NPCs.GrimorioDormido>()) return;
 
                 int tipoEsencia = ModContent.ItemType
-                    <Content.Items.Altar.ItemCorrupto>();
+                    <Content.Items.Altar.ObjetoCorrupto>();
 
                 // === LOS JEFES: 1..10 (90 % → 1 · 5 % → 3 · 1 % → 10 ·
                 //     el resto de la muestra repartido entre 2,4,5,6,7,8,9) ===

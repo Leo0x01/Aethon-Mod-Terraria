@@ -11,9 +11,9 @@ using AethonMod.Content.Players;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// TajoGuadanaProjectile — v6.42 — APUESTA 3: LA GUADAÑA DEL DESGARRO.
+    /// TajoGuadanaProyectil — v6.42 — APUESTA 3: LA GUADAÑA DEL DESGARRO.
     ///
-    /// EL CRECIENTE: el tajo de la guadaña (TajoLib — el creciente de la
+    /// EL CRECIENTE: el tajo de la guadaña (LibreriaDeTajos — el creciente de la
     /// casa, nacido para los tajos del anime): vuela 220 px en la
     /// dirección del tajo y DONDE muere (impacto, alcance o tile) abre
     /// LA FISURA — la herida vertical que queda en el mundo.
@@ -23,7 +23,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// cuentas de apetito orbitando la hoja (el daño extra se aplicó
     /// en el disparo — esto es la lectura visual).
     /// </summary>
-    public class TajoGuadanaProjectile : ModProjectile
+    public class TajoGuadanaProyectil : ModProjectile
     {
         public const float AlcanceTajo = 220f;
 
@@ -101,7 +101,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                     Projectile.Center, Vector2.Zero,
-                    ModContent.ProjectileType<FisuraDesgarroProjectile>(),
+                    ModContent.ProjectileType<FisuraDesgarroProyectil>(),
                     Projectile.damage, 0f, Projectile.owner);
             }
             Projectile.Kill();
@@ -125,9 +125,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
                 // EL CRECIENTE: arco de ±0.55 rad mirando al vuelo.
                 float edad = Math.Min(1f, (60 - Projectile.timeLeft) / 8f);   // reveal
-                bool hambre = Main.player[Projectile.owner].GetModPlayer<ApuestasPlayer>()
+                bool hambre = Main.player[Projectile.owner].GetModPlayer<JugadorDeApuestas>()
                     .HambreGuadana > 0;
-                TajoLib.Tajo(Projectile.Center - Main.screenPosition, 52f,
+                LibreriaDeTajos.Tajo(Projectile.Center - Main.screenPosition, 52f,
                     Projectile.rotation - 0.55f, Projectile.rotation + 0.55f,
                     edad, 1f, 15f,
                     hambre ? HaloHambre : HaloTajo,
@@ -139,7 +139,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 {
                     Texture2D glow = VFXCore.SoftGlow;
                     int cuentas = Math.Min(6, 1 + Main.player[Projectile.owner]
-                        .GetModPlayer<ApuestasPlayer>().HambreGuadana / 25);
+                        .GetModPlayer<JugadorDeApuestas>().HambreGuadana / 25);
                     for (int i = 0; i < cuentas; i++)
                     {
                         float ang = Main.GlobalTimeWrappedHourly * 4f + i / (float)cuentas * MathHelper.TwoPi;
@@ -167,7 +167,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// FisuraDesgarroProjectile — v6.42/v6.43 — LA FISURA VERTICAL DE REALIDAD.
+    /// FisuraDesgarroProyectil — v6.42/v6.43 — LA FISURA VERTICAL DE REALIDAD.
     ///
     /// LA HERIDA que el tajo deja en el mundo: una grieta carmesí de
     /// 16×128 px que vive 120 ticks (3·τ de la relajación de fractura
@@ -176,12 +176,12 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///
     ///   · MUERDE: todo lo que cruza LA GRIETA DE VERDAD recibe 0,3×
     ///     cada 10 ticks — desde v6.43 la detección es
-    ///     FormaLib.NPCEnSegmento sobre el eje vertical de la herida con
+    ///     LibreriaDeFormas.NPCEnSegmento sobre el eje vertical de la herida con
     ///     el grosor REAL de 16 px (la sección eficaz de la FISURA, no
     ///     un rectángulo generoso: el AABB del NPC contra la franja de
     ///     la grieta, por el chequeo de línea del motor).
     ///   · TRAGA: los proyectiles ENEMIGOS que cruzan su banda (±32 px,
-    ///     MISMO radio de siempre — ahora FormaLib.ProyectilHostilEnBanda)
+    ///     MISMO radio de siempre — ahora LibreriaDeFormas.ProyectilHostilEnBanda)
     ///     desaparecen — la fisura se los come y su daño SE SUMA al
     ///     próximo tajo del portador (EL HAMBRE, con tope de 2× el
     ///     daño del arma: devorar spam no puede trivializar a los jefes).
@@ -189,7 +189,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// El borde rasgado con dientes congelados (CaminoDesgarro — la
     /// costura coincide diente a diente) y las chispas de anomalía.
     /// </summary>
-    public class FisuraDesgarroProjectile : ModProjectile
+    public class FisuraDesgarroProyectil : ModProjectile
     {
         public const int Vida = 120;
         public const float LargoFisura = 128f;
@@ -198,7 +198,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// <summary>
         /// v6.43 — El ANCHO REAL de la herida (16 px, el ancho del sprite
         /// de la fisura): el grosor de la cápsula con la que MUERDE vía
-        /// <see cref="FormaLib.NPCEnSegmento"/> — la sección eficaz real
+        /// <see cref="LibreriaDeFormas.NPCEnSegmento"/> — la sección eficaz real
         /// de la grieta. No confundir con <see cref="Banda"/>: esa es la
         /// calle ANCHA de devorar proyectiles (±32 px), que sigue igual.
         /// </summary>
@@ -249,14 +249,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 foreach (NPC npc in Main.ActiveNPCs)
                 {
                     if (!npc.active || !VFXCore.EsObjetivo(npc)) continue;
-                    if (!FormaLib.NPCEnSegmento(npc, arriba, abajo, GrosorMordida)) continue;
+                    if (!LibreriaDeFormas.NPCEnSegmento(npc, arriba, abajo, GrosorMordida)) continue;
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 1.5f, true);
                 }
             }
 
             // === LA TRAGA: devorar proyectiles hostiles que crucen. ===
             // v6.43 — la banda de ±32 px ahora vive en la librería:
-            // FormaLib.ProyectilHostilEnBanda (ancho total 64 = Banda·2 →
+            // LibreriaDeFormas.ProyectilHostilEnBanda (ancho total 64 = Banda·2 →
             // MISMO radio; el filtro hostil && daño > 0 — los telegraphs
             // damage=0 quedan fuera por diseño — también vive allí; la
             // guardia friendly de la doble bandera se mantiene aquí).
@@ -273,7 +273,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 {
                     Projectile p = Main.projectile[i];
                     if (p == null || !p.active || p.friendly) continue;
-                    if (!FormaLib.ProyectilHostilEnBanda(p, arriba, abajo, Banda * 2f)) continue;
+                    if (!LibreriaDeFormas.ProyectilHostilEnBanda(p, arriba, abajo, Banda * 2f)) continue;
 
                     // LA DEVORACIÓN DE VERDAD — la AUTORIDAD mata (el Kill de
                     // un cliente no viaja: verificado en el IL) y el CLIENTE
@@ -290,7 +290,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     if (Main.myPlayer == Projectile.owner || Main.netMode == NetmodeID.SinglePlayer)
                     {
                         // EL HAMBRE crece (tope 2× el daño del arma — el diseño).
-                        ApuestasPlayer ap = Main.player[Projectile.owner].GetModPlayer<ApuestasPlayer>();
+                        JugadorDeApuestas ap = Main.player[Projectile.owner].GetModPlayer<JugadorDeApuestas>();
                         int tope = Projectile.damage * 2;
                         ap.HambreGuadana = Math.Min(tope, ap.HambreGuadana + p.damage);
 
@@ -330,14 +330,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
         {
             if (Main.dedServ) return false;
 
-            // v6.43 — LA LUZ DE LAS FORMAS (solo con FormaLib.Depuracion):
+            // v6.43 — LA LUZ DE LAS FORMAS (solo con LibreriaDeFormas.Depuracion):
             // la mordida REAL (la grieta de 16 px) en cian y la banda de la
             // traga (±32 px) en carmesí — para VER la sección eficaz de
             // verdad, no la que uno imagina.
             Vector2 punta = Vector2.UnitY * (LargoFisura * 0.5f);
-            FormaLib.DepurarDibujar(Projectile.Center - punta, Projectile.Center + punta,
+            LibreriaDeFormas.DepurarDibujar(Projectile.Center - punta, Projectile.Center + punta,
                 GrosorMordida);
-            FormaLib.DepurarDibujar(Projectile.Center - punta, Projectile.Center + punta,
+            LibreriaDeFormas.DepurarDibujar(Projectile.Center - punta, Projectile.Center + punta,
                 Banda * 2f, new Color(255, 60, 60, 140));
 
             // v6.50.11 — sonda: cierra el lote del juego SOLO si hay un Begin
@@ -353,14 +353,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float progress = _edad / (float)Vida;   // 0→1: la grieta nace y se apaga
 
                 // LA HERIDA rasgada (dientes congelados, costura exacta).
-                Vector2[] camino = RiftLib.CaminoDesgarro(arriba, Vector2.UnitY, LargoFisura,
+                Vector2[] camino = LibreriaDeGrietas.CaminoDesgarro(arriba, Vector2.UnitY, LargoFisura,
                     Seed, time, 0.55f);
 
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,
                     SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
                     null, Main.GameViewMatrix.TransformationMatrix);
 
-                RiftLib.Grieta(Main.spriteBatch, camino, progress, 16f, RiftPaletas.Carmesi,
+                LibreriaDeGrietas.Grieta(Main.spriteBatch, camino, progress, 16f, RiftPaletas.Carmesi,
                     0.95f, Seed, time, plano: true, chispas: true);
 
                 Main.spriteBatch.End();

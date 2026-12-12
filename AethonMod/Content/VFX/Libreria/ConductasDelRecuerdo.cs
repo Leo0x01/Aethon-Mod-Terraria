@@ -403,7 +403,7 @@ namespace AethonMod.Content.VFX
             {
                 Efectos.Cintas.Filamento(linea, 1.5f,
                     new Color(255, 232, 150) * 0.55f, new Color(255, 246, 214), 0.8f,
-                    StormTaper.Center, 0, flick: 2);
+                    AfiladoDeTormenta.Center, 0, flick: 2);
             }
             catch (Exception ex)
             {
@@ -435,7 +435,7 @@ namespace AethonMod.Content.VFX
                 rumbo = presa != null && presa.active ? jefe.Center.AngleTo(presa.Center) : 0f;
             conducta.Boca = boca;
             conducta.Rumbo = rumbo;
-            return HazDeLaLibreria.Nacer<HazHostilDeEfectosProjectile>(jefe.GetSource_FromAI(),
+            return HazDeLaLibreria.Nacer<HazHostilDeEfectosProyectil>(jefe.GetSource_FromAI(),
                 boca, rumbo, daño, 0f, Main.myPlayer, conducta, jefe.whoAmI);
         }
     }

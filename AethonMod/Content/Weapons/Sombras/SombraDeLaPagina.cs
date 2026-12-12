@@ -36,7 +36,7 @@ namespace AethonMod.Content.Weapons.Sombras
             Item.useAnimation = 44;
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<SombraPaginaProjectile>();
+            Item.shoot = ModContent.ProjectileType<SombraPaginaProyectil>();
             Item.shootSpeed = 14f;
             Item.mana = 0;
             Item.noMelee = true;
@@ -52,7 +52,7 @@ namespace AethonMod.Content.Weapons.Sombras
             {
                 Projectile p = Main.projectile[i];
                 if (p != null && p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<SombraPaginaProjectile>())
+                    p.type == ModContent.ProjectileType<SombraPaginaProyectil>())
                     return false;
             }
             return true;
@@ -86,7 +86,7 @@ namespace AethonMod.Content.Weapons.Sombras
                     Item it = player.inventory[i];
                     if (it != null && !it.IsAir &&
                         it.type == ModContent.ItemType
-                            <global::AethonMod.Content.Weapons.GrimoireEternal>())
+                            <global::AethonMod.Content.Weapons.GrimorioEterno>())
                         eterno = it;
                 }
                 if (eterno != null && presa != null)

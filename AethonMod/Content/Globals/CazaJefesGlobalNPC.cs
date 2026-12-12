@@ -7,7 +7,7 @@ namespace AethonMod.Content.Globals
     // ======================================================================
     //  v6.67 — EL TESTIGO DE LA CAZA: cuando un JEFE PRINCIPAL de
     //  Terraria muere, TODOS los jugadores vivos anotan SU puerta en el
-    //  registro del cazador (CazaJefesPlayer — la letra: «estamos en
+    //  registro del cazador (JugadorCazaJefes — la letra: «estamos en
     //  nivel 1 y matamos a plantera… cuando lleguemos al nivel de
     //  despertar que la pide entonces este ya estaria marcado»).
     //
@@ -41,7 +41,7 @@ namespace AethonMod.Content.Globals
                     {
                         Player p = Main.player[i];
                         if (p == null || !p.active || p.dead) continue;
-                        p.GetModPlayer<Players.CazaJefesPlayer>()?.Pagar(puerta);
+                        p.GetModPlayer<Players.JugadorCazaJefes>()?.Pagar(puerta);
                     }
                 }
 
@@ -58,7 +58,7 @@ namespace AethonMod.Content.Globals
                     {
                         Player p = Main.player[i];
                         if (p == null || !p.active || p.dead) continue;
-                        var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
+                        var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
                         if (cazador != null) cazador.VecesMoonLord++;
                     }
                 }
@@ -71,19 +71,19 @@ namespace AethonMod.Content.Globals
                     {
                         Player p = Main.player[i];
                         if (p == null || !p.active || p.dead) continue;
-                        var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
+                        var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
                         if (cazador != null) cazador.VecesEmperatriz++;
                     }
                 }
-                if (npc.type == ModContent.NPCType<NPCs.AethonBoss>() ||
-                    npc.type == ModContent.NPCType<NPCs.AethonBossOscuro>() ||
-                    npc.type == ModContent.NPCType<NPCs.AethonBossFusionado>())
+                if (npc.type == ModContent.NPCType<NPCs.AethonRecuerdo>() ||
+                    npc.type == ModContent.NPCType<NPCs.AethonRecuerdoOscuro>() ||
+                    npc.type == ModContent.NPCType<NPCs.AethonRecuerdoCompleto>())
                 {
                     for (int i = 0; i < Main.maxPlayers; i++)
                     {
                         Player p = Main.player[i];
                         if (p == null || !p.active || p.dead) continue;
-                        var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
+                        var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
                         if (cazador == null) continue;
                         cazador.VecesAethon++;
                         cazador.Pagar(100);  // v6.88 — LA CIMA COMPUESTA (era la 59: Aethon sube a la CIEN)
@@ -102,7 +102,7 @@ namespace AethonMod.Content.Globals
                 //  v6.88 — LAS BAJAS DEL LIBRO AZUL (el arma del árbol de
                 //  habilidades sube de nivel con las bajas de quien la
                 //  lleva: 8 por nivel, tope 100 — los puntos del árbol
-                //  nacen de SU nivel (SkillTreePlayer), no del despertar.
+                //  nacen de SU nivel (JugadorDelArbolDeHabilidades), no del despertar.
                 // ============================================================
                 try
                 {
@@ -112,7 +112,7 @@ namespace AethonMod.Content.Globals
                         Player pj = Main.player[k];
                         if (pj != null && pj.active)
                         {
-                            var st = pj.GetModPlayer<Players.SkillTreePlayer>();
+                            var st = pj.GetModPlayer<Players.JugadorDelArbolDeHabilidades>();
                         }
                     }
                 }
@@ -122,7 +122,7 @@ namespace AethonMod.Content.Globals
                 //     que sea un loot, que sea solo lo que se obtiene al
                 //     consagrar un Tomo de hechizos en el altar»): el 50 % de
                 //     la v6.185 y la Muralla de la v6.86 mueren. Nace en el
-                //     ALTAR (AltarOfrendasUI.ConsagrarElTomo).
+                //     ALTAR (IUAltarDeOfrendas.ConsagrarElTomo).
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CazaJefesGlobalNPC", exRegistro); }
         }

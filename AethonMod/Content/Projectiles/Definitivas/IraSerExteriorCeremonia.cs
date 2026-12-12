@@ -92,7 +92,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
     //  corre en su pantalla); la ceremonia es netImportant — las demás
     //  pantallas ven el cine sincronizado.
     // =====================================================================
-    public class IraSerExteriorCeremoniaProjectile : ModProjectile
+    public class CeremoniaDeLaIraDelSerExteriorProyectil : ModProjectile
     {
         /// <summary>LA TEXTURA DE CARGA (el patrón de la casa — el mismo
         /// SoftGlow del RC2): la ceremonia es 100 % procedimental (su
@@ -102,7 +102,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
         /// «Recurso esperado no encontrado» (el headless no lo caza:
         /// los servers NO cargan texturas — la lección v6.60.1).</summary>
         public override string Texture =>
-            "AethonMod/Content/Effects/Procedural/SoftGlow";
+            "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         /// <summary>LOS TIEMPOS: cerrar el círculo + rayos (150) · la
         /// carga (300 — la misma del RC2) · al cumplir, EL HAZ.</summary>
@@ -176,7 +176,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             _frameCache = (int)Main.GameUpdateCount;
             _ownerCache = ownerWhoAmI;
             _ritualCache = null;
-            int tipo = ModContent.ProjectileType<IraSerExteriorCeremoniaProjectile>();
+            int tipo = ModContent.ProjectileType<CeremoniaDeLaIraDelSerExteriorProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
@@ -198,7 +198,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 {
                     Projectile p = Main.projectile[i];
                     if (p == null || !p.active || p.owner != ownerWhoAmI) continue;
-                    if (p.ModProjectile is HazDeEfectosProjectile haz
+                    if (p.ModProjectile is HazDeEfectosProyectil haz
                         && haz.Conducta is ConductaIraDelGrimorio)
                     {
                         _ritualCache = p;
@@ -230,7 +230,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             //     hechizo empezado se cumple (v6.51.5).
             if (duenoVivo)
             {
-                Vector2? libro = global::AethonMod.Content.Projectiles.OjoEternoMinion
+                Vector2? libro = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                     .PosicionDelLibro(dueno);
                 Vector2 objetivo = libro is Vector2 c
                     ? c
@@ -250,7 +250,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 _ojos.Clear();
                 _rayosLanzados = 0;
                 int tipoOjo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                    <global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
@@ -370,7 +370,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 Projectile.NewProjectile(ojo.GetSource_FromAI(),
                     Projectile.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Cosmic.TruenoPerlinProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Cosmic.TruenoPerlinProyectil>(),
                     0, 0f, Projectile.owner,
                     2f,                      // EL MODO: RITUAL (sostenido, sin golpe)
                     ojo.whoAmI * 1f,         // la boca: ESTE ojo
@@ -416,7 +416,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // estrellitas en el disparo) — la transición ceremonia→conducto
             // se lee con LA IGNICIÓN del segundo tick (el hitstop y el
             // temblor: MOVIMIENTO, no luz).
-            Projectile haz = HazDeEfectosProjectile.Nacer<HazDeEfectosProjectile>(
+            Projectile haz = HazDeEfectosProyectil.Nacer<HazDeEfectosProyectil>(
                 Projectile.GetSource_FromAI(), Projectile.Center, rumbo.ToRotation(),
                 dano, 4f, Projectile.owner, new ConductaIraDelGrimorio());
 
@@ -435,7 +435,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // ============================================================
             int bruma = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                 Projectile.Center, Vector2.Zero,
-                ModContent.ProjectileType<BrumaNacimientoIraProjectile>(),
+                ModContent.ProjectileType<BrumaDeNacimientoDeLaIraProyectil>(),
                 0, 0f, Projectile.owner, Main.rand.Next(1, 999999), 0f, 0f);
             if (bruma >= 0 && bruma < Main.maxProjectiles)
             {
@@ -491,7 +491,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 _radioCirc = 0f;
                 _nCirc = 0;
                 int tipoOjo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                    <global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
                 int m = 0;
                 Vector2 suma = Vector2.Zero;
                 for (int i = 0; i < Main.maxProjectiles && m < 16; i++)
@@ -571,7 +571,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             //     formado por los minions»): el TECHO del radio lo pone
             //     EL PROPIO ESCUADRÓN (CirculoDelEscuadron: su radio
             //     medio — la nube JAMÁS pasa del anillo: radio ≤ 0,72
-            //     del círculo; los puffs de BrumaFX cubren ~1,3× su
+            //     del círculo; los puffs de EfectoDeBruma cubren ~1,3× su
             //     radio — así NADA asoma fuera). El TRIPLE de masa
             //     vive CONCENTRADO dentro.
             // v6.67 — LA CUNA VIVE EN EL NACIMIENTO (la letra: «tambien
@@ -610,19 +610,19 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 int puffsMorada = Math.Max(10, puffsBlanca / 2);
                 int puffsVientre = Math.Max(8, puffsBlanca / 4);
                 VFXCore.CerrarLoteSiAbierto();
-                BrumaFX.BeginMass();
-                BrumaFX.Cloud(nubeScr, radioCuna, new Color(205, 195, 238),
+                EfectoDeBruma.BeginMass();
+                EfectoDeBruma.Cloud(nubeScr, radioCuna, new Color(205, 195, 238),
                     semilla, time,
                     puffsBlanca,
                     alpha: 0.30f + 0.42f * prog + 0.14f * contraccion);
-                BrumaFX.Cloud(nubeScr + new Vector2(0f, -radioCuna * 0.2f),
+                EfectoDeBruma.Cloud(nubeScr + new Vector2(0f, -radioCuna * 0.2f),
                     radioCuna * 0.75f, new Color(86, 44, 150),
                     semilla + 29, time * 0.85f, puffsMorada,
                     alpha: 0.26f + 0.34f * prog + 0.10f * contraccion);
                 // v6.76 — EL VIENTRE DE LA BRUMA (v6.89: ahora ×0,50 —
                 //     el DISCO entero cubierto): la capa interior MÁS
                 //     BLANCA en el punto exacto dondel haz nacerá.
-                BrumaFX.Cloud(nubeScr, radioCuna * 0.50f, new Color(226, 218, 250),
+                EfectoDeBruma.Cloud(nubeScr, radioCuna * 0.50f, new Color(226, 218, 250),
                     semilla + 57, time * 1.25f, puffsVientre,
                     alpha: 0.24f + 0.32f * prog + 0.12f * contraccion);
             }
@@ -643,15 +643,15 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 float rCorona = MathHelper.Lerp(70f, 26f, numP) * breathe;
                 try
                 {
-                    OrbitaLib.AbrirAdditive();
-                    OrbitaLib.CoronaConjuro(posPantalla, rCorona, time,
+                    LibreriaDeOrbitas.AbrirAdditive();
+                    LibreriaDeOrbitas.CoronaConjuro(posPantalla, rCorona, time,
                         alphaMul: 0.55f + 0.45f * prog, glyphMul: 1.8f,
                         blanco: Color.Lerp(
                             PerfilDeLaIra.ColorEn(semilla + 6f),
                             new Color(255, 246, 255), 0.58f),
                         dorado: PerfilDeLaIra.ColorEn(semilla + 18f),
                         violeta: PerfilDeLaIra.ColorEn(semilla + 30f));
-                    OrbitaLib.CerrarBatch();
+                    LibreriaDeOrbitas.CerrarBatch();
                 }
                 catch
                 {

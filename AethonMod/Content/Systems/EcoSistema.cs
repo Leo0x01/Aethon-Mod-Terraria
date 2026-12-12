@@ -21,11 +21,11 @@ namespace AethonMod.Content.Systems
     /// el clásico de los mods de mensajes de estado: la voz del GRIMORIO
     /// devora la esencia del jefe caído y lo dice a pantalla completa.
     ///
-    /// DISPARO: GlobalNPCXP.OnKill → AnunciarJefeMuerto, para el
+    /// DISPARO: GlobalNPCDeExperiencia.OnKill → AnunciarJefeMuerto, para el
     /// PORTADOR que cobró la kill (v6.49: en SP habla directo; en MP el
     /// servidor empaqueta la clave y SOLO el cliente del portador la
     /// oye — EcoRed, el paquete de nivel 2). Una derrota, UNA voz: las
-    /// partes en cascada no hablan (ShardLevelSystem.EsParteDeJefe) y
+    /// partes en cascada no hablan (SistemaDeNivelDeFragmentos.EsParteDeJefe) y
     /// Los Gemelos (dos cuerpos, un jefe) hablan cuando cae el ÚLTIMO.
     /// </summary>
     public class EcoSistema : ModSystem
@@ -34,7 +34,7 @@ namespace AethonMod.Content.Systems
         {
             // Solo cliente: las voces viven en la pantalla del que mató.
             if (Main.gameMenu || Main.dedServ) return;
-            EcoLib.Update();
+            LibreriaDeEcos.Update();
         }
 
         public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
@@ -44,21 +44,21 @@ namespace AethonMod.Content.Systems
             {
                 layers.Insert(idx + 1, new LegacyGameInterfaceLayer(
                     "AethonMod: Voces del Grimorio",
-                    () => { EcoLib.Dibujar(Main.spriteBatch); return true; },
+                    () => { LibreriaDeEcos.Dibujar(Main.spriteBatch); return true; },
                     InterfaceScaleType.UI));
             }
         }
 
         public override void OnWorldUnload()
         {
-            EcoLib.Reiniciar();
+            LibreriaDeEcos.Reiniciar();
             _ultimaClave = null;
             _tickUltimaClave = -10000;
         }
 
         public override void Unload()
         {
-            EcoLib.Reiniciar();
+            LibreriaDeEcos.Reiniciar();
             _ultimaClave = null;
             _tickUltimaClave = -10000;
         }
@@ -73,7 +73,7 @@ namespace AethonMod.Content.Systems
 
         /// <summary>
         /// Anuncia la derrota de un jefe con la voz del Grimorio. Llamado
-        /// desde GlobalNPCXP.OnKill.
+        /// desde GlobalNPCDeExperiencia.OnKill.
         /// v6.50 — EL DISEÑO MP DEL USUARIO, tal cual: "todos con sus
         /// grimorios, uno mata al Rey Gelatina — el mensaje se activa
         /// para TODOS… cada jugador verá su respectivo diálogo de su
@@ -83,9 +83,9 @@ namespace AethonMod.Content.Systems
         /// la autoridad con reparto sin repetición — dos portadores en
         /// la misma kill oyen líneas DISTINTAS de sus propios libros, y
         /// nadie oye el libro del otro). La XP sigue siendo del que
-        /// mató (la cocina de GlobalNPCXP); la voz, del mundo.
+        /// mató (la cocina de GlobalNPCDeExperiencia); la voz, del mundo.
         /// Una derrota, UNA voz por portador: las partes en cascada no
-        /// hablan (ShardLevelSystem.EsParteDeJefe) y Los Gemelos (dos
+        /// hablan (SistemaDeNivelDeFragmentos.EsParteDeJefe) y Los Gemelos (dos
         /// cuerpos, un jefe) hablan cuando cae el ÚLTIMO.
         /// </summary>
         public static void AnunciarJefeMuerto(NPC npc, Player portador)
@@ -120,7 +120,7 @@ namespace AethonMod.Content.Systems
                     return;
                 }
                 // v6.50.3 — LA DERROTA COMPLETA (un helper, dos consumidores):
-                // la VOZ (aquí) y LA CRÓNICA del Testigo (GlobalNPCXP) aplican
+                // la VOZ (aquí) y LA CRÓNICA del Testigo (GlobalNPCDeExperiencia) aplican
                 // LAS MISMAS reglas — una derrota, una voz y UNA página. Antes
                 // la crónica se fiaba solo de npc.boss: los SEGMENTOS con
                 // boss=true (El Devorador: 80 cuerpos; el Señor de la Luna:
@@ -170,11 +170,11 @@ namespace AethonMod.Content.Systems
         /// <summary>
         /// v6.50.3 — ¿Es ESTA muerte la DERROTA COMPLETA del jefe? Las reglas
         /// que la voz ya aplicaba, ahora también para la CRÓNICA del Testigo
-        /// (la llama GlobalNPCXP antes de marcar página):
+        /// (la llama GlobalNPCDeExperiencia antes de marcar página):
         /// · Los Gemelos son UN jefe con dos cuerpos: cuenta al caer el
         ///   ÚLTIMO (y solo el último escribe su página — ambos comparten la
         ///   clave "Twins" en ClaveDeVoz: una derrota, una página).
-        /// · Partes en cascada (ShardLevelSystem.EsParteDeJefe): NUNCA son
+        /// · Partes en cascada (SistemaDeNivelDeFragmentos.EsParteDeJefe): NUNCA son
         ///   derrota — la cabeza y las manos del SEÑOR DE LA LUNA son
         ///   boss=true en vanilla y morían como fases ANTES del núcleo
         ///   (3 páginas fantasma + 3 paquetes por derrota, verificado al
@@ -198,7 +198,7 @@ namespace AethonMod.Content.Systems
                 return true;
             }
             // Partes en cascada (segmentos, ojos, manos, cabezas): no cuentan.
-            return !ShardLevelSystem.EsParteDeJefe(npc);
+            return !SistemaDeNivelDeFragmentos.EsParteDeJefe(npc);
         }
 
         /// <summary>
@@ -212,7 +212,7 @@ namespace AethonMod.Content.Systems
             try
             {
                 if (p == null || !p.active) return false;
-                int tipoLibro = ModContent.ItemType<Content.Weapons.GrimoireEternal>();
+                int tipoLibro = ModContent.ItemType<Content.Weapons.GrimorioEterno>();
                 for (int i = 0; i < 10; i++)
                 {
                     Item inv = p.inventory[i];
@@ -251,13 +251,13 @@ namespace AethonMod.Content.Systems
                 else if (p.ZoneRockLayerHeight || p.ZoneDirtLayerHeight) pool = "Subsuelo";
                 else if (p.ZoneSkyHeight) pool = "Cielo";
                 else pool = "Superficie";
-                return EcoLib.ElegirClave("Mods.AethonMod.Eco.Bioma." + pool, 3);
+                return LibreriaDeEcos.ElegirClave("Mods.AethonMod.Eco.Bioma." + pool, 3);
             }
             catch { return ""; }
         }
 
         /// <summary>La clave hjson de la voz de cada derrota (pública:
-        /// la crónica de ShardPlayer reutiliza la MISMA tabla — un
+        /// la crónica de JugadorDeFragmentos reutiliza la MISMA tabla — un
         /// narrador, un hecho).</summary>
         public static string ClaveDeVoz(int type)
         {
@@ -299,9 +299,9 @@ namespace AethonMod.Content.Systems
             {
                 // v6.50.117 — la voz habla por CUALQUIERA de los tres:
                 // son el mismo recuerdo (la luz, su mitad oscura, el completo).
-                if (type == ModContent.NPCType<Content.NPCs.AethonBoss>() ||
-                    type == ModContent.NPCType<Content.NPCs.AethonBossOscuro>() ||
-                    type == ModContent.NPCType<Content.NPCs.AethonBossFusionado>() ||
+                if (type == ModContent.NPCType<Content.NPCs.AethonRecuerdo>() ||
+                    type == ModContent.NPCType<Content.NPCs.AethonRecuerdoOscuro>() ||
+                    type == ModContent.NPCType<Content.NPCs.AethonRecuerdoCompleto>() ||
                     type == ModContent.NPCType<Content.NPCs.AethonSellado>()) return "Aethon";
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoSistema", exRegistro); }
@@ -311,7 +311,7 @@ namespace AethonMod.Content.Systems
         /// <summary>
         /// El color de la voz — uno por jefe, su temática. La paleta de
         /// la casa (sin azules planos de interfaz): tintes vivos sobre el
-        /// fondo del juego, siempre legibles con la sombra del EcoLib.
+        /// fondo del juego, siempre legibles con la sombra del LibreriaDeEcos.
         /// </summary>
         private static Color ColorDeVoz(int type)
         {
@@ -347,9 +347,9 @@ namespace AethonMod.Content.Systems
             // solo Aethon, la luz del propio grimorio)
             try
             {
-                if (type == ModContent.NPCType<Content.NPCs.AethonBoss>() ||
-                    type == ModContent.NPCType<Content.NPCs.AethonBossOscuro>() ||
-                    type == ModContent.NPCType<Content.NPCs.AethonBossFusionado>() ||
+                if (type == ModContent.NPCType<Content.NPCs.AethonRecuerdo>() ||
+                    type == ModContent.NPCType<Content.NPCs.AethonRecuerdoOscuro>() ||
+                    type == ModContent.NPCType<Content.NPCs.AethonRecuerdoCompleto>() ||
                     type == ModContent.NPCType<Content.NPCs.AethonSellado>())
                     return new Color(196, 150, 255);   // la luz del grimorio mismo
             }
@@ -359,7 +359,7 @@ namespace AethonMod.Content.Systems
 
         /// <summary>
         /// v6.47 — LA PRIMERA 5★: la primera criatura 5 estrellas que el
-        /// libro se come merece su LÍNEA propia. La llama GlobalNPCXP al
+        /// libro se come merece su LÍNEA propia. La llama GlobalNPCDeExperiencia al
         /// detectarla (una vez por libro). v6.49: viaja por EcoRed al
         /// portador que la comió.
         /// </summary>

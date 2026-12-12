@@ -27,7 +27,7 @@ namespace AethonMod.Content.Projectiles
 
         private float _intensidad = 1f;
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public int Indice => (int)((ModProjectile)this).Projectile.ai[0];
 
@@ -101,7 +101,7 @@ namespace AethonMod.Content.Projectiles
             //IL_018e: Unknown result type (might be due to invalid IL or missing references)
             //IL_0190: Unknown result type (might be due to invalid IL or missing references)
             Projectile val = Main.projectile[PadreWho];
-            if (val == null || !((Entity)val).active || val.type != ModContent.ProjectileType<PrimerTrazoHeld>())
+            if (val == null || !((Entity)val).active || val.type != ModContent.ProjectileType<PrimerTrazoSostenido>())
             {
                 ((ModProjectile)this).Projectile.Kill();
                 return;
@@ -281,7 +281,7 @@ namespace AethonMod.Content.Projectiles
             float globalTimeWrappedHourly = Main.GlobalTimeWrappedHourly;
             Color c = ColorPrisma.ValueAt(Reloj);
             Texture2D softGlow = VFXCore.SoftGlow;
-            Main.EntitySpriteDraw(softGlow, ((Entity)((ModProjectile)this).Projectile).Center - Main.screenPosition, (Rectangle?)null, StormLib.Tint(c, 0.5f * _intensidad), 0f, Utils.Size(softGlow) * 0.5f, 1.5f * _intensidad, (SpriteEffects)0, 0f);
+            Main.EntitySpriteDraw(softGlow, ((Entity)((ModProjectile)this).Projectile).Center - Main.screenPosition, (Rectangle?)null, LibreriaDeTormentas.Tint(c, 0.5f * _intensidad), 0f, Utils.Size(softGlow) * 0.5f, 1.5f * _intensidad, (SpriteEffects)0, 0f);
             Vector2 val2 = Utils.SafeNormalize(((Entity)((ModProjectile)this).Projectile).velocity, Vector2.UnitX);
             Vector2[] array = (Vector2[])(object)new Vector2[48];
             float[] array2 = new float[48];
@@ -303,9 +303,9 @@ namespace AethonMod.Content.Projectiles
                 array3[i] = num8 * 2.3f;
                 array4[i] = MathF.Max(num8 * 0.34f, 1.2f);
                 Color c2 = Color.Lerp(val3, ColorPrisma.ALoLargo(Reloj, num4), num3);
-                array5[i] = StormLib.Tint(c2, 0.6f * _intensidad);
-                array6[i] = StormLib.Tint(c2, 0.2f * _intensidad);
-                array7[i] = StormLib.Tint(new Color(255, 252, 245), 0.85f * _intensidad);
+                array5[i] = LibreriaDeTormentas.Tint(c2, 0.6f * _intensidad);
+                array6[i] = LibreriaDeTormentas.Tint(c2, 0.2f * _intensidad);
+                array7[i] = LibreriaDeTormentas.Tint(new Color(255, 252, 245), 0.85f * _intensidad);
             }
             Texture2D texRuido = Efectos.Recursos.TexRuido;
             Texture2D texRuido2 = Efectos.Recursos.TexRuido;
@@ -328,7 +328,7 @@ namespace AethonMod.Content.Projectiles
                     {
                         array8[j] = array2[j] * 0.8f;
                     }
-                    Efectos.Cintas.FajaTexturadaEnLote(array, array8, StormLib.Tint(Color.White, 0.35f * _intensidad), texRemolino, 260f, 1.9f, globalTimeWrappedHourly);
+                    Efectos.Cintas.FajaTexturadaEnLote(array, array8, LibreriaDeTormentas.Tint(Color.White, 0.35f * _intensidad), texRemolino, 260f, 1.9f, globalTimeWrappedHourly);
                 }
                 Efectos.Cintas.FajaTexturadaEnLote(array, array4, array7, Color.White, texRuido3, 420f, 2.1f, globalTimeWrappedHourly, 0.36f, 0.64f);
             }
@@ -341,14 +341,14 @@ namespace AethonMod.Content.Projectiles
                 Vector2 val4 = Utils.SafeNormalize(((Entity)((ModProjectile)this).Projectile).velocity, Vector2.UnitX);
                 Vector2 val5 = ((Entity)((ModProjectile)this).Projectile).Center + val4 * (Largo - 14f);
                 Texture2D glowOrb = VFXCore.GlowOrb;
-                Texture2D val6 = Efectos.Recursos.Tex("AethonMod/Content/Effects/SparkleStar");
+                Texture2D val6 = Efectos.Recursos.Tex("AethonMod/Content/Effects/DestelloDeEstrella");
                 if (glowOrb != null)
                 {
-                    Main.EntitySpriteDraw(glowOrb, val5 - Main.screenPosition, (Rectangle?)null, StormLib.Tint(Color.White, 0.55f * _intensidad), 0f, Utils.Size(glowOrb) * 0.5f, 1.1f * _intensidad, (SpriteEffects)0, 0f);
+                    Main.EntitySpriteDraw(glowOrb, val5 - Main.screenPosition, (Rectangle?)null, LibreriaDeTormentas.Tint(Color.White, 0.55f * _intensidad), 0f, Utils.Size(glowOrb) * 0.5f, 1.1f * _intensidad, (SpriteEffects)0, 0f);
                 }
                 if (val6 != null)
                 {
-                    Main.EntitySpriteDraw(val6, val5 - Main.screenPosition, (Rectangle?)null, StormLib.Tint(ColorPrisma.ValueAt(Reloj + 0.1f), 0.8f * _intensidad), globalTimeWrappedHourly * 3f, Utils.Size(val6) * 0.5f, 1.3f * _intensidad, (SpriteEffects)0, 0f);
+                    Main.EntitySpriteDraw(val6, val5 - Main.screenPosition, (Rectangle?)null, LibreriaDeTormentas.Tint(ColorPrisma.ValueAt(Reloj + 0.1f), 0.8f * _intensidad), globalTimeWrappedHourly * 3f, Utils.Size(val6) * 0.5f, 1.3f * _intensidad, (SpriteEffects)0, 0f);
                 }
             }
             VFXCore.RestaurarLoteVanilla();

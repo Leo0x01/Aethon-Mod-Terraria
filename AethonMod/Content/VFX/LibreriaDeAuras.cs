@@ -1,0 +1,3568 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.DataStructures;
+
+namespace AethonMod.Content.VFX
+{
+    /// <summary>
+    /// Los PATRONES de la biblioteca: cómo se reparte la energía alrededor
+    /// de la criatura.
+    /// </summary>
+    public enum PatronAura
+    {
+        /// <summary>
+        /// El ruido de Perlin clásico: gajos de ruido en anillos
+        /// contrarrotantes que respiran y se derivan hacia fuera como humo.
+        /// </summary>
+        Perlin = 0,
+        /// <summary>
+        /// EL PATRÓN GEOMÉTRICO ABSTRACTO: el mismo ruido de Perlin pero
+        /// ENJAULADO en un N-gono que gira — los gajos se pegotean a los
+        /// bordes del polígono y este dibuja sus aristas con el color de
+        /// BORDE del perfil (una jaula de energía giratoria).
+        /// </summary>
+        Poligono = 1,
+        /// <summary>
+        /// Anillos concéntricos que nacen del cuerpo y se expanden hacia
+        /// fuera como pulsos de sonar, coloreados por zona.
+        /// </summary>
+        Anillos = 2,
+        /// <summary>
+        /// v6.50.23 — LA BRUMA (el cuarto tipo de aura — la Brasa del
+        /// Eclipse): el ÚNICO patrón con una capa NO aditiva. Una BRUMA
+        /// de humo negro-violeta (fBm de doble warp de dominio, ascenso
+        /// horneado y máscara ANULAR — el corazón queda ABIERTO) se
+        /// dibuja con ALFA-blend OSCURECIENDO el mundo en los BORDES;
+        /// encima, la pila brillante aditiva: el halo de luz (glow), el
+        /// NÚCLEO ROJO (las llamas finas latiendo), el CUERPO DORADO
+        /// ... (véase BrasaDelEclipse para el resto de la pila).
+        /// </summary>
+        Bruma = 3,
+        /// <summary>
+        /// v6.50.45 — EL PATRÓN DIVINO (la Forma Ascendida reescrita de
+        /// raíz: «se sigue viendo simple, no es nada divina, además tiene
+        /// 2 círculos de color plano semitransparentes»): la investigación
+        /// de cómo los juegos visten a un DIOS — halo dorado sobre la
+        /// cabeza (el #1 del lenguaje visual divino), CÍRCULO RÚNICO
+        /// girando bajo los pies, RAYOS DIVINOS cayendo del cielo, ECOS
+        /// de luz tras el portador y CHISPAS estelares parpadeando —
+        /// TODO aditivo, TODO suave (CERO discos planos: los 2 círculos
+        /// del glow viejo MURIERON con este patrón — no pasa por EL HALO
+        /// DE GLOW plano de Emitir, tiene SU propio camino: EmitirDivino).
+        /// v6.110 — LAS ALAS DE LUZ MURIERON por la letra del usuario
+        /// («a la forma ascendida 1 quitale las alas»).
+        /// </summary>
+        Divino = 4,
+
+        /// <summary>
+        /// v6.50.48 — LA FORMA ASCENDIDA 2: LA APOTEOSIS ABSOLUTA. La
+        /// elevación de las once capas de la .47 más las cinco del arte
+        /// sacro que faltaban (la MANDORLA que enmarca al dios, la CORONA
+        /// DE DOCE ESTRELLAS sobre el halo, los SIETE CANDELEROS de la
+        /// espalda, el RÍO DE LUZ bajo los pies) — y LAS ALAS DEL SERAFÍN
+        /// con el DOBLE de plumas y la extensión COMPLETA de arriba abajo
+        /// (la letra: «no llegan a extenderse por completo de arriba
+        /// hasta abajo se quedan solo a mitad, necesitan mas plumas, al
+        /// menos el doble»).
+        /// </summary>
+        Divino2 = 5,
+        /// <summary>
+        /// v6.50.49 — LA FORMA ASCENDIDA 3 (EL TRONO): la divinidad
+        /// celestial CANÓNICA — la iconografía del trono del
+        /// Apocalipsis (el arcoíris alrededor del trono, el mar de
+        /// vidrio, las siete lámparas de fuego, las ruedas de ofanim)
+        /// y la CRUZ DE LUZ de la Maiestas Domini. Su propio camino:
+        /// EmitirDivino3.
+        /// </summary>
+        Divino3 = 6,
+
+        /// <summary>
+        /// v6.50.53 — EL PATRÓN DIVINO 4 (la Forma Ascendida 4: EL SERAFÍN
+        /// — la letra: «crea una 4 forma ascendida, asegurate de que sea
+        /// algo divino, alas, halo, corona, aura celestial, luz, bruma,
+        /// mas luz y destello, mejor iluminacion»): la iconografía del
+        /// serafín de Isaías 6 — EL QUE ARDE. LAS SEIS ALAS (dos que
+        /// cubren el rostro, dos que cubren los pies, dos con las que
+        /// vuela), EL CUERPO QUE ARDE con sus lenguas de fuego, EL HALO
+        /// TRIPLE con el trisagión («santo, santo, santo»), LA CORONA
+        /// DEL REY DE GLORIA con sus picos y joyas, LOS RAYOS DE DIOS
+        /// girando detrás, LA BRUMA SANTA del templo («la casa se llenó
+        /// de humo») y EL DESTELLO del corazón. Su propio camino:
+        /// EmitirDivino4.
+        /// </summary>
+        Divino4 = 7,
+
+        /// <summary>
+        /// v6.50.54 — EL HALO ARCOÍRIS (la petición: «toma el arcoiris de
+        /// la forma ascendida 3 y crea un nuevo item solo con ese arcoiris,
+        /// que sea pequeño y rodee la cabeza del jugador»): la banda de
+        /// Ap 4:3 DESTILADA — sin trono, sin cruz, sin mar de vidrio: SOLO
+        /// EL ARO pequeño de siete franjas alrededor de la cabeza. Su
+        /// propio camino: EmitirHaloArcoiris.
+        /// </summary>
+        HaloArcoiris = 8,
+
+        // v6.112 — LOS PATRONES DIVINOS 5, 6, 7, 9 Y 10 MURIERON por la
+        // letra del usuario («las otras formas 5, 6, 7, 9, 10 pueden ser
+        // borradas»): sus caminos (EmitirDivino5/6/7/9/10) y sus fábricas
+        // murieron con ellos — quedan Divino, Divino2, Divino3, Divino4
+        // y Divino8 (LAS OFANIM, la octava luz conservada).
+        /// <summary>
+        /// v6.110 — EL PATRÓN DIVINO 8 (la Forma Ascendida 8: nacida LA
+        /// ESPADA DEL JUICIO; v6.111 — RE-CREADA como LAS OFANIM, la
+        /// octava luz que el usuario CONSERVÓ en la v6.112 junto a la
+        /// primera). LA INVESTIGACIÓN: la visión de Ezequiel 1 — LAS
+        /// RUEDAS DENTRO DE RUEDAS: TRES AROS girando cada uno en SU
+        /// plano (la ecuatorial lenta, la vertical en contra, la interior
+        /// aprisa) con OJOS DE LUZ sobre las llantas que PARPADEAN y
+        /// MIRAN hacia donde va el portador, LAS RUNAS de la fricción
+        /// sobre los aros y EL PIE DEL TRONO bajo los pies. Paleta de
+        /// las ruedas: blanco fuego · oro vivo · brasa violeta. Su
+        /// propio camino: EmitirDivino8.
+        /// </summary>
+        Divino8 = 12,
+    }
+
+    /// <summary>La FORMA de las partículas del aura.</summary>
+    public enum FormaParticula
+    {
+        /// <summary>Punto suave (brillo radial).</summary>
+        Orbe = 0,
+        /// <summary>Chispa alargada orientada a su velocidad.</summary>
+        Chispa = 1,
+        /// <summary>Rombo compacto (rotado 45°).</summary>
+        Rombo = 2,
+    }
+
+
+
+    // ======================================================================
+    //  LA BIBLIOTECA
+    // ======================================================================
+
+    /// <summary>
+    /// LibreriaDeAuras — LA LIBRERÍA DEL AURA, la octava hermana de la casa
+    /// (PantallaLib, LibreriaDeMoldes, CompásLib, LibreriaDeFormas, LibreriaDeResolucionMedia, CieloLib,
+    /// LibreriaDeEcos… ahora LibreriaDeAuras).
+    ///
+    /// EL AURA (investigado contra las referencias del anime — las dos
+    /// imágenes del usuario, analizadas con el ojo del VLM): la energía que
+    /// una criatura desprende. Se compone de DOS CAPAS:
+    ///   · CAPA TRASERA — el cuerpo del humo: ruido de Perlin procedural
+    ///     (texturas de ruido GENERADAS EN CÓDIGO, sin assets) dispuesto en
+    ///     anillos contrarrotantes de gajos, con distorsión, desenfoque
+    ///     barato (pase doble desplazado) y glow aditivo. Se dibuja
+    ///     DETRÁS de la criatura.
+    ///   · CAPA FRONTAL — el VELO: la misma geometría con una transparencia
+    ///     del 90–95% (alfa 0.05–0.10) pisando al cuerpo — la criatura
+    ///     "emite desde dentro", la marca del look clásico.
+    ///
+    /// TODO ES CÓDIGO: las texturas de ruido nacen de un generador de
+    /// value-noise envolvente (fBm de 4 octavas, semilla FIJA — cero
+    /// Main.rand en toda la biblioteca), los patrones son matemática pura
+    /// y las partículas viven en el emisor de la casa.
+    ///
+    /// CONTRATO:
+    /// - Vestir(npc, perfil) / Desvestir(npc): el CONSUMIDOR (p. ej.
+    ///   OleadaNPC) guarda el perfil y llama a los dibujos.
+    /// - DibujarNPC(npc, perfil, frontal): emite los cuadros al buffer de
+    ///   VFXCore y lo vuelca ADITIVO. Se llama desde PreDraw (frontal:
+    ///   false — detrás del cuerpo) y PostDraw (frontal: true — el velo).
+    ///   Gestiona el lote: cierra el activo, vuelca, y el LLAMADOR reabre
+    ///   el lote para el sprite de vanilla.
+    /// - DibujarJugador(ref drawInfo, perfil, frontal): el camino DrawData
+    ///   (capas de jugador — mismo estado que el resto del jugador).
+    /// - Actualizar(npc/player, perfil): emisión y avance de partículas
+    ///   (deterministas — Hash01, nunca Main.rand).
+    /// - Reiniciar(): OnWorldUnload/Unload — cero estática huérfana.
+    ///
+    /// REGLAS DE LA CASA: render 100% determinista (el tiempo es
+    /// GlobalTimeWrappedHourly, la variedad es Hash01 por semilla/slot);
+    /// el presupuesto de cuadros de VFXCore se consulta ANTES de emitir;
+    /// cero GC por frame (los búferes se reutilizan).
+    /// </summary>
+    public static partial class LibreriaDeAuras
+    {
+        // ------------------------------------------------------------------
+        //  LAS TEXTURAS DE RUIDO — generadas EN CÓDIGO (cero assets)
+        // ------------------------------------------------------------------
+
+        /// <summary>Cuatro variantes de ruido (128², PREMULTIPLICADAS:
+        /// RGB = alfa = ruido — v6.50.8, la lección de PincelesDeBruma).</summary>
+        private static Texture2D[] _ruido;
+        private const int LadoRuido = 128;
+        private const int VariantesRuido = 4;
+
+        /// <summary>
+        /// Genera (una sola vez, perezosamente — el dispositivo gráfico ya
+        /// existe cuando se dibuja) las 4 texturas de ruido: fBm de value
+        /// noise con retícula ENVOLVENTE (el ruido tilea perfecto) en 4
+        /// octavas (celdas 8/16/32/64). La semilla es un System.Random FIJO
+        /// — determinista, no Main.rand, y corre una vez en la vida del
+        /// proceso: no es render.
+        /// </summary>
+        private static void AsegurarTexturas()
+        {
+            // v6.50.3 — FIX (texturas muertas): el guard solo miraba null —
+            // una Dispose ajena (descarga parcial, device reseteado) dejaba
+            // el array con cadáveres y las auras morían en silencio. NOTA
+            // honesta: el Texture2D PLANO de FNA no expone IsContentLost
+            // (solo los RenderTarget lo tienen — verificado contra el FNA.dll
+            // real); el guard cubre null/IsDisposed, que es lo que esta API
+            // permite observar. La primera llamada puede venir del camino de
+            // DIBUJO (documentado desde v6.49: System.Random determinista por
+            // variante, NO Main.rand) y corre UNA vez por sesión.
+            if (_ruido != null)
+            {
+                try
+                {
+                    for (int v = 0; v < _ruido.Length; v++)
+                        if (_ruido[v] == null || _ruido[v].IsDisposed)
+                        {
+                            DisposeRuido();
+                            break;
+                        }
+                }
+                catch { DisposeRuido(); }
+                if (_ruido != null) return;
+            }
+            try
+            {
+                var device = Main.graphics?.GraphicsDevice;
+                if (device == null) return; // menú/carga: se reintenta al dibujar
+
+                _ruido = new Texture2D[VariantesRuido];
+                for (int v = 0; v < VariantesRuido; v++)
+                {
+                    var rnd = new System.Random(0x41555241 + v * 7919); // "AURA" + variante
+                    float[,] oct1 = Reticula(rnd, 8);
+                    float[,] oct2 = Reticula(rnd, 16);
+                    float[,] oct3 = Reticula(rnd, 32);
+                    float[,] oct4 = Reticula(rnd, 64);
+
+                    var data = new Color[LadoRuido * LadoRuido];
+                    for (int y = 0; y < LadoRuido; y++)
+                    {
+                        for (int x = 0; x < LadoRuido; x++)
+                        {
+                            float fx = x / (float)LadoRuido;
+                            float fy = y / (float)LadoRuido;
+                            // fBm: las 4 octavas, pesos 8/4/2/1
+                            float n = 0f;
+                            n += Muestrear(oct1, 8, fx, fy) * 0.5f;
+                            n += Muestrear(oct2, 16, fx, fy) * 0.25f;
+                            n += Muestrear(oct3, 32, fx, fy) * 0.125f;
+                            n += Muestrear(oct4, 64, fx, fy) * 0.0625f;
+                            n = MathHelper.Clamp(n, 0f, 1f);
+                            // curva suave: contraste medio, sin aplastar
+                            n = n * n * (3f - 2f * n);
+                            byte a = (byte)(n * 255f);
+                            // v6.50.8 — FIX (LAS CAJAS BLANCAS del reporte
+                            // del usuario): RGB = 255 CONSTANTE con el perfil
+                            // SOLO en el alfa es EL anti-patrón de las
+                            // texturas runtime — exactamente "el bug de los
+                            // rectángulos" que PincelesDeBruma v6.25 documentó
+                            // y reparó ("premultiplicar o morir"): el lote
+                            // ADITIVO de FNA es (One, One) — el alfa NUNCA
+                            // gatea el aporte — y el premultiplicado del
+                            // loader de PNG NO aplica a texturas creadas con
+                            // SetData. Con RGB blanco plano, cada gajo del
+                            // aura dibujaba un RECTÁNGULO BLANCO
+                            // semitransparente (el "solo cajas blancas" del
+                            // accesorio). Con el RGB premultiplicado (= alfa)
+                            // el perfil de ruido vive en el canal que el
+                            // aditivo suma de verdad → NUBES de ruido de
+                            // verdad en el lote aditivo y velo suave en el
+                            // de alfa (la misma receta de PincelesDeBruma y de
+                            // las bandas Bolt* de LibreriaDeTormentas).
+                            data[y * LadoRuido + x] = new Color(a, a, a, a);
+                        }
+                    }
+                    var tex = new Texture2D(device, LadoRuido, LadoRuido);
+                    tex.SetData(data);
+                    _ruido[v] = tex;
+                }
+            }
+            catch
+            {
+                _ruido = null; // reintento silencioso al próximo frame
+            }
+        }
+
+        /// <summary>Retícula de valores aleatorios de tamaño N (envolvente).</summary>
+        private static float[,] Reticula(System.Random rnd, int n)
+        {
+            var r = new float[n, n];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                    r[i, j] = (float)rnd.NextDouble();
+            return r;
+        }
+
+        /// <summary>
+        /// Muestreo BILINEAL ENVOLVENTE de la retícula (las coordenadas se
+        /// envuelven con % 1: el ruido tilea sin costura).
+        /// </summary>
+        private static float Muestrear(float[,] r, int n, float fx, float fy)
+        {
+            float x = fx * n;
+            float y = fy * n;
+            int x0 = (int)x % n; if (x0 < 0) x0 += n;
+            int y0 = (int)y % n; if (y0 < 0) y0 += n;
+            int x1 = (x0 + 1) % n;
+            int y1 = (y0 + 1) % n;
+            float tx = x - (int)x;
+            float ty = y - (int)y;
+            // suavizado hermite en la interpolación (perlin-like)
+            tx = tx * tx * (3f - 2f * tx);
+            ty = ty * ty * (3f - 2f * ty);
+            float a = r[x0, y0] * (1 - tx) + r[x1, y0] * tx;
+            float b = r[x0, y1] * (1 - tx) + r[x1, y1] * tx;
+            return a * (1 - ty) + b * ty;
+        }
+
+        /// <summary>El ruido de la variante v (null si aún no hay dispositivo).</summary>
+        private static Texture2D Ruido(int v)
+        {
+            AsegurarTexturas();
+            if (_ruido == null) return null;
+            return _ruido[v % VariantesRuido];
+        }
+
+        // ------------------------------------------------------------------
+        //  v6.50.15 — LOS FLIPBOOKS DE LA PILA DE CAPAS (la investigación
+        //  R55-b: "solo es ruido perlin, desenfoque, blur y glow, todo por
+        //  capas con un poco de turbulencia, todo generado por codigo").
+        //
+        //  Un aura NO es una textura de ruido rotando (el abanico de gajos
+        //  de v6.48/v6.50.12 era mecánico por eso): es una PILA de capas
+        //  con papeles distintos, y la turbulencia NO viene de rotar más
+        //  rápido — viene del WARP DE DOMINIO (ruido de ruido: Inigo
+        //  Quilez, el "Turbulent Displace" de After Effects) ciclado en
+        //  el tiempo + contrarrotación lenta + ascenso vertical horneado.
+        //
+        //  CADA LÁMINA DEL FLIPBOOK (16 frames, ciclo perfecto porque los
+        //  offsets de warp avanzan PERÍODOS ENTEROS del ruido envolvente):
+        //    1. fBm de value noise (la retícula envolvente de siempre).
+        //    2. WARP DE DOMINIO: q = fBm(p + t·(1,0)) — el campo que DOBLA
+        //       las coordenadas; r = fBm(p + 0.45·q) — el segundo doblez;
+        //       v = fBm(p + 0.45·r) — "un poco de turbulencia".
+        //    3. BLUR horneado: 3 pasadas de box blur separable (≈gaussiana
+        //       por el teorema central del límite) — el desenfoque SIN
+        //       shaders (Slembcke: el blur se hornea, no se calcula).
+        //    4. MÁSCARA RADIAL premultiplicada DESPUÉS del warp (la regla
+        //       anti-cajas: la máscara vive EN la textura, simétrica
+        //       circular — la rotación jamás revela esquinas).
+        //    5. α = √valor horneado: el aporte en el lote aditivo cae
+        //       valor·color·f LINEAL (la lección de perfil³ de los rayos).
+        // ------------------------------------------------------------------
+
+        /// <summary>16 láminas de fBm warpeado + blur + máscara radial — EL CUERPO del aura.</summary>
+        private static Texture2D[] _flipCuerpo;
+
+        /// <summary>16 láminas de fBm fino + ascenso vertical horneado — LAS LLAMAS del aura.</summary>
+        private static Texture2D[] _flipLlamas;
+
+        /// <summary>v6.50.23 — 16 láminas de fBm de DOBLE warp + ascenso +
+        /// máscara ANULAR — LA BRUMA del patrón Bruma (la Brasa del
+        /// Eclipse): humo negro-violeta en los bordes, corazón abierto.</summary>
+        private static Texture2D[] _flipBruma;
+
+        private const int FlipFrames = 16;
+
+        /// <summary>Un campo de fBm autocontenido (4 octavas envolventes).</summary>
+        private sealed class CampoFbm
+        {
+            private readonly float[,] _g8, _g16, _g32, _g64;
+
+            internal CampoFbm(System.Random rnd)
+            {
+                _g8 = Reticula(rnd, 8);
+                _g16 = Reticula(rnd, 16);
+                _g32 = Reticula(rnd, 32);
+                _g64 = Reticula(rnd, 64);
+            }
+
+            /// <summary>fBm 0..1 (pesos 8/4/2/1 + curva suave — el canónico de Book of Shaders).</summary>
+            internal float Sample(float fx, float fy)
+            {
+                float n = Muestrear(_g8, 8, fx, fy) * 0.5f
+                        + Muestrear(_g16, 16, fx, fy) * 0.25f
+                        + Muestrear(_g32, 32, fx, fy) * 0.125f
+                        + Muestrear(_g64, 64, fx, fy) * 0.0625f;
+                n = MathHelper.Clamp(n, 0f, 1f);
+                return n * n * (3f - 2f * n);
+            }
+        }
+
+        /// <summary>Box blur separable de radio r (una pasada por eje, in place sobre buffer doble).</summary>
+        private static void BlurCaja(float[,] m, int lado, int r)
+        {
+            if (r < 1) return;
+            float[,] tmp = new float[lado, lado];
+            int w = 2 * r + 1;
+
+            for (int y = 0; y < lado; y++)
+                for (int x = 0; x < lado; x++)
+                {
+                    float s = 0f;
+                    for (int k = -r; k <= r; k++)
+                    {
+                        int xx = x + k; if (xx < 0) xx += lado; else if (xx >= lado) xx -= lado;
+                        s += m[xx, y];
+                    }
+                    tmp[x, y] = s / w;
+                }
+            for (int y = 0; y < lado; y++)
+                for (int x = 0; x < lado; x++)
+                {
+                    float s = 0f;
+                    for (int k = -r; k <= r; k++)
+                    {
+                        int yy = y + k; if (yy < 0) yy += lado; else if (yy >= lado) yy -= lado;
+                        s += tmp[x, yy];
+                    }
+                    m[x, y] = s / w;
+                }
+        }
+
+        /// <summary>El smoothstep de la máscara radial (la anti-caja de
+        /// R55-b). d llega NORMALIZADO al semilado (1.0 = punto medio del
+        /// borde, 1.41 = esquina): la máscara MUERE DENTRO de la textura —
+        /// una máscara que no llegue a cero antes del borde dibuja la CAJA
+        /// (el defecto que el VLM cazó en el mock 1:1 de v6.50.15).</summary>
+        private static float MascaraRadial(float d, float desde, float hasta)
+        {
+            float t = MathHelper.Clamp((d - desde) / MathF.Max(0.001f, hasta - desde), 0f, 1f);
+            return 1f - t * t * (3f - 2f * t);
+        }
+
+        /// <summary>Genera los DOS flipbooks (una sola vez por sesión, perezoso —
+        /// el mismo contrato de _ruido). ~33k píxeles × 16 láminas × 5
+        /// campos de fBm: una pasada de ~100 ms al primer frame dibujado.
+        /// v6.50.23 — ahora TRES flipbooks: + LA BRUMA (doble warp +
+        /// máscara anular, la Brasa del Eclipse).
+        /// </summary>
+        private static void AsegurarFlipbooks()
+        {
+            try
+            {
+                var device = Main.graphics?.GraphicsDevice;
+                if (device == null || device.IsDisposed) return;
+                if (_flipCuerpo != null && _flipLlamas != null && _flipBruma != null)
+                {
+                    bool vivo = true;
+                    for (int i = 0; i < FlipFrames && vivo; i++)
+                        vivo = _flipCuerpo[i] != null && !_flipCuerpo[i].IsDisposed
+                            && _flipLlamas[i] != null && !_flipLlamas[i].IsDisposed
+                            && _flipBruma[i] != null && !_flipBruma[i].IsDisposed;
+                    if (vivo) return;
+                    DisposeFlipbooks();
+                }
+
+                int L = LadoRuido;
+                var rndQx = new System.Random(0x464C4950); // "FLIP" — q horizontal
+                var rndQy = new System.Random(0x464C4951);
+                var rndV = new System.Random(0x464C4952);
+                var rndF = new System.Random(0x464C4953);  // el campo fino de las llamas
+                var qx = new CampoFbm(rndQx);
+                var qy = new CampoFbm(rndQy);
+                var vb = new CampoFbm(rndV);
+                var fn = new CampoFbm(rndF);
+
+                var cuerpo = new float[FlipFrames][,];
+                var llamas = new float[FlipFrames][,];
+                var bruma = new float[FlipFrames][,];
+
+                for (int f = 0; f < FlipFrames; f++)
+                {
+                    float t = f / (float)FlipFrames; // el ciclo: t=1 ≡ t=0 (períodos enteros)
+
+                    var cap = new float[L, L];
+                    var lam = new float[L, L];
+                    var bru = new float[L, L];
+                    for (int y = 0; y < L; y++)
+                    {
+                        float fy = y / (float)L;
+                        for (int x = 0; x < L; x++)
+                        {
+                            float fx = x / (float)L;
+
+                            // === EL CUERPO: fBm con warp de dominio ===
+                            float wq = qx.Sample(fx + t, fy) * 2f - 1f;
+                            float wq2 = qy.Sample(fx, fy + t) * 2f - 1f;
+                            float wx = fx + 0.45f * wq, wy = fy + 0.45f * wq2;
+                            float v = vb.Sample(wx + 0.17f, wy + 0.31f);
+                            v = MathF.Pow(v, 1.6f); // contraste medio (Godot: el tiling pierde contraste)
+
+                            // === LAS LLAMAS: campo FINO + ASCENSO horneado
+                            // (muestrear cada vez más ABAJO = el contenido
+                            // SUBE un período exacto por ciclo) ===
+                            float u = fn.Sample(fx + 0.5f * wq, fy * 1.35f - t + 0.5f * wq2);
+                            u = MathF.Pow(u, 2.0f); // las llamas viven de picos
+
+                            // === v6.50.23 — LA BRUMA: fBm de DOBLE warp de
+                            // dominio (iq: f(p)=fbm(p+4·fbm(p)) — el humo
+                            // orgánico de la investigación R62-a) + ASCENSO
+                            // horneado (un período exacto por ciclo, igual
+                            // que las llamas — la bruma PESA: viene del blur
+                            // y de las octavas gruesas, no de la velocidad) ===
+                            float bq = qx.Sample(fx + t, fy + 0.33f) * 2f - 1f;
+                            float bq2 = qy.Sample(fx + 0.27f, fy + t) * 2f - 1f;
+                            float bwx = fx + 0.5f * bq, bwy = fy + 0.5f * bq2;
+                            // el SEGUNDO doblez: el campo fino CURVA las
+                            // coordenadas ya curvadas — turbulencia real
+                            float br = fn.Sample(bwx + 0.21f, bwy + 0.43f) * 2f - 1f;
+                            float br2 = fn.Sample(bwx + 0.67f, bwy + 0.11f) * 2f - 1f;
+                            float bvx = bwx + 0.4f * br;
+                            float bvy = bwy + 0.4f * br2;
+                            float b = vb.Sample(bvx + 0.34f, bvy * 1.25f - t + 0.55f);
+                            b = MathF.Pow(b, 1.35f); // humo DENSO con huecos de verdad
+
+                            // LA MÁSCARA (después del warp, la regla
+                            // anti-caja) — d NORMALIZADO AL SEMILADO
+                            // (1.0 = borde, 1.41 = esquina): el cuerpo
+                            // muere a 0.97·semilado (≈1.03R del quad) y las
+                            // llamas a 0.62 — JAMÁS dibujan la caja.
+                            float dx = fx - 0.5f, dy = fy - 0.5f;
+                            float d = MathF.Sqrt(dx * dx + dy * dy) * 2f;
+                            float mC = MascaraRadial(d, 0.42f, 0.97f);
+                            float mL = MascaraRadial(d, 0.20f, 0.62f);
+                            // LA MÁSCARA ANULAR de la bruma: el CORAZÓN
+                            // ABIERTO (0 hasta d≈0.34: ahí vive el núcleo
+                            // ROJO sin humo encima) y la muerte a 0.97
+                            // (anti-caja de siempre).
+                            float mB = (1f - MascaraRadial(d, 0.34f, 0.62f))
+                                     * MascaraRadial(d, 0.72f, 0.97f);
+                            cap[x, y] = v * mC;
+                            lam[x, y] = u * mL;
+                            bru[x, y] = b * mB;
+                        }
+                    }
+
+                    // EL BLUR HORNEADO: 3 pasadas ≈ gaussiana (cuerpo, σ≈4)
+                    // y 1 pasada (llamas, un poco de suavizado nada más).
+                    // La bruma: 2 pasadas de radio 3 — el humo PESA.
+                    for (int b = 0; b < 3; b++) BlurCaja(cap, L, 3);
+                    BlurCaja(lam, L, 2);
+                    for (int b = 0; b < 2; b++) BlurCaja(bru, L, 3);
+
+                    cuerpo[f] = cap;
+                    llamas[f] = lam;
+                    bruma[f] = bru;
+                }
+
+                _flipCuerpo = new Texture2D[FlipFrames];
+                _flipLlamas = new Texture2D[FlipFrames];
+                _flipBruma = new Texture2D[FlipFrames];
+                for (int f = 0; f < FlipFrames; f++)
+                {
+                    _flipCuerpo[f] = HornearLamina(cuerpo[f], L, device);
+                    _flipLlamas[f] = HornearLamina(llamas[f], L, device);
+                    _flipBruma[f] = HornearLamina(bruma[f], L, device);
+                }
+            }
+            catch
+            {
+                DisposeFlipbooks(); // reintento silencioso al próximo frame
+            }
+        }
+
+        /// <summary>
+        /// Cuantiza UNA lámina a textura con la convención LINEAL de la
+        /// casa v6.50.15: (q,q,q,q) con q = √valor — el aporte en el lote
+        /// aditivo cae valor·color·f (premult runtime, SIN el perfil² de
+        /// la v6.50.8 que aplastaba las nubes de ruido).
+        /// </summary>
+        private static Texture2D HornearLamina(float[,] m, int lado, GraphicsDevice device)
+        {
+            var data = new Color[lado * lado];
+            for (int y = 0; y < lado; y++)
+                for (int x = 0; x < lado; x++)
+                {
+                    float v = MathHelper.Clamp(m[x, y], 0f, 1f);
+                    byte q = (byte)(MathF.Sqrt(v) * 255f);
+                    data[y * lado + x] = new Color(q, q, q, q);
+                }
+            var tex = new Texture2D(device, lado, lado);
+            tex.SetData(data);
+            return tex;
+        }
+
+        /// <summary>La lámina f del CUERPO (null si aún no hay dispositivo).</summary>
+        private static Texture2D FlipCuerpo(int f)
+        {
+            AsegurarFlipbooks();
+            return _flipCuerpo?[(f % FlipFrames + FlipFrames) % FlipFrames];
+        }
+
+        /// <summary>La lámina f de las LLAMAS (null si aún no hay dispositivo).</summary>
+        private static Texture2D FlipLlamas(int f)
+        {
+            AsegurarFlipbooks();
+            return _flipLlamas?[(f % FlipFrames + FlipFrames) % FlipFrames];
+        }
+
+        /// <summary>v6.50.23 — La lámina f de la BRUMA (null si aún no hay dispositivo).</summary>
+        private static Texture2D FlipBruma(int f)
+        {
+            AsegurarFlipbooks();
+            return _flipBruma?[(f % FlipFrames + FlipFrames) % FlipFrames];
+        }
+
+        /// <summary>
+        /// v6.50.15 — EL TINTE ADITIVO LINEAL: RGB·f con alfa a tope. Con
+        /// las láminas (q,q,q,q) el aporte en el lote aditivo sale
+        /// valor·color·f LINEAL en f (el multiplicador clásico `Color·f`
+        /// escalaba el alfa también y la intensidad caía f² — el f² que
+        /// v6.50.9 destapó en los rayos vivía AQUÍ en cada capa del aura).
+        /// Solo para capas que van al lote ADITIVO — el velo frontal
+        /// (DrawData, lote alfa) sigue con el tinte clásico.
+        /// </summary>
+        private static Color TintAditivo(Color c, float f)
+        {
+            f = MathHelper.Clamp(f, 0f, 1f);
+            return new Color((byte)(c.R * f), (byte)(c.G * f), (byte)(c.B * f), 255);
+        }
+
+        // ------------------------------------------------------------------
+        //  EL EMISOR DE PARTÍCULAS (estado por entidad, cero GC por frame)
+        // ------------------------------------------------------------------
+
+        /// <summary>El estado de las partículas de UNA aura (arrays fijos).</summary>
+        private class Emisor
+        {
+            public readonly float[] Ang = new float[16];
+            public readonly float[] Rad = new float[16];
+            public readonly float[] Edad = new float[16];
+            public readonly float[] Vida = new float[16];
+            public readonly float[] Tam = new float[16];
+            public readonly float[] SemillaSlot = new float[16];
+
+            // v6.50.2 — FIX: el npc.type DEL DUEÑO al registrarse — un
+            // whoAmI reciclado DENTRO de los 240t del barrido heredaba el
+            // emisor ajeno (glitch de 1-2 s de partículas a mitad de vida
+            // orbitando al nuevo inquilino del índice). Con el tipo
+            // guardado, el barrido y Actualizar detectan al usurpador.
+            public int Tipo = -1;
+        }
+
+        /// <summary>Un emisor por NPC vivo (clave: whoAmI) + el del jugador local.</summary>
+        private static readonly Dictionary<int, Emisor> _emisores = new Dictionary<int, Emisor>();
+        private static Emisor _emisorJugador;
+
+        // v6.49 — EL BARRIDO PERIÓDICO (hallazgo AUD-C): un NPC muerto ya
+        // no corre AI → nadie llama Actualizar(!npc.active) → la entrada
+        // quedaba en el diccionario hasta el Reiniciar, y el whoAmI
+        // RECYCLADO heredaba las partículas a mitad de vida (glitch
+        // visual). Cada 240 ticks se barren las claves cuyo NPC ya no
+        // vive (barato: solo si hay emisores).
+        private static uint _ultimaBarrida;
+
+        /// <summary>
+        /// v6.49 — LA BASURA SE SACA SOLA: borra los emisores de NPCs
+        /// muertos/despawneados (el barrido que la muerte nunca hacía).
+        /// v6.50.2 — FIX: también expulsa al whoAmI RECICLADO — si el índice
+        /// lo ocupa OTRO NPC (type distinto del que registró el emisor),
+        /// las partículas no son suyas: se purgan igual que las de un
+        /// muerto. Lo llama Actualizar en su camino de lógica (no en render).
+        /// </summary>
+        private static void BarrerEmisores()
+        {
+            try
+            {
+                uint tick = Main.GameUpdateCount;
+                if (tick - _ultimaBarrida < 240u) return; // cada ~4 s
+                _ultimaBarrida = tick;
+                if (_emisores.Count == 0) return;
+
+                _barridoBuffer.Clear();
+                foreach (var par in _emisores)
+                {
+                    int idx = par.Key;
+                    // v6.50.2 — FIX: además de "ya no vive", "ya no es ÉL":
+                    // un índice reciclado por OTRO tipo de NPC purga el
+                    // emisor heredado (mismo tipo = el dueño legítimo sigue
+                    // vivo: se queda, que es lo que quiere la vida corta).
+                    if (idx < 0 || idx >= Main.maxNPCs || !Main.npc[idx].active ||
+                        Main.npc[idx].type != par.Value.Tipo)
+                        _barridoBuffer.Add(idx);
+                }
+                for (int i = 0; i < _barridoBuffer.Count; i++)
+                    _emisores.Remove(_barridoBuffer[i]);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibreriaDeAuras", exRegistro); }
+        }
+        private static readonly List<int> _barridoBuffer = new List<int>(16);
+
+        /// <summary>
+        /// Avanza y emite las partículas del aura de un NPC (lo llama el
+        /// consumidor desde AI — cada tick, no en el render). DETERMINISTA:
+        /// la emisión decide por Hash01(semilla, slot, tick), jamás Main.rand.
+        /// </summary>
+        public static void Actualizar(NPC npc, AuraPerfil p)
+        {
+            if (npc == null) return;
+            // el NPC murió → su emisor muere con él (el índice se recicla)
+            if (!npc.active)
+            {
+                _emisores.Remove(npc.whoAmI);
+                return;
+            }
+            BarrerEmisores(); // v6.49 — la basura de los que murieron SIN AI
+            if (p == null || p.Particulas == null) return;
+            if (!_emisores.TryGetValue(npc.whoAmI, out Emisor e) || e.Tipo != npc.type)
+            {
+                // v6.50.2 — FIX: whoAmI RECICLADO — el emisor hallado no fue
+                // registrado por ESTE npc (type distinto): era del inquilino
+                // anterior del índice y muere aquí, sin esperar al barrido
+                // de 240t (el glitch visual dura 1 tick en vez de ~2 s).
+                // También cubre el registro nuevo de toda la vida.
+                _emisores.Remove(npc.whoAmI);
+                e = new Emisor { Tipo = npc.type };
+                _emisores[npc.whoAmI] = e;
+            }
+            AvanzarEmisor(e, p, npc.Center, p.Radio);
+        }
+
+        /// <summary>Lo mismo para el jugador local (la del hambre).</summary>
+        public static void ActualizarJugador(Player player, AuraPerfil p)
+        {
+            if (player == null || p == null || p.Particulas == null) return;
+            if (_emisorJugador == null) _emisorJugador = new Emisor();
+            AvanzarEmisor(_emisorJugador, p, player.Center, p.Radio);
+        }
+
+        /// <summary>Avanza el emisor: envejece, emite y mueve las partículas.</summary>
+        private static void AvanzarEmisor(Emisor e, AuraPerfil p, Vector2 centro, float radio)
+        {
+            var cfg = p.Particulas;
+            float dt = 1f / 60f;
+            uint tick = Main.GameUpdateCount;
+            // la probabilidad POR SLOT y POR TICK que produce la TASA pedida
+            // en total (Tasa emisiones/seg repartidas entre los slots vivos).
+            // v6.49 — EL PRESUPUESTO ADAPTATIVO DE VERDAD (hallazgo AUD-C:
+            // "SistemaDeCalidadDeFps alimenta una máquina sin motor"): la TASA
+            // respira con VFXCore.FactorCalidad — si los FPS caen, las
+            // partículas del AURA adelgazan solas (factor 0.5 = mitad de
+            // emisión). Con factor 1 (el 99% del tiempo) es IDÉNTICO.
+            float factor = VFXCore.FactorCalidad;
+            float prob = cfg.Tasa * dt * factor / Math.Max(1, cfg.Cantidad);
+
+            for (int i = 0; i < e.Ang.Length; i++)
+            {
+                if (i >= cfg.Cantidad) { e.Edad[i] = -1f; continue; }
+
+                // emisión determinista por slot: Hash01(tick) < prob
+                if (e.Edad[i] < 0f)
+                {
+                    float dado = VFXCore.Hash01(p.Semilla, i, (int)(tick & 0xFFFFF));
+                    if (dado < prob)
+                    {
+                        float fase = VFXCore.Hash01(p.Semilla, 977, i);
+                        e.Ang[i] = VFXCore.Hash01(p.Semilla, i, (int)(tick * 0.01f)) * MathHelper.TwoPi;
+                        e.Rad[i] = radio * (0.35f + 0.5f * fase);
+                        e.Edad[i] = 0f;
+                        e.Vida[i] = cfg.Vida * (0.8f + 0.4f * fase);
+                        e.Tam[i] = cfg.Tamano * (0.8f + 0.4f * dado);
+                        e.SemillaSlot[i] = fase;
+                    }
+                    continue;
+                }
+
+                e.Edad[i] += dt;
+                if (e.Edad[i] >= e.Vida[i]) { e.Edad[i] = -1f; continue; }
+
+                // deriva: hacia fuera y hacia arriba (el humo sube)
+                e.Rad[i] += cfg.Velocidad * dt;
+                e.Ang[i] += (e.SemillaSlot[i] - 0.5f) * 0.5f * dt; // espiral leve
+            }
+        }
+
+
+        /// <summary>
+        /// Reabre el lote de sprites en el estado del dibujado de ENTIDADES
+        /// de vanilla — v6.50.2 — FIX: ahora el patrón EXACTO de la casa
+        /// (el de ~40 PreDraw/PostDraw del mod, medido en el decompile:
+        /// Deferred · AlphaBlend · <see cref="Main.DefaultSamplerState"/>
+        /// (PointClamp al dibujar a RT: pixel-art NÍTIDO) · sin depth ·
+        /// <see cref="Main.Rasterizer"/> · <see cref="Main.Transform"/>).
+        /// El LinearClamp + CullNone viejo dejaba el resto del pase de
+        /// NPCs/proyectiles muestreando BILINEAL — sprites borrosos tras
+        /// cualquier aura. Público a propósito:
+        /// OleadaNPC (y cualquier consumidor futuro) reabre con esto.
+        ///
+        /// v6.50.11 — ahora DELEGA en VFXCore.ReabrirLoteVanilla (la
+        /// implementación canónica con SONDA: idempotente — no pisa un
+        /// Begin vivo — y con el Begin blindado; misma firma, mismos
+        /// parámetros, cero first-chance).
+        /// </summary>
+        public static void ReabrirLoteVanilla()
+        {
+            // v6.50.2 — FIX (restore del pase de entidades): sampler/rasterizer
+            // del pase de entidades de vanilla, no LinearClamp+CullNone.
+            // v6.50.11 — delegación en el núcleo (sonda + curación).
+            VFXCore.ReabrirLoteVanilla();
+        }
+
+
+
+        /// <summary>Escala del aura según el tamaño del NPC (los jefes visten más grande).</summary>
+        private static float npcScale(NPC npc)
+        {
+            float s = (npc.width + npc.height) / 64f;
+            if (s < 1f) s = 1f;
+            if (s > 3f) s = 3f;
+            return 0.75f + 0.45f * (s - 1f);
+        }
+
+
+
+        /// <summary>
+        /// v6.50.47 — LA EMISIÓN DIVINA, LA APOTEOSIS (la petición: «la
+        /// forma Ascendida no se ve tan divino y sagrado como deberia,
+        /// tiene que ser mas divino, mas sagrado»). Las ONCE capas del
+        /// dios (coords de MUNDO al búfer de VFXCore; deterministas:
+        /// cero Main.rand): el cuerpo con CORAZÓN BLANCO · LA COLUMNA
+        /// DEL CIELO (el rayo que te sigue — la conexión cielo↔portador)
+        /// · SIETE rayos divinos · EL CÍRCULO RÚNICO TRIPLE con su banda
+        /// de escrituras · EL GRAN HALO CELESTIAL (doble aro con perlas,
+        /// ticks rúnicos y chispas) · LA CORONA DE LA SANTIDAD (cinco
+        /// estrellas en arco) · LAS ALAS DEL SERAFÍN (12 plumas por lado
+        /// en DOS bancos, aleteo majestuoso) · los ecos · OCHO chispas
+        /// estelares · LAS PLUMAS QUE CAEN (la bendición eterna) · los
+        /// orbes que suben. TODO aditivo, CERO discos planos.
+        /// </summary>
+        private static void EmitirDivino(Player pl, AuraPerfil p)
+        {
+            if (!VFXCore.Presupuesto(320)) return;   // la apoteosis ocupa MÁS cielo
+
+            float t = Main.GlobalTimeWrappedHourly;
+            Vector2 centro = pl.Center;
+            float gravedad = pl.gravDir;
+
+            // LA RESPIRACIÓN global (el dios late despacio).
+            float respira = 1f + 0.05f * MathF.Sin(t * MathHelper.Pi);
+
+            // EL RITMO (las alas leen la velocidad).
+            float rapidez = MathHelper.Clamp(pl.velocity.Length() / 9f, 0f, 1f);
+
+            // LA PALETA DE LA SANTIDAD (el blanco que no quema y el oro vivo).
+            Color blancoSagrado = new Color(255, 252, 238);
+            Color oroVivo = new Color(255, 234, 152);
+
+            // === 1. EL CUERPO DE LUZ (el flipbook Perlin suave — el respiro
+            //     de la base que SÍ funcionaba, SIN los discos planos) +
+            //     EL CORAZÓN BLANCO (el alma vista a través del pecho —
+            //     un dios ARDE por dentro) ===
+            Texture2D texC = FlipCuerpo((int)(t * (10f + 18f * p.Deriva)));
+            if (texC != null)
+            {
+                float ladoC = 2f * p.Radio * 1.02f * respira;
+                Color colC = Zona(p.TCentro, p.TMedio, p.TBorde, 0.45f);
+                VFXCore.Quad(centro, TintAditivo(colC, 0.50f),
+                    new Vector2(ladoC, ladoC), t * 0.10f, texC);
+            }
+            VFXCore.Quad(centro, TintAditivo(blancoSagrado, 0.26f * respira),
+                new Vector2(p.Radio * 0.62f, p.Radio * 0.80f), t * 0.23f,
+                VFXCore.SoftGlow);
+
+            // === [2-3. LA COLUMNA DEL CIELO + LOS RAYOS DIVINOS — MUERTOS
+            //     en la v6.111 por la letra del portador («quítale el haz
+            //     de luz»): la puerta del cielo CERRÓ — ni la columna sobre
+            //     la cabeza ni su corte de siete rayos. La forma 1 ya no
+            //     abre el cielo: la apoteosis es el halo doble, la ley
+            //     escrita bajo los pies y las plumas cayendo — la luz
+            //     vertical era la última anatomía que le quedaba] ===
+
+            // === 4. EL CÍRCULO RÚNICO TRIPLE bajo los pies (la proyección
+            //     achatada: el anillo de 16 segmentos girando + el interno
+            //     al revés + LA BANDA DE ESCRITURAS — 20 glifos finos
+            //     CONTRAGIRANDO en el borde exterior: la ley del cielo
+            //     escrita alrededor del dios) ===
+            Vector2 suelo = new Vector2(centro.X, centro.Y + pl.height * 0.5f * gravedad + 5f);
+            {
+                float rx = p.Radio * 0.92f;
+                float ry = p.Radio * 0.30f;
+                for (int i = 0; i < 16; i++)
+                {
+                    float ang = t * 0.35f + i * MathHelper.TwoPi / 16f;
+                    Vector2 seg = suelo + new Vector2(MathF.Cos(ang) * rx, MathF.Sin(ang) * ry);
+                    float tw = 0.5f + 0.5f * MathF.Sin(t * 2.4f + i * 1.3f);
+                    // cada TERCER segmento es una RUNA (más larga y caliente).
+                    bool runa = (i % 4) == 0;
+                    VFXCore.Quad(seg, TintAditivo(runa ? p.TCentro : p.TMedio, 0.30f + 0.30f * tw),
+                        runa ? new Vector2(13f, 3.6f) : new Vector2(8f, 2.6f),
+                        ang + MathHelper.PiOver2, VFXCore.SoftGlow);
+                }
+                // EL ANILLO INTERNO (10 segmentos, al revés — el contragiro).
+                for (int i = 0; i < 10; i++)
+                {
+                    float ang = -t * 0.55f + i * MathHelper.TwoPi / 10f;
+                    Vector2 seg = suelo + new Vector2(MathF.Cos(ang) * rx * 0.58f,
+                        MathF.Sin(ang) * ry * 0.58f);
+                    VFXCore.Quad(seg, TintAditivo(p.TBorde, 0.26f),
+                        new Vector2(7f, 2.4f), ang + MathHelper.PiOver2, VFXCore.SoftGlow);
+                }
+                // v6.50.47 — LA BANDA DE ESCRITURAS (el tercer anillo: 20
+                // glifos finos al 16% más afuera, CONTRAGIRANDO lento —
+                // cada glifo una rayita con SU longitud por hash: el
+                // pergamino de la santidad, vivo bajo los pies).
+                for (int i = 0; i < 20; i++)
+                {
+                    float ang = -t * 0.22f + i * MathHelper.TwoPi / 20f;
+                    Vector2 seg = suelo + new Vector2(MathF.Cos(ang) * rx * 1.16f,
+                        MathF.Sin(ang) * ry * 1.16f);
+                    float lg = 4f + 7f * VFXCore.Hash01(p.Semilla ^ 0xE5C2, i, 17);
+                    float twE = 0.5f + 0.5f * MathF.Sin(t * 1.8f + i * 2.2f);
+                    VFXCore.Quad(seg, TintAditivo(oroVivo, 0.16f + 0.16f * twE),
+                        new Vector2(lg, 1.8f), ang + MathHelper.PiOver2, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 5. EL GRAN HALO CELESTIAL (v6.50.47 — el signo divino
+            //     DOBLADO en grande: el ARO EXTERIOR de 30 perlas con
+            //     PROFUNDIDAD (las de delante ARDEN) + 12 TICKS rúnicos
+            //     entre perlas + EL ARO FANTASMA interior de 18 perlas
+            //     CONTRAGIRANDO (la aureola doble del arte sacro) + la
+            //     aureola suave + CUATRO chispas peregrinas) ===
+            {
+                float bobH = MathF.Sin(t * 1.6f) * 3f;
+                Vector2 haloC = new Vector2(centro.X,
+                    centro.Y - (pl.height * 0.5f + 26f) * gravedad + bobH * gravedad);
+                // EL ARO EXTERIOR (el grande: rx 40 — la corona del santo).
+                float rxH = 40f * respira;
+                float ryH = 14f;
+                for (int i = 0; i < 30; i++)
+                {
+                    float ang = i * MathHelper.TwoPi / 30f;
+                    Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                        MathF.Sin(ang) * ryH);
+                    float frente = (MathF.Sin(ang) + 1f) * 0.5f;   // la profundidad del aro
+                    VFXCore.Quad(perla, TintAditivo(p.TCentro, 0.35f + 0.50f * frente),
+                        new Vector2(6.5f, 6.5f), 0f, VFXCore.SoftGlow);
+                }
+                // LOS DOCE TICKS rúnicos entre perlas (las marcas del
+                // zodíaco del cielo — rayitas radiales girando lentito).
+                for (int i = 0; i < 12; i++)
+                {
+                    float ang = t * 0.18f + i * MathHelper.TwoPi / 12f;
+                    Vector2 tick = haloC + new Vector2(MathF.Cos(ang) * rxH * 1.22f,
+                        MathF.Sin(ang) * ryH * 1.22f);
+                    float twT = 0.5f + 0.5f * MathF.Sin(t * 2.0f + i * 1.4f);
+                    VFXCore.Quad(tick, TintAditivo(oroVivo, 0.20f + 0.22f * twT),
+                        new Vector2(7f, 2.0f), ang, VFXCore.SoftGlow);
+                }
+                // EL ARO FANTASMA (el halo interno del arte sacro — 18
+                // perlas tenues CONTRAGIRANDO: la santidad tiene capas).
+                for (int i = 0; i < 18; i++)
+                {
+                    float ang = -t * 0.42f + i * MathHelper.TwoPi / 18f;
+                    Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH * 0.62f,
+                        MathF.Sin(ang) * ryH * 0.62f);
+                    VFXCore.Quad(perla, TintAditivo(blancoSagrado, 0.14f),
+                        new Vector2(4f, 4f), 0f, VFXCore.SoftGlow);
+                }
+                // LA AUREOLA (el resplandor del aro — dos capas respirando;
+                // textura radial, NUNCA un disco plano).
+                VFXCore.Quad(haloC, TintAditivo(p.TCentro, 0.16f * respira),
+                    new Vector2(rxH * 3.6f, rxH * 1.8f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(haloC, TintAditivo(blancoSagrado, 0.07f * respira),
+                    new Vector2(rxH * 5.0f, rxH * 2.4f), 0f, VFXCore.SoftGlow);
+                // LAS CUATRO CHISPAS peregrinas del aro (la vida del halo).
+                for (int i = 0; i < 4; i++)
+                {
+                    float ang = t * (1.1f + 0.28f * i) + i * MathHelper.TwoPi / 4f;
+                    Vector2 chispa = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                        MathF.Sin(ang) * ryH);
+                    VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.55f),
+                        new Vector2(10f, 10f), 0f, VFXCore.SoftGlow);
+                }
+
+                // === 6. LA CORONA DE LA SANTIDAD (v6.50.47 — cinco
+                //     ESTRELLAS en arco SOBRE el halo — la diadema del
+                //     cielo: cruces de luz descendiendo en tamaño hacia
+                //     los extremos, cada una con SU latido) ===
+                for (int i = 0; i < 5; i++)
+                {
+                    float fC = (i - 2f) / 2f;                       // −1 .. 1
+                    float angC = -MathHelper.PiOver2 + fC * 0.52f;  // el arco
+                    float rC = rxH * 1.5f + 6f;
+                    Vector2 estrella = haloC + new Vector2(MathF.Cos(angC) * rC,
+                        MathF.Sin(angC) * rC * 0.9f);
+                    float tamE = (11f - 1.6f * MathF.Abs(fC)) * respira;
+                    float twC = 0.55f + 0.45f * MathF.Sin(t * 2.6f + i * 1.9f);
+                    VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.65f * twC),
+                        new Vector2(tamE * 2.2f, 2.4f), 0f, VFXCore.SoftGlow);
+                    VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.65f * twC),
+                        new Vector2(2.4f, tamE * 2.2f), 0f, VFXCore.SoftGlow);
+                    VFXCore.Quad(estrella, TintAditivo(oroVivo, 0.55f * twC),
+                        new Vector2(tamE, tamE), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === [7. LAS ALAS DEL SERAFÍN — MUERTAS en la v6.110 por la
+            //     letra del usuario: «a la forma ascendida 1 quitale las
+            //     alas» — el banco primario y el secundario murieron; el
+            //     pedestal queda para las formas que SÍ las llevan (2, 3,
+            //     4 y la 5 con sus alas de viento)] ===
+
+            // === 8. LOS ECOS (el rastro etéreo al moverse — 3 luces
+            //     desvaneciéndose tras el portador) ===
+            if (rapidez > 0.12f)
+            {
+                Vector2 atras = -Vector2.Normalize(pl.velocity);
+                for (int g = 1; g <= 3; g++)
+                {
+                    Vector2 eco = centro + atras * (g * 30f);
+                    VFXCore.Quad(eco, TintAditivo(p.TMedio, 0.30f * rapidez / g),
+                        new Vector2(26f / g, 34f / g), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 9. LAS CHISPAS ESTELARES (cruces de luz parpadeando —
+            //     deterministas por hash, re-sembradas cada ~0.8 s; OCHO
+            //     ahora: más cielo santificado) ===
+            for (int i = 0; i < 8; i++)
+            {
+                float semillaViva = (int)(t * 1.25f);
+                float h1 = VFXCore.Hash01(p.Semilla ^ 0x5CA, i, (int)semillaViva);
+                float h2 = VFXCore.Hash01(p.Semilla ^ 0x5CB, i, (int)semillaViva);
+                float brillo = MathF.Pow(h2, 2.2f);   // pocas brillan MUCHO
+                if (brillo < 0.06f) continue;
+                float angO = h1 * MathHelper.TwoPi + t * 0.22f;
+                Vector2 chispa = centro + new Vector2(MathF.Cos(angO), MathF.Sin(angO) * 0.7f) *
+                    (p.Radio * (0.7f + 0.5f * h1));
+                // LA CRUZ (dos barras finas cruzadas + el corazón).
+                VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.55f * brillo),
+                    new Vector2(16f, 2.2f), h1 * MathHelper.Pi, VFXCore.SoftGlow);
+                VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.55f * brillo),
+                    new Vector2(2.2f, 16f), h1 * MathHelper.Pi, VFXCore.SoftGlow);
+                VFXCore.Quad(chispa, TintAditivo(new Color(255, 255, 245), 0.70f * brillo),
+                    new Vector2(5f, 5f), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 10. LAS PLUMAS QUE CAEN (v6.50.47 — la bendición eterna:
+            //     TRES plumas doradas cayendo en cámara lenta alrededor
+            //     del portador, meciéndose al descender — deterministas
+            //     por hash, re-sembradas cada ciclo de ~2.2 s) ===
+            for (int i = 0; i < 3; i++)
+            {
+                float hP1 = VFXCore.Hash01(p.Semilla ^ 0xFEA7, i, 23);
+                float hP2 = VFXCore.Hash01(p.Semilla ^ 0xFEA7, i, 29);
+                float cicloP = (t * 0.45f + hP1) % 1f;      // 0..1: el descenso
+                float ladoP = (i % 2 == 0) ? 1f : -1f;
+                float x = centro.X + ladoP * (p.Radio * (0.55f + 0.75f * hP1)) +
+                    MathF.Sin(t * 1.1f + i * 2.3f) * (10f + 6f * hP2);   // el mecerse
+                float y = centro.Y - 150f * gravedad + cicloP * 300f * gravedad;
+                Vector2 pluma = new Vector2(x, y);
+                float fadeP = MathF.Sin(cicloP * MathHelper.Pi);  // nace y muere suave
+                float giroP = MathHelper.PiOver2 + MathF.Sin(t * 0.9f + i * 1.7f) * 0.35f;
+                VFXCore.Quad(pluma, TintAditivo(oroVivo, 0.34f * fadeP),
+                    new Vector2(15f, 4.4f), giroP, VFXCore.SoftGlow);
+                VFXCore.Quad(pluma, TintAditivo(blancoSagrado, 0.22f * fadeP),
+                    new Vector2(9f, 2.2f), giroP, VFXCore.SoftGlow);
+            }
+
+            // === 11. LAS PARTÍCULAS del perfil (los orbes que suben — de la
+            //     casa, siguen vivos) ===
+            EmitirParticulas(centro, p, false, 511);
+        }
+
+        // ==================================================================
+        //  v6.50.48 - EL PATRON DIVINO 2: LA APOTEOSIS ABSOLUTA
+        //  (LA FORMA ASCENDIDA 2 - la letra del usuario: «crear un nuevo
+        //  item de la forma ascendida 2 donde lo hagas mas divino y
+        //  sagrado y al mismo tiempo implementes los cambios como las
+        //  alas con mas plumas y todos esos efectos del anterior»).
+        //
+        //  LAS ONCE CAPAS DE LA .47 ELEVADAS + LAS CINCO DEL ARTE SACRO
+        //  que faltaban + LAS ALAS REHECHAS (la queja: «las alas de
+        //  serafin no llegan a extenderse por completo de arriba hasta
+        //  abajo se quedan solo a mitad, necesitan mas plumas, al menos
+        //  el doble»):
+        //    1. EL CUERPO con CORAZON BLANCO (mas grande, mas blanco)
+        //    2. LA COLUMNA DEL CIELO (760 px, cuatro velos + la puerta)
+        //    3. DOCE rayos divinos (7 -> 12, mas altos)
+        //    4. EL CIRCULO RUNICO TRIPLE + banda de escrituras (mas ancho)
+        //    5. EL GRAN HALO (36 perlas + aro fantasma de 24 + 16 ticks)
+        //    6. LA CORONA DE LA SANTIDAD (siete estrellas-cruz)
+        //    7. LAS ALAS DEL SERAFIN 2: VEINTIOCHO plumas por lado en
+        //       CUATRO bancos, del casi-vertical al casi-suelo — la
+        //       extension COMPLETA de arriba abajo (las de la .47 llegaban
+        //       a la mitad: el fan abarcaba -90..-3 grados; este abarca
+        //       -82..+78: por encima de la cabeza y por debajo de los pies)
+        //    8. LOS ECOS (cinco)
+        //    9. DOCE chispas estelares
+        //   10. LAS PLUMAS QUE CAEN (seis, en dos columnas espejadas)
+        //   11. LOS ORBES (30, subiendo con todo el fervor)
+        //   12. LA MANDORLA (la vesica del arte sacro que ENMARCA al
+        //       dios entero — la aureola en forma de almendra)
+        //   13. LA CORONA DE DOCE ESTRELLAS (el arco sobre el halo)
+        //   14. LOS SIETE CANDELEROS (las siete lamparas de la espalda)
+        //   15. EL RIO DE LUZ (el caudal que corre bajo los pies)
+        // ==================================================================
+        private static void EmitirDivino2(Player pl, AuraPerfil p)
+        {
+            if (!VFXCore.Presupuesto(480)) return;   // la apoteosis absoluta ocupa el cielo ENTERO
+
+            float t = Main.GlobalTimeWrappedHourly;
+            Vector2 centro = pl.Center;
+            float gravedad = pl.gravDir;
+
+            // LA RESPIRACION global (el dios late despacio, mas hondo).
+            float respira = 1f + 0.06f * MathF.Sin(t * MathHelper.Pi);
+
+            // EL RITMO (las alas leen la velocidad).
+            float rapidez = MathHelper.Clamp(pl.velocity.Length() / 9f, 0f, 1f);
+
+            // LA PALETA PLATINO (el blanco que no quema, el oro rosa, el celeste).
+            Color blancoSagrado = new Color(255, 253, 246);
+            Color oroRosa = new Color(255, 224, 196);
+            Color celeste = new Color(206, 236, 255);
+
+            // === 1. EL CUERPO DE LUZ + EL CORAZON BLANCO (mas grande,
+            //     mas blanco: el alma ardiendo por dentro) ===
+            Texture2D texC = FlipCuerpo((int)(t * (10f + 18f * p.Deriva)));
+            if (texC != null)
+            {
+                float ladoC = 2f * p.Radio * 1.04f * respira;
+                Color colC = Zona(p.TCentro, p.TMedio, p.TBorde, 0.45f);
+                VFXCore.Quad(centro, TintAditivo(colC, 0.54f),
+                    new Vector2(ladoC, ladoC), t * 0.10f, texC);
+            }
+            VFXCore.Quad(centro, TintAditivo(blancoSagrado, 0.32f * respira),
+                new Vector2(p.Radio * 0.66f, p.Radio * 0.86f), t * 0.23f,
+                VFXCore.SoftGlow);
+
+            // === 2. LA COLUMNA DEL CIELO (la firma: el rayo que cae sobre
+            //     el portador y lo SIGUE — ahora 760 px y CUATRO velos) ===
+            {
+                float altoCol = 760f + 130f * MathF.Sin(t * 0.7f);
+                Vector2 baseCol = new Vector2(centro.X,
+                    centro.Y - (pl.height * 0.5f + 14f) * gravedad);
+                Vector2 medioCol = baseCol - new Vector2(0f, altoCol * 0.5f * gravedad);
+                VFXCore.Quad(medioCol, TintAditivo(p.TMedio, 0.06f * respira),
+                    new Vector2(172f * respira, altoCol));
+                VFXCore.Quad(medioCol, TintAditivo(p.TBorde, 0.095f),
+                    new Vector2(72f, altoCol));
+                VFXCore.Quad(medioCol, TintAditivo(oroRosa, 0.10f),
+                    new Vector2(34f, altoCol * 0.99f));
+                VFXCore.Quad(medioCol, TintAditivo(blancoSagrado, 0.13f),
+                    new Vector2(14f, altoCol * 0.97f));
+                // LA PUERTA: el charco donde el cielo abraza al dios.
+                VFXCore.Quad(centro + new Vector2(0f, 8f * gravedad),
+                    TintAditivo(oroRosa, 0.12f * respira),
+                    new Vector2(120f * respira, 30f));
+            }
+
+            // === 3. LOS DOCE RAYOS DIVINOS (la corte de angeles) ===
+            for (int i = 0; i < 12; i++)
+            {
+                float fx = VFXCore.Hash01(p.Semilla ^ 0xD177, i, 3);
+                float x = centro.X + (fx - 0.5f) * p.Radio * 3.0f +
+                    MathF.Sin(t * 0.5f + i * 1.7f) * 14f;
+                float alto = 500f + 170f * MathF.Sin(t * 0.8f + i * 2.3f);
+                float alfa = 0.12f + 0.07f * MathF.Sin(t * 1.3f + i * 2.9f);
+                Vector2 cR = new Vector2(x, centro.Y - alto * 0.5f - 80f);
+                VFXCore.Quad(cR, p.TMedio * alfa, new Vector2(42f, alto));
+                VFXCore.Quad(cR, new Color(255, 253, 246) * (alfa * 0.5f),
+                    new Vector2(13f, alto * 0.96f));
+            }
+
+            // === 4. EL CIRCULO RUNICO TRIPLE + LA BANDA DE ESCRITURAS ===
+            Vector2 suelo = new Vector2(centro.X, centro.Y + pl.height * 0.5f * gravedad + 5f);
+            {
+                float rx = p.Radio * 0.98f;
+                float ry = p.Radio * 0.32f;
+                for (int i = 0; i < 16; i++)
+                {
+                    float ang = t * 0.35f + i * MathHelper.TwoPi / 16f;
+                    Vector2 seg = suelo + new Vector2(MathF.Cos(ang) * rx, MathF.Sin(ang) * ry);
+                    float tw = 0.5f + 0.5f * MathF.Sin(t * 2.4f + i * 1.3f);
+                    bool runa = (i % 4) == 0;
+                    VFXCore.Quad(seg, TintAditivo(runa ? p.TCentro : p.TMedio, 0.32f + 0.32f * tw),
+                        runa ? new Vector2(15f, 4f) : new Vector2(9f, 2.8f),
+                        ang + MathHelper.PiOver2, VFXCore.SoftGlow);
+                }
+                for (int i = 0; i < 10; i++)
+                {
+                    float ang = -t * 0.55f + i * MathHelper.TwoPi / 10f;
+                    Vector2 seg = suelo + new Vector2(MathF.Cos(ang) * rx * 0.58f,
+                        MathF.Sin(ang) * ry * 0.58f);
+                    VFXCore.Quad(seg, TintAditivo(p.TBorde, 0.28f),
+                        new Vector2(8f, 2.6f), ang + MathHelper.PiOver2, VFXCore.SoftGlow);
+                }
+                for (int i = 0; i < 24; i++)
+                {
+                    float ang = -t * 0.22f + i * MathHelper.TwoPi / 24f;
+                    Vector2 seg = suelo + new Vector2(MathF.Cos(ang) * rx * 1.18f,
+                        MathF.Sin(ang) * ry * 1.18f);
+                    float lg = 4f + 8f * VFXCore.Hash01(p.Semilla ^ 0xE5C2, i, 17);
+                    float twE = 0.5f + 0.5f * MathF.Sin(t * 1.8f + i * 2.2f);
+                    VFXCore.Quad(seg, TintAditivo(oroRosa, 0.18f + 0.18f * twE),
+                        new Vector2(lg, 2f), ang + MathHelper.PiOver2, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 5. EL GRAN HALO (36 perlas + el aro fantasma de 24 +
+            //     16 ticks runicos + doble aureola + seis chispas) ===
+            float bobH = MathF.Sin(t * 1.6f) * 3f;
+            Vector2 haloC = new Vector2(centro.X,
+                centro.Y - (pl.height * 0.5f + 28f) * gravedad + bobH * gravedad);
+            {
+                float rxH = 52f * respira;
+                float ryH = 18f;
+                for (int i = 0; i < 36; i++)
+                {
+                    float ang = i * MathHelper.TwoPi / 36f;
+                    Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                        MathF.Sin(ang) * ryH);
+                    float frente = (MathF.Sin(ang) + 1f) * 0.5f;
+                    VFXCore.Quad(perla, TintAditivo(p.TCentro, 0.38f + 0.52f * frente),
+                        new Vector2(7f, 7f), 0f, VFXCore.SoftGlow);
+                }
+                for (int i = 0; i < 16; i++)
+                {
+                    float ang = t * 0.18f + i * MathHelper.TwoPi / 16f;
+                    Vector2 tick = haloC + new Vector2(MathF.Cos(ang) * rxH * 1.24f,
+                        MathF.Sin(ang) * ryH * 1.24f);
+                    float twT = 0.5f + 0.5f * MathF.Sin(t * 2.0f + i * 1.4f);
+                    VFXCore.Quad(tick, TintAditivo(oroRosa, 0.22f + 0.24f * twT),
+                        new Vector2(8f, 2.2f), ang, VFXCore.SoftGlow);
+                }
+                for (int i = 0; i < 24; i++)
+                {
+                    float ang = -t * 0.42f + i * MathHelper.TwoPi / 24f;
+                    Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH * 0.62f,
+                        MathF.Sin(ang) * ryH * 0.62f);
+                    VFXCore.Quad(perla, TintAditivo(blancoSagrado, 0.16f),
+                        new Vector2(4.4f, 4.4f), 0f, VFXCore.SoftGlow);
+                }
+                VFXCore.Quad(haloC, TintAditivo(p.TCentro, 0.18f * respira),
+                    new Vector2(rxH * 3.8f, rxH * 1.9f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(haloC, TintAditivo(blancoSagrado, 0.08f * respira),
+                    new Vector2(rxH * 5.2f, rxH * 2.5f), 0f, VFXCore.SoftGlow);
+                for (int i = 0; i < 6; i++)
+                {
+                    float ang = t * (1.1f + 0.28f * i) + i * MathHelper.TwoPi / 6f;
+                    Vector2 chispa = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                        MathF.Sin(ang) * ryH);
+                    VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.6f),
+                        new Vector2(11f, 11f), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 6. LA CORONA DE LA SANTIDAD (siete estrellas-cruz en
+            //     arco sobre el halo, la diadema del cielo) ===
+            for (int i = 0; i < 7; i++)
+            {
+                float fC = (i - 3f) / 3f;                       // -1 .. 1
+                float angC = -MathHelper.PiOver2 + fC * 0.55f;
+                float rC = 52f * 1.6f + 8f;
+                Vector2 estrella = haloC + new Vector2(MathF.Cos(angC) * rC,
+                    MathF.Sin(angC) * rC * 0.9f);
+                float tamE = (13f - 1.8f * MathF.Abs(fC)) * respira;
+                float twC = 0.55f + 0.45f * MathF.Sin(t * 2.6f + i * 1.9f);
+                VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.7f * twC),
+                    new Vector2(tamE * 2.2f, 2.6f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.7f * twC),
+                    new Vector2(2.6f, tamE * 2.2f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(estrella, TintAditivo(oroRosa, 0.6f * twC),
+                    new Vector2(tamE, tamE), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 7. LAS ALAS DEL SERAFIN 2 (la letra: «no llegan a
+            //     extenderse por completo de arriba hasta abajo se quedan
+            //     solo a mitad, necesitan mas plumas, al menos el doble»):
+            //     VEINTIOCHO plumas por lado en CUATRO bancos. Las de la
+            //     .47 eran 12 y su fan abarcaba -90..-3 grados (la mitad
+            //     superior); este abarca -82..+78 — por ENCIMA de la
+            //     cabeza (las puntas altas a Radio*1.8) y por DEBAJO de
+            //     los pies (las bajas a Radio*1.25 hacia abajo) ===
+            {
+                float despliegue = 0.78f + 0.5f * rapidez;
+                float aleteo = MathF.Sin(t * (1.5f + 2.2f * rapidez)) * (0.07f + 0.11f * rapidez);
+                for (int lado = -1; lado <= 1; lado += 2)
+                {
+                    Vector2 baseP = centro + new Vector2(-pl.direction * 8f, -4f * gravedad);
+
+                    // (A) EL BANCO ALTO — diez plumas del casi-vertical al
+                    //     52 grados: el barrido superior (las puntas MAS
+                    //     ARRIBA DE LA CABEZA, a Radio*1.8).
+                    for (int pluma = 0; pluma < 10; pluma++)
+                    {
+                        float f = pluma / 9f;
+                        float X = MathHelper.ToRadians(8f + f * 44f);      // 8..52 grados
+                        float ang = -MathHelper.PiOver2 + lado * X * despliegue + lado * aleteo * (0.5f + 0.5f * f);
+                        float flutter = 1f + 0.10f * MathF.Sin(t * 2.2f + pluma * 0.9f + lado);
+                        float r = (p.Radio * 0.55f + f * p.Radio * 1.25f) * flutter;   // hasta 1.8R
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 10f;
+                        Color cPluma = Color.Lerp(p.TCentro, p.TBorde, f * 0.8f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.40f - 0.16f * f) * despliegue),
+                            new Vector2(largo, 12f - 5f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio + new Vector2(0f, 2f),
+                            TintAditivo(blancoSagrado, 0.24f * despliegue),
+                            new Vector2(largo * 0.9f, 3.4f), ang, VFXCore.SoftGlow);
+                    }
+
+                    // (B) EL BANCO MEDIO — ocho plumas del 55 al 105: la
+                    //     extension horizontal (hasta Radio*1.6).
+                    for (int pluma = 0; pluma < 8; pluma++)
+                    {
+                        float f = pluma / 7f;
+                        float X = MathHelper.ToRadians(55f + f * 50f);    // 55..105
+                        float ang = -MathHelper.PiOver2 + lado * X * despliegue + lado * aleteo;
+                        float flutter = 1f + 0.10f * MathF.Sin(t * 2.0f + pluma * 0.8f + lado);
+                        float r = (p.Radio * 0.60f + f * p.Radio * 1.00f) * flutter;   // hasta 1.6R
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 9f;
+                        Color cPluma = Color.Lerp(p.TCentro, p.TBorde, 0.35f + f * 0.5f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.36f - 0.14f * f) * despliegue),
+                            new Vector2(largo, 11f - 4f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio + new Vector2(0f, 2f),
+                            TintAditivo(blancoSagrado, 0.20f * despliegue),
+                            new Vector2(largo * 0.88f, 3f), ang, VFXCore.SoftGlow);
+                    }
+
+                    // (C) EL BANCO BAJO — seis plumas del 108 al 168: la
+                    //     cola del ala POR DEBAJO DE LOS PIES (hasta
+                    //     Radio*1.25 hacia abajo: la extension COMPLETA).
+                    for (int pluma = 0; pluma < 6; pluma++)
+                    {
+                        float f = pluma / 5f;
+                        float X = MathHelper.ToRadians(108f + f * 60f);   // 108..168
+                        float ang = -MathHelper.PiOver2 + lado * X * (despliegue * 0.94f) + lado * aleteo * 1.35f;
+                        float flutter = 1f + 0.09f * MathF.Sin(t * 1.8f + pluma * 0.7f + lado);
+                        float r = (p.Radio * 0.50f + f * p.Radio * 0.75f) * flutter;   // hasta 1.25R
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 7f;
+                        Color cPluma = Color.Lerp(p.TMedio, p.TBorde, f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.32f - 0.12f * f) * despliegue),
+                            new Vector2(largo, 9f - 3f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio + new Vector2(0f, 2f),
+                            TintAditivo(oroRosa, 0.18f * despliegue),
+                            new Vector2(largo * 0.85f, 2.6f), ang, VFXCore.SoftGlow);
+                    }
+
+                    // (D) LAS SUB-ALAS — cuatro plumas cortas pegadas a la
+                    //     espalda (la densidad del serafin).
+                    for (int pluma = 0; pluma < 4; pluma++)
+                    {
+                        float f = pluma / 4f;
+                        float X = MathHelper.ToRadians(20f + f * 60f);
+                        float ang = -MathHelper.PiOver2 + lado * X * despliegue + lado * aleteo * 1.2f;
+                        float r = p.Radio * (0.32f + f * 0.42f);
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 6f;
+                        VFXCore.Quad(medio, TintAditivo(p.TMedio, 0.26f * despliegue),
+                            new Vector2(largo, 8f - 3f * f), ang, VFXCore.SoftGlow);
+                    }
+                }
+            }
+
+            // === 8. LOS ECOS (cinco luces tras el portador) ===
+            if (rapidez > 0.12f)
+            {
+                Vector2 atras = -Vector2.Normalize(pl.velocity);
+                for (int g = 1; g <= 5; g++)
+                {
+                    Vector2 eco = centro + atras * (g * 28f);
+                    VFXCore.Quad(eco, TintAditivo(p.TMedio, 0.30f * rapidez / g),
+                        new Vector2(28f / g, 36f / g), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 9. LAS CHISPAS ESTELARES (doce cruces de luz) ===
+            for (int i = 0; i < 12; i++)
+            {
+                float semillaViva = (int)(t * 1.25f);
+                float h1 = VFXCore.Hash01(p.Semilla ^ 0x5CA, i, (int)semillaViva);
+                float h2 = VFXCore.Hash01(p.Semilla ^ 0x5CB, i, (int)semillaViva);
+                float brillo = MathF.Pow(h2, 2.2f);
+                if (brillo < 0.06f) continue;
+                float angO = h1 * MathHelper.TwoPi + t * 0.22f;
+                Vector2 chispa = centro + new Vector2(MathF.Cos(angO), MathF.Sin(angO) * 0.7f) *
+                    (p.Radio * (0.7f + 0.5f * h1));
+                VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.55f * brillo),
+                    new Vector2(17f, 2.4f), h1 * MathHelper.Pi, VFXCore.SoftGlow);
+                VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.55f * brillo),
+                    new Vector2(2.4f, 17f), h1 * MathHelper.Pi, VFXCore.SoftGlow);
+                VFXCore.Quad(chispa, TintAditivo(new Color(255, 255, 250), 0.70f * brillo),
+                    new Vector2(5.5f, 5.5f), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 10. LAS PLUMAS QUE CAEN (seis, en dos columnas espejadas
+            //     — el doble de la .47) ===
+            for (int i = 0; i < 6; i++)
+            {
+                float hP1 = VFXCore.Hash01(p.Semilla ^ 0xFEA7, i, 23);
+                float hP2 = VFXCore.Hash01(p.Semilla ^ 0xFEA7, i, 29);
+                float cicloP = (t * 0.45f + hP1) % 1f;
+                float ladoP = (i % 2 == 0) ? 1f : -1f;
+                float x = centro.X + ladoP * (p.Radio * (0.55f + 0.85f * hP1)) +
+                    MathF.Sin(t * 1.1f + i * 2.3f) * (10f + 6f * hP2);
+                float y = centro.Y - 170f * gravedad + cicloP * 340f * gravedad;
+                Vector2 pluma = new Vector2(x, y);
+                float fadeP = MathF.Sin(cicloP * MathHelper.Pi);
+                float giroP = MathHelper.PiOver2 + MathF.Sin(t * 0.9f + i * 1.7f) * 0.35f;
+                VFXCore.Quad(pluma, TintAditivo(oroRosa, 0.36f * fadeP),
+                    new Vector2(16f, 4.6f), giroP, VFXCore.SoftGlow);
+                VFXCore.Quad(pluma, TintAditivo(blancoSagrado, 0.24f * fadeP),
+                    new Vector2(10f, 2.4f), giroP, VFXCore.SoftGlow);
+            }
+
+            // === 12. LA MANDORLA (la vesica del arte sacro: la aureola
+            //     en forma de almendra que ENMARCA al dios entero — de
+            //     por encima de la cabeza a por debajo de los pies) ===
+            {
+                float H = p.Radio * 1.72f;    // la altura de la lente (del alma arriba a las plantas abajo)
+                float W = p.Radio * 0.80f;   // su cintura
+                float latidoM = 1f + 0.035f * MathF.Sin(t * 0.9f);
+                H *= latidoM; W *= latidoM;
+                for (int ladoM = -1; ladoM <= 1; ladoM += 2)
+                {
+                    for (int k = 0; k < 17; k++)
+                    {
+                        float yy = (k / 16f * 2f - 1f) * H;                  // -H..H
+                        float cintura = MathF.Sqrt(Math.Max(0f, 1f - (yy / H) * (yy / H)));
+                        Vector2 punto = centro + new Vector2(ladoM * W * cintura, yy * gravedad);
+                        float alfaM = 0.20f + 0.16f * cintura;               // la cintura ARDE
+                        VFXCore.Quad(punto, TintAditivo(blancoSagrado, alfaM),
+                            new Vector2(7f, 7f), 0f, VFXCore.SoftGlow);
+                    }
+                    // la lente interior (la vesica doble del arte sacro).
+                    for (int k = 0; k < 13; k++)
+                    {
+                        float yy = (k / 12f * 2f - 1f) * H * 0.78f;
+                        float cintura = MathF.Sqrt(Math.Max(0f, 1f - (yy / (H * 0.78f)) * (yy / (H * 0.78f))));
+                        Vector2 punto = centro + new Vector2(ladoM * W * 0.78f * cintura, yy * gravedad);
+                        VFXCore.Quad(punto, TintAditivo(celeste, 0.12f + 0.10f * cintura),
+                            new Vector2(5f, 5f), 0f, VFXCore.SoftGlow);
+                    }
+                }
+            }
+
+            // === 13. LA CORONA DE DOCE ESTRELLAS (el arco sobre el halo —
+            //     la diadema de la mujer vestida de sol) ===
+            for (int i = 0; i < 12; i++)
+            {
+                float fS = (i - 5.5f) / 5.5f;                     // -1..1
+                float angS = -MathHelper.PiOver2 + fS * 1.15f;    // el arco
+                float rS = 52f * 2.35f + 10f;
+                Vector2 estrella = haloC + new Vector2(MathF.Cos(angS) * rS,
+                    MathF.Sin(angS) * rS * 0.86f);
+                float hS = VFXCore.Hash01(p.Semilla ^ 0xC12A, i, 31);
+                float twS = 0.55f + 0.45f * MathF.Sin(t * (1.6f + 0.2f * hS) + i * 1.53f);
+                float tamS = (12f - 2.2f * MathF.Abs(fS)) * respira;
+                VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.62f * twS),
+                    new Vector2(tamS * 2.1f, 2.4f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.62f * twS),
+                    new Vector2(2.4f, tamS * 2.1f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(estrella, TintAditivo(oroRosa, 0.52f * twS),
+                    new Vector2(tamS * 0.9f, tamS * 0.9f), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 14. LOS SIETE CANDELEROS (las siete lamparas de la
+            //     espalda — la fila de llamas doradas detras del dios) ===
+            for (int i = 0; i < 7; i++)
+            {
+                float x = centro.X + (i - 3f) * (p.Radio * 0.42f);
+                float y = centro.Y - 6f * gravedad;
+                float hC = VFXCore.Hash01(p.Semilla ^ 0x7C4E, i, 13);
+                float velo = 0.7f + 0.5f * MathF.Sin(t * (6.5f + 1.3f * hC) + i * 2.1f);
+                float alturaL = (16f + 10f * hC) * velo;
+                // LA LLAMA (el cuerpo vertical + la punta).
+                VFXCore.Quad(new Vector2(x, y - alturaL * 0.5f * gravedad),
+                    TintAditivo(oroRosa, 0.34f + 0.20f * (velo - 0.7f)),
+                    new Vector2(7f, alturaL), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(new Vector2(x, y - alturaL * gravedad),
+                    TintAditivo(blancoSagrado, 0.42f),
+                    new Vector2(4.5f, 7f), 0f, VFXCore.SoftGlow);
+                // EL PLATILLO del candelero (la gota de luz bajo la llama).
+                VFXCore.Quad(new Vector2(x, y + 6f * gravedad),
+                    TintAditivo(celeste, 0.16f),
+                    new Vector2(11f, 3f), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 15. EL RIO DE LUZ (el caudal que corre bajo los pies —
+            //     el lecho y sus destellos deslizantes) ===
+            {
+                float yRio = suelo.Y + 14f * gravedad;
+                // EL LECHO (la vena ancha y apenas dicha).
+                VFXCore.Quad(new Vector2(centro.X, yRio), TintAditivo(celeste, 0.10f * respira),
+                    new Vector2(p.Radio * 2.7f, 16f), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(new Vector2(centro.X, yRio), TintAditivo(blancoSagrado, 0.06f * respira),
+                    new Vector2(p.Radio * 1.5f, 7f), 0f, VFXCore.SoftGlow);
+                // LOS DESTELLOS (catorce: convergen hacia el centro — el
+                // rio corre hacia el dios).
+                for (int i = 0; i < 14; i++)
+                {
+                    float hR = VFXCore.Hash01(p.Semilla ^ 0x21B, i, 41);
+                    float anchoRio = p.Radio * 2.6f;
+                    float fase = (t * (34f + 26f * hR) + hR * anchoRio) % anchoRio;
+                    float ladoR = (i % 2 == 0) ? 1f : -1f;
+                    float x = centro.X + ladoR * (anchoRio * 0.5f - fase); // desliza hacia el centro
+                    if (Math.Abs(x - centro.X) < 24f) continue;            // el remanso del dios
+                    float alfaR = 0.10f + 0.16f * (fase / anchoRio);       // brilla al llegar
+                    VFXCore.Quad(new Vector2(x, yRio), TintAditivo(blancoSagrado, alfaR),
+                        new Vector2(8f + 5f * hR, 2.2f), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 11. LAS PARTICULAS del perfil (los orbes que suben) ===
+            EmitirParticulas(centro, p, false, 511);
+        }
+
+
+        /// <summary>
+        /// v6.50.51 — LA EMISIÓN DEL TRONO, TERCERA RONDA (las letras: «yo
+        /// no veo nada» [el arcoíris] + «la forma ascendida 3 no se ve
+        /// nada celestial ni divino»).
+        ///
+        /// EL DIAGNÓSTICO DE LA .50: la cura del «humo» fue TODA micro-
+        /// detalle — hilos finos, perlas de 10 px, chispas — y el ojo, a
+        /// distancia de juego, no encuentra NI UNA forma que lea como
+        /// «arcoíris» o «divino». Era joyería de relojero vista a un
+        /// metro; Terraria se juega a DIEZ.
+        ///
+        /// LA CURA DE LA .51 — LAS FORMAS QUE EL OJO LEE DE LEJOS:
+        ///   · EL NIMBO DEL PANTOCRÁTOR — el disco dorado de los iconos
+        ///     bizantinos y su aro: LA primera forma que el ojo humano
+        ///     lee como «esto es un dios»;
+        ///   · EL ARCOÍRIS DE VERDAD — LA BANDA HORNEADA de siete franjas
+        ///     saturadas (VFXCore.Arcoiris): ~80 px de grosor al radio
+        ///     del trono. Ap 4:3 deja de ser una promesa de puntitos;
+        ///   · y la joyería de la .50 SE QUEDA montada sobre las formas
+        ///     grandes (las perlas sobre la banda, el cálamo de las
+        ///     plumas, los ticks del zodíaco, las estrellas con forma).
+        /// TODO aditivo, coords de MUNDO, deterministas (cero Main.rand).
+        /// </summary>
+        private static void EmitirDivino3(Player pl, AuraPerfil p)
+        {
+            if (!VFXCore.Presupuesto(760)) return;   // el trono ocupa MÁS cielo que la apoteosis
+
+            float t = Main.GlobalTimeWrappedHourly;
+            Vector2 centro = pl.Center;
+            float gravedad = pl.gravDir;
+
+            // LA RESPIRACIÓN global (el trono late aún más hondo).
+            float respira = 1f + 0.07f * MathF.Sin(t * MathHelper.Pi);
+
+            // EL RITMO (las alas leen la velocidad).
+            float rapidez = MathHelper.Clamp(pl.velocity.Length() / 9f, 0f, 1f);
+
+            // LA PALETA DEL TRONO: el blanco que contiene todos los
+            // colores, el oro blanco y el arcoíris vivo.
+            Color blancoSagrado = new Color(255, 255, 252);
+            Color oroBlanco = new Color(255, 246, 216);
+
+            // === 0. EL NIMBO DEL PANTOCRÁTOR (v6.50.51 — «no se ve nada
+            //     celestial ni divino»: LA HOJA DE ORO de las
+            //     iconografías — el gran disco dorado detrás del dios y
+            //     su aro, el fondo de todo icono bizantino. Es lo PRIMERO
+            //     que el ojo lee como «esto es divino». v6.50.54 — LOS
+            //     DOCE RAYOS DEL MANDORLA: picos cortos de luz alrededor
+            //     del aro — el disco RAYADO de los iconos de Cristo) ===
+            {
+                Vector2 cNimbo = centro - new Vector2(0f, 10f * gravedad);
+                // EL DISCO (la hoja de oro — el resplandor entero).
+                VFXCore.Quad(cNimbo, TintAditivo(oroBlanco, 0.15f * respira),
+                    new Vector2(p.Radio * 2.7f, p.Radio * 3.0f), 0f, VFXCore.GlowOrb);
+                // EL ARO (el borde dorado del nimbo — la línea del icono).
+                VFXCore.Quad(cNimbo, TintAditivo(oroBlanco, 0.34f),
+                    new Vector2(p.Radio * 1.26f * 2.174f, p.Radio * 1.40f * 2.174f),
+                    0f, VFXCore.Ring);
+                // v6.50.54 — LOS DOCE RAYOS (los picos del mandorla — cada
+                //     uno SU trazo sólido, respirando por su cuenta).
+                for (int i = 0; i < 12; i++)
+                {
+                    float angN = i * MathHelper.TwoPi / 12f + t * 0.06f;
+                    float largoN = (26f + 14f * MathF.Sin(t * 1.8f + i * 1.31f));
+                    Vector2 medioN = cNimbo + new Vector2(MathF.Cos(angN), MathF.Sin(angN)) *
+                        (p.Radio * 1.26f + largoN * 0.5f);
+                    VFXCore.Quad(medioN, TintAditivo(oroBlanco, 0.55f),
+                        new Vector2(largoN, 3.2f), angN, VFXCore.Pixel);
+                }
+            }
+
+            // === 1. EL CUERPO DE LUZ (el flipbook Perlin) + EL CORAZÓN
+            //     BLANCO — ahora con NÚCLEO SÓLIDO (GlowOrb) y su
+            //     DestelloFinal: el alma ardiendo SE VE ===
+            Texture2D texC = FlipCuerpo((int)(t * (10f + 18f * p.Deriva)));
+            if (texC != null)
+            {
+                float ladoC = 2f * p.Radio * 1.02f * respira;
+                Color colC = Zona(p.TCentro, p.TMedio, p.TBorde, 0.45f);
+                VFXCore.Quad(centro, TintAditivo(colC, 0.52f),
+                    new Vector2(ladoC, ladoC), t * 0.10f, texC);
+            }
+            // EL CORAZÓN: núcleo sólido + el destello de 8 rayos.
+            VFXCore.Quad(centro, TintAditivo(blancoSagrado, 0.72f),
+                new Vector2(p.Radio * 0.62f, p.Radio * 0.80f), t * 0.23f, VFXCore.GlowOrb);
+            VFXCore.Quad(centro, TintAditivo(blancoSagrado, 0.30f * respira),
+                new Vector2(p.Radio * 0.68f, p.Radio * 0.88f), t * 0.23f, VFXCore.SoftGlow);
+            if (VFXCore.DestelloFinal != null)
+                VFXCore.Quad(centro, TintAditivo(oroBlanco, 0.22f * respira),
+                    new Vector2(p.Radio * 1.5f, p.Radio * 1.5f), t * 0.05f, VFXCore.DestelloFinal);
+
+            // === 2. LA CRUZ DE LUZ (LA MAIESTAS DOMINI) — ahora con SU
+            //     TRAZO SÓLIDO: la columna y el brazo llevan UNA LÍNEA
+            //     de Pixel de blanco puro (8/6 px, alfa 0.9) — LO QUE SE
+            //     LEE COMO BEAM — y el cruce arde con su DestelloFinal;
+            //     los velos quedan como ATMÓSFERA (alfas aún más bajas) ===
+            {
+                // LA COLUMNA (la vertical — la conexión cielo↔trono).
+                float altoCol = 700f + 130f * MathF.Sin(t * 0.7f);
+                Vector2 arriba = centro - new Vector2(0f, altoCol * gravedad - 40f * gravedad);
+                Vector2 piesC = centro - new Vector2(0f, 20f * gravedad);
+                Vector2 medioCol = (arriba + piesC) * 0.5f;
+                // LOS VELOS (la atmósfera del beam — humo al 4-8 %).
+                VFXCore.Quad(medioCol, TintAditivo(oroBlanco, 0.040f * respira),
+                    new Vector2(170f * respira, altoCol));
+                VFXCore.Quad(medioCol, TintAditivo(p.TBorde, 0.055f),
+                    new Vector2(66f, altoCol));
+                // EL TRAZO (la línea sólida — el beam de verdad).
+                VFXCore.Quad(medioCol, TintAditivo(blancoSagrado, 0.90f),
+                    new Vector2(altoCol - 20f, 7f), MathHelper.PiOver2, VFXCore.Pixel);
+                VFXCore.Quad(medioCol, TintAditivo(blancoSagrado, 0.35f),
+                    new Vector2(altoCol * 0.98f, 22f), MathHelper.PiOver2, VFXCore.Pixel);
+
+                // EL BRAZO (la horizontal — el horizonte del dios).
+                float anchoBrazo = p.Radio * 3.6f + 60f * MathF.Sin(t * 0.5f);
+                Vector2 medioBrazo = centro + new Vector2(0f, -26f * gravedad);
+                VFXCore.Quad(medioBrazo, TintAditivo(oroBlanco, 0.030f * respira),
+                    new Vector2(anchoBrazo, 120f));
+                VFXCore.Quad(medioBrazo, TintAditivo(p.TBorde, 0.045f),
+                    new Vector2(anchoBrazo * 0.94f, 46f));
+                VFXCore.Quad(medioBrazo, TintAditivo(blancoSagrado, 0.88f),
+                    new Vector2(anchoBrazo * 0.86f, 6f), 0f, VFXCore.Pixel);
+                VFXCore.Quad(medioBrazo, TintAditivo(blancoSagrado, 0.28f),
+                    new Vector2(anchoBrazo * 0.80f, 16f), 0f, VFXCore.Pixel);
+
+                // EL CRUCE (donde la columna y el brazo se cruzan — la
+                // cabeza del dios: el flare de la Maiestas).
+                if (VFXCore.DestelloFinal != null)
+                    VFXCore.Quad(medioBrazo, TintAditivo(blancoSagrado, 0.50f),
+                        new Vector2(190f, 190f), t * 0.07f, VFXCore.DestelloFinal);
+            }
+
+            // === 3. EL ARCOÍRIS ALREDEDOR DEL TRONO (Ap 4:3) — v6.50.51:
+            //     LA BANDA DE VERDAD. El diagnóstico de la .50: «hilos»
+            //     de Ring BLANCOS + perlas de 10 px = CONFETI — el
+            //     usuario no veía NINGÚN arcoíris («la forma ascendida 3
+            //     no se ve nada celestial ni divino»). LA CURA: LA BANDA
+            //     HORNEADA — el anillo de SIETE franjas saturadas del
+            //     espectro (VFXCore.Arcoiris, 512², rojo fuera → violeta
+            //     dentro), GRUESA (~80 px al radio del trono), girando
+            //     despacito como un aro de cuenta — con las perlas
+            //     montadas SOBRE la banda y las cuatro joyas de
+            //     DestelloFinal por el borde: ES un arcoíris, se lee a
+            //     cien pantallas de distancia ===
+            {
+                float rxA = p.Radio * 1.72f * respira;
+                float ryA = p.Radio * 0.56f;
+                Vector2 cAro = centro - new Vector2(0f, 14f * gravedad);
+
+                // LA BANDA (las siete franjas del espectro — EL ARCOÍRIS).
+                // v6.50.54 — MÁS VIVA: el giro DOBLADO (t·0.10 — se VE
+                // girar ahora) y la atmósfera que ARDE más.
+                Texture2D banda = VFXCore.Arcoiris;
+                if (banda != null)
+                {
+                    VFXCore.Quad(cAro, TintAditivo(new Color(255, 255, 255), 0.92f),
+                        new Vector2(rxA * 2.174f, ryA * 2.174f), t * 0.10f, banda);
+                    // LA ATMÓSFERA (el halo que la hace arder).
+                    VFXCore.Quad(cAro, TintAditivo(blancoSagrado, 0.13f * respira),
+                        new Vector2(rxA * 2.55f, ryA * 2.75f), t * 0.10f, VFXCore.SoftGlow);
+                    // v6.50.54 — EL SEGUNDO ARO (el eco fino del espectro
+                    // girando AL REVÉS — la banda doble: la riqueza del aro).
+                    VFXCore.Quad(cAro, TintAditivo(new Color(255, 255, 255), 0.42f),
+                        new Vector2(rxA * 0.74f * 2.174f, ryA * 0.74f * 2.174f),
+                        -t * 0.16f, banda);
+                }
+                // EL RIM INTERIOR (el borde de la banda hacia el trono —
+                // una línea blanca fina: la joya que cierra el aro).
+                VFXCore.Quad(cAro, TintAditivo(blancoSagrado, 0.50f),
+                    new Vector2(rxA * 0.60f * 2.174f, ryA * 0.60f * 2.174f), 0f, VFXCore.Ring);
+
+                // LAS CUENTAS (24 perlas montadas SOBRE la banda — cada
+                // una SU color del espectro, brillando por su franja —
+                // v6.50.54: MÁS GRANDES Y MÁS BRILLANTES: se leen a
+                // distancia de juego).
+                for (int i = 0; i < 24; i++)
+                {
+                    float ang = t * 0.22f + i * MathHelper.TwoPi / 24f;
+                    Vector2 perla = cAro + new Vector2(MathF.Cos(ang) * rxA,
+                        MathF.Sin(ang) * ryA);
+                    Color cPrisma = ColorPrisma(ang / MathHelper.TwoPi + t * 0.03f);
+                    VFXCore.Quad(perla, TintAditivo(cPrisma, 0.95f),
+                        new Vector2(13f, 13f), 0f, VFXCore.GlowOrb);
+                    VFXCore.Quad(perla, TintAditivo(blancoSagrado, 0.50f),
+                        new Vector2(5.5f, 5.5f), 0f, VFXCore.GlowOrb);
+                }
+                // LAS CUATRO JOYAS (DestelloFinal blanco por el borde
+                // exterior — los broches del arcoíris — v6.50.54: MÁS
+                // GRANDES: los broches se ven de lejos).
+                if (VFXCore.DestelloFinal != null)
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float ang = -t * 0.22f + i * MathHelper.PiOver2;
+                        Vector2 joya = cAro + new Vector2(MathF.Cos(ang) * rxA,
+                            MathF.Sin(ang) * ryA);
+                        VFXCore.Quad(joya, TintAditivo(blancoSagrado, 0.70f),
+                            new Vector2(46f, 46f), t * 0.10f, VFXCore.DestelloFinal);
+                    }
+            }
+
+            // === 4. EL MAR DE VIDRIO (Ap 4:6) — ahora con SU ARO: el
+            //     borde de la placa es UNA LÍNEA de Ring (se LE como
+            //     suelo) y los destellos de la retícula son trazos
+            //     SÓLIDOS de Pixel (glints de verdad, no manchas) ===
+            Vector2 suelo = new Vector2(centro.X, centro.Y + pl.height * 0.5f * gravedad + 6f);
+            {
+                float rxM = p.Radio * 1.30f * respira;
+                float ryM = p.Radio * 0.34f;
+                // EL ARO (el borde de la placa — LA LÍNEA del mar).
+                VFXCore.Quad(suelo + new Vector2(0f, 2f * gravedad), TintAditivo(blancoSagrado, 0.62f),
+                    new Vector2(rxM * 2.174f, ryM * 2.174f), 0f, VFXCore.Ring);
+                // LA PLACA (el vidrio — UN velo de atmósfera).
+                VFXCore.Quad(suelo + new Vector2(0f, 4f * gravedad), TintAditivo(p.TBorde, 0.10f * respira),
+                    new Vector2(rxM * 2.1f, ryM * 1.5f), 0f, VFXCore.SoftGlow);
+                // LA RETÍCULA (los glints del cristal: trazos SÓLIDOS).
+                for (int i = 0; i < 24; i++)
+                {
+                    float ang = i * MathHelper.TwoPi / 24f + t * 0.10f;
+                    float hM = VFXCore.Hash01(p.Semilla ^ 0x5EA4, i, 7);
+                    float twM = 0.35f + 0.65f * MathF.Sin(t * (1.4f + 0.6f * hM) + i * 1.21f);
+                    if (twM < 0.30f) continue;
+                    Vector2 destello = suelo + new Vector2(MathF.Cos(ang) * rxM * (0.35f + 0.6f * hM),
+                        MathF.Sin(ang) * ryM * (0.35f + 0.6f * hM));
+                    VFXCore.Quad(destello, TintAditivo(blancoSagrado, 0.72f * twM),
+                        new Vector2(7f, 1.6f), ang, VFXCore.Pixel);
+                    VFXCore.Quad(destello, TintAditivo(blancoSagrado, 0.72f * twM),
+                        new Vector2(1.6f, 7f), ang, VFXCore.Pixel);
+                }
+            }
+
+            // === 5. LAS SIETE LÁMPARAS DE FUEGO (Ap 4:5) — ahora con SU
+            //     CUENTA: cada lámpara lleva su GlowOrb (el platillo
+            //     sólido donde arde la llama — antes solo humo) ===
+            for (int i = 0; i < 7; i++)
+            {
+                float ang = t * (0.55f + 0.05f * i) + i * MathHelper.TwoPi / 7f;
+                float hL = VFXCore.Hash01(p.Semilla ^ 0x7A5E, i, 19);
+                Vector2 pos = centro + new Vector2(MathF.Cos(ang) * p.Radio * 1.05f,
+                    MathF.Sin(ang) * p.Radio * 0.38f - 8f * gravedad);
+                float velo = 0.7f + 0.5f * MathF.Sin(t * (6.5f + 1.5f * hL) + i * 2.4f);
+                float alturaL = (17f + 11f * hL) * velo * 1.25f;   // v6.50.54 — MÁS ALTAS: las llamas SE LEEN
+                // EL PLATILLO (la cuenta sólida de la lámpara).
+                VFXCore.Quad(pos + new Vector2(0f, 2f * gravedad),
+                    TintAditivo(oroBlanco, 0.85f),
+                    new Vector2(9f, 6f), 0f, VFXCore.GlowOrb);
+                // LA LLAMA (el cuerpo + la punta).
+                VFXCore.Quad(pos - new Vector2(0f, alturaL * 0.5f * gravedad),
+                    TintAditivo(oroBlanco, 0.36f + 0.22f * (velo - 0.7f)),
+                    new Vector2(7.5f, alturaL), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(pos - new Vector2(0f, alturaL * gravedad),
+                    TintAditivo(blancoSagrado, 0.60f),
+                    new Vector2(4.5f, 7.5f), 0f, VFXCore.GlowOrb);
+                // EL HALO PRISMA (la cuenta de color de la lámpara).
+                VFXCore.Quad(pos + new Vector2(0f, 4f * gravedad),
+                    TintAditivo(ColorPrisma(i / 7f + t * 0.03f), 0.30f),
+                    new Vector2(11f, 3f), 0f, VFXCore.Pixel);
+            }
+
+            // === 6. LAS RUEDAS DE OFANIM (Ez 1) — ahora con OJOS DE
+            //     VERDAD: el blanco del ojo es un GlowOrb GRANDE (núcleo
+            //     sólido que SE VE) y la pupila es UNA RENDIJA SÓLIDA de
+            //     Pixel — «sus aros llenos de ojos» por fin se leen ===
+            {
+                float rxO = p.Radio * 0.95f;
+                float ryO = p.Radio * 0.31f;
+                // LA RUEDA EXTERIOR (16 ojos, gira con el tiempo).
+                for (int i = 0; i < 16; i++)
+                {
+                    float ang = t * 0.40f + i * MathHelper.TwoPi / 16f;
+                    Vector2 ojo = suelo - new Vector2(0f, 26f * gravedad) +
+                        new Vector2(MathF.Cos(ang) * rxO, MathF.Sin(ang) * ryO);
+                    float mirada = 0.5f + 0.5f * MathF.Sin(t * 2.2f + i * 1.7f);
+                    // EL BLANCO DEL OJO (el óvalo — núcleo sólido).
+                    VFXCore.Quad(ojo, TintAditivo(blancoSagrado, 0.38f + 0.40f * mirada),
+                        new Vector2(18f, 11f), ang + MathHelper.PiOver2, VFXCore.GlowOrb);
+                    // LA PUPILA (la rendija vertical — SÓLIDA).
+                    VFXCore.Quad(ojo, TintAditivo(oroBlanco, 0.95f),
+                        new Vector2(3.2f, 8.5f), ang + MathHelper.PiOver2, VFXCore.Pixel);
+                }
+                // LA RUEDA INTERIOR (10 ojos, al revés).
+                for (int i = 0; i < 10; i++)
+                {
+                    float ang = -t * 0.62f + i * MathHelper.TwoPi / 10f;
+                    Vector2 ojo = suelo - new Vector2(0f, 26f * gravedad) +
+                        new Vector2(MathF.Cos(ang) * rxO * 0.55f, MathF.Sin(ang) * ryO * 0.55f);
+                    float mirada = 0.5f + 0.5f * MathF.Sin(t * 2.6f + i * 2.1f);
+                    VFXCore.Quad(ojo, TintAditivo(blancoSagrado, 0.32f + 0.34f * mirada),
+                        new Vector2(13f, 8f), ang + MathHelper.PiOver2, VFXCore.GlowOrb);
+                    VFXCore.Quad(ojo, TintAditivo(oroBlanco, 0.90f),
+                        new Vector2(2.6f, 6.5f), ang + MathHelper.PiOver2, VFXCore.Pixel);
+                }
+            }
+
+            // === 7. EL HALO TRIPLE — ahora SON TRES AROS CONTINUOS de
+            //     Ring (SE LE como triple halo: la LÍNEA del aro es el
+            //     aro) con las perlas zodíacales montadas encima y los
+            //     ticks de Pixel: el signo divino por fin ES un signo ===
+            Vector2 haloC;
+            {
+                float bobH = MathF.Sin(t * 1.6f) * 3f;
+                haloC = new Vector2(centro.X,
+                    centro.Y - (pl.height * 0.5f + 30f) * gravedad + bobH * gravedad);
+                float rxH = 44f * respira;
+                float ryH = 15f;
+                // LOS TRES AROS (tres LÍNEAS continuas — el trazo ES el aro).
+                for (int aro = 0; aro < 3; aro++)
+                {
+                    float escala = 1f - aro * 0.30f;
+                    VFXCore.Quad(haloC, TintAditivo(blancoSagrado, 0.80f - aro * 0.08f),
+                        new Vector2(rxH * escala * 2.174f, ryH * escala * 2.174f), 0f, VFXCore.Ring);
+                }
+                // LAS PERLAS ZODÍACALES (12 cuentas sólidas sobre el aro
+                // exterior — los doce, cada una girando por su sitio).
+                for (int i = 0; i < 12; i++)
+                {
+                    float ang = t * 0.18f + i * MathHelper.TwoPi / 12f;
+                    Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                        MathF.Sin(ang) * ryH);
+                    float frente = (MathF.Sin(ang) + 1f) * 0.5f;
+                    VFXCore.Quad(perla, TintAditivo(blancoSagrado, 0.60f + 0.38f * frente),
+                        new Vector2(7f, 7f), 0f, VFXCore.GlowOrb);
+                    // EL TICK (la marca del zodíaco — trazo sólido).
+                    VFXCore.Quad(haloC + new Vector2(MathF.Cos(ang) * rxH * 1.26f,
+                        MathF.Sin(ang) * ryH * 1.26f),
+                        TintAditivo(oroBlanco, 0.55f + 0.35f * frente),
+                        new Vector2(9f, 2.2f), ang, VFXCore.Pixel);
+                }
+                // LA AUREOLA (el resplandor — UN velo de atmósfera).
+                VFXCore.Quad(haloC, TintAditivo(p.TCentro, 0.13f * respira),
+                    new Vector2(rxH * 3.9f, rxH * 1.9f), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 8. LA CORONA DE VEINTICUATRO ESTRELLAS (Ap 4:10) —
+            //     ahora son ESTRELLAS DE VERDAD: cada una un
+            //     DestelloFinal (4 rayos largos + 4 cortos + núcleo
+            //     caliente — FORMA de estrella) con su cuenta GlowOrb ===
+            for (int arco = 0; arco < 3; arco++)
+            {
+                float rC = 62f * (1.55f - arco * 0.28f) * respira;
+                for (int i = 0; i < 8; i++)
+                {
+                    float fC = (i - 3.5f) / 3.5f;
+                    float angC = -MathHelper.PiOver2 + fC * (0.62f - arco * 0.10f);
+                    Vector2 estrella = haloC + new Vector2(MathF.Cos(angC) * rC,
+                        MathF.Sin(angC) * rC * 0.9f);
+                    float hE = VFXCore.Hash01(p.Semilla ^ 0xE4E1, arco * 8 + i, 23);
+                    float twC = 0.55f + 0.45f * MathF.Sin(t * (1.8f + 0.4f * hE) + i * 1.53f + arco);
+                    float tamE = (16f - 3.2f * MathF.Abs(fC) - arco * 2.2f) * respira;
+                    Color cEstrella = arco == 0 ? blancoSagrado : ColorPrisma((arco - 1) / 3f + i / 24f + t * 0.02f);
+                    if (VFXCore.DestelloFinal != null)
+                        VFXCore.Quad(estrella, TintAditivo(cEstrella, 0.85f * twC),
+                            new Vector2(tamE * 2.6f, tamE * 2.6f), t * 0.06f, VFXCore.DestelloFinal);
+                    VFXCore.Quad(estrella, TintAditivo(blancoSagrado, 0.90f * twC),
+                        new Vector2(tamE * 0.42f, tamE * 0.42f), 0f, VFXCore.GlowOrb);
+                }
+            }
+
+            // === 9. LAS ALAS PRISMÁTICAS (el serafín del trono: los
+            //     CUATRO bancos de la Forma 2) — ahora cada pluma lleva
+            //     SU EJE SÓLIDO de Pixel (el cálamo: la línea blanca que
+            //     ESTRUCTURA el abanico — antes solo abaniques de humo) ===
+            {
+                float despliegue = 0.72f + 0.5f * rapidez;
+                float aleteo = MathF.Sin(t * (1.5f + 2.2f * rapidez)) * (0.06f + 0.10f * rapidez) * 1.35f;   // v6.50.54 — MÁS VIVO: el aleteo ×1.35 — las alas RESPONAN
+                for (int lado = -1; lado <= 1; lado += 2)
+                {
+                    Vector2 baseP = centro + new Vector2(-pl.direction * 8f, -4f * gravedad);
+                    // EL BANCO ALTO (10 plumas — por encima de la cabeza).
+                    for (int pluma = 0; pluma < 10; pluma++)
+                    {
+                        float f = pluma / 9f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (0.18f + f * 0.78f) * despliegue + lado * aleteo * (0.6f + 0.4f * f);
+                        float flutter = 1f + 0.10f * MathF.Sin(t * 2.2f + pluma * 0.9f + lado);
+                        float r = (p.Radio * 0.50f + f * p.Radio * 1.34f) * flutter;
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 8f;
+                        Color cPluma = ColorPrisma(pluma / 10f * 0.5f + (lado < 0 ? 0f : 0.5f) + t * 0.015f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.38f - 0.14f * f) * despliegue),
+                            new Vector2(largo, 12f - 5f * f), ang, VFXCore.SoftGlow);
+                        // EL CÁLAMO (el eje sólido de la pluma).
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, (0.62f - 0.18f * f) * despliegue),
+                            new Vector2(largo * 0.94f, 2.6f), ang, VFXCore.Pixel);
+                        // LA PUNTA (la cuenta de luz del borde del ala).
+                        VFXCore.Quad(punta, TintAditivo(blancoSagrado, 0.55f * despliegue),
+                            new Vector2(5f, 5f), 0f, VFXCore.GlowOrb);
+                    }
+                    // EL BANCO MEDIO (8 plumas).
+                    for (int pluma = 0; pluma < 8; pluma++)
+                    {
+                        float f = pluma / 7f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (0.30f + f * 1.02f) * despliegue + lado * aleteo * 1.1f;
+                        float r = (p.Radio * 0.46f + f * p.Radio * 1.10f);
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 7f;
+                        Color cPluma = ColorPrisma(0.2f + pluma / 8f * 0.5f + (lado < 0 ? 0f : 0.5f) + t * 0.015f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.34f - 0.12f * f) * despliegue),
+                            new Vector2(largo, 10f - 4f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, (0.50f - 0.16f * f) * despliegue),
+                            new Vector2(largo * 0.92f, 2.2f), ang, VFXCore.Pixel);
+                    }
+                    // EL BANCO BAJO (6 plumas — hasta por debajo de los pies).
+                    for (int pluma = 0; pluma < 6; pluma++)
+                    {
+                        float f = pluma / 5f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (0.55f + f * 1.05f) * despliegue + lado * aleteo * 1.2f;
+                        float r = (p.Radio * 0.42f + f * p.Radio * 0.86f);
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 6f;
+                        Color cPluma = ColorPrisma(0.4f + pluma / 6f * 0.5f + (lado < 0 ? 0f : 0.5f) + t * 0.015f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.30f - 0.10f * f) * despliegue),
+                            new Vector2(largo, 9f - 4f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, (0.44f - 0.14f * f) * despliegue),
+                            new Vector2(largo * 0.90f, 2f), ang, VFXCore.Pixel);
+                    }
+                    // EL BANCO SUB (4 plumas pegadas a la espalda).
+                    for (int pluma = 0; pluma < 4; pluma++)
+                    {
+                        float f = pluma / 4f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (0.14f + f * 0.62f) * despliegue + lado * aleteo * 1.2f;
+                        float r = p.Radio * (0.42f + f * 0.38f);
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 6f;
+                        VFXCore.Quad(medio, TintAditivo(oroBlanco, 0.26f * despliegue),
+                            new Vector2(largo, 8f - 3f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, 0.38f * despliegue),
+                            new Vector2(largo * 0.9f, 1.8f), ang, VFXCore.Pixel);
+                    }
+                }
+            }
+
+            // === 10. LOS ECOS PRISMÁTICOS (el rastro etéreo al moverse)
+            //     — ahora con núcleo sólido (GlowOrb), no solo niebla ===
+            if (rapidez > 0.12f)
+            {
+                Vector2 atras = -Vector2.Normalize(pl.velocity);
+                for (int g = 1; g <= 3; g++)
+                {
+                    Color cEco = ColorPrisma(g / 3f + t * 0.05f);
+                    Vector2 eco = centro + atras * (g * 30f);
+                    VFXCore.Quad(eco, TintAditivo(cEco, 0.55f * rapidez / g),
+                        new Vector2(20f / g, 26f / g), 0f, VFXCore.GlowOrb);
+                    VFXCore.Quad(eco, TintAditivo(cEco, 0.20f * rapidez / g),
+                        new Vector2(34f / g, 44f / g), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 11. LAS CHISPAS ESTELARES — ahora con FORMA de
+            //     destello (DestelloFinal: los 4+4 rayos + núcleo) ===
+            for (int i = 0; i < 10; i++)
+            {
+                float semillaViva = (int)(t * 1.25f);
+                float h1 = VFXCore.Hash01(p.Semilla ^ 0x6CA, i, (int)semillaViva);
+                float h2 = VFXCore.Hash01(p.Semilla ^ 0x6CB, i, (int)semillaViva);
+                float brillo = MathF.Pow(h2, 2.2f);
+                if (brillo < 0.06f) continue;
+                float angO = h1 * MathHelper.TwoPi + t * 0.22f;
+                Vector2 chispa = centro + new Vector2(MathF.Cos(angO), MathF.Sin(angO) * 0.7f) *
+                    (p.Radio * (0.7f + 0.5f * h1));
+                float tamZ = (10f + 13f * brillo);
+                if (VFXCore.DestelloFinal != null)
+                    VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.85f * brillo),
+                        new Vector2(tamZ * 2f, tamZ * 2f), t * 0.08f + h1, VFXCore.DestelloFinal);
+                VFXCore.Quad(chispa, TintAditivo(ColorPrisma(h1 + t * 0.02f), 0.60f * brillo),
+                    new Vector2(tamZ * 0.4f, tamZ * 0.4f), 0f, VFXCore.GlowOrb);
+            }
+
+            // === 12. LAS PLUMAS PRISMÁTICAS QUE CAEN (la bendición
+            //     eterna) — ahora con SU CÁLAMO sólido: la pluma SE LE
+            //     como pluma (línea + punta), no como borrón ===
+            for (int i = 0; i < 5; i++)
+            {
+                float hP = VFXCore.Hash01(p.Semilla ^ 0x9D3, i, 29);
+                float cicloP = Frac(t * (0.055f + 0.02f * hP) + hP);
+                float x = centro.X + (hP - 0.5f) * p.Radio * 3.1f +
+                    MathF.Sin(t * 1.1f + i * 2.3f) * (10f + 6f * hP);
+                float y = centro.Y - 190f * gravedad + cicloP * 380f * gravedad;
+                Vector2 pluma = new Vector2(x, y);
+                float fadeP = MathF.Sin(cicloP * MathHelper.Pi);
+                float giroP = MathHelper.PiOver2 + MathF.Sin(t * 0.9f + i * 1.7f) * 0.35f;
+                Color cPrisma = ColorPrisma(hP + cicloP * 0.25f + t * 0.02f);
+                // EL CÁLAMO (el eje sólido de la pluma que cae).
+                VFXCore.Quad(pluma, TintAditivo(blancoSagrado, 0.60f * fadeP),
+                    new Vector2(18f, 2.2f), giroP, VFXCore.Pixel);
+                // EL BORDE (el velo prismático alrededor).
+                VFXCore.Quad(pluma, TintAditivo(cPrisma, 0.30f * fadeP),
+                    new Vector2(16f, 4.6f), giroP, VFXCore.SoftGlow);
+                // LA PUNTA (la cuenta de luz del final del cálamo).
+                Vector2 puntaP = pluma + new Vector2(MathF.Cos(giroP), MathF.Sin(giroP)) * 9f;
+                VFXCore.Quad(puntaP, TintAditivo(blancoSagrado, 0.70f * fadeP),
+                    new Vector2(4.5f, 4.5f), 0f, VFXCore.GlowOrb);
+            }
+
+            // === 13. LAS PARTÍCULAS del perfil (la corte del trono —
+            //     los orbes que suben) ===
+            EmitirParticulas(centro, p, false, 511);
+
+            // === 14. v6.50.54 — LA ILUMINACIÓN DE MUNDO DEL TRONO (la
+            //     petición de la .53 para la 4, aplicada a la 3: el
+            //     portador del trono ILUMINA de verdad — blanco sagrado
+            //     que respira con él) ===
+            float albaT = 0.85f + 0.15f * MathF.Sin(t * 1.6f);
+            Lighting.AddLight(centro, new Vector3(1.25f, 1.15f, 0.90f) * albaT);
+        }
+
+        /// <summary>
+        /// v6.50.49 — EL COLOR DEL PRISMA (el arcoíris del trono): el
+        /// matiz h ∈ [0,1) → el Color del espectro (rojo→amarillo→
+        /// verde→cian→azul→magenta→rojo), a TODO el brillo — para el
+        /// lote aditivo el color ya viene encendido.
+        /// </summary>
+        private static Color ColorPrisma(float h)
+        {
+            h -= MathF.Floor(h);              // wrap a [0,1)
+            float r, g, b;
+            if (h < 1f / 6f) { r = 1f; g = h * 6f; b = 0f; }
+            else if (h < 2f / 6f) { r = 2f - h * 6f; g = 1f; b = 0f; }
+            else if (h < 3f / 6f) { r = 0f; g = 1f; b = h * 6f - 2f; }
+            else if (h < 4f / 6f) { r = 0f; g = 4f - h * 6f; b = 1f; }
+            else if (h < 5f / 6f) { r = h * 6f - 4f; g = 0f; b = 1f; }
+            else { r = 1f; g = 0f; b = 6f - h * 6f; }
+            return new Color((int)(r * 255f), (int)(g * 255f), (int)(b * 255f));
+        }
+
+
+        /// <summary>
+        /// LA EMISIÓN DEL HALO: la banda horneada (la MISMA de la Forma 3)
+        /// en un aro elíptico pequeño sobre la cabeza — girando despacito
+        /// como un aro de cuenta — con las doce perlas zodiacales montadas
+        /// SOBRE la banda (cada una SU color del espectro, como el trono)
+        /// y el rim blanco que la cierra. TODO aditivo, coords de MUNDO,
+        /// determinista (cero Main.rand).
+        /// v6.50.56 — LA LETRA DEL USUARIO: «el halo arcoiris esta muy
+        /// arriba de la cabeza, debe estar un poquito mas cerca, y ademas
+        /// no debe estar girando de forma vertical, solo horizontal».
+        /// (1) 30→13 px sobre la cabeza: UN POQUITO más cerca. (2) LA
+        /// BANDA YA NO ROTA: la rotación del quad (t*0.10) volteaba el aro
+        /// entero — a los 15 s quedaba VERTICAL (el volteo que vio el
+        /// usuario). El aro queda FIJO EN HORIZONTAL (un halo de santo) y
+        /// el giro vive en LAS PERLAS, que recorren el aro — girar «solo
+        /// horizontal» es exactamente eso: la cuenta dando la vuelta al
+        /// aro plano, como Saturno visto un poco desde arriba.
+        /// </summary>
+        private static void EmitirHaloArcoiris(Player pl, AuraPerfil p)
+        {
+            if (!VFXCore.Presupuesto(80)) return;
+
+            float t = Main.GlobalTimeWrappedHourly;
+            float gravedad = pl.gravDir;
+            float respira = 1f + 0.05f * MathF.Sin(t * MathHelper.Pi);
+            Color blancoSagrado = new Color(255, 255, 252);
+
+            // EL CENTRO: la cabeza (con el bob suave del halo del trono) —
+            // v6.50.56: 13 px sobre la coronilla (antes 30: MUY arriba).
+            float bobH = MathF.Sin(t * 1.6f) * 3f;
+            Vector2 haloC = new Vector2(pl.Center.X,
+                pl.Center.Y - (pl.height * 0.5f + 13f) * gravedad + bobH * gravedad);
+            float rxH = 42f * respira;      // pequeño — el tamaño del halo del trono
+            float ryH = 15f;
+
+            // LA BANDA (las siete franjas del espectro — EL ARCOÍRIS de la
+            // Forma 3, la MISMA textura horneada, la MISMA firma) —
+            // v6.50.56: rotación FIJA en 0 (el aro plano, JAMÁS vertical).
+            Texture2D banda = VFXCore.Arcoiris;
+            if (banda != null)
+            {
+                VFXCore.Quad(haloC, TintAditivo(new Color(255, 255, 255), 0.92f),
+                    new Vector2(rxH * 2.174f, ryH * 2.174f), 0f, banda);
+                // LA ATMÓSFERA (el halo suave que la hace arder).
+                VFXCore.Quad(haloC, TintAditivo(blancoSagrado, 0.10f * respira),
+                    new Vector2(rxH * 2.6f, ryH * 2.9f), 0f, VFXCore.SoftGlow);
+            }
+            // EL RIM INTERIOR (el borde blanco hacia la cabeza — la joya).
+            VFXCore.Quad(haloC, TintAditivo(blancoSagrado, 0.50f),
+                new Vector2(rxH * 0.58f * 2.174f, ryH * 0.58f * 2.174f), 0f, VFXCore.Ring);
+
+            // LAS DOCE PERLAS ZODIACALES (montadas SOBRE la banda — cada una
+            // SU color del espectro): v6.50.56 — EL GIRO HORIZONTAL: las
+            // perlas RECORREN el aro plano (la cuenta de Saturno — el único
+            // movimiento de un halo que gira «solo horizontal»).
+            for (int i = 0; i < 12; i++)
+            {
+                float ang = -t * 0.55f + i * MathHelper.TwoPi / 12f;
+                Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                    MathF.Sin(ang) * ryH);
+                Color cPrisma = ColorPrisma(ang / MathHelper.TwoPi + t * 0.03f);
+                float frente = (MathF.Sin(ang) + 1f) * 0.5f;
+                VFXCore.Quad(perla, TintAditivo(cPrisma, 0.70f + 0.25f * frente),
+                    new Vector2(8.5f, 8.5f), 0f, VFXCore.GlowOrb);
+                VFXCore.Quad(perla, TintAditivo(blancoSagrado, 0.45f),
+                    new Vector2(3.5f, 3.5f), 0f, VFXCore.GlowOrb);
+            }
+
+            // LA LUZ DEL PRISMA (blanca y suave — el aro ilumina sin encandilar).
+            Lighting.AddLight(haloC, new Vector3(0.30f, 0.28f, 0.24f));
+        }
+
+
+        /// <summary>
+        /// v6.50.53 — LA EMISIÓN DEL SERAFÍN (la cuarta luz). TODO
+        /// aditivo, coords de MUNDO, deterministas (cero Main.rand) — el
+        /// mismo contrato de EmitirDivino3.
+        /// </summary>
+        private static void EmitirDivino4(Player pl, AuraPerfil p)
+        {
+            if (!VFXCore.Presupuesto(760)) return;   // el serafín ocupa el cielo entero
+
+            float t = Main.GlobalTimeWrappedHourly;
+            Vector2 centro = pl.Center;
+            float gravedad = pl.gravDir;
+
+            // LA RESPIRACIÓN global (el serafín late con el fuego).
+            float respira = 1f + 0.07f * MathF.Sin(t * MathHelper.Pi);
+
+            // EL RITMO (las alas leen la velocidad).
+            float rapidez = MathHelper.Clamp(pl.velocity.Length() / 9f, 0f, 1f);
+
+            // LA PALETA DEL SERAFÍN: el fuego blanco y oro — «el que arde».
+            Color blancoSagrado = new Color(255, 255, 252);
+            Color oroBlanco = new Color(255, 246, 216);
+            Color oroVivo = new Color(255, 224, 138);
+            Color fuego = new Color(255, 198, 96);
+
+            // === 0. EL NIMBO MAYOR (la aureola del serafín — MÁS LUZ: el
+            //     disco dorado MÁS GRANDE de las cuatro formas) ===
+            {
+                Vector2 cNimbo = centro - new Vector2(0f, 12f * gravedad);
+                // EL DISCO (la hoja de oro).
+                VFXCore.Quad(cNimbo, TintAditivo(oroBlanco, 0.20f * respira),
+                    new Vector2(p.Radio * 3.4f, p.Radio * 3.7f), 0f, VFXCore.GlowOrb);
+                // EL VUELO (el resplandor amplísimo).
+                VFXCore.Quad(cNimbo, TintAditivo(oroVivo, 0.10f * respira),
+                    new Vector2(p.Radio * 4.6f, p.Radio * 5.0f), 0f, VFXCore.SoftGlow);
+                // EL ARO (el borde dorado del nimbo).
+                VFXCore.Quad(cNimbo, TintAditivo(oroBlanco, 0.36f),
+                    new Vector2(p.Radio * 1.45f * 2.174f, p.Radio * 1.58f * 2.174f),
+                    0f, VFXCore.Ring);
+            }
+
+            // === 1. EL CUERPO QUE ARDE (saraph = «el que arde»: el
+            //     flipbook Perlin + el corazón blanco + LAS LENGUAS DE
+            //     FUEGO subiendo por el contorno) ===
+            Texture2D texC = FlipCuerpo((int)(t * (10f + 18f * p.Deriva)));
+            if (texC != null)
+            {
+                float ladoC = 2f * p.Radio * 1.04f * respira;
+                Color colC = Zona(p.TCentro, p.TMedio, p.TBorde, 0.45f);
+                VFXCore.Quad(centro, TintAditivo(colC, 0.55f),
+                    new Vector2(ladoC, ladoC), t * 0.10f, texC);
+            }
+            VFXCore.Quad(centro, TintAditivo(blancoSagrado, 0.78f),
+                new Vector2(p.Radio * 0.66f, p.Radio * 0.86f), t * 0.23f, VFXCore.GlowOrb);
+            VFXCore.Quad(centro, TintAditivo(oroBlanco, 0.34f * respira),
+                new Vector2(p.Radio * 0.74f, p.Radio * 0.94f), t * 0.23f, VFXCore.SoftGlow);
+            // LAS LENGUAS DE FUEGO (ocho llamas del contorno, cada una SU
+            // altura y SU tempo — el cuerpo ARDE de verdad).
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = i * MathHelper.TwoPi / 8f + t * 0.14f;
+                float hF = VFXCore.Hash01(p.Semilla ^ 0x53A, i, 31);
+                float veloF = 0.55f + 0.45f * MathF.Sin(t * (5.5f + 1.5f * hF) + i * 2.2f);
+                float rL = p.Radio * (0.52f + 0.14f * hF);
+                Vector2 baseF = centro + new Vector2(MathF.Cos(ang) * rL,
+                    MathF.Sin(ang) * rL * 0.8f);
+                float altoF = (16f + 15f * hF) * veloF;
+                Vector2 puntaF = baseF - new Vector2(0f, altoF * gravedad)
+                    + new Vector2(MathF.Sin(t * 2.6f + i * 1.9f) * 5f, 0f);
+                Vector2 medioF = (baseF + puntaF) * 0.5f;
+                float largoF = Vector2.Distance(baseF, puntaF) + 6f;
+                float angF = MathF.Atan2(puntaF.Y - baseF.Y, puntaF.X - baseF.X);
+                VFXCore.Quad(medioF, TintAditivo(fuego, 0.30f + 0.25f * veloF),
+                    new Vector2(largoF, 7f), angF, VFXCore.SoftGlow);
+                VFXCore.Quad(medioF, TintAditivo(blancoSagrado, 0.38f * veloF),
+                    new Vector2(largoF * 0.62f, 2.4f), angF, VFXCore.Pixel);
+                VFXCore.Quad(puntaF, TintAditivo(oroVivo, 0.55f * veloF),
+                    new Vector2(5f, 5f), 0f, VFXCore.GlowOrb);
+            }
+
+            // === 2. LOS RAYOS DE DIOS (doce haces crepusculares girando
+            //     despacito DETRÁS del serafín — MEJOR ILUMINACIÓN: el
+            //     cielo entero participa) ===
+            for (int i = 0; i < 12; i++)
+            {
+                float ang = t * 0.06f + i * MathHelper.TwoPi / 12f;
+                float largo = p.Radio * (2.3f + 0.7f * MathF.Sin(t * 0.8f + i * 1.3f));
+                Vector2 dirR = new Vector2(MathF.Cos(ang), MathF.Sin(ang));
+                Vector2 medioR = centro + dirR * (largo * 0.5f);
+                VFXCore.Quad(medioR,
+                    TintAditivo(oroBlanco, 0.085f + 0.035f * MathF.Sin(t * 1.4f + i * 2.1f)),
+                    new Vector2(largo, 26f + 9f * MathF.Sin(t + i)), ang, VFXCore.SoftGlow);
+            }
+
+            // === 3. LAS SEIS ALAS (Is 6:2 — LA FIRMA DEL SERAFÍN: tres
+            //     pares; el alto cubre el rostro, el medio vuela, el
+            //     bajo cubre los pies — con el CÁLAMO SÓLIDO de la .51:
+            //     la línea blanca que ESTRUCTURA el abanico) ===
+            {
+                float despliegue = 0.80f + 0.45f * rapidez;
+                float aleteo = MathF.Sin(t * (1.4f + 2.0f * rapidez)) * (0.06f + 0.10f * rapidez);
+                for (int lado = -1; lado <= 1; lado += 2)
+                {
+                    Vector2 baseP = centro + new Vector2(-pl.direction * 8f, -4f * gravedad);
+
+                    // (A) EL PAR ALTO — «con dos se cubría el rostro»:
+                    //     OCHO plumas empinadas por encima de la cabeza.
+                    for (int pluma = 0; pluma < 8; pluma++)
+                    {
+                        float f = pluma / 7f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (0.06f + f * 0.44f) * despliegue + lado * aleteo * (0.7f + 0.3f * f);
+                        float flutter = 1f + 0.09f * MathF.Sin(t * 2.1f + pluma * 0.9f + lado);
+                        float r = (p.Radio * 0.58f + f * p.Radio * 1.32f) * flutter;   // hasta 1.9R
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 9f;
+                        Color cPluma = Color.Lerp(blancoSagrado, oroVivo, 0.22f + f * 0.4f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.42f - 0.15f * f) * despliegue),
+                            new Vector2(largo, 13f - 5f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, (0.64f - 0.18f * f) * despliegue),
+                            new Vector2(largo * 0.95f, 2.8f), ang, VFXCore.Pixel);
+                        VFXCore.Quad(punta, TintAditivo(blancoSagrado, 0.60f * despliegue),
+                            new Vector2(5.5f, 5.5f), 0f, VFXCore.GlowOrb);
+                    }
+
+                    // (B) EL PAR MEDIO — «con dos volaba»: DIEZ plumas en
+                    //     la extensión horizontal completa.
+                    for (int pluma = 0; pluma < 10; pluma++)
+                    {
+                        float f = pluma / 9f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (0.52f + f * 0.95f) * despliegue + lado * aleteo * 1.05f;
+                        float flutter = 1f + 0.10f * MathF.Sin(t * 1.9f + pluma * 0.8f + lado);
+                        float r = (p.Radio * 0.60f + f * p.Radio * 1.24f) * flutter;   // hasta 1.84R
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 9f;
+                        Color cPluma = Color.Lerp(blancoSagrado, oroVivo, 0.3f + f * 0.45f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.40f - 0.15f * f) * despliegue),
+                            new Vector2(largo, 12f - 5f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, (0.56f - 0.18f * f) * despliegue),
+                            new Vector2(largo * 0.93f, 2.5f), ang, VFXCore.Pixel);
+                        VFXCore.Quad(punta, TintAditivo(blancoSagrado, 0.55f * despliegue),
+                            new Vector2(5f, 5f), 0f, VFXCore.GlowOrb);
+                    }
+
+                    // (C) EL PAR BAJO — «con dos se cubría los pies»:
+                    //     SIETE plumas barriendo hacia abajo.
+                    for (int pluma = 0; pluma < 7; pluma++)
+                    {
+                        float f = pluma / 6f;
+                        float ang = -MathHelper.PiOver2 + lado *
+                            (1.45f + f * 1.05f) * (despliegue * 0.96f) + lado * aleteo * 1.3f;
+                        float flutter = 1f + 0.08f * MathF.Sin(t * 1.7f + pluma * 0.7f + lado);
+                        float r = (p.Radio * 0.46f + f * p.Radio * 0.88f) * flutter;   // hasta 1.34R
+                        Vector2 punta = baseP + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * gravedad) * r;
+                        Vector2 medio = (baseP + punta) * 0.5f;
+                        float largo = Vector2.Distance(baseP, punta) + 7f;
+                        Color cPluma = Color.Lerp(oroBlanco, oroVivo, 0.35f + f * 0.5f);
+                        VFXCore.Quad(medio, TintAditivo(cPluma, (0.34f - 0.12f * f) * despliegue),
+                            new Vector2(largo, 10f - 4f * f), ang, VFXCore.SoftGlow);
+                        VFXCore.Quad(medio, TintAditivo(blancoSagrado, (0.46f - 0.14f * f) * despliegue),
+                            new Vector2(largo * 0.90f, 2.2f), ang, VFXCore.Pixel);
+                    }
+                }
+            }
+
+            // === 4. EL HALO TRIPLE MAYOR + EL TRISAGIÓN (Is 6:3 — «santo,
+            //     santo, santo»: TRES órdenes de marcas, una por cada
+            //     «santo», girando en contra) ===
+            Vector2 haloC;
+            {
+                float bobH = MathF.Sin(t * 1.6f) * 3f;
+                haloC = new Vector2(centro.X,
+                    centro.Y - (pl.height * 0.5f + 34f) * gravedad + bobH * gravedad);
+                float rxH = 54f * respira;
+                float ryH = 18f;
+                // LOS TRES AROS (el trazo ES el aro).
+                for (int aro = 0; aro < 3; aro++)
+                {
+                    float escala = 1f - aro * 0.30f;
+                    VFXCore.Quad(haloC, TintAditivo(blancoSagrado, 0.85f - aro * 0.09f),
+                        new Vector2(rxH * escala * 2.174f, ryH * escala * 2.174f), 0f, VFXCore.Ring);
+                }
+                // LAS PERLAS (16 cuentas sólidas sobre el aro exterior).
+                for (int i = 0; i < 16; i++)
+                {
+                    float ang = t * 0.20f + i * MathHelper.TwoPi / 16f;
+                    Vector2 perla = haloC + new Vector2(MathF.Cos(ang) * rxH,
+                        MathF.Sin(ang) * ryH);
+                    float frente = (MathF.Sin(ang) + 1f) * 0.5f;
+                    VFXCore.Quad(perla, TintAditivo(blancoSagrado, 0.62f + 0.38f * frente),
+                        new Vector2(7.5f, 7.5f), 0f, VFXCore.GlowOrb);
+                }
+                // EL TRISAGIÓN (TRES órdenes de ticks contrarrotando —
+                // «Santo, Santo, Santo»).
+                for (int orden = 0; orden < 3; orden++)
+                {
+                    float rr = rxH * (1.34f - orden * 0.16f);
+                    float ryy = ryH * (1.34f - orden * 0.16f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float ang = -t * (0.16f + orden * 0.05f) + i * MathHelper.TwoPi / 3f
+                            + orden * 0.7f;
+                        Vector2 tick = haloC + new Vector2(MathF.Cos(ang) * rr,
+                            MathF.Sin(ang) * ryy);
+                        VFXCore.Quad(tick, TintAditivo(oroVivo, 0.60f),
+                            new Vector2(11f - orden * 1.5f, 2.4f), ang, VFXCore.Pixel);
+                        VFXCore.Quad(tick, TintAditivo(blancoSagrado, 0.55f),
+                            new Vector2(4f, 4f), 0f, VFXCore.GlowOrb);
+                    }
+                }
+                // LA AUREOLA (el resplandor del halo).
+                VFXCore.Quad(haloC, TintAditivo(p.TCentro, 0.16f * respira),
+                    new Vector2(rxH * 4.1f, rxH * 2.0f), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 5. LA CORONA DEL REY DE GLORIA (Ap 19:12 — «sobre su
+            //     cabeza MUCHAS DIADEMAS»: el bedel de picos con sus
+            //     joyas — LA CORONA que el usuario pidió) ===
+            {
+                Vector2 cCorona = haloC - new Vector2(0f, 30f * gravedad);
+                float anchoB = 46f * respira;
+                // LA BANDA (el aro base de la diadema).
+                VFXCore.Quad(cCorona, TintAditivo(oroVivo, 0.55f),
+                    new Vector2(anchoB * 2.174f, 9f * 2.174f), 0f, VFXCore.Ring);
+                // LOS PICOS (ocho — alternando altos y bajos: la silueta
+                // de la corona del rey).
+                for (int i = 0; i < 8; i++)
+                {
+                    float f = (i - 3.5f) / 3.5f;
+                    float ang = -MathHelper.PiOver2 + f * 1.05f;
+                    bool alto = (i % 2) == 0;
+                    float altoP = (alto ? 21f : 13f) * respira;
+                    Vector2 baseK = cCorona + new Vector2(MathF.Cos(ang) * anchoB,
+                        MathF.Sin(ang) * anchoB * 0.22f);
+                    Vector2 puntaK = baseK - new Vector2(0f, altoP * gravedad);
+                    Vector2 medioK = (baseK + puntaK) * 0.5f;
+                    VFXCore.Quad(medioK, TintAditivo(oroVivo, 0.62f),
+                        new Vector2(altoP + 8f, 5.5f), -MathHelper.PiOver2, VFXCore.SoftGlow);
+                    VFXCore.Quad(medioK, TintAditivo(blancoSagrado, 0.72f),
+                        new Vector2(altoP * 0.9f, 1.9f), -MathHelper.PiOver2, VFXCore.Pixel);
+                    // LA JOYA (la cuenta de luz del pico).
+                    VFXCore.Quad(puntaK, TintAditivo(blancoSagrado, 0.80f),
+                        new Vector2(alto ? 7f : 5.5f, alto ? 7f : 5.5f), 0f, VFXCore.GlowOrb);
+                }
+                // LA JOYA CENTRAL (el DestelloFinal del pico mayor).
+                if (VFXCore.DestelloFinal != null)
+                    VFXCore.Quad(cCorona - new Vector2(0f, 26f * gravedad),
+                        TintAditivo(blancoSagrado, 0.80f),
+                        new Vector2(44f, 44f), t * 0.10f, VFXCore.DestelloFinal);
+            }
+
+            // === 6. LA BRUMA SANTA (Is 6:4 — «la casa se llenó de humo»:
+            //     seis velos de niebla luminosa derivando alrededor de la
+            //     base — LA BRUMA que el usuario pidió) ===
+            Vector2 suelo = new Vector2(centro.X, centro.Y + pl.height * 0.5f * gravedad + 6f);
+            for (int i = 0; i < 6; i++)
+            {
+                float hB = VFXCore.Hash01(p.Semilla ^ 0xB3A, i, 37);
+                float angB = t * (0.10f + 0.03f * hB) + i * MathHelper.TwoPi / 6f;
+                float rB = p.Radio * (0.55f + 0.5f * hB);
+                Vector2 posB = suelo + new Vector2(MathF.Cos(angB) * rB,
+                    MathF.Sin(angB) * rB * 0.22f - 6f * gravedad);
+                float derivaB = MathF.Sin(t * 0.6f + i * 1.7f);
+                VFXCore.Quad(posB, TintAditivo(oroBlanco, 0.10f + 0.05f * derivaB),
+                    new Vector2((70f + 40f * hB) * respira, 24f + 12f * hB), 0f, VFXCore.SoftGlow);
+                VFXCore.Quad(posB, TintAditivo(blancoSagrado, 0.05f + 0.04f * derivaB),
+                    new Vector2(120f + 50f * hB, 40f + 14f * hB), 0f, VFXCore.SoftGlow);
+            }
+
+            // === 7. EL DESTELLO DEL CORAZÓN (mas luz y DESTELLO: el gran
+            //     flare del pecho + las chispas estelares con FORMA) ===
+            if (VFXCore.DestelloFinal != null)
+            {
+                float late = 0.85f + 0.15f * MathF.Sin(t * 2.4f);
+                VFXCore.Quad(centro, TintAditivo(blancoSagrado, 0.75f * late),
+                    new Vector2(120f, 120f), t * 0.08f, VFXCore.DestelloFinal);
+                VFXCore.Quad(centro, TintAditivo(oroVivo, 0.35f * late),
+                    new Vector2(200f, 200f), -t * 0.05f, VFXCore.DestelloFinal);
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                float semillaViva = (int)(t * 1.25f);
+                float h1 = VFXCore.Hash01(p.Semilla ^ 0x7CA, i, (int)semillaViva);
+                float h2 = VFXCore.Hash01(p.Semilla ^ 0x7CB, i, (int)semillaViva);
+                float brillo = MathF.Pow(h2, 2.2f);
+                if (brillo < 0.06f) continue;
+                float angO = h1 * MathHelper.TwoPi + t * 0.22f;
+                Vector2 chispa = centro + new Vector2(MathF.Cos(angO), MathF.Sin(angO) * 0.7f) *
+                    (p.Radio * (0.8f + 0.6f * h1));
+                float tamZ = 10f + 15f * brillo;
+                if (VFXCore.DestelloFinal != null)
+                    VFXCore.Quad(chispa, TintAditivo(blancoSagrado, 0.85f * brillo),
+                        new Vector2(tamZ * 2f, tamZ * 2f), t * 0.08f + h1, VFXCore.DestelloFinal);
+                VFXCore.Quad(chispa, TintAditivo(oroVivo, 0.60f * brillo),
+                    new Vector2(tamZ * 0.4f, tamZ * 0.4f), 0f, VFXCore.GlowOrb);
+            }
+
+            // === 8. LOS ECOS DORADOS (el rastro del serafín al moverse) ===
+            if (rapidez > 0.12f)
+            {
+                Vector2 atras = -Vector2.Normalize(pl.velocity);
+                for (int g = 1; g <= 4; g++)
+                {
+                    Vector2 eco = centro + atras * (g * 30f);
+                    VFXCore.Quad(eco, TintAditivo(oroBlanco, 0.50f * rapidez / g),
+                        new Vector2(24f / g, 30f / g), 0f, VFXCore.GlowOrb);
+                    VFXCore.Quad(eco, TintAditivo(blancoSagrado, 0.18f * rapidez / g),
+                        new Vector2(40f / g, 50f / g), 0f, VFXCore.SoftGlow);
+                }
+            }
+
+            // === 9. LAS PLUMAS DORADAS QUE CAEN (la bendición eterna del
+            //     serafín — con SU cálamo sólido) ===
+            for (int i = 0; i < 5; i++)
+            {
+                float hP = VFXCore.Hash01(p.Semilla ^ 0x9E7, i, 41);
+                float cicloP = Frac(t * (0.055f + 0.02f * hP) + hP);
+                float x = centro.X + (hP - 0.5f) * p.Radio * 3.3f +
+                    MathF.Sin(t * 1.1f + i * 2.3f) * (10f + 6f * hP);
+                float y = centro.Y - 200f * gravedad + cicloP * 400f * gravedad;
+                Vector2 pluma = new Vector2(x, y);
+                float fadeP = MathF.Sin(cicloP * MathHelper.Pi);
+                float giroP = MathHelper.PiOver2 + MathF.Sin(t * 0.9f + i * 1.7f) * 0.35f;
+                VFXCore.Quad(pluma, TintAditivo(blancoSagrado, 0.60f * fadeP),
+                    new Vector2(18f, 2.2f), giroP, VFXCore.Pixel);
+                VFXCore.Quad(pluma, TintAditivo(oroVivo, 0.30f * fadeP),
+                    new Vector2(16f, 4.6f), giroP, VFXCore.SoftGlow);
+                Vector2 puntaP = pluma + new Vector2(MathF.Cos(giroP), MathF.Sin(giroP)) * 9f;
+                VFXCore.Quad(puntaP, TintAditivo(blancoSagrado, 0.70f * fadeP),
+                    new Vector2(4.5f, 4.5f), 0f, VFXCore.GlowOrb);
+            }
+
+            // === 10. LAS PARTÍCULAS del perfil (la corte del serafín) ===
+            EmitirParticulas(centro, p, false, 511);
+        }
+
+
+        /// <summary>
+        /// v6.111 — LA EMISIÓN DE LAS RUEDAS (la octava luz, RE-CREADA
+        /// por la letra: «regenera y vuelve a crear la forma ascendida
+        /// 8»). LA ESPADA MURIÓ DISUELTA EN RUEDAS: ya no hay filo ni
+        /// balanzas — hay LAS OFANIM, LAS RUEDAS DENTRO DE RUEDAS de la
+        /// visión de Ezequiel («su aspecto y su obra era como una rueda
+        /// en medio de otra rueda»): tres aros girando cada uno en SU
+        /// plano, y sobre las llantas, OJOS DE LUZ que miran y parpadean.
+        /// v6.112 — DOS CIRUGÍAS de la letra del usuario: (1) las
+        /// lengüetas de fuego (quads de la textura de ruido — en
+        /// pantalla, RECTÁNGULOS pequeños) MURIERON CONVERTIDAS EN RUNAS
+        /// (glifos de trazos: «convierte esos rectangulos pequeños en
+        /// runas»); (2) la RUEDA VERTICAL YA NO PRECESA — su azimut quedó
+        /// FIJO (la letra: «ese circulo… has que no gire»: el aro de pie
+        /// dejó de caminar alrededor del portador; solo gira sobre su
+        /// propio plano).
+        /// TODO aditivo, coords de MUNDO, deterministas (cero Main.rand).
+        /// </summary>
+        private static void EmitirDivino8(Player pl, AuraPerfil p)
+        {
+            if (!VFXCore.Presupuesto(720)) return;   // las ruedas: 3 aros + ojos + runas + pie
+
+            float t = Main.GlobalTimeWrappedHourly;
+            Vector2 centro = pl.Center;
+            float gravedad = pl.gravDir;
+
+            // LA RESPIRACIÓN DEL TRONO (las ruedas pesan: lentísimo).
+            float respira = 1f + 0.03f * MathF.Sin(t * 0.6f);
+            // EL RITMO — las ruedas leen la carrera y la batalla.
+            float corriendo = MathHelper.Clamp(pl.velocity.Length() / 9f, 0f, 1f);
+            bool atacando = pl.itemAnimation > 0;
+
+            // LA PALETA DE LAS OFANIM: blanco fuego -> oro vivo ->
+            // violeta brasa (la forja hecha rueda).
+            Color blanco = new Color(255, 252, 240);
+            Color oro = new Color(255, 224, 130);
+            Color oroAlto = new Color(255, 242, 200);
+            Color brasa = new Color(150, 84, 235);
+            Color brasaAlta = new Color(205, 165, 255);
+
+            float R = p.Radio * respira;
+
+            // === 0. EL RESPLANDOR DEL TRONO (el fuego blanco que envuelve
+            //     las ruedas — el cielo entero se entera de la visión) ===
+            VFXCore.Quad(centro, TintAditivo(oro, 0.13f * respira),
+                new Vector2(p.Radio * 3.0f, p.Radio * 3.2f), 0f, VFXCore.GlowOrb);
+            VFXCore.Quad(centro, TintAditivo(brasa, 0.07f * respira),
+                new Vector2(p.Radio * 4.1f, p.Radio * 4.3f), 0f, VFXCore.SoftGlow);
+
+            // === 1. LAS TRES RUEDAS (la rueda en medio de la rueda:
+            // cada aro en SU plano — la ecuatorial cabecea, la vertical
+            // PLANTADA y la interior aprisa) ===
+            // RUEDA A — LA ECUATORIAL: casi horizontal alrededor de la
+            // cintura, achatada como el horizonte; gira LENTO y sus
+            // ojos viajan con la llanta.
+            // RUEDA B — LA VERTICAL: un aro de pie, inclinado, que gira
+            // EN CONTRA sobre SU propio plano (v6.112: su azimut quedó
+            // FIJO — la precesión MURIÓ por la letra: «ese circulo…
+            // has que no gire» — ya no camina alrededor del portador).
+            // RUEDA C — LA INTERIOR: el aro pegado al cuerpo, que gira
+            // APRISA (la rueda pequeña dentro de las grandes).
+            // (el trazado común vive abajo: UnAro)
+            {
+                // --- RUEDA A (la ecuatorial) ---
+                float aA = R * 1.02f;
+                float achatA = 0.40f + 0.06f * MathF.Sin(t * 0.21f);   // el cabeceo del plano
+                float pasoA = t * 0.16f;                                 // rad/s de las llantas
+                UnAro(centro, aA, achatA, pasoA, 8, 26, 3.0f,
+                    oro, oroAlto, blanco, brasa,
+                    p.Semilla ^ 0x8A1, t, atacando, corriendo, gravedad);
+
+                // --- RUEDA B (la vertical, en contra) ---
+                // el aro de pie se dibuja con SU aplastado invertido
+                // (de pie: aplastado en X — la silueta del aro de perfil).
+                float aB = R * 0.86f;
+                float achatB = 0.88f + 0.05f * MathF.Sin(t * 0.17f + 1.4f);
+                // v6.112 — EL PLANO PLANTADO: el azimut era t * 0.10f
+                // (la precesión: el aro de pie CAMINABA alrededor del
+                // portador) — la letra pidió que ese círculo NO GIRE:
+                // quedó FIJO en su inclinación (~31°, la silueta de
+                // perfil que mejor lee el aro de pie). El aro sigue
+                // girando SOLO sobre su propio plano (la
+                // contrarrotación de la visión de Ezequiel).
+                const float AzimutFijo = 0.55f;
+                float azimut = AzimutFijo;
+                // la rueda B se dibuja con su aplastado roto por el
+                // azimut fijo (la silueta entera, quieta en su plano).
+                Vector2 centroB = centro;
+                UnAroVertical(centroB, aB, achatB, azimut, -t * 0.22f, 6, 22, 2.6f,
+                    oro, oroAlto, blanco, brasa,
+                    p.Semilla ^ 0x8A2, t, atacando, gravedad);
+
+                // --- RUEDA C (la interior, aprisa) ---
+                UnAro(centro, R * 0.46f, 0.55f, t * 0.55f, 4, 14, 2.2f,
+                    blanco, oroAlto, blanco, brasa,
+                    p.Semilla ^ 0x8A3, t, atacando, corriendo, gravedad);
+            }
+
+            // === 2. EL PIE DEL TRONO (la rueda que PISA: el aro tendido
+            //     bajo los pies, plano como el suelo, con sus doce
+            //     marcas — el sello que sostiene las tres) ===
+            {
+                Vector2 suelo = new Vector2(centro.X,
+                    centro.Y + (pl.height * 0.5f + 6f) * gravedad);
+                float aP = R * 0.80f;
+                const int Marcas = 12;
+                for (int m = 0; m <= Marcas; m++)
+                {
+                    float ang = m * MathHelper.TwoPi / Marcas + t * 0.03f;
+                    Vector2 pos = suelo + new Vector2(MathF.Cos(ang) * aP,
+                        MathF.Sin(ang) * aP * 0.26f);
+                    if (m == 0) continue;
+                    Vector2 prev = suelo + new Vector2(MathF.Cos(ang - MathHelper.TwoPi / Marcas) * aP,
+                        MathF.Sin(ang - MathHelper.TwoPi / Marcas) * aP * 0.26f);
+                    VFXCore.Line(prev, pos, TintAditivo(brasaAlta, 0.28f), 2.4f);
+                    // LA MARCA (la runa del aro: un puntito de brasa).
+                    VFXCore.Quad(pos, TintAditivo(oro, 0.50f),
+                        new Vector2(5f, 5f), 0f, VFXCore.GlowOrb);
+                }
+            }
+        }
+
+        // ==================================================================
+        //  LA LLANTA COMÚN — UnAro: el aro ecuatorial/interior (aplastado
+        //  en Y): cadena de segmentos con filo y falda, ojos que viajan
+        //  con la llanta y LAS RUNAS de la fricción ardiendo sobre el
+        //  aro (v6.112: las lengüetas de fuego — quads de ruido, en
+        //  pantalla RECTÁNGULOS — MURIERON hechas glifos de trazos).
+        // ==================================================================
+        private static void UnAro(Vector2 centro, float a, float achat, float paso,
+            int ojos, int segmentos, float anchoLinea,
+            Color oro, Color oroAlto, Color blanco, Color brasa,
+            int semilla, float t, bool atacando, float corriendo, float gravedad)
+        {
+            // EL ARO — la cadena de la llanta (el borde SIEMPRE se lee).
+            Vector2 prev = Vector2.Zero;
+            for (int s = 0; s <= segmentos; s++)
+            {
+                float ang = s * MathHelper.TwoPi / segmentos;
+                Vector2 pos = centro + new Vector2(MathF.Cos(ang) * a,
+                    MathF.Sin(ang) * a * achat);
+                if (s > 0)
+                {
+                    // la falda del aro (ancha, tenue) y el filo (fino, BRILLANTE).
+                    VFXCore.Line(prev, pos, TintAditivo(oro, 0.22f), anchoLinea + 2.6f);
+                    VFXCore.Line(prev, pos, TintAditivo(oroAlto, 0.52f), 1.6f);
+                }
+                prev = pos;
+            }
+
+            // LOS OJOS DE LA LLANTA — cada ojo viaja con el aro (paso
+            // propio), PARPADEA a su tiempo y MIRA hacia donde va el
+            // portador (las ruedas te siguen con la mirada).
+            for (int o = 0; o < ojos; o++)
+            {
+                float f0 = VFXCore.Hash01(semilla, o, 47);
+                float ang = paso + o * (MathHelper.TwoPi / ojos) + f0 * 0.22f;
+                float rad = a * (1f + 0.012f * MathF.Sin(t * 1.3f + o * 2.1f));
+                Vector2 pos = centro + new Vector2(MathF.Cos(ang) * rad,
+                    MathF.Sin(ang) * rad * achat);
+                UnOjo(pos, ang + MathF.PI / 2f, 13f + 5f * f0, f0,
+                    semilla + o * 7, t, atacando, corriendo,
+                    blanco, oro, brasa);
+            }
+
+            // LAS RUNAS DE LA FRICCIÓN — v6.112: la letra del usuario
+            // («en la forma 8 hay algunas texturas pequeñas que son
+            // solo rectangulos, arregla eso convirtiendo esos
+            // rectangulos pequeños en runas»). LAS LENGÜETAS DE FUEGO
+            // (quads de la textura de ruido rotada — en pantalla,
+            // RECTÁNGULOS duros de 16×26) MURIERON CONVERTIDAS EN
+            // RUNAS: glifos de TRAZOS que viajan con la llanta como
+            // los ojos, cada uno con SU patrón del alfabeto de la
+            // casa, PARPADEANDO al compás de la fricción y ARDIENDO
+            // en la batalla (la rueda escribe al girar).
+            for (int f = 0; f < 3; f++)
+            {
+                float f0 = VFXCore.Hash01(semilla, f, 53);
+                float ang = paso * 0.6f + f * 2.1f + f0 * 1.3f;
+                Vector2 pos = centro + new Vector2(MathF.Cos(ang) * a,
+                    MathF.Sin(ang) * a * achat);
+                // la runa CABALGA la llanta: su pie en el aro y su lomo
+                // erguido hacia FUERA del centro (como los párpados del
+                // ojo leen la tangente, el glifo lee el radio).
+                UnaRuna(pos, ang + MathF.PI / 2f, 17f + 6f * f0, f0,
+                    semilla + f * 13, t, atacando, oro, blanco, brasa);
+            }
+        }
+
+        // ==================================================================
+        //  LA RUEDA DE PIE — UnAroVertical: el aro vertical PLANTADO
+        //  (v6.112: su azimut quedó FIJO — ya no camina alrededor del
+        //  portador; solo gira sobre su propio plano, en contra) con
+        //  sus ojos y SUS DOS RUNAS sobre la llanta.
+        // ==================================================================
+        private static void UnAroVertical(Vector2 centro, float a, float achat,
+            float azimut, float paso, int ojos, int segmentos, float anchoLinea,
+            Color oro, Color oroAlto, Color blanco, Color brasa,
+            int semilla, float t, bool atacando, float gravedad)
+        {
+            // EL APLASTADO ROTADO — el aro de pie visto desde el azimut:
+            // su silueta es una elipse cuyo aplastado gira con él.
+            float ca = MathF.Cos(azimut), sa = MathF.Sin(azimut);
+            Vector2 Punto(float ang) => centro + new Vector2(
+                MathF.Cos(ang) * a * (achat * ca + 0.10f),
+                MathF.Sin(ang) * a * achat);
+
+            Vector2 prev = Vector2.Zero;
+            for (int s = 0; s <= segmentos; s++)
+            {
+                Vector2 pos = Punto(s * MathHelper.TwoPi / segmentos);
+                if (s > 0)
+                {
+                    VFXCore.Line(prev, pos, TintAditivo(oro, 0.22f), anchoLinea + 2.4f);
+                    VFXCore.Line(prev, pos, TintAditivo(oroAlto, 0.50f), 1.6f);
+                }
+                prev = pos;
+            }
+
+            // LOS OJOS — viajan con la llanta EN CONTRA (paso < 0).
+            for (int o = 0; o < ojos; o++)
+            {
+                float f0 = VFXCore.Hash01(semilla, o, 59);
+                float ang = paso + o * (MathHelper.TwoPi / ojos) + f0 * 0.22f;
+                Vector2 pos = Punto(ang);
+                UnOjo(pos, ang + MathF.PI / 2f, 12f + 5f * f0, f0,
+                    semilla + o * 11, t, atacando, 0f,
+                    blanco, oro, brasa);
+            }
+
+            // LAS DOS RUNAS DEL ARO DE PIE (v6.112 — la misma cura de
+            // la letra: los puntitos de fuego MURIERON hechos glifos,
+            // hermanos de los que cabalgan las otras llantas).
+            for (int f = 0; f < 2; f++)
+            {
+                float f0 = VFXCore.Hash01(semilla, f, 61);
+                float ang = paso * 0.7f + f * 2.8f + f0;
+                Vector2 pos = Punto(ang);
+                UnaRuna(pos, ang + MathF.PI / 2f, 14f + 5f * f0, f0,
+                    semilla + f * 17, t, atacando, oro, blanco, brasa);
+            }
+        }
+
+        // ==================================================================
+        //  EL OJO DE LA RUEDA — UnOjo: el almendra de dos párpados (el
+        //  ojo de la visión de Ezequiel, hecho de luz): el párpado
+        //  superior y el inferior se ABREN y CIERRAN (parpadeo), el
+        //  iris MIRA hacia el movimiento y ARDE en la batalla.
+        // ==================================================================
+        private static void UnOjo(Vector2 pos, float rot, float tam, float f0,
+            int semilla, float t, bool atacando, float corriendo,
+            Color blanco, Color oro, Color brasa)
+        {
+            // EL PARPADEO — el ojo se cierra un instante a su ritmo.
+            float ciclo = Frac(t * (0.24f + 0.14f * f0) + f0 * 7.7f);
+            float apertura = ciclo < 0.06f
+                ? MathF.Abs(MathF.Sin(ciclo / 0.06f * MathF.PI))   // el cierre: 1->0->1
+                : 1f;
+            // LA MIRADA — el iris se inclina hacia donde va el portador.
+            float mirada = 0.35f * corriendo;
+
+            // EL ALMENDRA: dos arcos (párpados) que se aplanan al parpadear.
+            for (int lado = 0; lado < 2; lado++)
+            {
+                float signo = (lado == 0) ? -1f : 1f;   // arriba / abajo
+                const int Pasos = 3;
+                Vector2 prev = Vector2.Zero;
+                for (int s = 0; s <= Pasos; s++)
+                {
+                    float u = s / (float)Pasos;
+                    // el párpado: media elipse de punta a punta; al
+                    // parpadear su CURVATURA muere (el ojo se cierra).
+                    float curva = tam * 0.42f * apertura * signo;
+                    Vector2 local = new Vector2(-tam * 0.5f + u * tam, 0f)
+                        + new Vector2(0f, curva * MathF.Sin(u * MathF.PI));
+                    Vector2 punto = pos + new Vector2(
+                        local.X * MathF.Cos(rot) - local.Y * MathF.Sin(rot),
+                        local.X * MathF.Sin(rot) + local.Y * MathF.Cos(rot));
+                    if (s > 0)
+                        VFXCore.Line(prev, punto, TintAditivo(blanco, 0.55f), 1.6f);
+                    prev = punto;
+                }
+            }
+            // EL IRIS — el punto que MIRA (corrido con la mirada) y ARDE
+            // en la batalla (los ojos de la rueda se encienden contigo).
+            Vector2 hacia = new Vector2(MathF.Cos(rot + MathF.PI / 2f), MathF.Sin(rot + MathF.PI / 2f)) * mirada * 6f;
+            float brillo = atacando ? 0.95f : 0.60f;
+            VFXCore.Quad(pos + hacia, TintAditivo(oro, brillo),
+                new Vector2(6.5f, 6.5f), 0f, VFXCore.GlowOrb);
+            // la pupila (el punto BLANCO del centro).
+            VFXCore.Quad(pos + hacia, TintAditivo(blanco, brillo * 0.8f),
+                new Vector2(3f, 3f), 0f, VFXCore.GlowOrb);
+        }
+
+        // ==================================================================
+        //  v6.112 — LA RUNA DE LA RUEDA — UnaRuna: el glifo de la
+        //  fricción, nacido de la letra del usuario («en la forma 8 hay
+        //  algunas texturas pequeñas que son solo rectangulos, arregla
+        //  eso convirtiendo esos rectangulos pequeños en runas»).
+        //  LAS LENGÜETAS DE FUEGO eran quads de la TEXTURA DE RUIDO
+        //  (fBm cuadrado sin máscara): a 16×26 px el ojo no leía humo
+        //  — leía EL RECTÁNGULO duro con sus esquinas. LA CURA: cada
+        //  marca es ahora UN GLIFO DE TRAZOS (solo VFXCore.Line, cero
+        //  texturas) del ALFABETO DE LA CASA — seis patrones del futhark
+        //  elder leído en ángulos (la estela angular de los alfabetos
+        //  rúnicos: TODO diagonal o vertical, NADA curvo, NADA cuadrado):
+        //    0 EL ALIENTO (fehu ᚠ)   1 LA ANTORCHA (kaunan ᚲ)
+        //    2 EL ÁRBOL (algiz ᛉ)    3 LA FLECHA (tiwaz ᛏ)
+        //    4 EL RAYO (sowilo ᛊ)    5 LA SEMILLA (ingwaz ᛝ)
+        //  Cada runa viaja con la llanta (como los ojos), PARPADEA al
+        //  compás de la fricción y ARDE en la batalla. Determinista por
+        //  semilla (el patrón es SUYO para siempre), cero Main.rand.
+        // ==================================================================
+
+        /// <summary>
+        /// EL ALFABETO DE LAS OFANIM — cada fila es UNA runa: sus trazos
+        /// como pares (x1,y1,x2,y2) normalizados en [-0.5..0.5] (X derecha,
+        /// Y abajo — el «arriba» del glifo es -Y, que el llamador apunta
+        /// FUERA del centro de la rueda con rot = ang + π/2).
+        /// </summary>
+        private static readonly float[][][] RunasOfanim =
+        {
+            // 0 — EL ALIENTO (fehu ᚠ): el palo y sus dos brazos al viento.
+            new[]
+            {
+                new[] { -0.24f, -0.50f, -0.24f,  0.50f },
+                new[] { -0.24f, -0.24f,  0.30f, -0.46f },
+                new[] { -0.24f,  0.04f,  0.30f, -0.18f },
+            },
+            // 1 — LA ANTORCHA (kaunan ᚲ): el palo y su llama que se abre.
+            new[]
+            {
+                new[] { -0.22f, -0.50f, -0.22f,  0.50f },
+                new[] { -0.22f, -0.50f,  0.28f,  0.00f },
+                new[] { -0.22f,  0.50f,  0.28f,  0.00f },
+            },
+            // 2 — EL ÁRBOL (algiz ᛉ): el tronco y sus ramas al cielo.
+            new[]
+            {
+                new[] {  0.00f,  0.50f,  0.00f, -0.14f },
+                new[] {  0.00f, -0.14f,  0.30f, -0.50f },
+                new[] {  0.00f, -0.14f, -0.30f, -0.50f },
+            },
+            // 3 — LA FLECHA (tiwaz ᛏ): el palo y su punta de guerra.
+            new[]
+            {
+                new[] {  0.00f,  0.50f,  0.00f, -0.20f },
+                new[] {  0.00f, -0.20f,  0.30f, -0.50f },
+                new[] {  0.00f, -0.20f, -0.30f, -0.50f },
+                new[] { -0.22f,  0.16f,  0.22f,  0.16f },
+            },
+            // 4 — EL RAYO (sowilo ᛊ): el zigzag que parte el cielo.
+            new[]
+            {
+                new[] { -0.16f, -0.50f,  0.18f, -0.12f },
+                new[] {  0.18f, -0.12f, -0.18f,  0.12f },
+                new[] { -0.18f,  0.12f,  0.16f,  0.50f },
+            },
+            // 5 — LA SEMILLA (ingwaz ᛝ): el rombo que guarda lo que será.
+            new[]
+            {
+                new[] {  0.00f, -0.50f,  0.26f,  0.00f },
+                new[] {  0.26f,  0.00f,  0.00f,  0.50f },
+                new[] {  0.00f,  0.50f, -0.26f,  0.00f },
+                new[] { -0.26f,  0.00f,  0.00f, -0.50f },
+            },
+        };
+
+        /// <summary>
+        /// LA RUNA — el glifo de la fricción sobre la llanta: el patrón
+        /// deterministicO por semilla, dibujado en DOS pasadas (el fogonazo
+        /// ancho de brasa + el trazo fino de oro) con su corazón de luz al
+        /// centro; parpadea al compás y ARDE en la batalla.
+        /// </summary>
+        private static void UnaRuna(Vector2 pos, float rot, float tam, float f0,
+            int semilla, float t, bool atacando,
+            Color oro, Color blanco, Color brasa)
+        {
+            // EL PATRÓN — la runa es SUYA para siempre (determinista).
+            int patron = (int)(VFXCore.Hash01(semilla, 5, 83) * RunasOfanim.Length)
+                % RunasOfanim.Length;
+            float[][] trazos = RunasOfanim[patron];
+
+            // EL LATIDO — el ascua de la fricción (cada runa a SU compás).
+            float late = 0.62f + 0.38f * MathF.Sin(t * (2.4f + 1.4f * f0) + f0 * 9.7f);
+            // EL ARDER — en la batalla la runa SE ENCIENDE (el alfabeto arde).
+            float brillo = atacando ? 0.95f : 0.58f;
+
+            // LOS TRAZOS — cada par (x1,y1,x2,y2) normalizado → mundo,
+            // girado por rot (el lomo del glifo apunta FUERA del aro).
+            float cr = MathF.Cos(rot), sr = MathF.Sin(rot);
+            Vector2 Mundo(float x, float y) => pos + new Vector2(
+                x * tam * cr - y * tam * sr,
+                x * tam * sr + y * tam * cr);
+            for (int i = 0; i < trazos.Length; i++)
+            {
+                float[] tr = trazos[i];
+                Vector2 a = Mundo(tr[0], tr[1]);
+                Vector2 b = Mundo(tr[2], tr[3]);
+                // (1) el fogonazo: la brasa violeta ANCHA por debajo.
+                VFXCore.Line(a, b, TintAditivo(brasa, 0.20f * late), 3.4f);
+                // (2) el trazo: el oro vivo FINO que se lee siempre.
+                VFXCore.Line(a, b, TintAditivo(oro, brillo * late), 1.5f);
+            }
+
+            // EL CORAZÓN — la luz que hace del glifo un ascua (no una
+            // mancha): un punto de oro alto en el pecho de la runa.
+            VFXCore.Quad(pos, TintAditivo(blanco, 0.40f * late * (atacando ? 1.25f : 1f)),
+                new Vector2(5.5f, 5.5f), 0f, VFXCore.GlowOrb);
+        }
+
+
+        /// <summary>
+        /// v6.50.23 — FASE 1: LA BRUMA. El humo negro-violeta de los
+        /// BORDES — dos láminas PARALLAX del flipbook de doble warp (la
+        /// técnica de gamedev.SE 186479: misma textura, escala/rotación
+        /// distintas = densidad y profundidad) tinteadas con el color de
+        /// BORDE del perfil (TBorde: el negro-violeta ~RGB(14,11,18) de
+        /// la investigación — "ensucia", no apaga). TINTE CLÁSICO (RGB·f,
+        /// A·f): esta capa va al lote ALFA (premult (One, InvSrcAlpha))
+        /// — aporte = q·color + fondo·(1−q): el humo TAPA de verdad.
+        /// </summary>
+        private static void EmitirBruma(Vector2 centro, float radio, AuraPerfil p)
+        {
+            Texture2D texB = FlipBruma((int)(Main.GlobalTimeWrappedHourly * (6f + 10f * p.Deriva)));
+            if (texB == null) return;
+
+            float t = Main.GlobalTimeWrappedHourly;
+            float R = radio * PulsoDe(p, t);
+
+            // la respiración lenta del humo (la lente que respira: micro-escala)
+            float resp = 1f + 0.05f * MathF.Sin(t * MathF.PI + p.Semilla);
+            float rot = t * p.Giro + MathF.Sin(t * 0.8f + p.Semilla * 2f) * 0.08f * p.Distorsion;
+
+            // el color del BORDE (el negro de la letra) con el tinte CLÁSICO:
+            // RGB y A escalados a la vez — la semántica premult del lote alfa.
+            Color colM = p.TBorde * MathHelper.Clamp(p.AlfaBruma, 0f, 1f);
+
+            // pasada 1 — el CUERPO de la bruma (1.02R: hasta donde llega el aura)
+            float lado1 = 2f * R * 1.02f * resp;
+            VFXCore.Quad(centro, colM, new Vector2(lado1, lado1), rot, texB);
+
+            // pasada 2 — la CAPA DE PARALLAX (más ancha, CONTRARROTA, más
+            // tenue): el solapamiento de las dos ES el "volumen" del humo
+            float lado2 = 2f * R * 1.17f * resp;
+            VFXCore.Quad(centro, p.TBorde * MathHelper.Clamp(p.AlfaBruma * 0.55f, 0f, 1f),
+                new Vector2(lado2, lado2), -rot * 0.7f, texB);
+        }
+
+        /// <summary>
+        /// v6.50.23 — FASE 2: LA PILA BRILLANTE (todo aditivo — la parte
+        /// emisiva de la separación humo/emisivo). De atrás (primero en
+        /// el búfer) hacia delante: LA LUZ (el halo de glow — derrame
+        /// dorado + calor rojo) → EL NÚCLEO ROJO (las llamas finas
+        /// latiendo rápido, corazón casi blanco) → EL CUERPO DORADO con
+        /// LA ESCALERA DE BLOOM (pasadas apiladas de escala creciente y
+        /// alfa decreciente) → LOS FANTASMAS (la distorsión heat-haze:
+        /// dos pasadas desplazadas en dirección de ruido, tenues).
+        /// El frontal del NPC: un susurro DORADO (lo oscuro no suma).
+        /// </summary>
+        private static void EmitirBrasa(Vector2 centro, float radio, AuraPerfil p, bool frontal)
+        {
+            float t = Main.GlobalTimeWrappedHourly;
+
+            if (frontal)
+            {
+                // EL FRENTE ADITIVO de los NPCs: un velo dorado tenue (el
+                // equivalente del 6% de la casa — la bruma negra NO vive
+                // en el aditivo, su velo frontal va por DrawData).
+                Texture2D texV = FlipCuerpo((int)(t * 8f));
+                if (texV != null && p.AlfaFrontal > 0.01f)
+                    VFXCore.Quad(centro, TintAditivo(p.TMedio,
+                        MathHelper.Clamp(p.AlfaFrontal * 2.5f, 0f, 1f)),
+                        new Vector2(2f * radio * 0.9f, 2f * radio * 0.9f), t * p.Giro, texV);
+                return;
+            }
+
+            float flick = FlickDe(p, t);
+            float R = radio * PulsoDe(p, t);
+            float alfa = MathHelper.Clamp(p.AlfaTrasera, 0f, 1f) * flick;
+
+            // === 1. LA LUZ — el halo de glow (el billboard-blob de GTA V):
+            //     el DERRAME dorado por FUERA (tenue: no lava el centro) y el
+            //     CALOR rojo CERRADO 0.62R (el corazón calienta su zona) —
+            //     los valores del mock 1:1 VLM 9/10 ===
+            if (p.Glow > 0.05f)
+            {
+                VFXCore.Quad(centro, TintAditivo(p.TMedio, alfa * 0.12f * p.Glow),
+                    new Vector2(2f * R * 1.5f, 2f * R * 1.5f));
+                VFXCore.Quad(centro, TintAditivo(p.TCentro, alfa * 0.42f * p.Glow),
+                    new Vector2(2f * R * 0.62f, 2f * R * 0.62f));
+            }
+
+            // === 2. EL NÚCLEO ROJO — DOMINANTE en el centro (la suma de sus
+            //     pasadas ×2.4 gana al oro: el centro LEE rojo, no blanco):
+            //     las llamas finas al doble de ritmo (Hervor) y CONTRARROTANDO,
+            //     con un toque de blanco al 8% (nunca puro — la lección de GTA V
+            //     sobre cores quemados) + su pasada ancha de bloom al 0.70 ===
+            Texture2D texN = FlipLlamas((int)(t * (16f + 10f * p.Hervor)));
+            if (texN != null)
+            {
+                float rotN = -t * (0.5f + 1.1f * p.Fluir)
+                           + MathF.Sin(t * 1.3f + p.Semilla) * 0.06f * p.Distorsion;
+                Color colN = Color.Lerp(p.TCentro, Color.White, 0.08f);
+                VFXCore.Quad(centro, TintAditivo(colN, MathHelper.Clamp(alfa * 2.4f, 0f, 1f)),
+                    new Vector2(2f * R * 0.56f, 2f * R * 0.56f), rotN, texN);
+                // el bloom del núcleo: la pasada ancha que alimenta el rojo del medio
+                VFXCore.Quad(centro, TintAditivo(p.TCentro, alfa * 0.70f),
+                    new Vector2(2f * R * 0.82f, 2f * R * 0.82f), rotN * 0.8f, texN);
+            }
+
+            // === 3. EL CUERPO DORADO + LA ESCALERA DE BLOOM: la gaussiana
+            //     final ES la suma de las pasadas (escala↑ alfa↓) — la
+            //     misma receta de la pila 6+1 de los rayos v6.50.22. Al 0.80:
+            //     el oro es el MEDIO, no invade el centro del núcleo ===
+            Texture2D texC = FlipCuerpo((int)(t * (9f + 14f * p.Deriva)));
+            if (texC != null)
+            {
+                float respC = 1f + 0.05f * MathF.Sin(t * MathF.PI * 1.15f + p.Semilla);
+                float rotC = t * p.Giro + MathF.Sin(t * 0.7f + p.Semilla) * 0.05f * p.Distorsion;
+                Color colC = p.TMedio; // EL ORO DEL MEDIO
+
+                float[] escalas = { 1.00f, 1.26f, 1.55f };
+                float[] alfas = { 1.0f, 0.45f, 0.20f };
+                int pasadas = Math.Max(1, Math.Min(p.Bloom, 3));
+                for (int k = 0; k < pasadas; k++)
+                {
+                    float lado = 2f * R * escalas[k] * respC;
+                    VFXCore.Quad(centro, TintAditivo(colC, alfa * 0.80f * alfas[k]),
+                        new Vector2(lado, lado), rotC * (1f - 0.12f * k), texC);
+                }
+
+                // === 4. LOS FANTASMAS — la DISTORSIÓN heat-haze SIN shaders
+                //     (la técnica 2D del heat-haze de la investigación:
+                //     desplazar el muestreo en DIRECCIÓN dictada por ruido):
+                //     dos pasadas tenues desplazadas en círculo lentísimo —
+                //     el shimmer refractivo sobre el dorado ===
+                if (p.Distorsion > 0.5f)
+                {
+                    for (int g = 0; g < 2; g++)
+                    {
+                        float ang = t * (1.6f + 0.9f * g) + p.Semilla + g * MathF.PI;
+                        Vector2 off = new Vector2(MathF.Cos(ang), MathF.Sin(ang))
+                                     * (2.5f * p.Distorsion);
+                        float ladoG = 2f * R * 1.0f * respC;
+                        VFXCore.Quad(centro + off, TintAditivo(colC, alfa * 0.12f),
+                            new Vector2(ladoG, ladoG), rotC, texC);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// v6.50.23 — EL VELO FRONTAL del patrón Bruma (el camino DrawData
+        /// de DibujarJugador — lote alfa del jugador): la bruma al 5%
+        /// PISANDO el cuerpo (el portador "respira" su propio humo — tinte
+        /// clásico premult) más un susurro dorado encima.
+        /// </summary>
+        private static void EmitirVeloBruma(Vector2 centro, float radio, AuraPerfil p, bool frontal)
+        {
+            float t = Main.GlobalTimeWrappedHourly;
+            float R = radio * PulsoDe(p, t);
+            float f = MathHelper.Clamp(frontal ? p.AlfaFrontal : p.AlfaBruma, 0f, 1f);
+
+            // el velo de BRUMA (tinte CLÁSICO: el lote de DrawData es alfa)
+            Texture2D texB = FlipBruma((int)(t * (6f + 10f * p.Deriva)));
+            if (texB != null && f > 0.01f)
+            {
+                float rot = t * p.Giro;
+                VFXCore.Quad(centro, p.TBorde * f, new Vector2(2f * R * 0.95f, 2f * R * 0.95f), rot, texB);
+            }
+
+            // el susurro DORADO del medio (la brasa asoma)
+            Texture2D texC = FlipCuerpo((int)(t * 9f));
+            if (texC != null && p.AlfaFrontal > 0.01f)
+                VFXCore.Quad(centro, p.TMedio * p.AlfaFrontal, new Vector2(2f * R * 0.62f, 2f * R * 0.62f),
+                    t * p.Giro, texC);
+        }
+
+        /// <summary>v6.50.23 — El parpadeo orgánico (el mismo de Emitir, aislado).</summary>
+        private static float FlickDe(AuraPerfil p, float t)
+        {
+            if (p.Parpadeo <= 0.001f) return 1f;
+            return 1f + p.Parpadeo * (0.6f * MathF.Sin(t * 9.3f + p.Semilla)
+                                   + 0.4f * MathF.Sin(t * 15.1f + p.Semilla * 2.7f));
+        }
+
+        /// <summary>v6.50.23 — El pulso (respirar o latir — el mismo de Emitir, aislado).</summary>
+        private static float PulsoDe(AuraPerfil p, float t)
+        {
+            if (p.Latido)
+            {
+                float b = Frac(t * 1.4f);
+                float golpe = MathF.Pow(MathF.Sin(MathHelper.Pi * b), 14f);
+                float eco = MathF.Pow(MathF.Sin(MathHelper.Pi * Frac(b + 0.18f)), 14f);
+                return 1f + 0.07f * (golpe + 0.55f * eco);
+            }
+            return VFXCore.Breathe(t, 1.05f, 0f, 0.05f);
+        }
+
+        // --- LA EMISIÓN (la matemática compartida por ambos caminos) ---
+
+        /// <summary>
+        /// Emite el aura entera al búfer de VFXCore (coords de MUNDO). El
+        /// volcado lo decide el llamador (aditivo para NPCs, DrawData para
+        /// el jugador). 100% determinista: t = GlobalTimeWrappedHourly,
+        /// variedad por Hash01(semilla, gajo, anillo).
+        /// </summary>
+        private static void Emitir(Vector2 centro, float radio, AuraPerfil p, bool frontal, int idEntidad,
+            bool loteAlfa = false)
+        {
+            Texture2D tex0 = Ruido(0);
+            if (tex0 == null) return; // sin dispositivo aún: nada que dibujar
+
+            float t = Main.GlobalTimeWrappedHourly;
+
+            // v6.50.23 — EL PATRÓN BRUMA no pasa por aquí en el camino
+            // trasero (va por DibujarBrumaYPila, su doble volcado); SOLO
+            // llega por EL VELO FRONTAL del camino DrawData (lote alfa).
+            if (p.Patron == PatronAura.Bruma)
+            {
+                EmitirVeloBruma(centro, radio, p, frontal);
+                EmitirParticulas(centro, p, frontal, idEntidad);
+                return;
+            }
+
+            // v6.50.12 — EL PARPADEO ORGÁNICO: dos senos de frecuencia
+            // inconmensurable (9.3 y 15.1 — el cociente nunca es racional)
+            // = un vaivén que NO se repite en una sesión. El flicker de
+            // los tutoriales de aura, domesticado: ±Parpadeo, sutil a
+            // propósito. Energía viva, no estrobo.
+            float flick = 1f;
+            if (p.Parpadeo > 0.001f)
+                flick = 1f + p.Parpadeo * (0.6f * MathF.Sin(t * 9.3f + p.Semilla)
+                                         + 0.4f * MathF.Sin(t * 15.1f + p.Semilla * 2.7f));
+
+            // v6.50.12 — RESPIRAR o LATIR: el doble golpe de ~84 bpm (pico
+            // afilado sin^14 + eco al 0.18 del ciclo) reemplaza la
+            // respiración suave cuando el perfil acecha. El LATIDO mueve
+            // el radio; el parpadeo, el brillo: se combinan sin pisarse.
+            float pulso;
+            if (p.Latido)
+            {
+                float b = Frac(t * 1.4f);
+                float golpe = MathF.Pow(MathF.Sin(MathHelper.Pi * b), 14f);
+                float eco = MathF.Pow(MathF.Sin(MathHelper.Pi * Frac(b + 0.18f)), 14f);
+                pulso = 1f + 0.07f * (golpe + 0.55f * eco);
+            }
+            else
+                pulso = VFXCore.Breathe(t, 1.05f, 0f, 0.05f);
+
+            float R = radio * pulso;
+            Color cC = frontal ? p.FCentro : p.TCentro;
+            Color cM = frontal ? p.FMedio : p.TMedio;
+            Color cB = frontal ? p.FBorde : p.TBorde;
+            float alfaCapa = (frontal ? p.AlfaFrontal : p.AlfaTrasera) * flick;
+
+            // === 1. EL HALO DE GLOW (el aliento exterior, color BORDE) ===
+            // Dos cuadros SoftGlow concéntricos: el aura "respira" luz.
+            if (p.Glow > 0.05f)
+            {
+                float haloR = R * 1.55f;
+                float haloA = (alfaCapa * 0.55f * p.Glow);
+                VFXCore.Quad(centro, cB * haloA, new Vector2(haloR * 2.0f, haloR * 2.0f));
+                float corR = R * 1.15f;
+                VFXCore.Quad(centro, cM * (alfaCapa * 0.4f * p.Glow), new Vector2(corR * 2.0f, corR * 2.0f));
+            }
+
+            // === 1b. v6.50.12 — LOS RAYOS RADIALES (la corona radiante) ===
+            // Las agujas de luz del tutorial de auras, traducidas al Line
+            // de la casa: finas, del cuerpo al borde, cada una latiendo
+            // con su fase (i*2.4 desacopla el latir de la aguja i de la
+            // i+1) y su largo (Hash01) — la jerarquía visual del clímax.
+            if (p.Rayos > 0 && VFXCore.Presupuesto(p.Rayos))
+            {
+                for (int i = 0; i < p.Rayos; i++)
+                {
+                    float hR = VFXCore.Hash01(p.Semilla ^ 0x5A17, i, 3);
+                    float ang = i * (MathHelper.TwoPi / p.Rayos) + t * p.Giro * 0.6f;
+                    float largo = R * (1.0f + 0.22f * hR);
+                    Vector2 dir = new Vector2(MathF.Cos(ang), MathF.Sin(ang));
+                    float aR = alfaCapa * 0.55f * (0.55f + 0.45f * MathF.Sin(t * 1.6f + i * 2.4f));
+                    if (aR > 0.004f)
+                        VFXCore.Line(centro + dir * (R * 0.45f), centro + dir * largo,
+                            cB * aR, 1.6f + 1.4f * hR);
+                }
+            }
+
+            // === 2. v6.50.15 — EL CUERPO EN CAPAS (la pila de la
+            // investigación R55-b; el abanico de gajos de v6.48/12 era
+            // un ventilador mecánico — el usuario lo vio bien: "todavía
+            // representan mal el aura"). LA PILA, de atrás hacia
+            // delante: CUERPO (fBm warpeado, rotación LENTA) → LLAMAS
+            // (fBm fino con ascenso horneado, CONTRARROTACIÓN) → RIM
+            // (los arcos de energía de la silueta — sin esta capa no hay
+            // aura, hay humo). Todo por capas, todo generado por código.
+            // ===
+            if (p.Patron != PatronAura.Anillos)
+            {
+                // El presupuesto de la pila: cuerpo 1 + llamas 1 + rim
+                // (7 arcos × 3 segmentos × doble pasada) + la jaula.
+                if (VFXCore.Presupuesto(48 + (p.Patron == PatronAura.Poligono ? p.Lados : 0)))
+                {
+                    bool aditivo = !loteAlfa; // el VELO frontal del jugador va por DrawData (lote alfa); TODO lo demás es aditivo (incluido el frontal de los NPCs)
+                    float escalaR = p.Patron == PatronAura.Poligono ? 0.88f : 1f; // la jaula abraza la pila
+
+                    // --- L1 — EL CUERPO: el flipbook de fBm con warp de
+                    //     dominio + blur + máscara radial horneada (la
+                    //     anti-caja). Rotación LENTA (+Giro rad/s ≈ 14°/s
+                    //     con el valor por defecto de la casa) y la
+                    //     respiración ±6% a 0.5 Hz de la investigación. ---
+                    Texture2D texC = FlipCuerpo((int)(t * (10f + 18f * p.Deriva)));
+                    if (texC != null)
+                    {
+                        float respC = 1f + 0.06f * MathF.Sin(t * MathHelper.Pi + p.Semilla);
+                        float rotC = t * p.Giro + MathF.Sin(t * 0.7f + p.Semilla) * 0.05f * p.Distorsion;
+                        float ladoC = 2f * R * escalaR * 1.06f * respC;
+                        Color colC = Zona(cC, cM, cB, 0.45f);
+                        float fC = MathHelper.Clamp(alfaCapa * 1.35f, 0f, 1f);
+                        VFXCore.Quad(centro, aditivo ? TintAditivo(colC, fC) : colC * fC,
+                            new Vector2(ladoC, ladoC), rotC, texC);
+                    }
+
+                    // --- L2 — LAS LLAMAS: el flipbook FINO con el ascenso
+                    //     VERTICAL horneado (un período exacto por ciclo:
+                    //     sube sin despegarse del portador) y la
+                    //     CONTRARROTACIÓN (−(0.35+0.8·Fluir) rad/s: la
+                    //     interferencia de las dos capas es el "hervir"
+                    //     emergente — gamedev.SE, la técnica del haz del
+                    //     medic-gun del TF2). Más calientes: la zona de
+                    //     color sube y un toque de blanco. ---
+                    Texture2D texL = FlipLlamas((int)(t * (12f + 14f * p.Deriva + 1.5f * p.Hervor)));
+                    if (texL != null)
+                    {
+                        float respL = 1f + 0.08f * MathF.Sin(t * MathHelper.Pi * 1.3f + p.Semilla * 2f);
+                        float rotL = -t * (0.35f + 0.8f * p.Fluir)
+                                   + MathF.Sin(t * 1.1f + p.Semilla * 3f) * 0.07f * p.Distorsion;
+                        float ladoL = 2f * R * escalaR * 0.74f * respL;
+                        Color colL = Color.Lerp(Zona(cC, cM, cB, 0.75f), Color.White, 0.12f);
+                        float fL = MathHelper.Clamp(alfaCapa * 1.15f, 0f, 1f);
+                        VFXCore.Quad(centro, aditivo ? TintAditivo(colL, fL) : colL * fL,
+                            new Vector2(ladoL, ladoL), rotL, texL);
+                    }
+
+                    // --- L3 — EL RIM: los ARCOS DE ENERGÍA de la
+                    //     silueta (la capa que el ojo LEE como "aura":
+                    //     ~0.88R, casi blancos, rotación viva +50°/s y
+                    //     pulsos). El anillo ROTO en arcos: cada uno
+                    //     nace/muere con su fase hash — la cáscara de
+                    //     los tutoriales, traducida a Lines de la casa.
+                    //     DOBLE PASADA por arco (la lección del VLM del
+                    //     mock: trazo ancho tenue + trazo fino BRILLANTE
+                    //     — el "bright ring" que separa el aura del
+                    //     cuerpo). ---
+                    {
+                        float rotR = t * (0.55f + 1.4f * p.Giro);
+                        float rR = R * 0.88f * escalaR * (1f + 0.04f * MathF.Sin(t * 7.5f + p.Semilla));
+                        Color colRim = Color.Lerp(cB, Color.White, 0.62f);
+                        float fR = MathHelper.Clamp(alfaCapa * (0.55f + 0.9f * p.Borde) * 1.6f, 0f, 1f);
+                        const int Arcos = 7;
+                        for (int i = 0; i < Arcos; i++)
+                        {
+                            float h = VFXCore.Hash01(p.Semilla ^ 0x51AA, i, 3);
+                            float latido = 0.45f + 0.55f * MathF.Sin(t * (2.2f + 1.7f * h) + i * 2.63f);
+                            if (latido <= 0.12f) continue; // el arco descansa
+                            float a0 = rotR + i * (MathHelper.TwoPi / Arcos)
+                                     + MathF.Sin(t * 1.9f + i * 1.7f) * 0.10f * p.Distorsion;
+                            float span = (0.38f + 0.30f * h) * latido; // el arco respira su largo
+                            const int Pasos = 3;
+                            Vector2 prev = Vector2.Zero;
+                            for (int s = 0; s <= Pasos; s++)
+                            {
+                                float a = a0 + span * (s / (float)Pasos);
+                                Vector2 v = centro + new Vector2(MathF.Cos(a), MathF.Sin(a)) * rR;
+                                if (s > 0)
+                                {
+                                    float brillo = 0.35f + 0.65f * latido;
+                                    // la falda del arco (ancha, tenue)
+                                    Color cAncho = aditivo
+                                        ? TintAditivo(colRim, fR * brillo * 0.4f)
+                                        : colRim * (fR * brillo * 0.4f);
+                                    VFXCore.Line(prev, v, cAncho, 4.2f);
+                                    // el filo del arco (fino, BRILLANTE — el anillo que ancla)
+                                    Color cFino = aditivo
+                                        ? TintAditivo(colRim, fR * brillo)
+                                        : colRim * (fR * brillo);
+                                    VFXCore.Line(prev, v, cFino, 1.7f);
+                                }
+                                prev = v;
+                            }
+                        }
+                    }
+
+                    // --- LA JAULA del polígono (patrón Poligono): las
+                    //     aristas con el COLOR DE BORDE — la firma rúnica
+                    //     vive ENCIMA de la pila de energía. ---
+                    if (p.Patron == PatronAura.Poligono)
+                    {
+                        float rotP = t * p.Giro;
+                        float rB = R * 1.05f;
+                        Vector2 prev = VertexPoligono(centro, rB, rotP, p.Lados, p.Lados - 1);
+                        for (int i = 0; i < p.Lados; i++)
+                        {
+                            Vector2 v = VertexPoligono(centro, rB, rotP, p.Lados, i);
+                            VFXCore.Line(prev, v, cB * (alfaCapa * 0.9f), 2.2f);
+                            prev = v;
+                        }
+                    }
+                }
+
+                // === 2c. v6.102 — LA TURBULENCIA (la capa suave que
+                //      SOLO viste el aura — EL VIENTO DEL ESPÍRITU) ===
+                // HEBRAS de vapor advectadas por el flujo: unas orbitan
+                // a FAVOR y otras EN CONTRA (el cizallamiento: la mitad
+                // de la banda cruza sobre la otra mitad — la firma de la
+                // turbulencia de verdad), cada una respirando su radio
+                // (la cresta y el valle de su propia ola) y estiradas
+                // TANGENCIALMENTE (la veta del flujo, no la aguja).
+                // SOLO entre 0.68R y 0.96R: NADA más se mueve — ni el
+                // cuerpo, ni las llamas, ni el rim siguen SU pulso de
+                // siempre. La capa es del AURA y de nadie más.
+                if (p.Turbulencia > 0.02f)
+                {
+                    int hebras = Math.Max(6, p.Hebras);
+                    if (VFXCore.Presupuesto(hebras * 2))
+                    {
+                        bool aditivo = !loteAlfa;   // el mismo pase de la pila
+                        for (int i = 0; i < hebras; i++)
+                        {
+                            float h = VFXCore.Hash01(p.Semilla ^ 0x7C15, i, 5);
+                            float h2 = VFXCore.Hash01(p.Semilla ^ 0x7C15, i, 11);
+                            // LA VELOCIDAD PROPIA: la mitad a favor, la
+                            // mitad en contra — SUAVE (0.10..0.32 rad/s)
+                            float vel = (h < 0.5f ? -1f : 1f) * (0.10f + 0.22f * h2);
+                            float ang = i * (MathHelper.TwoPi / hebras)
+                                      + t * vel + p.Semilla * 0.31f;
+                            // EL RADIO RESPIRA: la hebra cabalga su ola
+                            // (cresta ↔ valle) — la banda 0.68..0.96R
+                            float ola = 0.5f + 0.5f * MathF.Sin(t * (0.45f + 0.8f * h2) + i * 2.1f);
+                            float r = R * (0.68f + 0.28f * ola);
+                            Vector2 dir = new(MathF.Cos(ang), MathF.Sin(ang));
+                            Vector2 pos = centro + dir * r;
+                            // LA VETA: estirada TANGENCIALMENTE (el vapor
+                            // del flujo) — larga en la cresta de la ola
+                            float largo = R * (0.15f + 0.13f * h) * (0.85f + 0.3f * ola);
+                            float brillo = 0.55f + 0.45f * MathF.Sin(t * 2.2f + i * 1.9f);
+                            Color colT = Color.Lerp(cM, cB, 0.75f);   // la veta vive hacia el borde
+                            float fT = MathHelper.Clamp(
+                                alfaCapa * (0.35f + 0.55f * p.Turbulencia) * brillo, 0f, 1f);
+                            Texture2D vapor = Ruido((i * 5 + (int)(t * 6f)) % 4);
+                            if (vapor != null)
+                            {
+                                // el cuerpo de la veta (ancho, tenue)
+                                VFXCore.Quad(pos,
+                                    aditivo ? TintAditivo(colT, fT * 0.5f) : colT * (fT * 0.5f),
+                                    new Vector2(largo, R * 0.10f),
+                                    ang + 0.5f * (h - 0.5f), vapor);
+                                // el filo (fino, más brillante — la venita que se LEE)
+                                VFXCore.Quad(pos,
+                                    aditivo ? TintAditivo(colT, fT) : colT * fT,
+                                    new Vector2(largo * 0.8f, R * 0.045f), ang, vapor);
+                            }
+                        }
+                    }
+                }
+            }
+            // === 2b. PATRÓN ANILLOS: pulsos concéntricos tipo sonar ===
+            else
+            {
+                if (VFXCore.Presupuesto(p.Anillos * 2 + 4))
+                {
+                    for (int r = 0; r < p.Anillos; r++)
+                    {
+                        float fase = Frac(t * p.Deriva * 1.3f + r / (float)p.Anillos);
+                        float rad = R * (0.45f + 0.75f * fase);
+                        float alfa = alfaCapa * MathF.Sin(MathHelper.Pi * fase);
+                        Color col = Zona(cC, cM, cB, fase);
+
+                        // v6.50.12 — el borde caliente de los pulsos: el
+                        // sonar muere BRILLANDO (la cáscara en la frontera).
+                        if (p.Borde > 0.001f && fase > 0.55f)
+                        {
+                            float rim = MathHelper.Clamp((fase - 0.55f) / 0.45f, 0f, 1f);
+                            rim *= rim * (3f - 2f * rim);
+                            col = Color.Lerp(col, Color.White, p.Borde * rim);
+                        }
+                        Vector2 size = VFXCore.RingQuadSize(rad);
+                        VFXCore.Quad(centro, col * alfa, size, VFXCore.Ring);
+                        // su gemelo de glow (el eco del pulso)
+                        if (p.Glow > 0.05f)
+                            VFXCore.Quad(centro, cB * (alfa * 0.35f), size * 1.1f, VFXCore.Ring);
+                    }
+                }
+            }
+
+            // === 3. LAS PARTÍCULAS ===
+            EmitirParticulas(centro, p, frontal, idEntidad);
+        }
+
+        /// <summary>El vértice k del N-gono de radio rB girado rotP.</summary>
+        private static Vector2 VertexPoligono(Vector2 centro, float rB, float rotP, int lados, int k)
+        {
+            float a = rotP + k * (MathHelper.TwoPi / lados);
+            return centro + new Vector2(MathF.Cos(a), MathF.Sin(a)) * rB;
+        }
+
+        /// <summary>
+        /// Emite las partículas del aura (forma, color, transparencia —
+        /// todo del perfil). El estado vive en el emisor de la entidad.
+        /// </summary>
+        private static void EmitirParticulas(Vector2 centro, AuraPerfil p, bool frontal, int idEntidad)
+        {
+            var cfg = p.Particulas;
+            if (cfg == null) return;
+
+            Emisor e = null;
+            if (idEntidad == 511) e = _emisorJugador;
+            else _emisores.TryGetValue(idEntidad, out e);
+            if (e == null) return;
+
+            float alfaP = cfg.Solidas ? 1f : cfg.Alfa;
+            for (int i = 0; i < e.Ang.Length && i < cfg.Cantidad; i++)
+            {
+                if (e.Edad[i] < 0f || e.Vida[i] <= 0f) continue;
+                float vida01 = e.Edad[i] / e.Vida[i];
+                float alfa = alfaP * MathF.Sin(MathHelper.Pi * vida01);
+                // v6.50.12 — EL DESTELLO: las partículas veladas TITILAN
+                // (nunca las sólidas — la materia no parpadea, la energía
+                // sí). El twinkle del tutorial: brillo que va y viene.
+                if (!cfg.Solidas)
+                    alfa *= 0.8f + 0.2f * MathF.Sin(Main.GlobalTimeWrappedHourly * 11f + i * 1.9f);
+                if (alfa <= 0.01f) continue;
+
+                Vector2 pos = centro + new Vector2(MathF.Cos(e.Ang[i]), MathF.Sin(e.Ang[i])) * e.Rad[i];
+                pos.Y -= vida01 * cfg.Ascenso * 0.6f;
+                Color col = cfg.Color * alfa;
+                float tam = e.Tam[i] * (1f - 0.35f * vida01); // se encogen al morir
+
+                switch (cfg.Forma)
+                {
+                    case FormaParticula.Orbe:
+                        VFXCore.Quad(pos, col, new Vector2(tam, tam));
+                        break;
+                    case FormaParticula.Chispa:
+                        {
+                            // rastro alargado en la dirección de la huida
+                            Vector2 dir = new Vector2(MathF.Cos(e.Ang[i]), MathF.Sin(e.Ang[i]));
+                            VFXCore.Line(pos, pos + dir * (tam * 1.8f), col, Math.Max(1.5f, tam * 0.32f));
+                        }
+                        break;
+                    case FormaParticula.Rombo:
+                        VFXCore.Quad(pos, col, new Vector2(tam, tam), MathHelper.PiOver4, Pixel);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>El píxel de vanilla (el rombo de 1px estirado y rotado 45°).</summary>
+        private static Texture2D Pixel =>
+            Terraria.GameContent.TextureAssets.MagicPixel.Value;
+
+        /// <summary>La mezcla de las tres zonas: centro → medio → borde.</summary>
+        private static Color Zona(Color centro, Color medio, Color borde, float x)
+        {
+            if (x < 0.5f) return Color.Lerp(centro, medio, x * 2f);
+            return Color.Lerp(medio, borde, (x - 0.5f) * 2f);
+        }
+
+        /// <summary>La parte fraccionaria (siempre positiva).</summary>
+        private static float Frac(float x)
+        {
+            x -= MathF.Floor(x);
+            return x;
+        }
+
+        // ------------------------------------------------------------------
+        //  HIGIENE DE LA CASA
+        // ------------------------------------------------------------------
+
+        /// <summary>v6.49 — el número de emisores vivos (lo pinta el overlay F8).</summary>
+        public static int EmisoresVivos => _emisores.Count + (_emisorJugador != null ? 1 : 0);
+
+        /// <summary>v6.50.3 — funeral del ruido (compartido por Reiniciar y
+        /// la autocomprobación de device-lost de AsegurarTexturas).</summary>
+        private static void DisposeRuido()
+        {
+            try
+            {
+                if (_ruido != null)
+                {
+                    for (int i = 0; i < _ruido.Length; i++)
+                    {
+                        _ruido[i]?.Dispose();
+                        _ruido[i] = null;
+                    }
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibreriaDeAuras", exRegistro); }
+            _ruido = null;
+        }
+
+        /// <summary>v6.50.15 — funeral de los flipbooks de la pila de capas.</summary>
+        private static void DisposeFlipbooks()
+        {
+            try
+            {
+                if (_flipCuerpo != null)
+                    for (int i = 0; i < _flipCuerpo.Length; i++)
+                    {
+                        _flipCuerpo[i]?.Dispose();
+                        _flipCuerpo[i] = null;
+                    }
+                if (_flipLlamas != null)
+                    for (int i = 0; i < _flipLlamas.Length; i++)
+                    {
+                        _flipLlamas[i]?.Dispose();
+                        _flipLlamas[i] = null;
+                    }
+                if (_flipBruma != null)
+                    for (int i = 0; i < _flipBruma.Length; i++)
+                    {
+                        _flipBruma[i]?.Dispose();
+                        _flipBruma[i] = null;
+                    }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibreriaDeAuras", exRegistro); }
+            _flipCuerpo = null;
+            _flipLlamas = null;
+            _flipBruma = null;
+        }
+
+        /// <summary>
+        /// v6.49 — LA PURGA de emergencia (Unloaded/reinicios): emisores
+        /// fuera, reloj a cero, el ruido y los flipbooks al funeral.
+        ///
+        /// v6.50.31 — EL FUNERAL AL HILO PRINCIPAL (la ThreadStateException
+        /// del client.log): OnWorldUnload corre en el hilo del ThreadPool
+        /// (WorldGen.SaveAndQuitCallBack → SystemLoader) y FNA3D exige el
+        /// Dispose de texturas en el hilo principal — el Dispose directo
+        /// lanzaba «most FNA3D audio/graphics functions must be called on
+        /// the main thread» (capturada por el catch propio: puro ruido en
+        /// el log) y las texturas QUEDABAN VIVAS: leak de GPU en CADA
+        /// salida de mundo. EL PATRÓN v5.87 DE LA CASA (LibreriaDeResolucionMedia.Detach
+        /// / SistemaLenteDeAgujeroNegro / AethonMod.SoltarGpu): capturar las
+        /// referencias en locales, anular los campos YA (el mundo nuevo no
+        /// debe ver los arrays viejos ni un instante) y encolar el funeral
+        /// via Main.QueueMainThreadAction — cola drenada en Main.Update
+        /// cada frame, incluso durante la pantalla de carga del reload; el
+        /// closure captura solo los arrays de FNA, así que la acción es
+        /// autosuficiente aunque esta clase ya esté descargada. Unload del
+        /// mod (hilo principal incluido) usa la MISMA vía: drena al
+        /// siguiente Update, cero costo.
+        /// </summary>
+        public static void Reiniciar()
+        {
+            _emisores.Clear();
+            _emisorJugador = null;
+            _ultimaBarrida = 0; // v6.49 — el reloj del barrido también
+            // v6.50.31 — capturar y despegar (el funeral va encolado).
+            Texture2D[] ruido = _ruido; _ruido = null;
+            Texture2D[] flipCuerpo = _flipCuerpo; _flipCuerpo = null;
+            Texture2D[] flipLlamas = _flipLlamas; _flipLlamas = null;
+            Texture2D[] flipBruma = _flipBruma; _flipBruma = null;
+            try
+            {
+                Main.QueueMainThreadAction(() =>
+                {
+                    try
+                    {
+                        DesecharLote(ruido);
+                        DesecharLote(flipCuerpo);
+                        DesecharLote(flipLlamas);
+                        DesecharLote(flipBruma);
+                    }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibreriaDeAuras", exRegistro); }
+                });
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibreriaDeAuras", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.50.31 — el funeral de un lote de texturas (nulo-seguro,
+        /// lámina a lámina): la mitad encolada de los viejos
+        /// DisposeRuido/DisposeFlipbooks, reutilizable por cualquier lote.
+        /// </summary>
+        private static void DesecharLote(Texture2D[] lote)
+        {
+            if (lote == null) return;
+            for (int i = 0; i < lote.Length; i++)
+            {
+                try { lote[i]?.Dispose(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibreriaDeAuras", exRegistro); }
+                lote[i] = null;
+            }
+        }
+    }
+}

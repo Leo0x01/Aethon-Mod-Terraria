@@ -17,7 +17,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
     /// desenredó los conceptos: la mascota de luz es la miniatura del
     /// JEFE (solo alumbra, estalla y se fusiona) y ESTA máquina (los
     /// mini minions, la sombrilla, el pueblo, el AFK) es el repertorio
-    /// del LIBRO en miniatura. El huésped es el GrimorioMenorPet: lo
+    /// del LIBRO en miniatura. El huésped es el MascotaGrimorioMenor: lo
     /// llama desde su AI (Tick + ElegirMeta) y desde su PreDraw
     /// (DibujarExtrasAlfa / DibujarExtrasAditivos).
     ///
@@ -44,7 +44,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
     ///   lado del dueño, y se queda orbitándolo normal.
     ///
     /// LA SINCRONÍA (el contrato de la casa, aprendido del
-    /// MiniEstallidoPet): el proyectil es netImportant — el servidor Y
+    /// MascotaMiniEstallido): el proyectil es netImportant — el servidor Y
     /// todos los clientes corren esta IA. Por eso TODO el cerebro es
     /// DETERMINISTA: lee posiciones sincronizadas, usa el reloj del
     /// mundo y tira la «moneda» con VFXCore.Hash01 (NUNCA Main.rand) —
@@ -193,7 +193,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
         private const int OJO_ABIERTO = 0, OJO_MEDIO = 1, OJO_CERRADO = 2;
 
         /// <summary>EL REGISTRO DEL PUEBLO (v6.50.117 — nació en
-        /// AethonMenorPet; v6.50.122 se mudó AQUÍ, con la máquina que lo
+        /// MascotaAethonMenor; v6.50.122 se mudó AQUÍ, con la máquina que lo
         /// escribe): npcIndex → el tick (Main.GameUpdateCount) de la
         /// ÚLTIMA molestia. Lo escriben los golpes del mini grimorio —
         /// los diálogos de reclamo de los NPCs (PuebloChismesNPC) lo leen
@@ -201,7 +201,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
         public static readonly Dictionary<int, int> TicksMolestado = new();
 
         /// <summary>
-        /// EL ESTADO DEL MINI GRIMORIO — una instancia por GrimorioMenorPet
+        /// EL ESTADO DEL MINI GRIMORIO — una instancia por MascotaGrimorioMenor
         /// (un campo privado de la mascota). TODO determinista: sin Main.rand.
         /// </summary>
         public sealed class Estado
@@ -430,7 +430,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                         {
                             Player dueñoCoro = Main.player[p.owner];
                             var spCoro = dueñoCoro != null && dueñoCoro.active
-                                ? dueñoCoro.GetModPlayer<Players.ShardPlayer>() : null;
+                                ? dueñoCoro.GetModPlayer<Players.JugadorDeFragmentos>() : null;
                             if (spCoro != null && spCoro.TicksSinCoro >= CoroTicks)
                             {
                                 ArrancarPlaga(p, e);
@@ -852,9 +852,9 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 float fase = e.TicksMordisco / (float)TICKS_MORDIDA;          // 0..1 del compás
                 float cerca = fase > 0.82f ? (fase - 0.82f) / 0.18f : 0f;      // la hinchazón final
                 float hinchazon = 1f + 0.28f * cerca;
-                VFXCore.Quad(pies, SombrasLib.Alfa(SombrasLib.HumoNegro, 0.52f),
+                VFXCore.Quad(pies, LibreriaDeSombras.Alfa(LibreriaDeSombras.HumoNegro, 0.52f),
                     new Vector2(ancho * hinchazon, ancho * 0.30f * hinchazon));
-                VFXCore.Quad(pies, SombrasLib.Alfa(SombrasLib.Negro, 0.34f + 0.18f * cerca),
+                VFXCore.Quad(pies, LibreriaDeSombras.Alfa(LibreriaDeSombras.Negro, 0.34f + 0.18f * cerca),
                     new Vector2(ancho * 0.72f, ancho * 0.20f));
             }
 
@@ -1005,7 +1005,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
 
             // v6.50.124 — EL DESPERTAR: los mini minions BROTAN del libro
             // (radio 0 → completo en 36 t — p.localAI[0] la cuenta la IA
-            // del GrimorioMenorPet).
+            // del MascotaGrimorioMenor).
             float brotar = MathHelper.Clamp(p.localAI[0] / 36f, 0f, 1f);
 
             // v6.50.122 — EL CENTRO ES EL MINI GRIMORIO MISMO (antes era
@@ -1102,7 +1102,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
         /// 0,27 (el arma lo usa a 0,375), con SU iris (el descanso + el
         /// viaje de la almendra) y SUS párpados de textura (Medio/Cerrado).
         /// Se dibuja en el LOTE VANILLA junto al libro (lo llama
-        /// GrimorioMenorPet.PreDraw justo después de DibujarElLibro) con un
+        /// MascotaGrimorioMenor.PreDraw justo después de DibujarElLibro) con un
         /// PISO DE LUZ: los ojos del libro NUNCA se apagan del todo — son
         /// mascota, la legibilidad manda (la lección .66).</summary>
         public static void DibujarLosTresOjos(Projectile p, Estado e)
@@ -1168,7 +1168,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
 
         // ==================================================================
         //  v6.51.12 — LOS RAYITOS PERLIN DE LOS MINIMINIONS (la letra):
-        //  el arco eléctrico del TRUENO PERLIN real (StormLib.PerlinBolt
+        //  el arco eléctrico del TRUENO PERLIN real (LibreriaDeTormentas.PerlinBolt
         //  — el mismo canal fBm del cetro y de los ojos del arma), a
         //  ESCALA MENOR: fino (2,4 px), corto de meandro y con el parpadeo
         //  vivo (IsLit 7/10). Firma de colores del escuadrón: la funda
@@ -1216,12 +1216,12 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 // EL ARCO MINI por hermano→blanco (uno cada uno: tres ojos,
                 // tres rayos — la firma del escuadrón en miniatura)
                 float tiempo = Main.GlobalTimeWrappedHourly;
-                int flick = StormLib.FlickTick(tiempo, 17f);
+                int flick = LibreriaDeTormentas.FlickTick(tiempo, 17f);
                 for (int i = 0; i < 3 && i < blancos.Count; i++)
                 {
                     int seed = p.whoAmI * 31 + i * 97 +
                         (zapPlaga ? e.PlagaRonda * 13 : e.Embestida);
-                    bool lit = StormLib.IsLit(seed, flick, 0.70f);
+                    bool lit = LibreriaDeTormentas.IsLit(seed, flick, 0.70f);
                     float alpha = lit ? 0.95f : 0.18f;
                     // la intensidad respira con la ventana (nace, pega, se apaga)
                     float ventana = zapMolestar
@@ -1229,7 +1229,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                         : (e.PlagaRonda - (PLAGA_RONDA - 15)) / 15f;
                     if (ventana <= 0f) continue;
 
-                    StormLib.PerlinBolt(Main.spriteBatch,
+                    LibreriaDeTormentas.PerlinBolt(Main.spriteBatch,
                         ojos[i] - Main.screenPosition,
                         blancos[i] - Main.screenPosition,
                         seed, flick, 2.4f, RayitoHalo, RayitoCore,
@@ -1272,7 +1272,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
             try
             {
                 var spCoro = dueño != null && dueño.active
-                    ? dueño.GetModPlayer<Players.ShardPlayer>() : null;
+                    ? dueño.GetModPlayer<Players.JugadorDeFragmentos>() : null;
                 if (spCoro != null) spCoro.TicksSinCoro = 0;
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonMenorPareja", exRegistro); }
@@ -1472,7 +1472,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
 
                 // EL PISO: la sombra oscura bajo el cuerpo (clara, plana).
                 VFXCore.Quad(k.Pos + new Vector2(0f, 5f),
-                    SombrasLib.Alfa(SombrasLib.HumoNegro, 0.32f),
+                    LibreriaDeSombras.Alfa(LibreriaDeSombras.HumoNegro, 0.32f),
                     new Vector2(ancho * 1.5f, ancho * 0.42f));
 
                 // EL CONTORNO OSCURO del PROPIO color (la legibilidad en
@@ -1541,11 +1541,11 @@ namespace AethonMod.Content.Projectiles.Cosmetic
         }
 
         /// <summary>EL HERMANO CLARO de este dueño (el líder de la pareja
-        /// de luz — lo usa AethonMenorOscuroPet para su órbita/fusión; el
+        /// de luz — lo usa MascotaAethonMenorOscuro para su órbita/fusión; el
         /// mini grimorio NO lo usa: él es su propio centro).</summary>
         public static Projectile BuscarClaro(int dueño)
         {
-            int tipo = ModContent.ProjectileType<AethonMenorPet>();
+            int tipo = ModContent.ProjectileType<MascotaAethonMenor>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile pr = Main.projectile[i];

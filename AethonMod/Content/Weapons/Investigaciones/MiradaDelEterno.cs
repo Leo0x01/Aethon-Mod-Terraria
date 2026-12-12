@@ -36,14 +36,14 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //      reescritas de cero abajo — sin un solo símbolo del port.
     //
     //  EL ATAQUE (las fases, para el registro):
-    //    1. LA CARGA (0,75 s): al mantener el clic nace MiradaCargaProj
+    //    1. LA CARGA (0,75 s): al mantener el clic nace CargaDeLaMiradaProyectil
     //       al alcance del ratón (dir·100): los destellos convergentes
     //       (el polvo que cae al círculo) mientras el flare estelar gira
     //       DOS VUELTAS ENTERAS (Pow(SmoothStep(r), 0.3)·4π) y crece
     //       IL(0,0.65,r)²·IL(1,0.9,r). Si el canal se rompe, la carga
     //       muere SIN rayo.
     //    2. LA DESCARGA (~1,9 s): al cumplir la carga suena el trueno y
-    //       nace MiradaRayoProj: el rayo de 5.600 px que crece +175 por
+    //       nace RayoDeLaMiradaProyectil: el rayo de 5.600 px que crece +175 por
     //       actualización, BARRE tras el ratón (lerp 0.15 del ángulo) y
     //       golpea en línea (ancho de ley·1.8, largo 95 %) — con la luz
     //       de 3 puntos y las chispas del filo. Muere solo (225
@@ -101,7 +101,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.channel = true;             // LA CANALIZACIÓN
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<MiradaCargaProj>();
+            Item.shoot = ModContent.ProjectileType<CargaDeLaMiradaProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0;                   // ARMA DE PRUEBAS: la regla de la sesión
             Item.noMelee = true;
@@ -112,8 +112,8 @@ namespace AethonMod.Content.Weapons.Investigaciones
 
         public override bool CanUseItem(Player player)
         {
-            int carga = ModContent.ProjectileType<MiradaCargaProj>();
-            int rayo = ModContent.ProjectileType<MiradaRayoProj>();
+            int carga = ModContent.ProjectileType<CargaDeLaMiradaProyectil>();
+            int rayo = ModContent.ProjectileType<RayoDeLaMiradaProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
@@ -142,10 +142,10 @@ namespace AethonMod.Content.Weapons.Investigaciones
     }
 
     // ======================================================================
-    //  MiradaCargaProj — LA CARGA (0,75 s): el destello estelar que gira
+    //  CargaDeLaMiradaProyectil — LA CARGA (0,75 s): el destello estelar que gira
     //  dos vueltas enteras mientras convoca el polvo convergente.
     // ======================================================================
-    public class MiradaCargaProj : ModProjectile
+    public class CargaDeLaMiradaProyectil : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/FlareEstrella4Puntas";
 
@@ -212,7 +212,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
 
                 Projectile rayo = Projectile.NewProjectileDirect(
                     Projectile.GetSource_FromAI(), owner.Center + dir * 100f,
-                    Vector2.Zero, ModContent.ProjectileType<MiradaRayoProj>(),
+                    Vector2.Zero, ModContent.ProjectileType<RayoDeLaMiradaProyectil>(),
                     Projectile.damage, 6f, Projectile.owner,
                     dir.ToRotation(), 0f);
                 rayo.netUpdate = true;
@@ -263,12 +263,12 @@ namespace AethonMod.Content.Weapons.Investigaciones
 
     // ======================================================================
     // ======================================================================
-    //  MiradaRayoProj — EL RAYO (~1,9 s): la ráfaga de 5.600 px que barre
+    //  RayoDeLaMiradaProyectil — EL RAYO (~1,9 s): la ráfaga de 5.600 px que barre
     //  tras el ratón. El render es TODO de la casa: el eje y el filo de
     //  borde los pone Efectos.Haces; las leyes propias (la espina y el velo)
     //  viven abajo como métodos estáticos — SIN PICOS por FÓRMULA.
     // ======================================================================
-    public class MiradaRayoProj : ModProjectile
+    public class RayoDeLaMiradaProyectil : ModProjectile
     {
         /// <summary>El alcance máximo del rayo.</summary>
         internal const float LargoMax = 5600f;

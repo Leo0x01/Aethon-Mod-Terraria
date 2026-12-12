@@ -10,16 +10,16 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// CorazonColapsoProjectile — EL CORAZÓN DEL COLAPSO (v6.35).
+    /// CorazonColapsoProyectil — EL CORAZÓN DEL COLAPSO (v6.35).
     ///
     /// La estrella de 4 puntas de fuego estelar: 240 ticks de vida en el
     /// punto del cursor — 26 de ENCENDIDO, 178 de COLAPSO y 36 de cierre.
     /// El daño vive en el círculo: cada 20 ticks TODO EsObjetivo dentro
     /// del radio es quemado (×1.0) y cada 30 ticks los filamentos LANZAN
-    /// LLAMARADAS (lenguas de fuego — StormLib.Bolt naranja) contra los
+    /// LLAMARADAS (lenguas de fuego — LibreriaDeTormentas.Bolt naranja) contra los
     /// 2 enemigos más cercanos (×0.5).
     /// </summary>
-    public class CorazonColapsoProjectile : ModProjectile
+    public class CorazonColapsoProyectil : ModProjectile
     {
         private const int Apertura = 26;
         private const int Cierre = 36;
@@ -122,7 +122,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float time = Main.GlobalTimeWrappedHourly;
 
                 // EL CORAZÓN (la primitiva v6.35 — la estrella de 4 puntas).
-                RiftLib.VorticeColapso(Projectile.Center - Main.screenPosition,
+                LibreriaDeGrietas.VorticeColapso(Projectile.Center - Main.screenPosition,
                     Radio, progress, time, Seed);
 
                 // LAS LLAMARADAS VIVAS (las que acaban de lanzarse — 8 ticks):
@@ -138,7 +138,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     Vector2 dir = Vector2.Normalize(target - Projectile.Center);
                     if (float.IsNaN(dir.X) || float.IsNaN(dir.Y)) dir = Vector2.UnitX;
                     Vector2 bord = Projectile.Center - Main.screenPosition + dir * (Radio * 0.45f);
-                    StormLib.Bolt(Main.spriteBatch, bord,
+                    LibreriaDeTormentas.Bolt(Main.spriteBatch, bord,
                         target - Main.screenPosition, Seed + i * 37, (int)(time * 21f),
                         5f, new Color(255, 120, 20), new Color(255, 250, 205),
                         0.60f * (vida / 8f), 4, 10f);
@@ -180,7 +180,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// GargantaVacioProjectile — LA GARGANTA DEL VACÍO (v6.35).
+    /// GargantaVacioProyectil — LA GARGANTA DEL VACÍO (v6.35).
     ///
     /// El vórtice devorador: 300 ticks — 30 de APERTURA, 230 de HAMBRE
     /// y 40 de cierre. La SUCCIÓN FUERTE tira de los enemigos en 320 px
@@ -188,7 +188,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// 15 ticks (×1.15, knockback 0) y LA LENTE gravitacional curva el
     /// fondo alrededor de la garganta todo el tiempo que vive.
     /// </summary>
-    public class GargantaVacioProjectile : ModProjectile
+    public class GargantaVacioProyectil : ModProjectile
     {
         private const int Apertura = 30;
         private const int Cierre = 40;
@@ -237,9 +237,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Lighting.AddLight(Projectile.Center, 0.42f, 0.06f, 0.30f);
 
             // === LA LENTE (el signature): el fondo se curva alrededor de
-            //     la garganta — patrón portal estable de GravLens (re-
+            //     la garganta — patrón portal estable de LenteGravitatoria (re-
             //     registro por tick con vida corta). ===
-            GravLens.Registrar(Projectile.Center, Radio * 2.6f, 0.55f, 0.10f);
+            LenteGravitatoria.Registrar(Projectile.Center, Radio * 2.6f, 0.55f, 0.10f);
 
             // v6.50 — el devorar del núcleo va por GolpeMotor (el cauce del
             // motor); la succión sigue siendo lógica de servidor.
@@ -286,7 +286,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 float progress = Progress();
-                RiftLib.GargantaVacio(Projectile.Center - Main.screenPosition,
+                LibreriaDeGrietas.GargantaVacio(Projectile.Center - Main.screenPosition,
                     Radio, progress, Main.GlobalTimeWrappedHourly, Seed);
             }
             catch
@@ -321,7 +321,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// UmbralRotoProjectile — EL UMBRAL ROTO (v6.35).
+    /// UmbralRotoProyectil — EL UMBRAL ROTO (v6.35).
     ///
     /// El corte horizontal perfecto: 210 ticks — 24 de RAJADO (el umbral
     /// se abre de golpe), 156 de VIGILIA y 30 de cierre. Pica en LÍNEA
@@ -329,7 +329,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// y cada 60 ticks LA OTRA REALIDAD MUERDE: 3 mandíbulas espectrales
     /// (×0.8) contra los enemigos más cercanos a la línea.
     /// </summary>
-    public class UmbralRotoProjectile : ModProjectile
+    public class UmbralRotoProyectil : ModProjectile
     {
         private const int Apertura = 24;
         private const int Cierre = 30;
@@ -389,7 +389,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     foreach (NPC npc in Main.ActiveNPCs)
                     {
                         if (!npc.active || !VFXCore.EsObjetivo(npc)) continue;
-                        if (!RiftLib.LineaToca(_ancla, Vector2.UnitX, Ancho, AnchoGolpe + 8f, npc.Hitbox)) continue;
+                        if (!LibreriaDeGrietas.LineaToca(_ancla, Vector2.UnitX, Ancho, AnchoGolpe + 8f, npc.Hitbox)) continue;
                         Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 1.2f, true);
                     }
                 }
@@ -444,7 +444,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float time = Main.GlobalTimeWrappedHourly;
 
                 // EL UMBRAL (la primitiva v6.35 — el corte horizontal).
-                RiftLib.UmbralRoto(Projectile.Center - Main.screenPosition,
+                LibreriaDeGrietas.UmbralRoto(Projectile.Center - Main.screenPosition,
                     Ancho, progress, time, Seed);
 
                 // LAS MORDIDAS VIVAS (las mandíbulas que acaban de cerrar —
@@ -460,7 +460,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         if (vida <= 0) { _mordidas.RemoveAt(i); continue; }
                         _mordidas[i] = (target, vida - 1);
                         float t = vida / 10f;
-                        StormLib.SparkBurst(Main.spriteBatch,
+                        LibreriaDeTormentas.SparkBurst(Main.spriteBatch,
                             target - Main.screenPosition, new Color(224, 224, 224),
                             26f, 4, Seed + 61 + i, 1f - t, 30f);
                     }
@@ -501,16 +501,16 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// LeviatanEspectralProjectile — EL LEVIATÁN ESPECTRAL (v6.35).
+    /// LeviatanEspectralProyectil — EL LEVIATÁN ESPECTRAL (v6.35).
     ///
     /// La criatura de hueso etéreo NADANDO: avanza hacia delante con la
     /// ONDA en S (su rumbo oscila ~±0.30 rad a 2.5 ciclos/s — el pez
     /// empuja con la cola) y gira suave hacia el enemigo más cercano
     /// (0.03 rad/tick). Atraviesa todo (penetrate −1) durante 4 s. El
-    /// cuerpo se dibuja en RiftLib.LeviatanEspectral con la MISMA fase
+    /// cuerpo se dibuja en LibreriaDeGrietas.LeviatanEspectral con la MISMA fase
     /// de onda — el nado y la carne son una sola cosa.
     /// </summary>
-    public class LeviatanEspectralProjectile : ModProjectile
+    public class LeviatanEspectralProyectil : ModProjectile
     {
         private const int Vida = 240;
 
@@ -588,7 +588,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 float edad01 = 1f - Projectile.timeLeft / (float)Vida;
-                RiftLib.LeviatanEspectral(Projectile.Center - Main.screenPosition,
+                LibreriaDeGrietas.LeviatanEspectral(Projectile.Center - Main.screenPosition,
                     new Vector2(MathF.Cos(Projectile.rotation), MathF.Sin(Projectile.rotation)),
                     edad01, Main.GlobalTimeWrappedHourly, Seed, 1f);
             }

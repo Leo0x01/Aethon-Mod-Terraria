@@ -20,7 +20,7 @@ namespace AethonMod.Content.NPCs
     // ascendiendo)», «al TOMARLO sale una VENTANA DE DIÁLOGO como la de
     // los NPC donde el grimorio habla por primera vez y deja claro que
     // hablará con los PENSAMIENTOS del jugador (esos serán los diálogos
-    // flotantes que ya tiene el mod — EcoLib)».
+    // flotantes que ya tiene el mod — LibreriaDeEcos)».
     //
     // EL TRUCO TÉCNICO: townNPC = true (la ventana vanilla de diálogo lo
     // exige) PERO CanTownNPCSpawn => false (vanilla JAMÁS lo auto-spawnea
@@ -41,7 +41,7 @@ namespace AethonMod.Content.NPCs
     // y lo devora como si fuera un jefe»): si el destinatario ya carga
     // un Grimorio del Eterno y SE ACERCA (~420 px), el libro del
     // inventario despierta — SELLOS RÚNICOS + LA SOMBRA DE LA PÁGINA se
-    // lo comen (CaidaDevoradaProjectile, el cine). El reloj del festín
+    // lo comen (CaidaDevoradaProyectil, el cine). El reloj del festín
     // viaja en ai[2]: todas las pantallas ven temblar al devorado; la
     // AUTORIDAD cierra a los 200 t (LaCaidaSistema.DevorarLibroCaido:
     // marca el alma, apaga la pendiente y el Eterno dice su línea por
@@ -184,13 +184,13 @@ namespace AethonMod.Content.NPCs
                 // legendario supremo en el bestiario» — porque AHORA el
                 // rótulo vive EN EL NOMBRE DEL ARMA: la etiqueta de la
                 // escalera (Legendario Supremo, nivel 95+) con su traje
-                // morado-negro y sus destellos — GrimoireEternal +
+                // morado-negro y sus destellos — GrimorioEterno +
                 // NombreEternoGlobalItem. La ficha queda con sus DIEZ
                 // ESTRELLAS NEGRAS de siempre.)
                 // v6.51.1 — LAS DIEZ ESTRELLAS NEGRAS (la letra: «10
                 // estrellas negras brillantes y titilantes» — ahora en
                 // la categoría PORTRAIT: donde estaban las amarillas).
-                new global::AethonMod.Content.Bestiary.EstrellasNegrasInfoElement(),
+                new global::AethonMod.Content.Bestiary.ElementoDeInformacionDeEstrellasNegras(),
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.GrimorioDormido.Numero"),
                 new FlavorTextBestiaryInfoElement("Mods.AethonMod.NPCs.GrimorioDormido.Bestiario"),
             });
@@ -235,7 +235,7 @@ namespace AethonMod.Content.NPCs
                     {
                         int pr = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                             NPC.Center, Vector2.Zero,
-                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Sombras.CaidaDevoradaProjectile>(),
+                            ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Sombras.CaidaDevoradaProyectil>(),
                             0, 0f, Main.myPlayer, NPC.whoAmI, hambriento.whoAmI);
                         if (pr >= 0 && pr < Main.projectile.Length)
                             Main.projectile[pr].timeLeft = 260;
@@ -468,7 +468,7 @@ namespace AethonMod.Content.NPCs
             //     investigado al IL: la casilla y el retrato del catálogo
             //     dibujan al NPC vía UnlockableNPCEntryIcon →
             //     Main.DrawNPCDirect → ESTE PreDraw — es decir, el bestiario
-            //     también corría LA BRUMA (SombrasLib.Bruma mide con
+            //     también corría LA BRUMA (LibreriaDeSombras.Bruma mide con
             //     Main.screenPosition del MUNDO: en el menú cae donde quiere
             //     — el «óvalo junto a la bruma» de la casilla) y las ZZZ
             //     clipeadas. LA CURA: en el bestiario el libro posa
@@ -505,12 +505,12 @@ namespace AethonMod.Content.NPCs
             if (Main.netMode == NetmodeID.MultiplayerClient && !EsDestinatario(Main.LocalPlayer))
                 return false;
 
-            // === 1. LA BRUMA MORADA (BrumaFX — la misma llamada de los
+            // === 1. LA BRUMA MORADA (EfectoDeBruma — la misma llamada de los
             //     jefes: la niebla fría del cráter lo abraza) ===
             VFXCore.CerrarLoteSiAbierto();
             try
             {
-                SombrasLib.Bruma(NPC.Center, 46f, 0.25f,
+                LibreriaDeSombras.Bruma(NPC.Center, 46f, 0.25f,
                     Main.GlobalTimeWrappedHourly, NPC.whoAmI * 31 + 7);
             }
             catch { VFXCore.CerrarLoteSiAbierto(); }

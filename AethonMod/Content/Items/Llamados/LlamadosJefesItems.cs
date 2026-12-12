@@ -132,7 +132,7 @@ namespace AethonMod.Content.Items.Llamados
     /// </summary>
     public class NombreDeAethon : LlamadoDeJefe
     {
-        protected override int NpcConvocado => ModContent.NPCType<AethonBoss>();
+        protected override int NpcConvocado => ModContent.NPCType<AethonRecuerdo>();
 
         /// <summary>La luz primordial contesta a CUALQUIER hora (como la Emperatriz: el reloj no la toca).</summary>
         protected override bool ConvocableDeNoche => true;
@@ -175,20 +175,20 @@ namespace AethonMod.Content.Items.Llamados
             // nacen YA (la fórmula de siempre: luz a −600,−600 y
             // oscuridad a +600,−600 alrededor del portador) y cada uno
             // ARRANCA CON SU ESTALLIDO RADIANTE de nacimiento (el jefe
-            // lo dispara en su nacimiento instantáneo — ver AethonBoss).
-            AethonBoss.FusionDecretada = false;
-            AethonBoss.TurnoAtaque = -1;
+            // lo dispara en su nacimiento instantáneo — ver AethonRecuerdo).
+            AethonRecuerdo.FusionDecretada = false;
+            AethonRecuerdo.TurnoAtaque = -1;
 
             Vector2 ancla = player.Center;
             Vector2 posLuz = ancla + new Vector2(-600f, -600f) +
                 Main.rand.NextVector2Circular(100f, 100f);
             NPC.SpawnBoss((int)posLuz.X, (int)posLuz.Y,
-                ModContent.NPCType<AethonBoss>(), player.whoAmI);
+                ModContent.NPCType<AethonRecuerdo>(), player.whoAmI);
 
             Vector2 posOscuro = ancla + new Vector2(600f, -600f) +
                 Main.rand.NextVector2Circular(100f, 100f);
             NPC.SpawnBoss((int)posOscuro.X, (int)posOscuro.Y,
-                ModContent.NPCType<AethonBossOscuro>(), player.whoAmI);
+                ModContent.NPCType<AethonRecuerdoOscuro>(), player.whoAmI);
             return true;
         }
 
@@ -198,9 +198,9 @@ namespace AethonMod.Content.Items.Llamados
         {
             int[] tipos =
             {
-                ModContent.NPCType<AethonBoss>(),
-                ModContent.NPCType<AethonBossOscuro>(),
-                ModContent.NPCType<AethonBossFusionado>(),
+                ModContent.NPCType<AethonRecuerdo>(),
+                ModContent.NPCType<AethonRecuerdoOscuro>(),
+                ModContent.NPCType<AethonRecuerdoCompleto>(),
             };
             for (int t = 0; t < tipos.Length; t++)
                 for (int i = 0; i < Main.maxNPCs; i++)

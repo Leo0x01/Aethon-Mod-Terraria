@@ -110,7 +110,7 @@ namespace AethonArnes
             // PRIMERO, así que el disparo se atribuye por el SEGUNDO. (La
             // primera vuelta del contador miraba el primero y le cargaba al
             // dios el disparo del ojo.)
-            bool delOjo = ojo != null && ojo != dios && ojo.ModNPC is OjoDelSelloMinion;
+            bool delOjo = ojo != null && ojo != dios && ojo.ModNPC is SirvienteDeOjoDelSello;
             // LA LEY DEL MOD (v6.217): ningún RC2 del dios nace pegado a otro
             // — cuerpo y ojos por igual.
             if (_rc2Ultimo > -100000) _rc2Separacion = Math.Min(_rc2Separacion, _tick - _rc2Ultimo);
@@ -194,7 +194,7 @@ namespace AethonArnes
         // ═══ P3b: EL RELOJ DEL CLIENTE (en un server nadie le baja el reloj al buff) ═══
         private static void RelojDelCliente(Player p)
         {
-            int t = _tick, buffMontura = ModContent.BuffType<global::AethonMod.Content.Mounts.AndarEstelarBuff>();
+            int t = _tick, buffMontura = ModContent.BuffType<global::AethonMod.Content.Mounts.EstadoAndarEstelar>();
             if (_relojControl < 0 && p.FindBuffIndex(buffMontura) >= 0)
             {
                 _relojControl = t; _desmontarEn = _total - 240;
@@ -233,8 +233,8 @@ namespace AethonArnes
             if (_dash217 > 0 && _dash217Visto == 0 && t >= _dash217 + 60)
             {
                 _dash217Visto = t;
-                bool sigue = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash;
-                Registrar("v6.217 · la embestida se apaga sola: 60 t después de activarla VueloDash=" + sigue + " · DashCorto=" + global::AethonMod.Content.Mounts.AndarEstelarMount.DashCorto);
+                bool sigue = global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash;
+                Registrar("v6.217 · la embestida se apaga sola: 60 t después de activarla VueloDash=" + sigue + " · DashCorto=" + global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashCorto);
                 if (sigue) FalloSonda(S217, "la embestida no termina sola");
             }
         }
@@ -299,10 +299,10 @@ namespace AethonArnes
             if (aliado == null) return;
             string Largo(int[] a) => a == null ? "nulo" : "" + a.Length;
             string LargoB(bool[] a) => a == null ? "nulo" : "" + a.Length;
-            var mp = p.GetModPlayer<global::AethonMod.Content.Mounts.AndarEstelarPlayer>();
+            var mp = p.GetModPlayer<global::AethonMod.Content.Mounts.JugadorAndarEstelar>();
             Registrar("v6.217 · DIAGNÓSTICO DEL ALIADO t=" + t + " · buff de la Presencia=" + _presenciaBuff
                 + " · BuffID.Count=" + BuffID.Count + " · hueco del aliado=" + _presenciaJugador + " · hueco del jinete=" + p.whoAmI
-                + " · el jinete reparte: Andando=" + mp.Andando + " montado=" + (p.mount.Active && p.mount.Type == ModContent.MountType<global::AethonMod.Content.Mounts.AndarEstelarMount>())
+                + " · el jinete reparte: Andando=" + mp.Andando + " montado=" + (p.mount.Active && p.mount.Type == ModContent.MountType<global::AethonMod.Content.Mounts.MonturaAndarEstelar>())
                 + " red=" + Main.netMode
                 + " · JINETE: buffType=" + Largo(p.buffType) + " buffTime=" + Largo(p.buffTime) + " buffImmune=" + LargoB(p.buffImmune)
                 + " · ALIADO: buffType=" + Largo(aliado.buffType) + " buffTime=" + Largo(aliado.buffTime) + " buffImmune=" + LargoB(aliado.buffImmune)
@@ -398,7 +398,7 @@ namespace AethonArnes
         {
             try
             {
-                _puesto217 ??= typeof(global::AethonMod.Content.Projectiles.OjoEternoMinion).GetMethod("SlotDeFormacion",
+                _puesto217 ??= typeof(global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno).GetMethod("SlotDeFormacion",
                     BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
                 object o = _puesto217.Invoke(pr.ModProjectile, new object[] { p, null });
                 return o is Vector2 s ? Vector2.Distance(s, pr.Center) : -1f;
@@ -412,7 +412,7 @@ namespace AethonArnes
         {
             if (_modo != "mbanco" || !_preparado || pr.owner != 0) return;
             _preIaNatural[pr.whoAmI] = Main.GlobalTimeWrappedHourly;
-            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             // EL RELOJ PRESTADO: Main.GlobalTimeWrappedHourly es el tiempo total
             // de la partida (Main.DoUpdate lo fija CADA tick desde GameTime), y
             // en el servidor sin cabezas ese tiempo no corre: el reloj se queda
@@ -426,7 +426,7 @@ namespace AethonArnes
         internal static void DespuesDeLaIaDelOjo(Projectile pr)
         {
             if (_modo != "mbanco" || !_preparado || pr.owner != 0) return;
-            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             if (pr.type != tipo) return;
             _postIaReloj[pr.whoAmI] = Main.GlobalTimeWrappedHourly;
             _postIaV[pr.whoAmI] = pr.velocity.Length();
@@ -438,13 +438,13 @@ namespace AethonArnes
             if (!(t == 330 || t == 360 || t == 390 || t == 420 || t == 450 || t == 480 || t == 482 || t == 484
                 || t == 486 || t == 488 || t == 490 || t == 492 || t == 493))
                 return;
-            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
-            MethodInfo puesto = typeof(global::AethonMod.Content.Projectiles.OjoEternoMinion).GetMethod("SlotDeFormacion",
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
+            MethodInfo puesto = typeof(global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno).GetMethod("SlotDeFormacion",
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             StringBuilder sb = new StringBuilder();
             sb.Append("v6.217 · DIAGNÓSTICO DE LOS OJOS t=").Append(t).Append(" · reloj=")
               .Append(Main.GlobalTimeWrappedHourly.ToString("0.000")).Append(" · montado=")
-              .Append(p.mount.Active && p.mount.Type == ModContent.MountType<global::AethonMod.Content.Mounts.AndarEstelarMount>());
+              .Append(p.mount.Active && p.mount.Type == ModContent.MountType<global::AethonMod.Content.Mounts.MonturaAndarEstelar>());
             int k = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
@@ -479,7 +479,7 @@ namespace AethonArnes
 
         private static float[] AngulosDeLosOjos(Player p)
         {
-            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             List<Projectile> ojos = new();
             for (int i = 0; i < Main.maxProjectiles; i++) { Projectile pr = Main.projectile[i]; if (pr != null && pr.active && pr.type == tipoOjo && pr.owner == p.whoAmI) ojos.Add(pr); }
             Vector2 centro = p.MountedCenter;
@@ -493,19 +493,19 @@ namespace AethonArnes
             if (_dash217 > 0) return;
             _dash217 = _tick;
             p.statMana -= 200;
-            global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash = true;
-            global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo = Vector2.UnitX;
-            global::AethonMod.Content.Mounts.AndarEstelarMount.DashCorto = 22;
+            global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash = true;
+            global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashRumbo = Vector2.UnitX;
+            global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashCorto = 22;
             Registrar("v6.217 · el dash: activado UNA vez por código (rumbo D) · maná tras el pago=" + p.statMana + " (de 400)");
             if (p.statMana != 200) FalloSonda(S217, "el pago del dash no es 200 exactos: " + p.statMana);
-            if (global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo != Vector2.UnitX) FalloSonda(S217, "el rumbo del dash no quedó fijado");
+            if (global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashRumbo != Vector2.UnitX) FalloSonda(S217, "el rumbo del dash no quedó fijado");
         }
 
         private static void SondaAnillosV6217(Player p)
         {
             try
             {
-                MethodInfo rm = typeof(global::AethonMod.Content.Mounts.AndarEstelarPlayer).GetMethod("RadioDelSistema", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                MethodInfo rm = typeof(global::AethonMod.Content.Mounts.JugadorAndarEstelar).GetMethod("RadioDelSistema", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
                 float radio = rm == null ? 0.46f * 540f * DestelloAethon.ESCALA : (float)rm.Invoke(null, null);
                 float tiempo = Main.GlobalTimeWrappedHourly;
                 MethodInfo dibujar = typeof(DestelloAethon).GetMethod("Dibujar", BindingFlags.Public | BindingFlags.Static);
@@ -515,19 +515,19 @@ namespace AethonArnes
                     ParameterInfo[] ps = dibujar.GetParameters();
                     object[] args = new object[ps.Length];
                     for (int i = 0; i < ps.Length; i++)
-                        args[i] = ps[i].ParameterType == typeof(Vector2) ? p.Center : ps[i].ParameterType == typeof(Vector2[]) ? global::AethonMod.Content.Mounts.AndarEstelarMount.Rastro : ps[i].Name == "t" ? tiempo : Convert.ChangeType(1, ps[i].ParameterType);
+                        args[i] = ps[i].ParameterType == typeof(Vector2) ? p.Center : ps[i].ParameterType == typeof(Vector2[]) ? global::AethonMod.Content.Mounts.MonturaAndarEstelar.Rastro : ps[i].Name == "t" ? tiempo : Convert.ChangeType(1, ps[i].ParameterType);
                     VFXCore.Begin(); dibujar.Invoke(null, args); quadsDestello = VFXCore.QuadCount; VFXCore.FlushAdditive(null, false);
                 }
                 int[] quads = new int[4];
                 for (int tier = 1; tier <= 3; tier++)
                 {
                     VFXCore.Begin();
-                    SigiloLib.SistemaAnillos(p.Center, radio, tiempo, p.whoAmI * 7 + 5, tier, 0f, 0f, 0.80f);
+                    LibreriaDeSigilos.SistemaAnillos(p.Center, radio, tiempo, p.whoAmI * 7 + 5, tier, 0f, 0f, 0.80f);
                     quads[tier] = VFXCore.QuadCount;
                     VFXCore.FlushAdditive(null, false);
                 }
                 float a0 = radio * 1.62f, a1 = radio * 2.06f;
-                Registrar("v6.217 · LOS ANILLOS: RadioDelSistema()=" + radio.ToString("0.000") + " px (0,46 × 540 × 0,22) · el destello solo=" + quadsDestello + " quads · SigiloLib.SistemaAnillos con tier 1/2/3=" + quads[1] + "/" + quads[2] + "/" + quads[3] + " quads · anillo 1: semieje " + a0.ToString("0.0") + "×" + (a0 * 0.34f).ToString("0.0") + " px, inclinación −0,55 rad, giro +0,26 rad/s, 6 runas · anillo 2: " + a1.ToString("0.0") + "×" + (a1 * 0.41f).ToString("0.0") + " px, −0,35 rad, −0,305 rad/s, 8 runas");
+                Registrar("v6.217 · LOS ANILLOS: RadioDelSistema()=" + radio.ToString("0.000") + " px (0,46 × 540 × 0,22) · el destello solo=" + quadsDestello + " quads · LibreriaDeSigilos.SistemaAnillos con tier 1/2/3=" + quads[1] + "/" + quads[2] + "/" + quads[3] + " quads · anillo 1: semieje " + a0.ToString("0.0") + "×" + (a0 * 0.34f).ToString("0.0") + " px, inclinación −0,55 rad, giro +0,26 rad/s, 6 runas · anillo 2: " + a1.ToString("0.0") + "×" + (a1 * 0.41f).ToString("0.0") + " px, −0,35 rad, −0,305 rad/s, 8 runas");
                 if (!(quads[1] > 0 && quads[2] > quads[1] && quads[3] > quads[2])) FalloSonda(S217, "el sistema de anillos no dibuja dos anillos en el tier 2: " + quads[1] + "/" + quads[2] + "/" + quads[3]);
                 if (Math.Abs(radio - 54.648f) > 0.01f) FalloSonda(S217, "el radio del sistema no es el de la montura: " + radio);
             }
@@ -539,7 +539,7 @@ namespace AethonArnes
         {
             try
             {
-                global::AethonMod.Content.Mounts.AndarEstelarMount montura = new List<global::AethonMod.Content.Mounts.AndarEstelarMount>(ModContent.GetContent<global::AethonMod.Content.Mounts.AndarEstelarMount>())[0];
+                global::AethonMod.Content.Mounts.MonturaAndarEstelar montura = new List<global::AethonMod.Content.Mounts.MonturaAndarEstelar>(ModContent.GetContent<global::AethonMod.Content.Mounts.MonturaAndarEstelar>())[0];
                 var g = Terraria.GameInput.PlayerInput.Triggers.Current;
                 bool der = toque.Contains("Right"), izq = toque.Contains("Left"), arr = toque.Contains("Up");
                 bool servidor = Main.dedServ; int mi = Main.myPlayer;
@@ -569,7 +569,7 @@ namespace AethonArnes
         internal static void LosOjosDelMuñeco(Projectile pr)
         {
             if (_modo != "mbanco" || !_preparado || pr.owner != 0) return;
-            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             int n = 0;
             for (int i = 0; i < Main.maxProjectiles; i++) { Projectile q = Main.projectile[i]; if (q != null && q.active && q.type == tipo && q.owner == 0) n++; }
             // EL RELOJ PRESTADO vive AHORA en el gancho PreAI (AntesDeLaIaDelOjo):
@@ -584,7 +584,7 @@ namespace AethonArnes
 
         private static void VentanaDeOjos(Player p)
         {
-            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             List<Projectile> ojos = new();
             for (int i = 0; i < Main.maxProjectiles; i++) { Projectile pr = Main.projectile[i]; if (pr != null && pr.active && pr.type == tipoOjo && pr.owner == p.whoAmI) ojos.Add(pr); }
             int n = ojos.Count;
@@ -637,7 +637,7 @@ namespace AethonArnes
                 p.statLifeMax = p.statLifeMax2 = 1000000; p.statLife = 1000000;
                 p.statManaMax = p.statManaMax2 = 400; p.statMana = 400;
                 p.Center = _centro - new Vector2(0f, 560f); p.velocity = Vector2.Zero; p.fallStart = (int)(p.position.Y / 16f);
-                p.mount.SetMount(ModContent.MountType<global::AethonMod.Content.Mounts.AndarEstelarMount>(), p);
+                p.mount.SetMount(ModContent.MountType<global::AethonMod.Content.Mounts.MonturaAndarEstelar>(), p);
                 _mbY = p.position.Y; _mbXAntes = p.Center.X;
                 Registrar("MBANCO v6.217: el muñeco se monta a 560 px de altura · montado=" + p.mount.Active + " · el arnés le fija la Y y deja el eje X al juego");
                 return;
@@ -648,7 +648,7 @@ namespace AethonArnes
             float dx = p.Center.X - _mbXAntes; _mbXAntes = p.Center.X;
             if (Math.Abs(p.Center.X - _centro.X) > 1500f) { p.position.X = _centro.X - p.width / 2f; p.velocity.X = 0f; dx = 0f; _mbXAntes = p.Center.X; _mbTele++; }
             for (int i = 0; i < Main.maxNPCs; i++) { NPC n = Main.npc[i]; if (n != null && n.active && !n.friendly && !n.townNPC && Vector2.DistanceSquared(n.Center, p.Center) < 810000f) n.active = false; }
-            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             if (t == 60)
             {
                 for (int i = 0; i < 6; i++)
@@ -667,20 +667,20 @@ namespace AethonArnes
             if (t == 116) { Mana217(p, 200); LlamarAlGancho217(p, "LeftUp"); _mbManaTrasDiagonal = p.statMana; }
             if (t == 108)
             {
-                Vector2 r = global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo;
-                Registrar("v6.217 · EL DASH por el doble-toque de D (los gatillos del teclado del propio mod, t=100 y t=108): VueloDash=" + global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash + " · maná=" + p.statMana + " (de 400) · rumbo=(" + r.X.ToString("0.00") + ", " + r.Y.ToString("0.00") + ")");
-                if (!global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash || p.statMana != 200 || r.X < 0.99f) FalloSonda(S217, "el doble-toque no activó la embestida o el pago no es 200 (maná " + p.statMana + ")");
+                Vector2 r = global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashRumbo;
+                Registrar("v6.217 · EL DASH por el doble-toque de D (los gatillos del teclado del propio mod, t=100 y t=108): VueloDash=" + global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash + " · maná=" + p.statMana + " (de 400) · rumbo=(" + r.X.ToString("0.00") + ", " + r.Y.ToString("0.00") + ")");
+                if (!global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash || p.statMana != 200 || r.X < 0.99f) FalloSonda(S217, "el doble-toque no activó la embestida o el pago no es 200 (maná " + p.statMana + ")");
             }
             if (t == 112)
             {
-                Vector2 r = global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo;
+                Vector2 r = global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashRumbo;
                 Registrar("v6.217 · DURANTE la embestida se pulsa A (t=112): el rumbo pasa a (" + r.X.ToString("0.00") + ", " + r.Y.ToString("0.00") + ")");
                 if (r.X > -0.99f) FalloSonda(S217, "la embestida bloquea el mando: sigue el rumbo viejo tras pulsar la otra dirección");
                 if (_mbManaTrasGirar != 200) FalloSonda(S217, "girar la embestida volvió a cobrar maná: " + _mbManaTrasGirar);
             }
             if (t == 116)
             {
-                Vector2 r = global::AethonMod.Content.Mounts.AndarEstelarMount.DashRumbo;
+                Vector2 r = global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashRumbo;
                 Registrar("v6.217 · DURANTE la embestida se pulsa A+W (t=116): el rumbo pasa a (" + r.X.ToString("0.00") + ", " + r.Y.ToString("0.00") + ")");
                 if (Math.Abs(r.X + 0.707f) > 0.06f || Math.Abs(r.Y + 0.707f) > 0.06f) FalloSonda(S217, "la embestida no acepta la diagonal");
                 if (_mbManaTrasDiagonal != 200) FalloSonda(S217, "la diagonal de la embestida volvió a cobrar maná: " + _mbManaTrasDiagonal);
@@ -692,19 +692,19 @@ namespace AethonArnes
             if (t >= 211 && t <= 219) { _mbDer += dx; if (dx <= 10.5f) _mbXMal++; }
             if (t == 160)
             {
-                bool sigue = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash || global::AethonMod.Content.Mounts.AndarEstelarMount.DashCorto > 0;
+                bool sigue = global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash || global::AethonMod.Content.Mounts.MonturaAndarEstelar.DashCorto > 0;
                 Registrar("v6.217 · a t=160 (52 t tras nacer): la embestida ya terminó sola=" + !sigue + " · maná=" + p.statMana);
                 if (sigue) FalloSonda(S217, "la embestida no termina sola");
             }
             if (t == 208)
             {
-                bool activa = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash;
+                bool activa = global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash;
                 Registrar("v6.217 · LA REACTIVACIÓN (doble-toque D en t=200 y t=208, maná puesto a 400 justo antes de cada toque): VueloDash=" + activa + " · maná=" + p.statMana);
                 if (!activa || p.statMana != 200) FalloSonda(S217, "la embestida no se puede reactivar tras terminar (maná " + p.statMana + ")");
             }
             if (t == 245)
             {
-                bool sigue = global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash;
+                bool sigue = global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash;
                 Registrar("v6.217 · a t=245 la segunda embestida terminó sola=" + !sigue + " · maná=" + p.statMana);
                 if (sigue) FalloSonda(S217, "la segunda embestida no termina sola");
             }
@@ -740,11 +740,11 @@ namespace AethonArnes
             int quemadura = ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>();
             int anclaTipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.AuraJuicio2Ancla>();
             p.active = true; p.dead = false;
-            if (t == 45) p.armor[3] = new Item(ModContent.ItemType<global::AethonMod.Content.Items.Accessories.AuraDeJuicio2Item>());
+            if (t == 45) p.armor[3] = new Item(ModContent.ItemType<global::AethonMod.Content.Items.Accessories.AuraDeJuicio2>());
             p.Center = _centro; p.velocity = Vector2.Zero;
             if (t <= 59) return;
-            string[] nombres = { "Aethon Sellado", "Aethon Recuerdo (AethonBoss)", "Aethon Recuerdo (Oscuro)", "El Recuerdo Completo", "el testigo (limo azul)" };
-            int[] tipos = { ModContent.NPCType<AethonSellado>(), ModContent.NPCType<AethonBoss>(), ModContent.NPCType<AethonBossOscuro>(), ModContent.NPCType<AethonBossFusionado>(), NPCID.BlueSlime };
+            string[] nombres = { "Aethon Sellado", "Aethon Recuerdo (AethonRecuerdo)", "Aethon Recuerdo (Oscuro)", "El Recuerdo Completo", "el testigo (limo azul)" };
+            int[] tipos = { ModContent.NPCType<AethonSellado>(), ModContent.NPCType<AethonRecuerdo>(), ModContent.NPCType<AethonRecuerdoOscuro>(), ModContent.NPCType<AethonRecuerdoCompleto>(), NPCID.BlueSlime };
             Vector2[] sitio = { new Vector2(150f, -220f), new Vector2(-170f, -260f), new Vector2(-60f, -330f), new Vector2(60f, -330f), new Vector2(130f, -30f) };
             if (t == 60)
             {

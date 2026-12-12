@@ -15,11 +15,11 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //
     //  Cada proyectil de este archivo ES la traducción C# del código de
     //  su imagen: la SIMULACIÓN vive aquí (la CARNE — el render — vive
-    //  en CodigosLib, la librería de los códigos vivos).
+    //  en LibreriaDeCodigos, la librería de los códigos vivos).
     // ======================================================================
 
     /// <summary>
-    /// DanzaOrbesProjectile — LA DANZA DE LOS ORBES (v6.36 — IMAGEN 1).
+    /// DanzaOrbesProyectil — LA DANZA DE LOS ORBES (v6.36 — IMAGEN 1).
     ///
     /// LA RECREACIÓN EXACTA DEL follow() DE LA IMAGEN 1:
     /// <code>
@@ -51,7 +51,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// su propia deriva angular. TODO orbe quema al que toca (sol ×1.0,
     /// planetas ×0.7, lunas ×0.5 — cada 10 ticks). Un sistema a la vez.
     /// </summary>
-    public class DanzaOrbesProjectile : ModProjectile
+    public class DanzaOrbesProyectil : ModProjectile
     {
         private const int Vida = 720;
 
@@ -120,7 +120,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // this.relAngle = this.absAngle - this.parent.absAngle;
             nodo.RelAngle = nodo.AbsAngle - nodos[p].AbsAngle;
 
-            // this.updateRelative(false, true);  → vive en CodigosLib
+            // this.updateRelative(false, true);  → vive en LibreriaDeCodigos
             // (la estela tangencial perpendicular al radio — el sprite
             // transform de la demo hecho luz).
 
@@ -276,7 +276,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         {
             if (Main.dedServ) return false;
 
-            // Los buffers paralelos del contrato de CodigosLib (cero GC).
+            // Los buffers paralelos del contrato de LibreriaDeCodigos (cero GC).
             for (int i = 0; i < _nodos.Length; i++)
             {
                 _pos[i] = _nodos[i].Pos;
@@ -292,7 +292,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
             try
             {
-                CodigosLib.DanzaOrbes(_pos, _radioScr, _angScr, _tipoScr, _padreScr,
+                LibreriaDeCodigos.DanzaOrbes(_pos, _radioScr, _angScr, _tipoScr, _padreScr,
                     _nodos.Length, Main.GlobalTimeWrappedHourly, Seed, AlphaDeVida());
             }
             catch
@@ -326,7 +326,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
         private int Seed { get; set; }
 
-        // --- Los buffers paralelos del render (el contrato de CodigosLib;
+        // --- Los buffers paralelos del render (el contrato de LibreriaDeCodigos;
         //     los tipos y padres del árbol son constantes de nacimiento). ---
         private readonly Vector2[] _pos = new Vector2[7];
         private readonly float[] _radioScr = new float[7];
@@ -336,7 +336,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// LenteAbismoProjectile — LA LENTE DEL ABISMO (v6.36 — IMAGEN 2).
+    /// LenteAbismoProyectil — LA LENTE DEL ABISMO (v6.36 — IMAGEN 2).
     ///
     /// LA RECREACIÓN DEL animate() DEL AGUJERO NEGRO DE LA IMAGEN 2:
     /// <code>
@@ -355,7 +355,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   }
     /// </code>
     /// El uTime que alimentaba los tres materiales ES el reloj que hace
-    /// vivir TODO el render (CodigosLib.OjoAbismo); el
+    /// vivir TODO el render (LibreriaDeCodigos.OjoAbismo); el
     /// blackHoleScreenPos proyectado a pantalla que alimentaba la
     /// lensingPass ES GravLensRegistrada cada tick con la posición
     /// mundial→pantalla del vórtice (la lente de pantalla de la casa);
@@ -369,7 +369,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// 90 ticks LA LENTE ENFOCA: la luz doblada Muerde al enemigo más
     /// cercano (×0.6).
     /// </summary>
-    public class LenteAbismoProjectile : ModProjectile
+    public class LenteAbismoProyectil : ModProjectile
     {
         private const int Apertura = 24;
         private const int Cierre = 36;
@@ -430,7 +430,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             //     del agujero proyectado a coordenadas de pantalla — la
             //     lente de la casa, re-registrada cada tick (el patrón del
             //     portal estable). Fuerza 0.62: LA MÁS FUERTE del arsenal. ===
-            GravLens.Registrar(Projectile.Center, Radio * 2.4f, FuerzaLente, 0.10f);
+            LenteGravitatoria.Registrar(Projectile.Center, Radio * 2.4f, FuerzaLente, 0.10f);
 
             // v6.50 — el devorar y la mordida de la lente van por GolpeMotor
             // (el cauce del motor: crítica real, varianza, on-hit y sync MP
@@ -500,7 +500,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 // EL OJO (los tres materiales de la demo esclavos del uTime).
-                CodigosLib.OjoAbismo(Projectile.Center, Radio, Progress(),
+                LibreriaDeCodigos.OjoAbismo(Projectile.Center, Radio, Progress(),
                     Main.GlobalTimeWrappedHourly, Seed);
 
                 // LAS MORDIDAS VIVAS (la lente enfocando — 10 ticks de destello).
@@ -520,7 +520,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         if (vida <= 0) { _mordidas.RemoveAt(i); continue; }
                         _mordidas[i] = (target, vida - 1);
                         float t = vida / 10f;
-                        StormLib.SparkBurst(Main.spriteBatch,
+                        LibreriaDeTormentas.SparkBurst(Main.spriteBatch,
                             target - Main.screenPosition, new Color(255, 150, 240),
                             26f, 4, Seed + 61 + i, 1f - t, 30f);
                     }
@@ -561,7 +561,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// SolVivoProjectile — EL SOL VIVO (v6.36 — IMAGEN 3).
+    /// SolVivoProyectil — EL SOL VIVO (v6.36 — IMAGEN 3).
     ///
     /// LA RECREACIÓN DEL animate() DEL SOL DE LA IMAGEN 3:
     /// <code>
@@ -584,7 +584,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   }
     /// </code>
     /// EL PULSO EXACTO (0.5 + 0.5·sin(time·2.15)) y EL BLOOM EXACTO
-    /// (0.8 + 0.4·pulse) laten AQUÍ: en el render (CodigosLib.SolVivo)
+    /// (0.8 + 0.4·pulse) laten AQUÍ: en el render (LibreriaDeCodigos.SolVivo)
     /// Y en la LUZ del mundo — la MISMA fórmula, el mismo reloj. Los
     /// seis materiales (star/shell/disk/ember/ring/prominence) son las
     /// seis capas del compositor de la casa; el coreGroup girando a
@@ -596,7 +596,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// cada 45 ticks las PROMINENCIAS azotan a los 2 enemigos más
     /// cercanos (×0.85).
     /// </summary>
-    public class SolVivoProjectile : ModProjectile
+    public class SolVivoProyectil : ModProjectile
     {
         private const int Apertura = 20;
         private const int Cierre = 30;
@@ -651,7 +651,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
             // === LA LUZ CON EL BLOOM EXACTO DE LA DEMO:
             //     bloomPass.strength = 0.8 + 0.4 * pulse → 0.8..1.2. ===
-            float pulse = 0.5f + 0.5f * MathF.Sin(time * CodigosLib.FrecuenciaPulso);
+            float pulse = 0.5f + 0.5f * MathF.Sin(time * LibreriaDeCodigos.FrecuenciaPulso);
             float bloom = 0.8f + 0.4f * pulse;
             Lighting.AddLight(Projectile.Center,
                 0.55f * bloom, 0.33f * bloom, 0.11f * bloom);
@@ -676,7 +676,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 // === EL LATIDO DEL PICO: cuando el pulso de la demo
                 //     corona (cos cruza cero bajando), el sol LATE — una
                 //     ola quema a 170 px. ===
-                float c = MathF.Cos(time * CodigosLib.FrecuenciaPulso);
+                float c = MathF.Cos(time * LibreriaDeCodigos.FrecuenciaPulso);
                 if (_prevCos > 0f && c <= 0f)
                 {
                     int dmg = Math.Max(1, (int)(Projectile.damage * DañoLatido));
@@ -735,7 +735,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float alpha = Progress();
 
                 // EL SOL (los seis materiales de la demo, el pulso exacto).
-                CodigosLib.SolVivo(Projectile.Center, RadioNucleo,
+                LibreriaDeCodigos.SolVivo(Projectile.Center, RadioNucleo,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
 
                 // LAS LENGUAS VIVAS (las prominencias que acaban de azotar —
@@ -765,8 +765,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
                         Vector2 basePos = Projectile.Center - Main.screenPosition +
                             dir * (RadioNucleo * 0.85f);
-                        PyraLib.Tongue(Main.spriteBatch, basePos, dist * 0.85f,
-                            RadioNucleo * 0.22f, PyraPalettes.SolarFire, 0.80f,
+                        LibreriaDePyra.Tongue(Main.spriteBatch, basePos, dist * 0.85f,
+                            RadioNucleo * 0.22f, PaletasDePyra.SolarFire, 0.80f,
                             Seed + 90 + i, Main.GlobalTimeWrappedHourly,
                             0.90f * t, rot: dir.ToRotation() + MathHelper.PiOver2);
                     }
@@ -808,7 +808,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// SierpeEstelarProjectile — LA SIERPE ESTELAR (v6.36 — IMAGEN 4).
+    /// SierpeEstelarProyectil — LA SIERPE ESTELAR (v6.36 — IMAGEN 4).
     ///
     /// LA RECREACIÓN DE LOS elems DE LA IMAGEN 4:
     /// <code>
@@ -839,7 +839,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// que toca y la espina quema a su paso (×0.4 cada 8 ticks). Una
     /// sierpe a la vez.
     /// </summary>
-    public class SierpeEstelarProjectile : ModProjectile
+    public class SierpeEstelarProyectil : ModProjectile
     {
         /// <summary>El N de la demo: 16 segmentos.</summary>
         private const int N = 16;
@@ -1031,7 +1031,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 if (_age < Funda) alpha = _age / (float)Funda;
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
-                CodigosLib.SierpeEstelar(_segmentos, _angulos, N,
+                LibreriaDeCodigos.SierpeEstelar(_segmentos, _angulos, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch

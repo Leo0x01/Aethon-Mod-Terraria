@@ -28,7 +28,7 @@ namespace AethonMod.Content.Items.Altar
     //  v6.186 — LA ÚNICA FUENTE (la letra: «lo volvamos solo la consecuencia
     //  de consagrar un Tomo de hechizos: si el jugador pone un Tomo de
     //  hechizos en el altar y lo consagra entonces saldrá el libro
-    //  consagrado»): el ALTAR (AltarOfrendasUI.ConsagrarElTomo) transforma el
+    //  consagrado»): el ALTAR (IUAltarDeOfrendas.ConsagrarElTomo) transforma el
     //  Tomo de Hechizos (531) en este libro. TODO lo demás murió — los jefes
     //  (50 % de la v6.185, la Muralla de la v6.86), la carta de las
     //  criaturas, los cofres, los libros de la mazmorra y la víspera del 19.
@@ -39,7 +39,7 @@ namespace AethonMod.Content.Items.Altar
     //  sobre el libro consagrado, actualmente como ahora hay que fabricarlo,
     //  la restriccion sobre el es innecesaria, por lo tanto se debe poder
     //  fabricar siempre que se dese»). La «fabricación» del libro es
-    //  CONSAGRAR UN TOMO en el altar (AltarOfrendasUI.ConsagrarElTomo): sus
+    //  CONSAGRAR UN TOMO en el altar (IUAltarDeOfrendas.ConsagrarElTomo): sus
     //  dos puertas — «ya llevas uno» y «ya lo consumiste» — y el rebote del
     //  OnPickup murieron. El libro se consagra SIEMPRE que se quiera (el
     //  coste de esencias del Tomo queda tal cual); el grimorio solo se come
@@ -93,7 +93,7 @@ namespace AethonMod.Content.Items.Altar
                 //     que se dese»): el libro ya NO rebota — ni a quien lleva uno
                 //     (v6.91), ni a quien ya devoró el suyo (v6.185). El altar lo
                 //     fabrica sin límite y este pickup lo recoge SIEMPRE.
-                var cazador = player.GetModPlayer<Players.CazaJefesPlayer>();
+                var cazador = player.GetModPlayer<Players.JugadorCazaJefes>();
                 if (cazador != null) cazador.LibroRecibido = true;
                 RecibidoPor = player.name;
 

@@ -28,9 +28,9 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //     completo, el uso refresca los iconos y lo anuncia.
     //   · LA POSICIÓN CORRECTA — la formación se ordena SOLA (la casa):
     //     los ojos cierran su círculo alrededor del espíritu del libro
-    //     (SlotDeFormacion del OjoEternoMinion) y las CINCO DAGAS viven
+    //     (SlotDeFormacion del SirvienteDeOjoEterno) y las CINCO DAGAS viven
     //     en su ANILLO ÍNTIMO de radio 32 (SlotDelAnillo del
-    //     DagaEternaMinion — la guardia del portador, dentro de la
+    //     SirvienteDeDagaEterna — la guardia del portador, dentro de la
     //     corona de ojos).
     //   · EL DAÑO DEL GRIMORIO — la ley v6.51 viva: DanoOjosDelEterno
     //     (su base, el nivel del libro, el despertar — sin armadura ni
@@ -70,7 +70,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
             // PROPIO escuadrón (el primer ojo), y Shoot devuelve false:
             // NADA de vanilla vuela, todo nace del Shoot nuestro.
             Item.shoot = ModContent.ProjectileType<
-                global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             Item.shootSpeed = 10f;
             // v6.129 — NO ES ARMA DE INVOCADOR (la letra: «haz que esta
             // arma no sea de invocador asi no se ven afectado los
@@ -92,8 +92,8 @@ namespace AethonMod.Content.Weapons.Investigaciones
             Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
             // === SU PROPIO CONTADOR (PLANO — 11 ojos + 5 dagas) ===
-            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
-            int tipoDaga = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.DagaEternaMinion>();
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
+            int tipoDaga = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeDagaEterna>();
 
             int ojosVivos = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -102,14 +102,14 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 if (p != null && p.active && p.owner == player.whoAmI && p.type == tipoOjo)
                     ojosVivos++;
             }
-            int dagasVivas = global::AethonMod.Content.Projectiles.DagaEternaMinion.DagasVivas(player);
+            int dagasVivas = global::AethonMod.Content.Projectiles.SirvienteDeDagaEterna.DagasVivas(player);
 
             // EL NIVEL DEL LIBRO (el daño del escuadrón sigue al grimorio
             // — la ley v6.51: su base, su nivel, su despertar; el nivel
             // público lee el libro en la mano o la barra rápida).
-            int level = player.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>().NivelGrimorioPublico;
+            int level = player.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>().NivelGrimorioPublico;
             if (level < 1) level = 1;
-            int danoEscuadron = WeaponScaling.DanoOjosDelEterno(Item.damage, level, player);
+            int danoEscuadron = EscalaDeArmas.DanoOjosDelEterno(Item.damage, level, player);
 
             // === LO QUE FALTA — todo a la vez (la letra: «invoca los 11
             //     ojos Y a la vez las 5 dagas simultáneamente») ===
@@ -126,9 +126,9 @@ namespace AethonMod.Content.Weapons.Investigaciones
 
             // LAS DAGAS que faltan (la PRIMERA que falte de cada tipo — la
             // secuencia de las cuchillas: el set se mantiene COMPLETO)
-            for (int k = 0; k < global::AethonMod.Content.Projectiles.DagaEternaMinion.TiposMax; k++)
+            for (int k = 0; k < global::AethonMod.Content.Projectiles.SirvienteDeDagaEterna.TiposMax; k++)
             {
-                if (global::AethonMod.Content.Projectiles.DagaEternaMinion.ViveTipo(player, k))
+                if (global::AethonMod.Content.Projectiles.SirvienteDeDagaEterna.ViveTipo(player, k))
                     continue;
                 // LA POSICIÓN CORRECTA: nace sobre el portador — su
                 // corona (la tiara sobre los ojos) se ordena sola.
@@ -138,15 +138,15 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 // corona ENTERA cubierta, nadie apilado).
                 Projectile.NewProjectile(source, player.Center - Vector2.UnitY * 30f,
                     Vector2.Zero, tipoDaga, danoEscuadron, knockback, player.whoAmI,
-                    k, k / (float)global::AethonMod.Content.Projectiles.DagaEternaMinion.TiposMax * MathHelper.TwoPi - MathHelper.PiOver2, level);
+                    k, k / (float)global::AethonMod.Content.Projectiles.SirvienteDeDagaEterna.TiposMax * MathHelper.TwoPi - MathHelper.PiOver2, level);
                 tiposNacidos.Add(k);
             }
             int dagasNuevas = tiposNacidos.Count;
 
             // LOS ICONOS DEL ESCUADRÓN (el sostén de la casa: el reloj
             // nunca expira mientras el icono viva)
-            player.AddBuff(ModContent.BuffType<global::AethonMod.Content.Buffs.OjoEternoBuff>(), 18000);
-            player.AddBuff(ModContent.BuffType<global::AethonMod.Content.Buffs.DagaEternaBuff>(), 18000);
+            player.AddBuff(ModContent.BuffType<global::AethonMod.Content.Buffs.EstadoOjoEterno>(), 18000);
+            player.AddBuff(ModContent.BuffType<global::AethonMod.Content.Buffs.EstadoDagaEterna>(), 18000);
 
             if (Main.myPlayer == player.whoAmI)
             {
@@ -184,14 +184,14 @@ namespace AethonMod.Content.Weapons.Investigaciones
             // ahora la línea es del CETRO)
             Player portador = Main.LocalPlayer;
             int ojosVivos = 0;
-            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+            int tipoOjo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
                 if (p != null && p.active && p.type == tipoOjo &&
                     p.owner == portador.whoAmI) ojosVivos++;
             }
-            int dagasVivas = global::AethonMod.Content.Projectiles.DagaEternaMinion.DagasVivas(portador);
+            int dagasVivas = global::AethonMod.Content.Projectiles.SirvienteDeDagaEterna.DagasVivas(portador);
 
             tooltips.Add(new TooltipLine(Mod, "SectionEscuadron", "[c/BE78FD:═══ EL ESCUADRÓN DEL CETRO ═══]"));
             tooltips.Add(new TooltipLine(Mod, "EscuadronCuenta",

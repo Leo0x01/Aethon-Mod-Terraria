@@ -28,10 +28,10 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //  QUE CAZA, LA LÍNEA DE LECTURA y EL MARCAPÁGINAS murieron (sus
     //  cinco proyectiles y sus cinco iconos). EL EQUINOCCIO BINARIO
     //  vive RE-HECHO: dispara la MISMA PAREJA 931 de El Equinoccio
-    //  (el dorado con su sol · el violeta con su eclipse — EmperatrizFX
+    //  (el dorado con su sol · el violeta con su eclipse — EfectoEmperatriz
     //  con las marcas binarias 9211/9212) — de día el dorado estalla
     //  en MINI ECLIPSE en área; de noche el violeta PERFORA 4 y DRENA
-    //  vida (ver DignosWeapons + EmperatrizFX).
+    //  vida (ver DignosWeapons + EfectoEmperatriz).
     //
     //  LAS TRES IDEAS NUEVAS (con TODAS las librerías de la casa):
     //    · EL ÍNDICE DEL GRIMORIO — el dedo de hueso que planta LA
@@ -93,7 +93,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     // ======================================================================
     //  v6.51.5 — EL TEATRO DE LOS DIGNOS: un solo proyectil cosmético
     //  con los modos de fuego que quedan VIVOS (el patrón
-    //  BrumaNacimientoFX: cada cable la suya, netImportant = false, sin
+    //  EfectoBrumaDeNacimiento: cada cable la suya, netImportant = false, sin
     //  daño). Los dignos lo invocan desde sus golpes.
     //
     //    ai[0] = MODO: 1 ONDA DE ECLIPSE (binario día) · 2 DRENO DE
@@ -102,9 +102,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //    las dos tapas y los dientes de garra).
     //    ai[1] = fuerza visual (0,7..1,4).
     // ======================================================================
-    public class DignosFXProjectile : ModProjectile
+    public class EfectoDeDignosProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetStaticDefaults() { Main.projFrames[Type] = 1; }
 
@@ -137,7 +137,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 };
                 Projectile fx = Projectile.NewProjectileDirect(
                     origen.GetSource_FromAI(), donde, Vector2.Zero,
-                    ModContent.ProjectileType<DignosFXProjectile>(),
+                    ModContent.ProjectileType<EfectoDeDignosProyectil>(),
                     0, 0f, Main.myPlayer, modo, fuerza);
                 fx.timeLeft = vida;
             }
@@ -174,7 +174,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     //  8 — EL CIERRE DEL CAPÍTULO: LAS DOS TAPAS (la de
                     //  arriba cae · la de abajo sube a su encuentro) con
                     //  sus LOMOS dorados… y al encontrarse, LOS NUEVE
-                    //  DIENTES DE GARRA (SombrasLib.Garra — la librería
+                    //  DIENTES DE GARRA (LibreriaDeSombras.Garra — la librería
                     //  de la casa) mordiendo el plano. El libro se cierra
                     //  de golpe y lo atrapado dentro ya está leído.
                     // ========================================================
@@ -242,7 +242,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                                 x, (arriba ? -1f : 1f) * (alto * 0.5f + 10f));
                             // LA MORIDA: los dientes CRECEN al cerrarse.
                             float largo = (34f + 26f * cierre) * fuerza;
-                            SombrasLib.Garra(baseG,
+                            LibreriaDeSombras.Garra(baseG,
                                 (arriba ? Vector2.UnitY : -Vector2.UnitY) *
                                 largo / 34f,
                                 largo, 0.92f * apagon,

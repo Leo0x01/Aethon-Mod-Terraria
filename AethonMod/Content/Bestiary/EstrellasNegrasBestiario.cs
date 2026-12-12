@@ -34,7 +34,7 @@ namespace AethonMod.Content.Bestiary
     //  OrderPriority máxima va PRIMERO dentro de su categoría — lo
     //  primero que lee la ficha es lo que el grimorio ES.
     // ======================================================================
-    public class EstrellasNegrasInfoElement : IBestiaryInfoElement,
+    public class ElementoDeInformacionDeEstrellasNegras : IBestiaryInfoElement,
         IProvideSearchFilterString, ICategorizedBestiaryInfoElement,
         IBestiaryPrioritizedElement
     {
@@ -69,9 +69,9 @@ namespace AethonMod.Content.Bestiary
                     Vector2 centro = new Vector2(dim.X + dim.Width * 0.5f, dim.Y + dim.Height * 0.5f);
 
                     Texture2D estrella = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/Star").Value;
+                        "AethonMod/Content/Effects/Procedural/Estrella").Value;
                     Texture2D glow = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                        "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
                     if (estrella == null || glow == null) return;
 
                     float t = Main.GlobalTimeWrappedHourly;
@@ -121,7 +121,7 @@ namespace AethonMod.Content.Bestiary
     }
 
     /// <summary>LA CASA (v6.193 · T8): el helper que pone EL FONDO DEL
-    /// MUNDO INTERIOR (FondoBestiarioInteriorElement) en cualquier
+    /// MUNDO INTERIOR (ElementoFondoBestiarioInterior) en cualquier
     /// entrada del bestiario del mod — un solo sitio, un solo criterio
     /// (idempotente) y la auditoría puede buscarlo.</summary>
     public static class FondoBestiarioInterior
@@ -132,8 +132,8 @@ namespace AethonMod.Content.Bestiary
             {
                 if (entry == null) return;
                 foreach (IBestiaryInfoElement e in entry.Info)
-                    if (e is FondoBestiarioInteriorElement) return;   // ya está
-                entry.Info.Add(new FondoBestiarioInteriorElement());
+                    if (e is ElementoFondoBestiarioInterior) return;   // ya está
+                entry.Info.Add(new ElementoFondoBestiarioInterior());
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("FondoBestiario", exRegistro); }

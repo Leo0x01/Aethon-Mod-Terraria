@@ -169,8 +169,8 @@ namespace AethonMod.Content.VFX
     // v6.56.4 hace el resto), CON EL COLOR DEL VACÍO de la casa (la rampa
     // del aura: 150,84,235 vivo · 122,78,188 hondo · 26,14,44 el fondo)
     // y CON SUS EFECTOS: el anillo de runas del vacío en las puntas
-    // (Runas=2, las de OrbitaLib en violeta) + LAS MIGAS DEL VACÍO (las
-    // motas que caen de las alas — viven en AlasAuroraHalo.AI).
+    // (Runas=2, las de LibreriaDeOrbitas en violeta) + LAS MIGAS DEL VACÍO (las
+    // motas que caen de las alas — viven en AureolaAlasAurora.AI).
     public static class AlasCatalogo
     {
         public const byte Solares = 1;

@@ -42,19 +42,19 @@ namespace AethonMod.Content.Globals
     ///   0.16+0.02k, techo 10+0.5k); los JEFES ya no son sagrados:
     ///   re-objetivo cada 20 ticks, los que surcan tiles HOMING hacia la
     ///   presa y los embistes (el lunge de la furia), y TODOS disparan
-    ///   sus DIENTES (AtaqueOleadaProjectile — los ataques nuevos de
+    ///   sus DIENTES (AtaqueOleadaProyectil — los ataques nuevos de
     ///   librería) con cadencia que crece con la oleada.
-    /// - EL AURA (AuraLib, la octava librería): capa trasera ANTES del
+    /// - EL AURA (LibreriaDeAuras, la octava librería): capa trasera ANTES del
     ///   cuerpo (PreDraw) y el VELO frontal al 6% DESPUÉS (PostDraw) —
     ///   gris-blanca, en la 10 gris-negra con bordes rojo oscuro y en la
     ///   ESPECIAL el JUICIO (negra, rojo intenso, chispas carmesí).
     ///   Las partículas corren por Actualizar (AI, no render).
-    /// - LA XP DE LA OLEADA: GlobalNPCXP multiplica el cobro por
+    /// - LA XP DE LA OLEADA: GlobalNPCDeExperiencia multiplica el cobro por
     ///   MultiplicadorXP() — oleada k paga ×(k+1), la ESPECIAL ×15.
     /// - EL PAGO EN METALES (v6.48): cada monstruo muerto suelta k
     ///   MONEDAS DE ORO y cada jefe de oleada k MONEDAS DE PLATINO (la
     ///   especial: 15) — la furia del libro paga lo que come. Los jefes
-    ///   además dejan caer SU ESENCIA (EsenciaDeJefeItem — un nivel
+    ///   además dejan caer SU ESENCIA (EsenciaDeJefe — un nivel
     ///   completo para el libro).
     ///
     /// PROPAGACIÓN: los segmentos que los jefes-gusano y sus sirvientes
@@ -65,7 +65,7 @@ namespace AethonMod.Content.Globals
     /// una oleada — el hambre del libro es contagiosa, y paga más XP Y
     /// más peligro: el sello es el sello.)
     ///
-    /// LOTES (el contrato de la casa en PreDraw/PostDraw): AuraLib vuelca
+    /// LOTES (el contrato de la casa en PreDraw/PostDraw): LibreriaDeAuras vuelca
     /// su lote aditivo cerrando el activo; aquí se REABRE el lote del
     /// sprite de vanilla justo después (Deferred/AlphaBlend/LinearClamp
     /// con la matriz del mundo — el estado del dibujado de NPCs).
@@ -576,7 +576,7 @@ namespace AethonMod.Content.Globals
         }
 
         /// <summary>
-        /// EL MULTIPLICADOR DE XP (lo lee GlobalNPCXP): ×(oleada+nivel) — la
+        /// EL MULTIPLICADOR DE XP (lo lee GlobalNPCDeExperiencia): ×(oleada+nivel) — la
         /// 1 de nivel 1 paga ×2, la 5 de nivel 5 ×10; la ESPECIAL ×15.
         /// </summary>
         public int MultiplicadorXP => EsEspecial ? 15 : Oleada + Math.Max(1, Nivel);
@@ -1230,7 +1230,7 @@ namespace AethonMod.Content.Globals
         ///   que surcan tiles HOMING suave (la furia los pega a la
         ///   presa) + EL EMBITE (lunge periódico que crece con la
         ///   oleada); y TODOS escupen SUS DIENTES — los ataques nuevos
-        ///   de librería (AtaqueOleadaProjectile) con cadencia
+        ///   de librería (AtaqueOleadaProyectil) con cadencia
         ///   300−18k (tope 60; especial 50).
         ///
         /// Las PARTÍCULAS del aura corren aquí para todos (chusma Y
@@ -1303,7 +1303,7 @@ namespace AethonMod.Content.Globals
                 // v6.50.56 — CON CADA SALTO, DE VERDAD (la letra: «no esta
                 // usando el item Gel como proyectil tipo salpicadura con
                 // cada salto»): (a) las bolas YA ERAN INVISIBLES (el crash
-                // del dibujado del gel — AtaqueOleadaProjectile, curado
+                // del dibujado del gel — AtaqueOleadaProyectil, curado
                 // esta versión: dibujaban SIN lote abierto); (b) EL
                 // TELETRANSPORTE TAMBIÉN SALPICA (ai[1] 5→6→0 — el "salto"
                 // más firma del Rey); (c) solo la AUTORIDAD dispara (SP y
@@ -1337,7 +1337,7 @@ namespace AethonMod.Content.Globals
                 // las partículas del aura: SIEMPRE (también los jefes de
                 // la oleada visten chispas)
                 if (Aura != null)
-                    AuraLib.Actualizar(npc, Aura);
+                    LibreriaDeAuras.Actualizar(npc, Aura);
 
                 if (!EsDeOleada) return;
 
@@ -1842,9 +1842,9 @@ namespace AethonMod.Content.Globals
         private void LanzarBolaGel(NPC npc, Vector2 pos, Vector2 vel)
         {
             int idx = Projectile.NewProjectile(npc.GetSource_FromAI(), pos, vel,
-                ModContent.ProjectileType<Projectiles.Oleadas.AtaqueOleadaProjectile>(),
+                ModContent.ProjectileType<Projectiles.Oleadas.AtaqueOleadaProyectil>(),
                 DanoRacion, 2f, Main.myPlayer,
-                Projectiles.Oleadas.AtaqueOleadaProjectile.EstiloBolaGel, 0f, Main.rand.Next(9973));
+                Projectiles.Oleadas.AtaqueOleadaProyectil.EstiloBolaGel, 0f, Main.rand.Next(9973));
             if (idx < 0 || idx >= Main.maxProjectiles) return;
             Projectile p = Main.projectile[idx];
             if (p == null) return;
@@ -2009,7 +2009,7 @@ namespace AethonMod.Content.Globals
             //     LAS CALAVERAS, aiStyle 1: frena y VUELVE a acelerar)
             //     GIGANTE (escala ×2.1+), VELOZ (extraUpdates), BRILLANTE
             //     (luz 0.9) y con ESTELA DE FUEGO DORADO-VIOLETA (el
-            //     GlobalProjectile CalaveraPotenciadaFX la pinta) — en
+            //     GlobalProjectile EfectoCalaveraPotenciada la pinta) — en
             //     las TRES figuras de siempre que rotan por ración.
             int danoCala = Math.Max(1, (int)(DanoRacion * 1.35f));
             float escalaCala = Math.Min(2.8f, 2.1f + Oleada * 0.06f);
@@ -2059,7 +2059,7 @@ namespace AethonMod.Content.Globals
         /// t, 3 frames de animación) GIGANTE (×2.1+ con la oleada, hitbox
         /// honesta de 50×50), VELOZ (extraUpdates 1 — el doble de rápida),
         /// BRILLANTE (luz 0.9) y con estela de fuego DORADO-VIOLETA (la
-        /// pinta el GlobalProjectile CalaveraPotenciadaFX — solo las
+        /// pinta el GlobalProjectile EfectoCalaveraPotenciada — solo las
         /// hostiles: las del jugador quedan como siempre).
         /// </summary>
         private static void CalaveraPotenciada(NPC jefe, Vector2 pos, Vector2 vel,
@@ -2087,9 +2087,9 @@ namespace AethonMod.Content.Globals
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), pos, new Vector2(0f, 4f),
-                        ModContent.ProjectileType<Projectiles.Oleadas.AtaqueOleadaProjectile>(),
+                        ModContent.ProjectileType<Projectiles.Oleadas.AtaqueOleadaProyectil>(),
                         DanoRacion, 2f, Main.myPlayer,
-                        Projectiles.Oleadas.AtaqueOleadaProjectile.EstiloDeerclops, 0f,
+                        Projectiles.Oleadas.AtaqueOleadaProyectil.EstiloDeerclops, 0f,
                         Oleada * 11 + i);
                 }
             }
@@ -2223,7 +2223,7 @@ namespace AethonMod.Content.Globals
             // FaseMonstruos). Las piezas en cascada y los jefes NO pagan
             // puntos: los puntos son de la CHUSMA (el jefe cierra la
             // oleada — su muerte la cierra, no la empuja).
-            if (!EsJefeDeOleada && !Content.Systems.ShardLevelSystem.EsParteDeJefe(npc))
+            if (!EsJefeDeOleada && !Content.Systems.SistemaDeNivelDeFragmentos.EsParteDeJefe(npc))
                 GrimorioFuriaSistema.PuntoDeMuerte(1);
             // v6.50.10 — FIX: LAS PARTES EN CASCADA NO COBRAN. Los
             // segmentos de gusano heredan el sello por propagación
@@ -2231,7 +2231,7 @@ namespace AethonMod.Content.Globals
             // ~80 cuerpos del EoW soltando k monedas CADA UNO (800 de
             // oro por derrota en la oleada 10) — una derrota, UN cobro
             // (la cabeza es quien paga, como en la XP v6.46).
-            if (Content.Systems.ShardLevelSystem.EsParteDeJefe(npc)) return;
+            if (Content.Systems.SistemaDeNivelDeFragmentos.EsParteDeJefe(npc)) return;
             try
             {
                 // v6.50.59 — EL PAGO DEL NIVEL: el festín de nivel N paga
@@ -2251,7 +2251,7 @@ namespace AethonMod.Content.Globals
                     // MUERE, sustituida por la esencia corrupta: el
                     // propio grimorio llama a estas criaturas).
                     int tipoHusos = ModContent.ItemType
-                        <global::AethonMod.Content.Items.Altar.ItemCorrupto>();
+                        <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>();
                     Item.NewItem(src, npc.Center, tipoHusos, 10);
                 }
                 else
@@ -2269,7 +2269,7 @@ namespace AethonMod.Content.Globals
                     // NPCLoot_DropItems en Load).
                     if (Main.rand.Next(100) < 1)
                         Item.NewItem(src, npc.Center, ModContent.ItemType
-                            <global::AethonMod.Content.Items.Altar.ItemCorrupto>(), 1);
+                            <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>(), 1);
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OleadaNPC", exRegistro); }
@@ -2281,7 +2281,7 @@ namespace AethonMod.Content.Globals
 
         /// <summary>
         /// La CAPA TRASERA del aura: se dibuja ANTES del sprite del NPC —
-        /// el cuerpo TAPA el humo (la profundidad del look). AuraLib vuelca
+        /// el cuerpo TAPA el humo (la profundidad del look). LibreriaDeAuras vuelca
         /// su lote aditivo cerrando el activo; se REABRE el lote del sprite
         /// de vanilla SOLO si se cerró de verdad (el bool del contrato).
         /// </summary>
@@ -2290,12 +2290,12 @@ namespace AethonMod.Content.Globals
             if (Aura == null) return true;
             try
             {
-                if (AuraLib.DibujarNPC(npc, Aura, frontal: false))
-                    AuraLib.ReabrirLoteVanilla();
+                if (LibreriaDeAuras.DibujarNPC(npc, Aura, frontal: false))
+                    LibreriaDeAuras.ReabrirLoteVanilla();
             }
             catch
             {
-                try { AuraLib.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OleadaNPC", exRegistro); }
+                try { LibreriaDeAuras.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OleadaNPC", exRegistro); }
             }
             return true;
         }
@@ -2311,12 +2311,12 @@ namespace AethonMod.Content.Globals
             if (Aura == null) return;
             try
             {
-                if (AuraLib.DibujarNPC(npc, Aura, frontal: true))
-                    AuraLib.ReabrirLoteVanilla();
+                if (LibreriaDeAuras.DibujarNPC(npc, Aura, frontal: true))
+                    LibreriaDeAuras.ReabrirLoteVanilla();
             }
             catch
             {
-                try { AuraLib.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OleadaNPC", exRegistro); }
+                try { LibreriaDeAuras.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("OleadaNPC", exRegistro); }
             }
         }
     }

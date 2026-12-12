@@ -27,22 +27,22 @@ namespace AethonMod.Content.Projectiles.Definitivas
     //  LA v6.117 MURIERON (el libro partido por el lomo, el disco del
     //  vacío con su aro dorado — todo el andamiaje borrado). La
     //  devoración del portador ES AHORA LA MISMA PELÍCULA DEL FESTÍN DE
-    //  `PrimeraCenaProjectile` — la letra exacta del calco:
+    //  `PrimeraCenaProyectil` — la letra exacta del calco:
     //   · EL LIBRO DE VERDAD (DibujarElLibro del festín): el sprite REAL
     //     del Grimorio del Eterno que CRECE ×2,6, se inclina hacia su
     //     presa, abre EL PÁRPADO MEDIO mientras come — y SU IRIS DORADO
     //     MIRA FIJO AL PORTADOR con el recorte que respira al masticar
     //     (CicloMasticar) — al tragárselo, EL LIBRO SE CIERRA DE UN
     //     GOLPE (el párpado Cerrado + el chasquido + la onda).
-    //   · LA SOMBRA DE LA PÁGINA (la cadena SombrasLib del festín):
+    //   · LA SOMBRA DE LA PÁGINA (la cadena LibreriaDeSombras del festín):
     //     el charco bajo el libro, EL CUERPO VIVO (ColumnaViva + Masa
     //     fusiforme), DOS CAPAS de bruma de columna, LOS OJOS que se
     //     abren a lo largo del cuerpo y MIRAN a la presa, LA CABEZA DE
     //     BRUMA (la boca moderna) y EL DEVORADOR — la cobertura total
     //     (la elipse del CUERPO DEL JUGADOR, la nueva sobrecarga Player
-    //     de SombrasLib) que lo envuelve y SE LO INHALA.
-    //   · EL CERCO: LA TRIPLE CORONA DE CONJURO (OrbitaLib) aprisiona al
-    //     portador + LOS ANILLOS RÚNICOS DE LOS SOLES (SigiloLib) — y al
+    //     de LibreriaDeSombras) que lo envuelve y SE LO INHALA.
+    //   · EL CERCO: LA TRIPLE CORONA DE CONJURO (LibreriaDeOrbitas) aprisiona al
+    //     portador + LOS ANILLOS RÚNICOS DE LOS SOLES (LibreriaDeSigilos) — y al
     //     trago ENTEROS se deslizan DENTRO de la boca del libro.
     //   · LA CORRIENTE Y LAS ALMAS: la bruma corre del preso a la boca y
     //     las almas (ojos blancos) vuelan al libro.
@@ -58,12 +58,12 @@ namespace AethonMod.Content.Projectiles.Definitivas
     //
     //  LO QUE SE CONSERVA (si funciona, no se toca): la red de
     //  seguridad del OnKill (nadie invisible ni atrapado), Tragado →
-    //  hideEntirePlayer (ShardPlayer.ModifyDrawInfo), el faro
+    //  hideEntirePlayer (JugadorDeFragmentos.ModifyDrawInfo), el faro
     //  (SubmundoGrimorio.BrumaFaro) y su retirada de 0,7 s al llegar.
     // ======================================================================
     public class DevoracionEterna : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         // === LOS TIEMPOS DE LA CASA (el festín del portador, ~4 s + LA
         //     MARCHA — v6.124: el grimorio SE VA AL MUNDO INTERIOR tras
@@ -89,7 +89,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
 
         /// <summary>
         /// ¿El portador ya está DENTRO de la boca? (la casa lo consulta en
-        /// ShardPlayer.ModifyDrawInfo para ocultarlo del dibujado: la presa
+        /// JugadorDeFragmentos.ModifyDrawInfo para ocultarlo del dibujado: la presa
         /// tragada no flota sobre el libro cerrado).
         /// </summary>
         public static bool Tragado;
@@ -103,8 +103,8 @@ namespace AethonMod.Content.Projectiles.Definitivas
         // LA AUTOPSIA (leída contra la v6.117 — la primera versión que el
         // usuario aprobó): los halos cosméticos NUNCA se dibujan desde su
         // propia posición de proyectil — todos dibujan desde el CUERPO
-        // VIVO del dueño en su PreDraw (AlasAuroraHalo llama a
-        // AlasAuroraLib.Dibujar(val, …) que lee pl.MountedCenter y
+        // VIVO del dueño en su PreDraw (AureolaAlasAurora llama a
+        // LibreriaDeAlasAurora.Dibujar(val, …) que lee pl.MountedCenter y
         // pl.fullRotation EN EL MISMO dibujado): PEGAR pr.Center era
         // pegar NADA — por eso «no hace diferencias». Y lo que SEPARABA
         // las alas del cuerpo era EL PLEGADO v6.126-127: apenas empezaba
@@ -334,7 +334,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 {
                     Terraria.Audio.SoundEngine.PlaySound(
                         Terraria.ID.SoundID.Item113.WithPitchOffset(-0.4f), posLibro);
-                    OndaLib.Kick(3f, 10);
+                    LibreriaDeOndas.Kick(3f, 10);
                 }
                 // LA ESTELA DEL AVALANZAMIENTO: páginas doradas del libro a
                 // la presa (la caída del ave de rapiña).
@@ -383,7 +383,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                             d.noGravity = true;
                             d.fadeIn = 0f;
                         }
-                        OndaLib.Kick(9);
+                        LibreriaDeOndas.Kick(9);
                         Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, boca);
                     }
                 }
@@ -428,7 +428,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 if (Main.rand.NextBool(5))
                 {
                     float f = MathHelper.Clamp((Projectile.ai[0] - TSombra) / 110f, 0f, 1f);
-                    OndaLib.Kick(2 + (int)(5f * f));
+                    LibreriaDeOndas.Kick(2 + (int)(5f * f));
                 }
             }
 
@@ -538,10 +538,10 @@ namespace AethonMod.Content.Projectiles.Definitivas
             float presencia = MathHelper.Clamp(t / 24f, 0f, 1f) * vivoF;
 
             // === LA SALA DE CINE: el velo de los bordes ===
-            SombrasLib.Vignette(0.42f * presencia);
+            LibreriaDeSombras.Vignette(0.42f * presencia);
 
             // === LAS FASES (el calendario del festín) ===
-            float manifiesta = SombrasLib.DeGolpe(MathHelper.Clamp(t / TSello, 0f, 1f)) * presencia;
+            float manifiesta = LibreriaDeSombras.DeGolpe(MathHelper.Clamp(t / TSello, 0f, 1f)) * presencia;
             float ciñe = MathHelper.Clamp((t - TSello) / 22f, 0f, 1f);
             float muerde = t >= TFestin ? CicloMasticar(t) : 0.35f;
             float inhala = _estallo
@@ -597,7 +597,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     if (rCorona > 4f && alfaAros > 0.04f)
                     {
                         float giro = 1f + 0.9f * ciñe;    // la rueda corre al comer
-                        OrbitaLib.CoronaConjuro(posPantalla, rCorona, tiempo * giro,
+                        LibreriaDeOrbitas.CoronaConjuro(posPantalla, rCorona, tiempo * giro,
                             alfaAros * 1.10f, 2.1f);
                     }
 
@@ -621,7 +621,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 {
                     float spinUp = 1f + 1.6f * ciñe;
                     VFXCore.Begin();
-                    SigiloLib.SistemaAnillos(centroAros, rRunico, tiempo * spinUp, semilla,
+                    LibreriaDeSigilos.SistemaAnillos(centroAros, rRunico, tiempo * spinUp, semilla,
                         3, 0f, 0f, alfaAros * (1f - inhala * 0.6f));
                     VFXCore.FlushAdditive(null, false);
                 }
@@ -637,12 +637,12 @@ namespace AethonMod.Content.Projectiles.Definitivas
             DibujarElLibro(centroPresa, tiempo, t, muerde, inhala, poso, presencia, vivoF);
 
             // ================================================================
-            //  ACTO 2b — LA SOMBRA DE LA PÁGINA: LA CADENA SombrasLib DEL
+            //  ACTO 2b — LA SOMBRA DE LA PÁGINA: LA CADENA LibreriaDeSombras DEL
             //  FESTÍN, brotando DEL LIBRO hacia el portador
             // ================================================================
             if (t >= TSombra - 12f && presencia > 0.02f)
             {
-                float sale = SombrasLib.DeGolpe(MathHelper.Clamp((t - (TSombra - 12f)) / 30f, 0f, 1f));
+                float sale = LibreriaDeSombras.DeGolpe(MathHelper.Clamp((t - (TSombra - 12f)) / 30f, 0f, 1f));
                 float festin = MathHelper.Clamp((t - TSombra) / 80f, 0f, 1f);   // la cobertura crece
 
                 // LA RAÍZ: EL LIBRO (la sombra brota de sus páginas)
@@ -652,7 +652,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 Vector2 raiz = PosLibro + rumboRaiz * 16f;
 
                 // EL CHARCO bajo el libro
-                SombrasLib.Charco(PosLibro + new Vector2(0f, 30f), 46f * sale, 0.7f * vivoF, tiempo, semilla);
+                LibreriaDeSombras.Charco(PosLibro + new Vector2(0f, 30f), 46f * sale, 0.7f * vivoF, tiempo, semilla);
 
                 // v6.132 — EL APRESAMIENTO (la letra: «el grimorio lo
                 // atrapa con la sombra de la pagina»): el charco propio
@@ -666,18 +666,18 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     if (apresa > 0f)
                     {
                         Vector2 pies = p.Center + new Vector2(0f, p.height * 0.5f - 4f);
-                        SombrasLib.Charco(pies, (30f + 22f * apresa) * sale, (0.55f + 0.35f * apresa) * vivoF,
+                        LibreriaDeSombras.Charco(pies, (30f + 22f * apresa) * sale, (0.55f + 0.35f * apresa) * vivoF,
                             tiempo, semilla + 911);
                         // LOS BRAZOS DE SOMBRA que suben por el cuerpo (dos
                         // columnas finas a los costados de la presa)
-                        Vector2[] brazoIzq = SombrasLib.ColumnaViva(
+                        Vector2[] brazoIzq = LibreriaDeSombras.ColumnaViva(
                             pies + new Vector2(-12f, -2f), pies + new Vector2(-14f, -30f * apresa),
                             tiempo, semilla + 17, 8, 0.30f, gancho: 0.2f);
-                        SombrasLib.Masa(brazoIzq, 7f, 11f, 0.75f * apresa * vivoF, semilla, tiempo, grosorCentro: 16f);
-                        Vector2[] brazoDer = SombrasLib.ColumnaViva(
+                        LibreriaDeSombras.Masa(brazoIzq, 7f, 11f, 0.75f * apresa * vivoF, semilla, tiempo, grosorCentro: 16f);
+                        Vector2[] brazoDer = LibreriaDeSombras.ColumnaViva(
                             pies + new Vector2(12f, -2f), pies + new Vector2(14f, -30f * apresa),
                             tiempo, semilla + 29, 8, 0.30f, gancho: 0.2f);
-                        SombrasLib.Masa(brazoDer, 7f, 11f, 0.75f * apresa * vivoF, semilla, tiempo, grosorCentro: 16f);
+                        LibreriaDeSombras.Masa(brazoDer, 7f, 11f, 0.75f * apresa * vivoF, semilla, tiempo, grosorCentro: 16f);
                     }
                 }
 
@@ -685,14 +685,14 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 float alcance = sale * 0.35f + festin * 0.65f;
                 Vector2 destino = Vector2.Lerp(raiz + rumboRaiz * 34f, centroPresa, alcance);
                 destino = Vector2.Lerp(destino, raiz + rumboRaiz * 16f, inhala * 0.85f);
-                Vector2[] col = SombrasLib.ColumnaViva(raiz, destino, tiempo, semilla, 22, 0.20f, gancho: 0.45f);
+                Vector2[] col = LibreriaDeSombras.ColumnaViva(raiz, destino, tiempo, semilla, 22, 0.20f, gancho: 0.45f);
                 // v6.162 — LA SOMBRA ACTUAL (lisa: la tinta estilizada —
                 // la misma pinta en TODAS las sombras del grimorio).
-                SombrasLib.Masa(col, 11f, 18f, 0.95f * vivoF, semilla, tiempo, grosorCentro: 48f, lisa: true);
+                LibreriaDeSombras.Masa(col, 11f, 18f, 0.95f * vivoF, semilla, tiempo, grosorCentro: 48f, lisa: true);
 
                 // LA BRUMA DEL CUERPO (dos capas — la firma del festín)
-                SombrasLib.BrumaColumna(col, 44f, 0.50f * vivoF, tiempo, semilla, 13);
-                SombrasLib.BrumaColumna(col, 30f, 0.40f * vivoF, tiempo, semilla + 53, 10);
+                LibreriaDeSombras.BrumaColumna(col, 44f, 0.50f * vivoF, tiempo, semilla, 13);
+                LibreriaDeSombras.BrumaColumna(col, 30f, 0.40f * vivoF, tiempo, semilla + 53, 10);
 
                 // v6.154 — LOS OJOS MURIERON EN TODAS LAS SOMBRAS DEL
                 // GRIMORIO (la letra: «todas las veces que el grimorio
@@ -701,24 +701,24 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 // LISA (v6.152) — sin ojos ni colmillos en NINGÚN uso.
                 // En su lugar: la bruma MÁS DENSA respirando por el
                 // cuerpo (la página exhala sobre su presa).
-                SombrasLib.BrumaColumna(col, 38f, 0.52f * vivoF, tiempo, semilla + 73, 9);
+                LibreriaDeSombras.BrumaColumna(col, 38f, 0.52f * vivoF, tiempo, semilla + 73, 9);
 
                 // LA CABEZA ES BRUMA (la boca de la casa)
                 Vector2 punta = col[col.Length - 1];
                 Vector2 rumbo = (centroPresa - punta).SafeNormalize(Vector2.UnitX);
                 float vigor = MathHelper.Clamp(0.55f + 0.45f * muerde + 0.25f * inhala, 0f, 1f) * vivoF;
-                SombrasLib.CabezaDeBruma(punta, rumbo, vigor, vivoF, tiempo, semilla);
+                LibreriaDeSombras.CabezaDeBruma(punta, rumbo, vigor, vivoF, tiempo, semilla);
 
                 // EL DEVORADOR — LA CUBIERTA TOTAL DEL JUGADOR (la nueva
                 // sobrecarga Player: la elipse del CUERPO del portador)
                 if (vivo)
                 {
                     float intensidad = MathHelper.Clamp(festin * 0.5f + MathHelper.Clamp((t - TSombra - 80f) / 80f, 0f, 1f) * 0.5f, 0f, 1f);
-                    SombrasLib.Devorador(punta, p, intensidad, vivoF, tiempo, semilla, col, trago: inhala);
+                    LibreriaDeSombras.Devorador(punta, p, intensidad, vivoF, tiempo, semilla, col, trago: inhala);
 
                     // LA HERIDA: donde la punta ENTERRÓ brilla rojo (digestión)
                     VFXCore.Begin();
-                    VFXCore.Quad(punta, SombrasLib.Alfa(SombrasLib.Rojo, (0.42f + 0.20f * inhala) * vivoF),
+                    VFXCore.Quad(punta, LibreriaDeSombras.Alfa(LibreriaDeSombras.Rojo, (0.42f + 0.20f * inhala) * vivoF),
                         new Vector2(100f, 100f), rumbo.ToRotation());
                     VFXCore.FlushAdditive();
                 }
@@ -728,13 +728,13 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 {
                     for (int k = 0; k < 5; k++)
                     {
-                        float prog = SombrasLib.Frac(tiempo * 0.8f + k * 0.2f);
+                        float prog = LibreriaDeSombras.Frac(tiempo * 0.8f + k * 0.2f);
                         float idxF = (1f - prog) * (col.Length - 1);
                         int idx = Math.Min((int)idxF, col.Length - 2);
                         if (idx < 0) idx = 0;
-                        Vector2 pos = Vector2.Lerp(col[idx], col[idx + 1], SombrasLib.Frac(idxF))
+                        Vector2 pos = Vector2.Lerp(col[idx], col[idx + 1], LibreriaDeSombras.Frac(idxF))
                             + new Vector2(MathF.Sin(k * 2.1f + tiempo * 3f) * 14f, -8f);
-                        SombrasLib.Bruma(pos, 24f + 14f * SombrasLib.Frac(k * 0.73f),
+                        LibreriaDeSombras.Bruma(pos, 24f + 14f * LibreriaDeSombras.Frac(k * 0.73f),
                             0.50f * inhala * vivoF, tiempo, semilla + k * 7,
                             new Vector2(0f, -26f * inhala));
                     }
@@ -754,12 +754,12 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 // preso y se deslizan hacia la boca abierta
                 for (int k = 0; k < 5; k++)
                 {
-                    float prog = SombrasLib.Frac(tiempo * 0.55f + k * 0.2f);
+                    float prog = LibreriaDeSombras.Frac(tiempo * 0.55f + k * 0.2f);
                     Vector2 pos = Vector2.Lerp(
                         centroPresa + new Vector2(MathF.Sin(k * 2.4f + tiempo) * 30f,
                                                  MathF.Cos(k * 1.7f + tiempo * 1.3f) * 16f),
                         boca, prog * prog);
-                    SombrasLib.Bruma(pos, 24f + 12f * SombrasLib.Frac(k * 0.73f),
+                    LibreriaDeSombras.Bruma(pos, 24f + 12f * LibreriaDeSombras.Frac(k * 0.73f),
                         0.50f * flujo * presencia, tiempo, semilla + k * 7,
                         new Vector2(0f, 20f * flujo));
                 }
@@ -770,13 +770,13 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 float radio = 96f;
                 for (int k = 0; k < nAlmas; k++)
                 {
-                    float prog = SombrasLib.Frac(t * (0.016f + 0.014f * inhala) + k * (1f / nAlmas));
+                    float prog = LibreriaDeSombras.Frac(t * (0.016f + 0.014f * inhala) + k * (1f / nAlmas));
                     Vector2 a = centroPresa + new Vector2(MathF.Cos(k * 2.7f + tiempo * 0.7f), MathF.Sin(k * 3.1f + tiempo)) * radio * 0.4f;
                     Vector2 b = boca;
                     Vector2 ctrl = (a + b) * 0.5f + new Vector2(MathF.Sin(k * 2.3f) * 80f, -28f);
                     float u = 1f - prog;
                     Vector2 pos = u * u * a + 2f * u * prog * ctrl + prog * prog * b;
-                    SombrasLib.Ojo(pos, 7f, b - pos, 1f);  // el alma mira a la boca
+                    LibreriaDeSombras.Ojo(pos, 7f, b - pos, 1f);  // el alma mira a la boca
                 }
                 VFXCore.FlushAdditive();
             }
@@ -785,7 +785,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             if (_estallo && poso < 1f)
             {
                 float fade = 1f - poso;
-                SombrasLib.Bruma(PosLibro, 110f * (0.6f + 0.4f * fade), 0.6f * fade, tiempo, semilla,
+                LibreriaDeSombras.Bruma(PosLibro, 110f * (0.6f + 0.4f * fade), 0.6f * fade, tiempo, semilla,
                     new Vector2(MathF.Sin(tiempo * 0.7f) * 22f, -12f));
             }
 
@@ -900,7 +900,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             try
             {
                 float pulso = 0.14f + 0.06f * MathF.Sin(tiempo * 2.6f) + 0.22f * ciñeLibro(t) + 0.30f * inhala;
-                VFXCore.Quad(posLibroMar, SombrasLib.Alfa(SombrasLib.Violeta, pulso * presencia * (escMar / Math.Max(esc, 0.01f))),
+                VFXCore.Quad(posLibroMar, LibreriaDeSombras.Alfa(LibreriaDeSombras.Violeta, pulso * presencia * (escMar / Math.Max(esc, 0.01f))),
                     new Vector2(150f * escMar, 150f * escMar));
 
                 // LA HERIDA: la boca abierta brilla ROJA mientras come
@@ -909,17 +909,17 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     Vector2 hacia = centroPresa - PosLibro;
                     Vector2 dir = hacia.LengthSquared() > 4f ? Vector2.Normalize(hacia) : -Vector2.UnitY;
                     VFXCore.Quad(PosLibro + dir * 24f * esc,
-                        SombrasLib.Alfa(SombrasLib.Rojo, (0.35f + 0.25f * muerde) * presencia),
+                        LibreriaDeSombras.Alfa(LibreriaDeSombras.Rojo, (0.35f + 0.25f * muerde) * presencia),
                         new Vector2(90f * esc, 60f * esc));
                 }
                 // EL CHASQUIDO al cerrarse (la onda que lo sella)
                 if (_estallo && t < _tTrago + 14f)
                 {
                     float snap = 1f - (t - _tTrago) / 14f;
-                    VFXCore.Quad(PosLibro, SombrasLib.Alfa(new Color(255, 240, 200), 0.8f * snap),
+                    VFXCore.Quad(PosLibro, LibreriaDeSombras.Alfa(new Color(255, 240, 200), 0.8f * snap),
                         new Vector2(220f * (1f + 1.2f * (1f - snap)), 220f * (1f + 1.2f * (1f - snap))));
                     if (t < _tTrago + 10f)
-                        SombrasLib.OndaChoque(PosLibro, 40f + 260f * (t - _tTrago) / 10f, 0.55f * snap);
+                        LibreriaDeSombras.OndaChoque(PosLibro, 40f + 260f * (t - _tTrago) / 10f, 0.55f * snap);
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DevoracionEterna", exRegistro); }
@@ -957,7 +957,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             if (abre <= 0f) return;
 
             Vector2 pos = PosLibro - Main.screenPosition;
-            float radioIris = MathHelper.Lerp(6f, 58f, SombrasLib.DeGolpe(abre)) * (1f - 0.92f * SombrasLib.DeGolpe(cierra));
+            float radioIris = MathHelper.Lerp(6f, 58f, LibreriaDeSombras.DeGolpe(abre)) * (1f - 0.92f * LibreriaDeSombras.DeGolpe(cierra));
 
             // === EL IRIS: el ojo negro de borde dorado (LA PUERTA) — el
             //     disco NEGRO vive en el pase alfa, el borde ARDE en el
@@ -972,22 +972,22 @@ namespace AethonMod.Content.Projectiles.Definitivas
                             new Color(6, 3, 12, 255), 0f, VFXCore.SoftGlow.Size() * 0.5f,
                             radioIris * 2f / VFXCore.SoftGlow.Width, SpriteEffects.None, 0f);
                 }
-                finally { OrbitaLib.CerrarBatch(); }
+                finally { LibreriaDeOrbitas.CerrarBatch(); }
             }
 
-            OrbitaLib.AbrirAdditive();
+            LibreriaDeOrbitas.AbrirAdditive();
             try
             {
                 // EL BORDE ARDIENDO (el aro dorado que hace existir la puerta)
                 float arde = 0.55f + 0.25f * MathF.Sin(tiempo * 6f) + 0.2f * espiral;
-                OrbitaLib.AnilloFino(pos, radioIris, tiempo * 0.6f,
-                    OrbitaLib.Tint(new Color(255, 214, 130), 0.85f * arde * presencia));
-                OrbitaLib.AnilloFino(pos, radioIris * 1.35f, -tiempo * 0.4f,
-                    OrbitaLib.Tint(new Color(150, 84, 235), 0.40f * arde * presencia));
+                LibreriaDeOrbitas.AnilloFino(pos, radioIris, tiempo * 0.6f,
+                    LibreriaDeOrbitas.Tint(new Color(255, 214, 130), 0.85f * arde * presencia));
+                LibreriaDeOrbitas.AnilloFino(pos, radioIris * 1.35f, -tiempo * 0.4f,
+                    LibreriaDeOrbitas.Tint(new Color(150, 84, 235), 0.40f * arde * presencia));
                 // EL VÓRTICE de la puerta (las motas cayendo al iris)
                 for (int k = 0; k < 7; k++)
                 {
-                    float prog = SombrasLib.Frac(tiempo * 0.5f + k * 0.143f);
+                    float prog = LibreriaDeSombras.Frac(tiempo * 0.5f + k * 0.143f);
                     float ang = (k * 2.399f + tiempo * 1.5f + prog * 5.2f);
                     float rr = radioIris * (1.9f - 1.2f * prog);
                     Vector2 mota = pos + ang.ToRotationVector2() * rr;
@@ -1007,11 +1007,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
                             VFXCore.SoftGlow.Size() * 0.5f,
                             (radioIris * 2.4f / VFXCore.SoftGlow.Width) * (1f + 0.6f * cierra),
                             SpriteEffects.None, 0f);
-                    OrbitaLib.AnilloFino(pos, radioIris + 90f * cierra, 0f,
-                        OrbitaLib.Tint(new Color(255, 232, 170), 0.55f * snap * presencia));
+                    LibreriaDeOrbitas.AnilloFino(pos, radioIris + 90f * cierra, 0f,
+                        LibreriaDeOrbitas.Tint(new Color(255, 232, 170), 0.55f * snap * presencia));
                 }
             }
-            finally { OrbitaLib.CerrarBatch(); }
+            finally { LibreriaDeOrbitas.CerrarBatch(); }
         }
 
         /// <summary>v6.149 — LA MARCHA SIN GIRO (la letra: «mejora la
@@ -1044,7 +1044,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
         {
             float m = (t - TFestin) % 32f;
             if (m < 10f) return MathHelper.Lerp(0.2f, 1f, m / 10f);                          // abre
-            if (m < 16f) return MathHelper.Lerp(1f, 0.03f, SombrasLib.DeGolpe((m - 10f) / 6f)); // ¡CIERRA!
+            if (m < 16f) return MathHelper.Lerp(1f, 0.03f, LibreriaDeSombras.DeGolpe((m - 10f) / 6f)); // ¡CIERRA!
             if (m < 26f) return 0.15f + 0.1f * MathF.Sin(m * 1.4f);                          // mastica
             return MathHelper.Lerp(0.15f, 0.85f, (m - 26f) / 6f);                            // reabre
         }
@@ -1060,7 +1060,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             try
             {
                 _texLibro = Terraria.GameContent.TextureAssets.Item[
-                    ModContent.ItemType<Weapons.GrimoireEternal>()].Value;
+                    ModContent.ItemType<Weapons.GrimorioEterno>()].Value;
                 _texMedio = ModContent.Request<Texture2D>(
                     "AethonMod/Content/Weapons/GrimorioHambriento_Medio", (AssetRequestMode)1).Value;
                 _texCerrado = ModContent.Request<Texture2D>(
@@ -1087,7 +1087,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
     //  PreDraw (con pl.fullRotation aplicada, en el MISMO dibujado): pegar
     //  pr.Center tras todas las IA era pegar NADA. Y lo que de verdad
     //  SEPARABA las alas del cuerpo era EL PLEGADO v6.126-127 (el bloque
-    //  del AlasAuroraHalo — también muerto en esta versión): las alas se
+    //  del AureolaAlasAurora — también muerto en esta versión): las alas se
     //  contraían y desaparecían apenas empezaba el arrastre, mientras el
     //  cuerpo seguía viajando. LA PRIMERA VEZ (v6.117) NO EXISTÍA NINGUNO
     //  de los dos y la animación estaba CORRECTA: el arrastre de siempre

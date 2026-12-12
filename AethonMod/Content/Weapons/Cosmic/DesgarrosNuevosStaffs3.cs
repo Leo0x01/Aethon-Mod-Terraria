@@ -9,7 +9,7 @@ using AethonMod.Content.Projectiles.Cosmic;
 namespace AethonMod.Content.Weapons.Cosmic
 {
     /// <summary>
-    /// CorazonColapsoStaff — EL CORAZÓN DEL COLAPSO (v6.35).
+    /// BastonDeCorazonColapso — EL CORAZÓN DEL COLAPSO (v6.35).
     ///
     /// Uno de LOS CUATRO DESGARROS NUEVOS de las referencias del usuario:
     /// la estrella de CUATRO PUNTAS de fuego estelar — cuatro filamentos
@@ -22,7 +22,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// filamentos LANZAN LLAMARADAS a los 2 enemigos más cercanos (×0.5).
     /// Sin maná: el corazón se alimenta de sí mismo.
     /// </summary>
-    public class CorazonColapsoStaff : ModItem
+    public class BastonDeCorazonColapso : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -34,7 +34,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 32; Item.useAnimation = 32;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<CorazonColapsoProjectile>();
+            Item.shoot = ModContent.ProjectileType<CorazonColapsoProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición del usuario)
             Item.rare = ItemRarityID.Quest;
@@ -66,7 +66,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     }
 
     /// <summary>
-    /// GargantaVacioStaff — LA GARGANTA DEL VACÍO (v6.35).
+    /// BastonDeGargantaDelVacio — LA GARGANTA DEL VACÍO (v6.35).
     ///
     /// Uno de LOS CUATRO DESGARROS NUEVOS: el vórtice devorador — el
     /// NÚCLEO NEGRO ABSOLUTO con el anillo magenta (la fórmula fiel del
@@ -79,7 +79,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// NÚCLEO NEGRO es DEVORADO (×1.15, knockback 0, cada 15 ticks).
     /// Un solo vórtice. Sin maná.
     /// </summary>
-    public class GargantaVacioStaff : ModItem
+    public class BastonDeGargantaDelVacio : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -91,7 +91,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 34; Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<GargantaVacioProjectile>();
+            Item.shoot = ModContent.ProjectileType<GargantaVacioProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición del usuario)
             Item.rare = ItemRarityID.Quest;
@@ -128,14 +128,14 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<GargantaVacioProjectile>())
+                    p.type == ModContent.ProjectileType<GargantaVacioProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// UmbralRotoStaff — EL UMBRAL ROTO (v6.35).
+    /// BastonDeUmbralRoto — EL UMBRAL ROTO (v6.35).
     ///
     /// Uno de LOS CUATRO DESGARROS NUEVOS: el corte GEOMÉTRICO horizontal
     /// que parte la realidad — arriba EL VACÍO de la otra realidad con el
@@ -148,7 +148,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// 60 ticks LA OTRA REALIDAD MUERDE — 3 mandíbulas espectrales (×0.8)
     /// contra los enemigos más cercanos a la línea. Sin maná.
     /// </summary>
-    public class UmbralRotoStaff : ModItem
+    public class BastonDeUmbralRoto : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -160,7 +160,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 28; Item.useAnimation = 28;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<UmbralRotoProjectile>();
+            Item.shoot = ModContent.ProjectileType<UmbralRotoProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición del usuario)
             Item.rare = ItemRarityID.Quest;
@@ -191,7 +191,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     }
 
     /// <summary>
-    /// LeviatanEspectralStaff — EL LEVIATÁN ESPECTRAL (v6.35).
+    /// BastonDeLeviatanEspectral — EL LEVIATÁN ESPECTRAL (v6.35).
     ///
     /// Uno de LOS CUATRO DESGARROS NUEVOS: la criatura marina de HUESO
     /// ETÉREO — la columna de catorce vértebras nadando en S, las aletas
@@ -203,7 +203,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// que toca mientras nada con su onda (4 s de vida, giro suave hacia
     /// el enemigo más cercano). Sin maná.
     /// </summary>
-    public class LeviatanEspectralStaff : ModItem
+    public class BastonDeLeviatanEspectral : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -215,7 +215,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<LeviatanEspectralProjectile>();
+            Item.shoot = ModContent.ProjectileType<LeviatanEspectralProyectil>();
             Item.shootSpeed = 14f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición del usuario)
             Item.rare = ItemRarityID.Quest;

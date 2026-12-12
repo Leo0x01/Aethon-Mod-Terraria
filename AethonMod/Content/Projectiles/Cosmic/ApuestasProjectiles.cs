@@ -12,7 +12,7 @@ using AethonMod.Content.Players;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// MetronomoPulsarHalo — v6.43 — APUESTA 1: EL METRÓNOMO DE PÚLSAR.
+    /// AureolaMetronomoPulsar — v6.43 — APUESTA 1: EL METRÓNOMO DE PÚLSAR.
     ///
     /// El COMPÁS vivo: un púlsar en miniatura que flota sobre la cabeza
     /// del portador mientras sostiene el arma. Late cada 30 ticks
@@ -40,15 +40,15 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// v6.50 — GolpeMotor (el cauce del motor: crítica real, varianza,
     /// on-hit y sync MP del propio motor) con EsObjetivo.
     ///
-    /// v6.43 — LA COREOGRAFÍA DECLARATIVA (CompasLib): el latido de 30 t
+    /// v6.43 — LA COREOGRAFÍA DECLARATIVA (LibreriaDeCompas): el latido de 30 t
     /// y el faro de 180 t ya no se programan con switches a mano — se
     /// DECLARAN como compases (static readonly, cero estado, cero GC) y
     /// la AI/render consultan el instante activo. El reloj sigue siendo
     /// el de siempre (GameUpdateCount para el latido, _faroTicks para el
     /// faro): el compás interpreta, no cuenta. F7 dibuja los compases en
-    /// pantalla (CompasLib.Depuracion).
+    /// pantalla (LibreriaDeCompas.Depuracion).
     /// </summary>
-    public class MetronomoPulsarHalo : ModProjectile
+    public class AureolaMetronomoPulsar : ModProjectile
     {
         // === EL COMPÁS ===
         public const int Periodo = 30;         // ticks por tic del metrónomo
@@ -63,7 +63,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         public const int FaroMedio = FaroTicks / 2;
 
         // ==================================================================
-        //  v6.43 — LOS COMPASES DECLARADOS (CompasLib): la coreografía como
+        //  v6.43 — LOS COMPASES DECLARADOS (LibreriaDeCompas): la coreografía como
         //  DATO, construida UNA vez (static readonly — cero estado, cero GC
         //  por frame, multi-instanciable gratis). El reloj sigue siendo el
         //  de siempre; esto solo declara QUÉ pasa en cada ventana.
@@ -157,7 +157,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         {
             // v6.43 — LA LLAVE DE LA DEPURACIÓN: F7 dibuja los compases en
             // pantalla (líneas de tiempo desde el PostDraw). Off por defecto.
-            CompasLib.AtenderTecla();
+            LibreriaDeCompas.AtenderTecla();
 
             Player duenio = Main.player[Projectile.owner];
             if (duenio == null || !duenio.active || duenio.dead ||
@@ -264,10 +264,10 @@ namespace AethonMod.Content.Projectiles.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p != null && p.active &&
-                    p.type == ModContent.ProjectileType<MetronomoPulsarHalo>() &&
+                    p.type == ModContent.ProjectileType<AureolaMetronomoPulsar>() &&
                     p.owner == player.whoAmI)
                 {
-                    if (p.ModProjectile is MetronomoPulsarHalo halo)
+                    if (p.ModProjectile is AureolaMetronomoPulsar halo)
                         halo.RegistrarAcierto(alCompas, perfecta);
                     return;
                 }
@@ -293,7 +293,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 {
                     SoundEngine.PlaySound(SoundID.Item68 with { Volume = 0.55f, Pitch = 0.4f },
                         Projectile.Center);
-                    PulsoLib.EmpujarPantalla(new Color(160, 210, 255), 0.35f, 14);
+                    LibreriaDePulsos.EmpujarPantalla(new Color(160, 210, 255), 0.35f, 14);
                 }
             }
         }
@@ -375,9 +375,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     float resto = 1f - faro.FraccionCiclo;
                     float angFaro = -MathHelper.PiOver2 + FaroOmega * relojFaro;
                     Vector2 dir = new Vector2(MathF.Cos(angFaro), MathF.Sin(angFaro));
-                    LumenLib.Ray(Main.spriteBatch, pos, dir, FaroLargo, 46f,
+                    LibreriaDeLumen.Ray(Main.spriteBatch, pos, dir, FaroLargo, 46f,
                         GlowFrio, 0.9f * resto, 0.5f + 0.5f * MathF.Sin(time * 7f));
-                    LumenLib.Ray(Main.spriteBatch, pos, dir, FaroLargo, 16f,
+                    LibreriaDeLumen.Ray(Main.spriteBatch, pos, dir, FaroLargo, 16f,
                         NucleoBlanco, 0.95f * resto, 0.5f + 0.5f * MathF.Sin(time * 7f + 0.6f));
                 }
 
@@ -406,27 +406,27 @@ namespace AethonMod.Content.Projectiles.Cosmic
         // ==================================================================
         public override void PostDraw(Color lightColor)
         {
-            if (Main.dedServ || !CompasLib.Depuracion) return;
+            if (Main.dedServ || !LibreriaDeCompas.Depuracion) return;
 
             Vector2 centro = new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f;
-            CompasLib.DepurarDibujar(CompasLatido, FaseCompas, centro);
+            LibreriaDeCompas.DepurarDibujar(CompasLatido, FaseCompas, centro);
             if (_faroTicks > 0)
-                CompasLib.DepurarDibujar(CompasFaro, FaroTicks - _faroTicks,
+                LibreriaDeCompas.DepurarDibujar(CompasFaro, FaroTicks - _faroTicks,
                     centro + new Vector2(0f, 48f));
         }
     }
 
     /// <summary>
-    /// PulsoPulsarProjectile — v6.42 — EL PULSO DEL METRÓNOMO.
+    /// PulsoPulsarProyectil — v6.42 — EL PULSO DEL METRÓNOMO.
     ///
     /// El disparo del compás: una astilla de radio blanco-frío con su
-    /// cola de fantasmas (EspectroLib — la memoria de la casa). El arma le
+    /// cola de fantasmas (LibreriaDeEspectros — la memoria de la casa). El arma le
     /// puso el crítico y el abanico EN EL NACIMIENTO según el compás;
     /// aquí solo vuela, brilla y muere con su pequeña onda.
     /// </summary>
-    public class PulsoPulsarProjectile : ModProjectile
+    public class PulsoPulsarProyectil : ModProjectile
     {
-        private EspectroLib.Memoria _memoria;
+        private LibreriaDeEspectros.Memoria _memoria;
         private int _edad;
 
         private int Seed => Math.Max(1, Projectile.identity + 613);
@@ -446,7 +446,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.timeLeft = 90;
             Projectile.tileCollide = true;
             Projectile.aiStyle = -1;
-            _memoria = EspectroLib.Crear();
+            _memoria = LibreriaDeEspectros.Crear();
         }
 
         public override void AI()
@@ -454,7 +454,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             _edad++;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Lighting.AddLight(Projectile.Center, new Vector3(0.35f, 0.5f, 0.8f));
-            EspectroLib.Registrar(ref _memoria, Projectile.Center, Projectile.rotation);
+            LibreriaDeEspectros.Registrar(ref _memoria, Projectile.Center, Projectile.rotation);
         }
 
         public override void OnKill(int timeLeft)
@@ -483,7 +483,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 // LA COLA DE FANTASMAS (búfer de VFXCore + volcado).
-                EspectroLib.ColaHistoria(ref _memoria, 2, 6,
+                LibreriaDeEspectros.ColaHistoria(ref _memoria, 2, 6,
                     new Color(120, 190, 255), new Vector2(26f, 10f), 0.55f, 1.5f);
                 VFXCore.FlushAdditive(null, false);
 

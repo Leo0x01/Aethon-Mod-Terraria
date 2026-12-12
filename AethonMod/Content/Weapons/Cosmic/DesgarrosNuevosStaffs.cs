@@ -9,7 +9,7 @@ using AethonMod.Content.Projectiles.Cosmic;
 namespace AethonMod.Content.Weapons.Cosmic
 {
     /// <summary>
-    /// SuturaCuanticaStaff — LA SUTURA CUÁNTICA (v6.33).
+    /// BastonDeSuturaCuantica — LA SUTURA CUÁNTICA (v6.33).
     ///
     /// Uno de LOS CUATRO DESGARROS NUEVOS nacidos de las referencias del
     /// usuario (el "desgarro de realidad cuántica"): el bastón abre en el
@@ -23,7 +23,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// cada 45 ticks el desgarro DISPARA RAYOS CUÁNTICOS desde su borde
     /// contra los 3 enemigos más cercanos (×0.6). Al cerrar: implosión.
     /// </summary>
-    public class SuturaCuanticaStaff : ModItem
+    public class BastonDeSuturaCuantica : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -35,7 +35,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<DesgarroCuanticoProjectile>();
+            Item.shoot = ModContent.ProjectileType<DesgarroCuanticoProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición: los bastones nuevos no lo requieren)
             Item.rare = ItemRarityID.Quest;
@@ -67,7 +67,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     }
 
     /// <summary>
-    /// PortalDimensionalStaff — EL PORTAL DIMENSIONAL (v6.33).
+    /// BastonDePortalDimensional — EL PORTAL DIMENSIONAL (v6.33).
     ///
     /// La referencia del usuario: el portal de ANILLOS CONCÉNTRICOS
     /// perfectos — la puerta CONSTRUIDA (simetría, control): 6 anillos con
@@ -78,7 +78,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// sobre los enemigos en 300 px (la puerta tira de ellos) — al cruzar
     /// el núcleo (radio 60) los TRITURA cada 18 ticks. Un solo portal.
     /// </summary>
-    public class PortalDimensionalStaff : ModItem
+    public class BastonDePortalDimensional : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -90,7 +90,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 32; Item.useAnimation = 32;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<PortalDimensionalProjectile>();
+            Item.shoot = ModContent.ProjectileType<PortalDimensionalProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición: los bastones nuevos no lo requieren)
             Item.rare = ItemRarityID.Quest;
@@ -127,7 +127,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<PortalDimensionalProjectile>())
+                    p.type == ModContent.ProjectileType<PortalDimensionalProyectil>())
                     p.Kill();
             }
         }

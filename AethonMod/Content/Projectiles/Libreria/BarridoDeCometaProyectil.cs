@@ -87,7 +87,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.3f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
         }
 
         public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);

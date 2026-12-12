@@ -86,7 +86,7 @@ namespace AethonMod.Content.VFX
             if (Main.dedServ) return;
             Chispas(objetivo.Center, 2, new Color(255, 208, 96), 2.2f);
             // LA SENTENCIA: cada cuarto golpe detiene el mundo dos ticks.
-            if (_golpes % 4 == 0) TiemposLib.Congelar(2);
+            if (_golpes % 4 == 0) LibreriaDeTiempos.Congelar(2);
         }
 
         public override void DibujarExtra(Efectos.Trazo trazo)
@@ -240,7 +240,7 @@ namespace AethonMod.Content.VFX
         public override void AlGolpear(NPC objetivo)
         {
             if (Main.dedServ) return;
-            ImpactoLib.Golpe(objetivo.Center, 0.2f, new Color(255, 208, 120), suave: true, destello: false);
+            LibreriaDeImpactos.Golpe(objetivo.Center, 0.2f, new Color(255, 208, 120), suave: true, destello: false);
             for (int i = 0; i < 2; i++)
                 PolvoDeLaLibreria.Soltar<PolvoFragmentoDeEstela>(objetivo.Center,
                     Main.rand.NextVector2CircularEdge(3f, 3f), new Color(255, 70, 80), Main.rand.NextFloat(0.5f, 0.9f));
@@ -334,11 +334,11 @@ namespace AethonMod.Content.VFX
             {
                 Sonar(SoundID.Thunder.WithPitchOffset(-0.1f).WithVolumeScale(0.9f));
                 Pantalla.Sacudir(7f, 0.5f, "TruenoDelEco");
-                OndaLib.Flash(new Color(150, 210, 255), 0.12f, 8, Boca);
+                LibreriaDeOndas.Flash(new Color(150, 210, 255), 0.12f, 8, Boca);
                 return;
             }
             Sonar(SoundID.Item122.WithPitchOffset(0.5f - eco * 0.15f).WithVolumeScale(0.7f));
-            OndaLib.Kick(2f + eco, 6);
+            LibreriaDeOndas.Kick(2f + eco, 6);
         }
 
         public override void AlGolpear(NPC objetivo)
@@ -581,7 +581,7 @@ namespace AethonMod.Content.VFX
             Perfil.Polvo = violeta ? PolvoDe<PolvoHumoDeTinta>() : PolvoDe<PolvoBrasaDeHaz>();
             if (Main.dedServ) return;
             Sonar(SoundID.Item122.WithPitchOffset(violeta ? -0.4f : 0.4f).WithVolumeScale(0.8f));
-            OndaLib.Kick(violeta ? 3f : 2f, 8);
+            LibreriaDeOndas.Kick(violeta ? 3f : 2f, 8);
         }
 
         public override void AlGolpear(NPC objetivo)

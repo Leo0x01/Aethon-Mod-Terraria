@@ -39,7 +39,7 @@ namespace AethonMod.Content.Dusts
     /// manual — el patrón de PolvoExpulsionJuicio) y el PreDraw devuelve
     /// FALSE (el dibujo es manual sobre el lote de polvos de vanilla, que
     /// va en alpha blend: el tinte se PREmultiplica por el fundido para
-    /// que no dibuje aditivo — ver BrumaFX).
+    /// que no dibuje aditivo — ver EfectoDeBruma).
     /// </summary>
     public class PolvoEstrellaVacio : ModDust
     {

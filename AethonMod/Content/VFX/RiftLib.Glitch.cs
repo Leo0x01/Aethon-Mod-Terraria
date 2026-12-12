@@ -6,7 +6,7 @@ using Terraria;
 namespace AethonMod.Content.VFX
 {
     /// <summary>
-    /// RiftLib (parcial) — v6.33 — LA FAMILIA GLITCH.
+    /// LibreriaDeGrietas (parcial) — v6.33 — LA FAMILIA GLITCH.
     ///
     /// Uno de los TRES archivos parciales de la librería de los desgarros
     /// (organización v6.34: el núcleo del desgarro clásico, las paletas y
@@ -25,7 +25,7 @@ namespace AethonMod.Content.VFX
     /// El split v6.34 es PURAMENTE mecánico: mismos métodos, mismos
     /// cuerpos, mismo namespace — los call-sites no cambian.
     /// </summary>
-    public static partial class RiftLib
+    public static partial class LibreriaDeGrietas
     {
         // LOS BUFFERS DEL ECO (cero GC — reutilizados por tick; solo los
         // toca EcoGlitch, por eso viven aquí, con la familia glitch).
@@ -73,7 +73,7 @@ namespace AethonMod.Content.VFX
         /// rasgada) con el borde de BLOQUES GLITCH (astillas rectangulares
         /// cian/violeta proyectadas hacia afuera, cada una con su flicker
         /// rápido 0.1-0.3 s), el NÚCLEO MAGENTA nebuloso con vetas fucsia,
-        /// RAYOS que irradian desde el borde (StormLib) y partículas de
+        /// RAYOS que irradian desde el borde (LibreriaDeTormentas) y partículas de
         /// datos (cuadraditos que se desprenden rotando). `progress` 0→1.
         /// </summary>
         public static void DesgarroGlitch(Vector2 center, float radius, float progress,
@@ -155,11 +155,11 @@ namespace AethonMod.Content.VFX
                             new Vector2(rv * 0.62f, 1.8f), ang,
                             Tint(fucsia, 0.42f * alpha * open * lit));
 
-                    // EL RAYO QUE IRRADIA (el código escapando — StormLib).
+                    // EL RAYO QUE IRRADIA (el código escapando — LibreriaDeTormentas).
                     if (v % 4 == 0 && lit > 0.7f)
                     {
                         Vector2 ext = center + dir * (rv + 26f + 34f * h2);
-                        StormLib.Bolt(batch, bord, ext, seed + v * 7, (int)(tick * 0.35f),
+                        LibreriaDeTormentas.Bolt(batch, bord, ext, seed + v * 7, (int)(tick * 0.35f),
                             4.5f, astC, blanco, 0.55f * alpha * open * lit, 4, 9f);
                     }
                 }

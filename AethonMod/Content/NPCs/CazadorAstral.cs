@@ -25,7 +25,7 @@ namespace AethonMod.Content.NPCs
     // LA IA: el steering de la casa (boids-lite) — embiste a su presa
     // con vaivén de caza, se separa de sus hermanos y arrastra la COLA
     // de tres cuentas (la distancia elástica hecha visible — el mismo
-    // look del bastón, dibujado por SierpesLib.ManadaAstral).
+    // look del bastón, dibujado por LibreriaDeSierpes.ManadaAstral).
     //
     // LA CASA: sin luz propia que los mande se APAGAN (el jefe muere →
     // la manada se disuelve), vida corta (24 s) y CheckActive false
@@ -52,12 +52,12 @@ namespace AethonMod.Content.NPCs
 
             // v6.51.4 — LA POSE DEL BESTIARIO (la letra: «los jefes no
             // tiene sprite en el bestiario»): el cazador es 100% luz
-            // (SierpesLib.ManadaAstral — y su PreDraw mide con
+            // (LibreriaDeSierpes.ManadaAstral — y su PreDraw mide con
             // Main.screenPosition): el icono dibuja SU POSE (el
             // lobo-estrella con su ojo dorado y la corona del líder,
             // destilado en miniatura) y jamás corre la danza de lotes
             // en mitad de la UI (ver el comentario completo en
-            // AethonBoss.SetStaticDefaults).
+            // AethonRecuerdo.SetStaticDefaults).
             NPCID.Sets.NPCBestiaryDrawOffset[Type] =
                 new NPCID.Sets.NPCBestiaryDrawModifiers()
                 {
@@ -116,7 +116,7 @@ namespace AethonMod.Content.NPCs
             // === SIN LUZ QUE LOS MANDE NO HAY MANADA: si Aethon murió (o
             //     se fue), la camada se APAGA sola (el jefe también la
             //     disuelve al morir — esto cubre los exóticos). ===
-            if (_age % 30 == 1 && AethonBoss.ContarCazadores() > 0 && !ViveAethon())
+            if (_age % 30 == 1 && AethonRecuerdo.ContarCazadores() > 0 && !ViveAethon())
             {
                 MorirEnPolvo();
                 return;
@@ -185,9 +185,9 @@ namespace AethonMod.Content.NPCs
         {
             int[] tipos =
             {
-                ModContent.NPCType<AethonBoss>(),
-                ModContent.NPCType<AethonBossOscuro>(),
-                ModContent.NPCType<AethonBossFusionado>(),
+                ModContent.NPCType<AethonRecuerdo>(),
+                ModContent.NPCType<AethonRecuerdoOscuro>(),
+                ModContent.NPCType<AethonRecuerdoCompleto>(),
             };
             for (int t = 0; t < tipos.Length; t++)
                 for (int i = 0; i < Main.maxNPCs; i++)
@@ -246,7 +246,7 @@ namespace AethonMod.Content.NPCs
             if (NPC.IsABestiaryIconDummy) return false;
 
             // EL CONTRATO DE LA CASA (el del proyectil del bastón):
-            // cerrar el lote del pase → SierpesLib abre SU aditivo y
+            // cerrar el lote del pase → LibreriaDeSierpes abre SU aditivo y
             // dibuja al cazador (cuerpo + cola + estelas) → reabrir el
             // lote del pase TAL CUAL.
             VFXCore.CerrarLoteSiAbierto();
@@ -258,7 +258,7 @@ namespace AethonMod.Content.NPCs
                 Vector2[] cazador = { NPC.Center };
                 Vector2[] colas = { _cola[0], _cola[1], _cola[2] };
                 float[] rapidez = { MathHelper.Clamp(NPC.velocity.Length() / VelMax, 0f, 1f) };
-                SierpesLib.ManadaAstral(cazador, colas, 1, 0, rapidez,
+                LibreriaDeSierpes.ManadaAstral(cazador, colas, 1, 0, rapidez,
                     Main.GlobalTimeWrappedHourly, NPC.whoAmI * 37 + 5, alpha);
             }
             catch

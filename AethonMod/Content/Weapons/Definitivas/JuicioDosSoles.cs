@@ -7,7 +7,7 @@ using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.VFX;
-using AethonMod.Content.Particles;
+using AethonMod.Content.SistemaDeParticulas;
 
 namespace AethonMod.Content.Weapons.Definitivas
 {
@@ -49,7 +49,7 @@ namespace AethonMod.Content.Weapons.Definitivas
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.channel = true;             // la ceremonia se sostiene con el clic
             Item.noMelee = true;
-            Item.shoot = ModContent.ProjectileType<JuicioDosSolesProj>();
+            Item.shoot = ModContent.ProjectileType<JuicioDeDosSolesProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 20;
             Item.ArmorPenetration = 300;
@@ -60,7 +60,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         public override bool CanUseItem(Player player)
         {
             // UN juicio a la vez: mientras la ceremonia viva, no hay otro.
-            int tipo = ModContent.ProjectileType<JuicioDosSolesProj>();
+            int tipo = ModContent.ProjectileType<JuicioDeDosSolesProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
@@ -90,12 +90,12 @@ namespace AethonMod.Content.Weapons.Definitivas
     }
 
     // ======================================================================
-    //  JuicioDosSolesProj — LA CEREMONIA ENTERA (los dos soles rúnicos,
+    //  JuicioDeDosSolesProyectil — LA CEREMONIA ENTERA (los dos soles rúnicos,
     //  la fusión y la nova — un solo proyectil, cuatro actos).
     // ======================================================================
-    public class JuicioDosSolesProj : ModProjectile
+    public class JuicioDeDosSolesProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const int T_CONVOCATORIA = 36;   // los dos soles vuelan al punto
         private const int T_FUSION = 34;         // la espiral de muerte y el contacto
@@ -297,7 +297,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                     }
                     // el RETUMBE crece con la caída de la órbita
                     if (p > 0.3f && _t % 4 == 0)
-                        OndaLib.Kick(1 + (int)(5f * p), 10);
+                        LibreriaDeOndas.Kick(1 + (int)(5f * p), 10);
                     // EL CONTACTO: el destello de fusión (oro + violeta
                     // cruzados — los dos fuegos abrazándose)
                     if (p >= P_CONTACTO && _t <= P_CONTACTO * T_FUSION + 5)
@@ -317,7 +317,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                     {
                         Terraria.Audio.SoundEngine.PlaySound(
                             SoundID.Item122.WithPitchOffset(0.35f), Punto);
-                        OndaLib.Kick(8f, 18);
+                        LibreriaDeOndas.Kick(8f, 18);
                     }
                 }
             }
@@ -352,7 +352,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         /// <summary>EL NACIMIENTO DE LA NOVA: la onda golpea (una ventana
         /// de 10 t con la hitbox de 920 px — la sentencia) y TODO el
         /// teatro de la nova de los soles de la casa estalla (el patrón
-        /// de RuneSunProjectile.OnKill: bruma, chispa, runas de eco).</summary>
+        /// de SolRunicoProyectil.OnKill: bruma, chispa, runas de eco).</summary>
         private void NacerLaNova()
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -372,22 +372,22 @@ namespace AethonMod.Content.Weapons.Definitivas
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122, _centroCaza);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item88, Punto);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item14, Punto);
-                OndaLib.Kick(14f, 26);
+                LibreriaDeOndas.Kick(14f, 26);
 
                 // LA NOVA DE BRUMA — el DOBLE círculo de la casa (el
                 // patrón del sol rúnico: el círculo COMPLETO al radio de
                 // la nova + el corazón MÁS DENSO que se disipa antes).
                 Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(),
                     Punto, Vector2.Zero,
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.BrumaNacimientoFX>(),
+                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EfectoBrumaDeNacimiento>(),
                     0, 0f, Projectile.owner, 3f, 460f / 340f);
                 Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(),
                     Punto, Vector2.Zero,
-                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.BrumaNacimientoFX>(),
+                    ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EfectoBrumaDeNacimiento>(),
                     0, 0f, Projectile.owner, 3f, (460f * 0.55f) / 340f);
 
                 // LA CHISPA de la nova (el fogonazo central de la casa).
-                ParticlePresets.Explosion(Punto, 300f, 40,
+                PreajustesDeParticulas.Explosion(Punto, 300f, 40,
                     new Color(255, 245, 200), new Color(255, 170, 60), 44);
 
                 // LAS RUNAS DE ECO: la nova escupe glifos de luz (la
@@ -461,7 +461,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                 {
                     float p = MathHelper.Clamp(_t / T_CONVOCATORIA, 0f, 1f);
                     float suave = p * p * (3f - 2f * p);
-                    float r = RuneSunRenderer.BodyPx * RadioDelJuicio(_edad);
+                    float r = RenderizadorDeSolRunico.BodyPx * RadioDelJuicio(_edad);
                     float funde = AlphaDelPar(_edad);   // 1 → 0 tras el contacto
 
                     // EL SIGILO DE LA CITA — solo en la convocatoria (el
@@ -479,7 +479,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                                 if (a0 > arco) break;
                                 Vector2 pos = cSig + a0.ToRotationVector2() * 200f;
                                 Vector2 pos2 = cSig + MathF.Min(a0 + 0.16f, arco).ToRotationVector2() * 200f;
-                                VFXCore.Line(pos, pos2, SigiloLib.Tint(new Color(255, 214, 130),
+                                VFXCore.Line(pos, pos2, LibreriaDeSigilos.Tint(new Color(255, 214, 130),
                                     (0.45f + 0.30f * suave) * funde), 3f);
                             }
                         }
@@ -534,7 +534,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                                     Vector2 posPas = Punto + angPas.ToRotationVector2() * radPas
                                         - Main.screenPosition;
                                     float fEst = (1f - k / 10f);
-                                    VFXCore.Quad(posPas, SigiloLib.Tint(
+                                    VFXCore.Quad(posPas, LibreriaDeSigilos.Tint(
                                         luz ? new Color(255, 240, 200) : new Color(190, 130, 255),
                                         0.30f * fEst * fEst * alfaSol),
                                         new Vector2(r * (0.55f + 0.4f * fEst)), 0f);
@@ -564,7 +564,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                             VFXCore.AbrirAdditive();
                             try
                             {
-                                global::AethonMod.Content.VFX.LumenLib.Bloom(
+                                global::AethonMod.Content.VFX.LibreriaDeLumen.Bloom(
                                     Main.spriteBatch, Punto - Main.screenPosition,
                                     (40f + 90f * fAbrazo), new Color(255, 235, 190),
                                     0.5f * vida * funde);
@@ -598,7 +598,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                             Vector2 pos = Punto + angLado.ToRotationVector2() * radio;
                             // v6.152 — el radio del vals también nace de
                             // LA CURVA MAESTRA (continuo con TODO)
-                            float r = RuneSunRenderer.BodyPx * RadioDelJuicio(_edad);
+                            float r = RenderizadorDeSolRunico.BodyPx * RadioDelJuicio(_edad);
 
                             // EL ECLIPSE MUTUO: el sol que pasa por DELANTE
                             // (la mitad inferior de la órbita: sin>0) APAGA
@@ -624,7 +624,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                                     float radPas = radio + k * 2.2f;   // la estela nace ANCHA (la órbita era mayor)
                                     Vector2 posPas = Punto + angPas.ToRotationVector2() * radPas - Main.screenPosition;
                                     float fEst = (1f - k / 10f);
-                                    VFXCore.Quad(posPas, SigiloLib.Tint(
+                                    VFXCore.Quad(posPas, LibreriaDeSigilos.Tint(
                                         luz ? new Color(255, 240, 200) : new Color(190, 130, 255),
                                         0.30f * fEst * fEst * alfaEclipse),
                                         new Vector2(r * (0.55f + 0.4f * fEst)), 0f);
@@ -660,7 +660,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                     float caza = _acto == 2 ? MathHelper.Clamp(_t / (float)T_CARGA, 0f, 1f) : 0f;
                     float rg = caza * caza * (3f - 2f * caza);   // smoothstep: el rojo madura suave
                     // LA CURVA MAESTRA + el pulso arterial de la caza
-                    float r = RuneSunRenderer.BodyPx *
+                    float r = RenderizadorDeSolRunico.BodyPx *
                         (RadioDelJuicio(_edad) + 0.05f * MathF.Sin(gt * 9f) * rg);
                     DibujarSolFusionado(CentroDelJuicio(_edad), r, gt * (1f + 1.2f * rg), 3, rg,
                         alpha: prende);
@@ -675,9 +675,9 @@ namespace AethonMod.Content.Weapons.Definitivas
                         {
                             Vector2 dPos = CentroDelJuicio(_edad) - Main.screenPosition;
                             float fr = 460f * prende * (0.85f + 0.15f * MathF.Sin(gt * 6f));
-                            VFXCore.Quad(dPos, SigiloLib.Tint(new Color(255, 250, 235), 0.70f * prende * (1f - prende) * 4f),
+                            VFXCore.Quad(dPos, LibreriaDeSigilos.Tint(new Color(255, 250, 235), 0.70f * prende * (1f - prende) * 4f),
                                 new Vector2(fr, fr), 0f);
-                            VFXCore.Quad(dPos, SigiloLib.Tint(new Color(255, 230, 170), 0.42f * prende * (1f - prende) * 3f),
+                            VFXCore.Quad(dPos, LibreriaDeSigilos.Tint(new Color(255, 230, 170), 0.42f * prende * (1f - prende) * 3f),
                                 new Vector2(fr * 1.6f, fr * 1.6f), 0f);
                         }
                         finally { VFXCore.FlushAdditive(null, false); }
@@ -690,7 +690,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                     // el temblor de cámara)
                     float caza = MathHelper.Clamp(_t / (float)T_CARGA, 0f, 1f);
                     float rg = caza * caza * (3f - 2f * caza);
-                    float r = RuneSunRenderer.BodyPx *
+                    float r = RenderizadorDeSolRunico.BodyPx *
                         (RadioDelJuicio(_edad) + 0.05f * MathF.Sin(gt * 9f) * rg);
 
                     // LA LUZ DE LA CAZA: el dorado se vuelve carmesí
@@ -734,7 +734,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                             Vector2 p0 = cPos + a0.ToRotationVector2() * radCae;
                             Vector2 p1 = cPos + (a0 + 0.33f).ToRotationVector2() * radCae;
                             Color cCae = Color.Lerp(new Color(255, 224, 150), new Color(255, 80, 40), rg);
-                            VFXCore.Line(p0, p1, SigiloLib.Tint(cCae, 0.5f * (0.4f + 0.6f * rg)), 2.5f);
+                            VFXCore.Line(p0, p1, LibreriaDeSigilos.Tint(cCae, 0.5f * (0.4f + 0.6f * rg)), 2.5f);
                         }
                     }
                     finally { VFXCore.RestaurarLoteVanilla(); }
@@ -753,7 +753,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                         float plega = _t / (float)T_COLAPSO;
                         // v6.152 — el plisado del colapso también por la
                         // curva maestra (continuo con la caza que acaba)
-                        float r = RuneSunRenderer.BodyPx * RadioDelJuicio(_edad);
+                        float r = RenderizadorDeSolRunico.BodyPx * RadioDelJuicio(_edad);
                         DibujarSolFusionado(_centroCaza, r, gt * 2.8f, 3, rg: 1f,
                             alpha: MathF.Max(0.08f, 1f - 1.45f * plega));
                     }
@@ -767,7 +767,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                         float apaga = 1f - p;
                         // v6.152 — la sentencia cierra LA MISMA curva (el
                         // estallido final del radio maestro)
-                        float r = RuneSunRenderer.BodyPx * RadioDelJuicio(_edad);
+                        float r = RenderizadorDeSolRunico.BodyPx * RadioDelJuicio(_edad);
                         DibujarSolFusionado(_centroCaza, r, gt * 3.2f, 3, rg: 1f,
                             alpha: MathF.Min(1f, apaga * 1.8f));
 
@@ -775,7 +775,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                         try
                         {
                             Vector2 cPos = _centroCaza - Main.screenPosition;
-                            OndaLib.Shock(Main.spriteBatch, cPos,
+                            LibreriaDeOndas.Shock(Main.spriteBatch, cPos,
                                 MathHelper.Clamp((_t - T_COLAPSO) / 26f, 0f, 1f),
                                 1.5f + 4.5f * MathF.Min(1f, (_t - T_COLAPSO) / 7f),
                                 new Color(255, 232, 170), 0.8f * apaga, 7, 14f);
@@ -796,7 +796,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                                         MathF.Cos(ang) * vel * edad,
                                         MathF.Sin(ang) * vel * edad + 60f * edad * edad); // la gravedad del oro
                                     float fMota = (1f - edad) * apaga;
-                                    VFXCore.Quad(mota, SigiloLib.Tint(
+                                    VFXCore.Quad(mota, LibreriaDeSigilos.Tint(
                                         k % 3 == 0 ? new Color(255, 250, 235) : new Color(255, 216, 140),
                                         0.65f * fMota), new Vector2(14f, 14f), 0f);
                                 }
@@ -1065,7 +1065,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         // ================================================================
         //  LOS CUERPOS SOLARES — LA MISMA TÉCNICA DE LA FAMILIA DE SOLES
         //  (DrawSunBody: el disco de plasma SunShader con su granulación
-        //  dendrítica + EmitRingSystem: los aros rúnicos de SigiloLib)
+        //  dendrítica + EmitRingSystem: los aros rúnicos de LibreriaDeSigilos)
         // ================================================================
 
         /// <summary>Dibuja un sol (blanco o negro) con SU paleta y SUS
@@ -1077,7 +1077,7 @@ namespace AethonMod.Content.Weapons.Definitivas
             if (luz)
             {
                 // EL SOL BLANCO — blanco-oro (la esfera de luz).
-                RuneSunRenderer.DrawSunBody(drawPos, r, rot, gt,
+                RenderizadorDeSolRunico.DrawSunBody(drawPos, r, rot, gt,
                     new Color(255, 255, 252), new Color(238, 228, 205),
                     new Color(255, 214, 120),
                     new Color(255, 240, 196), new Color(255, 205, 120),
@@ -1088,14 +1088,14 @@ namespace AethonMod.Content.Weapons.Definitivas
                 // EL SOL NEGRO — negro-violeta (la esfera de oscuridad:
                 // el negro solo existe si su borde arde — su backglow
                 // violeta lo recorta del mundo).
-                RuneSunRenderer.DrawSunBody(drawPos, r, rot, gt,
+                RenderizadorDeSolRunico.DrawSunBody(drawPos, r, rot, gt,
                     new Color(20, 11, 32), new Color(7, 4, 12),
                     new Color(96, 54, 170),
                     new Color(130, 76, 215), new Color(76, 44, 150),
                     new Color(150, 84, 235), 0.9f, alpha);
             }
             VFXCore.Begin();
-            try { RuneSunRenderer.EmitRingSystem(centroMundo, r, gt, seed, anillos, rg, 0f, alpha); }
+            try { RenderizadorDeSolRunico.EmitRingSystem(centroMundo, r, gt, seed, anillos, rg, 0f, alpha); }
             finally { VFXCore.FlushAdditive(null, false); }
         }
 
@@ -1110,14 +1110,14 @@ namespace AethonMod.Content.Weapons.Definitivas
             // la gigante enrojece la paleta (la ley de los soles de la casa)
             Color main = Color.Lerp(new Color(255, 251, 244), new Color(255, 196, 130), rg * 0.8f);
             Color darker = Color.Lerp(new Color(216, 186, 255), new Color(170, 90, 200), rg * 0.8f);
-            RuneSunRenderer.DrawSunBody(drawPos, r, gt * 0.5f, gt,
+            RenderizadorDeSolRunico.DrawSunBody(drawPos, r, gt * 0.5f, gt,
                 main, darker, new Color(120, 70, 200),
                 Color.Lerp(new Color(255, 238, 205), new Color(255, 170, 90), rg),
                 Color.Lerp(new Color(180, 120, 255), new Color(140, 70, 220), rg),
                 Color.Lerp(new Color(255, 250, 240), new Color(255, 210, 150), rg),
                 0.6f, alpha);
             VFXCore.Begin();
-            try { RuneSunRenderer.EmitRingSystem(centroMundo, r, gt, 11, anillos, rg, 0f, alpha); }
+            try { RenderizadorDeSolRunico.EmitRingSystem(centroMundo, r, gt, 11, anillos, rg, 0f, alpha); }
             finally { VFXCore.FlushAdditive(null, false); }
         }
     }

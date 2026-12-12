@@ -20,7 +20,7 @@ namespace AethonMod.Content.Globals
     //  eterno»).
     //
     //  LO QUE VIVE AQUÍ (TODO per-ITEM, el patrón probado de
-    //  ShardLevelItem — InstancePerEntity + SaveData/LoadData en el
+    //  FragmentoDeNivel — InstancePerEntity + SaveData/LoadData en el
     //  item + NetSend/NetReceive por el cable):
     //    · EL DESPERTAR (0..50) y su MASCOTA DEL NIVEL 20.
     //    · EL PODER DEVORADO (las esencias corruptas: +0,1% por esencia).
@@ -31,9 +31,9 @@ namespace AethonMod.Content.Globals
     //  y SU despertar: dos libros en la misma bolsa progresan SEPARADOS.
     //
     //  LA MIGRACIÓN (una sola vez): los guardados de la .51.0–.51.5
-    //  traían todo esto en el JUGADOR (ShardPlayer) — al entrar al
+    //  traían todo esto en el JUGADOR (JugadorDeFragmentos) — al entrar al
     //  mundo, lo viejo camina AL PRIMER GRIMORIO del inventario y el
-    //  jugador queda limpio (ShardPlayer.AlmaLegacyPendiente).
+    //  jugador queda limpio (JugadorDeFragmentos.AlmaLegacyPendiente).
     // ======================================================================
     public class AlmaEternoGlobalItem : GlobalItem
     {
@@ -50,7 +50,7 @@ namespace AethonMod.Content.Globals
         /// no volverá a aparecer hasta dentro de 10 minutos» · «despues de
         /// activarla 1 vez […] no vuelve a salir». La v6.188 guardaba un
         /// GameUpdateCount ABSOLUTO en un static de proceso: no viajaba en el
-        /// .plr. AHORA es un REMANENTE que GrimoireEternal.UpdateInventory
+        /// .plr. AHORA es un REMANENTE que GrimorioEterno.UpdateInventory
         /// descuenta tick a tick (clave «almaSombraCuarentena»: los saves
         /// viejos no la traen → 0, nada se rompe).</summary>
         public int SombraCuarentenaRestante = 0;
@@ -124,7 +124,7 @@ namespace AethonMod.Content.Globals
         // 1 + 6 + 1 = 8… el cálculo de la letra, palabra por palabra.
         public int SombrasCap => 1 + NivelDespertar / 20 + _nivelLibroCap / 100;
 
-        /// <summary>EL NIVEL NORMAL del grimorio (ShardLevelItem.Level)
+        /// <summary>EL NIVEL NORMAL del grimorio (FragmentoDeNivel.Level)
         /// — lo fijan los lectores del cap (el ítem vive con ellos).</summary>
         private int _nivelLibroCap = 0;
 
@@ -137,7 +137,7 @@ namespace AethonMod.Content.Globals
             {
                 if (libro != null && !libro.IsAir)
                 {
-                    var sl = libro.GetGlobalItem<ShardLevelItem>();
+                    var sl = libro.GetGlobalItem<FragmentoDeNivel>();
                     if (sl != null) _nivelLibroCap = sl.Level;
                 }
             }
@@ -426,7 +426,7 @@ namespace AethonMod.Content.Globals
             try
             {
                 return item.type == ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>();
             }
             catch { return false; }
         }
@@ -438,10 +438,10 @@ namespace AethonMod.Content.Globals
         //  · EL LIBRO NUEVO ya viste su etiqueta de escalera al nacer al
         //    mundo («(Común)» — la peor: así empieza; el nombre la lleva
         //    puesta desde el primer instante, en el chat de recogida y en
-        //    todas partes — GrimoireEternal la mantiene fresca por nivel).
+        //    todas partes — GrimorioEterno la mantiene fresca por nivel).
         //  · EL YUNQUE SE LE NIEGA: el libro no se reforja — su paréntesis
         //    es SU escalera, no la lotería de vanilla (los prefijos
-        //    naturales ya los mata GrimoireEternal.PrefixChance).
+        //    naturales ya los mata GrimorioEterno.PrefixChance).
         // ================================================================
 
         public override void OnSpawn(Item item, Terraria.DataStructures.IEntitySource source)
@@ -451,13 +451,13 @@ namespace AethonMod.Content.Globals
                 if (item == null || item.IsAir) return;
                 // El nivel REAL del item clonado (si venía de un clon con
                 // sus globals) o el 1 del recién nacido.
-                var sl = item.GetGlobalItem<ShardLevelItem>();
+                var sl = item.GetGlobalItem<FragmentoDeNivel>();
                 int nivel = sl?.Level ?? 1;
-                int idx = global::AethonMod.Content.Weapons.GrimoireEternal
+                int idx = global::AethonMod.Content.Weapons.GrimorioEterno
                     .IndiceEtiqueta(nivel);
                 string nombreBase = Terraria.Lang.GetItemNameValue(item.type);
                 item.SetNameOverride(nombreBase + " (" +
-                    global::AethonMod.Content.Weapons.GrimoireEternal.NombreEtiqueta(idx) + ")");
+                    global::AethonMod.Content.Weapons.GrimorioEterno.NombreEtiqueta(idx) + ")");
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AlmaEternoGlobalItem", exRegistro); }
         }
@@ -473,7 +473,7 @@ namespace AethonMod.Content.Globals
         //  línea de chat del duende cambia AHORA (Miedo1..4) y el libro
         //  SUENA A RISA (LaBurlaDelEterno). El Eterno NO se reforja
         //  JAMÁS: su paréntesis es SU REFORJA VIVA (la escalera de los
-        //  modificadores mágicos cada 33 niveles — GrimoireEternal
+        //  modificadores mágicos cada 33 niveles — GrimorioEterno
         //  .LaReforja), no la lotería del yunque.
         // ================================================================
         public override bool CanReforge(Item item)
@@ -519,7 +519,7 @@ namespace AethonMod.Content.Globals
         {
             if (p == null || !p.active) return 0f;
             int eterno = ModContent.ItemType
-                <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                <global::AethonMod.Content.Weapons.GrimorioEterno>();
 
             // 1) EN LA MANO (seleccionado): TODO el poder.
             Item mano = p.HeldItem;
@@ -724,11 +724,11 @@ namespace AethonMod.Content.Globals
                     //     Masa en modo liso (sin espinas de hueso, sin
                     //     ventosas) y SIN los ojos entornados. Queda la
                     //     masa que fluye con SU bruma — el resto igual.
-                    Vector2[] col = SombrasLib.ColumnaViva(raiz, item.Center,
+                    Vector2[] col = LibreriaDeSombras.ColumnaViva(raiz, item.Center,
                         tiempo, semilla, 10, 0.22f, gancho: 0.4f);
-                    SombrasLib.Masa(col, 3f, 6f, 0.55f, semilla, tiempo,
+                    LibreriaDeSombras.Masa(col, 3f, 6f, 0.55f, semilla, tiempo,
                         grosorCentro: 12f, lisa: true);
-                    SombrasLib.BrumaColumna(col, 18f, 0.30f, tiempo, semilla, 7);
+                    LibreriaDeSombras.BrumaColumna(col, 18f, 0.30f, tiempo, semilla, 7);
                 }
                 catch { VFXCore.CerrarLoteSiAbierto(); }
                 VFXCore.ReabrirLoteVanilla();
@@ -746,7 +746,7 @@ namespace AethonMod.Content.Globals
         {
             if (p == null || !p.active) return null;
             int eterno = ModContent.ItemType
-                <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                <global::AethonMod.Content.Weapons.GrimorioEterno>();
             Item mano = p.HeldItem;
             if (mano != null && !mano.IsAir && mano.type == eterno) return mano;
             for (int k = 0; k < 58; k++)
@@ -764,7 +764,7 @@ namespace AethonMod.Content.Globals
             {
                 if (item == null || item.IsAir) return null;
                 if (item.type != ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>())
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>())
                     return null;
                 return item.GetGlobalItem<AlmaEternoGlobalItem>();
             }
@@ -874,7 +874,7 @@ namespace AethonMod.Content.Globals
         // ================================================================
         public override void SaveData(Item item, TagCompound tag)
         {
-            // ARMADURA (el patrón de ShardLevelItem.SaveData): ItemIO
+            // ARMADURA (el patrón de FragmentoDeNivel.SaveData): ItemIO
             // llama sin try/catch y corre en la cadena del guardado.
             try
             {
@@ -953,7 +953,7 @@ namespace AethonMod.Content.Globals
                 //     recorte el libro cargaba con 10 minutos de cerradura y las
                 //     sombras del despertar «no aparecían» nada más entrar.
                 SombraCuarentenaRestante = System.Math.Max(0, System.Math.Min(
-                    Content.Weapons.GrimoireEternal.CuarentenaSombraTicks,
+                    Content.Weapons.GrimorioEterno.CuarentenaSombraTicks,
                     tag.GetInt("almaSombraCuarentena")));
                 // v6.150 — LA FORMA ETERNA DEL LIBRO (saves viejos sin las
                 // claves: el grimorio nace sin partes — la migración del
@@ -1216,7 +1216,7 @@ namespace AethonMod.Content.Globals
             try
             {
                 int tipoActual = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                    <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>();
                 int tipoReserva = ModContent.ProjectileType
                     <global::AethonMod.Content.Projectiles.Nervioso.SombraPaginaEterno>();
                 foreach (Player p in Main.ActivePlayers)

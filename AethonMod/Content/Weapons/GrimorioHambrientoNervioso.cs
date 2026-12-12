@@ -163,8 +163,8 @@ namespace AethonMod.Content.Weapons
         /// para servir al libro que LOS llamó, no al que llegó primero).</summary>
         internal static EstadoGrimorio EstadoDeLibro(int tipoLibro)
         {
-            if (tipoLibro == ModContent.ItemType<GrimoireEternal>())
-                return GrimoireEternal.EstadoEterno;
+            if (tipoLibro == ModContent.ItemType<GrimorioEterno>())
+                return GrimorioEterno.EstadoEterno;
             return _estadoNervioso;
         }
 
@@ -488,13 +488,13 @@ namespace AethonMod.Content.Weapons
         /// mientras las almas suben al libro. Null = no hay festín.</summary>
         internal static Vector2? FocoDelFestin(int dueño)
         {
-            // v6.159 — la sombra es LA ACTUAL (SombraPaginaProjectile —
+            // v6.159 — la sombra es LA ACTUAL (SombraPaginaProyectil —
             // la del arma; la vieja SombraPaginaCaza ya no se usa). Y
             // también cuenta el festín de LAS SOMBRAS DEL ETERNO (las
             // individuales de la caza del Eterno): mientras alguna
             // muerde, el libro la mira.
             int tipo = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>();
             int tipoEterno = ModContent.ProjectileType
                 <global::AethonMod.Content.Projectiles.Nervioso.SombraPaginaEterno>();
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -627,7 +627,7 @@ namespace AethonMod.Content.Weapons
                 // siempre que caza del 25% en adelante). El Nervioso de
                 // prueba conserva SU reloj de siempre (UMBRAL_CACERIA).
                 bool esEternoCaza = TipoLibro == ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>();
                 float umbral = esEternoCaza ? 0.20f : UMBRAL_CACERIA;   // el 20% del Eterno
                 int quietudSalida = esEternoCaza ? 300 : TicksQuietudSalida;   // 5 s vs 10 s
                 int sinAtaque = esEternoCaza ? 7200 : TICKS_SIN_ATAQUE_LIBRO;  // 2 min vs 30 min
@@ -676,7 +676,7 @@ namespace AethonMod.Content.Weapons
             if (h >= UMBRAL_IMPACIENCIA &&
                 ((Main.GameUpdateCount + (ulong)player.whoAmI * 53ul) % (ulong)TICKS_ENTRE_OLEADAS) == 0ul)
             {
-                var config = ModContent.GetInstance<Content.AethonConfigServidor>();
+                var config = ModContent.GetInstance<Content.ConfiguracionServidorDeAethon>();
                 if ((config == null || config.EventoHambreGrimorio) &&
                     !GrimorioFuriaSistema.Activo && GrimorioFuriaSistema.MundoLibre())
                 {
@@ -685,7 +685,7 @@ namespace AethonMod.Content.Weapons
                     if (Main.rand.NextFloat() < 0.04f + 0.16f * urgencia)
                     {
                         int nivel = Math.Max(1, Math.Min(10,
-                            player.GetModPlayer<ShardPlayer>().FuriaNivel));
+                            player.GetModPlayer<JugadorDeFragmentos>().FuriaNivel));
                         GrimorioFuriaSistema.Provocar(player, nivel, natural: true);
                     }
                 }
@@ -729,7 +729,7 @@ namespace AethonMod.Content.Weapons
         }
 
         /// <summary>v6.195 (T8) — LA DIETA YA NO VIVE AQUÍ: la regla única
-        /// del hambre es GrimoireEternal.CambioHambrePorPresa (la criatura
+        /// del hambre es GrimorioEterno.CambioHambrePorPresa (la criatura
         /// −1%, el jefe −10%, la presa de estatua +1%…+5% por rareza), y la
         /// comparten la sombra que devora y la baja acreditada del portador.
         /// ReduccionHambre (el «−1% plano» de la v6.50.113) murió aquí.</summary>
@@ -788,7 +788,7 @@ namespace AethonMod.Content.Weapons
                     NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, n.whoAmI);
             }
 
-            // EL APETITO: v6.195 (T8) — LA REGLA ÚNICA (GrimoireEternal.
+            // EL APETITO: v6.195 (T8) — LA REGLA ÚNICA (GrimorioEterno.
             // CambioHambrePorPresa): la criatura devorada baja 1% de hambre,
             // el jefe 10%; la presa nacida de una estatua ENGRE al libro
             // (+1%…+5% según su rareza). El reloj SIGUE corriendo (v6.50.94:
@@ -797,8 +797,8 @@ namespace AethonMod.Content.Weapons
             // corona a la última pieza del Devorador de Mundos) — el
             // principal ES el festín (cadenaEntera).
             EstadoGrimorio festin = EstadoDeLibro(tipoLibro);
-            float cambio = GrimoireEternal.CambioHambrePorPresa(paraXP, cadenaEntera: true);
-            GrimoireEternal.SumarHambre(festin, cambio);
+            float cambio = GrimorioEterno.CambioHambrePorPresa(paraXP, cadenaEntera: true);
+            GrimorioEterno.SumarHambre(festin, cambio);
 
             // ============================================================
             //  v6.85 — LA LEY DE LAS ESTATUAS (la letra de la sesión):
@@ -875,7 +875,7 @@ namespace AethonMod.Content.Weapons
         /// <summary>v6.50.94 — LA XP ES DEL LIBRO QUE COME (la letra: «el
         /// libro debe ser egoista y comer toda la criatura loot incluido
         /// por eso el libro recibe la exp y el jugador nada»): cada presa de
-        /// LA SOMBRA sube el nivel DEL LIBRO QUE LA COMIÓ (ShardLevelItem
+        /// LA SOMBRA sube el nivel DEL LIBRO QUE LA COMIÓ (FragmentoDeNivel
         /// vive en el ítem); el jugador no cobra NI latido.
         /// v6.50.102 — POR TIPO: el Nervioso de prueba cobra su XP y el
         /// Eterno la suya — el festín egoísta alimenta a quien cazó.</summary>
@@ -893,7 +893,7 @@ namespace AethonMod.Content.Weapons
                         continue;
                     if (!hayLibro)
                     {
-                        var slx = inv.GetGlobalItem<ShardLevelItem>();
+                        var slx = inv.GetGlobalItem<FragmentoDeNivel>();
                         if (slx != null)
                             nivelLibro = slx.Level;
                         hayLibro = true;
@@ -905,8 +905,8 @@ namespace AethonMod.Content.Weapons
                 // v6.195 — la cadena se comió ENTERA de un bocado: el
                 // principal paga como jefe (el Devorador de Mundos no
                 // pasa por checkDead aquí y nadie corona a su última pieza)
-                int xp = ShardLevelSystem.ApplyXPMultiplier(
-                    ShardLevelSystem.XPForNPC(presa, nivelLibro, cadenaEntera: true));
+                int xp = SistemaDeNivelDeFragmentos.ApplyXPMultiplier(
+                    SistemaDeNivelDeFragmentos.XPForNPC(presa, nivelLibro, cadenaEntera: true));
                 if (xp <= 0)
                     return;
 
@@ -917,7 +917,7 @@ namespace AethonMod.Content.Weapons
                     Item inv = dueño.inventory[i];
                     if (inv == null || inv.type != tipoLibro)
                         continue;
-                    var sl = inv.GetGlobalItem<ShardLevelItem>();
+                    var sl = inv.GetGlobalItem<FragmentoDeNivel>();
                     if (sl != null)
                         sl.GrantXP(inv, xp);
                 }
@@ -945,7 +945,7 @@ namespace AethonMod.Content.Weapons
                 // de prueba corre su minuto de demo; el Eterno jugable su
                 // hora (.103). Las presas lo bajan (v6.50.104: POR RAREZA
                 // en el Eterno — cada baja acreditada también alimenta,
-                // GlobalNPCXP) — y el clic derecho lo reinicia SOLO en el
+                // GlobalNPCDeExperiencia) — y el clic derecho lo reinicia SOLO en el
                 // libro de prueba.
                 Estado.Paso();
             }
@@ -976,11 +976,11 @@ namespace AethonMod.Content.Weapons
 
             // v6.50.94 — EL NIVEL DEL LIBRO: la XP de sus presas es SUYA (el
             // festín egoísta — la letra: «el libro recibe la exp y el
-            // jugador nada»): el nivel vive en el ítem (ShardLevelItem) y
+            // jugador nada»): el nivel vive en el ítem (FragmentoDeNivel) y
             // se muestra junto al apetito.
             try
             {
-                var sl = Item.GetGlobalItem<ShardLevelItem>();
+                var sl = Item.GetGlobalItem<FragmentoDeNivel>();
                 if (sl != null)
                     tooltips.Add(new TooltipLine(Mod, "NivelNervioso",
                         Language.GetTextValue("Mods.AethonMod.Hambre.Nervioso.Nivel",

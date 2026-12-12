@@ -7,7 +7,7 @@
 //  dorado — LAS SEIS SECCIONES DEL JEFE, a la escala 0.22.
 //
 //  LO USAN DOS MIEMBROS DE LA CASA, CON EL MISMO DIBUJO:
-//   · la mascota «Pequeño Fragmento de Aethon» (AethonMenorPet) — desde
+//   · la mascota «Pequeño Fragmento de Aethon» (MascotaAethonMenor) — desde
 //     la v6.50.53; hasta la v6.214 las seis secciones vivían dentro de su
 //     PreDraw;
 //   · la montura «Andar Estelar» (v6.215): la carta pide «un destello de

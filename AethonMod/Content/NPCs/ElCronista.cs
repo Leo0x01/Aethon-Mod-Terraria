@@ -135,7 +135,7 @@ namespace AethonMod.Content.NPCs
                 Terraria.GameContent.Bestiary.BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
             });
             // y EL FONDO DEL MUNDO INTERIOR (como todos los del mod)
-            entry.Info.Add(new global::AethonMod.Content.Bestiary.FondoBestiarioInteriorElement());
+            entry.Info.Add(new global::AethonMod.Content.Bestiary.ElementoFondoBestiarioInterior());
         }
 
         // ================================================================
@@ -164,7 +164,7 @@ namespace AethonMod.Content.NPCs
             try
             {
                 int eterno = ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>();
                 bool alguienConLibro = false;
                 foreach (Player p in Main.ActivePlayers)
                 {
@@ -267,7 +267,7 @@ namespace AethonMod.Content.NPCs
                     try
                     {
                         var sp120 = Main.LocalPlayer.GetModPlayer
-                            <global::AethonMod.Content.Players.ShardPlayer>();
+                            <global::AethonMod.Content.Players.JugadorDeFragmentos>();
                         if (sp120 != null && (sp120.LoreDesbloqueado & (1 << 18)) == 0)
                         {
                             sp120.LoreDesbloqueado |= 1 << 18;
@@ -293,7 +293,7 @@ namespace AethonMod.Content.NPCs
                     // lore ahora se desbloquea SOLO hablándole — su botón
                     // LORE.)
                     var spPrimera = Main.LocalPlayer.GetModPlayer
-                        <global::AethonMod.Content.Players.ShardPlayer>();
+                        <global::AethonMod.Content.Players.JugadorDeFragmentos>();
                     if (spPrimera != null && !spPrimera.PrimeraVezCronista)
                     {
                         spPrimera.PrimeraVezCronista = true;
@@ -363,7 +363,7 @@ namespace AethonMod.Content.NPCs
 
                     // ¿ALGUIEN lleva el grimorio? Nace a SU lado.
                     int eterno = ModContent.ItemType
-                        <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                        <global::AethonMod.Content.Weapons.GrimorioEterno>();
                     foreach (Player p in Main.ActivePlayers)
                     {
                         bool tiene = false;
@@ -483,7 +483,7 @@ namespace AethonMod.Content.NPCs
             {
                 Player yo = Main.LocalPlayer;
                 if (yo == null || !yo.active) return;
-                var sp = yo.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>();
+                var sp = yo.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>();
                 if (sp == null) return;
                 int despertar = global::AethonMod.Content.Systems.DespertarGrimorio.NivelDe(yo);
                 for (int i = 1; i < UmbralesLore.Length; i++)
@@ -554,7 +554,7 @@ namespace AethonMod.Content.NPCs
             //  ser de bruma usando la corona»): EL CUERPO YA NO SE
             //  DIBUJA — PreDraw retorna FALSE y la tira de 25 marcos
             //  muere para el render; en su lugar, LA NUBE MASIVA de
-            //  la casa (SombrasLib.Bruma — la que OCIUDE: masa de
+            //  la casa (LibreriaDeSombras.Bruma — la que OCIUDE: masa de
             //  humo fBm + rampa violácea, la misma que desintegra a
             //  los jefes en el festín) lo envuelve ENTERO cada frame,
             //  con su deriva lenta y su aliento violeta. Lo que queda
@@ -575,12 +575,12 @@ namespace AethonMod.Content.NPCs
                     Vector2 deriva = new Vector2(
                         MathF.Sin(tiempo * 0.35f + NPC.whoAmI) * 6f,
                         -4f + MathF.Cos(tiempo * 0.27f + NPC.whoAmI) * 3f);
-                    SombrasLib.Bruma(centro, radio, 0.92f, tiempo,
+                    LibreriaDeSombras.Bruma(centro, radio, 0.92f, tiempo,
                         NPC.whoAmI * 17 + 3, deriva);
                     // LA SEGUNDA CAPA (el doble abrazo: otra nube más
                     // alta y ancha, desfasada — la masa nunca respira
                     // huecos que dejen ver la tira)
-                    SombrasLib.Bruma(centro + new Vector2(0f, -NPC.height * 0.18f),
+                    LibreriaDeSombras.Bruma(centro + new Vector2(0f, -NPC.height * 0.18f),
                         radio * 0.78f, 0.55f, tiempo * 1.31f,
                         NPC.whoAmI * 17 + 57, -deriva * 0.6f);
                     // LAS MOTAS DE TINTA (las 2 de siempre, ahora nacen
@@ -606,7 +606,7 @@ namespace AethonMod.Content.NPCs
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ElCronista", exRegistro); }
 
-            // v6.196 (T5b) — EL LOTE DE VANILLA VUELVE: la bruma (SombrasLib)
+            // v6.196 (T5b) — EL LOTE DE VANILLA VUELVE: la bruma (LibreriaDeSombras)
             // cierra el lote del juego y este PreDraw no lo reabría — todo
             // dibujo posterior reventaba. La casa SIEMPRE devuelve el lote.
             VFXCore.ReabrirLoteVanilla();
@@ -634,7 +634,7 @@ namespace AethonMod.Content.NPCs
                 Vector2 cabeza = NPC.Center + new Vector2(0f, -NPC.height * 0.52f + vaiven);
                 float escala = Math.Max(0.9f, NPC.height / 42f);
                 VFXCore.Begin();
-                global::AethonMod.Content.VFX.RuneCrownRenderer.ComputeQuads(
+                global::AethonMod.Content.VFX.RenderizadorDeCoronaRunica.ComputeQuads(
                     cabeza, escala, tiempo, 1f);
                 VFXCore.FlushAdditive();
             }
@@ -667,7 +667,7 @@ namespace AethonMod.Content.NPCs
             int oleadas = 1;
             try
             {
-                var sp = comprador.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>();
+                var sp = comprador.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>();
                 if (sp != null) oleadas = Math.Max(1, Math.Min(10, sp.FuriaNivel));
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ElCronista", exRegistro); }
@@ -745,7 +745,7 @@ namespace AethonMod.Content.NPCs
                 if (comprador == null || !comprador.active) return;
 
                 int eterno = ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>();
                 bool llevaElLibro = false;
                 for (int i = 0; i < 58; i++)
                     if (comprador.inventory[i] != null &&
@@ -1042,7 +1042,7 @@ namespace AethonMod.Content.NPCs
     //  ESENCIAMONEDASISTEMA — LA MONEDA DEL DESPERTAR (v6.154).
     //  El patrón vanilla de las Medallas de Defensor (CustomCurrency
     //  SingleCoin — verificado por reflexión contra el tModLoader.dll
-    //  REAL de 2026.09.3.1): la Esencia del Eterno (ItemCorrupto — la
+    //  REAL de 2026.09.3.1): la Esencia del Eterno (ObjetoCorrupto — la
     //  moneda del festín de siempre) pasa a ser MONEDA DE TIENDA. El
     //  tope es el cap del alma: 9999 por pila (la pila de la v6.120).
     // ======================================================================
@@ -1058,7 +1058,7 @@ namespace AethonMod.Content.NPCs
             // LA ESSENCIA COMO MONEDA: cuenta las pilas del inventario
             // (y las cobra — el patrón del SingleCoin de vanilla).
             var moneda = new Terraria.GameContent.UI.CustomCurrencySingleCoin(
-                ModContent.ItemType<global::AethonMod.Content.Items.Altar.ItemCorrupto>(),
+                ModContent.ItemType<global::AethonMod.Content.Items.Altar.ObjetoCorrupto>(),
                 999999L);
             // v6.158 — LA MONEDA HABLA EN NOMBRE PROPIO (la letra: «en
             // el precio de compra dice medalla de defensor aunque en
@@ -1108,7 +1108,7 @@ namespace AethonMod.Content.NPCs
                 if (context != 1) return accion;   // 1 = LA SECCIÓN DE MONEDAS
                 if (checkItem == null || checkItem.IsAir) return accion;
                 int esencia = ModContent.ItemType
-                    <global::AethonMod.Content.Items.Altar.ItemCorrupto>();
+                    <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>();
                 if (checkItem.type == esencia && accion != 0)
                     return 0;   // la esencia ENTRA al slot de monedas
             }

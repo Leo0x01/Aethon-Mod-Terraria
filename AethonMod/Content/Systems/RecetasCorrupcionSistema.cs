@@ -51,7 +51,7 @@ namespace AethonMod.Content.Systems
                 Player yo = Main.LocalPlayer;
                 if (yo == null) return false;
                 int eterno = ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>();
                 for (int k = 0; k < 58; k++)
                 {
                     Item it = yo.inventory[k];

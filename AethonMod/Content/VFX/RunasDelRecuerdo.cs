@@ -54,27 +54,27 @@ namespace AethonMod.Content.VFX
             float radio, talla;
             switch (estilo)
             {
-                case AtaqueJefeProjectile.EstiloPuaSagrario: radio = 30f; talla = 20f; break;
-                case AtaqueJefeProjectile.EstiloCoroCristal: radio = 26f; talla = 18f; break;
-                case AtaqueJefeProjectile.EstiloViroteVacio: radio = 28f; talla = 19f; break;
-                case AtaqueJefeProjectile.EstiloFlechaEstelar: radio = 24f; talla = 17f; break;
-                case AtaqueJefeProjectile.EstiloMinaEstelar: radio = 34f; talla = 22f; break;
-                case AtaqueJefeProjectile.EstiloEstrellaFugaz: radio = 32f; talla = 20f; break;
-                case AtaqueJefeProjectile.EstiloTajoPortador: radio = 30f; talla = 20f; break;
-                case AtaqueJefeProjectile.EstiloCuchillaOrbit: radio = 28f; talla = 19f; break;
-                case AtaqueJefeProjectile.EstiloCorteRealidad: radio = 30f; talla = 20f; break;
-                case AtaqueJefeProjectile.EstiloPernoEstelar: radio = 24f; talla = 17f; break;
-                case AtaqueJefeProjectile.EstiloNubeNebulosa: radio = 48f; talla = 26f; break;
-                case AtaqueJefeProjectile.EstiloRunaMemorizada: radio = 40f; talla = 24f; break;
-                case AtaqueJefeProjectile.EstiloEstallidoMina: radio = 52f; talla = 28f; break;
-                case AtaqueJefeProjectile.EstiloColumnaJuicio: radio = 40f; talla = 26f; break;
-                case AtaqueJefeProjectile.EstiloCoroJefe: radio = 56f; talla = 30f; break;
-                case AtaqueJefeProjectile.EstiloTelarJefe: radio = 60f; talla = 30f; break;
-                case AtaqueJefeProjectile.EstiloDecretoJefe: radio = 52f; talla = 28f; break;
-                case AtaqueJefeProjectile.EstiloEstallidoRadiante: radio = 64f; talla = 34f; break;
-                case AtaqueJefeProjectile.EstiloDanzaSolar: radio = 58f; talla = 30f; break;
-                case AtaqueJefeProjectile.EstiloLanzaEterna: radio = 26f; talla = 18f; break;
-                case AtaqueJefeProjectile.EstiloCoronaEterna: radio = 30f; talla = 20f; break;
+                case AtaqueDelJefeProyectil.EstiloPuaSagrario: radio = 30f; talla = 20f; break;
+                case AtaqueDelJefeProyectil.EstiloCoroCristal: radio = 26f; talla = 18f; break;
+                case AtaqueDelJefeProyectil.EstiloViroteVacio: radio = 28f; talla = 19f; break;
+                case AtaqueDelJefeProyectil.EstiloFlechaEstelar: radio = 24f; talla = 17f; break;
+                case AtaqueDelJefeProyectil.EstiloMinaEstelar: radio = 34f; talla = 22f; break;
+                case AtaqueDelJefeProyectil.EstiloEstrellaFugaz: radio = 32f; talla = 20f; break;
+                case AtaqueDelJefeProyectil.EstiloTajoPortador: radio = 30f; talla = 20f; break;
+                case AtaqueDelJefeProyectil.EstiloCuchillaOrbit: radio = 28f; talla = 19f; break;
+                case AtaqueDelJefeProyectil.EstiloCorteRealidad: radio = 30f; talla = 20f; break;
+                case AtaqueDelJefeProyectil.EstiloPernoEstelar: radio = 24f; talla = 17f; break;
+                case AtaqueDelJefeProyectil.EstiloNubeNebulosa: radio = 48f; talla = 26f; break;
+                case AtaqueDelJefeProyectil.EstiloRunaMemorizada: radio = 40f; talla = 24f; break;
+                case AtaqueDelJefeProyectil.EstiloEstallidoMina: radio = 52f; talla = 28f; break;
+                case AtaqueDelJefeProyectil.EstiloColumnaJuicio: radio = 40f; talla = 26f; break;
+                case AtaqueDelJefeProyectil.EstiloCoroJefe: radio = 56f; talla = 30f; break;
+                case AtaqueDelJefeProyectil.EstiloTelarJefe: radio = 60f; talla = 30f; break;
+                case AtaqueDelJefeProyectil.EstiloDecretoJefe: radio = 52f; talla = 28f; break;
+                case AtaqueDelJefeProyectil.EstiloEstallidoRadiante: radio = 64f; talla = 34f; break;
+                case AtaqueDelJefeProyectil.EstiloDanzaSolar: radio = 58f; talla = 30f; break;
+                case AtaqueDelJefeProyectil.EstiloLanzaEterna: radio = 26f; talla = 18f; break;
+                case AtaqueDelJefeProyectil.EstiloCoronaEterna: radio = 30f; talla = 20f; break;
                 default: return;   // el pilar, el sol, la bienvenida y la muerte: su luz ES su mensaje
             }
             // EL ALFA DE LA EXPLOSIÓN: los estallidos se funden con SU edad,

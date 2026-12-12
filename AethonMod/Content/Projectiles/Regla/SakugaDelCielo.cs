@@ -33,7 +33,7 @@ namespace AethonMod.Content.Projectiles.Regla
     //     6. LA SACUDIDA — el micro-temblor de cámara
     //     7. LA ONDA EXPANSIVA — el anillo del golpe en el punto de corte
     //    FASE C · LA LUNA (ticks 7-18)
-    //     8. LA MEDIA LUNA ÚNICA — TajoLib.Tajo (la luna de una pieza —
+    //     8. LA MEDIA LUNA ÚNICA — LibreriaDeTajos.Tajo (la luna de una pieza —
     //        el blanco-caliente de siempre)
     //     9. EL HALO ELÉCTRICO — el azul doble que respira
     //    10. EL DESPLAZAMIENTO CROMÁTICO — DOS lunas fantasma: roja
@@ -96,7 +96,7 @@ namespace AethonMod.Content.Projectiles.Regla
             return diag + Projectile.ai[1] / 1000f;
         }
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetStaticDefaults() { Main.projFrames[Projectile.type] = 1; }
 
@@ -222,7 +222,7 @@ namespace AethonMod.Content.Projectiles.Regla
                     try
                     {
                         // 2. LA TENSIÓN — el arco fantasma al 15 % (la promesa)
-                        TajoLib.Tajo(centro, Radio() * 0.96f,
+                        LibreriaDeTajos.Tajo(centro, Radio() * 0.96f,
                             medio - APERTURA * 0.5f, medio + APERTURA * 0.5f,
                             1f, 0.15f * tensa, ANCHO * 0.5f, HaloCielo, HaloAlto, seed, time);
                         // 1. LA ESTRELLA DE LA HOJA — el destello 4 puntas (crece)
@@ -276,10 +276,10 @@ namespace AethonMod.Content.Projectiles.Regla
                         // 10. EL DESPLAZAMIENTO CROMÁTICO — la aberración: la
                         //     luna roja atrás-izquierda y la cian adelante-derecha
                         Vector2 deriva = new Vector2(3.2f, 2.1f) * Math.Clamp(reveal, 0f, 1f);
-                        TajoLib.Tajo(centro - deriva, radio,
+                        LibreriaDeTajos.Tajo(centro - deriva, radio,
                             medio - APERTURA * 0.5f, medio + APERTURA * 0.5f,
                             reveal, campana * 0.45f, ANCHO * 0.9f, CromoRojo, CromoRojo, seed + 5, time);
-                        TajoLib.Tajo(centro + deriva, radio,
+                        LibreriaDeTajos.Tajo(centro + deriva, radio,
                             medio - APERTURA * 0.5f, medio + APERTURA * 0.5f,
                             reveal, campana * 0.45f, ANCHO * 0.9f, CromoCian, CromoCian, seed + 11, time);
 
@@ -291,7 +291,7 @@ namespace AethonMod.Content.Projectiles.Regla
                             if (revealEco <= 0f) continue;
                             float campanaEco = campana * (0.5f - eco * 0.13f);
                             if (campanaEco <= 0.02f) continue;
-                            TajoLib.Tajo(centro, radio * (1f + eco * 0.06f),
+                            LibreriaDeTajos.Tajo(centro, radio * (1f + eco * 0.06f),
                                 medio - APERTURA * 0.5f, medio + APERTURA * 0.5f,
                                 revealEco, campanaEco, ANCHO * (0.55f - eco * 0.1f),
                                 HaloCielo, HaloAlto, seed + eco * 17, time);
@@ -301,15 +301,15 @@ namespace AethonMod.Content.Projectiles.Regla
                         //     caliente + su halo — la luna de una pieza)
                         if (Cruzado)
                         {
-                            TajoLib.Tajo(centro, radio,
+                            LibreriaDeTajos.Tajo(centro, radio,
                                 medio - 0.84f - APERTURA * 0.5f, medio - 0.84f + APERTURA * 0.5f,
                                 reveal, campana, ANCHO, HaloCielo, Filo, seed, time);
-                            TajoLib.Tajo(centro, radio,
+                            LibreriaDeTajos.Tajo(centro, radio,
                                 medio + 0.84f - APERTURA * 0.5f, medio + 0.84f + APERTURA * 0.5f,
                                 reveal, campana, ANCHO, HaloCielo, Filo, seed + 3, time);
                         }
                         else
-                            TajoLib.Tajo(centro, radio,
+                            LibreriaDeTajos.Tajo(centro, radio,
                                 medio - APERTURA * 0.5f, medio + APERTURA * 0.5f,
                                 reveal, campana, ANCHO, HaloCielo, Filo, seed, time);
 
@@ -323,7 +323,7 @@ namespace AethonMod.Content.Projectiles.Regla
                             Vector2 dir = new Vector2(MathF.Cos(aL), MathF.Sin(aL));
                             Vector2 desde = centro + dir * (Radio() * 1.08f);
                             Vector2 hasta = desde + dir * largo;
-                            StormLib.Bolt(Main.spriteBatch, desde, hasta,
+                            LibreriaDeTormentas.Bolt(Main.spriteBatch, desde, hasta,
                                 seed + l * 7, 2, 2.4f,
                                 VFXCore.TintAlfa(HaloCielo, campana * 0.5f),
                                 VFXCore.TintAlfa(HaloAlto, campana * 0.7f),
@@ -356,11 +356,11 @@ namespace AethonMod.Content.Projectiles.Regla
                         {
                             // 13. LA CICATRIZ — el filo fino de tinta (la línea
                             //     del corte que se desvanece LENTO)
-                            TajoLib.Tajo(centro, Radio() * 1.02f,
+                            LibreriaDeTajos.Tajo(centro, Radio() * 1.02f,
                                 medio - APERTURA * 0.5f, medio + APERTURA * 0.5f,
                                 1f, 0.6f * rastro * rastro, 1.6f, HaloCielo, HaloAlto, seed, time);
                             if (Cruzado)
-                                TajoLib.Tajo(centro, Radio() * 1.02f,
+                                LibreriaDeTajos.Tajo(centro, Radio() * 1.02f,
                                     medio - 0.84f - APERTURA * 0.5f, medio - 0.84f + APERTURA * 0.5f,
                                     1f, 0.6f * rastro * rastro, 1.6f, HaloCielo, HaloAlto, seed, time);
                             // 16. EL CLAC — el destello final de clausura

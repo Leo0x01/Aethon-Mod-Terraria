@@ -152,7 +152,7 @@ namespace AethonMod.Content.Items
         // EL BRILLO DE LOS SOLES RÚNICOS en el suelo (la letra v6.187: «en el
         // suelo tiene que verse igual que la estrella de Terraria con su mismo
         // efecto, pero … con el BRILLO DE SOLES RÚNICOS, brillo no anillo»):
-        // la receta EXACTA del BrilloSolarHalo — las motas cruzadas que nacen,
+        // la receta EXACTA del AureolaBrilloSolar — las motas cruzadas que nacen,
         // arden y mueren alrededor del centro, titilando LENTO. v6.189: es LA
         // ÚNICA capa extra (la letra: «solo debes añadir una capa extra de
         // efeceto con el brillo de los soles runicos») — el titilado por código

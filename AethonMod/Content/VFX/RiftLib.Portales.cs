@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 namespace AethonMod.Content.VFX
 {
     /// <summary>
-    /// RiftLib (parcial) — v6.33 — LA FAMILIA DE LOS PORTALES.
+    /// LibreriaDeGrietas (parcial) — v6.33 — LA FAMILIA DE LOS PORTALES.
     ///
     /// Uno de los TRES archivos parciales de la librería de los desgarros
     /// (organización v6.34: el núcleo del desgarro clásico, las paletas y
@@ -30,14 +30,14 @@ namespace AethonMod.Content.VFX
     /// El split v6.34 es PURAMENTE mecánico: mismos métodos, mismos
     /// cuerpos, mismo namespace — los call-sites no cambian.
     /// </summary>
-    public static partial class RiftLib
+    public static partial class LibreriaDeGrietas
     {
         private static Asset<Texture2D> _disk;
 
         /// <summary>El disco negro sólido (el núcleo del pliegue).</summary>
         private static Texture2D DiskTex =>
             (_disk ??= ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/BlackDisk")).Value;
+                "AethonMod/Content/Effects/Procedural/DiscoNegro")).Value;
 
         // ------------------------------------------------------------------
         //  1 — EL PORTAL DIMENSIONAL (la referencia: anillos concéntricos
@@ -311,7 +311,7 @@ namespace AethonMod.Content.VFX
         ///   · LOS ARCOS VOLTAICOS corriendo POR DENTRO del rasgado
         ///     (StormArc entre PUNTOS DEL CAMINO — la corriente sigue la
         ///     herida; v6.39 los arcos ya no se cortan por secciones: la
-        ///     reparación de StormLib).
+        ///     reparación de LibreriaDeTormentas).
         ///   · LAS RAMIFICACIONES y LAS CHISPAS como siempre, pero naciendo
         ///     de los puntos del camino.
         /// `progress` 0→1 = la herida abriéndose.
@@ -454,7 +454,7 @@ namespace AethonMod.Content.VFX
                 int i1 = Math.Min(i0 + 4, camino.Length - 1);
                 Vector2 a0 = camino[i0] + perp * (w * 0.10f * (H01(seed, t, 157) - 0.5f) * 2f);
                 Vector2 a1 = camino[i1] - perp * (w * 0.10f * (H01(seed, t, 163) - 0.5f) * 2f);
-                StormLib.StormArc(b, a0, a1, seed + t * 31, time,
+                LibreriaDeTormentas.StormArc(b, a0, a1, seed + t * 31, time,
                     3.5f, cian, 0.65f * alpha * open);
             }
 
@@ -480,11 +480,11 @@ namespace AethonMod.Content.VFX
                 float angRama = rotLocal + lado * (0.96f + 0.35f * h1);
                 float largoR = len * (0.10f + 0.13f * h2);
                 Vector2 fin = nace + new Vector2(MathF.Cos(angRama), MathF.Sin(angRama)) * largoR;
-                // LA GRIETA SECUNDARIA: fractal cian/violeta (StormLib con
+                // LA GRIETA SECUNDARIA: fractal cian/violeta (LibreriaDeTormentas con
                 // semilla propia — el zig-zag de las ramas de un rayo).
-                StormLib.Bolt(b, nace, fin, seed + 601 + r * 43, (int)(tick * 0.4f),
+                LibreriaDeTormentas.Bolt(b, nace, fin, seed + 601 + r * 43, (int)(tick * 0.4f),
                     5.5f, violeta, blancoHielo, 0.75f * alpha * open, 5, largoR * 0.18f);
-                StormLib.Bolt(b, nace, fin, seed + 601 + r * 43, (int)(tick * 0.4f),
+                LibreriaDeTormentas.Bolt(b, nace, fin, seed + 601 + r * 43, (int)(tick * 0.4f),
                     2.5f, cian, blancoHielo, 0.85f * alpha * open, 5, largoR * 0.18f);
             }
 
@@ -499,15 +499,15 @@ namespace AethonMod.Content.VFX
                 Vector2 sp = Vector2.Lerp(camino[i0], camino[i0 + 1], idxF - i0)
                              + perp * (w * 0.4f * (H01(seed, s, 193) - 0.5f) * 2f);
                 float st = ((tick + s * 9f) % 30f) / 30f;
-                StormLib.SparkBurst(b, sp, cian, w * 0.75f, 3, seed + 21 + s,
+                LibreriaDeTormentas.SparkBurst(b, sp, cian, w * 0.75f, 3, seed + 21 + s,
                     st, w * 0.8f);
             }
 
-            // === 4. LAS CHISPAS ZIG-ZAG en los extremos (StormLib.SparkBurst) ===
+            // === 4. LAS CHISPAS ZIG-ZAG en los extremos (LibreriaDeTormentas.SparkBurst) ===
             float sparkT = (tick % 26f) / 26f;
-            StormLib.SparkBurst(b, camino[0], cian, w * 1.3f, 5, seed + 5,
+            LibreriaDeTormentas.SparkBurst(b, camino[0], cian, w * 1.3f, 5, seed + 5,
                 sparkT, w * 1.2f);
-            StormLib.SparkBurst(b, camino[camino.Length - 1], cian, w * 1.3f, 5, seed + 9,
+            LibreriaDeTormentas.SparkBurst(b, camino[camino.Length - 1], cian, w * 1.3f, 5, seed + 9,
                 sparkT, w * 1.2f);
             Main.spriteBatch.End();
         }

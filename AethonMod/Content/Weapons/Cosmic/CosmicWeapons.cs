@@ -16,7 +16,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     //  el agujero negro realista por así decirlo»). EL SOL VIVE.
     // ==================================================================
 
-    public class SunStaff : ModItem
+    public class BastonDelSol : ModItem
     {
         public override void SetStaticDefaults() { }
         public override void SetDefaults()
@@ -27,7 +27,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 50; Item.useAnimation = 50;
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<SunProjectile>();
+            Item.shoot = ModContent.ProjectileType<SolProyectil>();
             Item.shootSpeed = 6f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;

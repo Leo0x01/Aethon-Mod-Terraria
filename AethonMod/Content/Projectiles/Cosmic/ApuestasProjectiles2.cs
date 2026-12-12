@@ -10,7 +10,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// VelaSolarProjectile — v6.42 — APUESTA 2: LA VELA SOLAR.
+    /// VelaSolarProyectil — v6.42 — APUESTA 2: LA VELA SOLAR.
     ///
     /// LA VELA que se despliega al canalizar el arma: una membrana
     /// curvada de fotones que captura el viento de la luz y dispara
@@ -36,7 +36,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// para que los demás clientes vean la membrana crecer), el estado
     /// en ai[1]; los disparos salen SOLO de la autoridad (el dueño).
     /// </summary>
-    public class VelaSolarProjectile : ModProjectile
+    public class VelaSolarProyectil : ModProjectile
     {
         // === EL CALENTAMIENTO ===
         public const float Tau = 132f;              // ticks de la constante de tiempo
@@ -129,7 +129,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     {
                         SoundEngine.PlaySound(SoundID.Item68 with { Volume = 0.5f, Pitch = 0.55f },
                             Projectile.Center);
-                        PulsoLib.EmpujarPantalla(new Color(170, 215, 255), 0.3f, 12);
+                        LibreriaDePulsos.EmpujarPantalla(new Color(170, 215, 255), 0.3f, 12);
                     }
                 }
             }
@@ -191,7 +191,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     int dmg = Math.Max(1, (int)(Projectile.damage * (fusion ? 2f : 1f + 0.6f * Calor)));
 
                     int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(),
-                        origen, dir * vel, ModContent.ProjectileType<RafagaSolarProjectile>(),
+                        origen, dir * vel, ModContent.ProjectileType<RafagaSolarProyectil>(),
                         dmg, 2f, Projectile.owner,
                         fusion ? 1f : 0f, 0f, 0f);
                     if (idx >= 0 && fusion)
@@ -236,17 +236,17 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
             CalcularVela();
 
-            // === EL PASE DE MEDIA RESOLUCIÓN (v6.43 — MediaResLib): el
+            // === EL PASE DE MEDIA RESOLUCIÓN (v6.43 — LibreriaDeResolucionMedia): el
             // VOLUMÉTRICO DIFUSO de la vela — el tejido de la membrana,
             // el borde llameante y las alas de fusión — corre a media
             // resolución y se compone ×2: fill-rate ÷4. Son manchas de
             // luz, no trazos definidos: con el sampler lineal el
             // resultado es indistinguible. ===
-            MediaResLib.Empezar(pixelado: false);
-            if (MediaResLib.EnPase)
+            LibreriaDeResolucionMedia.Empezar(pixelado: false);
+            if (LibreriaDeResolucionMedia.EnPase)
             {
                 try { DrawVolumetrico(Main.spriteBatch); }
-                finally { MediaResLib.Terminar(); }
+                finally { LibreriaDeResolucionMedia.Terminar(); }
             }
             else
             {
@@ -268,7 +268,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // === LA ESTRUCTURA FINA (resolución NATIVA): las costillas y el
             // corazón son trazos DEFINIDOS del arte — la media resolución
             // se los comería. ===
-            // v6.50.11 — H1 (hallazgo V-5): la curación de MediaResLib.Terminar
+            // v6.50.11 — H1 (hallazgo V-5): la curación de LibreriaDeResolucionMedia.Terminar
             // deja el lote ABIERTO vanilla — el Begin aditivo pelado lanzaba
             // InvalidOperationException CADA FRAME (FNA: Begin sobre Begin)
             // y el catch lo tragaba: las costillas NUNCA se dibujaban + una
@@ -321,10 +321,10 @@ namespace AethonMod.Content.Projectiles.Cosmic
             _inclinacion = -0.35f * _lado + _caida * 1.1f;
 
             _rampa = Estado == 1f
-                ? PyraPalettes.Sample(PyraPalettes.ColdFire, 0.8f)
+                ? PaletasDePyra.Sample(PaletasDePyra.ColdFire, 0.8f)
                 : Estado == 2f
                     ? new Color(120, 110, 100) * 0.5f
-                    : PyraPalettes.Sample(PyraPalettes.SolarFire, 0.25f + 0.6f * Calor);
+                    : PaletasDePyra.Sample(PaletasDePyra.SolarFire, 0.25f + 0.6f * Calor);
 
             for (int i = 0; i <= Varillas; i++)
             {
@@ -370,15 +370,15 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // EL BORDE LLAMEANTE (solo con calor — las lenguas del mástil).
             if (Calor > 0.15f && Estado != 2f)
             {
-                PyraLib.Tongue(batch, _bordeP, 26f + 30f * Calor, 12f + 10f * Calor,
-                    Estado == 1f ? PyraPalettes.ColdFire : PyraPalettes.SolarFire,
+                LibreriaDePyra.Tongue(batch, _bordeP, 26f + 30f * Calor, 12f + 10f * Calor,
+                    Estado == 1f ? PaletasDePyra.ColdFire : PaletasDePyra.SolarFire,
                     Calor, Seed, _time, 0.9f * Calor);
             }
 
             // EL ALAS DE FUSIÓN: la estrella despierta — arco voltaico.
             if (Estado == 1f)
-                StormLib.ArcRing(batch, _baseP, 40f, -MathHelper.Pi, 0f, Seed,
-                    StormLib.FlickTick(_time, 15f), 3f, MembranaFusion * 0.7f, NucleoFusion, 0.8f, 6);
+                LibreriaDeTormentas.ArcRing(batch, _baseP, 40f, -MathHelper.Pi, 0f, Seed,
+                    LibreriaDeTormentas.FlickTick(_time, 15f), 3f, MembranaFusion * 0.7f, NucleoFusion, 0.8f, 6);
         }
 
         /// <summary>
@@ -408,17 +408,17 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// RafagaSolarProjectile — v6.42 — LA RÁFAGA DE LA VELA.
+    /// RafagaSolarProyectil — v6.42 — LA RÁFAGA DE LA VELA.
     ///
     /// La astilla de sol que la vela escupe: cometa de fuego solar
     /// (o de PLASMA azul-blanco si nació de la fusión — ai[0] lo
-    /// recuerda) con su cola de fantasmas de EspectroLib y su pequeña
-    /// flor de fuego al morir (PyraLib.Estallido — el idioma de la
+    /// recuerda) con su cola de fantasmas de LibreriaDeEspectros y su pequeña
+    /// flor de fuego al morir (LibreriaDePyra.Estallido — el idioma de la
     /// casa para las muertes ardientes).
     /// </summary>
-    public class RafagaSolarProjectile : ModProjectile
+    public class RafagaSolarProyectil : ModProjectile
     {
-        private EspectroLib.Memoria _memoria;
+        private LibreriaDeEspectros.Memoria _memoria;
 
         private int Seed => Math.Max(1, Projectile.identity + 977);
 
@@ -439,7 +439,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.timeLeft = 120;
             Projectile.tileCollide = true;
             Projectile.aiStyle = -1;
-            _memoria = EspectroLib.Crear();
+            _memoria = LibreriaDeEspectros.Crear();
         }
 
         public override void AI()
@@ -448,7 +448,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             bool fusion = EsFusion(Projectile);
             Color luz = fusion ? new Color(0.6f, 0.8f, 1f) : new Color(1f, 0.6f, 0.25f);
             Lighting.AddLight(Projectile.Center, luz.ToVector3());
-            EspectroLib.Registrar(ref _memoria, Projectile.Center, Projectile.rotation);
+            LibreriaDeEspectros.Registrar(ref _memoria, Projectile.Center, Projectile.rotation);
         }
 
         public override void OnKill(int timeLeft)
@@ -480,7 +480,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 bool fusion = EsFusion(Projectile);
                 Color tinte = fusion ? new Color(150, 210, 255) : new Color(255, 170, 80);
 
-                EspectroLib.ColaHistoria(ref _memoria, 2, 5, tinte,
+                LibreriaDeEspectros.ColaHistoria(ref _memoria, 2, 5, tinte,
                     new Vector2(24f, 10f), 0.5f, 1.4f);
                 VFXCore.FlushAdditive(null, false);
 

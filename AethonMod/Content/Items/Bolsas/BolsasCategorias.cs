@@ -40,16 +40,16 @@ namespace AethonMod.Content.Items.Bolsas
             // de la bolsa del probador (murió con el fragmento — LA CAÍDA
             // es la única vía del libro).
             l.Add((ItemID.GoldBar, 100));
-            l.Add((ModContent.ItemType<LevelUpTester>(), 1));
-            l.Add((ModContent.ItemType<BossSummonBag>(), 1));
+            l.Add((ModContent.ItemType<ProbadorDeSubidaDeNivel>(), 1));
+            l.Add((ModContent.ItemType<BolsaDeInvocacionDeJefes>(), 1));
             // v6.67 — EL OJO DEL CIELO: la ventana de misiones del
             // despertar (el checklist de la caza y de los peldaños —
             // para ver el camino entero sin salir del mundo).
-            l.Add((ModContent.ItemType<Llamados.OjoDelCieloItem>(), 1));
-            l.Add((ModContent.ItemType<Items.SeerOrb>(), 1));
-            l.Add((ModContent.ItemType<Weapons.TestMagicRing>(), 1));
-            l.Add((ModContent.ItemType<Weapons.TestSparkle>(), 1));
-            l.Add((ModContent.ItemType<Weapons.TestMagicRingV2>(), 1));
+            l.Add((ModContent.ItemType<Llamados.OjoDelCielo>(), 1));
+            l.Add((ModContent.ItemType<Items.OrbeDelVidente>(), 1));
+            l.Add((ModContent.ItemType<Weapons.AnilloMagicoDePrueba>(), 1));
+            l.Add((ModContent.ItemType<Weapons.DestelloDePrueba>(), 1));
+            l.Add((ModContent.ItemType<Weapons.AnilloMagicoDePruebaV2>(), 1));
             // v6.50.76 — EL PRISMA DE PAISAJES FUE RETIRADO: era el tester
             // de CieloLib (la librería del fondo eliminada — la que rompía
             // el fondo de las cuevas).
@@ -121,16 +121,16 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.GrimoireEternal>(), 1));
+            l.Add((ModContent.ItemType<Weapons.GrimorioEterno>(), 1));
             // v6.189 — EL SUSPIRO DEL CRISTAL (T9, la letra: «crea una nueva arma simple
             // que dispare el mismo proyectil basico que el grimorio del eterno…»): dispara
             // la estrella básica del Grimorio, así que nace en SU bolsa, a su lado
-            // (R8: toda arma nueva se registra en dos sitios: aquí y el TestingPlayer).
+            // (R8: toda arma nueva se registra en dos sitios: aquí y el JugadorDePruebas).
             l.Add((ModContent.ItemType<Weapons.Suspiro.SuspiroDelCristal>(), 1));
-            l.Add((ModContent.ItemType<Weapons.V20.SupernovaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.V20.PlasmaStormStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.V20.PhoenixNovaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.V20.QuantumSplitStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.V20.BastonDeSupernova>(), 1));
+            l.Add((ModContent.ItemType<Weapons.V20.BastonDeTormentaDePlasma>(), 1));
+            l.Add((ModContent.ItemType<Weapons.V20.BastonDeNovaDelFenix>(), 1));
+            l.Add((ModContent.ItemType<Weapons.V20.BastonDeDivisionCuantica>(), 1));
             return l;
         }
     }
@@ -146,10 +146,10 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SunStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.MedusaNebularStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.LivingCometStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.LivingPulsarStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDelSol>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeMedusaNebular>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeCometaVivo>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDePulsarVivo>(), 1));
             // v6.85 — EL RÉQUIEM DEL PÚLSAR (v6.82: las cinco técnicas
             // cósmicas premium — faro rotante + estela Catmull-Rom +
             // overbright ×1.4 + pulsos + colapso con aberración R/G/B)
@@ -175,16 +175,16 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.OlvidoBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.CosmicBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.UmbralBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.BrumaBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SupremoBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SupremoAuroraBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.UmbralAscendidoBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.BrumaAscendidoBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.CosmicAscendidoBlackHoleStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.OlvidoAscendidoBlackHoleStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeOlvidoAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeCosmicoAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeUmbralAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeBrumaAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeSupremoAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeSupremoAuroraAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeUmbralAscendidoAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeBrumaAscendidoAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeCosmicoAscendidoAgujeroNegro>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeOlvidoAscendidoAgujeroNegro>(), 1));
             // v6.85 — LA LECCIÓN v6.82 OTRA VEZ (la letra: «te olvidaste de
             // darle el nuevo agujero negro rúnico al jugador y de meterlo
             // en la bolsa de agujeros negros»): EL AGUJERO ABSOLUTO — el
@@ -198,7 +198,7 @@ namespace AethonMod.Content.Items.Bolsas
             // negros runicos»): el agujero PURO de la v6.146 vivía solo
             // dentro del Rayo Convergente (la ruleta) — ahora tiene SU
             // BASTÓN y viaja con la familia. Doce formas rúnicas.
-            l.Add((ModContent.ItemType<Weapons.Cosmic.AgujeroRunicoPuroStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeAgujeroRunicoPuro>(), 1));
             return l;
         }
     }
@@ -214,26 +214,26 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico1Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico2Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico3Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico4Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico5Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico6Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico7Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico8Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico9Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico10Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico11Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico12Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico13Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico14Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico15Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico16Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico17Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico18Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico19Staff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SolRunico20Staff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico1>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico2>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico3>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico4>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico5>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico6>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico7>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico8>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico9>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico10>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico11>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico12>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico13>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico14>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico15>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico16>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico17>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico18>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico19>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonSolRunico20>(), 1));
             // v6.189 — EL SOL CORONADO entra a la bolsa de los soles rúnicos (R8: su archivo + el kit de bolsas)
             l.Add((ModContent.ItemType<Weapons.Cosmic.SolCoronado>(), 1));
             return l;
@@ -251,23 +251,23 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.NeutronStarStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.PulsarStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.WhiteDwarfStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.DeadStarStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.RedSupergiantStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.MagnetarStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.CicloEstelarStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SembradorCementeralStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.ColapsoMagnetarStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.LagrimasSolMoribundoStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.DecretoEclipseStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.CometaErranteStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.NovaEncadenadaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.TelarConstelacionesStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.LluviaMeteorosStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.AbrazoNebulosaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.FiloHorizonteStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeEstrellaDeNeutrones>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDePulsar>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeEnanaBlanca>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeEstrellaMuerta>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeSupergiganteRoja>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeMagnetar>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeCicloEstelar>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeSembradorCementeral>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeColapsoMagnetar>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeLagrimasDelSolMoribundo>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeDecretoEclipse>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeCometaErrante>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeNovaEncadenada>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeTelarConstelaciones>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeLluviaMeteoros>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeAbrazoNebulosa>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeFiloHorizonte>(), 1));
             return l;
         }
     }
@@ -289,14 +289,14 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.SinfoniaPrimordialStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.TormentaNebularStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.LanzaAlbaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.EclipsePrimordialStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.StormRuneStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeSinfoniaPrimordial>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeTormentaNebular>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeLanzaAlba>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeEclipsePrimordial>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeRunaDeTormenta>(), 1));
             // v6.50.18 — EL CETRO DEL TRUENO PERLIN: el séptimo concierto
             // (la librería nueva de rayos por ruido de Perlin).
-            l.Add((ModContent.ItemType<Weapons.Cosmic.TruenoPerlinStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeTruenoPerlin>(), 1));
             return l;
         }
     }
@@ -312,11 +312,11 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.RelojArenaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.MareaGravitatoriaStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.EnjambrePrismaticoStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.PenduloJuicioStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.CoroEspectralStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeRelojArena>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeMareaGravitatoria>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeEnjambrePrismatico>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDePenduloJuicio>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeCoroEspectral>(), 1));
             return l;
         }
     }
@@ -332,8 +332,8 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Weapons.Cosmic.RencorPrimordialStaff>(), 1));
-            l.Add((ModContent.ItemType<Weapons.Cosmic.EminenciaAtrozStaff>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeRencorPrimordial>(), 1));
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeEminenciaAtroz>(), 1));
             return l;
         }
     }
@@ -355,36 +355,36 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<Cosmetics.VoidCrownItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.RuneCrownItem>(), 1));
-            l.Add((ModContent.ItemType<Accessories.SelloGenesisItem>(), 1));
-            l.Add((ModContent.ItemType<Accessories.AnillosSolRunicoItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.AnilloRunicoDorsalItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.CoronaDelVacio>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.CoronaRunica>(), 1));
+            l.Add((ModContent.ItemType<Accessories.SelloGenesis>(), 1));
+            l.Add((ModContent.ItemType<Accessories.AnillosSolRunico>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.AnilloRunicoDorsal>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendida>(), 1));
             // v6.50.48 — LA FORMA ASCENDIDA 2: la apoteosis absoluta.
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaDosItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaDos>(), 1));
             // v6.50.49 — LA FORMA ASCENDIDA 3: EL TRONO (la divinidad
             // celestial canonica) + EL AETHON MENOR (la mascota de luz).
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaTresItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaTres>(), 1));
             // v6.50.53 — LA FORMA ASCENDIDA 4: EL SERAFÍN (la cuarta luz —
             // el que arde: seis alas, halo triple, corona, bruma y rayos).
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaCuatroItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaCuatro>(), 1));
             // v6.112 — LAS LUCES 5, 6, 7, 9 Y 10 MURIERON por la letra del
             // usuario («las otras formas 5, 6, 7, 9, 10 pueden ser borradas»)
             // — su lugar en la bolsa murió con ellas.
             // v6.110/v6.111 — LA FORMA ASCENDIDA 8 (LAS OFANIM — las
             // ruedas dentro de ruedas de Ezequiel: la octava luz que el
             // usuario conservó en la v6.112).
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaOchoItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaOcho>(), 1));
             // v6.103 — EL ESTANDARTE DEL JUICIO murió en la v6.109 (la
             // letra: «ya puedes borrar los otros 2 estandarte») — su
             // lugar en la bolsa lo hereda EL AURA DEL VACÍO (abajo, en
             // la Bolsa de las Auras, que es SU casa).
-            l.Add((ModContent.ItemType<Items.Llamados.AethonMenorItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.BrasaDelEclipseItem>(), 1));
+            l.Add((ModContent.ItemType<Items.Llamados.AethonMenor>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.BrasaDelEclipse>(), 1));
             // v6.51.4 — EL BRILLO DE LOS SOLES RÚNICOS también viaja en la
             // bolsa (la letra: «este item añadelo a la bolsa de comsetico»).
-            l.Add((ModContent.ItemType<Cosmetics.BrilloSolarItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.BrilloSolar>(), 1));
             // v6.53 → v6.113 — LA AURORA DE TINTA MURIÓ en la purga de las
             // alas (la letra: «el resto de alas las puedes borrar»): el
             // accesorio de vuelo de la casa son ahora LAS CINCO RÚNICAS de
@@ -407,10 +407,10 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<SembradorCementeralStaff>(), 1));
-            l.Add((ModContent.ItemType<ColapsoMagnetarStaff>(), 1));
-            l.Add((ModContent.ItemType<LagrimasSolMoribundoStaff>(), 1));
-            l.Add((ModContent.ItemType<DecretoEclipseStaff>(), 1));
+            l.Add((ModContent.ItemType<BastonDeSembradorCementeral>(), 1));
+            l.Add((ModContent.ItemType<BastonDeColapsoMagnetar>(), 1));
+            l.Add((ModContent.ItemType<BastonDeLagrimasDelSolMoribundo>(), 1));
+            l.Add((ModContent.ItemType<BastonDeDecretoEclipse>(), 1));
             return l;
         }
     }
@@ -428,14 +428,14 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<SuturaCuanticaStaff>(), 1));
-            l.Add((ModContent.ItemType<PortalDimensionalStaff>(), 1));
-            l.Add((ModContent.ItemType<PliegueEspacioStaff>(), 1));
-            l.Add((ModContent.ItemType<HeridaElectricaStaff>(), 1));
-            l.Add((ModContent.ItemType<CorazonColapsoStaff>(), 1));
-            l.Add((ModContent.ItemType<GargantaVacioStaff>(), 1));
-            l.Add((ModContent.ItemType<UmbralRotoStaff>(), 1));
-            l.Add((ModContent.ItemType<LeviatanEspectralStaff>(), 1));
+            l.Add((ModContent.ItemType<BastonDeSuturaCuantica>(), 1));
+            l.Add((ModContent.ItemType<BastonDePortalDimensional>(), 1));
+            l.Add((ModContent.ItemType<BastonDePliegueDelEspacio>(), 1));
+            l.Add((ModContent.ItemType<BastonDeHeridaElectrica>(), 1));
+            l.Add((ModContent.ItemType<BastonDeCorazonColapso>(), 1));
+            l.Add((ModContent.ItemType<BastonDeGargantaDelVacio>(), 1));
+            l.Add((ModContent.ItemType<BastonDeUmbralRoto>(), 1));
+            l.Add((ModContent.ItemType<BastonDeLeviatanEspectral>(), 1));
             return l;
         }
     }
@@ -456,10 +456,10 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<DanzaOrbesStaff>(), 1));
-            l.Add((ModContent.ItemType<LenteAbismoStaff>(), 1));
-            l.Add((ModContent.ItemType<SolVivoStaff>(), 1));
-            l.Add((ModContent.ItemType<SierpeEstelarStaff>(), 1));
+            l.Add((ModContent.ItemType<BastonDeDanzaOrbes>(), 1));
+            l.Add((ModContent.ItemType<BastonDeLenteDelAbismo>(), 1));
+            l.Add((ModContent.ItemType<BastonDeSolVivo>(), 1));
+            l.Add((ModContent.ItemType<BastonDeSierpeEstelar>(), 1));
             return l;
         }
     }
@@ -480,18 +480,18 @@ namespace AethonMod.Content.Items.Bolsas
         protected override List<(int tipo, int pila)> Contenido()
         {
             var l = new List<(int, int)>();
-            l.Add((ModContent.ItemType<SierpeEstelarStaff>(), 1));       // LA MADRE (intacta)
-            l.Add((ModContent.ItemType<OuroborosAstralStaff>(), 1));      // el anillo que se persigue
-            l.Add((ModContent.ItemType<CaravanaEspectralStaff>(), 1));    // el tren del camino-memoria
-            l.Add((ModContent.ItemType<AnguilaSolarStaff>(), 1));         // la fórmula ondulante
-            l.Add((ModContent.ItemType<CienpiesRunicoStaff>(), 1));       // la marcha metacronal
-            l.Add((ModContent.ItemType<FlageloEstelarStaff>(), 1));       // el látigo que chasquea
-            l.Add((ModContent.ItemType<ViboraGenesiacaStaff>(), 1));      // la doble hélice
-            l.Add((ModContent.ItemType<BoaEclipseStaff>(), 1));           // la que abraza
-            l.Add((ModContent.ItemType<FarolGuardianStaff>(), 1));        // la que alcanza
-            l.Add((ModContent.ItemType<CintaAuroraStaff>(), 1));          // la que ondea
-            l.Add((ModContent.ItemType<ManadaAstralStaff>(), 1));         // la manada elástica
-            l.Add((ModContent.ItemType<CriaEstelarStaff>(), 1));          // LA CRÍA (minion)
+            l.Add((ModContent.ItemType<BastonDeSierpeEstelar>(), 1));       // LA MADRE (intacta)
+            l.Add((ModContent.ItemType<BastonDeOuroborosAstral>(), 1));      // el anillo que se persigue
+            l.Add((ModContent.ItemType<BastonDeCaravanaEspectral>(), 1));    // el tren del camino-memoria
+            l.Add((ModContent.ItemType<BastonDeAnguilaSolar>(), 1));         // la fórmula ondulante
+            l.Add((ModContent.ItemType<BastonDeCienpiesRunico>(), 1));       // la marcha metacronal
+            l.Add((ModContent.ItemType<BastonDeFlageloEstelar>(), 1));       // el látigo que chasquea
+            l.Add((ModContent.ItemType<BastonDeViboraGenesiaca>(), 1));      // la doble hélice
+            l.Add((ModContent.ItemType<BastonDeBoaEclipse>(), 1));           // la que abraza
+            l.Add((ModContent.ItemType<BastonDeFarolDelGuardian>(), 1));        // la que alcanza
+            l.Add((ModContent.ItemType<BastonDeCintaAurora>(), 1));          // la que ondea
+            l.Add((ModContent.ItemType<BastonDeManadaAstral>(), 1));         // la manada elástica
+            l.Add((ModContent.ItemType<BastonDeCriaEstelar>(), 1));          // LA CRÍA (minion)
             return l;
         }
     }
@@ -513,8 +513,8 @@ namespace AethonMod.Content.Items.Bolsas
         {
             var l = new List<(int, int)>();
             l.Add((ModContent.ItemType<TomoApatiaNula>(), 1));            // el tentáculo del vacío
-            l.Add((ModContent.ItemType<FragmentoSupernovaStaff>(), 1));   // la singularidad alada (minion)
-            l.Add((ModContent.ItemType<TajosAstralesStaff>(), 1));        // v6.40: los tajos del anime
+            l.Add((ModContent.ItemType<BastonDeFragmentoSupernova>(), 1));   // la singularidad alada (minion)
+            l.Add((ModContent.ItemType<BastonDeTajosAstrales>(), 1));        // v6.40: los tajos del anime
             return l;
         }
     }
@@ -540,7 +540,7 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<GuadanaDesgarro>(), 1));       // APUESTA 3: la zona melee
             l.Add((ModContent.ItemType<EgidaNova>(), 1));             // APUESTA 4: el parry
             l.Add((ModContent.ItemType<EcoCuantico>(), 1));           // APUESTA 5: el eco
-            l.Add((ModContent.ItemType<VerboPrimordialStaff>(), 1));  // EL VERBO (todas las librerías)
+            l.Add((ModContent.ItemType<BastonDeVerboPrimordial>(), 1));  // EL VERBO (todas las librerías)
             return l;
         }
     }
@@ -630,17 +630,17 @@ namespace AethonMod.Content.Items.Bolsas
         {
             var l = new List<(int, int)>();
             // LAS NUEVAS (v6.50.18 — el puerto del sistema de vanilla 1.4.5)
-            l.Add((ModContent.ItemType<Weapons.Cosmic.RayoPrimordialStaff>(), 1));   // el rayo del clima, de 1000 px
-            l.Add((ModContent.ItemType<Weapons.Cosmic.ArcoSobretensionStaff>(), 1)); // el Arc Surge: arcos carmesí mano→cursor
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeRayoPrimordial>(), 1));   // el rayo del clima, de 1000 px
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeArcoSobretension>(), 1)); // el Arc Surge: arcos carmesí mano→cursor
             // v6.50.24 — EL COLMILLO DE VENA TRUENO (la petición: "para los
             // rayos crea una nueva arma basada en un dragón de venas de
             // trueno"): la caída del dragón — trío
             // parpadeante 1 naranja + 2 amarillos que cae del cielo,
             // telegrafiada, con cadena de 3.
-            l.Add((ModContent.ItemType<Weapons.Cosmic.VenaTruenoStaff>(), 1));       // el dragón de venas: el trío de la caída
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeVenaTrueno>(), 1));       // el dragón de venas: el trío de la caída
             // LAS VIEJAS
-            l.Add((ModContent.ItemType<Weapons.Cosmic.StormRuneStaff>(), 1));        // el trueno rúnico del cielo
-            l.Add((ModContent.ItemType<Weapons.Cosmic.TruenoPerlinStaff>(), 1));     // el arco de ruido Perlin
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeRunaDeTormenta>(), 1));        // el trueno rúnico del cielo
+            l.Add((ModContent.ItemType<Weapons.Cosmic.BastonDeTruenoPerlin>(), 1));     // el arco de ruido Perlin
             // v6.53 — EL PRIMER TRAZO (la purga del Escriba: el arma del
             // rayo masivo muda a SU bolsa natural — la de las armas de
             // rayo; su render ahora vive la técnica del haz de plasma
@@ -832,15 +832,15 @@ namespace AethonMod.Content.Items.Bolsas
         {
             var l = new List<(int, int)>();
             // LAS CUATRO LUCES (Forma Ascendida 2 · 3 · 4 · 8)
-            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaDosItem>(), 1));
-            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaTresItem>(), 1));
-            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaCuatroItem>(), 1));
-            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaOchoItem>(), 1));
+            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaDos>(), 1));
+            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaTres>(), 1));
+            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaCuatro>(), 1));
+            l.Add((ModContent.ItemType<Items.Cosmetics.FormaAscendidaOcho>(), 1));
             // EL PEQUEÑO RECUERDO DE AETHON
-            l.Add((ModContent.ItemType<Items.Llamados.AethonMenorItem>(), 1));
+            l.Add((ModContent.ItemType<Items.Llamados.AethonMenor>(), 1));
             // LOS ADORNOS (el arcoíris de la Forma 3 · los soles rúnicos)
-            l.Add((ModContent.ItemType<Items.Cosmetics.HaloArcoirisItem>(), 1));
-            l.Add((ModContent.ItemType<Items.Cosmetics.BrilloSolarItem>(), 1));
+            l.Add((ModContent.ItemType<Items.Cosmetics.AureolaArcoiris>(), 1));
+            l.Add((ModContent.ItemType<Items.Cosmetics.BrilloSolar>(), 1));
             // LOS TESOROS DEL OFICIO
             l.Add((ModContent.ItemType<Weapons.TresCasas.CoroDeLosProfundos>(), 1));
             l.Add((ModContent.ItemType<Weapons.TresCasas.PlumaDelEscribaSanto>(), 1));
@@ -916,13 +916,13 @@ namespace AethonMod.Content.Items.Bolsas
             // las SIETE armas nacidas de la librería de estelas de la v6.220
             // (la letra: «con lo nuevo crea nuevas armas, luego ponlas en una
             // bolsa y dasela al jugador») — también DIRECTO en la mano al
-            // entrar al mundo (TestingPlayer.OnEnterWorld).
+            // entrar al mundo (JugadorDePruebas.OnEnterWorld).
             l.Add((ModContent.ItemType<BolsaDeLasArmasDeEfectos>(), 1));
             // v6.100 — LA BOLSA DEL TALLER MURIÓ con el taller entero (la
             // letra: las armas de la bolsa del taller y las de las tres
             // casas SE BORRAN). Sus dos favoritos (Coro y Pluma) y la
             // mascota del taller viven ahora en la ENTREGA DIRECTA del
-            // kit (ShardPlayer.EntregarSiNoTiene) — la regla permanente.
+            // kit (JugadorDeFragmentos.EntregarSiNoTiene) — la regla permanente.
             // v6.97 — LA BOLSA DE LAS POCIONES MURIÓ (la letra: «puedes
             // borrar la bolsa con todas las pociones») — fuera del kit.
             return l;
@@ -1008,7 +1008,7 @@ namespace AethonMod.Content.Items.Bolsas
             // de la casa sobre Efectos.Haces — La Mirada del Eterno).
             l.Add((ModContent.ItemType<Weapons.Investigaciones.MiradaDelEterno>(), 1));
             // v6.174 — EL FARO DEL ECLIPSE (el rayo concentrado ORIGINAL:
-            // 26 capas sobre TajoLib + VFXCore, el conducto sigue al cursor).
+            // 26 capas sobre LibreriaDeTajos + VFXCore, el conducto sigue al cursor).
             l.Add((ModContent.ItemType<Weapons.Investigaciones.FaroDelEclipse>(), 1));
             // v6.180 — EL ARMA PROYECTADA MUERE (la letra: «ya puedes
             // borrar el arma del plano del haz y todas sus
@@ -1017,7 +1017,7 @@ namespace AethonMod.Content.Items.Bolsas
             // arma, sus proyectiles y su capa NO existen.
             // v6.86 — R5 — EL ALTAR DE OFRENDAS (el altar que consagra
             // la ofrenda por el Eterno).
-            l.Add((ModContent.ItemType<Items.Altar.AltarOfrendasItem>(), 1));
+            l.Add((ModContent.ItemType<Items.Altar.AltarDeOfrendas>(), 1));
             // v6.89 — R6 — EL CÓDICE DE HABILIDADES VUELVE (la letra de
             //     la sesión: «borrar las armas nuevas» — el Libro Azul murió
             //     con ellas y la llave del árbol VOLVIÓ a su dueño de la
@@ -1083,15 +1083,15 @@ namespace AethonMod.Content.Items.Bolsas
             // (el mismo ítem de la v6.105→.108: el calentamiento
             // aerodinámico en los impíos, la bruma de verdad y los
             // fantasMAS TAMBIÉN ardiendo).
-            l.Add((ModContent.ItemType<Accessories.AuraDeJuicio2Item>(), 1));
+            l.Add((ModContent.ItemType<Accessories.AuraDeJuicio2>(), 1));
             // LAS FORMAS ASCENDIDAS (las auras vivas del portador — la
             // familia de las luces; v6.112: quedan la 1, la 2, la 3, la 4
             // y la 8 — las 5, 6, 7, 9 y 10 murieron por la letra).
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaDosItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaTresItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaCuatroItem>(), 1));
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaOchoItem>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendida>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaDos>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaTres>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaCuatro>(), 1));
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaOcho>(), 1));
             return l;
         }
     }
@@ -1120,16 +1120,16 @@ namespace AethonMod.Content.Items.Bolsas
         {
             var l = new List<(int, int)>();
             // LOS OCHO DE LA LETRA:
-            l.Add((ModContent.ItemType<Cosmetics.BrasaDelEclipseItem>(), 1));      // la brasa del eclipse
-            l.Add((ModContent.ItemType<Cosmetics.AnilloRunicoDorsalItem>(), 1));   // el anillo rúnico dorsal
-            l.Add((ModContent.ItemType<Accessories.SelloGenesisItem>(), 1));       // el sello del génesis
-            l.Add((ModContent.ItemType<Accessories.AnillosSolRunicoItem>(), 1));   // los anillos del sol rúnico
-            l.Add((ModContent.ItemType<Cosmetics.BrilloSolarItem>(), 1));          // el brillo de los soles rúnicos
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaItem>(), 1));       // la forma ascendida
-            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaOchoItem>(), 1));   // la forma ascendida 8 (las ofanim)
-            l.Add((ModContent.ItemType<Accessories.AuraDeJuicio2Item>(), 1));      // el aura del vacío
+            l.Add((ModContent.ItemType<Cosmetics.BrasaDelEclipse>(), 1));      // la brasa del eclipse
+            l.Add((ModContent.ItemType<Cosmetics.AnilloRunicoDorsal>(), 1));   // el anillo rúnico dorsal
+            l.Add((ModContent.ItemType<Accessories.SelloGenesis>(), 1));       // el sello del génesis
+            l.Add((ModContent.ItemType<Accessories.AnillosSolRunico>(), 1));   // los anillos del sol rúnico
+            l.Add((ModContent.ItemType<Cosmetics.BrilloSolar>(), 1));          // el brillo de los soles rúnicos
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendida>(), 1));       // la forma ascendida
+            l.Add((ModContent.ItemType<Cosmetics.FormaAscendidaOcho>(), 1));   // la forma ascendida 8 (las ofanim)
+            l.Add((ModContent.ItemType<Accessories.AuraDeJuicio2>(), 1));      // el aura del vacío
             // Y EL DEFINITIVO:
-            l.Add((ModContent.ItemType<Cosmetics.FormaEternaItem>(), 1));          // LA FORMA ETERNA
+            l.Add((ModContent.ItemType<Cosmetics.FormaEterna>(), 1));          // LA FORMA ETERNA
             return l;
         }
     }

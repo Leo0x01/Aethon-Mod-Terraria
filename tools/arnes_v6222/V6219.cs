@@ -79,7 +79,7 @@ namespace AethonArnes
             Item libro = null;
             if (despertar > 0)
             {
-                int eterno = ModContent.ItemType<GrimoireEternal>();
+                int eterno = ModContent.ItemType<GrimorioEterno>();
                 libro = new Item(); libro.SetDefaults(eterno);
                 libro.GetGlobalItem<AlmaEternoGlobalItem>().NivelDespertar = despertar;
                 p.inventory[58 - 1] = libro;      // la última ranura de la bolsa (Activo mira HeldItem y LUEGO la bolsa)
@@ -155,7 +155,7 @@ namespace AethonArnes
             segundo.active = true;
             try
             {
-                int eterno = ModContent.ItemType<GrimoireEternal>();
+                int eterno = ModContent.ItemType<GrimorioEterno>();
                 Item libro2 = new Item(); libro2.SetDefaults(eterno);
                 libro2.GetGlobalItem<AlmaEternoGlobalItem>().NivelDespertar = 20;
                 segundo.inventory[58 - 1] = libro2;

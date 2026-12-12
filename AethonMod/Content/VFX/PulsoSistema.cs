@@ -10,7 +10,7 @@ namespace AethonMod.Content.VFX
     /// PulsoSistema — v6.49 → v6.80 — EL CORAZÓN QUE FALTABA… Y AHORA
     /// TAMBIÉN LOS OJOS.
     ///
-    /// v6.49 (hallazgo nº1 de la auditoría AUD-A): PulsoLib.ActualizarPantalla()
+    /// v6.49 (hallazgo nº1 de la auditoría AUD-A): LibreriaDePulsos.ActualizarPantalla()
     /// NO TENÍA NINGÚN CALL-SITE — el trauma se acumulaba para siempre y los
     /// empujes de EmpujarPantalla() decaían en el vacío. Este sistema lo
     /// enchufó: un latido por frame + la higiene de las estáticas entre mundos.
@@ -18,7 +18,7 @@ namespace AethonMod.Content.VFX
     /// v6.80 — LA CURA DEL FLASH INVISIBLE (el bug nº1 del Grupo B de la
     /// auditoría v6.78): SEIS empujes (Apuestas×4 + VerboPrimordial×2)
     /// escribían _fuerzaPantalla/_tintePantalla desde la v6.31… y el ÚNICO
-    /// lector de ese estado era el HUD del F8 (DiagnosticoVFXSystem) —
+    /// lector de ese estado era el HUD del F8 (SistemaDeDiagnosticoDeVFX) —
     /// NADIE lo dibujaba: cinco armas «iluminaban» una pantalla que no
     /// existía. ESTE override lo dibuja por fin: EL VELO DE TINTE, un quad
     /// plano de pantalla completa (AlphaBlend, alfa = fuerza·0,6 — el
@@ -64,7 +64,7 @@ namespace AethonMod.Content.VFX
         public override void PostUpdateWorld()
         {
             if (Main.netMode == NetmodeID.Server || Main.gameMenu) return;
-            try { PulsoLib.ActualizarPantalla(); }
+            try { LibreriaDePulsos.ActualizarPantalla(); }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PulsoSistema", exRegistro); }
         }
 
@@ -74,9 +74,9 @@ namespace AethonMod.Content.VFX
             // vacío es gratis), sin cliente no hay pantalla, y el velo pasa
             // por LA PUERTA DE CALIDAD de los efectos de pantalla completa
             // (familia PostProceso — la misma puerta que la viñeta).
-            if (PulsoLib.FuerzaPantalla <= 0.004f) return;
+            if (LibreriaDePulsos.FuerzaPantalla <= 0.004f) return;
             if (Main.netMode == NetmodeID.Server || Main.gameMenu) return;
-            if (!VFXCore.CalidadPermitida(VFXCore.CalidadFX.PostProceso)) return;
+            if (!VFXCore.CalidadPermitida(VFXCore.CalidadDeVFX.PostProceso)) return;
 
             Texture2D tex = Pixel;
             if (tex == null) return;
@@ -84,11 +84,11 @@ namespace AethonMod.Content.VFX
             // EL VELO: alfa proporcional a la fuerza que aún vive (la fuerza
             // nace 0,16-0,40 y decae ×0,86/tick — el alfa pico queda en
             // 0,10-0,24, un BAÑO sutil, jamás una tapa).
-            float a = MathHelper.Clamp(PulsoLib.FuerzaPantalla * 0.60f, 0f, 0.55f);
-            Color t = PulsoLib.TintePantalla;
+            float a = MathHelper.Clamp(LibreriaDePulsos.FuerzaPantalla * 0.60f, 0f, 0.55f);
+            Color t = LibreriaDePulsos.TintePantalla;
             var velo = new Color(t.R, t.G, t.B, (byte)(int)(255f * a));
 
-            // El baile de lote de la casa (patrón OndaSystem v6.50.11):
+            // El baile de lote de la casa (patrón SistemaDeOndas v6.50.11):
             // cerrar por sonda, dibujar en Identity (pantalla EXACTA) y
             // devolver el lote de interfaz con SU matriz — todo en
             // try/catch/finally (la lección v6.41: nunca dejar el lote abierto).
@@ -121,12 +121,12 @@ namespace AethonMod.Content.VFX
 
         public override void OnWorldUnload()
         {
-            try { PulsoLib.Reset(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PulsoSistema", exRegistro); }
+            try { LibreriaDePulsos.Reset(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PulsoSistema", exRegistro); }
         }
 
         public override void Unload()
         {
-            try { PulsoLib.Reset(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PulsoSistema", exRegistro); }
+            try { LibreriaDePulsos.Reset(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PulsoSistema", exRegistro); }
             try { _pixel?.Dispose(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("PulsoSistema", exRegistro); }
             _pixel = null;
         }

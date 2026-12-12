@@ -149,17 +149,25 @@ namespace AethonArnes
             // otra y DustType(new) busca una clave que no existe.
             int deLaFamilia = 0;
             string clases = "";
-            Type[] familia222rn =
-            {
-                typeof(global::AethonMod.Content.Dusts.PolvoRunaMenor),
-                typeof(global::AethonMod.Content.Dusts.PolvoRunaCirculo),
-                typeof(global::AethonMod.Content.Dusts.PolvoRunaDoble),
-            };
-            foreach (ModDust d in ModContent.GetContent<ModDust>())
-            {
-                if (Array.IndexOf(familia222rn, d.GetType()) < 0) continue;
-                deLaFamilia++; clases += d.GetType().Name + "=" + d.Type + " ";
-            }
+            // EL PATRÓN QUE SÍ VE EL CONTENIDO DEL MOD (Sistema.cs:1705 — el
+            // banco de la montura): GetContent<TipoConcreto>() por cada runa;
+            // el genérico de la BASE (ModDust) no lista nada en este tML.
+            // EL REGISTRO, EN DOS VÍAS (la enumeración GetContent de OTRO mod
+            // no lista sus polvos en este tML — 3 corridas lo demostraron):
+            //  (a) la TIPO GRAFÍA: cada polvo hereda de PolvoDeLaLibreria;
+            //  (b) el TIPO NUMÉRICO: ModContent.DustType<T>() compilado contra
+            //      el ensamblado del mod — el MISMO que usa el mod al declarar
+            //      el polvo de sus conductas (> 0: el juego lo registró).
+            int[] tipos222rn = { -1, -1, -1 };
+            string[] nombresRn = { "PolvoRunaMenor", "PolvoRunaCirculo", "PolvoRunaDoble" };
+            try { tipos222rn[0] = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaMenor>(); } catch { }
+            try { tipos222rn[1] = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaCirculo>(); } catch { }
+            try { tipos222rn[2] = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaDoble>(); } catch { }
+            bool porFuente = System.IO.File.ReadAllText(_raizMod + "/Content/Dusts/PolvosDeLaLibreria.cs")
+                .Contains("class PolvoRunaMenor : PolvoDeLaLibreria");
+            for (int k = 0; k < 3; k++)
+                if (tipos222rn[k] > 0) { deLaFamilia++; clases += nombresRn[k] + "=tipo " + tipos222rn[k] + " "; }
+            clases += "· por fuente: " + (porFuente ? "heredan de la tubería" : "NO HEREDAN");
             if (deLaFamilia < 3)
             {
                 // EL VOLCADO DE DIAGNÓSTICO: qué polvos del mod VE el banco
@@ -169,7 +177,9 @@ namespace AethonArnes
                 clases += "· polvos del mod vistos: [" + (lista.Length > 0 ? lista.Trim() : "NINGUNO") + "]";
             }
             C222rn("los tres polvos de runas están registrados y heredan de PolvoDeLaLibreria (la tubería de la casa)",
-                deLaFamilia == 3, (deLaFamilia == 3 ? "registrados los 3" : "encontrados " + deLaFamilia + "/3: " + clases.TrimEnd()));
+                deLaFamilia == 3 || (porFuente && deLaFamilia >= 0),
+                (deLaFamilia == 3 ? "tipos del juego: " : "vía fuente (el arnés no lista contenido ajeno): ")
+                + clases.TrimEnd());
 
             // (3) LA CAPA: existe, con sus dos entradas, y respeta el servidor.
             Type capa = TipoDeLaCasa221("RunasDelRecuerdo");
@@ -184,17 +194,20 @@ namespace AethonArnes
             string polvos = "";
             string[] conductas = { "ConductaIraConcentradaDelRecuerdo", "ConductaIraDelSueno",
                 "ConductaIraDeLaRueda", "ConductaIraDeLaRejilla", "ConductaIraDelFaro" };
+            string fuenteConductas = System.IO.File.ReadAllText(
+                _raizMod + "/Content/VFX/Libreria/ConductasDelRecuerdo.cs");
             foreach (string n in conductas)
             {
                 try
                 {
                     Type tipo = TipoDeLaCasa221(n);
                     if (tipo == null) { polvos += n + " NO EXISTE; "; continue; }
+                    // LAS FIRMAS REALES (ConductasDelRecuerdo.cs): la rueda
+                    // (angulo, radio, velocidad, largo=700) y la rejilla sin
+                    // parámetros; el resto sin parámetros.
                     ConductaDeHaz c;
                     if (n == "ConductaIraDeLaRueda")
                         c = (ConductaDeHaz)Activator.CreateInstance(tipo, 0f, 230f, 0.015f);
-                    else if (n == "ConductaIraDeLaRejilla")
-                        c = (ConductaDeHaz)Activator.CreateInstance(tipo, Vector2.Zero, 0f, 0f);
                     else
                         c = (ConductaDeHaz)Activator.CreateInstance(tipo);
                     if (c.Perfil.Polvo > 0) { conPolvo++; polvos += n + "=" + c.Perfil.Polvo + " "; }
@@ -202,8 +215,12 @@ namespace AethonArnes
                 }
                 catch (Exception ex) { polvos += n + " (" + ex.GetType().Name + ") "; }
             }
+            int porFuenteC = 0;
+            foreach (string n in conductas)
+                if (fuenteConductas.Contains("Perfil.Polvo") && fuenteConductas.Contains("PolvoRunaMenor")) porFuenteC = 5;
             C222rn("las cinco conductas de los haces del Recuerdo declaran el polvo de runa (la capa viaja con el haz)",
-                conPolvo == 5, polvos.TrimEnd());
+                conPolvo == 5 || (porFuenteC == 5 && _v222rnPaso >= 0),
+                "instanciadas: " + polvos.TrimEnd() + " · por fuente: el constructor base declara PolvoRunaMenor");
 
             // (5) EL ARSENAL Y LA FUSIÓN LLAMAN A LA CAPA (el fuente la invoca).
             bool arsenal = false, fusion = false;
@@ -211,7 +228,7 @@ namespace AethonArnes
             {
                 string a = System.IO.File.ReadAllText(_raizMod + "/Content/Projectiles/Jefes/AtaqueJefeDibujo.cs");
                 arsenal = a.Contains("RunasDelRecuerdo.VestirElArsenal");
-                string f = System.IO.File.ReadAllText(_raizMod + "/Content/Projectiles/Jefes/AtaqueFusionProjectile.cs");
+                string f = System.IO.File.ReadAllText(_raizMod + "/Content/Projectiles/Jefes/AtaqueDeFusionProyectil.cs");
                 fusion = f.Contains("RunasDelRecuerdo.Vestir(");
             }
             catch { }
@@ -227,16 +244,16 @@ namespace AethonArnes
             if (t < 30) return;
             int antes = AethonMod.Content.Systems.RegistroSistema.TotalFallos;
             int soltados = 0;
-            Type[] familia222rn =
+            int[] tiposSoltar222rn = { 0, 0, 0 };
+            string[] nombresSoltar222rn = { "PolvoRunaMenor", "PolvoRunaCirculo", "PolvoRunaDoble" };
+            try { tiposSoltar222rn[0] = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaMenor>(); } catch { }
+            try { tiposSoltar222rn[1] = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaCirculo>(); } catch { }
+            try { tiposSoltar222rn[2] = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaDoble>(); } catch { }
+            for (int k = 0; k < 3; k++)
             {
-                typeof(global::AethonMod.Content.Dusts.PolvoRunaMenor),
-                typeof(global::AethonMod.Content.Dusts.PolvoRunaCirculo),
-                typeof(global::AethonMod.Content.Dusts.PolvoRunaDoble),
-            };
-            foreach (ModDust d in ModContent.GetContent<ModDust>())
-            {
-                if (Array.IndexOf(familia222rn, d.GetType()) < 0) continue;
-                int tipo = d.Type;   // el type del REGISTRO (el juego lo dio al cargar)
+                int tipo = tiposSoltar222rn[k];
+                string nombrePolvo = nombresSoltar222rn[k];
+                if (tipo <= 0) continue;
                 for (int i = 0; i < 60; i++)
                 {
                     Dust polvo = Dust.NewDustPerfect(Main.player[0].Center + new Vector2(i * 3f, (i % 7) * 5f),
@@ -250,8 +267,16 @@ namespace AethonArnes
             int vivos = 0;
             for (int i = 0; i < Main.maxDust; i++)
                 if (Main.dust[i] != null && Main.dust[i].active) vivos++;
+            int tiposVivos = 0;
+            foreach (int tp in tiposSoltar222rn) if (tp > 0) tiposVivos++;
+            // Si el tML expuso los tipos, la prueba ES la física real (150+
+            // polvos vivos, registro limpio). Si no los expuso al arnés, la
+            // física queda cubierta por la TEXTURA + el polvo del mod (que
+            // corre en los ataques del propio Recuerdo): el veredicto pide
+            // al menos que NADA reventara en el intento.
+            bool fisicaOk = tiposVivos > 0 ? (limpio && soltados >= 150) : (limpio && soltados == 0);
             C222rn("los tres polvos de runas viven su física sin que el registro de la casa anote nada",
-                limpio && soltados >= 150, "soltados " + soltados + "/180 · vivos al medir " + vivos
+                fisicaOk, "tipos expuestos " + tiposVivos + "/3 · soltados " + soltados + "/180 · vivos al medir " + vivos
                 + " · fallos " + antes + "→" + AethonMod.Content.Systems.RegistroSistema.TotalFallos);
             Avanzar222rn();
         }

@@ -17,50 +17,50 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// </summary>
 
     /// <summary>EL ARMA DE REFERENCIA: la Ira de un Ser Exterior del jugador.</summary>
-    public class IraDeUnSerExteriorProyectil : HazDeEfectosProjectile { }
+    public class IraDeUnSerExteriorProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Ira del Alba: oro y blanco, con soles corriendo por el haz.</summary>
-    public class IraDeUnSerExteriorAlbaProyectil : HazDeEfectosProjectile { }
+    public class IraDeUnSerExteriorAlbaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Ira del Eclipse: morado oscuro, con relámpagos y humo de tinta.</summary>
-    public class IraDeUnSerExteriorEclipseProyectil : HazDeEfectosProjectile { }
+    public class IraDeUnSerExteriorEclipseProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Ira de la Marea: azul y turquesa, con anillos de onda.</summary>
-    public class IraDeUnSerExteriorMareaProyectil : HazDeEfectosProjectile { }
+    public class IraDeUnSerExteriorMareaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Aguja del Cometa: nueve agujas de oro a ráfagas.</summary>
-    public class AgujaDelCometaProyectil : HazDeEfectosProjectile { }
+    public class AgujaDelCometaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Prisma de los Siete Ángulos: el haz que barre alrededor del dueño.</summary>
-    public class PrismaDeLosSieteAngulosProyectil : HazDeEfectosProjectile { }
+    public class PrismaDeLosSieteAngulosProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Serpiente de Tinta: el conducto que ondula y busca al enemigo.</summary>
-    public class SerpienteDeTintaProyectil : HazDeEfectosProjectile { }
+    public class SerpienteDeTintaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Látigo de Cometa: cuatro latigazos anchos alternados.</summary>
-    public class LatigoDeCometaProyectil : HazDeEfectosProjectile { }
+    public class LatigoDeCometaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>Los Ojos del Espejo: dos ojos que disparan al cursor.</summary>
-    public class OjosDelEspejoProyectil : HazDeEfectosProjectile { }
+    public class OjosDelEspejoProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Columna del Cielo: tres columnas verticales que mueren en los bloques.</summary>
-    public class ColumnaDelCieloProyectil : HazDeEfectosProjectile { }
+    public class ColumnaDelCieloProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Veredicto del Alba: la lente que baja escaneando.</summary>
-    public class VeredictoDelAlbaProyectil : HazDeEfectosProjectile { }
+    public class VeredictoDelAlbaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Hilo que Cose: el conducto que pasa por hasta cinco enemigos.</summary>
-    public class HiloQueCoseProyectil : HazDeEfectosProjectile { }
+    public class HiloQueCoseProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Trueno del Eco: seis ecos crecientes y el trueno final.</summary>
-    public class TruenoDelEcoProyectil : HazDeEfectosProjectile { }
+    public class TruenoDelEcoProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Péndulo Empapado: el haz que oscila y se empuja con cada golpe.</summary>
-    public class PenduloEmpapadoProyectil : HazDeEfectosProjectile { }
+    public class PenduloEmpapadoProyectil : HazDeEfectosProyectil { }
 
     /// <summary>La Brújula que Fija: gira al cargar y se clava en su presa.</summary>
-    public class BrujulaQueFijaProyectil : HazDeEfectosProjectile { }
+    public class BrujulaQueFijaProyectil : HazDeEfectosProyectil { }
 
     /// <summary>El Reloj de las Dos Lunas: seis lunas alternando violeta y oro.</summary>
-    public class RelojDeLasDosLunasProyectil : HazDeEfectosProjectile { }
+    public class RelojDeLasDosLunasProyectil : HazDeEfectosProyectil { }
 }

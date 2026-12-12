@@ -37,13 +37,13 @@ namespace AethonMod.Content.Globals
     ///
     /// EL DISEÑO DE LA CASA (todo prestado de máquinas blindadas):
     ///  · EL NIVEL DE PODER: 1 + EL NÚMERO DE VECES que el jugador mató
-    ///    a ESTE jefe DENTRO del mundo interior (ShardPlayer.
+    ///    a ESTE jefe DENTRO del mundo interior (JugadorDeFragmentos.
     ///    KillsInterior — la arena es la que entrena; los kills de
     ///    afuera no cuentan). Persiste con el jugador.
     ///  · +25% POR MUERTE: vida · daño ×(1 + 0,25·k) y defensa
     ///    +2,5·k, SIEMPRE desde las bases capturadas (la idempotencia
     ///    aprendida del festín v6.50.10).
-    ///  · EL AURA DE LA OLEADA: AuraLib.OleadaGrimorio(3) — la familia
+    ///  · EL AURA DE LA OLEADA: LibreriaDeAuras.OleadaGrimorio(3) — la familia
     ///    visual del festín («un aura a su alrededor como los de la
     ///    oleada de hambre»), con el lote cerrado/reabierto de la casa.
     ///  · LA IA POR NIVELES (SOLO jefes VANILLA — los del mod van
@@ -795,10 +795,10 @@ namespace AethonMod.Content.Globals
             if (Aura == null) return true;
             try
             {
-                if (AuraLib.DibujarNPC(npc, Aura, frontal: false))
-                    AuraLib.ReabrirLoteVanilla();
+                if (LibreriaDeAuras.DibujarNPC(npc, Aura, frontal: false))
+                    LibreriaDeAuras.ReabrirLoteVanilla();
             }
-            catch { try { AuraLib.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeInteriorGlobalNPC", exRegistro); } }
+            catch { try { LibreriaDeAuras.ReabrirLoteVanilla(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeInteriorGlobalNPC", exRegistro); } }
             return true;
         }
 
@@ -807,8 +807,8 @@ namespace AethonMod.Content.Globals
             if (Aura == null && !TelegraphActivo && !DashActivo) return;
             try
             {
-                if (Aura != null && AuraLib.DibujarNPC(npc, Aura, frontal: true))
-                    AuraLib.ReabrirLoteVanilla();
+                if (Aura != null && LibreriaDeAuras.DibujarNPC(npc, Aura, frontal: true))
+                    LibreriaDeAuras.ReabrirLoteVanilla();
 
                 // ============================================================
                 //  v6.175 — LA VISTA DEL MOTOR DE COMBATE: el telégrafo del
@@ -830,7 +830,7 @@ namespace AethonMod.Content.Globals
                             float urgencia = 1f - _dashTele / 16f;
                             float alfa = 0.35f + 0.30f * MathF.Sin(
                                 Main.GlobalTimeWrappedHourly * (6f + 10f * urgencia));
-                            StormLib.Bolt(spriteBatch, desde, hasta,
+                            LibreriaDeTormentas.Bolt(spriteBatch, desde, hasta,
                                 71 + npc.whoAmI * 3, 3, 4.5f,
                                 new Color(120, 30, 160), new Color(255, 70, 110),
                                 Math.Clamp(alfa, 0.15f, 0.75f), 7, 34f);
@@ -844,11 +844,11 @@ namespace AethonMod.Content.Globals
                         {
                             // LA ESTELA: dos rayos a la espalda del embiste
                             Vector2 cola = desde - _dashRumbo * 90f;
-                            StormLib.Bolt(spriteBatch, cola, desde,
+                            LibreriaDeTormentas.Bolt(spriteBatch, cola, desde,
                                 53 + npc.whoAmI * 5, 4, 7f,
                                 new Color(90, 20, 140), new Color(220, 120, 255),
                                 0.85f, 6, 46f);
-                            StormLib.Bolt(spriteBatch, cola + _dashRumbo * 18f, desde,
+                            LibreriaDeTormentas.Bolt(spriteBatch, cola + _dashRumbo * 18f, desde,
                                 97 + npc.whoAmI * 5, 5, 4f,
                                 new Color(140, 40, 180), new Color(255, 200, 255),
                                 0.55f, 5, 30f);
@@ -859,7 +859,7 @@ namespace AethonMod.Content.Globals
             catch (System.Exception exRegistro)
             {
                 global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeInteriorGlobalNPC", exRegistro);
-                try { AuraLib.ReabrirLoteVanilla(); } catch (System.Exception exLote) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LoteDeSombra", exLote); }
+                try { LibreriaDeAuras.ReabrirLoteVanilla(); } catch (System.Exception exLote) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LoteDeSombra", exLote); }
             }
         }
 
@@ -1144,7 +1144,7 @@ namespace AethonMod.Content.Globals
         }
 
         /// <summary>LA VOLEA: proyectiles TEMÁTICOS (patrón + tema del tipo
-        /// de jefe — JefeInteriorVoleaProjectile lleva el dibujo).</summary>
+        /// de jefe — JefeInteriorVoleaProyectil lleva el dibujo).</summary>
         private static void DispararVolea(NPC npc, Player presa, int nivel, int patronForzado, int extra)
         {
             try
@@ -1154,13 +1154,13 @@ namespace AethonMod.Content.Globals
                 // todos MUERE): el mapa devuelve el vanilla del jefe; 0 =
                 // el proyectil de la casa (los jefes del mod y el default)
                 int tipoCasa = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProjectile>();
-                int tipo = global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProjectile
+                    <global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProyectil>();
+                int tipo = global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProyectil
                     .ProyectilTematico(npc.type, patronForzado >= 0 ? patronForzado : 2);
                 if (tipo == 0) tipo = tipoCasa;
-                int tema = global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProjectile.TemaDe(npc.type);
+                int tema = global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProyectil.TemaDe(npc.type);
                 int patron = patronForzado >= 0 ? patronForzado
-                    : global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProjectile.PatronDe(npc.type);
+                    : global::AethonMod.Content.Projectiles.Jefes.JefeInteriorVoleaProyectil.PatronDe(npc.type);
                 int dano = Math.Max(8, (int)(npc.damage * 0.55f));
                 var fuente = npc.GetSource_FromAI();
                 // v6.178 — LA VIDA CONTADA (la letra: «los proyectiles
@@ -1281,7 +1281,7 @@ namespace AethonMod.Content.Globals
                     if (d < mejor) { mejor = d; cobrador = p; }
                 }
                 if (cobrador == null) return;
-                var sp = cobrador.GetModPlayer<Players.ShardPlayer>();
+                var sp = cobrador.GetModPlayer<Players.JugadorDeFragmentos>();
                 if (sp == null) return;
                 int nuevo = sp.MarcarKillInterior(tipo);
                 if (nuevo > 0)

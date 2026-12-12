@@ -24,7 +24,7 @@ namespace AethonMod.Content.Weapons.TresCasas
     //
     //  LA MAQUINARIA (intacta): cada arma es UNA línea de datos (daño ·
     //  uso · estilo del motor · variante · SUS dos tintas) — TODO el VFX
-    //  y el comportamiento vive en EL FUEGO (TresCasasProjectile, ahora
+    //  y el comportamiento vive en EL FUEGO (TresCasasProyectil, ahora
     //  vestido por capas + el motor de píxeles de la v6.99). Regla de la
     //  casa: SIN COSTE DE MANÁ (v6.35).
     // ======================================================================
@@ -55,7 +55,7 @@ namespace AethonMod.Content.Weapons.TresCasas
             Item.useTime = Uso; Item.useAnimation = Uso;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<TresCasasProjectile>();
+            Item.shoot = ModContent.ProjectileType<TresCasasProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // SIN MANÁ (la regla v6.35)
             Item.rare = ItemRarityID.Quest;
@@ -73,9 +73,9 @@ namespace AethonMod.Content.Weapons.TresCasas
             // EL TOPE DE CASA (una copia del plato a la vez: la corona y la
             // zona no se apilan — el festín es de a una).
             int estiloPuro = Estilo;
-            if (estiloPuro == TresCasasProjectile.ESTILO_CORONA ||
-                estiloPuro == TresCasasProjectile.ESTILO_ZONA ||
-                estiloPuro == TresCasasProjectile.ESTILO_VORTICE)
+            if (estiloPuro == TresCasasProyectil.ESTILO_CORONA ||
+                estiloPuro == TresCasasProyectil.ESTILO_ZONA ||
+                estiloPuro == TresCasasProyectil.ESTILO_VORTICE)
             {
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
@@ -111,7 +111,7 @@ namespace AethonMod.Content.Weapons.TresCasas
     /// <summary>LA PLUMA DEL ESCRIBA SANTO: el trazo de luz que va y vuelve.</summary>
     public class PlumaDelEscribaSanto : ArmaTresCasas
     {
-        protected override int Estilo => TresCasasProjectile.ESTILO_ESTELA;
+        protected override int Estilo => TresCasasProyectil.ESTILO_ESTELA;
         protected override Color Tinta => new(250, 248, 235);
         protected override Color Tinta2 => new(255, 216, 120);
         protected override int Dano => 105;
@@ -127,7 +127,7 @@ namespace AethonMod.Content.Weapons.TresCasas
     /// <summary>EL CORO DE LOS PROFUNDOS: las semillas que cantan cazando.</summary>
     public class CoroDeLosProfundos : ArmaTresCasas
     {
-        protected override int Estilo => TresCasasProjectile.ESTILO_ENJAMBRE;
+        protected override int Estilo => TresCasasProyectil.ESTILO_ENJAMBRE;
         protected override int Variante => 1;
         protected override Color Tinta => new(160, 80, 235);
         protected override Color Tinta2 => new(70, 40, 110);

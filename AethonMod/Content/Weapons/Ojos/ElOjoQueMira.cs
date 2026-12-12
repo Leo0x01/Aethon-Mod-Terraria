@@ -41,7 +41,7 @@ namespace AethonMod.Content.Weapons.Ojos
     ///    letra: «ahora el ojo que mira al jugador es el mismo ojo de
     ///    los minions usa ese ya tenemos todo lo que se necesita»).
     ///  · MEJORA CON EL TIEMPO (la letra del ataque básico): el daño
-    ///    escala con EL NIVEL DEL LIBRO del portador (ShardLevelItem —
+    ///    escala con EL NIVEL DEL LIBRO del portador (FragmentoDeNivel —
     ///    +1,5% por nivel: a nivel 100 pega el doble que al 1) y el
     ///    maná baja con él. NADA del grimorio se toca: es un arma
     ///    HERMANA que lee el nivel del libro.
@@ -97,9 +97,9 @@ namespace AethonMod.Content.Weapons.Ojos
                 {
                     Item it = player.inventory[i];
                     if (it == null || it.IsAir) continue;
-                    if (it.type == ModContent.ItemType<GrimoireEternal>())
+                    if (it.type == ModContent.ItemType<GrimorioEterno>())
                     {
-                        var s = it.GetGlobalItem<global::AethonMod.Content.Globals.ShardLevelItem>();
+                        var s = it.GetGlobalItem<global::AethonMod.Content.Globals.FragmentoDeNivel>();
                         if (s != null) return Math.Max(0, s.Level - 1);
                     }
                 }
@@ -160,7 +160,7 @@ namespace AethonMod.Content.Weapons.Ojos
             // LA VÍA DE REPUESTO (la regla de la casa es ENTREGA DIRECTA —
             // la receta es para quien la pierda): la forja mágica mínima.
             CreateRecipe()
-                .AddIngredient<global::AethonMod.Content.Items.Altar.ItemCorrupto>(15)
+                .AddIngredient<global::AethonMod.Content.Items.Altar.ObjetoCorrupto>(15)
                 .AddTile(Terraria.ID.TileID.Bookcases)
                 .Register();
         }
@@ -225,7 +225,7 @@ namespace AethonMod.Content.Weapons.Ojos
             }
 
             // v6.153 — LA FLOTACIÓN DEL ESCUADRÓN (el bobbing del
-            // OjoEternoMinion: el vaivén SUAVE de quien vela — con su
+            // SirvienteDeOjoEterno: el vaivén SUAVE de quien vela — con su
             // deriva lateral respirada, no solo el salto vertical)
             float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.2f
                 + Projectile.whoAmI) * 0.35f;
@@ -296,7 +296,7 @@ namespace AethonMod.Content.Weapons.Ojos
             //  «debe ser del tamaño de un minion y ademas debe estar
             //  animado, su mirada debe ser el ataque, para esto lo mejor
             //  es copiar exactamente la animacion de los minions»): EL
-            //  MISMO MECANISMO del escuadrón (OjoEternoMinion.DrawElOjo)
+            //  MISMO MECANISMO del escuadrón (SirvienteDeOjoEterno.DrawElOjo)
             //  — las TRES texturas (Abierto/Medio/Cerrado) con el
             //  parpadeo escalonado, el IRIS que SE DESLIZA hacia la
             //  presa (MIRA_X/MIRA_Y del escuadrón) y se DILATA con la
@@ -309,7 +309,7 @@ namespace AethonMod.Content.Weapons.Ojos
             // ============================================================
             //  v6.153 — EL CICLO DE PÁRPADO DEL ESCUADRÓN, DE VERDAD
             //  (la letra: «un minion totalmente animado»): el ojo
-            //  parpadea CADA ~2,6 s (el ciclo vivo del OjoEternoMinion —
+            //  parpadea CADA ~2,6 s (el ciclo vivo del SirvienteDeOjoEterno —
             //  abierto con pausas largas → medio un instante → cerrado
             //  un flash → medio), y en la MUERTE el párpado CIERRA
             //  completo (los últimos 10 t: el ojo se duerme al irse).
@@ -338,7 +338,7 @@ namespace AethonMod.Content.Weapons.Ojos
             //  glow lo comía) + el pop de nacimiento (+16%) + el
             //  hinchado de la carga (respira al 8% mientras carga) + LA
             //  INCLINACIÓN DEL ESCUADRÓN (el ojo SE INCLINA hacia lo
-            //  que mira — la rotación viva del OjoEternoMinion).
+            //  que mira — la rotación viva del SirvienteDeOjoEterno).
             // ============================================================
             const float ESCALA = 0.55f;
             float pop = _tick < 26 ? 1.16f - 0.16f * (_tick / 26f) : 1f;
@@ -354,7 +354,7 @@ namespace AethonMod.Content.Weapons.Ojos
             //  resplandor 26-45px × escalas hasta 4,1 = halos de hasta
             //  ~185 px — CÍRCULOS MÁS GRANDES QUE EL PROPIO OJO de 22px)
             //  MURIERON COMPLETOS. Lo que vive en el arma es EL CUERPO
-            //  DEL MINION EXACTO (el mismo dibujo del OjoEternoMinion:
+            //  DEL MINION EXACTO (el mismo dibujo del SirvienteDeOjoEterno:
             //  la textura de 56×54 a escala de minion, SIN brumas) — el
             //  ojo del arma ES un minion.
             // ============================================================
@@ -363,7 +363,7 @@ namespace AethonMod.Content.Weapons.Ojos
 
             // ============================================================
             //  EL IRIS DEL ESCUADRÓN EXACTO (el mecanismo LITERAL del
-            //  OjoEternoMinion.DrawElOjo): el IRIS DEL LIBRO (la misma
+            //  SirvienteDeOjoEterno.DrawElOjo): el IRIS DEL LIBRO (la misma
             //  textura GrimorioHambriento_Iris del escuadrón, a la
             //  escala IRIS_ESCALA 0.41) SE DESLIZA por la almendra
             //  hacia la presa — la mirada del minion DE VERDAD, con SU
@@ -434,7 +434,7 @@ namespace AethonMod.Content.Weapons.Ojos
     /// </summary>
     public class LaMiradaRayo : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const int LARGO_MIN = 60;   // la mirada mínima digna (px)
         private const int VIDA = 26;        // el ojo sostiene la mirada un instante
@@ -548,7 +548,7 @@ namespace AethonMod.Content.Weapons.Ojos
             //  ataque sale del ojo y da al enemigo, si el enemigo se
             //  mueve lo que se mueve es la punta del rayo de perlin
             //  siguiendo al enemigo»): el arco eléctrico de la casa
-            //  (StormLib.PerlinBolt — el meandro fBm de 3 octavas,
+            //  (LibreriaDeTormentas.PerlinBolt — el meandro fBm de 3 octavas,
             //  halo violeta + núcleo blanco-oro) nace EN EL OJO
             //  (origen FIJO que flota con él) y TERMINA EN LA PRESA
             //  (la punta que SIGUE: cada tick la línea se re-apunta).
@@ -572,7 +572,7 @@ namespace AethonMod.Content.Weapons.Ojos
 
             float vida = Projectile.timeLeft / (float)VIDA;
             int seed = Projectile.whoAmI * 31 + (int)(Main.GameUpdateCount * 0.6f);
-            global::AethonMod.Content.VFX.StormLib.PerlinBolt(
+            global::AethonMod.Content.VFX.LibreriaDeTormentas.PerlinBolt(
                 Main.spriteBatch, inicio, finP, seed, 2,
                 7f * vida,                                       // el ancho del arco
                 new Color(150, 84, 235) * (0.55f * vida),        // el halo violeta
@@ -601,7 +601,7 @@ namespace AethonMod.Content.Weapons.Ojos
     /// </summary>
     public class LaMarcaSilenciosa : ModBuff
     {
-        public override string Texture => "AethonMod/Content/Buffs/AuraVacioBuff";
+        public override string Texture => "AethonMod/Content/Buffs/EstadoAuraDelVacio";
 
         public override void SetStaticDefaults()
         {

@@ -3,7 +3,7 @@
 //  (la letra: «el muñeco de pruebas negro desaparece»).
 //
 //  LA CAUSA RAÍZ: el muñeco nace de un ÍTEM (NPC.NewNPC en
-//  DummyNegroItem.UseItem) — y los NPC comunes NO viajan en el archivo
+//  MunecoNegro.UseItem) — y los NPC comunes NO viajan en el archivo
 //  del mundo: cada recarga (o cada vuelta del mundo interior, que
 //  RECARGA el mundo real desde el disco) los borraba. El dummy vanilla
 //  sobrevive porque es un TILE.
@@ -36,7 +36,7 @@ namespace AethonMod.Content.Systems
                 NPC n = Main.npc[i];
                 if (n == null || !n.active) continue;
                 if (n.type != ModContent.NPCType
-                    <global::AethonMod.Content.NPCs.DummyNegroNPC>()) continue;
+                    <global::AethonMod.Content.NPCs.MunecoNegroNPC>()) continue;
                 TagCompound m = new();
                 m["x"] = (int)n.position.X;
                 m["y"] = (int)n.position.Y;
@@ -62,7 +62,7 @@ namespace AethonMod.Content.Systems
             {
                 int quien = NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(),
                     (int)m["x"], (int)m["y"],
-                    ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>());
+                    ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>());
                 // NewNPC(x, y) posiciona el CENTRO del NPC: se calza la
                 // esquina EXACTA que se guardó (position guardada = pos)
                 if (quien >= 0 && quien < Main.maxNPCs && Main.npc[quien].active)

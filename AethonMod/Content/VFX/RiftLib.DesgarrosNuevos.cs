@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 namespace AethonMod.Content.VFX
 {
     /// <summary>
-    /// RiftLib (parcial) — v6.35 — LOS CUATRO DESGARROS NUEVOS.
+    /// LibreriaDeGrietas (parcial) — v6.35 — LOS CUATRO DESGARROS NUEVOS.
     ///
     /// El cuarto archivo parcial de la librería de los desgarros: las
     /// CUATRO primitivas nacidas de las nuevas referencias del usuario
@@ -33,7 +33,7 @@ namespace AethonMod.Content.VFX
     /// PortalAlpha/PortalAdditive del núcleo. Coordenadas de PANTALLA
     /// (resta screenPosition antes de llamar).
     /// </summary>
-    public static partial class RiftLib
+    public static partial class LibreriaDeGrietas
     {
         // ------------------------------------------------------------------
         //  1 — EL CORAZÓN DEL COLAPSO (la referencia: estrella de 4 puntas
@@ -171,7 +171,7 @@ namespace AethonMod.Content.VFX
         /// ABSOLUTO #000000 (pase alfa sólido — la nada del otro lado), el
         /// ANILLO ENERGÉTICO MAGENTA (la fórmula fiel del shader
         /// sin(uv.x·20−t·5) recoloreada: picos blanco-rosado #FFE4FA, media
-        /// #FF40D0, valles #5A0B7A — OrbitaLib.AnilloEnergia), el aro del
+        /// #FF40D0, valles #5A0B7A — LibreriaDeOrbitas.AnilloEnergia), el aro del
         /// horizonte, TRES BRAZOS ESPIRALES de galaxia y el POLVO ESTELAR
         /// blanco/cian cayendo en ESPIRAL hacia la nada. `progress` 0→1 =
         /// la garganta abriéndose.
@@ -215,7 +215,7 @@ namespace AethonMod.Content.VFX
                 // EL ANILLO ENERGÉTICO — mitad TRASERA (la fórmula fiel del
                 // shader con la paleta magenta de la referencia).
                 int flick = (int)(time * 12f);
-                OrbitaLib.AnilloEnergia(center, R * 0.62f, time, seed, flick, front: false,
+                LibreriaDeOrbitas.AnilloEnergia(center, R * 0.62f, time, seed, flick, front: false,
                     hot: blancoRosado, mid: magenta, deep: violetaHondo);
 
                 // TRES BRAZOS ESPIRALES (la galaxia de la referencia).
@@ -255,7 +255,7 @@ namespace AethonMod.Content.VFX
 
                 // EL ANILLO ENERGÉTICO — mitad DELANTERA (pasa por delante
                 // del núcleo: la profundidad del vórtice).
-                OrbitaLib.AnilloEnergia(center, R * 0.62f, time, seed, flick, front: true,
+                LibreriaDeOrbitas.AnilloEnergia(center, R * 0.62f, time, seed, flick, front: true,
                     hot: blancoRosado, mid: magenta, deep: violetaHondo);
 
                 // === 3. EL POLVO ESTELAR cayendo en espiral (la succión) ===

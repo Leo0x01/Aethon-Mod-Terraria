@@ -15,7 +15,7 @@ namespace AethonMod.Content.DrawLayers
     /// desde dentro.
     ///
     /// v6.48 — EL VELO DE TODAS LAS AURAS DEL JUGADOR: la CAPA TRASERA se
-    /// mudó al PORTADOR (AuraPortadorHalo, el camino aditivo del
+    /// mudó al PORTADOR (AureolaAuraPortador, el camino aditivo del
     /// halo-proyectil — el neón de verdad de los NPCs); ESTA capa queda
     /// para el VELO FRONTAL que PISA el sprite (los proyectiles dibujan
     /// antes que el jugador: no pueden pisarlo). El velo elige el perfil
@@ -49,7 +49,7 @@ namespace AethonMod.Content.DrawLayers
                 AuraPerfil perfil = PerfilDe(p);
                 if (perfil == null) return;
 
-                AuraLib.DibujarJugador(ref drawInfo, perfil, frontal: true);
+                LibreriaDeAuras.DibujarJugador(ref drawInfo, perfil, frontal: true);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AuraJugadorCapas", exRegistro); }
         }
@@ -71,10 +71,10 @@ namespace AethonMod.Content.DrawLayers
             if (p == null || p.dead) return null;
             if (p.whoAmI == Main.myPlayer)
             {
-                var sp = p.GetModPlayer<ShardPlayer>();
+                var sp = p.GetModPlayer<JugadorDeFragmentos>();
                 if (sp != null && sp.MomentosHambre > 0) return sp.AuraHambrePublica();
             }
-            var cp = p.GetModPlayer<CosmeticPlayer>();
+            var cp = p.GetModPlayer<JugadorCosmetico>();
             if (cp != null)
             {
                 if (cp.FormaAscendidaTres) return _veloTres ??= AuraPerfil.FormaAscendidaTres();

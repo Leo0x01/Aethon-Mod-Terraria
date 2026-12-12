@@ -144,7 +144,7 @@ namespace AethonMod.Content.Globals
         /// Exterior? (la carta: «La forma eterna y el aura del vacío no deben
         /// afectar ni a Aethon Sellado ni a Aethon Recuerdo, ellos deben ser
         /// inmunes a quemadura del vacío»). Hoy lo declaran AethonSellado y
-        /// AethonBoss (con sus dos formas) en su SetDefaults. Lo leen el
+        /// AethonRecuerdo (con sus dos formas) en su SetDefaults. Lo leen el
         /// ancla del aura (no lo marca ni lo viste) y la propia quemadura
         /// (red de seguridad: si un inmune la recibiera por otra vía, la
         /// apaga en el acto).</summary>
@@ -157,7 +157,7 @@ namespace AethonMod.Content.Globals
         /// son del MOTOR COMÚN: el campo que marca con la quemadura del
         /// vacío exterior frena a los impíos que se le acercan.</summary>
         public static bool PortaCampoDeJuicio(Player p) =>
-            AuraDeJuicio2Item.LlevaElAura(p);
+            AuraDeJuicio2.LlevaElAura(p);
 
         /// <summary>LA CERCANÍA (0..1): la distancia al rectángulo del NPC
         /// desde el portador del campo más cercano, remapeada del RADIO

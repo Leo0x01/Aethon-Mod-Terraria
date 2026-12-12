@@ -38,7 +38,7 @@ namespace AethonMod.Content.Weapons.Auras
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
             Item.channel = true;             // CANALIZADA: vive mientras la sostengas
-            Item.shoot = ModContent.ProjectileType<CoronaDePlumasProjectile>();
+            Item.shoot = ModContent.ProjectileType<CoronaDePlumasProyectil>();
             Item.shootSpeed = 0f;
             Item.mana = 0;                   // SIN COSTE DE MANÁ
             Item.noMelee = true;

@@ -45,7 +45,7 @@ namespace AethonMod.Content.Items.Llamados
         // igual que el selector de oleadas del hambre.
         public static int PasoDe(Player p)
         {
-            var sp = p.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>();
+            var sp = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>();
             return sp != null && sp.EcoPasoLargo ? 10 : 1;
         }
 
@@ -76,7 +76,7 @@ namespace AethonMod.Content.Items.Llamados
             if (player.altFunctionUse == 2)
             {
                 var sp = player.GetModPlayer
-                    <global::AethonMod.Content.Players.ShardPlayer>();
+                    <global::AethonMod.Content.Players.JugadorDeFragmentos>();
                 if (sp == null) return true;
                 sp.EcoPasoLargo = !sp.EcoPasoLargo;
                 Main.NewText(Terraria.Localization.Language.GetTextValue(

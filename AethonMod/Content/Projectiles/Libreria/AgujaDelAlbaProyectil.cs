@@ -46,7 +46,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public override void OnKill(int timeLeft)
         {
             // El destello de la biblioteca en el punto donde muere la aguja.
-            ImpactoLib.Golpe(Projectile.Center, 0.25f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.25f, Tinte);
         }
 
         public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);

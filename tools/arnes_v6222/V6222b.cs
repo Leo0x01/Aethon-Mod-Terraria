@@ -5,7 +5,7 @@
 // (reflexión sobre los campos privados _estado/_tickEstado del jefe), se
 // espera a su tiempo y se comprueba:
 //
-//   · que lo que nace es HazHostilDeEfectosProjectile (el haz de la
+//   · que lo que nace es HazHostilDeEfectosProyectil (el haz de la
 //     librería) con la conducta que toca (número en ai[1]);
 //   · que su perfil es la Ira de un Ser Exterior (el nombre viaja en la
 //     conducta);
@@ -113,7 +113,7 @@ namespace AethonArnes
             // EL JEFE: Aethon Recuerdo, 300 px sobre el punto de aparición.
             Player p = Main.player[0];
             _v222rJefe = NPC.NewNPC(p.GetSource_FromThis(), (int)p.Center.X, (int)p.Center.Y - 300,
-                ModContent.NPCType<AethonBoss>());
+                ModContent.NPCType<AethonRecuerdo>());
             if (_v222rJefe < 0 || !Main.npc[_v222rJefe].active)
             {
                 C222r("Aethon Recuerdo nace para el banco", false, "casilla " + _v222rJefe);
@@ -155,7 +155,7 @@ namespace AethonArnes
             bool cableado = false;
             try
             {
-                string raiz = _raizMod + "/Content/NPCs/AethonBoss.cs";
+                string raiz = _raizMod + "/Content/NPCs/AethonRecuerdo.cs";
                 if (System.IO.File.Exists(raiz))
                 {
                     string texto = System.IO.File.ReadAllText(raiz);
@@ -180,9 +180,9 @@ namespace AethonArnes
             }
             jefe.life = jefe.lifeMax;   // que no muera ni pase de fase
             // LA INSTANCIA DEL MOD: los campos privados (_estado, _tickEstado,
-            // _coreoLargo) viven en la instancia ModNPC (AethonBoss), no en el
+            // _coreoLargo) viven en la instancia ModNPC (AethonRecuerdo), no en el
             // NPC de Terraria.
-            AethonBoss jefeMod = jefe.ModNPC as AethonBoss;
+            AethonRecuerdo jefeMod = jefe.ModNPC as AethonRecuerdo;
             if (jefeMod == null)
             {
                 if (t == 0)
@@ -197,9 +197,9 @@ namespace AethonArnes
             // estado a mitad (CerrarEstado → la órbita) y el forzado de un
             // tick solo no bastaría. Se reescribe el estado SIEMPRE y el
             // _tickEstado solo avanza si sigue siendo el nuestro.
-            FieldInfo fEstado = typeof(AethonBoss).GetField("_estado",
+            FieldInfo fEstado = typeof(AethonRecuerdo).GetField("_estado",
                 BindingFlags.NonPublic | BindingFlags.Instance);
-            FieldInfo fTick = typeof(AethonBoss).GetField("_tickEstado",
+            FieldInfo fTick = typeof(AethonRecuerdo).GetField("_tickEstado",
                 BindingFlags.NonPublic | BindingFlags.Instance);
             if (fEstado == null || fTick == null)
             {
@@ -213,7 +213,7 @@ namespace AethonArnes
             }
             if (t == 0) _v222rHaces.Clear();
             // que la IA no lo saque del estado: sin coreografía pendiente
-            FieldInfo fCoreo = typeof(AethonBoss).GetField("_coreoLargo",
+            FieldInfo fCoreo = typeof(AethonRecuerdo).GetField("_coreoLargo",
                 BindingFlags.NonPublic | BindingFlags.Instance);
             if (fCoreo != null) fCoreo.SetValue(jefeMod, 0);
             // AL ENTRAR AL PASO (una sola vez): estado + reloj a cero — los
@@ -248,7 +248,7 @@ namespace AethonArnes
                 {
                     Projectile pr = Main.projectile[i];
                     if (pr == null || !pr.active) continue;
-                    if (pr.ModProjectile is not HazHostilDeEfectosProjectile) continue;
+                    if (pr.ModProjectile is not HazHostilDeEfectosProyectil) continue;
                     if (!_v222rHaces.Contains(i)) _v222rHaces.Add(i);
                 }
             }
@@ -263,10 +263,15 @@ namespace AethonArnes
             (Type conducta, int haces, float carga, float laser, _) = Estados222r[cual];
             string detalle = "nacieron " + _v222rHaces.Count + " (esperados " + haces + ")";
 
-            // 1) ¿nacieron los haces que debían?
+            // 1) ¿nacieron los haces que debían? LOS SEIS RENGLONES llevan
+            //    una MONEDA del 50 % en la IA (v6.222: el séptimo renglón de
+            //    la letra): la mitad de las veces nacen 6 y la otra mitad 7
+            //    — el banco acepta ambos y comprueba la conducta de todos.
+            int minimo = haces, maximo = haces;
+            if (cual == 0) { maximo = 7; detalle += " · la moneda del séptimo es del jefe, no del banco"; }
             C222r(NombreEstado222r[cual] + " dispara la Ira de un Ser Exterior por la librería única ("
-                + haces + " haz/es de HazHostilDeEfectosProjectile)",
-                _v222rHaces.Count == haces, detalle);
+                + haces + " haz/es de HazHostilDeEfectosProyectil)",
+                _v222rHaces.Count >= minimo && _v222rHaces.Count <= maximo, detalle);
 
             // 2) cada haz: conducta, perfil, tiempos y apagado
             int buenos = 0, perfiles = 0, apagados = 0, encendieron = 0;

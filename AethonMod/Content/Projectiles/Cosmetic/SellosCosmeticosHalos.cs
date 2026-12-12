@@ -9,7 +9,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmetic
 {
     /// <summary>
-    /// SelloGenesisHalo — v6.40 — LOS SELLOS DEL GÉNESIS EN EL VACÍO ADITIVO.
+    /// AureolaSelloGenesis — v6.40 — LOS SELLOS DEL GÉNESIS EN EL VACÍO ADITIVO.
     ///
     /// EL HALO COSMÉTICO del Sello del Génesis — v6.40 LA MIGRACIÓN DEL
     /// CAMINO: el sello YA NO sale por la capa de jugador (DrawData): el
@@ -36,17 +36,17 @@ namespace AethonMod.Content.Projectiles.Cosmetic
     /// ENVUELVE al portador (como el vórtice del horizonte y la corona
     /// dorsal).
     ///
-    /// El spawn y la vida los lleva SellosPlayer (el dueño local lo
+    /// El spawn y la vida los lleva JugadorDeSellos (el dueño local lo
     /// invoca; tML lo sincroniza — netImportant).
     /// </summary>
-    public class SelloGenesisHalo : ModProjectile
+    public class AureolaSelloGenesis : ModProjectile
     {
         // La textura FANTASMA de los proyectiles 100%-código (el patrón de
-        // AuraPortadorHalo/AtaqueJefeProjectile): tML exige el asset default
+        // AureolaAuraPortador/AtaqueDelJefeProyectil): tML exige el asset default
         // de la clase aunque el PreDraw jamás lo dibuje — sin este override,
         // MissingResourceException y TODO el mod se desactiva al cargar
         // (la lección del client.log de la v6.50.3).
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AnillosSingularesHalo";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AureolaDeAnillosSingulares";
 
         public override void SetStaticDefaults()
         {
@@ -59,7 +59,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
             Projectile.height = 16;
             Projectile.friendly = false;      // cosmético: no toca nada
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 6;          // SellosPlayer lo refresca
+            Projectile.timeLeft = 6;          // JugadorDeSellos lo refresca
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.netImportant = true;
@@ -73,7 +73,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
 
             // El sello vive mientras su dueño viva y lleve el accesorio.
             if (duenio == null || !duenio.active || duenio.dead ||
-                !duenio.GetModPlayer<SellosPlayer>().SelloGenesis)
+                !duenio.GetModPlayer<JugadorDeSellos>().SelloGenesis)
             {
                 Projectile.Kill();
                 return;
@@ -128,14 +128,14 @@ namespace AethonMod.Content.Projectiles.Cosmetic
 
                 // --- 1. EL SELLO MAYOR: la escritura solar dorada completa
                 //     (aro doble + 8 runas + 4 nodos + sigilo maestro). ---
-                SigiloLib.SelloSolar(duenio.Center, R, time, duenio.whoAmI * 17 + 3,
+                LibreriaDeSigilos.SelloSolar(duenio.Center, R, time, duenio.whoAmI * 17 + 3,
                     body: null, tip: null, alpha: aliento,
                     giro: 0.22f, glifoCentral: 7);
 
                 // --- 2. EL SELLO INTERIOR: azul-estelar, CONTRARROTANDO
                 //     (−0.35 rad/s), con el glifo del ASTRO en el corazón. ---
-                SigiloLib.SelloSolar(duenio.Center, R * 0.55f, time, duenio.whoAmI * 31 + 11,
-                    body: SigiloLib.CuerpoAzul, tip: SigiloLib.PuntaAzul,
+                LibreriaDeSigilos.SelloSolar(duenio.Center, R * 0.55f, time, duenio.whoAmI * 31 + 11,
+                    body: LibreriaDeSigilos.CuerpoAzul, tip: LibreriaDeSigilos.PuntaAzul,
                     alpha: aliento * 0.78f, giro: -0.35f, glifoCentral: 0);
 
                 VFXCore.FlushAdditive(null, false);   // el lote del pase YA está cerrado
@@ -154,7 +154,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
     }
 
     /// <summary>
-    /// AnillosSolaresHalo — v6.40 — LOS ANILLOS DEL SOL RÚNICO EN EL VACÍO
+    /// AureolaAnillosSolares — v6.40 — LOS ANILLOS DEL SOL RÚNICO EN EL VACÍO
     /// ADITIVO.
     ///
     /// EL HALO COSMÉTICO de los Anillos del Sol Rúnico — la misma
@@ -171,14 +171,14 @@ namespace AethonMod.Content.Projectiles.Cosmetic
     /// pasan POR DETRÁS del cuerpo — la constelación ENVUELVE al portador
     /// (el jugador es el corazón; su cuerpo ocupa el centro).
     /// </summary>
-    public class AnillosSolaresHalo : ModProjectile
+    public class AureolaAnillosSolares : ModProjectile
     {
         // La textura FANTASMA de los proyectiles 100%-código (el patrón de
-        // AuraPortadorHalo/AtaqueJefeProjectile): tML exige el asset default
+        // AureolaAuraPortador/AtaqueDelJefeProyectil): tML exige el asset default
         // de la clase aunque el PreDraw jamás lo dibuje — sin este override,
         // MissingResourceException y TODO el mod se desactiva al cargar
         // (la lección del client.log de la v6.50.3).
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AnillosSingularesHalo";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AureolaDeAnillosSingulares";
 
         public override void SetStaticDefaults()
         {
@@ -191,7 +191,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
             Projectile.height = 16;
             Projectile.friendly = false;      // cosmético: no toca nada
             Projectile.penetrate = -1;
-            Projectile.timeLeft = 6;          // SellosPlayer lo refresca
+            Projectile.timeLeft = 6;          // JugadorDeSellos lo refresca
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.netImportant = true;
@@ -202,7 +202,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
             Player duenio = Main.player[Projectile.owner];
 
             if (duenio == null || !duenio.active || duenio.dead ||
-                !duenio.GetModPlayer<SellosPlayer>().AnillosSol)
+                !duenio.GetModPlayer<JugadorDeSellos>().AnillosSol)
             {
                 Projectile.Kill();
                 return;
@@ -251,7 +251,7 @@ namespace AethonMod.Content.Projectiles.Cosmetic
                 // EL SISTEMA COMPLETO — tier 7 de 20 (precesión viva +
                 // azul-estelar cada tercer aro), vida plena, intensidad
                 // de accesorio — LITERAL de la capa vieja.
-                SigiloLib.SistemaAnillos(duenio.Center, R, time,
+                LibreriaDeSigilos.SistemaAnillos(duenio.Center, R, time,
                     duenio.whoAmI * 7 + 5, tier: 7, rg: 0f, lifeT: 0f, alpha: 0.80f);
 
                 VFXCore.FlushAdditive(null, false);   // el lote del pase YA está cerrado

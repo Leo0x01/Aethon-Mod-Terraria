@@ -175,7 +175,7 @@ namespace AethonMod.Content.Globals
             {
                 var manoEterno = Main.LocalPlayer.HeldItem;
                 if (manoEterno != null && !manoEterno.IsAir && manoEterno.type ==
-                    ModContent.ItemType<GrimoireEternal>())
+                    ModContent.ItemType<GrimorioEterno>())
                 {
                     chat = Language.GetTextValue(
                         "Mods.AethonMod.Duende.Miedo" + Main.rand.Next(1, 5));
@@ -269,7 +269,7 @@ namespace AethonMod.Content.Globals
         /// del prefijo «Mascota» (la lucecita del pueblo).</summary>
         private static bool TieneMascotaLuz()
         {
-            return Main.LocalPlayer.HasBuff(ModContent.BuffType<AethonMenorBuff>());
+            return Main.LocalPlayer.HasBuff(ModContent.BuffType<EstadoAethonMenor>());
         }
 
         /// <summary>v6.50.127 — ¿El jugador local lleva puesto el GRIMORIO
@@ -279,7 +279,7 @@ namespace AethonMod.Content.Globals
         /// luz ni del grande.</summary>
         private static bool TieneGrimorioMenor()
         {
-            return Main.LocalPlayer.HasBuff(ModContent.BuffType<GrimorioMenorBuff>());
+            return Main.LocalPlayer.HasBuff(ModContent.BuffType<EstadoGrimorioMenor>());
         }
 
         /// <summary>¿El jugador local carga el GRIMORIO? Con que esté
@@ -287,7 +287,7 @@ namespace AethonMod.Content.Globals
         /// ENCIMA asusta al pueblo igual que blandirlo.</summary>
         private static bool TieneGrimorio()
         {
-            int eterno = ModContent.ItemType<GrimoireEternal>();
+            int eterno = ModContent.ItemType<GrimorioEterno>();
             Item[] inv = Main.LocalPlayer.inventory;
             for (int i = 0; i < 59 && i < inv.Length; i++)
             {

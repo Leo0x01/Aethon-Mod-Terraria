@@ -102,8 +102,8 @@ namespace AethonMod.Content.Projectiles.Libreria
                 n.AddBuff(ModContent.BuffType<QuemaduraVacioExterior>(), 120);
             }
 
-            ImpactoLib.Golpe(Projectile.Center, 0.9f, Tinte);
-            OndaLib.Flash(Tinte, 0.1f, 8, Projectile.Center);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.9f, Tinte);
+            LibreriaDeOndas.Flash(Tinte, 0.1f, 8, Projectile.Center);
             Terraria.Audio.SoundEngine.PlaySound(SoundID.Splash, Projectile.Center);
 
             if (Main.dedServ) return;
@@ -201,14 +201,14 @@ namespace AethonMod.Content.Projectiles.Libreria
                 Golpear(n, Projectile.damage, 2.5f, Projectile.Center);
                 VecesQueGolpeo++;
                 Vector2 borde = Projectile.Center + (n.Center - Projectile.Center).SafeNormalize(Vector2.UnitX) * Radio;
-                ImpactoLib.Golpe(borde, 0.3f, Tinte, suave: true, destello: false);
+                LibreriaDeImpactos.Golpe(borde, 0.3f, Tinte, suave: true, destello: false);
             }
         }
 
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.4f, Tinte);
-            OndaLib.Flash(Tinte, 0.07f, 6, Projectile.Center);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.4f, Tinte);
+            LibreriaDeOndas.Flash(Tinte, 0.07f, 6, Projectile.Center);
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -355,7 +355,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     continue;
                 Golpear(n, Projectile.damage, 1.5f, _cola);
                 n.AddBuff(ModContent.BuffType<QuemaduraVacioExterior>(), TicksDeQuemadura);
-                ImpactoLib.Golpe(punto, 0.3f, Tinte, suave: true, destello: false);
+                LibreriaDeImpactos.Golpe(punto, 0.3f, Tinte, suave: true, destello: false);
                 VecesQueGolpeo++;
             }
         }
@@ -378,7 +378,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.4f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.4f, Tinte);
         }
     }
 
@@ -460,7 +460,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 _enfriamiento[i] = CadaCuantoGolpea;
                 Golpear(n, Projectile.damage, Empuje, Projectile.Center - Projectile.velocity);
                 VecesQueGolpeo++;
-                ImpactoLib.Golpe(n.Center, 0.35f, Tinte, suave: true, destello: false);
+                LibreriaDeImpactos.Golpe(n.Center, 0.35f, Tinte, suave: true, destello: false);
             }
         }
 
@@ -491,7 +491,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.6f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.6f, Tinte);
             if (Main.dedServ) return;
             for (int i = 0; i < 12; i++)
             {
@@ -560,7 +560,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.35f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.35f, Tinte);
             if (Main.dedServ) return;
             for (int i = 0; i < 8; i++)
             {
@@ -571,7 +571,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.3f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
         }
 
         public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);

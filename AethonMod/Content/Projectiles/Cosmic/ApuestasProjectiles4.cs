@@ -11,7 +11,7 @@ using AethonMod.Content.Players;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// GuardiaNovaProjectile — v6.42 — APUESTA 4: LA ÉGIDA DE NOVA (la guardia).
+    /// GuardiaNovaProyectil — v6.42 — APUESTA 4: LA ÉGIDA DE NOVA (la guardia).
     ///
     /// LA GUARDIA ALZADA: 18 ticks de círculo rúnico dorado alrededor del
     /// portador que se despliega en los 3 primeros (la apertura legible).
@@ -25,11 +25,11 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// el precio del parry fallido). Los ticks 9..18 son bloqueo tardío:
     /// el daño entra amortiguado ×0,3 (ModifyHurt).
     ///
-    /// CONVENCIONES DE LA CASA: la lógica vive en ApuestasPlayer (el
+    /// CONVENCIONES DE LA CASA: la lógica vive en JugadorDeApuestas (el
     /// estado del jugador); este proyectil es la CARA de la guardia y
     /// el testigo del fallo.
     /// </summary>
-    public class GuardiaNovaProjectile : ModProjectile
+    public class GuardiaNovaProyectil : ModProjectile
     {
         public const int GuardiaTotal = 18;
         public const int VentanaPerfecta = 8;
@@ -78,10 +78,10 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // en el mundo — sin el cooldown se podía re-alzar la guardia al
             // instante tras el aturdimiento y el anillo mentía).
             if (Projectile.timeLeft <= 1 && Projectile.ai[0] != 1f &&
-                !duenio.GetModPlayer<ApuestasPlayer>().ParryHecho)
+                !duenio.GetModPlayer<JugadorDeApuestas>().ParryHecho)
             {
-                duenio.GetModPlayer<ApuestasPlayer>().Aturdido = 30;
-                duenio.GetModPlayer<ApuestasPlayer>().EnfriamientoGuardia = 480;   // v6.50.2 — FIX (spam tras fallo)
+                duenio.GetModPlayer<JugadorDeApuestas>().Aturdido = 30;
+                duenio.GetModPlayer<JugadorDeApuestas>().EnfriamientoGuardia = 480;   // v6.50.2 — FIX (spam tras fallo)
                 // v6.50.2 — el latido del error también sonaba mudo para el
                 // HOST (listen server = netMode 1 CON pantalla): "con
                 // pantalla" es !Main.dedServ.
@@ -90,7 +90,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     SoundEngine.PlaySound(SoundID.Item86 with { Volume = 0.4f, Pitch = -0.5f },
                         Projectile.Center);
                     // EL LATIDO DEL ERROR: un empujón gris suave — el mundo se enfría.
-                    PulsoLib.EmpujarPantalla(new Color(150, 150, 160), 0.22f, 10);
+                    LibreriaDePulsos.EmpujarPantalla(new Color(150, 150, 160), 0.22f, 10);
                 }
             }
         }
@@ -123,7 +123,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
                 // === EL CÍRCULO RÚNICO (búfer de VFXCore — coords de MUNDO):
                 //     el conjuro de la égida (8 glifos). ===
-                SigiloLib.AnilloRunico(Projectile.Center, radio * 1.06f * respirar, radio * 0.62f,
+                LibreriaDeSigilos.AnilloRunico(Projectile.Center, radio * 1.06f * respirar, radio * 0.62f,
                     -0.34f, time * 0.4f, 8, 1.5f, time, 3,
                     OroCuerpo * (0.8f * fade), OroPunta * (0.9f * fade), 0.9f * fade);
 
@@ -143,8 +143,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
                     null, Main.GameViewMatrix.TransformationMatrix);
 
-                OrbitaLib.AnilloEnergia(centro, radio * respirar, time, Seed,
-                    StormLib.FlickTick(time, 12f), front: false,
+                LibreriaDeOrbitas.AnilloEnergia(centro, radio * respirar, time, Seed,
+                    LibreriaDeTormentas.FlickTick(time, 12f), front: false,
                     hot: OroPunta, mid: OroCuerpo, deep: new Color(160, 90, 30), bright: 0.9f * fade);
 
                 Main.spriteBatch.End();
@@ -163,7 +163,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// AnilloEnfriamientoProjectile — v6.42 — EL ANILLO DEL ENFRIAMIENTO.
+    /// AnilloEnfriamientoProyectil — v6.42 — EL ANILLO DEL ENFRIAMIENTO.
     ///
     /// La cuenta atrás VISIBLE de la égida: 480 ticks de anillo de
     /// energía que se CONTRAE alrededor del portador (de 64 px a 20)
@@ -171,7 +171,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// estar disponible. Los últimos 30 ticks brillan: el arma AVISA
     /// que ya puede parar.
     /// </summary>
-    public class AnilloEnfriamientoProjectile : ModProjectile
+    public class AnilloEnfriamientoProyectil : ModProjectile
     {
         public const int Enfriamiento = 480;
 
@@ -233,7 +233,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
                     null, Main.GameViewMatrix.TransformationMatrix);
 
-                OrbitaLib.AnilloFino(Projectile.Center - Main.screenPosition, radio, 0f,
+                LibreriaDeOrbitas.AnilloFino(Projectile.Center - Main.screenPosition, radio, 0f,
                     OroTenue * alpha);
 
                 Main.spriteBatch.End();
@@ -252,7 +252,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// NovaParryProjectile — v6.42 — LA NOVA DEL PARRY.
+    /// NovaDeParadaProyectil — v6.42 — LA NOVA DEL PARRY.
     ///
     /// EL PREMIO: parar un golpe en la ventana perfecta detona esta
     /// nova — la onda expansiva dorada con aberración cromática (la
@@ -261,7 +261,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// 9 y quemadura. El jugador queda invulnerable 60 ticks (el
     /// impulso del parry perfecto).
     /// </summary>
-    public class NovaParryProjectile : ModProjectile
+    public class NovaDeParadaProyectil : ModProjectile
     {
         public const int Vida = 24;
         public const float RadioNova = 240f;
@@ -330,14 +330,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float time = Main.GlobalTimeWrappedHourly;
 
                 // LA ONDA CON ABERRACIÓN: la escuela de las ondas cromáticas.
-                OndaLib.Shock(Main.spriteBatch, pos, prog, RadioNova,
-                    new Color(255, 214, 120), 1f, Seed, 12f, OndaFalloff.Quadratic, true);
-                OndaLib.Shock(Main.spriteBatch, pos, prog * 0.85f, RadioNova * 0.8f,
+                LibreriaDeOndas.Shock(Main.spriteBatch, pos, prog, RadioNova,
+                    new Color(255, 214, 120), 1f, Seed, 12f, CaidaDeOnda.Quadratic, true);
+                LibreriaDeOndas.Shock(Main.spriteBatch, pos, prog * 0.85f, RadioNova * 0.8f,
                     Color.White, 0.8f, Seed + 7, 8f);
 
                 // LA FLOR DE FUEGO: el estallido de la casa.
-                PyraLib.Estallido(Main.spriteBatch, pos, RadioNova * 0.42f, prog,
-                    PyraPalettes.SolarFire, Seed, time, 0.9f);
+                LibreriaDePyra.Estallido(Main.spriteBatch, pos, RadioNova * 0.42f, prog,
+                    PaletasDePyra.SolarFire, Seed, time, 0.9f);
 
                 Main.spriteBatch.End();
             }
@@ -355,14 +355,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// EmbestidaNovaProjectile — v6.42 — EL EMBESTÓN DE LA ÉGIDA.
+    /// EmbestidaNovaProyectil — v6.42 — EL EMBESTÓN DE LA ÉGIDA.
     ///
     /// El clic izquierdo: el golpe de escudo — una onda corta y dura
     /// (160 px) hacia donde mira el jugador, con el empujón 9 del
     /// bulldozer. Daño modesto (el escudo no es un arma de DPS: es
     /// el castigo de espacio personal).
     /// </summary>
-    public class EmbestidaNovaProjectile : ModProjectile
+    public class EmbestidaNovaProyectil : ModProjectile
     {
         public const int Vida = 14;
         public const float RadioEmbestida = 160f;
@@ -425,7 +425,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     null, Main.GameViewMatrix.TransformationMatrix);
 
                 float prog = 1f - Projectile.timeLeft / (float)Vida;
-                OndaLib.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition, prog,
+                LibreriaDeOndas.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition, prog,
                     RadioEmbestida, new Color(255, 190, 100), 0.9f, Seed, 10f);
 
                 Main.spriteBatch.End();

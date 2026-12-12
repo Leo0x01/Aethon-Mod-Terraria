@@ -28,7 +28,7 @@ namespace AethonMod.Content.Systems
     ///   · dispara `ModifyHitNPCWithProj` + `OnHitNPCWithProj` → TODOS los
     ///     on-hit del motor y del mod (armaduras, pociones, ganchos),
     ///   · da el CRÉDITO de la kill al dueño (Player.OnKillNPC: drops,
-    ///     banners, XP del grimorio vía GlobalNPCXP.OnHitByProjectile),
+    ///     banners, XP del grimorio vía GlobalNPCDeExperiencia.OnHitByProjectile),
     ///   · en MP el CLIENTE DUEÑO resuelve el golpe y
     ///     `NetMessage.SendStrikeNPC` lo difunde — el modelo vanilla.
     ///
@@ -38,7 +38,7 @@ namespace AethonMod.Content.Systems
     /// NPC apilado sobre él (enjambres, gusanos, oleadas) recibía el golpe
     /// FUERA de la geometría del llamador, y en los `foreach` que golpean
     /// a varios NPC por tick, el MISMO enemigo podía recibir el golpe
-    /// DOBLE. GolpeGateNPC/Proy (globals) responden al pipeline solo
+    /// DOBLE. CompuertaDeGolpeNPC/Proy (globals) responden al pipeline solo
     /// durante el instante del golpe: el blanco pasa por el camino vanilla
     /// (null — respeta el modo bala/ciudadano y sus i-frames), todo lo
     /// demás recibe false y queda fuera. La escuela A golpeaba a UN
@@ -96,7 +96,7 @@ namespace AethonMod.Content.Systems
             => _npcObjetivo == npcWhoAmI;
 
         /// <summary>v6.191 — ¿Hay un golpe del motor en curso AHORA? (lo
-        /// consulta AnatemaGuardianGlobalNPC desde ModifyIncomingHit: ese
+        /// consulta AnatemaDelGuardianGlobalNPC desde ModifyIncomingHit: ese
         /// hook corre SIN proyectil por parámetro y necesita saber si el
         /// golpe que llega es del cauce de la casa — el préstamo dura
         /// exactamente la ventana de p.Damage()).</summary>
@@ -285,17 +285,17 @@ namespace AethonMod.Content.Systems
     /// golpe en los `foreach` multi-blanco. Dos globals que solo opinan
     /// DURANTE el instante de un golpe (dos comparaciones de int en el
     /// resto del juego):
-    ///  · GolpeGateNPC (GlobalNPC.CanBeHitByProjectile — el gancho que el
+    ///  · CompuertaDeGolpeNPC (GlobalNPC.CanBeHitByProjectile — el gancho que el
     ///    CombinedHooks del motor consulta por cada NPC del bucle): el
     ///    blanco exacto → null (camino vanilla: el modo bala/ciudadano
     ///    decide los i-frames como el motor manda); cualquier otro NPC →
     ///    false (fuera del golpe).
-    ///  · GolpeGateProy (GlobalProjectile.CanCutTiles) en false durante el
+    ///  · CompuertaDeGolpeProy (GlobalProjectile.CanCutTiles) en false durante el
     ///    golpe: el cauce del motor siega hierba en la hitbox (SendData(17)
     ///    incluido en MP) — la escuela A jamás tocó el terreno con un
     ///    sub-ataque; el golpe tampoco.
     /// </summary>
-    public class GolpeGateNPC : GlobalNPC
+    public class CompuertaDeGolpeNPC : GlobalNPC
     {
         public override bool? CanBeHitByProjectile(NPC target, Projectile projectile)
         {
@@ -309,7 +309,7 @@ namespace AethonMod.Content.Systems
         }
     }
 
-    public class GolpeGateProy : GlobalProjectile
+    public class CompuertaDeGolpeProy : GlobalProjectile
     {
         public override bool? CanCutTiles(Projectile projectile)
         {

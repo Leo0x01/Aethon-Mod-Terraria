@@ -10,7 +10,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// PliegueEspacioProjectile — EL PLIEGUE DEL ESPACIO (v6.33).
+    /// PliegueEspacioProyectil — EL PLIEGUE DEL ESPACIO (v6.33).
     ///
     /// EL OJO (la referencia "apertura de portal dimensional" — la doble
     /// elipse con el núcleo negro): 240 ticks — 26 de APERTURA, 178 de
@@ -21,7 +21,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// ticks). La INCLINACIÓN del ojo sigue al enemigo más cercano (el
     /// pliegue lo mira).
     /// </summary>
-    public class PliegueEspacioProjectile : ModProjectile
+    public class PliegueEspacioProyectil : ModProjectile
     {
         private const int Apertura = 26;
         private const int Cierre = 36;
@@ -59,7 +59,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.netImportant = true;
             // v6.35: SIN hide — mismo fix que los desgarros de la primera
             // tanda: tML no dibuja los proyectivos ocultos y PreDraw nunca
-            // corría. Sin hide el VFX de RiftLib vive.
+            // corría. Sin hide el VFX de LibreriaDeGrietas vive.
         }
 
         public override void AI()
@@ -120,7 +120,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 float progress = Progress();
-                RiftLib.OjoEspacial(Projectile.Center - Main.screenPosition,
+                LibreriaDeGrietas.OjoEspacial(Projectile.Center - Main.screenPosition,
                     Radio, progress, Main.GlobalTimeWrappedHourly, Seed, 1f, _tilt);
             }
             catch
@@ -156,18 +156,18 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// HeridaElectricaProjectile — LA HERIDA ELÉCTRICA (v6.33).
+    /// HeridaElectricaProyectil — LA HERIDA ELÉCTRICA (v6.33).
     ///
     /// LA GRIETA (la referencia "desgarro de realidad eléctrica"): la
     /// línea de ~620 px que abre desde el jugador HACIA el cursor — 210
     /// ticks de vida: 24 de APERTURA (la herida se abre de golpe), 160 de
     /// PICADURA y 26 de cierre. El interior lleva la ESTÁTICA y los ARCOS
-    /// VOLTAICOS de StormLib.StormArc (la corriente NUNCA se corta: dos
+    /// VOLTAICOS de LibreriaDeTormentas.StormArc (la corriente NUNCA se corta: dos
     /// arcos entrelazados se relevan a 6 Hz — la técnica de los relevos). Pica
     /// en línea cada 10 ticks (×0.35) y APLICA ELECTRIFICADO 120 ticks
     /// (el debuff vanilla que castiga el movimiento).
     /// </summary>
-    public class HeridaElectricaProjectile : ModProjectile
+    public class HeridaElectricaProyectil : ModProjectile
     {
         private const int Apertura = 24;
         private const int Cierre = 26;
@@ -199,7 +199,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.netImportant = true;
             // v6.35: SIN hide — mismo fix que los desgarros de la primera
             // tanda: tML no dibuja los proyectivos ocultos y PreDraw nunca
-            // corría. Sin hide el VFX de RiftLib vive.
+            // corría. Sin hide el VFX de LibreriaDeGrietas vive.
         }
 
         public override void AI()
@@ -221,7 +221,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 foreach (NPC npc in Main.ActiveNPCs)
                 {
                     if (!npc.active || !VFXCore.EsObjetivo(npc)) continue;
-                    if (!RiftLib.LineaToca(_origin, _dir, Largo, AnchoMax + 8f, npc.Hitbox)) continue;
+                    if (!LibreriaDeGrietas.LineaToca(_origin, _dir, Largo, AnchoMax + 8f, npc.Hitbox)) continue;
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 1.2f, true);
                     // ELECTRIFICADO: el debuff vanilla que castiga el movimiento.
                     if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -243,7 +243,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 float progress = Progress();
-                RiftLib.HeridaElectrica(_origin - Main.screenPosition, _dir,
+                LibreriaDeGrietas.HeridaElectrica(_origin - Main.screenPosition, _dir,
                     Largo, AnchoMax, progress, Main.GlobalTimeWrappedHourly, Seed);
             }
             catch

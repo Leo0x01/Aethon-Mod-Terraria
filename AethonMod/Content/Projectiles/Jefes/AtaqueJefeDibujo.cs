@@ -4,10 +4,10 @@
     //  responsabilidades SIN tocar comportamiento). Aquí viven los
     //  DIBUJOS del proyectil (PreDraw · PostDraw · DrawBehind · los
     //  pases): los mismos métodos, INTACTOS byte a byte, mudados de
-    //  AtaqueJefeProjectile.cs por tools/parte_archivos_v6177.py — la
+    //  AtaqueDelJefeProyectil.cs por tools/parte_archivos_v6177.py — la
     //  clase es `partial`: mismo namespace, mismo nombre, mismo
     //  comportamiento. La PELEA (SetDefaults, AI, EL ARSENAL, el
-    //  AnilloCoro) sigue en AtaqueJefeProjectile.cs.
+    //  AnilloCoro) sigue en AtaqueDelJefeProyectil.cs.
     // =====================================================================
 using System;
 using Microsoft.Xna.Framework;
@@ -23,7 +23,7 @@ using AethonMod.Content.NPCs; // v6.50.59 — el reloj permanente pregunta la FA
 
 namespace AethonMod.Content.Projectiles.Jefes
 {
-    public partial class AtaqueJefeProjectile : ModProjectile
+    public partial class AtaqueDelJefeProyectil : ModProjectile
     {
         /// <summary>
         /// v6.50.47 — LAS ESTRUCTURAS DE CAMPO DEL JEFE DIBUJAN DETRÁS DE
@@ -56,7 +56,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         //  EL RENDER — cada diente con SU librería. EL FLUJO DE LA CASA:
         //  (1) los quads al BÚFER (coords de MUNDO) y su volcado propio;
         //  (2) el lote aditivo NUESTRO para las librerías de coords de
-        //  PANTALLA (OndaLib/StormLib/TajoLib/LumenLib/OrbitaLib/RiftLib);
+        //  PANTALLA (LibreriaDeOndas/LibreriaDeTormentas/LibreriaDeTajos/LibreriaDeLumen/LibreriaDeOrbitas/LibreriaDeGrietas);
         //  (3) el lote del pase reabierto TAL CUAL (cerrado→cerrado).
         // ==================================================================
 
@@ -94,7 +94,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             //     inversión — y devuelve el lote CERRADO, el contrato v6.10).
             if (Estilo == EstiloRelojGigante)
             {
-                RelojArenaRenderer.Draw(Projectile, _edad, Seed, 7.5f);   // v6.50.54 — ×7.5: la edad de arena corre desde el nacimiento (la AI ya no le resta la caída)
+                RenderizadorDeRelojArena.Draw(Projectile, _edad, Seed, 7.5f);   // v6.50.54 — ×7.5: la edad de arena corre desde el nacimiento (la AI ya no le resta la caída)
                 VFXCore.ReabrirLoteVanilla();
                 return false;
             }
@@ -167,7 +167,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         break;
 
                     case EstiloCorteRealidad:
-                        // El CUERPO del desgarro lo dibuja RiftLib (fase 2);
+                        // El CUERPO del desgarro lo dibuja LibreriaDeGrietas (fase 2);
                         // aquí solo las chispas del borde.
                         break;
 
@@ -505,7 +505,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                             Vector2 cLuz = Projectile.Center - Main.screenPosition;
                             float tamBase = (240f + 130f * crec) * EscalaEstallido;
                             Color cBase = new Color(255, 236, 190);
-                            // (las escalas/alfas de LumenLib._bloomScales/
+                            // (las escalas/alfas de LibreriaDeLumen._bloomScales/
                             //  _bloomAlphas, replicadas aquí en cuadros)
                             VFXCore.Quad(cLuz, cBase * (0.10f * alfaC), new Vector2(tamBase, tamBase));
                             VFXCore.Quad(cLuz, cBase * (0.17f * alfaC), new Vector2(tamBase * 0.70f, tamBase * 0.70f));
@@ -1028,7 +1028,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         }
                         finally { Efectos.Haces.Cerrar(); }
                     }
-                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtaqueJefeProjectile", exRegistro); }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtaqueDelJefeProyectil", exRegistro); }
                     // (el Cerrar de Efectos.Haces deja SU lote aditivo abierto: se
                     // cierra aquí para que la FASE 2 haga su Begin limpia —
                     // el mismo estado en que la 1.5 no hubiera corrido)
@@ -1053,13 +1053,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // === LA PÚA: el halo que respira clavada ===
                     case EstiloPuaSagrario:
                     {
-                        LumenLib.Bloom(Main.spriteBatch, pos, 20f, TealCristal,
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 20f, TealCristal,
                             _clavada ? 0.55f : 0.8f);
                         if (_clavada)
                         {
                             float prog = (_edad - 150) / 60f;
                             if (prog > 0f && prog < 1f)
-                                OndaLib.Pulse(Main.spriteBatch, pos, prog, 70f,
+                                LibreriaDeOndas.Pulse(Main.spriteBatch, pos, prog, 70f,
                                     TealCristal, 0.6f, Seed);
                         }
                         break;
@@ -1068,11 +1068,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // === EL CORO: la esquirla y su canto ===
                     case EstiloCoroCristal:
                     {
-                        LumenLib.Bloom(Main.spriteBatch, pos, 18f, TealCristal,
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 18f, TealCristal,
                             _lanzado ? 0.9f : 0.6f);
                         if (!_lanzado)
-                            OrbitaLib.AnilloFino(pos, 26f, t * 2.4f,
-                                OrbitaLib.Tint(TealCristal, 0.30f));
+                            LibreriaDeOrbitas.AnilloFino(pos, 26f, t * 2.4f,
+                                LibreriaDeOrbitas.Tint(TealCristal, 0.30f));
                         break;
                     }
 
@@ -1080,10 +1080,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                     case EstiloViroteVacio:
                     {
                         float fase = 0.55f + 0.45f * MathF.Sin(t * 11f + Seed);
-                        LumenLib.Bloom(Main.spriteBatch, pos, 22f * fase, TealVacio, 0.75f * fase);
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 22f * fase, TealVacio, 0.75f * fase);
                         Vector2 cola = _posAnterior - Main.screenPosition;
-                        StormLib.Bolt(Main.spriteBatch, cola, pos, Seed,
-                            StormLib.FlickTick(t, 16f), 2.2f,
+                        LibreriaDeTormentas.Bolt(Main.spriteBatch, cola, pos, Seed,
+                            LibreriaDeTormentas.FlickTick(t, 16f), 2.2f,
                             VioletaVacio, TealVacio, 0.55f * fase);
                         break;
                     }
@@ -1091,13 +1091,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // === LA FLECHA: la ESTELA DE FANTASMAS ===
                     case EstiloFlechaEstelar:
                     {
-                        LumenLib.Bloom(Main.spriteBatch, pos, 16f, AmbarEstelar, 0.7f);
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 16f, AmbarEstelar, 0.7f);
                         // La cola historia: 4 fantasmas detrás (deterministas).
                         for (int g = 1; g <= 4; g++)
                         {
                             Vector2 fantasma = pos - Projectile.velocity * (1.1f * g);
                             float alfa = 0.4f * (1f - g / 5f);
-                            LumenLib.Bloom(Main.spriteBatch, fantasma, 12f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, fantasma, 12f,
                                 AmbarEstelar, alfa, 2);
                         }
                         break;
@@ -1107,10 +1107,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                     case EstiloMinaEstelar:
                     {
                         float progArmado = MathHelper.Clamp(_edad / 40f, 0f, 1f);
-                        OndaLib.Pulse(Main.spriteBatch, pos,
+                        LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                             (_edad % 50f) / 50f, 120f, AmbarEstelar,
                             0.35f + 0.25f * progArmado, Seed);
-                        LumenLib.BloomPulse(Main.spriteBatch, pos, 20f, OroGrimorio,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos, 20f, OroGrimorio,
                             0.5f + 0.3f * progArmado, t, 3f);
                         break;
                     }
@@ -1118,7 +1118,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // === LA FUGAZ: la marca de suelo antes del impacto ===
                     case EstiloEstrellaFugaz:
                     {
-                        LumenLib.Bloom(Main.spriteBatch, pos, 22f, OroGrimorio, 0.85f);
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 22f, OroGrimorio, 0.85f);
                         // La marca: un anillo fino en el SUELO bajo la estrella.
                         Vector2 suelo = pos;
                         Point tile = Projectile.Center.ToTileCoordinates();
@@ -1137,15 +1137,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                             }
                         }
                         // v6.49 — EL MEDIO-ANILLO DE SUELO que CRECE mientras la
-                        // estrella cae (OndaLib.GroundVisual — la promesa del
+                        // estrella cae (LibreriaDeOndas.GroundVisual — la promesa del
                         // comentario por fin cumplida: la marca "respira" el
                         // impacto que viene, pegada al piso de verdad).
                         float progCaida = MathHelper.Clamp(_edad / 90f, 0f, 1f);
-                        OndaLib.GroundVisual(Main.spriteBatch, suelo,
+                        LibreriaDeOndas.GroundVisual(Main.spriteBatch, suelo,
                             MathHelper.Min(progCaida * 1.3f, 1f), 74f,
                             AmbarEstelar, 0.55f);
-                        OrbitaLib.AnilloFino(suelo, 46f, 0f,
-                            OrbitaLib.Tint(AmbarEstelar, 0.4f));
+                        LibreriaDeOrbitas.AnilloFino(suelo, 46f, 0f,
+                            LibreriaDeOrbitas.Tint(AmbarEstelar, 0.4f));
                         break;
                     }
 
@@ -1156,16 +1156,16 @@ namespace AethonMod.Content.Projectiles.Jefes
                         {
                             // LA MARCA que se afila (Telegrafo corto).
                             Vector2 fin = pos + new Vector2(MathF.Cos(Par), MathF.Sin(Par)) * 60f;
-                            OndaLib.Telegrafo(Main.spriteBatch, pos, fin,
+                            LibreriaDeOndas.Telegrafo(Main.spriteBatch, pos, fin,
                                 _edad / 24f, EmberPortador, 3f);
                         }
                         else
                         {
                             float prog = MathF.Min(1f, (_edad - 24f) / 8f);
-                            TajoLib.Tajo(pos, 56f, Par - 0.6f, Par + 0.6f,
+                            LibreriaDeTajos.Tajo(pos, 56f, Par - 0.6f, Par + 0.6f,
                                 prog, 1f - prog * 0.3f, 13f,
                                 EmberPortador, BlancoCaliente, Seed, t);
-                            LumenLib.Bloom(Main.spriteBatch, pos, 26f, EmberPortador,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 26f, EmberPortador,
                                 0.7f * (1f - prog));
                         }
                         break;
@@ -1174,10 +1174,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // === LA CUCHILLA: el filo giratorio ===
                     case EstiloCuchillaOrbit:
                     {
-                        LumenLib.Bloom(Main.spriteBatch, pos, 18f, EmberPortador, 0.75f);
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 18f, EmberPortador, 0.75f);
                         if (!_lanzado)
-                            OrbitaLib.AnilloFino(_centroOrbita - Main.screenPosition, 104f,
-                                t * 1.8f, OrbitaLib.Tint(EmberPortador, 0.22f));
+                            LibreriaDeOrbitas.AnilloFino(_centroOrbita - Main.screenPosition, 104f,
+                                t * 1.8f, LibreriaDeOrbitas.Tint(EmberPortador, 0.22f));
                         break;
                     }
 
@@ -1188,7 +1188,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float largo = 240f;
                         Vector2 origen = Projectile.Center - dir * (largo * 0.5f);
                         float prog = MathHelper.Clamp(_edad / 330f, 0f, 1f);
-                        RiftLib.TearVacio(Main.spriteBatch,
+                        LibreriaDeGrietas.TearVacio(Main.spriteBatch,
                             origen - Main.screenPosition, dir, largo,
                             MathF.Min(1f, 0.25f + _edad / 60f), 34f, Seed, t);
                         break;
@@ -1197,7 +1197,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     // === EL PERNO: el latido estelar ===
                     case EstiloPernoEstelar:
                     {
-                        LumenLib.BloomPulse(Main.spriteBatch, pos, 20f,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos, 20f,
                             Par >= 2f ? new Color(110, 30, 170) : LuzPrimordial,   // v6.50.117 — la paleta del gemelo
                             0.85f, t, 5f);
                         break;
@@ -1208,12 +1208,12 @@ namespace AethonMod.Content.Projectiles.Jefes
                     {
                         float intensidad = Projectile.ai[1] >= 1f ? 1f : 0.35f + 0.65f * (_edad / 45f);
                         // LA PUNTA: la cabeza de la columna (donde nace el manto).
-                        LumenLib.BloomPulse(Main.spriteBatch, pos, 34f * intensidad,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos, 34f * intensidad,
                             BlancoCaliente, 0.9f * intensidad, t, 6f);
                         // EL LATIDO del juicio (el pulso que anuncia la caída).
                         if (Projectile.ai[1] < 1f)
                         {
-                            OndaLib.Pulse(Main.spriteBatch, pos,
+                            LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                                 (_edad % 45f) / 45f, 120f * intensidad,
                                 OroGrimorio, 0.5f, Seed);
                         }
@@ -1227,13 +1227,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float disolver = Projectile.ai[1] >= 1f
                             ? Math.Max(0f, 1f - _ticksDisolver / 40f) : 1f;
                         // LA BASE: el corazón del charco de luz.
-                        LumenLib.BloomPulse(Main.spriteBatch, pos,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos,
                             60f * disolver, OroGrimorio, 0.85f * disolver, t, 3.2f);
                         // LA PUNTA mientras cae: el cometa que desciende.
                         if (p < 1f)
                         {
                             Vector2 tip = pos - new Vector2(0f, 900f * (1f - p));
-                            LumenLib.Bloom(Main.spriteBatch, tip, 44f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, tip, 44f,
                                 BlancoCaliente, 0.95f, 2);
                         }
                         break;
@@ -1243,21 +1243,21 @@ namespace AethonMod.Content.Projectiles.Jefes
                     case EstiloNubeNebulosa:
                     {
                         float fade = 1f - _edad / 360f;
-                        OrbitaLib.AnilloFino(pos, 54f, t * 0.8f,
-                            OrbitaLib.Tint(LuzPrimordial, 0.30f * fade));
-                        OrbitaLib.AnilloFino(pos, 40f, -t * 1.1f,
-                            OrbitaLib.Tint(VioletaVacio, 0.22f * fade));
-                        LumenLib.Bloom(Main.spriteBatch, pos, 30f, VioletaVacio, 0.35f * fade);
+                        LibreriaDeOrbitas.AnilloFino(pos, 54f, t * 0.8f,
+                            LibreriaDeOrbitas.Tint(LuzPrimordial, 0.30f * fade));
+                        LibreriaDeOrbitas.AnilloFino(pos, 40f, -t * 1.1f,
+                            LibreriaDeOrbitas.Tint(VioletaVacio, 0.22f * fade));
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, 30f, VioletaVacio, 0.35f * fade);
                         break;
                     }
 
                     // === LA RUNA MEMORIZADA: el sigilo dorado vivo ===
                     case EstiloRunaMemorizada:
                     {
-                        LumenLib.BloomPulse(Main.spriteBatch, pos, 24f, OroGrimorio,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos, 24f, OroGrimorio,
                             0.8f, t, 2.2f);
-                        OrbitaLib.AnilloFino(pos, 30f, -Projectile.rotation,
-                            OrbitaLib.Tint(OroGrimorio, 0.35f));
+                        LibreriaDeOrbitas.AnilloFino(pos, 30f, -Projectile.rotation,
+                            LibreriaDeOrbitas.Tint(OroGrimorio, 0.35f));
                         break;
                     }
 
@@ -1265,9 +1265,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                     case EstiloEstallidoMina:
                     {
                         float prog = _edad / 20f;
-                        StormLib.ImpactFlash(Main.spriteBatch, pos, 40f,
+                        LibreriaDeTormentas.ImpactFlash(Main.spriteBatch, pos, 40f,
                             AmbarEstelar, 1f - prog, t);
-                        OndaLib.Pulse(Main.spriteBatch, pos, prog, 130f,
+                        LibreriaDeOndas.Pulse(Main.spriteBatch, pos, prog, 130f,
                             OroGrimorio, 0.7f * (1f - prog), Seed);
                         break;
                     }
@@ -1286,9 +1286,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                         {
                             Vector2 np = _coroNotas[i] - Main.screenPosition;
                             float tw = 0.6f + 0.4f * MathF.Sin(t * 3f + i * 2.1f);
-                            LumenLib.Bloom(Main.spriteBatch, np, 16f * tw,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, np, 16f * tw,
                                 escala[i], 0.8f * tw, 2);
-                            LumenLib.Bloom(Main.spriteBatch, np, 6f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, np, 6f,
                                 new Color(255, 248, 220), 0.9f, 2);
                         }
                         // LOS ANILLOS: frentes de onda expandiéndose (y su ECO
@@ -1299,11 +1299,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                             AnilloCoro anillo = _coroAnillos[a];
                             Vector2 rp = anillo.Origen - Main.screenPosition;
                             float prog = anillo.Edad / 44f;
-                            OndaLib.Pulse(Main.spriteBatch, rp, prog, radioFinalV,
+                            LibreriaDeOndas.Pulse(Main.spriteBatch, rp, prog, radioFinalV,
                                 escala[anillo.Nota % 6], 0.65f * (1f - prog * 0.5f),
                                 Seed + anillo.Nota * 13);
                             if (prog > 0.25f)
-                                OndaLib.Pulse(Main.spriteBatch, rp,
+                                LibreriaDeOndas.Pulse(Main.spriteBatch, rp,
                                     prog - 0.25f, radioFinalV,
                                     escala[anillo.Nota % 6], 0.22f, Seed + anillo.Nota * 7);
                         }
@@ -1321,16 +1321,16 @@ namespace AethonMod.Content.Projectiles.Jefes
                             if (!_estrellaClavada[i]) continue;
                             Vector2 sp = _estrellas[i] - Main.screenPosition;
                             float tw = 0.55f + 0.45f * MathF.Sin(t * 2.6f + i * 1.9f);
-                            Color cE = LumenLib.Hue(VFXCore.Hash01(Seed, i, 87) * 0.86f,
+                            Color cE = LibreriaDeLumen.Hue(VFXCore.Hash01(Seed, i, 87) * 0.86f,
                                 0.62f, 0.95f);
-                            LumenLib.Flare(Main.spriteBatch, sp, 26f + 14f * _telarFlash,
+                            LibreriaDeLumen.Flare(Main.spriteBatch, sp, 26f + 14f * _telarFlash,
                                 cE, (0.55f + 0.45f * _telarFlash) * tw, t * 0.7f + i);
-                            LumenLib.Bloom(Main.spriteBatch, sp, 10f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, sp, 10f,
                                 new Color(255, 255, 255), 0.85f * tw, 2);
                         }
                         // LA SEÑAL del centro (donde nació la figura — el
                         // compás que la presa debe leer).
-                        OndaLib.Pulse(Main.spriteBatch, pos,
+                        LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                             (_edad % 40f) / 40f, 120f,
                             new Color(150, 170, 255), 0.4f, Seed);
                         break;
@@ -1348,11 +1348,11 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                         // EL ANILLO de fuego oscuro (dos aros contrarrotantes
                         // + el borde ámbar DESGARRADO del bastón).
-                        OrbitaLib.AnilloFino(pos, radio * 0.99f, t * 0.22f,
-                            OrbitaLib.Tint(ColorVioletaEclipse, 0.55f));
-                        OrbitaLib.AnilloFino(pos, radio * 1.04f, -t * 0.16f,
-                            OrbitaLib.Tint(ColorOroEclipse, 0.4f + 0.3f * flare));
-                        LumenLib.Bloom(Main.spriteBatch, pos, radio * 0.5f,
+                        LibreriaDeOrbitas.AnilloFino(pos, radio * 0.99f, t * 0.22f,
+                            LibreriaDeOrbitas.Tint(ColorVioletaEclipse, 0.55f));
+                        LibreriaDeOrbitas.AnilloFino(pos, radio * 1.04f, -t * 0.16f,
+                            LibreriaDeOrbitas.Tint(ColorOroEclipse, 0.4f + 0.3f * flare));
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos, radio * 0.5f,
                             ColorVioletaEclipse, 0.10f + 0.10f * flare, 2);
 
                         // LA ONDA VIAJERA: del centro al borde en los 8 t
@@ -1360,7 +1360,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         if (cyc >= 7f)
                         {
                             float prog = (cyc - 7f) / 8f;
-                            OndaLib.Pulse(Main.spriteBatch, pos, prog, radio,
+                            LibreriaDeOndas.Pulse(Main.spriteBatch, pos, prog, radio,
                                 ColorOroEclipse, 0.55f, Seed);
                         }
 
@@ -1375,10 +1375,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                                 - new Vector2(0f, 58f);
                             float contraccion = cyc >= 9f ? (cyc - 9f) / 6f : 0f;
                             // esclerótica (aplanada — un ojo que FLOTa).
-                            LumenLib.Bloom(Main.spriteBatch, ep, 30f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, ep, 30f,
                                 new Color(255, 244, 214), 0.35f, 2);
                             // iris.
-                            LumenLib.Bloom(Main.spriteBatch, ep, 14f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, ep, 14f,
                                 ColorVioletaEclipse, 0.7f, 2);
                             // LA PUPILA VERTICAL: se cierra antes del corte.
                             float anchoP = MathHelper.Lerp(5.5f, 1.2f, contraccion);
@@ -1392,7 +1392,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                         // EL FLASH de la ejecución (la sobre-exposición).
                         if (flare > 0f)
-                            LumenLib.Bloom(Main.spriteBatch, pos, radio * 1.1f,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, pos, radio * 1.1f,
                                 new Color(255, 244, 214), 0.22f * flare, 2);
                         break;
                     }
@@ -1414,10 +1414,10 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                         // EL NÚCLEO INUNDANDO (el blanco que crece hasta
                         // ~950·escala px — el corazón que se queda viendo).
-                        LumenLib.Bloom(Main.spriteBatch, pos,
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos,
                             (170f + 780f * crecS) * respira * escS, BlancoCaliente,
                             0.95f * fadeS, 4);
-                        LumenLib.BloomPulse(Main.spriteBatch, pos,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos,
                             (150f + 190f * crecS) * escS, OroGrimorio,
                             0.55f * fadeS, t, 2.6f);
 
@@ -1427,11 +1427,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                         // raster de 1500 px MURIÓ — el flare vuelve a ser
                         // PURA LUZ: el latido doble de bloom + el anillo
                         // interior que respira (nada de textura).
-                        LumenLib.Bloom(Main.spriteBatch, pos,
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos,
                             (180f + 260f * crecS) * escS,
                             new Color(255, 244, 214), 0.55f * fadeS *
                             (0.90f + 0.10f * MathF.Sin(t * 3.4f)), 2);
-                        OndaLib.Pulse(Main.spriteBatch, pos,
+                        LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                             MathHelper.Clamp(_edad / 46f, 0f, 1f),
                             (340f + 210f * crecS) * escS, OroGrimorio,
                             0.42f * fadeS, Seed + 11);
@@ -1439,7 +1439,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         // LA ONDA EXPANSIVA (el frente que barre — una sola,
                         // clara: el golpe ya pasó, esto es la firma).
                         if (_edad < 80f)
-                            OndaLib.Pulse(Main.spriteBatch, pos, _edad / 80f,
+                            LibreriaDeOndas.Pulse(Main.spriteBatch, pos, _edad / 80f,
                                 760f * escS, OroGrimorio, 0.50f * (1f - _edad / 80f), Seed);
 
                         // LAS BOKEH (los puntos de luz dispersos de la imagen:
@@ -1453,7 +1453,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                             float rB = (90f + 640f * h1) * crecS * escS;
                             float angB = h0 * MathHelper.TwoPi + t * 0.05f;
                             Vector2 b = pos + new Vector2(MathF.Cos(angB), MathF.Sin(angB)) * rB;
-                            LumenLib.Bloom(Main.spriteBatch, b, 8f + 10f * h1,
+                            LibreriaDeLumen.Bloom(Main.spriteBatch, b, 8f + 10f * h1,
                                 (i % 2 == 0) ? OroGrimorio : AmbarEstelar,
                                 0.45f * fadeS * tw, 2);
                         }
@@ -1489,21 +1489,21 @@ namespace AethonMod.Content.Projectiles.Jefes
                         // EL NÚCLEO (el corazón que crece con el acto: 130 en
                         // el vuelo → ~780 en la gigante — un sol de verdad).
                         float respiraS = 0.95f + 0.05f * MathF.Sin(t * (gigante2 ? 5.2f : 4.2f));
-                        LumenLib.Bloom(Main.spriteBatch, pos,
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos,
                             (130f + 150f * naceSol2) * escSol2 * respiraS, cSol2,
                             0.95f * naceSol2 * fadeSol, 4);
-                        LumenLib.BloomPulse(Main.spriteBatch, pos,
+                        LibreriaDeLumen.BloomPulse(Main.spriteBatch, pos,
                             (95f + 45f * naceSol2) * escSol2, cSolOro,
                             0.60f * naceSol2 * fadeSol, t, gigante2 ? 4.6f : 2.4f);
 
                         // v6.180 — LA ESTRELLA LIMPIA DEL SOL: la cruz
                         // raster murió — el flare del sol es puro luz (el
                         // latido del bloom + el anillo que gira lento).
-                        LumenLib.Bloom(Main.spriteBatch, pos,
+                        LibreriaDeLumen.Bloom(Main.spriteBatch, pos,
                             (150f + 130f * naceSol2) * escSol2,
                             cSol2, 0.55f * naceSol2 * fadeSol *
                             (0.90f + 0.10f * MathF.Sin(t * 3.4f)), 2);
-                        OndaLib.Pulse(Main.spriteBatch, pos,
+                        LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                             MathHelper.Clamp(_edad / 40f, 0f, 1f),
                             300f * escSol2 * naceSol2, cSolOro,
                             0.38f * naceSol2 * fadeSol, Seed + 5);
@@ -1512,10 +1512,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                         // con el estallido — la promesa del daño ya pagado).
                         if (estallo2)
                         {
-                            OndaLib.Pulse(Main.spriteBatch, pos,
+                            LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                                 (_tickGigante - 30f) / 50f, 640f,
                                 new Color(255, 130, 60), 0.65f * fadeSol, Seed);
-                            OndaLib.Pulse(Main.spriteBatch, pos,
+                            LibreriaDeOndas.Pulse(Main.spriteBatch, pos,
                                 Math.Max(0f, (_tickGigante - 38f) / 50f), 460f,
                                 OroGrimorio, 0.45f * fadeSol, Seed + 3);
                         }
@@ -1557,7 +1557,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// explocion del proyectil sol, que usa la explocion del brillo
         /// actual»): ENCIMA de los rayos/perlas/núcleo que ya tenía, el sol
         /// gana la SUPERFICIE DE PLASMA del arma — el MISMO pipeline del
-        /// SunProjectile (glow coronal → backglow → aura de ruido → el DISCO
+        /// SolProyectil (glow coronal → backglow → aura de ruido → el DISCO
         /// del SunShader), recolor BLANCO-DORADO (la paleta pedida desde la
         /// ronda pasada) que ENROJECE al hincharse en la GIGANTE. La
         /// explosión NO cambia: la nuestra de siempre (cruz, ondas, esquirlas
@@ -1620,7 +1620,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive,
                         SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
                         null, Main.GameViewMatrix.TransformationMatrix);
-                    SunProjectile.DrawCoronalGlowSprites(drawPos, starR, lifeT, ease);
+                    SolProyectil.DrawCoronalGlowSprites(drawPos, starR, lifeT, ease);
                     Main.spriteBatch.End();
                 }
 

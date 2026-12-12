@@ -50,7 +50,7 @@ namespace AethonMod.Content.VFX
     //      a 0.5).
     //    · CERO SPRITES DE VERDAD: el pincel es EL PIXEL 1×1 DEL MOTOR
     //      (TextureAssets.MagicPixel — la primitiva del rectángulo) con
-    //      LA PILA DE LA CASA (StormLib.PilaW/PilaF, la receta pública del
+    //      LA PILA DE LA CASA (LibreriaDeTormentas.PilaW/PilaF, la receta pública del
     //      LightningArc 466 de vanilla: 6 pasadas SÓLIDAS de ancho/brillo
     //      telescópicos cuya SUMA es el degradado transversal + la VENA
     //      blanca) — la misma anatomía de rayo de TODO el mod desde
@@ -89,11 +89,11 @@ namespace AethonMod.Content.VFX
     /// por semilla de 32 bits — la misma semilla engendra el MISMO rayo en
     /// todas las máquinas, y las horquillas heredan state+1.
     /// </summary>
-    internal struct Lcg32
+    internal struct AleatorioCongruencial32
     {
         public uint State;
 
-        public Lcg32(uint semilla) { State = semilla; }
+        public AleatorioCongruencial32(uint semilla) { State = semilla; }
 
         public double Siguiente()
         {
@@ -214,7 +214,7 @@ namespace AethonMod.Content.VFX
     }
 
     /// <summary>La curva de animación del canal (el AnimParams de StormLightningDrawer, fiel).</summary>
-    public struct AnimRayo
+    public struct AnimacionDeRayo
     {
         public float OpacidadInicial;   // al nacer
         public float FundidoInicio;     // dónde empieza a ganar brillo
@@ -226,7 +226,7 @@ namespace AethonMod.Content.VFX
         public float OlaSalida;         // cuánto de la vida tarda en retirarse
 
         /// <summary>LA ANIMACIÓN DEL CLIMA (DefaultAnim de vanilla).</summary>
-        public static AnimRayo Clima => new AnimRayo
+        public static AnimacionDeRayo Clima => new AnimacionDeRayo
         {
             OpacidadInicial = 0.5f,
             FundidoInicio = 0.1f,
@@ -239,7 +239,7 @@ namespace AethonMod.Content.VFX
         };
 
         /// <summary>LA ANIMACIÓN DEL ARCO DE ARMA (ArcSurge de vanilla): fondo de 0.3, nunca invisible.</summary>
-        public static AnimRayo Arco => new AnimRayo
+        public static AnimacionDeRayo Arco => new AnimacionDeRayo
         {
             OpacidadInicial = 0.5f,
             FundidoInicio = 0.1f,
@@ -262,7 +262,7 @@ namespace AethonMod.Content.VFX
         /// antes de apagarse; la lección del mock v1: fundir desde el
         /// 18% mataba la agonía antes de leerla).
         /// </summary>
-        public static AnimRayo VenaTrueno => new AnimRayo
+        public static AnimacionDeRayo VenaTrueno => new AnimacionDeRayo
         {
             OpacidadInicial = 0.6f,
             FundidoInicio = 0.04f,
@@ -309,7 +309,7 @@ namespace AethonMod.Content.VFX
             {
                 Vector2 dir = direccion ?? Vector2.UnitY;
                 // el ±20° (o ±5° de arma) del eje al nacer — por semilla.
-                dir = dir.RotatedBy((new Lcg32(semilla).Siguiente() * 2.0 - 1.0) * p.LimiteRotacionOrigen) * p.Longitud;
+                dir = dir.RotatedBy((new AleatorioCongruencial32(semilla).Siguiente() * 2.0 - 1.0) * p.LimiteRotacionOrigen) * p.Longitud;
                 RayoGenerado tronco = GenerarBolt(p, bolts, semilla, 0, blanco - dir, blanco,
                     p.FuerzaRotacion, p.Paso, new RangoFlotante(0f, 1f));
                 if (bolts != null)
@@ -326,7 +326,7 @@ namespace AethonMod.Content.VFX
                 int profundidad, Vector2 inicio, Vector2 blanco,
                 float fuerzaRot, float pasoF, RangoFlotante rango)
             {
-                var rng = new Lcg32(semilla);
+                var rng = new AleatorioCongruencial32(semilla);
                 float rot = 0f;                       // el rumbo acumulado
                 var capas = new float[p.Capas];       // el ángulo ACTUAL de cada capa
                 var tileBlanco = new Point((int)(blanco.X / 16f), (int)(blanco.Y / 16f));
@@ -511,7 +511,7 @@ namespace AethonMod.Content.VFX
             /// de energizado (cIn) multiplicado por el frente de retirada (cOut)
             /// — el rayo NACE del origen, ARDE entero y se APAGA desde el origen.
             /// </summary>
-            public static float OlaColor(float p, float progreso, RangoFlotante rango, AnimRayo anim)
+            public static float OlaColor(float p, float progreso, RangoFlotante rango, AnimacionDeRayo anim)
             {
                 float pLocal = rango.Lerp(p);
                 float wIn = Remap(progreso, 0f, anim.OlaEntrada, 0f, 1f);
@@ -554,10 +554,10 @@ namespace AethonMod.Content.VFX
             // ------------------------------------------------------------------
             //
             //  v6.50.22 de la casa ya había desterrado las bandas PNG del
-            //  StormLib con LA PILA (la receta del LightningArc 466 de vanilla:
+            //  LibreriaDeTormentas con LA PILA (la receta del LightningArc 466 de vanilla:
             //  pasadas SÓLIDAS apiladas cuya SUMA es el degradado transversal).
             //  Efectos.Rayos usa EL MISMO pincel — el pixel del motor (VFXCore.Pixel)
-            //  con la MISMA receta pública (StormLib.PilaW/PilaF): cero textura,
+            //  con la MISMA receta pública (LibreriaDeTormentas.PilaW/PilaF): cero textura,
             //  cero sprite, NI SIQUIERA horneada por código — el rayo de vanilla
             //  ES geometría pura y así se pinta aquí. La VENA blanca (núcleo)
             //  con su suelo de 1.5 px arde SIEMPRE.
@@ -581,7 +581,7 @@ namespace AethonMod.Content.VFX
             /// SIN textura NI horneada NI sprite: solo vértices y color.
             /// </summary>
             public static void Dibujar(SpriteBatch batch, RayoGenerado bolt, Color color, Color nucleo,
-                float ancho, float progreso, float intensidad, AnimRayo anim)
+                float ancho, float progreso, float intensidad, AnimacionDeRayo anim)
             {
                 try
                 {
@@ -634,7 +634,7 @@ namespace AethonMod.Content.VFX
                     // cuando la línea se curva» — los rayos de verdad quiebran
                     // AGUDO, stepped leaders).
                     Efectos.Cintas.FilamentoEnLote(pts, anchoSeguro, color, nucleo, alfaGlobal,
-                        StormTaper.Flat, 0, 0, suavizar: false, crackle: false,
+                        AfiladoDeTormenta.Flat, 0, 0, suavizar: false, crackle: false,
                         alphaPorNodo: alfaNodo, anchoPorNodo: anchoNodo);
                 }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Rayos", exRegistro); }
@@ -676,7 +676,7 @@ namespace AethonMod.Content.VFX
         public float Ancho;
         public int VidaTotal;
         public int Edad;
-        public AnimRayo Anim;
+        public AnimacionDeRayo Anim;
         public float Intensidad;
         public bool LuzEstable;          // AddLight por el tronco (los de arma)
         public int JugadorAncla;          // −1: sin ancla; si no: enganchado a la mano
@@ -719,7 +719,7 @@ namespace AethonMod.Content.VFX
         /// el pozo está a tope (el más viejo no-prioritario cede).
         /// </summary>
         public static bool Lanzar(ParametrosDeRayo p, uint semilla, Vector2 blanco, Vector2? direccion,
-            Color color, Color nucleo, float ancho, int vidaTicks, AnimRayo anim,
+            Color color, Color nucleo, float ancho, int vidaTicks, AnimacionDeRayo anim,
             bool luzEstable = true, int jugadorAncla = -1)
             => Lanzar(p, semilla, blanco, direccion, color, nucleo, ancho, vidaTicks, anim,
                 luzEstable, jugadorAncla, 0, false, 0f, false);
@@ -735,7 +735,7 @@ namespace AethonMod.Content.VFX
         /// ensancha hasta ×3.5 en el colapso, la muerte del rayo caído).
         /// </summary>
         public static bool Lanzar(ParametrosDeRayo p, uint semilla, Vector2 blanco, Vector2? direccion,
-            Color color, Color nucleo, float ancho, int vidaTicks, AnimRayo anim,
+            Color color, Color nucleo, float ancho, int vidaTicks, AnimacionDeRayo anim,
             bool luzEstable, int jugadorAncla,
             int recada, bool parpadeo, float anchoFin, bool aperturaColapso)
         {

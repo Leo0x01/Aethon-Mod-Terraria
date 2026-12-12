@@ -151,7 +151,7 @@ namespace AethonMod.Content.Systems
         // ================================================================
         //  v6.185 — LA ESTRELLA DEL GRIMORIO: EL ATAQUE BÁSICO POR NIVEL DE
         //  DESPERTAR (0-120). La letra entera vive en el proyectil
-        //  (Projectiles/Grimorio/EstrellaGrimorioProjectile); AQUÍ viven
+        //  (Projectiles/Grimorio/EstrellaGrimorioProyectil); AQUÍ viven
         //  las TABLAS puras — una sola fuente de verdad para el arma, la
         //  mesa, los textos y los gates.
         //
@@ -235,7 +235,7 @@ namespace AethonMod.Content.Systems
         /// despertar como los aumentos de 20 % en nivel de despertar 55,
         /// 75, 95, 100, y 120»): base = nivel · (1 + 0,20 × hitos
         /// alcanzados). A los 120: 120 × 2,0 = 240. Se SUMA al daño mágico
-        /// final del grimorio (GrimoireEternal.ModifyWeaponDamage: Flat)
+        /// final del grimorio (GrimorioEterno.ModifyWeaponDamage: Flat)
         /// y el 70 % al daño de invocación final (DanoOjosDelEterno).</summary>
         public static readonly int[] HitoMasVeinte = { 55, 75, 95, 100, 120 };
 
@@ -415,10 +415,10 @@ namespace AethonMod.Content.Systems
         /// <summary>¿Es una estrella hija (lleva anillos de sol)?</summary>
         public static bool EsEstrellaHija(int tipo)
         {
-            return tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProjectile>()
-                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>()
-                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>()
-                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>();
+            return tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProyectil>()
+                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EnanaBlancaProyectil>()
+                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EstrellaMuertaProyectil>()
+                || tipo == ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProyectil>();
         }
 
         /// <summary>EL TIPO de la estrella hija índice 0..3 (el índice de
@@ -427,10 +427,10 @@ namespace AethonMod.Content.Systems
         {
             return indice switch
             {
-                0 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProjectile>(),
-                1 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.WhiteDwarfProjectile>(),
-                2 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.DeadStarProjectile>(),
-                _ => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile>(),
+                0 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.MagnetarProyectil>(),
+                1 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EnanaBlancaProyectil>(),
+                2 => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Cosmic.EstrellaMuertaProyectil>(),
+                _ => ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProyectil>(),
             };
         }
 
@@ -447,8 +447,8 @@ namespace AethonMod.Content.Systems
                 Item grimorio = Globals.AlmaEternoGlobalItem.Activo(p);
                 if (grimorio != null && !grimorio.IsAir)
                 {
-                    var sl = grimorio.GetGlobalItem<global::AethonMod.Content.Globals.ShardLevelItem>();
-                    invocacion = WeaponScaling.DanoOjosDelEterno(grimorio.damage, sl?.Level ?? 1, p);
+                    var sl = grimorio.GetGlobalItem<global::AethonMod.Content.Globals.FragmentoDeNivel>();
+                    invocacion = EscalaDeArmas.DanoOjosDelEterno(grimorio.damage, sl?.Level ?? 1, p);
                 }
             }
             catch { invocacion = 0; }
@@ -489,7 +489,7 @@ namespace AethonMod.Content.Systems
 
         /// <summary>LA PROBABILIDAD de que las sombras del portador salgan en
         /// un ataque básico, según el contador (v6.195). Recibe las DÉCIMAS
-        /// de punto del contador (CazaJefesPlayer.DecimasSombra). Todo en
+        /// de punto del contador (JugadorCazaJefes.DecimasSombra). Todo en
         /// enteros: el umbral no depende de redondeos de float.</summary>
         public static float ProbabilidadSombra(int decimasDelContador)
         {
@@ -1228,7 +1228,7 @@ namespace AethonMod.Content.Systems
         /// menos 5 veces, y venciendo al fragmento de un recuerdo
         /// lejano Aethon 1 vez» — el despertar 100 YA NO BASTA: los
         /// CONTADORES DE CAZA tienen la última palabra (los lleva
-        /// CazaJefesPlayer y los pagan los OnKill de
+        /// JugadorCazaJefes y los pagan los OnKill de
         /// CazaJefesGlobalNPC).
         /// v6.147 — LA CURA DE LA IRA PERDIDA (la letra del usuario:
         /// «la ira de un ser exterior no se desbloquea a nivel 100 y
@@ -1268,7 +1268,7 @@ namespace AethonMod.Content.Systems
         /// n/5 · Aethon n/1» (la letra nueva de la cima).</summary>
         public static string IraContadoresTexto(Player p)
         {
-            var cazador = p?.GetModPlayer<Players.CazaJefesPlayer>();
+            var cazador = p?.GetModPlayer<Players.JugadorCazaJefes>();
             int ml = cazador?.VecesMoonLord ?? 0;
             int eo = cazador?.VecesEmperatriz ?? 0;
             int ae = cazador?.VecesAethon ?? 0;
@@ -1324,7 +1324,7 @@ namespace AethonMod.Content.Systems
         //  raíz — el canje del 30 % de esencias (ServirLaMesa) muere con
         //  ella y los campos del alma (ProgresoOfrendas /
         //  CreditoPuntosEsencias) quedan huérfanos y se extinguen. El
-        //  altar hoy es EL CORRUPTOR DE ARMAS (AltarOfrendasUI) y nada
+        //  altar hoy es EL CORRUPTOR DE ARMAS (IUAltarDeOfrendas) y nada
         //  más. La vía de recetas de corrupción (RecetasCorrupcionSistema)
         //  SIGUE como alternativa de siempre.
         // ================================================================
@@ -1357,7 +1357,7 @@ namespace AethonMod.Content.Systems
                 //     (HitoAnillos — el detalle de cada anillo lo avisa el
                 //     vestido); 120 es la 12ª parte + LA MANIFESTACIÓN
                 //     (HitoManifestacion — el destello lo dibuja
-                //     FormaEternaPlayer, este aviso es el del hito).
+                //     JugadorDeFormaEterna, este aviso es el del hito).
                 case 101: return "Mods.AethonMod.Despertar.HitoPieza1";
                 case 102: return "Mods.AethonMod.Despertar.HitoPieza2";
                 case 103: return "Mods.AethonMod.Despertar.HitoPieza3";
@@ -1400,7 +1400,7 @@ namespace AethonMod.Content.Systems
         //   · LA BANDERA DEL MUNDO (NPC.downed* de vanilla — la lápida
         //     que Terraria planta al morir un jefe: SIEMPRE escrita al
         //     matarlo, incluso por otros jugadores o antes del mod).
-        //   · EL REGISTRO DEL CAZADOR (CazaJefesPlayer: los jefes que
+        //   · EL REGISTRO DEL CAZADOR (JugadorCazaJefes: los jefes que
         //     ESTE portador tiró con el mod vivo — viaja con el
         //     personaje a otros mundos).
         // ================================================================
@@ -1464,7 +1464,7 @@ namespace AethonMod.Content.Systems
         /// EXIGE su jefe — el Cultista y el Señor de la Luna van
         /// rotando la escalera final, y EL 120 cierra con AETHON
         /// (SELLADO), el dios del mundo interior. La condición la lee
-        /// la mesa del altar (CazaJefesPlayer): sin jefe caído, el
+        /// la mesa del altar (JugadorCazaJefes): sin jefe caído, el
         /// peldaño NO sube.</summary>
         public static int JefeDeLaForma(int nivel)
         {
@@ -1539,7 +1539,7 @@ namespace AethonMod.Content.Systems
         /// pone el registro del cazador, no la miniatura).</summary>
         private static int MiniAethon()
         {
-            try { return ModContent.NPCType<global::AethonMod.Content.NPCs.AethonBoss>(); }
+            try { return ModContent.NPCType<global::AethonMod.Content.NPCs.AethonRecuerdo>(); }
             catch { return NPCID.KingSlime; }
         }
 
@@ -1604,7 +1604,7 @@ namespace AethonMod.Content.Systems
             if (BanderaDelMundo(nivel) && j.Value.Veces <= 1) return true;
             if (p != null && p.active)
             {
-                var cazador = p.GetModPlayer<Players.CazaJefesPlayer>();
+                var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
                 if (cazador != null)
                 {
                     switch (j.Value.Contador)
@@ -1634,7 +1634,7 @@ namespace AethonMod.Content.Systems
         //  soles agujeros negros y el haz»): LA SEPARACIÓN de la v6.67
         //  MURIÓ — todo el poder del escuadrón (daño del rayo y del
         //  contacto, velocidad, rango, cadena, cadencia) vuelve al
-        //  NIVEL DEL LIBRO (WeaponScaling: la casa de siempre) y el
+        //  NIVEL DEL LIBRO (EscalaDeArmas: la casa de siempre) y el
         //  DESPERTAR queda para LO QUE ABRE: las mejoras de los ojos,
         //  el sol rúnico, los agujeros negros, los ascendidos, el
         //  supremo… y EL HAZ de la Ira. (Las funciones de la v6.67 —

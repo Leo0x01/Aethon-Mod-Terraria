@@ -15,7 +15,7 @@ namespace AethonMod.Content.Items
     /// debe ser consumible».
     ///
     /// · EL CONTADOR: LA PRIMERA CENA de la v6.50.110 marca cada tipo de
-    ///   jefe en ShardPlayer.JefesDevorados («que esto suceda la primera
+    ///   jefe en JugadorDeFragmentos.JefesDevorados («que esto suceda la primera
     ///   vez que se mate un jefe y solo la primera vez») — ESTE ítem
     ///   BORRA esa lista: la página donde el grimorio escribió sus
     ///   festines queda EN BLANCO y cada jefe vuelve a estrenar su cena
@@ -76,7 +76,7 @@ namespace AethonMod.Content.Items
 
             // EL OLVIDO: la lista de jefes devorados queda VACÍA — cada
             // tipo de jefe vuelve a estrenar su primera cena.
-            var sp = player.GetModPlayer<Players.ShardPlayer>();
+            var sp = player.GetModPlayer<Players.JugadorDeFragmentos>();
             int olvidados = sp != null ? sp.JefesDevorados.Count : 0;
             bool borraCaida = false;
             if (sp != null)

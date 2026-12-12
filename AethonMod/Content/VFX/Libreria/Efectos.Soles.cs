@@ -39,7 +39,7 @@ namespace AethonMod.Content.VFX
         //
         //  (v6.56.6, el origen de los soles: «debes usar los mismos brillos
         //  que usa el accesorio de El brillo de soles runicos» — LA RECETA ES
-        //  DE BrilloSolarHalo: EL DESTELLO DE 4 PUNTAS, dos cápsulas cruzadas
+        //  DE AureolaBrilloSolar: EL DESTELLO DE 4 PUNTAS, dos cápsulas cruzadas
         //  de blanco incandescente + el corazón dorado.)
         // ====================================================================
         public static partial class Soles
@@ -47,7 +47,7 @@ namespace AethonMod.Content.VFX
             /// <summary>EL DESTELLO DE 4 PUNTAS — la firma del sol rúnico:
             /// dos cápsulas cruzadas de blanco incandescente + el corazón
             /// dorado. Se dibuja en el LOTE ADITIVO de VFXCore (el llamador
-            /// abre Begin/FlushAdditive). Receta verbatim de BrilloSolarHalo.
+            /// abre Begin/FlushAdditive). Receta verbatim de AureolaBrilloSolar.
             /// [size] en px: cápsulas 2.2·size, núcleo 1.5·size.
             /// [corazon] (v6.57) — LA LEY DEL CORAZÓN DORADO: la escala del
             /// corazón (1 = el calibre del accesorio). El usuario clavó el

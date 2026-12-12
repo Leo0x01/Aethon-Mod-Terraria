@@ -35,7 +35,7 @@ namespace AethonMod.Content.VFX
     ///   Cinta c = Cinta.Adquirir(Projectile.whoAmI, 24);
     ///   c.Empujar(Projectile.Center);
     ///   // en el dibujo:
-    ///   c.Dibujar(batch, new CintaSpec { ... });
+    ///   c.Dibujar(batch, new EspecificacionDeCinta { ... });
     ///   // al morir:
     ///   Cinta.Soltar(Projectile.whoAmI);
     /// </code>
@@ -57,7 +57,7 @@ namespace AethonMod.Content.VFX
         // SIEMPRE y el whoAmI reciclado HEREDABA la estela ajena. La
         // cinta ahora ROTTEN a los 3 ticks sin empuje (el mismo contrato
         // que RastroDeEstela.PurgeTracks) y Purgar() se lleva a los muertos
-        // al pool — lo llama un ModSystem (BrumaSystem) cada 120 ticks.
+        // al pool — lo llama un ModSystem (SistemaDeBruma) cada 120 ticks.
         private uint _últimoEmpujeAbsoluto;
         private static uint _tickUltimaPurga;
 
@@ -85,7 +85,7 @@ namespace AethonMod.Content.VFX
         }
         private static readonly List<int> _purgarBuffer = new List<int>(8);
 
-        /// <summary>Tick de la purga (lo llama BrumaSystem con su PostUpdate).</summary>
+        /// <summary>Tick de la purga (lo llama SistemaDeBruma con su PostUpdate).</summary>
         internal static void TickPurga()
         {
             try
@@ -229,7 +229,7 @@ namespace AethonMod.Content.VFX
         }
 
         /// <summary>TODO lo que Dibujar necesita (struct: cero allocs).</summary>
-        public struct CintaSpec
+        public struct EspecificacionDeCinta
         {
             /// <summary>Ancho MÁXIMO en px (en la CABEZA de la cinta).</summary>
             public float Ancho;
@@ -258,7 +258,7 @@ namespace AethonMod.Content.VFX
         private static Asset<Texture2D> _taperLuz;
         private static Texture2D TaperLuz =>
             (_taperLuz ??= ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/RiftTaperNucleo")).Value;
+                "AethonMod/Content/Effects/Procedural/AfiladoDeGrietaNucleo")).Value;
 
         /// <summary>
         /// DIBUJA la cinta en el batch ABIERTO (aditivo recomendado — no lo
@@ -267,7 +267,7 @@ namespace AethonMod.Content.VFX
         /// reloj): la estela se ve SÓLIDA al girar. Cada segmento solo
         /// solapa lo que su giro real pide — cero cuentas aditivas.
         /// </summary>
-        public void Dibujar(SpriteBatch batch, in CintaSpec spec)
+        public void Dibujar(SpriteBatch batch, in EspecificacionDeCinta spec)
         {
             if (batch == null || _n < 2 || spec.Intensidad <= 0.02f || spec.Ancho < 0.8f) return;
 
@@ -340,7 +340,7 @@ namespace AethonMod.Content.VFX
         private static float Mathf_Max(float a, float b) => a > b ? a : b;
 
         /// <summary>El ancho del perfil en la fracción t (0 = cola vieja, 1 = cabeza).</summary>
-        private static float AnchoEn(in CintaSpec s, float t)
+        private static float AnchoEn(in EspecificacionDeCinta s, float t)
         {
             t = MathHelper.Clamp(t, 0f, 1f);
             switch (s.Perfil)

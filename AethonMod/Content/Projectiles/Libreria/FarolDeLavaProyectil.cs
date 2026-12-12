@@ -95,8 +95,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
 
             // EL ESTALLIDO: el golpe y el destello de la librería + la onda.
-            ImpactoLib.Golpe(Projectile.Center, 1.1f, Tinte);
-            OndaLib.Flash(Tinte, 0.12f, 8, Projectile.Center);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 1.1f, Tinte);
+            LibreriaDeOndas.Flash(Tinte, 0.12f, 8, Projectile.Center);
             Terraria.Audio.SoundEngine.PlaySound(SoundID.Item14, Projectile.Center);
         }
 

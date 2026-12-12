@@ -205,7 +205,7 @@ namespace AethonArnes
             if (_v221TipoMuñeco < 0)
             {
                 foreach (ModNPC m in ModContent.GetContent<ModNPC>())
-                    if (m.GetType().Name.IndexOf("DummyNegro", StringComparison.Ordinal) >= 0) { _v221TipoMuñeco = m.Type; break; }
+                    if (m.GetType().Name.IndexOf("MunecoNegro", StringComparison.Ordinal) >= 0) { _v221TipoMuñeco = m.Type; break; }
                 if (_v221TipoMuñeco < 0) _v221TipoMuñeco = NPCID.TargetDummy;
             }
             int idx = NPC.NewNPC(Main.player[0].GetSource_FromThis(), (int)centro.X, (int)centro.Y + 22, _v221TipoMuñeco);
@@ -452,7 +452,7 @@ namespace AethonArnes
             Player p = Main.player[0];
             int tipo = _v221TipoBolsa;
             int antes = CuentaEnInventario221(p, tipo) + CuentaEnElSuelo221(tipo);
-            var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.TestingPlayer>();
+            var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDePruebas>();
             int trasEntrar = antes, enInventario = 0, trasSegunda = antes;
             int myViejo = Main.myPlayer, redVieja = Main.netMode;
             try
@@ -991,7 +991,7 @@ namespace AethonArnes
                 {
                     _v221Jefe = jefe.whoAmI;
                     _v221TipoFamilia = TipoDeLaCasa221("ProyectilDelSello");
-                    _v221TipoRayo = TipoDeLaCasa221("HazHostilDeEfectosProjectile");   // v6.222: el haz del dios es la Ira de un Ser Exterior
+                    _v221TipoRayo = TipoDeLaCasa221("HazHostilDeEfectosProyectil");   // v6.222: el haz del dios es la Ira de un Ser Exterior
                     _forzarFases = false;      // las fases las fija este banco por vida
                     _forzada2 = true;
                     _forzada3 = true;

@@ -17,7 +17,7 @@ namespace AethonMod.Content.Globals
     /// con SU radio, SU inclinación y SU giro (el segundo contrario, el tercero
     /// inclinado al revés): variedad. El dado sale del identity
     /// (DespertarGrimorio.AnillosDeSolDe) — el mismo que multiplica su daño al
-    /// nacer (TormentaNebularProjectile.OnKill).</summary>
+    /// nacer (TormentaNebularProyectil.OnKill).</summary>
     public class AnillosSolaresHijosGlobalProjectile : GlobalProjectile
     {
         public override bool AppliesToEntity(Projectile entity, bool lateInstantiation)
@@ -47,14 +47,14 @@ namespace AethonMod.Content.Globals
             //  conservan SUS números (24/31/38, la v6.188 intacta).
             // ------------------------------------------------------------------
             float radio = 0f, giro = 1f;
-            Color cuerpo = SigiloLib.CuerpoOro, punta = SigiloLib.PuntaOro;
-            if (projectile.ModProjectile is global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProjectile gigante)
+            Color cuerpo = LibreriaDeSigilos.CuerpoOro, punta = LibreriaDeSigilos.PuntaOro;
+            if (projectile.ModProjectile is global::AethonMod.Content.Projectiles.Grimorio.GiganteRojaProyectil gigante)
             {
                 radio = MathHelper.Clamp(gigante.Radio, 10f, 400f);
                 giro = MathHelper.Max(1f, gigante.GiroDeAnillos);
                 Color deAhora = gigante.ColorDeAhora;
-                cuerpo = Color.Lerp(SigiloLib.CuerpoOro, deAhora, 0.5f);        // el oro de la casa con SU tinte
-                punta = Color.Lerp(SigiloLib.PuntaOro, Color.White, 0.25f);
+                cuerpo = Color.Lerp(LibreriaDeSigilos.CuerpoOro, deAhora, 0.5f);        // el oro de la casa con SU tinte
+                punta = Color.Lerp(LibreriaDeSigilos.PuntaOro, Color.White, 0.25f);
             }
 
             VFXCore.CerrarLoteSiAbierto();
@@ -75,19 +75,19 @@ namespace AethonMod.Content.Globals
                 else
                 {
                     float r = 24f;
-                    SigiloLib.AnilloRunico(c, r, r * 0.34f, -0.55f, time * 0.26f, 8, 0.65f, time, 0,
-                        SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.85f);
+                    LibreriaDeSigilos.AnilloRunico(c, r, r * 0.34f, -0.55f, time * 0.26f, 8, 0.65f, time, 0,
+                        LibreriaDeSigilos.CuerpoOro, LibreriaDeSigilos.PuntaOro, 0.85f);
                     if (anillos >= 2)
                     {
                         float r2 = 31f;
-                        SigiloLib.AnilloRunico(c, r2, r2 * 0.40f, 0.35f, -time * 0.31f, 8, 0.65f, time, 2,
-                            SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.85f);
+                        LibreriaDeSigilos.AnilloRunico(c, r2, r2 * 0.40f, 0.35f, -time * 0.31f, 8, 0.65f, time, 2,
+                            LibreriaDeSigilos.CuerpoOro, LibreriaDeSigilos.PuntaOro, 0.85f);
                     }
                     if (anillos >= 3)
                     {
                         float r3 = 38f;
-                        SigiloLib.AnilloRunico(c, r3, r3 * 0.46f, -1.05f, time * 0.22f, 10, 0.65f, time, 4,
-                            SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.85f);
+                        LibreriaDeSigilos.AnilloRunico(c, r3, r3 * 0.46f, -1.05f, time * 0.22f, 10, 0.65f, time, 4,
+                            LibreriaDeSigilos.CuerpoOro, LibreriaDeSigilos.PuntaOro, 0.85f);
                     }
                 }
                 VFXCore.FlushAdditive();
@@ -106,7 +106,7 @@ namespace AethonMod.Content.Globals
             float proporcion = a / 24f;
             float escalaGlifo = 0.65f * MathF.Sqrt(proporcion);
             int runas = (int)MathHelper.Clamp(MathF.Round(8f * proporcion / 2.5f), 8f, 28f);
-            SigiloLib.AnilloRunico(c, a, a * aplasta, tilt, spin, runas, escalaGlifo, time, k, cuerpo, punta, 0.85f);
+            LibreriaDeSigilos.AnilloRunico(c, a, a * aplasta, tilt, spin, runas, escalaGlifo, time, k, cuerpo, punta, 0.85f);
         }
     }
 }

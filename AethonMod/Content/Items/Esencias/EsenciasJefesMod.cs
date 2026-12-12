@@ -16,7 +16,7 @@ namespace AethonMod.Content.Items.Esencias
     //
     //  QUÉ HACEN: exactamente lo mismo que las almas de los guardianes
     //  de oleada — UN NIVEL COMPLETO al Grimorio del Eterno (heredan la
-    //  maquinaria de EsenciaDeJefeItem). La diferencia es el LÍMITE: el
+    //  maquinaria de EsenciaDeJefe). La diferencia es el LÍMITE: el
     //  guardián de oleada paga infinito (la dificultad escala con cada
     //  oleada), el JEFE DEL MOD paga 10 por MUNDO y ni una más
     //  (EsenciasModSistema cuenta, persiste en el TagCompound del
@@ -42,9 +42,9 @@ namespace AethonMod.Content.Items.Esencias
             // v6.50.117 — LA FAMILIA DEL RECUERDO paga la MISMA alma: el
             // gemelo y el fusionado son el mismo Aethon (el contador del
             // mundo sigue siendo SUYO — índice 4).
-            if (npcType == ModContent.NPCType<Content.NPCs.AethonBoss>() ||
-                npcType == ModContent.NPCType<Content.NPCs.AethonBossOscuro>() ||
-                npcType == ModContent.NPCType<Content.NPCs.AethonBossFusionado>())
+            if (npcType == ModContent.NPCType<Content.NPCs.AethonRecuerdo>() ||
+                npcType == ModContent.NPCType<Content.NPCs.AethonRecuerdoOscuro>() ||
+                npcType == ModContent.NPCType<Content.NPCs.AethonRecuerdoCompleto>())
                 return ModContent.ItemType<EsenciaDeAethon>();
             return 0;
         }
@@ -52,9 +52,9 @@ namespace AethonMod.Content.Items.Esencias
         /// <summary>El índice de conteo del jefe (para el límite de 10 por mundo).</summary>
         public static int IndiceDe(int npcType)
         {
-            if (npcType == ModContent.NPCType<Content.NPCs.AethonBoss>() ||
-                npcType == ModContent.NPCType<Content.NPCs.AethonBossOscuro>() ||
-                npcType == ModContent.NPCType<Content.NPCs.AethonBossFusionado>()) return 4;
+            if (npcType == ModContent.NPCType<Content.NPCs.AethonRecuerdo>() ||
+                npcType == ModContent.NPCType<Content.NPCs.AethonRecuerdoOscuro>() ||
+                npcType == ModContent.NPCType<Content.NPCs.AethonRecuerdoCompleto>()) return 4;
             return -1;
         }
     }
@@ -63,9 +63,9 @@ namespace AethonMod.Content.Items.Esencias
     /// AETHON: el alma del Grimorio Eterno — la prueba superada, el
     /// libro reconociendo a quien lo cargó hasta el final.
     /// </summary>
-    public class EsenciaDeAethon : EsenciaDeJefeItem
+    public class EsenciaDeAethon : EsenciaDeJefe
     {
-        protected override string ClaveJefe => "AethonBoss";
+        protected override string ClaveJefe => "AethonRecuerdo";
 
         // EL PRECIO DE LA LUZ: Aethon ya entrega LA FORMA ASCENDIDA al
         // morir — su esencia es el postre del mismo festín (no la

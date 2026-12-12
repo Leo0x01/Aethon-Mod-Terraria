@@ -44,11 +44,11 @@ namespace AethonMod.Content.Items.Investigaciones
             // la referencia): no consume el "uso" — solo abre la ventana.
             if (player.altFunctionUse == 2)
             {
-                UI.ArbolHabilidadesUI.Alternar();
+                UI.IUArbolDeHabilidades.Alternar();
                 return false;
             }
             // El clic izquierdo también lo abre (el códice no hace más).
-            UI.ArbolHabilidadesUI.Alternar();
+            UI.IUArbolDeHabilidades.Alternar();
             return false;
         }
 

@@ -50,9 +50,9 @@ namespace AethonMod.Content.VFX
         ///     del llamador con alpha decreciente y Y ×0.55 — leen
         ///     "rasguño de luz", no "cola de sprites".
         ///   · LA ESTELA DE POLVO: paquete determinista listo para el
-        ///     ParticleManager (la librería NO spawnea).
+        ///     AdministradorDeParticulas (la librería NO spawnea).
         ///
-        /// CONTRATO (idéntico al de StormLib/LumenLib/BrumaFX): los métodos
+        /// CONTRATO (idéntico al de LibreriaDeTormentas/LibreriaDeLumen/EfectoDeBruma): los métodos
         /// de DIBUJO dibujan en el SpriteBatch ABIERTO que el llamador tenga
         /// (aditivo recomendado) y NO lo tocan. TODO determinista por
         /// semilla: misma secuencia SIEMPRE, cero estado de ondas, cero
@@ -77,12 +77,12 @@ namespace AethonMod.Content.VFX
             /// <summary>La estela degradada 32×8 (el CUERPO del ribbon).</summary>
             private static Texture2D TrailTex =>
                 (_trail ??= ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/TrailGlow")).Value;
+                    "AethonMod/Content/Effects/EstelaDeResplandor")).Value;
 
             /// <summary>El brillo radial suave (el VELO y la CABEZA).</summary>
             private static Texture2D GlowTex =>
                 (_glow ??= ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Procedural/SoftGlow")).Value;
+                    "AethonMod/Content/Effects/Procedural/ResplandorSuave")).Value;
 
             // ==================================================================
             //  EL TRACK — la historia del camino por identidad (opcional)
@@ -283,7 +283,7 @@ namespace AethonMod.Content.VFX
                     case PerfilDeEstela.Comet:
                         return width * LerpLut(_lutComet, f);
                     default: // Alive
-                        float n = BrumaNoise.Fbm(f * 3f + time * 0.31f, seed * 0.017f, seed, 2);
+                        float n = RuidoDeBruma.Fbm(f * 3f + time * 0.31f, seed * 0.017f, seed, 2);
                         return width * (0.72f + 0.28f * n);
                 }
             }

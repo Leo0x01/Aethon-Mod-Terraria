@@ -12,8 +12,8 @@
 //  complementar a Aethon sellado».
 //
 //  LA LETRA ES EL PROYECTIL: los MISMOS alfabetos con los que el dios traza
-//  sus círculos y anillos rúnicos (OrbitaLib.RunasVacio · RunasAbismo ·
-//  SigiloLib.RunasSolares · RunasCorona) viajan ahora sueltos por la arena.
+//  sus círculos y anillos rúnicos (LibreriaDeOrbitas.RunasVacio · RunasAbismo ·
+//  LibreriaDeSigilos.RunasSolares · RunasCorona) viajan ahora sueltos por la arena.
 //  El COLOR y el TAMAÑO dicen quién es cada una (EL RUNARIO, abajo):
 //  dorada la letra común · violeta la que curva o caza · azul la lanza
 //  estelar · carmín la letal · LILA PÁLIDO el corazón de las estrellas (la
@@ -21,25 +21,25 @@
 //  colmillo, zarpazo) quedan BORRADOS.
 //
 //  LA FAMILIA:
-//   · RunaDelSelloProjectile — LA LETRA: la bala (recta, curva o cazadora).
-//   · LanzaRunicaProjectile — LA LANZA DE RUNAS: la línea de runas que se
+//   · RunaDelSelloProyectil — LA LETRA: la bala (recta, curva o cazadora).
+//   · LanzaRunicaProyectil — LA LANZA DE RUNAS: la línea de runas que se
 //     escribe hasta el FUTURO de la presa y el asta (la runa doble S3) con
 //     la cinta de cometa del Grimorio (Efectos.Estelas).
-//   · RunaPesadaProjectile — LA RUNA PESADA: el arco parabólico carmín que
+//   · RunaPesadaProyectil — LA RUNA PESADA: el arco parabólico carmín que
 //     estalla en letras doradas.
-//   · PalabraCortadaDelSelloProjectile — LA PALABRA CORTADA: la palabra se
+//   · PalabraCortadaDelSelloProyectil — LA PALABRA CORTADA: la palabra se
 //     escribe en el aire y un tajo la recorre (el arsenal del Grimorio:
 //     PalabraCortada — cinta de tinta con filo de oro).
-//   · RunaFiguradaProjectile — LA RUNA DE LA FIGURA: la letra que ocupa su
+//   · RunaFiguradaProyectil — LA RUNA DE LA FIGURA: la letra que ocupa su
 //     sitio en una GEOMETRÍA analítica — el círculo que se expande girando,
 //     la espiral, la ESPIRAL INVERTIDA que converge y la rosa.
-//   · EstrellaDeRunasProjectile — LA ESTRELLA DEL GRIMORIO: la estrella del
+//   · EstrellaDeRunasProyectil — LA ESTRELLA DEL GRIMORIO: la estrella del
 //     arsenal hecha runa, que estalla en una corona de letras.
-//   · PortalRunicoProjectile — EL PORTAL DE RUNAS: el aro que escupe tres
+//   · PortalRunicoProyectil — EL PORTAL DE RUNAS: el aro que escupe tres
 //     tríos de letras cazadoras (el Portal Trío del Grimorio).
-//   · SelloDeRunasProjectile — EL SELLO QUE ESTALLA: el círculo carmín que
+//   · SelloDeRunasProyectil — EL SELLO QUE ESTALLA: el círculo carmín que
 //     se cierra y revienta en letras radiales.
-//   · HazDelSelloProjectile — EL HAZ CONCENTRADO: el filamento de vértices
+//   · HazDelSelloProyectil — EL HAZ CONCENTRADO: el filamento de vértices
 //     de la casa (nunca una línea) con runas de oro recorriéndolo.
 //
 //  LAS REGLAS DE LA CASA QUE CUMPLE:
@@ -96,17 +96,17 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         public static Vector2[][] Alfabeto(byte alfabeto) => alfabeto switch
         {
-            ALF_ABISMO => OrbitaLib.RunasAbismo,
-            ALF_SOLAR => SigiloLib.RunasSolares,
-            ALF_CORONA => SigiloLib.RunasCorona,
-            _ => OrbitaLib.RunasVacio,
+            ALF_ABISMO => LibreriaDeOrbitas.RunasAbismo,
+            ALF_SOLAR => LibreriaDeSigilos.RunasSolares,
+            ALF_CORONA => LibreriaDeSigilos.RunasCorona,
+            _ => LibreriaDeOrbitas.RunasVacio,
         };
 
         /// <summary>El glifo `indice` del alfabeto (−1: el que diga la semilla — determinista).</summary>
         public static Vector2[] Glifo(int semilla, int indice, byte alfabeto)
         {
             Vector2[][] abc = Alfabeto(alfabeto);
-            if (abc == null || abc.Length == 0) return OrbitaLib.RunasVacio[0];
+            if (abc == null || abc.Length == 0) return LibreriaDeOrbitas.RunasVacio[0];
             int g = indice >= 0 ? indice : (int)(VFXCore.Hash01(semilla, 3, 7) * 4096f);
             return abc[((g % abc.Length) + abc.Length) % abc.Length];
         }
@@ -127,9 +127,9 @@ namespace AethonMod.Content.Projectiles.Jefes
             {
                 case TINTE_VIOLETA: cuerpo = new Color(160, 90, 225); punta = new Color(225, 165, 255); break;
                 case TINTE_AZUL: cuerpo = new Color(90, 150, 240); punta = new Color(150, 210, 255); break;
-                case TINTE_CARMIN: cuerpo = SigiloLib.CarminGigante; punta = SigiloLib.PuntaOro; break;
+                case TINTE_CARMIN: cuerpo = LibreriaDeSigilos.CarminGigante; punta = LibreriaDeSigilos.PuntaOro; break;
                 case TINTE_BLANCA: cuerpo = new Color(170, 110, 230); punta = new Color(235, 190, 255); break;
-                default: cuerpo = OrbitaLib.RunaDorada; punta = OrbitaLib.RunaDoradaTip; break;
+                default: cuerpo = LibreriaDeOrbitas.RunaDorada; punta = LibreriaDeOrbitas.RunaDoradaTip; break;
             }
         }
 
@@ -148,7 +148,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         // RunasCorona, en ese orden) en UNA lámina blanca con dos máscaras por
         // glifo: el CUERPO (trazo grueso + halo tenue) y el FILO (trazo fino,
         // más vivo arriba). La hornea scripts/hornea_abecedario.py con las
-        // MISMAS coordenadas de OrbitaLib/SigiloLib.
+        // MISMAS coordenadas de LibreriaDeOrbitas/LibreriaDeSigilos.
         private const int CELDA_ANCHO = 40, CELDA_ALTO = 48, COLUMNAS_ABECEDARIO = 6;
         private const float ALTO_GLIFO_TEXELS = 32f;      // el glifo (y de −7 a 7) dentro de la celda
         private static ReLogic.Content.Asset<Texture2D> _abecedario;
@@ -164,10 +164,10 @@ namespace AethonMod.Content.Projectiles.Jefes
             {
                 var tabla = new Dictionary<Vector2[], int>(36);
                 int n = 0;
-                foreach (Vector2[] g in OrbitaLib.RunasVacio) tabla[g] = n++;
-                foreach (Vector2[] g in OrbitaLib.RunasAbismo) tabla[g] = n++;
-                foreach (Vector2[] g in SigiloLib.RunasSolares) tabla[g] = n++;
-                foreach (Vector2[] g in SigiloLib.RunasCorona) tabla[g] = n++;
+                foreach (Vector2[] g in LibreriaDeOrbitas.RunasVacio) tabla[g] = n++;
+                foreach (Vector2[] g in LibreriaDeOrbitas.RunasAbismo) tabla[g] = n++;
+                foreach (Vector2[] g in LibreriaDeSigilos.RunasSolares) tabla[g] = n++;
+                foreach (Vector2[] g in LibreriaDeSigilos.RunasCorona) tabla[g] = n++;
                 _enElAbecedario = tabla;
             }
             return strokes != null && _enElAbecedario.TryGetValue(strokes, out int asiento) ? asiento : -1;
@@ -197,11 +197,11 @@ namespace AethonMod.Content.Projectiles.Jefes
             // sin perder la nitidez del filo (un alfa plano mayor habría
             // quemado el glifo a blanco).
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x, y, CELDA_ANCHO, CELDA_ALTO),
-                OrbitaLib.Tint(cuerpo, 0.26f * alfa), giro, origen, tamano * 1.55f, SpriteEffects.None, 0f);
+                LibreriaDeOrbitas.Tint(cuerpo, 0.26f * alfa), giro, origen, tamano * 1.55f, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x, y, CELDA_ANCHO, CELDA_ALTO),
-                OrbitaLib.Tint(cuerpo, 0.60f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
+                LibreriaDeOrbitas.Tint(cuerpo, 0.60f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x + bloqueFilo, y, CELDA_ANCHO, CELDA_ALTO),
-                OrbitaLib.Tint(punta, 0.72f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
+                LibreriaDeOrbitas.Tint(punta, 0.72f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
             return true;
         }
 
@@ -243,11 +243,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Color col = Color.Lerp(cuerpo, punta, (1f - localY) * 0.45f);
                 // 1) EL HALO AJUSTADO AL TRAZO (v6.210: 0,10 → 0,16: brilla más
                 //    que el entorno sin comerse el filo)
-                OrbitaLib.Capsule(mid, len, grosor * 2.8f, rot, OrbitaLib.Tint(col, 0.16f * alfa * lat));
+                LibreriaDeOrbitas.Capsule(mid, len, grosor * 2.8f, rot, LibreriaDeOrbitas.Tint(col, 0.16f * alfa * lat));
                 // 2) EL CUERPO (v6.210: 0,30 → 0,38)
-                OrbitaLib.Capsule(mid, len, grosor, rot, OrbitaLib.Tint(col, 0.38f * alfa * lat));
+                LibreriaDeOrbitas.Capsule(mid, len, grosor, rot, LibreriaDeOrbitas.Tint(col, 0.38f * alfa * lat));
                 // 3) EL FILO (v6.210: 0,62 → 0,74)
-                OrbitaLib.Capsule(mid, len, grosor * 0.62f, rot, OrbitaLib.Tint(punta, 0.74f * alfa * lat));
+                LibreriaDeOrbitas.Capsule(mid, len, grosor * 0.62f, rot, LibreriaDeOrbitas.Tint(punta, 0.74f * alfa * lat));
             }
         }
 
@@ -260,7 +260,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         {
             if (alfa <= 0.02f || radio < 4f || cuenta <= 0) return;
             Colores(tinte, out Color cuerpo, out Color punta);
-            OrbitaLib.AnilloFino(centro, radio, 0f, OrbitaLib.Tint(cuerpo, 0.16f * alfa));
+            LibreriaDeOrbitas.AnilloFino(centro, radio, 0f, LibreriaDeOrbitas.Tint(cuerpo, 0.16f * alfa));
             for (int k = 0; k < cuenta; k++)
             {
                 float ang = giro + k * MathHelper.TwoPi / cuenta;
@@ -355,7 +355,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                    Projectile.Center.Y < 80f || Projectile.Center.Y > (Main.maxTilesY - 5) * 16f;
         }
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetDefaults()
         {
@@ -589,7 +589,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     // ══════════════════════════════════════════════════════════════════════
     //  LA LETRA — la bala de la familia: una runa brillante que vuela
     // ══════════════════════════════════════════════════════════════════════
-    public class RunaDelSelloProjectile : ProyectilDelSello
+    public class RunaDelSelloProyectil : ProyectilDelSello
     {
         public byte Alfabeto = RunarioDelSello.ALF_VACIO;
         public byte Tinte = RunarioDelSello.TINTE_ORO;
@@ -660,8 +660,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 {
                     // LA ESTELA: una cápsula tenue tras la letra (un trazo, no un disco)
                     float largo = MathHelper.Clamp(rap * 5f, 8f, 64f) * Escala;
-                    OrbitaLib.Capsule(c - rumbo * (largo * 0.5f + 5f * Escala), largo, 8.5f * Escala,
-                        rumbo.ToRotation(), OrbitaLib.Tint(cuerpo, 0.17f * apagado));
+                    LibreriaDeOrbitas.Capsule(c - rumbo * (largo * 0.5f + 5f * Escala), largo, 8.5f * Escala,
+                        rumbo.ToRotation(), LibreriaDeOrbitas.Tint(cuerpo, 0.17f * apagado));
                     if (rap > 3f && Escala >= 1.1f)
                     {
                         // la runa FANTASMA: la misma letra un paso atrás (la estela escribe)
@@ -706,7 +706,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA LANZA DE RUNAS — la línea de runas que se escribe hasta el FUTURO
     //  de la presa y el asta (la runa doble S3) con la cinta de cometa
     // ══════════════════════════════════════════════════════════════════════
-    public class LanzaRunicaProjectile : ProyectilDelSello
+    public class LanzaRunicaProyectil : ProyectilDelSello
     {
         /// <summary>El punto que va a atravesar (la predicción de la presa).</summary>
         public Vector2 Objetivo;
@@ -829,7 +829,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float ang = tiempo * 5f + k * MathHelper.Pi;
                     Vector2 p = c + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * 30f - dir * 26f;
                     Vector2[] g = RunarioDelSello.Glifo(sem, k, RunarioDelSello.ALF_SOLAR);
-                    RunarioDelSello.RunaBrillante(p, g, 1.0f, OrbitaLib.RunaDorada, OrbitaLib.RunaDoradaTip, 0.85f * apagado, 0f, 1f);
+                    RunarioDelSello.RunaBrillante(p, g, 1.0f, LibreriaDeOrbitas.RunaDorada, LibreriaDeOrbitas.RunaDoradaTip, 0.85f * apagado, 0f, 1f);
                 }
                 // LA PUNTA: la runa grande
                 Vector2[] puntaGrande = RunarioDelSello.Glifo(sem, 3, RunarioDelSello.ALF_VACIO);
@@ -855,7 +855,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     // ══════════════════════════════════════════════════════════════════════
     //  LA RUNA PESADA — el arco parabólico carmín que estalla en letras
     // ══════════════════════════════════════════════════════════════════════
-    public class RunaPesadaProjectile : ProyectilDelSello
+    public class RunaPesadaProyectil : ProyectilDelSello
     {
         /// <summary>El punto donde va a estallar (el FUTURO de la presa) — el círculo que lo anuncia.</summary>
         public Vector2 Objetivo;
@@ -889,7 +889,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         {
             // v6.221 — la runa pesada estalla en 12 · 14 · 16 letras (9 · 11 · 12 la corta)
             int cuantos = LetrasDelEstallido(Projectile.ai[2] <= 52f ? 8 : 6);
-            int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
+            int tipo = ModContent.ProjectileType<RunaDelSelloProyectil>();
             int daño = (int)(Projectile.damage * 0.8f);
             float base0 = VFXCore.Hash01(Projectile.whoAmI, 5, 9) * MathHelper.TwoPi;
             for (int k = 0; k < cuantos; k++)
@@ -897,7 +897,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float ang = base0 + k * MathHelper.TwoPi / cuantos;
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
                     ang.ToRotationVector2() * 3.6f, tipo, daño, 0f, Main.myPlayer, 0f, 3.6f, 0.012f * ((k % 2 == 0) ? 1f : -1f));
-                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProyectil hijo)
                 {
                     hijo.Jefe = Jefe;
                     hijo.Tinte = RunarioDelSello.TINTE_ORO;
@@ -933,8 +933,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
                 // LA ESTELA del arco
                 float largo = MathHelper.Clamp(Projectile.velocity.Length() * 4.5f, 12f, 70f);
-                OrbitaLib.Capsule(c - rumbo * (largo * 0.5f + 6f), largo, 11f, rumbo.ToRotation(),
-                    OrbitaLib.Tint(cuerpo, 0.20f * apagado));
+                LibreriaDeOrbitas.Capsule(c - rumbo * (largo * 0.5f + 6f), largo, 11f, rumbo.ToRotation(),
+                    LibreriaDeOrbitas.Tint(cuerpo, 0.20f * apagado));
                 // LA RUNA PESADA
                 float late = 1f + quedan * 0.10f * MathF.Sin(tiempo * (8f + 18f * quedan));
                 RunarioDelSello.RunaBrillante(c, glifo, 1.6f * late, cuerpo, punta, apagado,
@@ -951,7 +951,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA PALABRA CORTADA — la palabra se escribe en el aire y un tajo la
     //  recorre (el arsenal del Grimorio: la cinta de tinta con filo de oro)
     // ══════════════════════════════════════════════════════════════════════
-    public class PalabraCortadaDelSelloProjectile : ProyectilDelSello
+    public class PalabraCortadaDelSelloProyectil : ProyectilDelSello
     {
         /// <summary>El largo de la palabra (px).</summary>
         public float Largo = 320f;
@@ -1038,12 +1038,12 @@ namespace AethonMod.Content.Projectiles.Jefes
                         Vector2 p = origen + dir * (Largo * f);
                         Vector2[] g = RunarioDelSello.Glifo(sem, k, RunarioDelSello.ALF_VACIO);
                         float late = 0.7f + 0.3f * MathF.Sin(tiempo * (6f + 16f * arde) + k);
-                        RunarioDelSello.RunaBrillante(p, g, 1.0f, OrbitaLib.RunaDorada, OrbitaLib.RunaDoradaTip,
+                        RunarioDelSello.RunaBrillante(p, g, 1.0f, LibreriaDeOrbitas.RunaDorada, LibreriaDeOrbitas.RunaDoradaTip,
                             (0.30f + 0.60f * arde) * late, 0f, 1f);
                     }
                     // el renglón tenue que las sostiene (un trazo, no un disco)
-                    OrbitaLib.Capsule(origen + dir * (Largo * escritura * 0.5f), Largo * escritura, 5f,
-                        dir.ToRotation(), OrbitaLib.Tint(cuerpo, 0.06f + 0.16f * arde));
+                    LibreriaDeOrbitas.Capsule(origen + dir * (Largo * escritura * 0.5f), Largo * escritura, 5f,
+                        dir.ToRotation(), LibreriaDeOrbitas.Tint(cuerpo, 0.06f + 0.16f * arde));
                     return;
                 }
 
@@ -1062,8 +1062,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 11f, PerfilDeEstela.Comet,
                     new Color(255, 208, 120), 0.75f * alfa, sem + 7, tiempo, head: true, taper: 0.7f);
                 // EL FILO
-                OrbitaLib.Capsule(origen + dir * (puntaF * 0.5f), puntaF, 3.4f, dir.ToRotation(),
-                    OrbitaLib.Tint(new Color(255, 245, 220), 0.95f * alfa));
+                LibreriaDeOrbitas.Capsule(origen + dir * (puntaF * 0.5f), puntaF, 3.4f, dir.ToRotation(),
+                    LibreriaDeOrbitas.Tint(new Color(255, 245, 220), 0.95f * alfa));
                 // LAS LETRAS que quedan ardiendo en el tajo
                 for (int k = 0; k < letras; k++)
                 {
@@ -1101,7 +1101,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  analítica: el círculo que se expande girando · la espiral · la
     //  ESPIRAL INVERTIDA que converge · la rosa
     // ══════════════════════════════════════════════════════════════════════
-    public class RunaFiguradaProjectile : ProyectilDelSello
+    public class RunaFiguradaProyectil : ProyectilDelSello
     {
         public const byte FIG_CIRCULO = 0;
         public const byte FIG_ESPIRAL = 1;
@@ -1241,7 +1241,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             {
                 // EL ANILLO que la figura traza (solo la runa 0: un trazo fino, nunca un disco)
                 if (Slot == 0 && Figura == FIG_CIRCULO)
-                    OrbitaLib.AnilloFino(anclaP, radio, 0f, OrbitaLib.Tint(cuerpo, 0.13f * apagado));
+                    LibreriaDeOrbitas.AnilloFino(anclaP, radio, 0f, LibreriaDeOrbitas.Tint(cuerpo, 0.13f * apagado));
                 if (Slot == 0 && Figura == FIG_INVERTIDA)
                 {
                     // LA MARCA DEL CENTRO: el sitio del que hay que salir (se cierra con la espiral)
@@ -1254,8 +1254,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 {
                     Vector2 rumbo = v / rap;
                     float largo = MathHelper.Clamp(rap * 9f, 10f, 96f);
-                    OrbitaLib.Capsule(c - rumbo * (largo * 0.5f + 4f), largo, 9f * Escala, rumbo.ToRotation(),
-                        OrbitaLib.Tint(cuerpo, 0.16f * apagado));
+                    LibreriaDeOrbitas.Capsule(c - rumbo * (largo * 0.5f + 4f), largo, 9f * Escala, rumbo.ToRotation(),
+                        LibreriaDeOrbitas.Tint(cuerpo, 0.16f * apagado));
                 }
                 RunarioDelSello.RunaBrillante(c, glifo, Escala, cuerpo, punta, apagado,
                     0.06f * MathF.Sin(tiempo * 2.6f + Slot), 1f);
@@ -1309,7 +1309,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA ESTRELLA DEL GRIMORIO — la estrella del arsenal hecha runa: vuela
     //  buscando a la presa y estalla en una corona de letras
     // ══════════════════════════════════════════════════════════════════════
-    public class EstrellaDeRunasProjectile : ProyectilDelSello
+    public class EstrellaDeRunasProyectil : ProyectilDelSello
     {
         /// <summary>Ticks de vuelo antes de estallar.</summary>
         public float Vuelo = 110f;
@@ -1360,7 +1360,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             Projectile.localAI[0] = 1f;
             Projectile.damage = 0;
             Projectile.hostile = false;     // el estallido es solo luz: muerden las letras
-            int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
+            int tipo = ModContent.ProjectileType<RunaDelSelloProyectil>();
             float base0 = VFXCore.Hash01(Projectile.whoAmI, 5, 9) * MathHelper.TwoPi;
             // v6.221 — la estrella estalla en 18 · 21 · 24 letras (antes 12), una de cada cuatro azul
             int cuantos = LetrasDelEstallido(12);
@@ -1371,7 +1371,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float rap = azul ? 8.5f : 5.5f;
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
                     Main.myPlayer, 0f, rap, 0f);
-                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProyectil hijo)
                 {
                     hijo.Jefe = Jefe;
                     hijo.Tinte = azul ? RunarioDelSello.TINTE_AZUL : RunarioDelSello.TINTE_ORO;
@@ -1397,10 +1397,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                 AbrirElLote();
                 try
                 {
-                    OndaLib.Shock(Main.spriteBatch, c, f, 240f, new Color(255, 195, 85), 0.95f * (1f - f * 0.6f), sem, 11f,
-                        OndaFalloff.Quadratic, true);
-                    LumenLib.Flare(Main.spriteBatch, c, 150f * (0.5f + f), new Color(255, 250, 235), 0.9f * (1f - f), tiempo * 3f);
-                    StormLib.ImpactFlash(Main.spriteBatch, c, 110f * (0.6f + f), new Color(255, 225, 140), 0.9f * (1f - f), tiempo * 2f);
+                    LibreriaDeOndas.Shock(Main.spriteBatch, c, f, 240f, new Color(255, 195, 85), 0.95f * (1f - f * 0.6f), sem, 11f,
+                        CaidaDeOnda.Quadratic, true);
+                    LibreriaDeLumen.Flare(Main.spriteBatch, c, 150f * (0.5f + f), new Color(255, 250, 235), 0.9f * (1f - f), tiempo * 3f);
+                    LibreriaDeTormentas.ImpactFlash(Main.spriteBatch, c, 110f * (0.6f + f), new Color(255, 225, 140), 0.9f * (1f - f), tiempo * 2f);
                 }
                 finally { CerrarElLote(); }
                 return;
@@ -1424,11 +1424,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // la cinta del cometa (el rastro de la Estrella del Grimorio)
                 Efectos.Estelas.Ribbon(Main.spriteBatch, pts, 22f, PerfilDeEstela.Comet, new Color(255, 195, 85), 0.60f * apagado,
                     sem + 7, tiempo, head: true, taper: 0.7f);
-                // LOS RAYOS de la estrella (LumenLib — el arsenal del Grimorio)
+                // LOS RAYOS de la estrella (LibreriaDeLumen — el arsenal del Grimorio)
                 for (int k = 0; k < 4; k++)
                 {
                     Vector2 r = (tiempo * 1.6f + k * MathHelper.PiOver2).ToRotationVector2();
-                    LumenLib.Ray(Main.spriteBatch, c, r, 120f * late, 9f, new Color(255, 225, 140), 0.55f * apagado,
+                    LibreriaDeLumen.Ray(Main.spriteBatch, c, r, 120f * late, 9f, new Color(255, 225, 140), 0.55f * apagado,
                         0.5f + 0.5f * MathF.Sin(tiempo * 9f + k));
                 }
                 // LAS TRES RUNAS que la escoltan (órbita cerrada, de pie)
@@ -1437,7 +1437,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float a = tiempo * 3.2f + k * MathHelper.TwoPi / 3f;
                     Vector2 p = c + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 40f;
                     Vector2[] g = RunarioDelSello.Glifo(sem, k, RunarioDelSello.ALF_VACIO);
-                    RunarioDelSello.RunaBrillante(p, g, 1.1f, OrbitaLib.RunaDorada, OrbitaLib.RunaDoradaTip, 0.9f * apagado, 0f, 1f);
+                    RunarioDelSello.RunaBrillante(p, g, 1.1f, LibreriaDeOrbitas.RunaDorada, LibreriaDeOrbitas.RunaDoradaTip, 0.9f * apagado, 0f, 1f);
                 }
                 // EL NÚCLEO
                 Vector2[] grande = RunarioDelSello.Glifo(sem, 3, RunarioDelSello.ALF_VACIO);   // S3 LA ESTRELLA DOBLE
@@ -1461,7 +1461,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  EL PORTAL DE RUNAS — el aro que escupe tres tríos de letras cazadoras
     //  (el Portal Trío del Grimorio, hecho círculo rúnico)
     // ══════════════════════════════════════════════════════════════════════
-    public class PortalRunicoProjectile : ProyectilDelSello
+    public class PortalRunicoProyectil : ProyectilDelSello
     {
         private const float VIDA = 170f;
         private const int RONDAS = 3;
@@ -1501,7 +1501,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             Player presa = Presa;
             if (presa == null) return;
             float baseAng = (presa.Center - Projectile.Center).ToRotation();
-            int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
+            int tipo = ModContent.ProjectileType<RunaDelSelloProyectil>();
             // v6.221 — cada trío lleva 5 · 5 · 6 letras cazadoras en su mismo arco (±0,24 rad)
             int letras = LetrasDelEstallido(3);
             for (int k = 0; k < letras; k++)
@@ -1509,7 +1509,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float ang = baseAng + (k - (letras - 1) * 0.5f) * (0.48f / (letras - 1));
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + ang.ToRotationVector2() * 30f,
                     ang.ToRotationVector2() * 6.5f, tipo, Projectile.damage, 0f, Main.myPlayer, 0f, 6.5f, -0.030f);
-                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProyectil hijo)
                 {
                     hijo.Jefe = Jefe;
                     hijo.Tinte = RunarioDelSello.TINTE_VIOLETA;
@@ -1536,10 +1536,10 @@ namespace AethonMod.Content.Projectiles.Jefes
 
             // EL POZO (la masa oscura del interior — un lote de masa propio dentro del pase de la familia)
             CerrarParaUnAjeno();
-            BrumaFX.BeginMass();
+            EfectoDeBruma.BeginMass();
             try
             {
-                BrumaFX.Puff(c, 44f * abre, SombrasLib.HumoNegro, sem, tiempo, 0.70f * alfa, 0.5f, Vector2.Zero);
+                EfectoDeBruma.Bocanilla(c, 44f * abre, LibreriaDeSombras.HumoNegro, sem, tiempo, 0.70f * alfa, 0.5f, Vector2.Zero);
             }
             catch (Exception exRegistro)
             { Registro.Fallo("PortalRunico.Masa", exRegistro); }
@@ -1562,7 +1562,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  EL SELLO QUE ESTALLA — el círculo carmín que se cierra y revienta
     //  en letras radiales
     // ══════════════════════════════════════════════════════════════════════
-    public class SelloDeRunasProjectile : ProyectilDelSello
+    public class SelloDeRunasProyectil : ProyectilDelSello
     {
         private const float T_ESTALLIDO = 14f;
         private bool Estalla => Projectile.localAI[0] > 0f;
@@ -1605,7 +1605,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             int daño = (int)(Projectile.damage * 0.9f);
             Projectile.localAI[0] = 1f;
             Projectile.damage = 0;
-            int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
+            int tipo = ModContent.ProjectileType<RunaDelSelloProyectil>();
             float base0 = VFXCore.Hash01(Projectile.whoAmI, 7, 3) * MathHelper.TwoPi;
             // v6.221 — el sello revienta en 15 · 18 · 20 letras (antes 10), alternando carmín y violeta
             int cuantos = LetrasDelEstallido(10);
@@ -1616,7 +1616,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float rap = violeta ? 7f : 9.5f;
                 int idx = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, dir * rap, tipo, daño, 0f,
                     Main.myPlayer, 0f, rap, violeta ? -0.016f : 0f);
-                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+                if (idx >= 0 && idx < Main.maxProjectiles && Main.projectile[idx].ModProjectile is RunaDelSelloProyectil hijo)
                 {
                     hijo.Jefe = Jefe;
                     hijo.Tinte = violeta ? RunarioDelSello.TINTE_VIOLETA : RunarioDelSello.TINTE_CARMIN;
@@ -1638,8 +1638,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 AbrirElLote();
                 try
                 {
-                    OndaLib.Shock(Main.spriteBatch, c, fue, 170f, SigiloLib.CarminGigante, 0.9f * (1f - fue), sem, 9f);
-                    StormLib.ImpactFlash(Main.spriteBatch, c, 90f * (0.6f + fue), new Color(255, 205, 140), 0.8f * (1f - fue), tiempo * 2f);
+                    LibreriaDeOndas.Shock(Main.spriteBatch, c, fue, 170f, LibreriaDeSigilos.CarminGigante, 0.9f * (1f - fue), sem, 9f);
+                    LibreriaDeTormentas.ImpactFlash(Main.spriteBatch, c, 90f * (0.6f + fue), new Color(255, 205, 140), 0.8f * (1f - fue), tiempo * 2f);
                 }
                 finally { CerrarElLote(); }
                 return;
@@ -1656,7 +1656,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     RunarioDelSello.TINTE_CARMIN, 1.0f, alfa, sem, tiempo);
                 // EL CORAZÓN del sello: la runa que crece hasta reventar
                 Vector2[] grande = RunarioDelSello.Glifo(sem, -1, RunarioDelSello.ALF_ABISMO);
-                RunarioDelSello.RunaBrillante(c, grande, 0.7f + 0.7f * f, SigiloLib.CarminGigante, SigiloLib.PuntaOro,
+                RunarioDelSello.RunaBrillante(c, grande, 0.7f + 0.7f * f, LibreriaDeSigilos.CarminGigante, LibreriaDeSigilos.PuntaOro,
                     0.4f + 0.6f * f, tiempo * 0.6f, 1f);
             }
             finally { CerrarElLote(); }
@@ -1667,7 +1667,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  EL HAZ CONCENTRADO — el filamento de vértices de la casa (nunca una
     //  línea) con runas de oro recorriéndolo
     // ══════════════════════════════════════════════════════════════════════
-    public class HazDelSelloProjectile : ProyectilDelSello
+    public class HazDelSelloProyectil : ProyectilDelSello
     {
         /// <summary>El rumbo al nacer (rad).</summary>
         public float Angulo0;
@@ -1782,7 +1782,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 pts[k] = Vector2.Lerp(a, b, f) + ladoV * (h1 * 9f * (0.3f + 0.7f * f)) + dir * (h2 * 6f);
             }
             Efectos.Cintas.Filamento(pts, 16f, Violeta, MoradoVivo,
-                alfa * 0.85f, StormTaper.Linear, sem, flick, suavizar: false, crackle: true);
+                alfa * 0.85f, AfiladoDeTormenta.Linear, sem, flick, suavizar: false, crackle: true);
             VFXCore.CerrarLoteSiAbierto();
 
             // v6.203 — LAS RUNAS QUE RECORREN EL HAZ (el rayo rúnico de la
@@ -1798,7 +1798,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     if (f <= 0.02f || f >= 0.995f) continue;
                     Vector2 p = Vector2.Lerp(a, b, f);
                     Vector2[] g = RunarioDelSello.Glifo(sem, k, RunarioDelSello.ALF_VACIO);
-                    RunarioDelSello.RunaBrillante(p, g, 1.15f, OrbitaLib.RunaDorada, OrbitaLib.RunaDoradaTip,
+                    RunarioDelSello.RunaBrillante(p, g, 1.15f, LibreriaDeOrbitas.RunaDorada, LibreriaDeOrbitas.RunaDoradaTip,
                         0.70f * alfa * (1f - f * 0.55f), 0f, 1f);
                 }
             }
@@ -1827,7 +1827,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  (blanco-dorado), la corona de lazos que gira lento y el halo que
     //  respira — 100% procedural, determinista (Semilla, cero Main.rand).
     // ═══════════════════════════════════════════════════
-    public class SolDelJuicioProjectile : ProyectilDelSello
+    public class SolDelJuicioProyectil : ProyectilDelSello
     {
         private bool Estrella => Projectile.localAI[0] > 0f;
 
@@ -1887,7 +1887,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // EL ROCÍO DEL JUICIO: runas solares en abanico (v6.221: 14 · 16 · 18 — antes 9)
             if (LlevaElReloj)
             {
-                int tipo = ModContent.ProjectileType<RunaDelSelloProjectile>();
+                int tipo = ModContent.ProjectileType<RunaDelSelloProyectil>();
                 float base0 = VFXCore.Hash01(Projectile.whoAmI, 7, 21) * MathHelper.TwoPi;
                 int cuantos = LetrasDelEstallido(9);
                 for (int k = 0; k < cuantos; k++)
@@ -1898,7 +1898,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         Projectile.Center, dir * rap, tipo, dañoRocío, 0f,
                         Main.myPlayer, 0f, rap, 0f);
                     if (idx >= 0 && idx < Main.maxProjectiles &&
-                        Main.projectile[idx].ModProjectile is RunaDelSelloProjectile hijo)
+                        Main.projectile[idx].ModProjectile is RunaDelSelloProyectil hijo)
                     {
                         hijo.Jefe = Jefe;
                         hijo.Tinte = RunarioDelSello.TINTE_ORO;
@@ -1926,11 +1926,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 AbrirElLote();
                 try
                 {
-                    OndaLib.Shock(Main.spriteBatch, c, f, 300f, new Color(255, 195, 85),
-                        0.95f * (1f - f * 0.6f), sem, 11f, OndaFalloff.Quadratic, true);
-                    LumenLib.Flare(Main.spriteBatch, c, 170f * (0.5f + f), new Color(255, 250, 235),
+                    LibreriaDeOndas.Shock(Main.spriteBatch, c, f, 300f, new Color(255, 195, 85),
+                        0.95f * (1f - f * 0.6f), sem, 11f, CaidaDeOnda.Quadratic, true);
+                    LibreriaDeLumen.Flare(Main.spriteBatch, c, 170f * (0.5f + f), new Color(255, 250, 235),
                         0.9f * (1f - f), tiempo * 3f);
-                    LumenLib.Bloom(Main.spriteBatch, c, 130f * (0.6f + f * 0.5f), new Color(255, 210, 120),
+                    LibreriaDeLumen.Bloom(Main.spriteBatch, c, 130f * (0.6f + f * 0.5f), new Color(255, 210, 120),
                         0.8f * (1f - f));
                 }
                 finally { CerrarElLote(); }
@@ -1945,7 +1945,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             try
             {
                 // el halo que respira
-                LumenLib.Bloom(Main.spriteBatch, c, 150f * latido, new Color(255, 200, 95), 0.55f * apagado);
+                LibreriaDeLumen.Bloom(Main.spriteBatch, c, 150f * latido, new Color(255, 200, 95), 0.55f * apagado);
                 // LA CORONA DE LAZOS: 9 puntas de sol (larga-corta alternadas)
                 for (int k = 0; k < 9; k++)
                 {
@@ -1953,14 +1953,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                     bool larga = k % 2 == 0;
                     float len = larga ? 46f : 30f;
                     Vector2 punta = c + ang.ToRotationVector2() * (26f + len * latido);
-                    LumenLib.Lance(Main.spriteBatch, c + ang.ToRotationVector2() * 26f,
+                    LibreriaDeLumen.Lance(Main.spriteBatch, c + ang.ToRotationVector2() * 26f,
                         ang.ToRotationVector2(), len * latido, 1.4f,
                         larga ? new Color(255, 215, 130) : new Color(255, 235, 180), 0.75f * apagado);
-                    LumenLib.Bloom(Main.spriteBatch, punta, 22f, new Color(255, 225, 150), 0.5f * apagado);
+                    LibreriaDeLumen.Bloom(Main.spriteBatch, punta, 22f, new Color(255, 225, 150), 0.5f * apagado);
                 }
                 // EL DISCO: núcleo blanco-dorado (el corazón del juicio)
-                LumenLib.Bloom(Main.spriteBatch, c, 74f * latido, new Color(255, 240, 205), 0.95f * apagado, 4);
-                LumenLib.Flare(Main.spriteBatch, c, 60f * latido, new Color(255, 250, 235), 0.65f * apagado, giro * 0.5f);
+                LibreriaDeLumen.Bloom(Main.spriteBatch, c, 74f * latido, new Color(255, 240, 205), 0.95f * apagado, 4);
+                LibreriaDeLumen.Flare(Main.spriteBatch, c, 60f * latido, new Color(255, 250, 235), 0.65f * apagado, giro * 0.5f);
             }
             finally { CerrarElLote(); }
             // LA LUZ del mundo (el sol alumbra de verdad mientras cae)

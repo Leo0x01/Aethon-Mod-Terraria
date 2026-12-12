@@ -150,7 +150,7 @@ namespace AethonMod.Content.VFX
                         float perfil = MathF.Exp(-(dv * dv) / (2f * 0.122f * 0.122f));
                         for (int x = 0; x < Lado; x++)
                         {
-                            float n = BrumaNoise.WarpedFbm(x * 0.045f, y * 0.045f, 1701, 3f, 5);
+                            float n = RuidoDeBruma.WarpedFbm(x * 0.045f, y * 0.045f, 1701, 3f, 5);
                             byte g = (byte)(MathHelper.Clamp((0.30f + n * 0.40f) * perfil, 0f, 1f) * 255f);
                             datos[y * Lado + x] = new Color(g, g, g, 255);
                         }
@@ -427,13 +427,13 @@ namespace AethonMod.Content.VFX
                     {
                         try
                         {
-                            OrbitaLib.AbrirAdditive();
-                            OrbitaLib.CoronaConjuro(boca, rCorona, Main.GlobalTimeWrappedHourly,
+                            LibreriaDeOrbitas.AbrirAdditive();
+                            LibreriaDeOrbitas.CoronaConjuro(boca, rCorona, Main.GlobalTimeWrappedHourly,
                                 alphaMul: 0.55f + 0.45f * encendido, glyphMul: 1.8f,
                                 blanco: Color.Lerp(perfil.ColorEn(trazo.Reloj + 6f), new Color(255, 246, 255), 0.58f),
                                 dorado: perfil.ColorEn(trazo.Reloj + 18f),
                                 violeta: perfil.ColorEn(trazo.Reloj + 30f));
-                            OrbitaLib.CerrarBatch();
+                            LibreriaDeOrbitas.CerrarBatch();
                         }
                         catch (Exception ex)
                         {
@@ -551,18 +551,18 @@ namespace AethonMod.Content.VFX
                 try
                 {
                     VFXCore.CerrarLoteSiAbierto();
-                    BrumaFX.BeginMass();
-                    BrumaFX.Cloud(boca, anillo * 0.92f, perfil.BrumaClara, 77, reloj * 0.8f,
+                    EfectoDeBruma.BeginMass();
+                    EfectoDeBruma.Cloud(boca, anillo * 0.92f, perfil.BrumaClara, 77, reloj * 0.8f,
                         puffs: 7, alpha: 0.30f * aliento);
-                    BrumaFX.Cloud(boca, anillo * 0.55f, perfil.BrumaBlanca, 83, reloj * 1.1f,
+                    EfectoDeBruma.Cloud(boca, anillo * 0.55f, perfil.BrumaBlanca, 83, reloj * 1.1f,
                         puffs: 4, alpha: 0.24f * aliento);
                     if (tVelo < 1f)
                     {
                         float retirada = 1f - tVelo;
-                        BrumaFX.Cloud(boca, MathHelper.Lerp(anillo * 0.75f, anillo * 0.55f, tVelo),
+                        EfectoDeBruma.Cloud(boca, MathHelper.Lerp(anillo * 0.75f, anillo * 0.55f, tVelo),
                             perfil.BrumaClara, 91, reloj * 1.4f, puffs: 9,
                             alpha: 0.50f * retirada * (1f - 0.35f * tVelo) * aliento);
-                        BrumaFX.Cloud(boca, MathHelper.Lerp(anillo * 0.40f, anillo * 0.28f, tVelo),
+                        EfectoDeBruma.Cloud(boca, MathHelper.Lerp(anillo * 0.40f, anillo * 0.28f, tVelo),
                             perfil.BrumaBlanca, 97, reloj * 1.7f, puffs: 5,
                             alpha: 0.55f * retirada * retirada * aliento);
                     }
@@ -580,7 +580,7 @@ namespace AethonMod.Content.VFX
                         Vector2 pos = Vector2.Lerp(naceEn, boca, t * t);
                         float radio = (13f + 9f * VFXCore.Hash01(h, 19, 23)) * (1f - 0.62f * t);
                         float nace = Utils.GetLerpValue(0f, 0.12f, t, true);
-                        BrumaFX.Cloud(pos, Math.Max(5f, radio),
+                        EfectoDeBruma.Cloud(pos, Math.Max(5f, radio),
                             i % 2 == 0 ? perfil.BrumaClara : perfil.BrumaVioleta,
                             h, reloj, puffs: 2, alpha: 0.42f * nace * (1f - t * t * t) * aliento);
                     }
@@ -594,7 +594,7 @@ namespace AethonMod.Content.VFX
                             Vector2 naceEn = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * r0;
                             Vector2 pos = Vector2.Lerp(naceEn, boca, tCol * tCol);
                             float radio = (18f + 12f * VFXCore.Hash01(h, 13, 17)) * (1f - 0.68f * tCol);
-                            BrumaFX.Cloud(pos, Math.Max(6f, radio),
+                            EfectoDeBruma.Cloud(pos, Math.Max(6f, radio),
                                 i % 2 == 0 ? perfil.BrumaClara : perfil.BrumaVioleta,
                                 h, reloj, puffs: 2 + (i & 1), alpha: 0.50f * (1f - tCol * tCol * tCol));
                         }
@@ -606,7 +606,7 @@ namespace AethonMod.Content.VFX
                             Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * r0
                                 * (1f - 0.18f * tCol);
                             float radio = (16f + 11f * VFXCore.Hash01(h, 13, 17)) * (1f + 0.35f * tCol);
-                            BrumaFX.Cloud(pos, radio,
+                            EfectoDeBruma.Cloud(pos, radio,
                                 i % 2 == 0 ? perfil.BrumaBlanca : perfil.BrumaVioleta,
                                 h, reloj * 0.9f, puffs: 2, alpha: 0.34f * (1f - tCol) * (1f - tCol));
                         }
@@ -627,7 +627,7 @@ namespace AethonMod.Content.VFX
                             float arco = MathF.Sin(t * MathHelper.Pi);
                             Vector2 pos = boca + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (alto * arco);
                             float radio = (9f + 6f * VFXCore.Hash01(h, 19, 23)) * (0.6f + 0.4f * arco);
-                            BrumaFX.Cloud(pos, radio,
+                            EfectoDeBruma.Cloud(pos, radio,
                                 i % 2 == 0 ? perfil.BrumaBlanca : perfil.BrumaVioleta,
                                 h, reloj, puffs: 2,
                                 alpha: (0.22f + 0.28f * arco + 0.25f * t * t * t) * aliento);
@@ -709,7 +709,7 @@ namespace AethonMod.Content.VFX
                     }
                     Color halo = perfil.ColorEn(_reloj - k * 9f);
                     Cintas.Filamento(_arco, 5f, Recursos.Alfa(halo, 0.55f), Color.White, 0.8f,
-                        StormTaper.Center, semilla, flick: 2);
+                        AfiladoDeTormenta.Center, semilla, flick: 2);
                 }
             }
 

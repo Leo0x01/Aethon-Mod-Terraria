@@ -12,7 +12,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// <summary>
     /// RunicLightning — v6.21 — EL RAYO DEL CIELO DEL CETRO DEL TRUENO.
     ///
-    /// RECONSTRUCCIÓN total del arma de rayos con StormLib (la librería de
+    /// RECONSTRUCCIÓN total del arma de rayos con LibreriaDeTormentas (la librería de
     /// la investigación v6.21). La v6.19 disparaba una línea horizontal de
     /// cápsulas borrosas — "eso no son rayos de verdad". Ahora es lo que
     /// el ojo lee como RELÁMPAGO:
@@ -155,9 +155,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
             {
                 if (_hasStruck)
                 {
-                    Vector2[] path = StormLib.ZigPath(_sky, _strike, Seed,
-                        StormLib.FlickTick(Main.GlobalTimeWrappedHourly, FlickHz), 8, 24f);
-                    StormLib.AddLightAlong(path, 0.85f, 0.78f, 0.45f, 0.9f, 90f);
+                    Vector2[] path = LibreriaDeTormentas.ZigPath(_sky, _strike, Seed,
+                        LibreriaDeTormentas.FlickTick(Main.GlobalTimeWrappedHourly, FlickHz), 8, 24f);
+                    LibreriaDeTormentas.AddLightAlong(path, 0.85f, 0.78f, 0.45f, 0.9f, 90f);
                 }
                 else
                 {
@@ -292,7 +292,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             {
                 float time = Main.GlobalTimeWrappedHourly;
                 int seed = Seed;
-                int flick = StormLib.FlickTick(time, FlickHz);
+                int flick = LibreriaDeTormentas.FlickTick(time, FlickHz);
                 Vector2 screen = Main.screenPosition;
                 Vector2 sky = _sky - screen;
                 Vector2 strike = _strike - screen;
@@ -329,18 +329,18 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // individuales». La tira es CONTINUA de punta a punta: los
             // trapecios COMPARTEN vértices (cero juntas, cero solapes) y
             // el perfil suave vive en el color de los vértices.
-            Vector2[] path = StormLib.ZigPath(sky, strike, seed, flick, 10, 14f);
+            Vector2[] path = LibreriaDeTormentas.ZigPath(sky, strike, seed, flick, 10, 14f);
             float charge = MathHelper.Clamp(_age / TelegraphTicks, 0f, 1f);
             float pulse = 0.55f + 0.45f * (float)Math.Sin(time * 9f);
 
             Efectos.Cintas.Filamento(path, 0.67f + 0.48f * pulse * charge,
                 GoldWarm, WhiteIncan,
-                0.45f * charge, StormTaper.Center, seed, flick,
+                0.45f * charge, AfiladoDeTormenta.Center, seed, flick,
                 suavizar: false, crackle: false, vena: false);
 
             // El filamento de carga: encendido a ráfagas cada vez más rápido.
-            if (StormLib.IsLit(seed, flick, 0.30f + 0.45f * charge))
-                StormLib.Bolt(Main.spriteBatch, sky, strike, seed, flick,
+            if (LibreriaDeTormentas.IsLit(seed, flick, 0.30f + 0.45f * charge))
+                LibreriaDeTormentas.Bolt(Main.spriteBatch, sky, strike, seed, flick,
                     2.6f, Tint(GoldHalo, 0.55f * charge), Tint(WhiteIncan, 0.85f * charge),
                     1f, 8, 12f);
 
@@ -362,22 +362,22 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
             // EL PARPADEO con apagado (la lección #1): encendido 7 de cada
             // 10 regeneraciones; apagado queda un FANTASMA tenue.
-            bool lit = StormLib.IsLit(seed, flick, 0.70f);
+            bool lit = LibreriaDeTormentas.IsLit(seed, flick, 0.70f);
             float alpha = lit ? 1f : 0.16f;
 
             // LA MUERTE VIOLENTA: el jitter REVIENTA al disolverse.
-            float amp = 26f * StormLib.DeathGrow(lifeT);
+            float amp = 26f * LibreriaDeTormentas.DeathGrow(lifeT);
 
             // === 1. EL RAYO MULTI-FILAMENTO (la descarga) ===
-            StormLib.MultiBolt(Main.spriteBatch, sky, strike, seed, flick,
+            LibreriaDeTormentas.MultiBolt(Main.spriteBatch, sky, strike, seed, flick,
                 11f, GoldHalo, StarBlue, WhiteIncan, alpha * fade, amp, 14);
 
             // === 2. LAS CADENAS (eslabones azul-estelar, tenues) ===
             for (int c = 0; c < 3; c++)
             {
                 if (!_chainAlive[c]) continue;
-                if (!StormLib.IsLit(seed + 61 + c * 37, flick, 0.55f)) continue;
-                StormLib.ChainBolt(Main.spriteBatch,
+                if (!LibreriaDeTormentas.IsLit(seed + 61 + c * 37, flick, 0.55f)) continue;
+                LibreriaDeTormentas.ChainBolt(Main.spriteBatch,
                     _chainFrom[c] - Main.screenPosition, _chainTo[c] - Main.screenPosition,
                     seed + 61 + c * 37, flick, 4.4f,
                     Tint(StarBlue, 0.75f * fade), Tint(new Color(230, 240, 255), 0.9f * fade),
@@ -390,21 +390,21 @@ namespace AethonMod.Content.Projectiles.Cosmic
             {
                 // El destello se pinta DOBLE los 3 primeros ticks (multi-draw).
                 float size = 62f * (0.55f + 0.45f * flashI);
-                StormLib.ImpactFlash(Main.spriteBatch, strike, size, GoldWarm,
+                LibreriaDeTormentas.ImpactFlash(Main.spriteBatch, strike, size, GoldWarm,
                     flashI * alpha, time * 0.9f);
                 if (strikeAge < 3f)
-                    StormLib.ImpactFlash(Main.spriteBatch, strike, size * 0.7f, GoldWarm,
+                    LibreriaDeTormentas.ImpactFlash(Main.spriteBatch, strike, size * 0.7f, GoldWarm,
                         flashI * 0.6f, -time * 1.3f);
             }
 
             // === 4. LOS ARCOS DE IMPACTO (coronas crispadas) ===
-            if (StormLib.IsLit(seed + 40, flick, 0.75f))
+            if (LibreriaDeTormentas.IsLit(seed + 40, flick, 0.75f))
             {
                 float arcR = 26f + 30f * lifeT;
-                StormLib.ArcRing(Main.spriteBatch, strike, arcR,
+                LibreriaDeTormentas.ArcRing(Main.spriteBatch, strike, arcR,
                     time * 2.1f, time * 2.1f + 1.9f, seed + 40, flick, 3.2f,
                     Tint(GoldHalo, 0.60f * fade), Tint(WhiteIncan, 0.9f * fade), 1f, 9);
-                StormLib.ArcRing(Main.spriteBatch, strike, arcR * 0.66f,
+                LibreriaDeTormentas.ArcRing(Main.spriteBatch, strike, arcR * 0.66f,
                     -time * 2.7f + 2.5f, -time * 2.7f + 4.1f, seed + 41, flick, 2.6f,
                     Tint(StarBlue, 0.55f * fade), Tint(new Color(230, 240, 255), 0.85f * fade),
                     1f, 8);

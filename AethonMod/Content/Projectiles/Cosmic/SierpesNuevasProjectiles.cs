@@ -17,16 +17,16 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //  PROPIA forma de mover la cadena — nacida de un patrón distinto del
     //  informe de locomoción (research/sierpes_v638/INFORME_LOCOMOCION.md:
     //  14 patrones investigados en la web). LA SIERPE ESTELAR ORIGINAL
-    //  (SierpeEstelarProjectile) NO SE TOCA: sigue siendo el ADN común.
+    //  (SierpeEstelarProyectil) NO SE TOCA: sigue siendo el ADN común.
     //
-    //  La CARNE (el render) vive en SierpesLib; la FÍSICA (la simulación)
+    //  La CARNE (el render) vive en LibreriaDeSierpes; la FÍSICA (la simulación)
     //  vive aquí. Contratos de la casa: ai[0..1] = puntero/presa sincro-
     //  nizado (patrón congregación — el dueño local manda), ai[2] = semi-
     //  lla, SIN hide (la lección v6.33), cero Main.rand en render.
     // ======================================================================
 
     /// <summary>
-    /// OuroborosAstralProjectile — EL OUROBOROS ASTRAL (v6.38 — PATRÓN 2).
+    /// OuroborosAstralProyectil — EL OUROBOROS ASTRAL (v6.38 — PATRÓN 2).
     ///
     /// LA PERSECUCIÓN CÍCLICA (el mice problem): doce cuentas donde CADA
     /// UNA persigue a la SIGUIENTE apuntando ADELANTE (presa + velocidad·k
@@ -40,7 +40,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// logarítmica que colapsa al centro en 60 ticks y DETONA (×2.0 en
     /// 100 px).
     /// </summary>
-    public class OuroborosAstralProjectile : ModProjectile
+    public class OuroborosAstralProyectil : ModProjectile
     {
         /// <summary>El N del anillo: doce cuentas.</summary>
         private const int N = 12;
@@ -238,8 +238,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 }
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    AudioLib.Sonar(AudioLib.Familia.Vacia, "muerte", centro, 1f, -0.2f);
-                    PulsoLib.Trauma(0.30f);
+                    LibreriaDeAudio.Sonar(LibreriaDeAudio.Familia.Vacia, "muerte", centro, 1f, -0.2f);
+                    LibreriaDePulsos.Trauma(0.30f);
                 }
             }
         }
@@ -277,7 +277,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
                 float colapso = MathHelper.Clamp((Vida - Projectile.timeLeft) / 60f, 0f, 1f);
-                SierpesLib.OuroborosAstral(_segs, N,
+                LibreriaDeSierpes.OuroborosAstral(_segs, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha, colapso);
             }
             catch
@@ -309,7 +309,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// CaravanaEspectralProjectile — LA CARAVANA ESPECTRAL (v6.38 — PATRÓN 3).
+    /// CaravanaEspectralProyectil — LA CARAVANA ESPECTRAL (v6.38 — PATRÓN 3).
     ///
     /// EL CAMINO-MEMORIA (el snake de cola de posiciones): el cuerpo NO
     /// reacciona a su padre — lee el HISTÓRICO del camino de la cabeza y
@@ -322,7 +322,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// exacto LIMPIA el pasillo (×0.35 cada 12 ticks por eslabón) — con
     /// giros rápidos el farol DIBUJA muros en S de luz persistente.
     /// </summary>
-    public class CaravanaEspectralProjectile : ModProjectile
+    public class CaravanaEspectralProyectil : ModProjectile
     {
         /// <summary>El N de la caravana: dieciséis eslabones.</summary>
         private const int N = 16;
@@ -526,7 +526,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 if (_age < Funda) alpha = _age / (float)Funda;
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
-                SierpesLib.CaravanaEspectral(_segs, N,
+                LibreriaDeSierpes.CaravanaEspectral(_segs, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -551,7 +551,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// AnguilaSolarProjectile — LA ANGUILA SOLAR (v6.38 — PATRÓN 5).
+    /// AnguilaSolarProyectil — LA ANGUILA SOLAR (v6.38 — PATRÓN 5).
     ///
     /// LA ONDA VIAJERA DE LA ANGUILA (anguilliforme): el cuerpo NO tiene
     /// dinámica de cadena — ES una fórmula: cada segmento está en cabeza
@@ -565,7 +565,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// CRESTA: los segmentos con |lateral| máximo golpean ×1.0, los
     /// valles solo ×0.30 (cada 12 ticks).
     /// </summary>
-    public class AnguilaSolarProjectile : ModProjectile
+    public class AnguilaSolarProyectil : ModProjectile
     {
         /// <summary>El N de la anguila: dieciséis segmentos.</summary>
         private const int N = 16;
@@ -735,7 +735,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 if (_age < Funda) alpha = _age / (float)Funda;
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
-                SierpesLib.AnguilaSolar(_segs, _crestas, N,
+                LibreriaDeSierpes.AnguilaSolar(_segs, _crestas, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -759,7 +759,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// CienpiesRunicoProjectile — EL CIEMPIÉS RÚNICO (v6.38 — PATRÓN 6).
+    /// CienpiesRunicoProyectil — EL CIEMPIÉS RÚNICO (v6.38 — PATRÓN 6).
     ///
     /// LA MARCHA METACRONAL: el cuerpo camina pegado al SUELO (la cadena
     /// follow con gravedad y suelo propio — cada segmento sondea su
@@ -773,7 +773,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// en el suelo — la runa pica (×0.40 cada 12 ticks, r 14). La cabeza
     /// embiste por contacto. 10 s de marcha.
     /// </summary>
-    public class CienpiesRunicoProjectile : ModProjectile
+    public class CienpiesRunicoProyectil : ModProjectile
     {
         /// <summary>El N del ciempiés: doce placas.</summary>
         private const int N = 12;
@@ -979,7 +979,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 if (_age < Funda) alpha = _age / (float)Funda;
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
-                SierpesLib.CienpiesRunico(_segs, _patas, N,
+                LibreriaDeSierpes.CienpiesRunico(_segs, _patas, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -1006,7 +1006,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// FlageloEstelarProjectile — EL FLAGELO ESTELAR (v6.38 — PATRÓN 7).
+    /// FlageloEstelarProyectil — EL FLAGELO ESTELAR (v6.38 — PATRÓN 7).
     ///
     /// EL LÁTIGO (la física del chasquido): cadena Verlet con constraint
     /// repartido por MASA (m ∝ radio² — el taper 15→4.5 concentra la
@@ -1019,7 +1019,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// ×1.5 a tope, cada 8 ticks); cuando |v_punta| > 26 px/tick llega el
     /// CHASQUIDO: ×2.2 en 80 px + trauma de cámara. 8 s de flagelo.
     /// </summary>
-    public class FlageloEstelarProjectile : ModProjectile
+    public class FlageloEstelarProyectil : ModProjectile
     {
         /// <summary>El N del látigo: catorce nudos.</summary>
         private const int N = 14;
@@ -1180,8 +1180,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         continue;
                     Content.Systems.GolpeMotor.Golpear(Projectile, npc, dmg, 2.4f, true);
                 }
-                AudioLib.Sonar(AudioLib.Familia.Electrica, "impacto", _pos[N - 1], 1f, 0.10f);
-                PulsoLib.Trauma(0.35f);
+                LibreriaDeAudio.Sonar(LibreriaDeAudio.Familia.Electrica, "impacto", _pos[N - 1], 1f, 0.10f);
+                LibreriaDePulsos.Trauma(0.35f);
             }
         }
 
@@ -1206,7 +1206,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 // DIBUJO (el AI corre 1×/tick — el render interpola).
                 float vTipDraw = Vector2.Distance(_pos[N - 1], _prevPuntaDraw);
                 _prevPuntaDraw = _pos[N - 1];
-                SierpesLib.FlageloEstelar(_pos, N, vTipDraw,
+                LibreriaDeSierpes.FlageloEstelar(_pos, N, vTipDraw,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -1236,7 +1236,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// ViboraGenesiacaProjectile — LA VÍBORA GENESÍACA (v6.38 — PATRÓN 9).
+    /// ViboraGenesiacaProyectil — LA VÍBORA GENESÍACA (v6.38 — PATRÓN 9).
     ///
     /// LA DOBLE HÉLICE: la ley de cadena vive SOLO en la ESPINA (la
     /// MISMA ley de la sierpe, intacta); las dos hebras — la dorada y la
@@ -1250,7 +1250,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// COMPRIME: las hebras convergen y arden ×1.6. La cabeza embiste
     /// por contacto. 9 s de víbora.
     /// </summary>
-    public class ViboraGenesiacaProjectile : ModProjectile
+    public class ViboraGenesiacaProyectil : ModProjectile
     {
         /// <summary>El N de la espina: dieciséis vértebras.</summary>
         private const int N = 16;
@@ -1437,7 +1437,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
                 float compresion = MathHelper.Clamp(_giroSuave / 0.05f, 0f, 1f);
-                SierpesLib.ViboraGenesiaca(_espina, _hebraA, _hebraB, N,
+                LibreriaDeSierpes.ViboraGenesiaca(_espina, _hebraA, _hebraB, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha, compresion);
             }
             catch
@@ -1465,7 +1465,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// BoaEclipseProjectile — LA BOA DEL ECLIPSE (v6.38 — PATRÓN 10).
+    /// BoaEclipseProyectil — LA BOA DEL ECLIPSE (v6.38 — PATRÓN 10).
     ///
     /// EL CONSTRICTOR: la cadena NO cambia — cambia el LÍDER: la cabeza
     /// hace la SERVO-ESPIRAL sobre la presa (θ += ω; radio que encoge en
@@ -1478,7 +1478,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// vueltas apretando; la presa muere → se desenrosca y busca la
     /// siguiente. 10 s de abrazo.
     /// </summary>
-    public class BoaEclipseProjectile : ModProjectile
+    public class BoaEclipseProyectil : ModProjectile
     {
         /// <summary>El N de la boa: catorce vértebras.</summary>
         private const int N = 14;
@@ -1645,7 +1645,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         _theta = (Projectile.Center - presa.Center).ToRotation();
                         _radio = MathF.Max(dist, presa.width * 0.5f + 30f);
                         _vueltas = 0f;
-                        AudioLib.Sonar(AudioLib.Familia.Runico, "apertura",
+                        LibreriaDeAudio.Sonar(LibreriaDeAudio.Familia.Runico, "apertura",
                             Projectile.Center, 0.8f, -0.15f);
                     }
                 }
@@ -1707,7 +1707,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Vector2 centroPresa = new Vector2(Projectile.ai[0], Projectile.ai[1]);
                 float radioPresa = _estado == EstadoEnroscar && _radio > 8f
                     ? _radio : 60f;
-                SierpesLib.BoaEclipse(_segs, N, (int)_vueltas, centroPresa,
+                LibreriaDeSierpes.BoaEclipse(_segs, N, (int)_vueltas, centroPresa,
                     radioPresa, Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -1735,7 +1735,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// FarolGuardianProjectile — EL FAROL GUARDIÁN (v6.38 — PATRÓN 13).
+    /// FarolGuardianProyectil — EL FAROL GUARDIÁN (v6.38 — PATRÓN 13).
     ///
     /// LA CINEMÁTICA INVERSA (FABRIK): el mando está INVERTIDO — la BASE
     /// es un farol colgante anclado sobre el portador y la PUNTA PERSIGUE
@@ -1748,7 +1748,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// cadena quema ×0.40 (cada 14). Si la presa está más lejos del
     /// alcance ((N−1)·Tamano), el farol se ESTIRA hacia ella sin tocarla.
     /// </summary>
-    public class FarolGuardianProjectile : ModProjectile
+    public class FarolGuardianProyectil : ModProjectile
     {
         /// <summary>El N del guardián: dieciocho eslabones.</summary>
         private const int N = 18;
@@ -1935,7 +1935,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 else if (Projectile.timeLeft < Funda) alpha = Math.Max(0f, Projectile.timeLeft / (float)Funda);
 
                 bool alcanzando = Vector2.Distance(_segs[0], _objetivo) <= Alcance * 1.04f;
-                SierpesLib.FarolGuardian(_segs, N,
+                LibreriaDeSierpes.FarolGuardian(_segs, N,
                     Main.GlobalTimeWrappedHourly, Seed, alpha, alcanzando);
             }
             catch
@@ -1958,7 +1958,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// CintaAuroraProjectile — LA CINTA AURORA (v6.38 — PATRÓN 14).
+    /// CintaAuroraProyectil — LA CINTA AURORA (v6.38 — PATRÓN 14).
     ///
     /// LA CINTA AL VIENTO: la espina es la cadena follow ANCLADA a la
     /// espalda del corredor (la espina flota con lift y vaivén propios);
@@ -1971,7 +1971,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// ×0.4·viento cada 10 ticks) — corre fuerte y la aurora se vuelve
     /// látigo.
     /// </summary>
-    public class CintaAuroraProjectile : ModProjectile
+    public class CintaAuroraProyectil : ModProjectile
     {
         /// <summary>El N de la cinta: dieciséis nodos.</summary>
         private const int N = 16;
@@ -2125,7 +2125,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Player duenio = Main.player[Projectile.owner];
                 float viento = duenio != null && duenio.active
                     ? MathHelper.Clamp(duenio.velocity.Length() / 8f, 0f, 1.2f) : 0f;
-                SierpesLib.CintaAurora(_cuerpo, N, viento,
+                LibreriaDeSierpes.CintaAurora(_cuerpo, N, viento,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -2148,7 +2148,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// ManadaAstralProjectile — LA MANADA ASTRAL (v6.38 — PATRÓN 8).
+    /// ManadaAstralProyectil — LA MANADA ASTRAL (v6.38 — PATRÓN 8).
     ///
     /// LOS BOIDS / LA CADENA BLANDA: seis cazadores con distancia
     /// ELÁSTICA (steering suave hacia el punto d px detrás del de
@@ -2162,7 +2162,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// (3 cuentas por cazador, la distancia elástica hecha visible)
     /// queman ×0.30. 10 s de cacería.
     /// </summary>
-    public class ManadaAstralProjectile : ModProjectile
+    public class ManadaAstralProyectil : ModProjectile
     {
         /// <summary>Los cazadores de la manada.</summary>
         private const int Caz = 6;
@@ -2416,7 +2416,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 int lider = _orden[0];
                 for (int c = 0; c < Caz; c++)
                     _rapidez[c] = MathHelper.Clamp(_vel[c].Length() / VelMax, 0f, 1f);
-                SierpesLib.ManadaAstral(_caz, _colas, Caz, lider, _rapidez,
+                LibreriaDeSierpes.ManadaAstral(_caz, _colas, Caz, lider, _rapidez,
                     Main.GlobalTimeWrappedHourly, Seed, alpha);
             }
             catch
@@ -2444,7 +2444,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// CriaEstelarMinion — LA CRÍA ESTELAR (v6.38 — EL MINION).
+    /// SirvienteDeCriaEstelar — LA CRÍA ESTELAR (v6.38 — EL MINION).
     ///
     /// LA SIERPE ESTELAR HECHA SIRVIENTE: su hijita — diez segmentos con
     /// el MISMO ADN (la cadena follow, el nado del punto tangente, el
@@ -2458,7 +2458,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// nebulosa), minionSlots 1, se invocan varias con espacio de
     /// sirvientes, la cría no expira nunca.
     /// </summary>
-    public class CriaEstelarMinion : ModProjectile
+    public class SirvienteDeCriaEstelar : ModProjectile
     {
         /// <summary>El N de la cría: diez segmentitos.</summary>
         private const int N = 10;
@@ -2664,8 +2664,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // reemplazaba el icono y la camada moría «de pronto» —
             // EscuadronUtil.Sostener re-ancla SIN expulsar a nadie). La
             // única despedida: el CLIC DERECHO del icono
-            // (CriaEstelarBuff.RightClick → EscuadronUtil.Despedir).
-            int buffType = ModContent.BuffType<global::AethonMod.Content.Buffs.CriaEstelarBuff>();
+            // (EstadoCriaEstelar.RightClick → EscuadronUtil.Despedir).
+            int buffType = ModContent.BuffType<global::AethonMod.Content.Buffs.EstadoCriaEstelar>();
             global::AethonMod.Content.Systems.EscuadronUtil.Sostener(Projectile, duenio, buffType);
         }
 
@@ -2711,7 +2711,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
             try
             {
-                SierpesLib.CriaEstelar(_segs, Angulos(), N,
+                LibreriaDeSierpes.CriaEstelar(_segs, Angulos(), N,
                     Main.GlobalTimeWrappedHourly, Seed, 1f);
             }
             catch

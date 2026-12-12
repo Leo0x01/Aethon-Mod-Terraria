@@ -17,8 +17,8 @@ namespace AethonMod.Content.Weapons.Suspiro
     /// es un efecto de sonido que se debe escuchar con cada disparo de esta
     /// nueva arma».
     ///
-    /// EL PROYECTIL: EXACTAMENTE EstrellaGrimorioProjectile, el básico del
-    /// Grimorio — el mismo cable que GrimoireEternal.Shoot: ai[0] = 0 (el
+    /// EL PROYECTIL: EXACTAMENTE EstrellaGrimorioProyectil, el básico del
+    /// Grimorio — el mismo cable que GrimorioEterno.Shoot: ai[0] = 0 (el
     /// despertar 0: la estrella violeta de corazón claro, sin anillo, sin
     /// estallido, sin arcos), ai[1] = la semilla del disparo, velocidad 12,
     /// cadencia 22 ticks. El proyectil NO se toca: solo se le dispara.
@@ -90,7 +90,7 @@ namespace AethonMod.Content.Weapons.Suspiro
             Item.mana = 4;
             Item.rare = ItemRarityID.Blue;
             Item.value = Item.buyPrice(0, 50, 0, 0);
-            Item.shoot = ModContent.ProjectileType<EstrellaGrimorioProjectile>();
+            Item.shoot = ModContent.ProjectileType<EstrellaGrimorioProyectil>();
             Item.shootSpeed = VelocidadEstrella;
             // v6.192 (T3) — LAS CINCO VOCES DEL SUSPIRO (la letra: «es raro y
             //     aburrido, ademas siempre es el mismo, hacer que esa arma
@@ -135,7 +135,7 @@ namespace AethonMod.Content.Weapons.Suspiro
             Vector2 rumbo = velocidad.LengthSquared() > 0.01f
                 ? velocidad
                 : player.DirectionTo(Main.MouseWorld) * VelocidadEstrella;
-            // LA ESTRELLA BÁSICA DEL GRIMORIO (GrimoireEternal.Shoot — el cable del paquete 27):
+            // LA ESTRELLA BÁSICA DEL GRIMORIO (GrimorioEterno.Shoot — el cable del paquete 27):
             // ai[0] = el nivel de despertar (0 = la básica) · ai[1] = la semilla · ai[2] = libre.
             Projectile.NewProjectile(fuente, posicion, rumbo, tipo, dano, retroceso,
                 player.whoAmI, 0f, Main.rand.Next(1, 999999), 0f);

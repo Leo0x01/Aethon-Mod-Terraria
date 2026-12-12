@@ -28,7 +28,7 @@ namespace AethonMod.Content.Globals
             {
                 if (item == null || item.IsAir) return true;
                 if (item.type == ModContent.ItemType
-                        <global::AethonMod.Content.Weapons.GrimoireEternal>())
+                        <global::AethonMod.Content.Weapons.GrimorioEterno>())
                     return true;
 
                 // ¿Es un arma que INVOCA esbirros? (los látigos no: no
@@ -41,7 +41,7 @@ namespace AethonMod.Content.Globals
 
                 // ¿Hay OJOS DEL ETERNO vivos de este jugador?
                 int tipoOjo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                    <global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile pr = Main.projectile[i];

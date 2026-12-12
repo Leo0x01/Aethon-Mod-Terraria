@@ -42,7 +42,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     // ════════════════════════════════════════════════════════════════
     public class FlorDelRecuerdo : ModItem
     {
-        public override string Texture => "AethonMod/Content/Mounts/AndarEstelarItem";   // la estrellita (la perla del botón)
+        public override string Texture => "AethonMod/Content/Mounts/AndarEstelar";   // la estrellita (la perla del botón)
 
         public override void SetDefaults()
         {
@@ -55,7 +55,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<FlorQueFloreceProjectile>();
+            Item.shoot = ModContent.ProjectileType<FlorQueFloreceProyectil>();
             Item.shootSpeed = 9f;
             Item.mana = 12;
             Item.rare = ItemRarityID.Red;
@@ -82,7 +82,7 @@ namespace AethonMod.Content.Weapons.Cosmic
         {
             // LA FORJA: la flor del jefe + las esencias del eterno
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<global::AethonMod.Content.Items.Altar.ItemCorrupto>(), 30)
+                .AddIngredient(ModContent.ItemType<global::AethonMod.Content.Items.Altar.ObjetoCorrupto>(), 30)
                 .AddIngredient(ItemID.FallenStar, 20)
                 .AddIngredient(ItemID.JungleSpores, 12)
                 .AddIngredient(ItemID.SoulofLight, 8)
@@ -94,7 +94,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     // ════════════════════════════════════════════════════════════════
     //  EL PROYECTIL — LA FLOR QUE FLORECE (los 4 actos del video)
     // ════════════════════════════════════════════════════════════════
-    public class FlorQueFloreceProjectile : ModProjectile
+    public class FlorQueFloreceProyectil : ModProjectile
     {
         /// <summary>El reloj de los actos (ai[0] lo incrementa la IA).</summary>
         private float Reloj => Projectile.ai[0];
@@ -176,7 +176,7 @@ namespace AethonMod.Content.Weapons.Cosmic
                 {
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                     {
-                        int tipoPetalo = ModContent.ProjectileType<PetaloCortanteProjectile>();
+                        int tipoPetalo = ModContent.ProjectileType<PetaloCortanteProyectil>();
                         for (int i = 0; i < 6; i++)
                         {
                             float ang = i * MathHelper.TwoPi / 6f + Main.rand.NextFloat(-0.1f, 0.1f);
@@ -295,7 +295,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     // ════════════════════════════════════════════════════════════════
     //  EL PÉTALO CORTANTE — la hoja giratoria que persigue suave
     // ════════════════════════════════════════════════════════════════
-    public class PetaloCortanteProjectile : ModProjectile
+    public class PetaloCortanteProyectil : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Effects/FlareEstrella4Puntas";
 

@@ -14,7 +14,7 @@ namespace AethonMod.Content.Items.Accessories
     /// alas), los DOS SELLOS originales que ella fusiona, el Aura del
     /// Vacío original, los cosméticos y las alas. Lo que la hace «la
     /// única» en juego es que NADA SE ACUMULA CON ELLA: sus stats ya
-    /// traen los de los dos sellos (FormaEternaItem.UpdateAccessory), así
+    /// traen los de los dos sellos (FormaEterna.UpdateAccessory), así
     /// que un sello puesto A LA VEZ que la Forma Eterna se apaga —
     /// vestirlo sólo tiene sentido sin ella (la bolsa de la Forma Eterna
     /// los trae «por si el portador quiere vestirlos por separado»).
@@ -28,7 +28,7 @@ namespace AethonMod.Content.Items.Accessories
         internal static bool LlevaLaFormaEterna(Player player)
         {
             if (player == null) return false;
-            int forma = ModContent.ItemType<Cosmetics.FormaEternaItem>();
+            int forma = ModContent.ItemType<Cosmetics.FormaEterna>();
             for (int i = 3; i < 10 && i < player.armor.Length; i++)
             {
                 Item it = player.armor[i];
@@ -39,10 +39,10 @@ namespace AethonMod.Content.Items.Accessories
     }
 
     /// <summary>
-    /// SelloGenesisItem — EL SELLO DEL GÉNESIS (v6.35).
+    /// SelloGenesis — EL SELLO DEL GÉNESIS (v6.35).
     ///
     /// EL PRIMER ACCESORIO DE LOS SIGNOS MÁGICOS: los sellos de
-    /// SigiloLib RODEAN AL JUGADOR — el aro doble con las ocho runas de
+    /// LibreriaDeSigilos RODEAN AL JUGADOR — el aro doble con las ocho runas de
     /// pie gira lento alrededor del cuerpo mientras un segundo sello
     /// interior azul-estelar contrarrotando (con el glifo del ASTRO en
     /// el centro) respira dentro del primero. La escritura solar te
@@ -54,7 +54,7 @@ namespace AethonMod.Content.Items.Accessories
     /// funcionales Y de vanidad (un signo es un signo viva donde lo
     /// lleves).
     /// </summary>
-    public class SelloGenesisItem : ModItem
+    public class SelloGenesis : ModItem
     {
         public override void SetDefaults()
         {
@@ -78,13 +78,13 @@ namespace AethonMod.Content.Items.Accessories
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "S",
-                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesisItem.Titulo")));
+                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesis.Titulo")));
             tooltips.Add(new TooltipLine(Mod, "S2",
-                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesisItem.Linea1")));
+                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesis.Linea1")));
             tooltips.Add(new TooltipLine(Mod, "S3",
-                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesisItem.Linea2")));
+                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesis.Linea2")));
             tooltips.Add(new TooltipLine(Mod, "S4",
-                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesisItem.Linea3")));
+                Language.GetTextValue("Mods.AethonMod.Items.SelloGenesis.Linea3")));
         }
 
         public override void AddRecipes()
@@ -98,7 +98,7 @@ namespace AethonMod.Content.Items.Accessories
     }
 
     /// <summary>
-    /// AnillosSolRunicoItem — LOS ANILLOS DEL SOL RÚNICO (v6.35).
+    /// AnillosSolRunico — LOS ANILLOS DEL SOL RÚNICO (v6.35).
     ///
     /// EL ACCESORIO DE LA LIBRERÍA DEL SOL: el SISTEMA COMPLETO de
     /// anillos orbitales de los soles rúnicos RODEA AL JUGADOR — siete
@@ -111,7 +111,7 @@ namespace AethonMod.Content.Items.Accessories
     /// MECÁNICA: la vitalidad del sol — +2 de regeneración de vida,
     /// +8% de daño melé, +3% de crítico melé y +3 de defensa.
     /// </summary>
-    public class AnillosSolRunicoItem : ModItem
+    public class AnillosSolRunico : ModItem
     {
         public override void SetDefaults()
         {
@@ -136,13 +136,13 @@ namespace AethonMod.Content.Items.Accessories
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
             tooltips.Add(new TooltipLine(Mod, "S",
-                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunicoItem.Titulo")));
+                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunico.Titulo")));
             tooltips.Add(new TooltipLine(Mod, "S2",
-                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunicoItem.Linea1")));
+                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunico.Linea1")));
             tooltips.Add(new TooltipLine(Mod, "S3",
-                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunicoItem.Linea2")));
+                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunico.Linea2")));
             tooltips.Add(new TooltipLine(Mod, "S4",
-                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunicoItem.Linea3")));
+                Language.GetTextValue("Mods.AethonMod.Items.AnillosSolRunico.Linea3")));
         }
 
         public override void AddRecipes()

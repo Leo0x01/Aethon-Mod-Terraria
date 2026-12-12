@@ -16,7 +16,7 @@ namespace AethonMod.Content.Weapons
     // ================================================================
 
     // === TEST MAGIC RING (funciona) ===
-    public class TestMagicRing : ModItem
+    public class AnilloMagicoDePrueba : ModItem
     {
         public override void SetStaticDefaults() { }
         public override void SetDefaults()
@@ -36,7 +36,7 @@ namespace AethonMod.Content.Weapons
             // v6.50.2 — FIX (ai[] post-spawn no viaja): el paquete 27 sale
             // DENTRO de NewProjectile → la escritura de ai[1] DESPUÉS del
             // spawn solo existía en la copia local (el server y los demás
-            // clientes veían el default del tipo 931 y el FX de TestAdvancedFX
+            // clientes veían el default del tipo 931 y el FX de EfectoAvanzadoDePrueba
             // no se dibujaba). El flag viaja ahora como argumento ai1 (se
             // aplica y sincroniza cuando Owner == Main.myPlayer — Shoot
             // corre solo en el cliente dueño).
@@ -53,7 +53,7 @@ namespace AethonMod.Content.Weapons
     }
 
     // === TEST SPARKLE (funciona) ===
-    public class TestSparkle : ModItem
+    public class DestelloDePrueba : ModItem
     {
         public override void SetStaticDefaults() { }
         public override void SetDefaults()
@@ -70,7 +70,7 @@ namespace AethonMod.Content.Weapons
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            // v6.50.2 — FIX (ai[] post-spawn no viaja): como TestMagicRing —
+            // v6.50.2 — FIX (ai[] post-spawn no viaja): como AnilloMagicoDePrueba —
             // el flag 3004 viaja como ai1 del spawn.
             Projectile.NewProjectile(source, position, velocity, type, damage, knockback,
                 player.whoAmI, 0f, 3004f);
@@ -85,7 +85,7 @@ namespace AethonMod.Content.Weapons
     }
 
     // === TEST MAGIC RING V2 (funciona) ===
-    public class TestMagicRingV2 : ModItem
+    public class AnilloMagicoDePruebaV2 : ModItem
     {
         public override void SetStaticDefaults() { }
         public override void SetDefaults()
@@ -102,7 +102,7 @@ namespace AethonMod.Content.Weapons
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            // v6.50.2 — FIX (ai[] post-spawn no viaja): como TestMagicRing —
+            // v6.50.2 — FIX (ai[] post-spawn no viaja): como AnilloMagicoDePrueba —
             // el flag 4006 viaja como ai1 del spawn.
             Projectile.NewProjectile(source, position, velocity, type, damage, knockback,
                 player.whoAmI, 0f, 4006f);

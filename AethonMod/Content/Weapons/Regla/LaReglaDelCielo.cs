@@ -123,11 +123,11 @@ namespace AethonMod.Content.Weapons.Regla
         {
             CreateRecipe()
                 .AddIngredient(ModContent.ItemType
-                    <global::AethonMod.Content.Items.Altar.ItemCorrupto>(), 15)
+                    <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>(), 15)
                 .AddIngredient(ItemID.FallenStar, 8)
                 .AddIngredient(ItemID.SoulofLight, 5)
                 .AddTile(ModContent.TileType
-                    <global::AethonMod.Content.Tiles.AltarOfrendasTile>())
+                    <global::AethonMod.Content.Tiles.AltarDeOfrendasBloque>())
                 .Register();
         }
     }

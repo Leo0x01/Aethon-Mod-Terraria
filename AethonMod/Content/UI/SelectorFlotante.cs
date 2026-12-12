@@ -118,7 +118,7 @@ namespace AethonMod.Content.UI
         internal static void Refrescar()
         {
             _lista.Clear();
-            _lista.AddRange(AltarOfrendasUI.CosecharCandidatos(_paraTrio));
+            _lista.AddRange(IUAltarDeOfrendas.CosecharCandidatos(_paraTrio));
             _filas = (_lista.Count + Columnas - 1) / Columnas;
             _scroll = Math.Clamp(_scroll, 0, Math.Max(0, _filas - _filasVis));
         }
@@ -365,7 +365,7 @@ namespace AethonMod.Content.UI
                     int destino = _ranuraDestino;
                     int indice = hover;
                     Cerrar();
-                    AltarOfrendasUI.ClicEnCandidato(indice, destino);
+                    IUAltarDeOfrendas.ClicEnCandidato(indice, destino);
                     return;
                 }
                 if ((clicNuevo || clicDerNuevo) && !dentro) Cerrar();

@@ -184,9 +184,9 @@ namespace AethonMod.Content.NPCs
         // SU SELLO COMPLETO de las 4 mejoras — el círculo mágico de los
         // agujeros negros + los 2 anillos rúnicos de agujero negro
         // (dorado + violeta) + los 2 anillos rúnicos de sol (oro + azul
-        // estelar) — el atuendo EXACTO de OjoEternoMinion.DrawElSello
+        // estelar) — el atuendo EXACTO de SirvienteDeOjoEterno.DrawElSello
         // con MejorasMax (la fuente de la verdad).
-        private const float ESCALA_MINION = 0.375f;   // == OjoEternoMinion.ESCALA
+        private const float ESCALA_MINION = 0.375f;   // == SirvienteDeOjoEterno.ESCALA
 
         // ── LA PALETA DEL SELLO (medida del Umbral — la misma del minion) ──
         private static readonly Color SelloOro = new(240, 124, 65);
@@ -200,12 +200,12 @@ namespace AethonMod.Content.NPCs
         //     del grimorio eterno… son logicas separadas, si no separas
         //     sus logicas entonces sus ataques lo golpean a el mismo»):
         //     el coro YA NO dispara el arsenal del jefe Recuerdo
-        //     (AtaqueJefeProjectile — la lógica de OTRO jefe, con su
+        //     (AtaqueDelJefeProyectil — la lógica de OTRO jefe, con su
         //     estallido de textura extraña): el ataque del ojo es EL
-        //     OJO MINION (OjoSelladoMinion — un minion NPC propio con
+        //     OJO MINION (SirvienteDeOjoSellado — un minion NPC propio con
         //     su parpadeo completo y su iris) y la explosión de luz es
-        //     LA CANÓNICA de la mascota (EstallidoSelladoProjectile —
-        //     EstallidoLuzLib). TODO lo que el dios dispara es SUYO ═══
+        //     LA CANÓNICA de la mascota (EstallidoSelladoProyectil —
+        //     LibreriaDeEstallidoLuz). TODO lo que el dios dispara es SUYO ═══
 
         // ═══ EL ESTADO (ai) ═══
         private byte Estado => (byte)(NPC.ai[0] % 3);
@@ -694,10 +694,10 @@ namespace AethonMod.Content.NPCs
         private void SoltarSombra(Player presa)
         {
             // v6.200 — LA CURA DEL REBAÑO: la sombra del rebaño era el
-            // proyectil del ARMA prestado (SombraPaginaProjectile — el
+            // proyectil del ARMA prestado (SombraPaginaProyectil — el
             // MISMO bug de la inversión: su IA caza NPCs y mordía al
             // propio jefe). AHORA el rebaño son las SOMBRAS DE LA PÁGINA
-            // DEL JEFE (SombraDeLaPaginaJefeProjectile, v6.202 — la copia
+            // DEL JEFE (SombraDeLaPaginaJefeProyectil, v6.202 — la copia
             // del arma adaptada): nacen del jefe, persiguen al JUGADOR
             // y jamás tocan a un NPC.
             try
@@ -705,10 +705,10 @@ namespace AethonMod.Content.NPCs
                 int idxS = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                     NPC.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProyectil>(),
                     DañoDivino(0.45f), 0f, Main.myPlayer);   // v6.201: UNA sola fórmula de daño en todo el dios
                 if (idxS >= 0 && Main.projectile[idxS].ModProjectile is
-                    global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile sombra)
+                    global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProyectil sombra)
                 {
                     // el dios manda: la sombra del rebaño vive PLEGADA en él
                     // (v6.210: la corona ya no se muestra — solo ASOMA en el
@@ -718,7 +718,7 @@ namespace AethonMod.Content.NPCs
                     sombra.DueñoJefe = NPC.whoAmI;
                     sombra.Semilla = Main.rand.Next(1, 999999);
                     sombra.ModoSombra = global::AethonMod.Content.Projectiles.Jefes
-                        .SombraDeLaPaginaJefeProjectile.MODO_PLEGADA;
+                        .SombraDeLaPaginaJefeProyectil.MODO_PLEGADA;
                     Main.projectile[idxS].netUpdate = true;
                 }
             }
@@ -733,7 +733,7 @@ namespace AethonMod.Content.NPCs
             try
             {
                 int tipo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProjectile>();
+                    <global::AethonMod.Content.Projectiles.Jefes.ProyectilDivinoProyectil>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
@@ -749,7 +749,7 @@ namespace AethonMod.Content.NPCs
             try
             {
                 int tipo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile>();
+                    <global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProyectil>();
                 int vivas = 0;
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
@@ -780,7 +780,7 @@ namespace AethonMod.Content.NPCs
                 // con un rayo siempre debe ser un rayo concentrado»). La
                 // vieja IraSelladoProjectile — un OJO PROYECTIL con su
                 // propia LÍNEA de 860 px bajo la pupila — MUERE: en su
-                // lugar, el OJO DEL SELLO COLOSAL (OjoDelSelloMinion: la
+                // lugar, el OJO DEL SELLO COLOSAL (SirvienteDeOjoDelSello: la
                 // ceremonia, el parpadeo y el IRIS clavado del escuadrón,
                 // a escala colosal) y SU sentencia la firma EL RAYO
                 // CONCENTRADO DEL DIOS (el RC2 real, encuadrado a la
@@ -788,7 +788,7 @@ namespace AethonMod.Content.NPCs
                 // episodio de sombras de la fase sigue igual.
                 int idxIra = NPC.NewNPC(NPC.GetSource_FromAI(),
                     (int)NPC.Center.X, (int)(NPC.Center.Y - 90f),
-                    ModContent.NPCType<OjoDelSelloMinion>(),
+                    ModContent.NPCType<SirvienteDeOjoDelSello>(),
                     0, NPC.whoAmI, 0f, 0f, NPC.target);
                 if (idxIra >= 0 && idxIra < Main.maxNPCs)
                 {
@@ -822,7 +822,7 @@ namespace AethonMod.Content.NPCs
         //    método lleva el cine.
         //
         //    LOS TIEMPOS (T = ai[1], viaja en red):
-        //      0 →  90  EL LLENADO: 80 brumas (BrumaDeLaMuerteProjectile)
+        //      0 →  90  EL LLENADO: 80 brumas (BrumaDeLaMuerteProyectil)
         //                nacen pegadas al dios — 30 en el libro y 50 en la
         //                corona — y crecen hasta sepultarlo; el cuerpo se
         //                apaga bajo la bruma y los ojos se cierran de dentro
@@ -845,7 +845,7 @@ namespace AethonMod.Content.NPCs
                 // y nace EL ENJAMBRE de brumas de la muerte
                 LimpiarLaFamiliaDelSello();
                 RecogerLasSombras();
-                global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.ReiniciarContadores();
+                global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProyectil.ReiniciarContadores();
                 if (Main.netMode != NetmodeID.MultiplayerClient) ParirLasBrumasDeLaMuerte();
                 if (!Main.dedServ)
                 {
@@ -855,12 +855,12 @@ namespace AethonMod.Content.NPCs
                     CamaraCine.Enfocar(NPC.Center, 1.5f);
                 }
             }
-            if (!Main.dedServ && T > 1f && T % 24f == 0f && T < global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.T_LLENADO)
+            if (!Main.dedServ && T > 1f && T % 24f == 0f && T < global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProyectil.T_LLENADO)
             {
                 // el borbotar de la nube mientras se llena
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.65f).WithVolumeScale(0.6f), NPC.Center);
             }
-            if (T >= global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.T_LLENADO)
+            if (T >= global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProyectil.T_LLENADO)
             {
                 // ══ EL ESTALLIDO ══ — la nube revienta y el dios muere de verdad
                 if (!Main.dedServ)
@@ -870,8 +870,8 @@ namespace AethonMod.Content.NPCs
                 }
                 // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo) —
                 // v6.193: la ira es el MINION colosal (la proyectil murió)
-                int tipoIra = ModContent.NPCType<OjoDelSelloMinion>();
-                int tipoOjo = ModContent.NPCType<OjoSelladoMinion>();   // v6.201: también los ojos soldado
+                int tipoIra = ModContent.NPCType<SirvienteDeOjoDelSello>();
+                int tipoOjo = ModContent.NPCType<SirvienteDeOjoSellado>();   // v6.201: también los ojos soldado
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
                     NPC n = Main.npc[i];
@@ -891,7 +891,7 @@ namespace AethonMod.Content.NPCs
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     int tipoMontura = ModContent.ItemType
-                        <global::AethonMod.Content.Mounts.AndarEstelarItem>();
+                        <global::AethonMod.Content.Mounts.AndarEstelar>();
                     // el objetivo vivo del dios ES el héroe (NPC.target de
                     // esta versión — no hay lastHit en NPC)
                     Player heroe = Main.player[System.Math.Clamp(NPC.target, 0, Main.maxPlayers - 1)];
@@ -905,7 +905,7 @@ namespace AethonMod.Content.NPCs
         //  v6.203 — EL ENJAMBRE DE LA MUERTE (la carta: «todo Aethon se
         //  llene de bruma y explote en brumas luego todas estas brumas van
         //  al jugador y desaparecen al llegar al centro del jugador»).
-        //  80 brumas (BrumaDeLaMuerteProjectile): 30 nacen EN EL LIBRO (elipse
+        //  80 brumas (BrumaDeLaMuerteProyectil): 30 nacen EN EL LIBRO (elipse
         //  de 30×46 px) y 50 en LA CORONA (elipse de 112×90 px, el anillo de
         //  los once ojos) — todas PEGADAS al dios mientras se llenan (90 t);
         //  a los 90 revientan (primero las de fuera: el Retraso es mayor en
@@ -918,7 +918,7 @@ namespace AethonMod.Content.NPCs
 
         private void ParirLasBrumasDeLaMuerte()
         {
-            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile>();
+            int tipo = ModContent.ProjectileType<global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProyectil>();
             int total = BRUMAS_DEL_LIBRO + BRUMAS_DE_LA_CORONA;
             for (int k = 0; k < total; k++)
             {
@@ -945,9 +945,9 @@ namespace AethonMod.Content.NPCs
                 }
                 float retraso = MathHelper.Clamp(36f * (1f - off.Length() / 112f), 0f, 36f);
                 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center + off, Vector2.Zero,
-                    tipo, 0, 0f, Main.myPlayer, 0f, retraso, (float)global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile.FASE_LLENANDO);
+                    tipo, 0, 0f, Main.myPlayer, 0f, retraso, (float)global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProyectil.FASE_LLENANDO);
                 if (idx >= 0 && idx < Main.maxProjectiles &&
-                    Main.projectile[idx].ModProjectile is global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProjectile bruma)
+                    Main.projectile[idx].ModProjectile is global::AethonMod.Content.Projectiles.Jefes.BrumaDeLaMuerteProyectil bruma)
                 {
                     bruma.DueñoJefe = NPC.whoAmI;
                     bruma.Presa = NPC.target;
@@ -970,7 +970,7 @@ namespace AethonMod.Content.NPCs
                 {
                     Projectile p = Main.projectile[i];
                     if (p == null || !p.active) continue;
-                    if (p.ModProjectile is global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
+                    if (p.ModProjectile is global::AethonMod.Content.Projectiles.Jefes.SombraDeLaPaginaJefeProyectil sombra && sombra.DueñoJefe == NPC.whoAmI)
                         sombra.Recogerse();
                 }
             }
@@ -1057,7 +1057,7 @@ namespace AethonMod.Content.NPCs
 
                 // ══ EL ANILLO RÚNICO SOLAR DEL DIOS (la letra: «y darle
                 //    también un anillo rúnico solar al grimorio jefe»):
-                //    la elipse inclinada de los soles (SigiloLib — el
+                //    la elipse inclinada de los soles (LibreriaDeSigilos — el
                 //    MISMO emisor del anillo de sol de la mejora 3 del
                 //    escuadrón), al tamaño del dios, girando alrededor
                 //    del libro — EL REEMPLAZO DEL HALO PLANO ══
@@ -1077,13 +1077,13 @@ namespace AethonMod.Content.NPCs
                         bool arde = _anilloEstado > 0 || _anilloPersecucion > 0;
                         float latido = arde ? 1f + 0.22f * MathF.Sin(t * 11f + i * 2f) : 1f;
                         bool azul = i == 2;
-                        SigiloLib.AnilloRunico(NPC.Center, rx * latido, rx * 0.36f * latido,
+                        LibreriaDeSigilos.AnilloRunico(NPC.Center, rx * latido, rx * 0.36f * latido,
                             -0.55f + i * 0.22f,
                             t * (0.24f + i * 0.06f)
                                 + _anilloGiro * (i % 2 == 0 ? 1f : -0.72f),
                             8 - i, Math.Max(rx / 52f, 0.25f) * 1.55f, t, i * 3,
-                            azul ? SigiloLib.CuerpoAzul : SigiloLib.CuerpoOro,
-                            azul ? SigiloLib.PuntaAzul : SigiloLib.PuntaOro,
+                            azul ? LibreriaDeSigilos.CuerpoAzul : LibreriaDeSigilos.CuerpoOro,
+                            azul ? LibreriaDeSigilos.PuntaAzul : LibreriaDeSigilos.PuntaOro,
                             (arde ? 1f : 0.92f) * NPC.Opacity * (Estado == EST_MUERTE ? 1f - Suave01(T / 70f) : 1f));
                     }
 
@@ -1098,11 +1098,11 @@ namespace AethonMod.Content.NPCs
                         float latido = 1f + 0.30f * MathF.Sin(t * 13f);
                         float radio = MathHelper.Lerp(74f, 215f, prog);
                         int semilla = (int)(VFXCore.Hash01(NPC.whoAmI, 7, 11) * 8f);
-                        SigiloLib.AnilloRunico(NPC.Center,
+                        LibreriaDeSigilos.AnilloRunico(NPC.Center,
                             radio * latido, radio * 0.38f * latido,
                             -0.55f, t * 0.55f, 10,
                             Math.Max(radio / 52f, 0.25f) * 1.6f, t, semilla,
-                            SigiloLib.CarminGigante, SigiloLib.PuntaOro,
+                            LibreriaDeSigilos.CarminGigante, LibreriaDeSigilos.PuntaOro,
                             0.96f * NPC.Opacity);
                     }
                     VFXCore.FlushAdditive();
@@ -1110,7 +1110,7 @@ namespace AethonMod.Content.NPCs
                 catch (System.Exception exAnillo)
                 { VFXCore.CerrarLoteSiAbierto(); global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Anillo", exAnillo); }
 
-                // v6.189 — …y LA ONDA que traga la arena (OndaLib.Shock —
+                // v6.189 — …y LA ONDA que traga la arena (LibreriaDeOndas.Shock —
                 //    el frente de choque de la casa; lote propio aditivo en
                 //    coords de pantalla, como el lote de la corona)
                 if (_transicionT > 0)
@@ -1121,8 +1121,8 @@ namespace AethonMod.Content.NPCs
                         null, Main.GameViewMatrix.TransformationMatrix);
                     try
                     {
-                        OndaLib.Shock(Main.spriteBatch, NPC.Center - screenPos,
-                            progOnda, 430f, SigiloLib.CarminGigante, 0.95f,
+                        LibreriaDeOndas.Shock(Main.spriteBatch, NPC.Center - screenPos,
+                            progOnda, 430f, LibreriaDeSigilos.CarminGigante, 0.95f,
                             NPC.whoAmI * 31 + 5, 12f);
                     }
                     finally { Main.spriteBatch.End(); }
@@ -1181,16 +1181,16 @@ namespace AethonMod.Content.NPCs
                     int seed = NPC.whoAmI * 13 + i * 7 + 3;
                     float r = ESCALA_MINION * 16f * (habla ? 1.25f : 1f);
                     float glyph = Math.Max(r / 52f, 0.25f) * 1.75f;
-                    OrbitaLib.SigiloErosionado(po, r, t, seed,
+                    LibreriaDeOrbitas.SigiloErosionado(po, r, t, seed,
                         2.55f, 8, 0.06f, glyph, SelloOro * nac, SelloPunta * nac,
                         offset: 0, hashOff: 0, spikeAngle: -0.55f, spikeWindow: 0.45f);
                     float g1 = Math.Max(15f / 52f, 0.25f) * 1.15f;
-                    OrbitaLib.CirculoRunico(po, 15f * (1f + arde * 0.2f), t, 1f, 8, 0.10f,
-                        OrbitaLib.RunaDorada, OrbitaLib.RunaDoradaTip, g1,
+                    LibreriaDeOrbitas.CirculoRunico(po, 15f * (1f + arde * 0.2f), t, 1f, 8, 0.10f,
+                        LibreriaDeOrbitas.RunaDorada, LibreriaDeOrbitas.RunaDoradaTip, g1,
                         null, 0, 1, 0.95f * nac, 0.30f * nac);
                     float g2 = Math.Max(20f / 52f, 0.25f) * 1.15f;
-                    OrbitaLib.CirculoRunico(po, 20f * (1f + arde * 0.2f), t, 1f, 6, -0.075f,
-                        OrbitaLib.RunaVioleta, OrbitaLib.RunaVioletaTip, g2,
+                    LibreriaDeOrbitas.CirculoRunico(po, 20f * (1f + arde * 0.2f), t, 1f, 6, -0.075f,
+                        LibreriaDeOrbitas.RunaVioleta, LibreriaDeOrbitas.RunaVioletaTip, g2,
                         null, 3, 1, 0.95f * nac, 0.26f * nac);
                 }
             }
@@ -1208,12 +1208,12 @@ namespace AethonMod.Content.NPCs
                     if (nac <= 0.02f) continue;
                     Vector2 c = PosicionDelOjo(i, t);
                     float mult = habla ? 1.2f : 1f;
-                    SigiloLib.AnilloRunico(c, 25f * mult, 25f * 0.34f * mult, -0.55f,
+                    LibreriaDeSigilos.AnilloRunico(c, 25f * mult, 25f * 0.34f * mult, -0.55f,
                         t * 0.26f, 8, Math.Max(25f / 52f, 0.25f) * 1.45f,
-                        t, 0, SigiloLib.CuerpoOro, SigiloLib.PuntaOro, 0.95f * nac);
-                    SigiloLib.AnilloRunico(c, 30f * mult, 30f * 0.41f * mult, 0.35f,
+                        t, 0, LibreriaDeSigilos.CuerpoOro, LibreriaDeSigilos.PuntaOro, 0.95f * nac);
+                    LibreriaDeSigilos.AnilloRunico(c, 30f * mult, 30f * 0.41f * mult, 0.35f,
                         -t * 0.31f, 6, Math.Max(30f / 52f, 0.25f) * 1.45f,
-                        t, 2, SigiloLib.CuerpoAzul, SigiloLib.PuntaAzul, 0.95f * nac);
+                        t, 2, LibreriaDeSigilos.CuerpoAzul, LibreriaDeSigilos.PuntaAzul, 0.95f * nac);
                 }
                 VFXCore.FlushAdditive();
             }
@@ -1408,7 +1408,7 @@ namespace AethonMod.Content.NPCs
             VFXCore.CerrarLoteSiAbierto();
             try
             {
-                BrumaFX.BeginMass();
+                EfectoDeBruma.BeginMass();
 
                 // ── LOS JIRONES: cada uno cae al montón, respira y huye por su lado ──
                 for (int k = 0; k < JIRONES; k++)
@@ -1428,7 +1428,7 @@ namespace AethonMod.Content.NPCs
                     Vector2 p = c + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.72f) * radio;
                     float tam = (46f + 34f * h2) * (0.7f + 0.3f * junta) * (1f - 0.35f * huye);
                     float alfa = alfaMonton * (1f - 0.60f * huye);
-                    BrumaFX.Cloud(p, tam, k % 3 == 0 ? SombrasLib.HumoVioleta : SombrasLib.HumoNegro,
+                    EfectoDeBruma.Cloud(p, tam, k % 3 == 0 ? LibreriaDeSombras.HumoVioleta : LibreriaDeSombras.HumoNegro,
                         semilla + k, tiempo, k % 3 == 0 ? 3 : 2, alpha: 0.62f * alfa);
                 }
 
@@ -1436,9 +1436,9 @@ namespace AethonMod.Content.NPCs
                 float corazon = alfaMonton * (1f - abre);
                 if (corazon > 0.02f)
                 {
-                    BrumaFX.Cloud(c, (118f + 10f * MathF.Sin(tiempo * 1.6f)) * late, SombrasLib.HumoNegro,
+                    EfectoDeBruma.Cloud(c, (118f + 10f * MathF.Sin(tiempo * 1.6f)) * late, LibreriaDeSombras.HumoNegro,
                         semilla + 900, tiempo, 7, alpha: 0.72f * corazon);
-                    BrumaFX.Cloud(c + new Vector2(MathF.Sin(tiempo * 0.7f) * 14f, -12f), 84f, SombrasLib.HumoVioleta,
+                    EfectoDeBruma.Cloud(c + new Vector2(MathF.Sin(tiempo * 0.7f) * 14f, -12f), 84f, LibreriaDeSombras.HumoVioleta,
                         semilla + 901, tiempo * 0.85f, 5, alpha: 0.40f * corazon);
                 }
 
@@ -1450,9 +1450,9 @@ namespace AethonMod.Content.NPCs
                     {
                         float ang = k * MathHelper.TwoPi / 18f + 0.17f;
                         float h = VFXCore.Hash01(semilla, k, 91);
-                        BrumaFX.Puff(c + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.80f)
+                        EfectoDeBruma.Bocanilla(c + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.80f)
                             * radioAnillo * (0.9f + 0.2f * h), 30f + 22f * h,
-                            k % 2 == 0 ? SombrasLib.HumoVioleta : SombrasLib.HumoNegro,
+                            k % 2 == 0 ? LibreriaDeSombras.HumoVioleta : LibreriaDeSombras.HumoNegro,
                             semilla + 600 + k, tiempo, alpha: 0.66f * (1f - anillo));
                     }
                 }
@@ -1481,7 +1481,7 @@ namespace AethonMod.Content.NPCs
                     float late2 = 0.7f + 0.3f * MathF.Sin(tiempo * (1.1f + f0) + k * 2.4f);
                     float radio = 70f + 50f * abre;
                     VFXCore.Quad(c + o + new Vector2(MathF.Sin(tiempo * 0.8f + k * 2.1f) * radio * 0.5f,
-                        -radio * 0.35f * f0), SombrasLib.Violeta * (0.11f * alfaMonton * late2),
+                        -radio * 0.35f * f0), LibreriaDeSombras.Violeta * (0.11f * alfaMonton * late2),
                         new Vector2(radio * 1.9f, radio * 1.5f));
                 }
             }
@@ -1507,7 +1507,7 @@ namespace AethonMod.Content.NPCs
             VFXCore.CerrarLoteSiAbierto();
             try
             {
-                BrumaFX.BeginMass();
+                EfectoDeBruma.BeginMass();
                 for (int k = 0; k < 8; k++)
                 {
                     float h1 = VFXCore.Hash01(semilla, k, 71);
@@ -1515,8 +1515,8 @@ namespace AethonMod.Content.NPCs
                     float f = k / 7f;
                     Vector2 p = c + new Vector2((f - 0.5f) * 150f + MathF.Sin(tiempo * 0.9f + k) * 7f,
                         26f + 30f * h2 - MathF.Abs(f - 0.5f) * 40f);
-                    BrumaFX.Cloud(p, 40f + 22f * h1,
-                        k % 3 == 0 ? SombrasLib.HumoVioleta : SombrasLib.HumoNegro,
+                    EfectoDeBruma.Cloud(p, 40f + 22f * h1,
+                        k % 3 == 0 ? LibreriaDeSombras.HumoVioleta : LibreriaDeSombras.HumoNegro,
                         semilla + 500 + k, tiempo, 2, alpha: 0.50f * alfa);
                 }
             }
@@ -1545,7 +1545,7 @@ namespace AethonMod.Content.NPCs
     //  DESPACIO (velocidad de sonámbulo — se esquiva, pero no se
     //  abandona), escupiendo EL HAZ de su pupila: un rayo colosal que
 // v6.193 (T6) — LA CLASE IraSelladoProjectile MURIÓ: el ojo colosal es
-// AHORA el minion OjoDelSelloMinion (la ceremonia y la persecución) y su
+// AHORA el minion SirvienteDeOjoDelSello (la ceremonia y la persecución) y su
 // sentencia es EL RAYO CONCENTRADO DEL DIOS — la letra: «si ataca con un
 // ojo siempre debe ser un minion, si ataca con un rayo siempre debe ser
 // un rayo concentrado».
@@ -1557,9 +1557,9 @@ namespace AethonMod.Content.NPCs
     //  radial de la rueda de la FASE 1, cola de filamento oro y núcleo
     //  blanco, chispa de GoldFlame a la cabeza.
     // ======================================================================
-    public class RayoSolarSelladoProjectile : ModProjectile
+    public class RayoSolarSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private static readonly Color Halo = new(255, 186, 84);
         private static readonly Color Nucleo = new(255, 246, 214);
@@ -1618,7 +1618,7 @@ namespace AethonMod.Content.NPCs
                 int seed = Projectile.whoAmI * 31;
                 int flick = (int)(Main.GlobalTimeWrappedHourly * 60f) >> 1;
                 Efectos.Cintas.Filamento(pts, 5.5f, Halo, Nucleo,
-                    0.95f, StormTaper.Center, seed, flick,
+                    0.95f, AfiladoDeTormenta.Center, seed, flick,
                     suavizar: false, crackle: true);
                 VFXCore.CerrarLoteSiAbierto();
 
@@ -1653,9 +1653,9 @@ namespace AethonMod.Content.NPCs
     //  el rastro lento de sentencia hacia la presa. En la fase 3 el
     //  dios CAZA mientras sus tres haces arden.
     // ======================================================================
-    public class HazSolarSelladoProjectile : ModProjectile
+    public class HazSolarSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float LARGO_HAZ = 780f;
         private const float ANCHO_LINEA = 26f;

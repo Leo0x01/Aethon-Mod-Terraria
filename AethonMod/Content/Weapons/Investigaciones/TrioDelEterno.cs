@@ -142,7 +142,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
             // corre (el contrato de Terraria: Shoot solo vive con shoot >
             // 0). Este proyectil invisible de 1 tick es SOLO la puerta.
             Item.shoot = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Grimorio.PortalTrioProjectile>();
+                <global::AethonMod.Content.Projectiles.Grimorio.PortalTrioProyectil>();
             Item.shootSpeed = 12f;
             Item.autoReuse = true;
             Ranuras = new Item[3];
@@ -276,7 +276,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
         {
             // El portal que abrió la puerta muere aquí: solo era la puerta.
             int portal = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Grimorio.PortalTrioProjectile>();
+                <global::AethonMod.Content.Projectiles.Grimorio.PortalTrioProyectil>();
             if (type == portal)
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
@@ -388,7 +388,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 var src = new Terraria.DataStructures.EntitySource_ItemUse_WithAmmo(player, arma, 0);
                 Projectile.NewProjectile(src, player.MountedCenter + mira * 24f, mira * 14f,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Grimorio.TrioRescoldoProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Grimorio.TrioRescoldoProyectil>(),
                     dano, kb, player.whoAmI);
             }
         }

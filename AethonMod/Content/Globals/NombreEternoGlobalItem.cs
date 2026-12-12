@@ -18,7 +18,7 @@ namespace AethonMod.Content.Globals
     //  en la etiqueta EXCLUSIVA del mod (nivel 95 del libro — 50 niveles
     //  después de Legendario). Antes de eso el nombre viste SOLO el
     //  COLOR de su etiqueta de escalera (Común → Raro → Épico → Mítico
-    //  → Legendario — GrimoireEternal.ColorEtiqueta), sin brillos: la
+    //  → Legendario — GrimorioEterno.ColorEtiqueta), sin brillos: la
     //  escalera se GANA el resplandor.
     //
     //  EL TRAJE SUPREMO (PreDrawTooltipLine — reemplaza el dibujo
@@ -43,7 +43,7 @@ namespace AethonMod.Content.Globals
         {
             // SOLO el Grimorio del Eterno (el arma del título).
             return entity.type == ModContent.ItemType<
-                global::AethonMod.Content.Weapons.GrimoireEternal>();
+                global::AethonMod.Content.Weapons.GrimorioEterno>();
         }
 
         /// <summary>¿ESTE libro ya es LEGENDARIO SUPREMO? (la etiqueta
@@ -56,10 +56,10 @@ namespace AethonMod.Content.Globals
             try
             {
                 if (item == null || item.IsAir) return false;
-                var sl = item.GetGlobalItem<ShardLevelItem>();
-                return global::AethonMod.Content.Weapons.GrimoireEternal
+                var sl = item.GetGlobalItem<FragmentoDeNivel>();
+                return global::AethonMod.Content.Weapons.GrimorioEterno
                     .IndiceEtiqueta(sl?.Level ?? 1) >=
-                    global::AethonMod.Content.Weapons.GrimoireEternal.LaReforja.Length - 1;
+                    global::AethonMod.Content.Weapons.GrimorioEterno.LaReforja.Length - 1;
             }
             catch { return false; }
         }
@@ -148,7 +148,7 @@ namespace AethonMod.Content.Globals
                 if (fuente == null || string.IsNullOrEmpty(line.Text)) return;
 
                 Texture2D glow = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                    "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
                 if (glow == null) return;
 
                 // EL RECT DEL NOMBRE: la posición exacta donde se dibujó

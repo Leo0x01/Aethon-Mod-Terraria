@@ -9,7 +9,7 @@ using AethonMod.Content.Projectiles.Cosmic;
 namespace AethonMod.Content.Weapons.Cosmic
 {
     /// <summary>
-    /// RealStarStaffBase — v6.26 — LAS ESTRELLAS REALES.
+    /// BastonDeEstrellaRealBase — v6.26 — LAS ESTRELLAS REALES.
     ///
     /// Petición del usuario: "crea nuevas variantes de soles basado en
     /// estrellas reales, como estrellas de neutrones, pulsares, enanas
@@ -26,7 +26,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// useTime (45..60), el proyectil que dispara y sus DOS líneas de
     /// tooltip (identidad astrológica + mecánica).
     /// </summary>
-    public abstract class RealStarStaffBase : ModItem
+    public abstract class BastonDeEstrellaRealBase : ModItem
     {
         /// <summary>Daño del bastón (la potencia de su clase de estrella).</summary>
         protected abstract int StarDamage { get; }
@@ -102,11 +102,11 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// EL BASTÓN DE LA ESTRELLA DE NEUTRONES — el cadáver comprimido de
     /// un sol masivo: ~12 px de núcleo con más masa que el sistema entero.
     /// </summary>
-    public class NeutronStarStaff : RealStarStaffBase
+    public class BastonDeEstrellaDeNeutrones : BastonDeEstrellaRealBase
     {
         protected override int StarDamage => 240;
         protected override int StarUseTime => 45;
-        protected override int StarProjectile => ModContent.ProjectileType<NeutronStarProjectile>();
+        protected override int StarProjectile => ModContent.ProjectileType<EstrellaDeNeutronesProyectil>();
         protected override string IdentityColor => "BEE4FF";
         protected override string StarIdentity =>
             "Estrella de neutrones — el cadáver ultradenso de un sol masivo";
@@ -119,11 +119,11 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// EL BASTÓN DEL PÚLSAR — la estrella de neutrones GIRANDO con sus dos
     /// haces polares barriendo el mundo como un faro de 400 px.
     /// </summary>
-    public class PulsarStaff : RealStarStaffBase
+    public class BastonDePulsar : BastonDeEstrellaRealBase
     {
         protected override int StarDamage => 280;
         protected override int StarUseTime => 50;
-        protected override int StarProjectile => ModContent.ProjectileType<PulsarProjectile>();
+        protected override int StarProjectile => ModContent.ProjectileType<PulsarProyectil>();
         protected override string IdentityColor => "8CB9FF";
         protected override string StarIdentity =>
             "Púlsar — el faro cósmico: dos haces polares girando a 1 rev/s";
@@ -136,11 +136,11 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// EL BASTÓN DE LA ENANA BLANCA — el rescoldo cristalino: pequeña,
     /// densa, blanco-azul, robando masa a quien se le acerca.
     /// </summary>
-    public class WhiteDwarfStaff : RealStarStaffBase
+    public class BastonDeEnanaBlanca : BastonDeEstrellaRealBase
     {
         protected override int StarDamage => 180;
         protected override int StarUseTime => 50;
-        protected override int StarProjectile => ModContent.ProjectileType<WhiteDwarfProjectile>();
+        protected override int StarProjectile => ModContent.ProjectileType<EnanaBlancaProyectil>();
         protected override string IdentityColor => "D2E6FF";
         protected override string StarIdentity =>
             "Enana blanca — el rescoldo cristalino de un sol extinto";
@@ -153,11 +153,11 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// EL BASTÓN DE LA ESTRELLA MUERTA — la enana negra: un núcleo oscuro
     /// que apaga la luz a su alrededor y deshace el mundo por entropía.
     /// </summary>
-    public class DeadStarStaff : RealStarStaffBase
+    public class BastonDeEstrellaMuerta : BastonDeEstrellaRealBase
     {
         protected override int StarDamage => 200;
         protected override int StarUseTime => 60;
-        protected override int StarProjectile => ModContent.ProjectileType<DeadStarProjectile>();
+        protected override int StarProjectile => ModContent.ProjectileType<EstrellaMuertaProyectil>();
         protected override string IdentityColor => "96787C";
         protected override string StarIdentity =>
             "Estrella muerta — la enana negra: un sol que agotó hasta su último fotón";
@@ -170,11 +170,11 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// EL BASTÓN DE LA SUPERGIGANTE ROJA — el coloso hinchado que late a
     /// 0.2 Hz y muere como mueren las masivas: colapso → nova ×1.8.
     /// </summary>
-    public class RedSupergiantStaff : RealStarStaffBase
+    public class BastonDeSupergiganteRoja : BastonDeEstrellaRealBase
     {
         protected override int StarDamage => 260;
         protected override int StarUseTime => 60;
-        protected override int StarProjectile => ModContent.ProjectileType<RedSupergiantProjectile>();
+        protected override int StarProjectile => ModContent.ProjectileType<SupergiganteRojaProyectil>();
         protected override string IdentityColor => "FF9A50";
         protected override string StarIdentity =>
             "Supergigante roja — el coloso frío: celdas de convección y atmósfera 3×";
@@ -187,11 +187,11 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// EL BASTÓN DEL MAGNETAR — la estrella de neutrones EXTREMA: el campo
     /// magnético más violento del universo, en violeta.
     /// </summary>
-    public class MagnetarStaff : RealStarStaffBase
+    public class BastonDeMagnetar : BastonDeEstrellaRealBase
     {
         protected override int StarDamage => 320;
         protected override int StarUseTime => 55;
-        protected override int StarProjectile => ModContent.ProjectileType<MagnetarProjectile>();
+        protected override int StarProjectile => ModContent.ProjectileType<MagnetarProyectil>();
         protected override string IdentityColor => "C9A0F5";
         protected override string StarIdentity =>
             "Magnetar — la estrella de neutrones extrema: campo magnético violento";

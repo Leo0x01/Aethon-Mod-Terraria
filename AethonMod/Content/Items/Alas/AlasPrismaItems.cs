@@ -16,7 +16,7 @@ namespace AethonMod.Content.Items.Alas
     /// (viven en AlasNuevasV6560.cs): Solares · Vacío · Eclipse · Juicio
     /// · Corolas del Alba.
     ///
-    /// EL SISTEMA ES EL MISMO (AlasAuroraLib — el abanico de plumas
+    /// EL SISTEMA ES EL MISMO (LibreriaDeAlasAurora — el abanico de plumas
     /// VECTORIALES con la onda de aleteo en cadena, el color por
     /// vértice, el ruido que fluye, el desgarre de punta y la física
     /// inyectada SIN sprite); lo que cambia es EL ALMA: cada ala declara
@@ -45,13 +45,13 @@ namespace AethonMod.Content.Items.Alas
 
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            AlasAuroraPlayer mp = player.GetModPlayer<AlasAuroraPlayer>();
+            JugadorDeAlasAurora mp = player.GetModPlayer<JugadorDeAlasAurora>();
             mp.Equipada = true;
             mp.OcultarVisual = hideVisual;
             mp.AlaEstilo = Estilo;
             // v6.118 — EL CINTURÓN DEL ARNÉS (la letra: «a todas las alas
             // del mod tienes que darle inmunidad a las caidas»): la
-            // inmunidad vive en AlasAuroraPlayer.PostUpdateEquips (el punto
+            // inmunidad vive en JugadorDeAlasAurora.PostUpdateEquips (el punto
             // central que cubre las CINCO por la base común) — y AQUÍ se
             // refuerza en el propio tick del accesorio (el patrón exacto
             // de vanilla con sus huecos): la caída no castiga a quien
@@ -61,7 +61,7 @@ namespace AethonMod.Content.Items.Alas
 
         public override void UpdateVanity(Player player)
         {
-            AlasAuroraPlayer mp = player.GetModPlayer<AlasAuroraPlayer>();
+            JugadorDeAlasAurora mp = player.GetModPlayer<JugadorDeAlasAurora>();
             mp.Vanidad = true;
             if (mp.AlaEstilo == 0)
                 mp.AlaEstilo = Estilo;

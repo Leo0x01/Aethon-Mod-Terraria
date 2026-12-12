@@ -5,7 +5,7 @@ using Terraria;
 using Terraria.Graphics.CameraModifiers;
 using Terraria.ID;
 using Terraria.ModLoader;
-using AethonMod.Content.Particles;
+using AethonMod.Content.SistemaDeParticulas;
 
 namespace AethonMod.Content.VFX
 {
@@ -21,7 +21,7 @@ namespace AethonMod.Content.VFX
     ///     tiembla por <see cref="SacudidaTrauma"/>, un modificador REAL del
     ///     motor: Terraria.Graphics.CameraModifiers.ICameraModifier).
     ///   · <see cref="Flash"/> — el FLASH: la CRUZ de 8 rayos de
-    ///     <see cref="ParticlePresets.DestelloFinal"/> estallando EN EL
+    ///     <see cref="PreajustesDeParticulas.DestelloFinal"/> estallando EN EL
     ///     MUNDO (v6.50.28: el velo circular de la interfaz murió).
     ///   · <see cref="Vineta"/> — la VIÑETA (el túnel que se cierra sobre
     ///     el jugador: 10 plumones de SoftGlow NEGRO en anillo).
@@ -87,7 +87,7 @@ namespace AethonMod.Content.VFX
         }
 
         /// <summary>UNA ONDA EXPANSIVA de la capa de interfaz.</summary>
-        private struct OndaSlot
+        private struct OndaRanura
         {
             public bool Activo;
             public Vector2 CentroMundo;
@@ -118,7 +118,7 @@ namespace AethonMod.Content.VFX
         private static VinetaSlot _vineta;
 
         /// <summary>Máx 6 ondas simultáneas.</summary>
-        private static readonly OndaSlot[] _ondas = new OndaSlot[6];
+        private static readonly OndaRanura[] _ondas = new OndaRanura[6];
 
         /// <summary>
         /// ¿Se cerró el lote de la interfaz en ESTE frame? La ponen los
@@ -257,7 +257,7 @@ namespace AethonMod.Content.VFX
         /// «un círculo grande y liso».
         ///
         /// AHORA: Flash ES LA CRUZ DE 8 RAYOS — delega en
-        /// <see cref="ParticlePresets.DestelloFinal"/> (la del Sol y del
+        /// <see cref="PreajustesDeParticulas.DestelloFinal"/> (la del Sol y del
         /// Agujero Negro desde v6.50.27): UN DESTELLO DE VERDAD, rayos
         /// que se disuelven a TRANSPARENTE + corazón cegador que muere
         /// antes. La envergadura escala con <paramref name="intensidad"/>
@@ -276,12 +276,12 @@ namespace AethonMod.Content.VFX
 
             // LA CRUZ ESTALLA EN EL MUNDO — no hay velo, no hay disco, no
             // hay capa de UI: los rayos con su degradado a transparente
-            // SON el destello (los dibuja ParticleManager, aditivo,
+            // SON el destello (los dibuja AdministradorDeParticulas, aditivo,
             // AboveTiles — DEBAJO de la interfaz, como todo el mundo).
             Vector2 centro = centroMundo ?? (Main.LocalPlayer?.Center ?? Vector2.Zero);
             float envergadura = 160f + 260f * MathHelper.Clamp(intensidad, 0f, 1f);
             int ticks = Math.Max(8, (int)(MathHelper.Clamp(duracionSeg, 0.05f, 8f) * 60f));
-            ParticlePresets.DestelloFinal(centro, envergadura,
+            PreajustesDeParticulas.DestelloFinal(centro, envergadura,
                 Color.Lerp(color, Color.White, 0.65f), color, ticks);
         }
 
@@ -378,7 +378,7 @@ namespace AethonMod.Content.VFX
                 }
             }
 
-            _ondas[slot] = new OndaSlot
+            _ondas[slot] = new OndaRanura
             {
                 Activo = true,
                 CentroMundo = centroMundo,
@@ -395,7 +395,7 @@ namespace AethonMod.Content.VFX
         //  AUD-A): los CUATRO gestos (sacudir + flash + viñeta + onda)
         //  calibrados juntos en UNA llamada — el golpe que YA se lee como
         //  golpe sin que cada arma escriba sus 4 líneas a mano (el
-        //  patrón manual vivía en SupernovaProjectile: aquí, en un botón).
+        //  patrón manual vivía en SupernovaProyectil: aquí, en un botón).
         // ==================================================================
 
         /// <summary>
@@ -413,7 +413,7 @@ namespace AethonMod.Content.VFX
         /// CINEMATOGRÁFICA de la casa — el golpe de pantalla del
         /// ACONTECIMIENTO (una caída de dragón, un rayo primordial). La
         /// RECETA DEL DISPARO (el juice del golpe de un arma: sacudida +
-        /// flash local + luz + hitstop) vive en ImpactoLib.Golpe/GolpeDeCine.
+        /// flash local + luz + hitstop) vive en LibreriaDeImpactos.Golpe/GolpeDeCine.
         /// Ya NO compiten: ambas salen por el MISMO motor de sacudida
         /// (Sacudir/SacudidaTrauma de esta librería, el dueño del pipeline).
         /// </summary>
@@ -476,7 +476,7 @@ namespace AethonMod.Content.VFX
             // LA PUERTA DE CALIDAD de la casa: la onda es brillo de
             // pantalla apilado — familia Bloom. (La puerta cachea su
             // chequeo por frame: coste cero en el caso común.)
-            if (!VFXCore.CalidadPermitida(VFXCore.CalidadFX.Bloom)) return;
+            if (!VFXCore.CalidadPermitida(VFXCore.CalidadDeVFX.Bloom)) return;
 
             // Auto-entierro de las caducadas + ¿queda algo vivo?
             bool hay = false;
@@ -513,7 +513,7 @@ namespace AethonMod.Content.VFX
 
                 for (int i = 0; i < _ondas.Length; i++)
                 {
-                    ref OndaSlot o = ref _ondas[i];
+                    ref OndaRanura o = ref _ondas[i];
                     if (!o.Activo) continue;
 
                     double t = (Main.GameUpdateCount - o.FrameInicio) / 60.0;
@@ -571,7 +571,7 @@ namespace AethonMod.Content.VFX
         /// completa → dos SoftGlow → UN NovaBurst de 0.34× diagonal — un
         /// degradado radial SIEMPRE se lee como círculo, y ENCIMA tapaba
         /// la cruz que vivía debajo en el mundo): <see cref="Flash"/> es
-        /// ahora la cruz de <see cref="ParticlePresets.DestelloFinal"/>.
+        /// ahora la cruz de <see cref="PreajustesDeParticulas.DestelloFinal"/>.
         /// La viñeta pasa por la puerta de calidad (familia PostProceso:
         /// oscurecer la pantalla ES post-proceso).
         /// </summary>
@@ -583,7 +583,7 @@ namespace AethonMod.Content.VFX
             {
                 if ((Main.GameUpdateCount - _vineta.FrameInicio) / (60.0 * _vineta.DuracionSeg) >= 1.0)
                     _vineta.Activo = false;
-                else hayVineta = VFXCore.CalidadPermitida(VFXCore.CalidadFX.PostProceso);
+                else hayVineta = VFXCore.CalidadPermitida(VFXCore.CalidadDeVFX.PostProceso);
             }
             if (!hayVineta) return;
 

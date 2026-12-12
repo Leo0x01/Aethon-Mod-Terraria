@@ -47,7 +47,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item9;
-            Item.shoot = ModContent.ProjectileType<PulsoPulsarProjectile>();
+            Item.shoot = ModContent.ProjectileType<PulsoPulsarProyectil>();
             Item.shootSpeed = 14f;
         }
 
@@ -62,7 +62,7 @@ namespace AethonMod.Content.Weapons.Cosmic
                 {
                     Projectile p = Main.projectile[i];
                     if (p != null && p.active &&
-                        p.type == ModContent.ProjectileType<MetronomoPulsarHalo>() &&
+                        p.type == ModContent.ProjectileType<AureolaMetronomoPulsar>() &&
                         p.owner == player.whoAmI)
                     { vivo = true; break; }
                 }
@@ -70,7 +70,7 @@ namespace AethonMod.Content.Weapons.Cosmic
                 {
                     int halo = Projectile.NewProjectile(player.GetSource_FromThis(),
                         player.Center - Vector2.UnitY * 66f, Vector2.Zero,
-                        ModContent.ProjectileType<MetronomoPulsarHalo>(),
+                        ModContent.ProjectileType<AureolaMetronomoPulsar>(),
                         Item.damage, 0f, player.whoAmI);
                     if (halo >= 0)
                         Main.projectile[halo].timeLeft = 60;
@@ -82,9 +82,9 @@ namespace AethonMod.Content.Weapons.Cosmic
             Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
             // === LA LECTURA DEL COMPÁS (el reloj del juego, jamás el del render). ===
-            int dist = MetronomoPulsarHalo.DistAlTic;
-            bool perfecta = dist <= MetronomoPulsarHalo.VentanaPerfecta;
-            bool buena = dist <= MetronomoPulsarHalo.VentanaBuena;
+            int dist = AureolaMetronomoPulsar.DistAlTic;
+            bool perfecta = dist <= AureolaMetronomoPulsar.VentanaPerfecta;
+            bool buena = dist <= AureolaMetronomoPulsar.VentanaBuena;
 
             Vector2 dir = velocity.SafeNormalize(Vector2.UnitX);
 
@@ -105,7 +105,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             }
 
             // El combo se entera (el faro espera a sus 8 aciertos).
-            MetronomoPulsarHalo.NotificarAcierto(player, perfecta || buena, perfecta);
+            AureolaMetronomoPulsar.NotificarAcierto(player, perfecta || buena, perfecta);
             return false;
         }
 
@@ -150,7 +150,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item13;
-            Item.shoot = ModContent.ProjectileType<VelaSolarProjectile>();
+            Item.shoot = ModContent.ProjectileType<VelaSolarProyectil>();
             Item.shootSpeed = 11f;
         }
 
@@ -165,14 +165,14 @@ namespace AethonMod.Content.Weapons.Cosmic
                 {
                     Projectile p = Main.projectile[i];
                     if (p != null && p.active &&
-                        p.type == ModContent.ProjectileType<VelaSolarProjectile>() &&
+                        p.type == ModContent.ProjectileType<VelaSolarProyectil>() &&
                         p.owner == player.whoAmI)
                     { viva = true; break; }
                 }
                 if (!viva)
                     Projectile.NewProjectile(player.GetSource_FromThis(),
                         player.Center - Vector2.UnitY * 58f, Vector2.Zero,
-                        ModContent.ProjectileType<VelaSolarProjectile>(),
+                        ModContent.ProjectileType<VelaSolarProyectil>(),
                         Item.damage, 0f, player.whoAmI);
             }
         }
@@ -226,7 +226,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item71;
-            Item.shoot = ModContent.ProjectileType<TajoGuadanaProjectile>();
+            Item.shoot = ModContent.ProjectileType<TajoGuadanaProyectil>();
             Item.shootSpeed = 12f;
         }
 
@@ -235,7 +235,7 @@ namespace AethonMod.Content.Weapons.Cosmic
         // v6.50.3 — FIX (doble aplicación del Hambre): el hook de
         // ModifyWeaponDamage YA alimenta el parámetro `damage` de Shoot a
         // través del pipeline de tML (GetWeaponDamage → ItemLoader.Shoot —
-        // el mismo flujo en el que confía GrimoireEternal). Con el bono AQUÍ
+        // el mismo flujo en el que confía GrimorioEterno). Con el bono AQUÍ
         // y la suma manual en Shoot, el tajo y la fisura salían con
         // base+2×hambre (y el tope de la fisura, Projectile.damage×2,
         // quedaba inflado). El Hambre pertenece SOLO AL TAJO (el diseño:
@@ -245,7 +245,7 @@ namespace AethonMod.Content.Weapons.Cosmic
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source,
             Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            ApuestasPlayer ap = player.GetModPlayer<ApuestasPlayer>();
+            JugadorDeApuestas ap = player.GetModPlayer<JugadorDeApuestas>();
             int hambre = ap.HambreGuadana;
             ap.HambreGuadana = 0;   // el tajo SE COME el hambre acumulado
 
@@ -260,7 +260,7 @@ namespace AethonMod.Content.Weapons.Cosmic
 
                 int dmg = damage + hambre;
                 Projectile.NewProjectile(source, mira, Vector2.Zero,
-                    ModContent.ProjectileType<FisuraDesgarroProjectile>(),
+                    ModContent.ProjectileType<FisuraDesgarroProyectil>(),
                     dmg, 0f, player.whoAmI);
             }
             else
@@ -313,7 +313,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item1;
-            Item.shoot = ModContent.ProjectileType<EmbestidaNovaProjectile>();
+            Item.shoot = ModContent.ProjectileType<EmbestidaNovaProyectil>();
             Item.shootSpeed = 8f;
         }
 
@@ -321,11 +321,11 @@ namespace AethonMod.Content.Weapons.Cosmic
 
         public override bool CanUseItem(Player player)
         {
-            ApuestasPlayer ap = player.GetModPlayer<ApuestasPlayer>();
+            JugadorDeApuestas ap = player.GetModPlayer<JugadorDeApuestas>();
             // v6.50.2 — FIX (égida 2c, coherencia con el desync del stun): este
             // gate queda COHERENTE con la nueva vida del testigo: tras un
             // parry EXITOSO FreeDodge marca (ai[0]=1 + netUpdate) y tumba al
-            // GuardiaNovaProjectile → el testigo nunca aturde → Aturdido
+            // GuardiaNovaProyectil → el testigo nunca aturde → Aturdido
             // queda a 0 en TODAS las copias y este gate NO bloquea en falso.
             // El Aturdido>0 (bloqueo de ambos clics) y el EnfriamientoGuardia
             // (que el testigo ahora también pone al fallar) solo cortan tras
@@ -342,15 +342,15 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 // === ALZAR LA GUARDIA: el círculo rúnico + el anillo de
                 //     enfriamiento que lo anuncia. ===
-                ApuestasPlayer ap = player.GetModPlayer<ApuestasPlayer>();
-                ap.GuardiaTicks = GuardiaNovaProjectile.GuardiaTotal;
+                JugadorDeApuestas ap = player.GetModPlayer<JugadorDeApuestas>();
+                ap.GuardiaTicks = GuardiaNovaProyectil.GuardiaTotal;
                 ap.ParryHecho = false;
 
                 Projectile.NewProjectile(source, player.Center, Vector2.Zero,
-                    ModContent.ProjectileType<GuardiaNovaProjectile>(),
+                    ModContent.ProjectileType<GuardiaNovaProyectil>(),
                     damage, 0f, player.whoAmI);
                 Projectile.NewProjectile(source, player.Center, Vector2.Zero,
-                    ModContent.ProjectileType<AnilloEnfriamientoProjectile>(),
+                    ModContent.ProjectileType<AnilloEnfriamientoProyectil>(),
                     damage, 0f, player.whoAmI);
 
                 // v6.50.2 — FIX (host mudo al alzar la guardia): Shoot corre
@@ -408,7 +408,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item9;
-            Item.shoot = ModContent.ProjectileType<PulsoEcoProjectile>();
+            Item.shoot = ModContent.ProjectileType<PulsoEcoProyectil>();
             Item.shootSpeed = 12f;
         }
 
@@ -417,7 +417,7 @@ namespace AethonMod.Content.Weapons.Cosmic
         public override bool CanUseItem(Player player)
         {
             if (player.altFunctionUse == 2)
-                return player.GetModPlayer<ApuestasPlayer>().ResonanciaCooldown <= 0;
+                return player.GetModPlayer<JugadorDeApuestas>().ResonanciaCooldown <= 0;
             return true;
         }
 
@@ -427,7 +427,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             if (player.altFunctionUse == 2)
             {
                 // === LA RESONANCIA: el coro dispara a la vez. ===
-                ApuestasPlayer ap = player.GetModPlayer<ApuestasPlayer>();
+                JugadorDeApuestas ap = player.GetModPlayer<JugadorDeApuestas>();
                 ap.ResonanciaCooldown = 300;
 
                 int coro = 0;
@@ -435,7 +435,7 @@ namespace AethonMod.Content.Weapons.Cosmic
                 {
                     Projectile p = Main.projectile[i];
                     if (p != null && p.active &&
-                        p.type == ModContent.ProjectileType<PulsoEcoProjectile>() &&
+                        p.type == ModContent.ProjectileType<PulsoEcoProyectil>() &&
                         p.owner == player.whoAmI && p.ai[1] > 0f)
                     {
                         p.ai[1] = -1f;
@@ -450,7 +450,7 @@ namespace AethonMod.Content.Weapons.Cosmic
                 {
                     SoundEngine.PlaySound(SoundID.Item72 with { Volume = 0.5f, Pitch = 0.5f },
                         player.Center);
-                    PulsoLib.EmpujarPantalla(new Color(150, 210, 255), 0.25f, 10);
+                    LibreriaDePulsos.EmpujarPantalla(new Color(150, 210, 255), 0.25f, 10);
                     if (coro > 0)
                         // v6.50.3 — strings→hjson (hallazgo V-3)
                         Main.NewText(Language.GetTextValue("Mods.AethonMod.Armas.ResonanciaEcos", coro),
@@ -472,7 +472,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     }
 
     /// <summary>
-    /// VerboPrimordialStaff — v6.42 — EL VERBO PRIMORDIAL.
+    /// BastonDeVerboPrimordial — v6.42 — EL VERBO PRIMORDIAL.
     ///
     /// LA PALABRA QUE PRONUNCIÓ LA PRIMERA LUZ — el arma que habla con
     /// TODAS las bibliotecas de la casa, una por movimiento, como una
@@ -493,7 +493,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     ///
     /// ARMA DE PRUEBAS — sin coste de maná.
     /// </summary>
-    public class VerboPrimordialStaff : ModItem
+    public class BastonDeVerboPrimordial : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -511,7 +511,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 10, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item8;
-            Item.shoot = ModContent.ProjectileType<VerboPrimordialProjectile>();
+            Item.shoot = ModContent.ProjectileType<VerboPrimordialProyectil>();
             Item.shootSpeed = 6f;
         }
 
@@ -522,7 +522,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Vector2 spawn = position + velocity.SafeNormalize(Vector2.Zero) * 32f;
             Projectile.NewProjectile(source, spawn, velocity, type, damage, knockback,
                 player.whoAmI);
-            AudioLib.Sonar(AudioLib.Familia.Cosmica, "apertura", spawn, 1f, 0f);
+            LibreriaDeAudio.Sonar(LibreriaDeAudio.Familia.Cosmica, "apertura", spawn, 1f, 0f);
             return false;
         }
 

@@ -4,8 +4,8 @@
     //  comportamiento). Aquí viven ParticulasAura y AuraPerfil con sus
     //  fábricas (OleadaGrimorio · Las Formas Ascendidas · HaloArcoiris ·
     //  BrasaDelEclipse · HambreDelGrimorio) — mudadas INTACTAS byte a
-    //  byte de AuraLib.cs por tools/parte_archivos_v6177.py. El MOTOR
-    //  (Actualizar, emisores) vive en AuraLib.cs; los DIBUJOS en
+    //  byte de LibreriaDeAuras.cs por tools/parte_archivos_v6177.py. El MOTOR
+    //  (Actualizar, emisores) vive en LibreriaDeAuras.cs; los DIBUJOS en
     //  AuraLibDibujo.cs.
     // =====================================================================
 using System;

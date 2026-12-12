@@ -41,7 +41,7 @@ namespace AethonMod.Content.Projectiles.Investigaciones
     // ======================================================================
     public class FaroDelEclipseHaz : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         // === LA LÍNEA DE TIEMPO (60 t = 1 s) ===
         private const int Vuelo = 26;          // el disco vuela…
@@ -124,7 +124,7 @@ namespace AethonMod.Content.Projectiles.Investigaciones
             {
                 // EL CIERRE: implosión + destello final
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.4f), Projectile.Center);
-                SombrasLib.PurgaVisualMuerte(Projectile.Center, 160f);
+                LibreriaDeSombras.PurgaVisualMuerte(Projectile.Center, 160f);
                 Projectile.Kill();
                 return;
             }
@@ -328,13 +328,13 @@ namespace AethonMod.Content.Projectiles.Investigaciones
                                       MathHelper.Clamp(f * 3f, 0f, 1f));
                         }
                         Efectos.Cintas.FilamentoEnLote(pts, 66f, Corona * 0.45f, Corona * 0.25f,
-                            0.26f * inten, StormTaper.Center, 0, 0, true, false, false);
+                            0.26f * inten, AfiladoDeTormenta.Center, 0, 0, true, false, false);
                         Efectos.Cintas.FilamentoEnLote(pts, 34f, Corona, Corona * 0.6f,
-                            0.5f * inten, StormTaper.Center, 0, 0, true, false, false);
+                            0.5f * inten, AfiladoDeTormenta.Center, 0, 0, true, false, false);
                         Efectos.Cintas.FilamentoEnLote(pts, 18f, CoronaViva, Corona,
-                            0.8f * inten, StormTaper.Center, 0, 0, true, false, false);
+                            0.8f * inten, AfiladoDeTormenta.Center, 0, 0, true, false, false);
                         Efectos.Cintas.FilamentoEnLote(pts, 7f, Nucleo, CoronaViva,
-                            inten, StormTaper.Center, 0, 0, true, false, false);
+                            inten, AfiladoDeTormenta.Center, 0, 0, true, false, false);
                     }
 
                     // (3c) EL CHOQUE DE PUNTA: cuando el barrido pega contra

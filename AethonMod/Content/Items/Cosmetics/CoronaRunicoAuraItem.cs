@@ -12,9 +12,9 @@ namespace AethonMod.Content.Items.Cosmetics
     //  clase: ahora es un cosmético digno de un dios) y LA BRASA.
     // ======================================================================
     /// <summary>
-    /// FormaAscendidaItem — v6.48 — LA FORMA ASCENDIDA (el drop prometido).
+    /// FormaAscendida — v6.48 — LA FORMA ASCENDIDA (el drop prometido).
     ///
-    /// El TODO que AethonBoss cargaba desde v5 ("drop de Forma Ascendida
+    /// El TODO que AethonRecuerdo cargaba desde v5 ("drop de Forma Ascendida
     /// (cosmetico)") POR FIN cumplido: cuando la Luz Primordial te
     /// reconoce como un par y se apaga, deja caer su propia forma — el
     /// aura dorada-violeta de la luz primordial respirando alrededor
@@ -22,7 +22,7 @@ namespace AethonMod.Content.Items.Cosmetics
     /// PORTADOR aditivo). Cosmético puro: la corona del que ya no
     /// necesita invocarla.
     /// </summary>
-    public class FormaAscendidaItem : ModItem
+    public class FormaAscendida : ModItem
     {
         public override void SetDefaults()
         {
@@ -42,14 +42,14 @@ namespace AethonMod.Content.Items.Cosmetics
             // MISMO tick. El patrón es el de vanilla: empressBrooch se
             // enciende igual. (En la .48 la única detección vivía en
             // PostUpdate: tarde por un hook — el vuelo jamás corrió.)
-            player.GetModPlayer<global::AethonMod.Content.Players.CosmeticPlayer>().FormaAscendida = true;
+            player.GetModPlayer<global::AethonMod.Content.Players.JugadorCosmetico>().FormaAscendida = true;
         }
 
         public override void UpdateVanity(Player player)
         {
             // Lo mismo en el hueco de VANIDAD: un cosmético es un
             // cosmético viva donde lo pongas.
-            player.GetModPlayer<global::AethonMod.Content.Players.CosmeticPlayer>().FormaAscendida = true;
+            player.GetModPlayer<global::AethonMod.Content.Players.JugadorCosmetico>().FormaAscendida = true;
         }
 
         public override bool CanEquipAccessory(Player player, int slot, bool modded)
@@ -59,7 +59,7 @@ namespace AethonMod.Content.Items.Cosmetics
     }
 
     /// <summary>
-    /// BrasaDelEclipseItem — v6.50.23 — LA BRASA DEL ECLIPSE.
+    /// BrasaDelEclipse — v6.50.23 — LA BRASA DEL ECLIPSE.
     ///
     /// EL CUARTO TIPO DE AURA (la petición con nombre y apellidos: «crea
     /// un nuevo accesorio con algún tipo nuevo de aura usando luz, bruma,
@@ -77,7 +77,7 @@ namespace AethonMod.Content.Items.Cosmetics
     /// (heat-haze). Las brasas (chispas) escapan del humo y la luz de
     /// mundo late cálida. Cosmético puro, como sus dos hermanas.
     /// </summary>
-    public class BrasaDelEclipseItem : ModItem
+    public class BrasaDelEclipse : ModItem
     {
         public override void SetDefaults()
         {
@@ -92,12 +92,12 @@ namespace AethonMod.Content.Items.Cosmetics
         {
             // v6.50.49 — LA BANDERA EN VIVO (el fix del vuelo, como la
             // Forma Ascendida: UpdateEquips la ve, el aura la viste).
-            player.GetModPlayer<global::AethonMod.Content.Players.CosmeticPlayer>().BrasaDelEclipse = true;
+            player.GetModPlayer<global::AethonMod.Content.Players.JugadorCosmetico>().BrasaDelEclipse = true;
         }
 
         public override void UpdateVanity(Player player)
         {
-            player.GetModPlayer<global::AethonMod.Content.Players.CosmeticPlayer>().BrasaDelEclipse = true;
+            player.GetModPlayer<global::AethonMod.Content.Players.JugadorCosmetico>().BrasaDelEclipse = true;
         }
 
         public override bool CanEquipAccessory(Player player, int slot, bool modded)

@@ -66,7 +66,7 @@ namespace AethonMod.Content.Systems
     //     rareza + UN stat por clase + EL ALMA ÚNICA si era especial).
     //
     //  EL FESTÍN DEL PORTADOR (la otra letra de la .51.11): las
-    //  esencias que EL JUGADOR se come (ItemCorrupto.UseItem) suben SU
+    //  esencias que EL JUGADOR se come (ObjetoCorrupto.UseItem) suben SU
     //  propio ataque (+0,1 % por esencia, tope +100 % con 1000 — al
     //  tope, cada esencia se vuelve 1 MONEDA DE ORO). Lo que el LIBRO
     //  come NO cuenta para ese daño: SOLO despierta (MigrarViejoPoder
@@ -91,9 +91,9 @@ namespace AethonMod.Content.Systems
                 if (Main.netMode == NetmodeID.MultiplayerClient) return;
                 if ((Main.GameUpdateCount % (ulong)PULSO_DEVORAR) != 0ul) return;
 
-                int eterno = ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>();
+                int eterno = ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>();
                 int tipoEsencia = ModContent.ItemType
-                    <global::AethonMod.Content.Items.Altar.ItemCorrupto>();
+                    <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>();
                 int tipoLibro = ModContent.ItemType
                     <global::AethonMod.Content.Items.Altar.LibroCorrupto>();
 
@@ -174,7 +174,7 @@ namespace AethonMod.Content.Systems
                 //  grimorio, asi que quita ese requisito de ofrendas en el
                 //  despertar»): el crédito del 30 % y los puntos de
                 //  ofrenda se extinguieron con la v6.86 — el altar hoy
-                //  corrompe armas (AltarOfrendasUI) y ya no paga NINGUNA
+                //  corrompe armas (IUAltarDeOfrendas) y ya no paga NINGUNA
                 //  parte de esta mesa. Las esencias se comen solas.
                 // ============================================================
 
@@ -211,10 +211,10 @@ namespace AethonMod.Content.Systems
                         alma.LibroCorruptoConsumido = true;
                         // v6.91 — EL CONTADOR INDIVIDUAL DEL JUGADOR (la
                         //     letra: «esto es algo individual por jugador»):
-                        //     el USO se marca en SU CazaJefesPlayer — con
+                        //     el USO se marca en SU JugadorCazaJefes — con
                         //     esto (y su grimorio al 20) los libros dejan
                         //     de salir para él.
-                        var cazadorDelBocado = p.GetModPlayer<Players.CazaJefesPlayer>();
+                        var cazadorDelBocado = p.GetModPlayer<Players.JugadorCazaJefes>();
                         if (cazadorDelBocado != null) cazadorDelBocado.LibroUsado = true;
                         drop.TurnToAir();
                         SincronizarDrop(d);
@@ -535,7 +535,7 @@ namespace AethonMod.Content.Systems
             try
             {
                 if (p == null) return null;
-                int tipoGrimorio = ModContent.ItemType<Weapons.GrimoireEternal>();
+                int tipoGrimorio = ModContent.ItemType<Weapons.GrimorioEterno>();
                 for (int k = 0; k < 58; k++)
                 {
                     Item it = p.inventory[k];
@@ -666,7 +666,7 @@ namespace AethonMod.Content.Systems
         //  animacion de devorar, es la misma animacion que usa con los
         //  jefes»): cada bocado de LA MESA DEL SUELO dispara EL FESTÍN
         //  CHICO — el tentáculo del FauceDevorador a escala de plato
-        //  (BocadoDelSueloProjectile: sale del portador, envuelve al
+        //  (BocadoDelSueloProyectil: sale del portador, envuelve al
         //  plato, se lo lleva por dentro y disipa). PURA PANTALLA: el
         //  consumo ya ocurrió — esto es el teatro.
         // ================================================================
@@ -682,7 +682,7 @@ namespace AethonMod.Content.Systems
                 int pr = Projectile.NewProjectile(p.GetSource_Misc("MesaDelEterno"),
                     drop.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Sombras.BocadoDelSueloProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Sombras.BocadoDelSueloProyectil>(),
                     0, 0f, p.whoAmI, idx, estilo);
                 if (pr >= 0)
                 {
@@ -712,10 +712,10 @@ namespace AethonMod.Content.Systems
             try
             {
                 if (p == null || !p.active) return;
-                var sp = p.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>();
+                var sp = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>();
                 if (sp == null) return;
 
-                int eterno = ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>();
+                int eterno = ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>();
                 for (int k = 0; k < 58; k++)
                 {
                     Item it = p.inventory[k];
@@ -727,7 +727,7 @@ namespace AethonMod.Content.Systems
 
                     int viejo = alma.DevoracionPoder;
                     int cabe = System.Math.Max(0,
-                        global::AethonMod.Content.Players.ShardPlayer.EsenciasTope -
+                        global::AethonMod.Content.Players.JugadorDeFragmentos.EsenciasTope -
                         sp.EsenciasConsumidas);
                     int pasa = System.Math.Min(viejo, cabe);
                     sp.EsenciasConsumidas += pasa;
@@ -916,7 +916,7 @@ namespace AethonMod.Content.Systems
                     try
                     {
                         var fe = p.GetModPlayer
-                            <global::AethonMod.Content.Players.FormaEternaPlayer>();
+                            <global::AethonMod.Content.Players.JugadorDeFormaEterna>();
                         // ============================================================
                         //  v6.151 — LA ESCALERA EXACTA DE LA LETRA (la
                         //  autopsia: «explota en nivel 112 de despertar, el
@@ -930,7 +930,7 @@ namespace AethonMod.Content.Systems
                         //   · 112-119 → NADA se construye: son los peldaños
                         //     de LOS ANILLOS DE SOLES RÚNICOS (el vestido
                         //     los enciende uno a uno — AnillosSolRunico en
-                        //     FormaEternaPlayer, ya vivo)
+                        //     JugadorDeFormaEterna, ya vivo)
                         //   · 120 → LA 12ª PARTE + LA CONVERSIÓN (el ítem
                         //     nace de la explosión de luz — SOLO al 120)
                         // ============================================================
@@ -1036,16 +1036,16 @@ namespace AethonMod.Content.Systems
                 //  mascota de luz hace su explosion, esa es la explosion
                 //  que quiero para cuando termina la construccion de la
                 //  forma eterna»). LA AUTOPSIA: el velo viejo eran 220
-                //  POLVOS + el AtaqueJefeProjectile (sus brumas y
+                //  POLVOS + el AtaqueDelJefeProyectil (sus brumas y
                 //  destellos con TEXTURAS — las «rayas»). LA CURA: EL
-                //  ESTALLIDO DE LA MASCOTA DE LUZ (MiniEstallidoPet) EN
+                //  ESTALLIDO DE LA MASCOTA DE LUZ (MascotaMiniEstallido) EN
                 //  TAMAÑO DIOS — LA MISMA RECETA 100 % CÓDIGO: los 22
                 //  RAYOS deterministas (línea núcleo blanca + halo
                 //  oro→ámbar→brasa), LA CRUZ ANAMÓRFICA, el NÚCLEO que
                 //  inunda (Bloom), LA ESTRELLA de 8 rayos (DestelloFinal
                 //  — el flare de la casa), LA ONDA expansiva y LAS BOKEH
                 //  — TODO por Quads y librerías de la casa (VFXCore/
-                //  LumenLib/OndaLib), CERO brumas con texturas, cero
+                //  LibreriaDeLumen/LibreriaDeOndas), CERO brumas con texturas, cero
                 //  polvos, cero rayas. La coronación violeta vive en la
                 //  ONDA doble y las bokeh alternadas.
                 // ============================================================
@@ -1053,15 +1053,15 @@ namespace AethonMod.Content.Systems
                 {
                     // LA ONDA DE CHOQUE (el triple latido de la casa —
                     // el mismo Kick de la muerte del dios, TRIPLEDADO)
-                    global::AethonMod.Content.VFX.OndaLib.Kick(20f, 40);
-                    global::AethonMod.Content.VFX.OndaLib.Kick(12f, 26);
+                    global::AethonMod.Content.VFX.LibreriaDeOndas.Kick(20f, 40);
+                    global::AethonMod.Content.VFX.LibreriaDeOndas.Kick(12f, 26);
                     // EL ESTALLIDO DE LA MASCOTA DE LUZ (receta propia,
                     // escala dios — el mismo proyectil de la mascota con
                     // SU semilla y SU dueño: nace, dura y muere SOLO)
                     var estallido = Projectile.NewProjectileDirect(
                         p.GetSource_FromThis(), p.Center, Vector2.Zero,
                         ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Cosmetic.MiniEstallidoPet>(),
+                            <global::AethonMod.Content.Projectiles.Cosmetic.MascotaMiniEstallido>(),
                         0, 0f, p.whoAmI);
                     // LA ESCALA DIOS DE VERDAD v6.155 (la letra: «la
                     // explocion de luz final debe ser al menos 500% mas
@@ -1150,10 +1150,10 @@ namespace AethonMod.Content.Systems
                 string almaUnica = DespertarAlma(alma, drop);
 
                 // v6.93 — LA SUBIDA DEL LIBRO (la letra: «puede aumentar el
-                //     nivel del grimorio»): la exp va AL LIBRO (ShardLevelItem)
+                //     nivel del grimorio»): la exp va AL LIBRO (FragmentoDeNivel)
                 //     — y si no alcanzó para subir, el mínimo de UN NIVEL.
                 var slBocado = grimorio.GetGlobalItem
-                    <global::AethonMod.Content.Globals.ShardLevelItem>();
+                    <global::AethonMod.Content.Globals.FragmentoDeNivel>();
                 if (slBocado != null)
                 {
                     int nivelAntes = slBocado.Level;
@@ -1213,7 +1213,7 @@ namespace AethonMod.Content.Systems
             return it != null && !it.IsAir && it.damage > 0 && !it.accessory &&
                 !it.vanity && it.pick == 0 && it.axe == 0 && it.hammer == 0 &&
                 it.ammo == 0 && it.type !=
-                ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>();
+                ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>();
         }
 
         // ================================================================
@@ -1251,7 +1251,7 @@ namespace AethonMod.Content.Systems
                 // LA EXP AL LIBRO (materiales: sin nivel forzado — la letra
                 //     del mínimo de 1 nivel era para las ARMAS).
                 var slMat = grimorio.GetGlobalItem
-                    <global::AethonMod.Content.Globals.ShardLevelItem>();
+                    <global::AethonMod.Content.Globals.FragmentoDeNivel>();
                 if (slMat != null)
                     slMat.GrantXP(grimorio, (int)System.Math.Min(int.MaxValue, exp));
 
@@ -1371,7 +1371,7 @@ namespace AethonMod.Content.Systems
         /// el grimorio sale del jugador, se pone encima de él y en un mar
         /// de brumas escupe al minigrimorio como mascota… esto también
         /// debe revelar algún texto o algo que el grimorio le diga al
-        /// jugador»): nace el CINE (EscupidizoProjectile — el mar de
+        /// jugador»): nace el CINE (EscupidizoProyectil — el mar de
         /// brumas encima del portador) y la mascota queda ENTREGADA (el
         /// item si no lo tenía, el buff si ya lo tenía).</summary>
         public static void EscupirMascota(Player p)
@@ -1386,7 +1386,7 @@ namespace AethonMod.Content.Systems
                     int pr = Projectile.NewProjectile(p.GetSource_Misc("Despertar"),
                         p.Center, Vector2.Zero,
                         ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Cosmetic.EscupidizoProjectile>(),
+                            <global::AethonMod.Content.Projectiles.Cosmetic.EscupidizoProyectil>(),
                         0, 0f, p.whoAmI);
                     if (pr >= 0)
                         Main.projectile[pr].timeLeft = 300;
@@ -1408,7 +1408,7 @@ namespace AethonMod.Content.Systems
             {
                 if (p == null || !p.active) return;
                 int itemMascota = ModContent.ItemType
-                    <global::AethonMod.Content.Items.Llamados.GrimorioMenorItem>();
+                    <global::AethonMod.Content.Items.Llamados.GrimorioMenor>();
 
                 bool loTenia = false;
                 for (int k = 0; k < 58; k++)
@@ -1421,7 +1421,7 @@ namespace AethonMod.Content.Systems
                     p.QuickSpawnItem(p.GetSource_Misc("Despertar"), itemMascota, 1);
 
                 // Y LA INVOCACIÓN YA (el buff + el engendro canónico).
-                int buff = ModContent.BuffType<global::AethonMod.Content.Buffs.GrimorioMenorBuff>();
+                int buff = ModContent.BuffType<global::AethonMod.Content.Buffs.EstadoGrimorioMenor>();
                 p.AddBuff(buff, 18000);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DespertarGrimorioSistema", exRegistro); }
@@ -1443,7 +1443,7 @@ namespace AethonMod.Content.Systems
                 var caida = ModContent.GetInstance<LaCaidaSistema>();
                 if (caida != null && caida.ElPoderViveAqui()) return true;
 
-                int eterno = ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>();
+                int eterno = ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>();
                 for (int i = 0; i < Main.maxPlayers; i++)
                 {
                     Player p = Main.player[i];

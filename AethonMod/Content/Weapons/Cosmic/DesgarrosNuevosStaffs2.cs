@@ -9,7 +9,7 @@ using AethonMod.Content.Projectiles.Cosmic;
 namespace AethonMod.Content.Weapons.Cosmic
 {
     /// <summary>
-    /// PliegueEspacioStaff — EL PLIEGUE DEL ESPACIO (v6.33).
+    /// BastonDePliegueDelEspacio — EL PLIEGUE DEL ESPACIO (v6.33).
     ///
     /// La referencia del usuario: la APERTURA ESPACIAL — el ojo diagonal
     /// (la doble elipse con cuello), el rim cian y el horizonte ámbar, el
@@ -22,7 +22,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// negro son COMPRIMIDOS (daño ×1.3, knockback 0). La inclinación del
     /// ojo apunta al primer enemigo arrastrado.
     /// </summary>
-    public class PliegueEspacioStaff : ModItem
+    public class BastonDePliegueDelEspacio : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -34,7 +34,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 34; Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<PliegueEspacioProjectile>();
+            Item.shoot = ModContent.ProjectileType<PliegueEspacioProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición: los bastones nuevos no lo requieren)
             Item.rare = ItemRarityID.Quest;
@@ -71,19 +71,19 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<PliegueEspacioProjectile>())
+                    p.type == ModContent.ProjectileType<PliegueEspacioProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// HeridaElectricaStaff — LA HERIDA ELÉCTRICA (v6.33).
+    /// BastonDeHeridaElectrica — LA HERIDA ELÉCTRICA (v6.33).
     ///
     /// La referencia del usuario: el DESGARRO DE REALIDAD ELÉCTRICA — la
     /// grieta lineal dentada cuyo interior lleva ESTÁTICA y scanlines (el
     /// buffer detrás de la realidad), arcos voltaicos corriendo POR DENTRO
-    /// (la nueva StormLib.StormArc), strobe nervioso y chispas zig-zag.
+    /// (la nueva LibreriaDeTormentas.StormArc), strobe nervioso y chispas zig-zag.
     ///
     /// MECÁNICA: abre LA GRIETA desde el jugador HACIA el cursor (como el
     /// Bastón del Desgarro clásico): ~620 px de herida viva 3 s que pica
@@ -91,7 +91,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// vanilla que castiga el movimiento: 4 HP/s quieto, ~16 moviéndose).
     /// La corriente no se corta: SIEMPRE hay arco visible.
     /// </summary>
-    public class HeridaElectricaStaff : ModItem
+    public class BastonDeHeridaElectrica : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -103,7 +103,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 26; Item.useAnimation = 26;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<HeridaElectricaProjectile>();
+            Item.shoot = ModContent.ProjectileType<HeridaElectricaProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // v6.35: SIN MANÁ (petición: los bastones nuevos no lo requieren)
             Item.rare = ItemRarityID.Quest;

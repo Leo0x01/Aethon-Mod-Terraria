@@ -64,7 +64,7 @@ namespace AethonMod.Content.Weapons
             // SOLO GUARDADO: si lo lleva en la mano, la mano manda (y el
             // uso del arma es del jugador).
             if (p.HeldItem != null && !p.HeldItem.IsAir &&
-                p.HeldItem.type == ModContent.ItemType<GrimoireEternal>())
+                p.HeldItem.type == ModContent.ItemType<GrimorioEterno>())
                 return false;
 
             // ¿LLEVA EL ETERNO? (inventario — el libro guardado).
@@ -72,7 +72,7 @@ namespace AethonMod.Content.Weapons
             {
                 Item it = p.inventory[i];
                 if (it != null && !it.IsAir &&
-                    it.type == ModContent.ItemType<GrimoireEternal>())
+                    it.type == ModContent.ItemType<GrimorioEterno>())
                     return true;
             }
             return false;

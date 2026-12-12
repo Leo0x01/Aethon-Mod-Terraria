@@ -427,7 +427,7 @@ namespace AethonMod.Content.VFX
             //  librería de rayos concentrados, investiga si tenemos y
             //  mejórala de ser posible»): la entrada NUEVA de la librería de
             //  haces — UN trazo por puntos arbitrarios dibujado con LA MALLA
-            //  CONTINUA de TajoLib (una tira de triángulos, cero empalmes):
+            //  CONTINUA de LibreriaDeTajos (una tira de triángulos, cero empalmes):
             //  el conducto del Faro del Eclipse. Las capas se EMBEBEN
             //  llamándola varias veces con semiancho decreciente.
             // ==================================================================
@@ -441,7 +441,7 @@ namespace AethonMod.Content.VFX
                 if (pts == null || semiancho == null || pts.Length < 2 || pts.Length > _alfaConducto.Length
                     || semiancho.Length < pts.Length || intensidad <= 0.001f) return;
                 for (int i = 0; i < pts.Length; i++) _alfaConducto[i] = intensidad;
-                TajoLib.Cinta(pts, semiancho, color, _alfaConducto);
+                LibreriaDeTajos.Cinta(pts, semiancho, color, _alfaConducto);
             }
         }
     }

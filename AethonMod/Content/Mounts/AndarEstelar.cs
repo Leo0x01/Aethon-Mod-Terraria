@@ -37,11 +37,11 @@
 //    ser 2 anillos rúnicos solares orbitándola, no pequeños anillos dando
 //    vueltas. Los anillos deben colocarse/orientarse igual que en los
 //    "Soles Rúnicos"»: LOS DOS PRIMEROS AROS del sistema de anillos de
-//    los Soles Rúnicos (SigiloLib.SistemaAnillos, tier 2) orbitando el
+//    los Soles Rúnicos (LibreriaDeSigilos.SistemaAnillos, tier 2) orbitando el
 //    destello.
 //
 //  LA ARQUITECTURA (la casa: un archivo, una familia):
-//   · AndarEstelarMount  — EL CUERPO: EL VUELO DE LA ESCOBA (montura 23
+//   · MonturaAndarEstelar  — EL CUERPO: EL VUELO DE LA ESCOBA (montura 23
 //     del juego, copiada campo por campo del Mount.Initialize real) con
 //     EL DASH DE DOBLE-TAP WASD encima (la carta v6.216).
 //     EL DESTELLO: el mismo dibujo de la mascota (DestelloAethon, el
@@ -49,14 +49,14 @@
 //     queda INVISIBLE y el cuerpo ES LA LUZ. Los DOS ANILLOS rúnicos
 //     solares del sistema de los Soles Rúnicos la orbitan (lo que la
 //     distingue de la mascota).
-//   · AndarEstelarBuff   — EL BUFF DEL JINETE (+10 % a TODO lo que
+//   · EstadoAndarEstelar   — EL BUFF DEL JINETE (+10 % a TODO lo que
 //     ataca: el grimorio del eterno, los minions y cualquier arma
 //     Zenith).
-//   · PresenciaEstelarBuff — EL BUFF DE LA PRESENCIA (los aliados y los
+//   · EstadoPresenciaEstelar — EL BUFF DE LA PRESENCIA (los aliados y los
 //     NPC no hostiles a 62,5 tiles: +10 % de daño).
-//   · AndarEstelarItem   — EL ÍTEM que invoca (la estrellita de 9 puntas
+//   · AndarEstelar   — EL ÍTEM que invoca (la estrellita de 9 puntas
 //     con el lore de la carta).
-//   · AndarEstelarPlayer — EL MODO MONTURA: la cerradura de armas (solo
+//   · JugadorAndarEstelar — EL MODO MONTURA: la cerradura de armas (solo
 //     el grimorio del eterno y las «Zenith»), el +10 % del jinete, EL
 //     JUGADOR QUE DESAPARECE (todas las capas del dibujo del jugador se
 //     esconden al montar) y la Presencia Estelar.
@@ -78,7 +78,7 @@ namespace AethonMod.Content.Mounts
     // ════════════════════════════════════════════════════════════════
     //  EL CUERPO — el destello de luz que vuela como la escoba (23)
     // ════════════════════════════════════════════════════════════════
-    public class AndarEstelarMount : ModMount
+    public class MonturaAndarEstelar : ModMount
     {
         public override string Texture => "AethonMod/Content/Mounts/AndarEstelar_Montura";
 
@@ -134,7 +134,7 @@ namespace AethonMod.Content.Mounts
             //  la concede a las monturas 7, 8, 12, 23, 44 y 49: la
             //  nuestra entra por EL GANCHO de abajo (mismo trato).
             // ════════════════════════════════════════════════════════
-            MountData.buff = ModContent.BuffType<AndarEstelarBuff>();
+            MountData.buff = ModContent.BuffType<EstadoAndarEstelar>();
             MountData.heightBoost = 0;              // la escoba no levanta al jinete
             MountData.fallDamage = 0f;              // la escoba no daña al caer
             MountData.usesHover = true;             // EL VUELO DE LA ESCOBA (sube/baja con el ratón)
@@ -142,7 +142,7 @@ namespace AethonMod.Content.Mounts
             // tras un tiempo esta se desactiva y esta mal, debes darle
             // vuelo infinito». El reloj de vuelo: ENORME (un seguro
             // más; el que de verdad apagaba la montura era el reloj del
-            // BUFF de montura — véase AndarEstelarBuff.Update).
+            // BUFF de montura — véase EstadoAndarEstelar.Update).
             MountData.flightTimeMax = int.MaxValue;  // el reloj de vuelo: ENORME
             MountData.runSpeed = 9f;                // la escoba + el 10 % de la carta v6.216 (abajo, en vivo)
             MountData.dashSpeed = 9f;               // la escoba (¡el SHIFT es de la casa!)
@@ -229,13 +229,13 @@ namespace AethonMod.Content.Mounts
                 else
                 {
                     global::AethonMod.Content.Systems.RegistroSistema.Fallo(
-                        "AndarEstelarMount",
+                        "MonturaAndarEstelar",
                         new System.Exception("DoesHoverIgnoresFatigue no existe en este tML: el vuelo tendrá fatiga"));
                 }
             }
             catch (System.Exception exGancho)
             {
-                global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarMount", exGancho);
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("MonturaAndarEstelar", exGancho);
             }
         }
 
@@ -264,7 +264,7 @@ namespace AethonMod.Content.Mounts
                 //     «desactivaba la montura tras un tiempo» — ese reloj
                 //     no es el que la apagaba. La causa raíz era el buff de
                 //     60 s de Mount.SetMount, que el buff de mod jamás
-                //     renovaba: la cura vive en AndarEstelarBuff.Update.
+                //     renovaba: la cura vive en EstadoAndarEstelar.Update.
                 //     Esto se queda como seguro del vuelo.) ══
                 mountedPlayer.mount._flyTime = int.MaxValue;
                 if (mountedPlayer.mount._fatigue > 0)
@@ -425,9 +425,9 @@ namespace AethonMod.Content.Mounts
 
                     // ══ (6) LOS ANILLOS RÚNICOS SOLARES — v6.217: son LOS
                     //     DOS PRIMEROS aros del sistema de los Soles
-                    //     Rúnicos (SigiloLib.SistemaAnillos, tier 2) que
+                    //     Rúnicos (LibreriaDeSigilos.SistemaAnillos, tier 2) que
                     //     ORBITAN el destello — los dibuja DrawPlayer con el
-                    //     cuerpo (véase AndarEstelarPlayer). Aquí no hay
+                    //     cuerpo (véase JugadorAndarEstelar). Aquí no hay
                     //     nada que animar: el giro vive en el reloj del
                     //     sistema. ══
 
@@ -437,7 +437,7 @@ namespace AethonMod.Content.Mounts
                 }
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarMount", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("MonturaAndarEstelar", exRegistro); }
         }
 
         /// <summary>El rumbo UNITARIO del doble-tap (W arriba, A izquierda,
@@ -489,9 +489,9 @@ namespace AethonMod.Content.Mounts
     // ════════════════════════════════════════════════════════════════
     //  EL BUFF DEL JINETE — «Andar Estelar» (+10 % a TODO ataque)
     // ════════════════════════════════════════════════════════════════
-    public class AndarEstelarBuff : ModBuff
+    public class EstadoAndarEstelar : ModBuff
     {
-        public override string Texture => "AethonMod/Content/Mounts/AndarEstelarBuff";   // EL ICONO COMPARTIDO (la carta)
+        public override string Texture => "AethonMod/Content/Mounts/EstadoAndarEstelar";   // EL ICONO COMPARTIDO (la carta)
 
         public override void SetStaticDefaults()
         {
@@ -505,9 +505,9 @@ namespace AethonMod.Content.Mounts
 
         public override void Update(Player player, ref int buffIndex)
         {
-            // LA POTENCIA vive en AndarEstelarPlayer (el +10 % a TODO:
+            // LA POTENCIA vive en JugadorAndarEstelar (el +10 % a TODO:
             // grimorio, minions y armas) — el buff solo EXISTE.
-            player.GetModPlayer<AndarEstelarPlayer>().Andando = true;
+            player.GetModPlayer<JugadorAndarEstelar>().Andando = true;
 
             // ══ v6.217 — LA CARTA: «la montura no tiene vuelo infinito,
             //     después de un tiempo se desactiva → debe tener uso/vuelo
@@ -541,9 +541,9 @@ namespace AethonMod.Content.Mounts
     // ════════════════════════════════════════════════════════════════
     //  EL BUFF DE LA PRESENCIA — «Presencia Estelar» (+10 % aliados)
     // ════════════════════════════════════════════════════════════════
-    public class PresenciaEstelarBuff : ModBuff
+    public class EstadoPresenciaEstelar : ModBuff
     {
-        public override string Texture => "AethonMod/Content/Mounts/AndarEstelarBuff";   // EL MISMO ICONO (la carta)
+        public override string Texture => "AethonMod/Content/Mounts/EstadoAndarEstelar";   // EL MISMO ICONO (la carta)
 
         public override void SetStaticDefaults()
         {
@@ -558,7 +558,7 @@ namespace AethonMod.Content.Mounts
             // EL +10 % del aliado (la carta: «da un 10% de daño a todos
             // los ataques») — la misma cerradura del jinete, sin la
             // restricción de armas.
-            player.GetModPlayer<AndarEstelarPlayer>().Presenciado = true;
+            player.GetModPlayer<JugadorAndarEstelar>().Presenciado = true;
         }
 
         public override void Update(NPC npc, ref int buffIndex)
@@ -571,9 +571,9 @@ namespace AethonMod.Content.Mounts
     // ════════════════════════════════════════════════════════════════
     //  EL ÍTEM — la estrellita de 9 puntas con su lore
     // ════════════════════════════════════════════════════════════════
-    public class AndarEstelarItem : ModItem
+    public class AndarEstelar : ModItem
     {
-        public override string Texture => "AethonMod/Content/Mounts/AndarEstelarItem";
+        public override string Texture => "AethonMod/Content/Mounts/AndarEstelar";
 
         public override void SetStaticDefaults()
         {
@@ -592,7 +592,7 @@ namespace AethonMod.Content.Mounts
             Item.rare = ItemRarityID.Red;
             Item.value = Item.buyPrice(gold: 25);
             Item.UseSound = SoundID.Item92;
-            Item.mountType = ModContent.MountType<AndarEstelarMount>();
+            Item.mountType = ModContent.MountType<MonturaAndarEstelar>();
         }
 
         public override void AddRecipes()
@@ -600,7 +600,7 @@ namespace AethonMod.Content.Mounts
             // LA FORJA DE LA CASA: la estrella se gana con los soles del
             // grimorio (el final del camino del eterno)
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>())
+                .AddIngredient(ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>())
                 .AddIngredient(ItemID.FallenStar, 99)
                 .AddIngredient(ItemID.SoulofLight, 20)
                 .AddIngredient(ItemID.SoulofNight, 20)
@@ -613,7 +613,7 @@ namespace AethonMod.Content.Mounts
     //  EL MODO MONTURA — la desaparición, la cerradura, la potencia
     //  y el libro que rodea al jinete
     // ════════════════════════════════════════════════════════════════
-    public class AndarEstelarPlayer : ModPlayer
+    public class JugadorAndarEstelar : ModPlayer
     {
         /// <summary>EL MODO MONTURA vive (montado en el destello).</summary>
         public bool Andando;
@@ -626,12 +626,12 @@ namespace AethonMod.Content.Mounts
         /// server: los buffs corren después del reset — montado es montado).</summary>
         internal static bool Montado(Player p)
             => p != null && p.mount.Active &&
-               p.mount.Type == ModContent.MountType<AndarEstelarMount>();
+               p.mount.Type == ModContent.MountType<MonturaAndarEstelar>();
 
         /// <summary>
         /// v6.217 — LA BASE del sistema de anillos de la montura: la ley de
         /// los Soles Rúnicos (R = 0,46 × el tamaño del cuerpo — véase
-        /// AnillosSolRunicoHalo: R = alto × 0,46) sobre el cuerpo del
+        /// AureolaAnillosSolRunico: R = alto × 0,46) sobre el cuerpo del
         /// DESTELLO. El cuerpo ya no es un sprite de 42 px: es el retrato
         /// del jefe a 0,22 (DestelloAethon.ESCALA), cuyo velo mide 540 px
         /// → 119 px. Con la ley medida sobre los 42 px del jinete los aros
@@ -665,7 +665,7 @@ namespace AethonMod.Content.Mounts
             // pregunta del dibujo, que no depende del orden de ganchos)
             if (!(Andando || Montado(Player))) return true;
             // EL GRIMORIO DEL ETERNO: siempre
-            if (item.type == ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>())
+            if (item.type == ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>())
                 return true;
             // LAS ARMAS ZENITH (la carta): por NOMBRE, con la cultura actual
             string nombre = Lang.GetItemNameValue(item.type);
@@ -699,7 +699,7 @@ namespace AethonMod.Content.Mounts
             if (Main.GameUpdateCount % 30 != 0) return;
             try
             {
-            int buffPresencia = ModContent.BuffType<PresenciaEstelarBuff>();
+            int buffPresencia = ModContent.BuffType<EstadoPresenciaEstelar>();
             int duracion = 90;   // 1,5 s: se renueva mientras estén cerca
             // LOS JUGADORES AMIGOS (no uno mismo — el jinete tiene el suyo)
             for (int i = 0; i < Main.maxPlayers; i++)
@@ -810,14 +810,14 @@ namespace AethonMod.Content.Mounts
                 float velocidad = Player.velocity.Length();
                 float inclinacion = MathHelper.Clamp(Player.velocity.X * 0.018f, -0.30f, 0.30f);
                 float estiro = 1f + MathHelper.Clamp(velocidad * 0.010f, 0f, 0.22f);
-                float animo = AndarEstelarMount.VueloDash || AndarEstelarMount.DashCorto > 0 ? 1.8f : 1f;
+                float animo = MonturaAndarEstelar.VueloDash || MonturaAndarEstelar.DashCorto > 0 ? 1.8f : 1f;
 
                 VFXCore.CerrarLoteSiAbierto();      // el lote del pase (sonda: solo si está vivo)
                 try
                 {
                     VFXCore.Begin();
                     DestelloAethon.Dibujar(Player.Center, t, inclinacion, estiro, animo,
-                        1f, 1f, 1f, AndarEstelarMount.Rastro, velocidad);
+                        1f, 1f, 1f, MonturaAndarEstelar.Rastro, velocidad);
 
                     // ══ v6.217 — LOS DOS ANILLOS RÚNICOS SOLARES (la carta:
                     //    «ahora tiene pequeños círculos rúnicos girando
@@ -828,9 +828,9 @@ namespace AethonMod.Content.Mounts
                     //    la v6.216 (circulitos de SelloSolar dando vueltas en
                     //    dos elipsas) SE RETIRAN.
                     //    LO QUE QUEDA ES EL SISTEMA DE ANILLOS DE LOS SOLES
-                    //    RÚNICOS — SigiloLib.SistemaAnillos, el mismo trazo
+                    //    RÚNICOS — LibreriaDeSigilos.SistemaAnillos, el mismo trazo
                     //    del halo del accesorio y de la Forma Eterna
-                    //    (AnillosSolRunicoHalo) — en su tier 2: sus DOS
+                    //    (AureolaAnillosSolRunico) — en su tier 2: sus DOS
                     //    PRIMEROS aros, con la MISMA UBICACIÓN (centrados en
                     //    el cuerpo), la MISMA ORIENTACIÓN (los planos −0,55 y
                     //    −0,35 rad, con giros contrapuestos +0,26 / −0,305
@@ -840,7 +840,7 @@ namespace AethonMod.Content.Mounts
                     //    = 119 px de velo, el retrato del jefe a 0,22), así
                     //    que los aros miden lo suyo y ORBITAN TODO el
                     //    destello — no anillos enterrados en su luz. ══
-                    SigiloLib.SistemaAnillos(Player.Center, RadioDelSistema(), t,
+                    LibreriaDeSigilos.SistemaAnillos(Player.Center, RadioDelSistema(), t,
                         Player.whoAmI * 7 + 5, tier: 2, rg: 0f, lifeT: 0f, alpha: 0.80f);
 
                     VFXCore.FlushAdditive(null, false);   // el lote del pase YA está cerrado
@@ -849,7 +849,7 @@ namespace AethonMod.Content.Mounts
                 VFXCore.ReabrirLoteVanilla();        // el pase del jugador vuelve, tal cual estaba
             }
             catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AndarEstelarPlayer", exRegistro); }
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JugadorAndarEstelar", exRegistro); }
         }
     }
 

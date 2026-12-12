@@ -50,9 +50,9 @@ namespace AethonMod.Content.Systems
     ///   NUESTRO título («Furia del grimorio»).
     ///
     /// EL CUENTO ENTERO:
-    /// 1. LA VOZ DEL HAMBRE (ShardPlayer): con el libro a nivel alto
+    /// 1. LA VOZ DEL HAMBRE (JugadorDeFragmentos): con el libro a nivel alto
     ///    (25+), cada 75 segundos sin matar es un MOMENTO DE HAMBRE —
-    ///    EcoLib susurra (con EL SAJOR DEL BIOMA en la primera línea)
+    ///    LibreriaDeEcos susurra (con EL SAJOR DEL BIOMA en la primera línea)
     ///    y la barra dorada palidece un poco más. Pure flavor… hasta
     ///    que no.
     /// 2. LA FURIA: al cuarto momento (~5 minutos sin comer), el libro
@@ -75,10 +75,10 @@ namespace AethonMod.Content.Systems
     /// 5. LA MUERTE DEL PORTADOR (v6.48): si el jugador cae durante el
     ///    festín, EL EVENTO TERMINA y el libro TOMA VENGANZA — varias
     ///    líneas (la voz del libro SIEMPRE con prioridad: se cuela al
-    ///    frente de la cola de EcoLib y las demás voces esperan detrás).
+    ///    frente de la cola de LibreriaDeEcos y las demás voces esperan detrás).
     ///
     /// SP-FIRST: la máquina corre en el servidor del mundo (en SP es el
-    /// mismo proceso — las voces de EcoLib y los chat funcionan); en MP
+    /// mismo proceso — las voces de LibreriaDeEcos y los chat funcionan); en MP
     /// dedicado las voces son TODO pendiente como el resto del sync de
     /// la casa. La Carnada del Grimorio (ítem de prueba) dispara esto
     /// SIEMPRE, aunque la config tenga el hambre automática apagada (y
@@ -106,7 +106,7 @@ namespace AethonMod.Content.Systems
         //  el festín de nivel N trae N OLEADAS CONSECUTIVAS y TODAS sus
         //  criaturas escalan vida/daño/defensa/agresión con N (además de
         //  la oleada interna k). El nivel VIVE en el portador
-        //  (ShardPlayer.FuriaNivel, persistente): nace en 1 y SOLO SUBE AL
+        //  (JugadorDeFragmentos.FuriaNivel, persistente): nace en 1 y SOLO SUBE AL
         //  VENCER el festín completo (morir lo congela: la próxima repite
         //  el nivel — el libro no olvida, pero tampoco regala).
         // ==================================================================
@@ -135,7 +135,7 @@ namespace AethonMod.Content.Systems
         // OleadaNPC (día/noche prestado SOLO durante su IA, devuelto
         // en su PostAI) NO se toca — el que era el problema (el filtro
         // del bioma apagado por la lente de los agujeros/novas) tiene
-        // SU cura de raíz en BlackHoleLensSystem (la lente ya compone
+        // SU cura de raíz en SistemaLenteDeAgujeroNegro (la lente ya compone
         // DESPUÉS de los filtros: ni la nova de un sol ni un agujero
         // vivo pueden apagar el eclipse ni la luna de sangre).
         // v6.50.59 — LA MEZCLA DE BIOMAS DEL NIVEL (la letra: «a mayor
@@ -509,12 +509,12 @@ namespace AethonMod.Content.Systems
         /// <summary>
         /// LA FURIA: arranca el evento con N oleadas (el número de
         /// momentos de hambre, 1..10; 11 = LA OLEADA ESPECIAL directa —
-        /// la vía de prueba de la Carnada). La llama ShardPlayer cuando
+        /// la vía de prueba de la Carnada). La llama JugadorDeFragmentos cuando
         /// el libro cruza el umbral — y la Carnada del Grimorio para las
         /// pruebas (salta la config: el cebo es la herramienta de test).
         /// Corre en el servidor del mundo (SP = el mismo proceso).
         /// v6.50.59 — EL NIVEL: N es ahora EL NIVEL DE FURIA (la furia
-        /// natural usa el nivel persistente del portador — ShardPlayer.
+        /// natural usa el nivel persistente del portador — JugadorDeFragmentos.
         /// FuriaNivel: la PRIMERA es SIEMPRE 1, vencer sube, morir
         /// congela): todas las criaturas del festín escalan con él.
         /// v6.50.74 — EL ORIGEN DEL FESTÍN (la letra: «si el libro genera
@@ -527,7 +527,7 @@ namespace AethonMod.Content.Systems
         /// LA CURA: solo las victorias de festines NATURALES suben el
         /// nivel; la carnada (la herramienta de pruebas) JAMÁS lo toca
         /// — y los guardados viejos se resetean a 1 una única vez (el
-        /// marcador furiaV2 de ShardPlayer).
+        /// marcador furiaV2 de JugadorDeFragmentos).
         /// </summary>
 
 
@@ -552,7 +552,7 @@ namespace AethonMod.Content.Systems
             // v6.50.10 — FIX: la furia no se provoca sobre un CAÍDO —
             // Paso la cancelaría al primer tick con VenganzaPorMuerte
             // (el festín naciendo-muriendo mientras el portador
-            // respawnea). La hambre ya no crece muerto (ShardPlayer);
+            // respawnea). La hambre ya no crece muerto (JugadorDeFragmentos);
             // esto cierra la puerta a la Carnada/otros llamadores.
             if (jugador.dead) return;
 
@@ -600,7 +600,7 @@ namespace AethonMod.Content.Systems
         // ==================================================================
 
         /// <summary>v6.56.1 — LA PROMESA DEL CÓDICE §7.1: al cambiar de
-        /// arma la voz nueva suena YA (AudioLib.SilenciarZona estaba
+        /// arma la voz nueva suena YA (LibreriaDeAudio.SilenciarZona estaba
         /// documentado pero NADIE lo llamaba). Corre en todas las
         /// máquinas, gated a la máquina local.</summary>
         private static int _ultimoItemEnMano = -1;
@@ -612,7 +612,7 @@ namespace AethonMod.Content.Systems
                 int itemActual = Main.LocalPlayer.HeldItem.type;
                 if (_ultimoItemEnMano >= 0 && _ultimoItemEnMano != itemActual)
                 {
-                    try { AudioLib.SilenciarZona(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
+                    try { LibreriaDeAudio.SilenciarZona(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
                 }
                 _ultimoItemEnMano = itemActual;
             }
@@ -766,7 +766,7 @@ namespace AethonMod.Content.Systems
                 EcoRed.HablarAlPortador(hambriento, "Mods.AethonMod.Eco.Furia.Saciado",
                     new Color(245, 196, 81), rugido: false, prioridad: true);
                 // la hambre del portador se perdona: el festín contó
-                var sp = hambriento.GetModPlayer<Players.ShardPlayer>();
+                var sp = hambriento.GetModPlayer<Players.JugadorDeFragmentos>();
                 sp?.PerdonarHambre(); // v6.50.2: PerdonarHambre ya viaja con el festín (MsgHambre)
 
                 // v6.50.59 — LA FURIA CRECE (la letra del sistema de
@@ -775,7 +775,7 @@ namespace AethonMod.Content.Systems
                 // oleadas…»): el portador VENCIÓ el festín COMPLETO de
                 // nivel N — el grimorio RECONOCE su fuerza: su próxima
                 // furia será de nivel N+1 (más oleadas, más fuerza, más
-                // biomas en la mesa). El nivel vive en SU ShardPlayer
+                // biomas en la mesa). El nivel vive en SU JugadorDeFragmentos
                 // (persistente). Morir no sube nada: la próxima repite.
                 // v6.50.74 — SOLO LOS FESTINES NATURALES: las victorias
                 // con la Carnada (la herramienta de pruebas) ya NO suben
@@ -783,7 +783,7 @@ namespace AethonMod.Content.Systems
                 // «la oleada natural empieza en el nivel 3»).
                 try
                 {
-                    var spVencedor = hambriento.GetModPlayer<Players.ShardPlayer>();
+                    var spVencedor = hambriento.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (spVencedor != null && _esNatural &&
                         _oleadasTotales <= 10 && _nivelFuria >= 1)
                     {
@@ -1062,7 +1062,7 @@ namespace AethonMod.Content.Systems
             {
                 // v6.48 — LA OLEADA 10 VENCIDA: el portador gana el
                 // DERECHO A LAS ESENCIAS (la marca persiste en SU
-                // ShardPlayer — dato de la crónica del festín). v6.50.61 —
+                // JugadorDeFragmentos — dato de la crónica del festín). v6.50.61 —
                 // LA PURGA: la TIENDA murió con el Testigo (el alma de
                 // los guardianes cae de sus cadáveres, como manda el
                 // festín); la marca queda como constancia silenciosa
@@ -1070,7 +1070,7 @@ namespace AethonMod.Content.Systems
                 // conservan).
                 if (_oleadaActual >= 10 && _oleadasTotales >= 10)
                 {
-                    var sp = hambriento.GetModPlayer<Players.ShardPlayer>();
+                    var sp = hambriento.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (sp != null && !sp.DerrotaOleada10)
                     {
                         sp.DerrotaOleada10 = true;
@@ -1258,7 +1258,7 @@ namespace AethonMod.Content.Systems
                 EcoRed.HablarVarianteAlPortador(hambriento,
                     "Mods.AethonMod.Eco.Furia.JuicioFin", 3,
                     new Color(245, 196, 81), rugido: false, prioridad: true);
-                var sp = hambriento.GetModPlayer<Players.ShardPlayer>();
+                var sp = hambriento.GetModPlayer<Players.JugadorDeFragmentos>();
                 sp?.PerdonarHambre();
             }
         }
@@ -1753,7 +1753,7 @@ namespace AethonMod.Content.Systems
             _ticksSuma = 0;
             // v6.50.59 — LA NUEVA MESA SE RECOGE: el nivel del festín y su
             // mezcla de biomas mueren con el festín (el NIVEL del portador
-            // NO: vive en su ShardPlayer).
+            // NO: vive en su JugadorDeFragmentos).
             _nivelFuria = 1;
             _esNatural = false;  // v6.50.74 — el origen muere con el festín
             _acompanantes = null;
@@ -2084,14 +2084,14 @@ namespace AethonMod.Content.Systems
             // corre en la cadena de descarga — el mismo blindaje que los
             // vecinos de abajo.
             try { Terminar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
-            try { AuraLib.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); } // los emisores de partículas mueren con el mundo
+            try { LibreriaDeAuras.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); } // los emisores de partículas mueren con el mundo
             // v6.49 — EL BARRENDERO COMPLETO (auditoría AUD-C): el núcleo
             // de VFX y el anti-coros de audio también mueren con el mundo.
             try { VFXCore.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
-            try { AudioLib.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
+            try { LibreriaDeAudio.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
             // v6.52.1 — LAS ALAS DE CÓDIGO: sus BasicEffect y su ruido
             // también mueren con el mundo (el patrón de la casa).
-            try { VFX.AlasAuroraLib.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
+            try { VFX.LibreriaDeAlasAurora.Reiniciar(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioFuriaSistema", exRegistro); }
             // v6.50.1 — FIX: el contador de la carnada era un ESTÁTICO que
             // sobrevivía al mundo (dato de mundo en campo de clase — la
             // deuda nº recurrente de las auditorías). Vuelve al default.
@@ -2102,7 +2102,7 @@ namespace AethonMod.Content.Systems
             Terminar();
             _iconoTitulo = null;   // el asset muere con el mod
             _alfaIndicador = 0f;
-            AuraLib.Reiniciar(); // las texturas de ruido también
+            LibreriaDeAuras.Reiniciar(); // las texturas de ruido también
         }
     }
 }

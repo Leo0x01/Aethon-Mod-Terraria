@@ -18,8 +18,8 @@ namespace AethonMod.Content.Weapons.Cosmic
     ///
     /// Es la familia de los soles rúnicos (RuneSunStaves: daño Generic, HoldUp,
     /// autoReuse, sin melee) con UN sol que lleva puesta su corona: la bruma
-    /// dorada que gira pegada al limbo (BrumaFX) y los lazos de plasma que
-    /// suben y caen (SolCoronadoProjectile). El ítem es la misma idea en 32×32
+    /// dorada que gira pegada al limbo (EfectoDeBruma) y los lazos de plasma que
+    /// suben y caen (SolCoronadoProyectil). El ítem es la misma idea en 32×32
     /// (el disco dorado de limbo naranja con seis lazos). 95 de daño, 34 ticks
     /// de uso, 8 de maná. Receta: 5 madera + 10 estrellas fugaces + 12 Fragmento
     /// Solar en el yunque de mitril (el Fragmento Solar es del pilar lunar: el
@@ -27,9 +27,9 @@ namespace AethonMod.Content.Weapons.Cosmic
     ///
     /// v6.191 — LA LETRA: «que sea mas grande y que no se mueva para poder verlo
     /// ademas de que su tiempo de vida sea al menos 10 segundos». El sol YA NO
-    /// vuela: nace EN LA MIRA (a lo sumo SolCoronadoProjectile.AlcanceMira px del
+    /// vuela: nace EN LA MIRA (a lo sumo SolCoronadoProyectil.AlcanceMira px del
     /// jugador, sacado de los tiles sólidos), se queda quieto 10 s, y hay un
-    /// tope de SolCoronadoProjectile.MaximoSoles por jugador — el cuarto apaga
+    /// tope de SolCoronadoProyectil.MaximoSoles por jugador — el cuarto apaga
     /// al más viejo en silencio (sin nova: el OnKill del sol lo sabe).
     /// </summary>
     public class SolCoronado : ModItem
@@ -44,7 +44,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 34; Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.HoldUp;      // se alza el sol, como los bastones rúnicos
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<SolCoronadoProjectile>();
+            Item.shoot = ModContent.ProjectileType<SolCoronadoProyectil>();
             Item.shootSpeed = 0f;                       // v6.191 — quieto: el sol no viaja
             Item.mana = 8;
             Item.noMelee = true;
@@ -72,7 +72,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             // la disposición de la bruma y de los lazos nace aquí, en el disparo — el
             // dibujo jamás tira dados (R5: Hash01 determinista en Draw, cero Main.rand).
             // OJO: NewProjectile pide la ESQUINA de la hitbox — el CENTRO va en la mira.
-            Projectile.NewProjectile(source, centro - new Vector2(SolCoronadoProjectile.Radio, SolCoronadoProjectile.Radio),
+            Projectile.NewProjectile(source, centro - new Vector2(SolCoronadoProyectil.Radio, SolCoronadoProyectil.Radio),
                 Vector2.Zero, type, damage, knockback, player.whoAmI, Main.rand.Next(1, 9973), 0f, 0f);
             return false;
         }
@@ -85,11 +85,11 @@ namespace AethonMod.Content.Weapons.Cosmic
         {
             Vector2 desde = player.MountedCenter;
             Vector2 delta = mira - desde;
-            float alcance = SolCoronadoProjectile.AlcanceMira;
+            float alcance = SolCoronadoProyectil.AlcanceMira;
             if (delta.Length() > alcance)
                 delta = delta.SafeNormalize(Vector2.UnitX) * alcance;
-            int tamaño = (int)(SolCoronadoProjectile.Radio * 2f);
-            Vector2 esquina = new Vector2(SolCoronadoProjectile.Radio, SolCoronadoProjectile.Radio);
+            int tamaño = (int)(SolCoronadoProyectil.Radio * 2f);
+            Vector2 esquina = new Vector2(SolCoronadoProyectil.Radio, SolCoronadoProyectil.Radio);
             for (int paso = 0; paso <= 60; paso++)
             {
                 Vector2 sitio = desde + delta * (1f - paso / 61f);
@@ -105,7 +105,7 @@ namespace AethonMod.Content.Weapons.Cosmic
         /// reconoce — sin nova, sin daño, sin sonido.</summary>
         private static void RetirarSobrante(Player player)
         {
-            int tipo = ModContent.ProjectileType<SolCoronadoProjectile>();
+            int tipo = ModContent.ProjectileType<SolCoronadoProyectil>();
             int viejo = -1;
             int menosTiempo = int.MaxValue;
             int vivos = 0;
@@ -116,7 +116,7 @@ namespace AethonMod.Content.Weapons.Cosmic
                 vivos++;
                 if (p.timeLeft < menosTiempo) { menosTiempo = p.timeLeft; viejo = i; }
             }
-            if (vivos >= SolCoronadoProjectile.MaximoSoles && viejo >= 0)
+            if (vivos >= SolCoronadoProyectil.MaximoSoles && viejo >= 0)
                 Main.projectile[viejo].Kill();
         }
 

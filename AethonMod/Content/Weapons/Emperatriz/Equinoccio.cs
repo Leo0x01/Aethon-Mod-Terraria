@@ -53,7 +53,7 @@ namespace AethonMod.Content.Weapons.Emperatriz
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item82;
             Item.autoReuse = true;
-            Item.shoot = 931;   // Nightglow — el vanilla de verdad (el número, como GrimoireEternal)
+            Item.shoot = 931;   // Nightglow — el vanilla de verdad (el número, como GrimorioEterno)
             Item.shootSpeed = 17f;
             Item.mana = 0;                    // regla de la casa: sin maná
             Item.noMelee = true;

@@ -79,7 +79,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
         // décima parte, con su histéresis limpia (20% entra, 10% sale).
         public const float SaciedadVuelta = 0.10f;
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetStaticDefaults() { }
 
@@ -123,12 +123,12 @@ namespace AethonMod.Content.Projectiles.Nervioso
 
         /// <summary>¿Hay ya una sombra cazando para este libro? (una presa
         /// por vez — el festín del Nervioso es un arte individual).
-        /// v6.159 — la sombra es LA ACTUAL (SombraPaginaProjectile — la
+        /// v6.159 — la sombra es LA ACTUAL (SombraPaginaProyectil — la
         /// del arma: la vieja SombraPaginaCaza ya no se usa).</summary>
         private bool SombraActiva()
         {
             int tipo = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile pr = Main.projectile[i];
@@ -193,16 +193,16 @@ namespace AethonMod.Content.Projectiles.Nervioso
             // cazaba). La mascota de prueba conserva la medida desde
             // el libro (su ronda es de cerca).
             bool eternoCaza = TipoLibro == ModContent.ItemType
-                <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                <global::AethonMod.Content.Weapons.GrimorioEterno>();
             float radio = eternoCaza ? 1250f : RADIO_CAZA;
             Vector2 origen = eternoCaza ? Main.player[Projectile.owner].Center : Projectile.Center;
             float mejorD = radio * radio;
             // v6.161 — LOS DOS CUERPOS CUENTAN (la unificación de las
-            // sombras): una presa con sombra ACTUAL (SombraPaginaProjectile)
+            // sombras): una presa con sombra ACTUAL (SombraPaginaProyectil)
             // O con el hilillo de reserva (SombraPaginaEterno) YA está
             // ocupada — la caza no dobla sombras sobre el mismo enemigo.
             int tipoActual = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>();
             int tipoReserva = ModContent.ProjectileType
                 <global::AethonMod.Content.Projectiles.Nervioso.SombraPaginaEterno>();
             // v6.160 — LA CAZA AL VER (la letra: «si esta en modo caza
@@ -420,7 +420,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                     // al 10% SIN presas, se guarda).
                     if (hambre <= SaciedadVuelta &&
                         PresaSinSombra(ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>()) == null)
+                            <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>()) == null)
                         IrAVolver();
                 }
             }
@@ -436,7 +436,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
             //     Nervioso de prueba (la mascota menor) conserva SU ronda
             //     de vigilancia con sus intimidaciones. ===
             bool esEternoEspiritu = TipoLibro == ModContent.ItemType
-                <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                <global::AethonMod.Content.Weapons.GrimorioEterno>();
             bool enPueblo = false;
             if (Modo != MODO_VOLVER && !esEternoEspiritu)
             {
@@ -575,7 +575,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                 // Eterno caza CON su portador (SU festín es suyo); el
                 // Nervioso de prueba conserva su regla de ausencia.
                 bool esEternoCaza = TipoLibro == ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>();
                 // v6.160 — LA CAZA SIN DEMORA (la letra: «se demora
                 // mucho en cazar»): el Eterno busca CADA TICK (el
                 // espaciado de 20 ticks moría con él — la sombra sale
@@ -601,7 +601,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                     //  siguen con SU sombra de siempre, UNA a la vez.
                     // ========================================================
                     bool esEterno = TipoLibro == ModContent.ItemType
-                        <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                        <global::AethonMod.Content.Weapons.GrimorioEterno>();
                     if (esEterno)
                     {
                         Player dueñoCaza = Main.player[Projectile.owner];
@@ -659,7 +659,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                         // sigue sincronizada como siempre (sus
                         // gastadas = las vivas: sin fugas).
                         int tipoActual = ModContent.ProjectileType
-                            <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>();
+                            <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>();
                         int tipoReserva = ModContent.ProjectileType
                             <global::AethonMod.Content.Projectiles.Nervioso.SombraPaginaEterno>();
                         int vivasCaza = 0;
@@ -688,7 +688,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                             if (libroCaza != null && !libroCaza.IsAir)
                             {
                                 var slCaza = libroCaza.GetGlobalItem
-                                    <global::AethonMod.Content.Globals.ShardLevelItem>();
+                                    <global::AethonMod.Content.Globals.FragmentoDeNivel>();
                                 if (slCaza != null) nivelCaza = slCaza.Level;
                             }
                             topeSombra = 1 + despertarCaza / 20 + nivelCaza / 100;
@@ -709,7 +709,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                             // use una sombra de la pagina sea el
                             // actual»): la caza del Eterno ya NO usa el
                             // hilillo SombraPaginaEterno (la pinta vieja
-                            // de la v6.153) — usa SombraPaginaProjectile,
+                            // de la v6.153) — usa SombraPaginaProyectil,
                             // LA COLUMNA VERLET COMPLETA (la MISMA del
                             // arma SombraDeLaPagina: emerge del jugador,
                             // ondea, muerde y absorbe — el cuerpo de la
@@ -762,7 +762,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                             // sombra de la pagina actual, sigue usando
                             // la sombra de la pagina vieja para todo»):
                             // la sombra del libro ES LA DEL ARMA —
-                            // SombraPaginaProjectile (la columna verlet
+                            // SombraPaginaProyectil (la columna verlet
                             // completa: emerge, caza, muerde y absorbe
                             // — la MISMA de SombraDeLaPagina). La
                             // SombraPaginaCaza de la v6.50.91 (el
@@ -770,7 +770,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                             // caza: la casa YA NO usa la vieja.
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center,
                                 Vector2.Zero, ModContent.ProjectileType
-                                    <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProjectile>(),
+                                    <global::AethonMod.Content.Projectiles.Sombras.SombraPaginaProyectil>(),
                                 0, 0f, Projectile.owner, presa.whoAmI + 1, 0f, 0f);
                             Sonar(SoundID.Item122.WithPitchOffset(-0.3f).WithVolumeScale(0.6f), Projectile.Center);
                         }
@@ -832,7 +832,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
             {
                 VFXCore.Begin();
                 float pulso = 0.16f + 0.07f * MathF.Sin(Main.GlobalTimeWrappedHourly * 2.6f);
-                VFXCore.Quad(Projectile.Center, SombrasLib.Alfa(SombrasLib.Violeta, pulso),
+                VFXCore.Quad(Projectile.Center, LibreriaDeSombras.Alfa(LibreriaDeSombras.Violeta, pulso),
                     new Vector2(170f, 170f));
                 VFXCore.FlushAdditive();
             }

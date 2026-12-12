@@ -264,8 +264,8 @@ namespace AethonArnes
                 if (pArma.Paleta[i] != pJefe.Paleta[i] || pArma.Paleta[i] != pGrimorio.Paleta[i]) mismaPaleta = false;
             C222("la Ira de un Ser Exterior del arma, la del jefe Aethon Sellado y la del grimorio son el mismo haz (nombre y paleta)", mismoNombre && mismaPaleta,
                 "arma «" + pArma.Nombre + "» · jefe «" + pJefe.Nombre + "» · grimorio «" + pGrimorio.Nombre + "» · paleta igual " + (mismaPaleta ? "sí" : "no"));
-            string nombreHazHostil = Language.GetTextValue("Mods.AethonMod.Projectiles.HazHostilDeEfectosProjectile.DisplayName");
-            string nombreHazAmigo = Language.GetTextValue("Mods.AethonMod.Projectiles.HazDeEfectosProjectile.DisplayName");
+            string nombreHazHostil = Language.GetTextValue("Mods.AethonMod.Projectiles.HazHostilDeEfectosProyectil.DisplayName");
+            string nombreHazAmigo = Language.GetTextValue("Mods.AethonMod.Projectiles.HazDeEfectosProyectil.DisplayName");
             string nombreDelArma = Language.GetTextValue("Mods.AethonMod.Projectiles.IraDeUnSerExteriorProyectil.DisplayName");
             C222("el haz del jefe, el haz de la librería y el proyectil del arma de referencia se llaman «Ira de un Ser Exterior»",
                 nombreHazHostil == "Ira de un Ser Exterior" && nombreHazAmigo == "Ira de un Ser Exterior" && nombreDelArma == "Ira de un Ser Exterior",
@@ -379,12 +379,12 @@ namespace AethonArnes
                 // LA COMPOSICIÓN REAL: es la función a la que llega PlayerDeathReason.ByProjectile.
                 string mensaje = Lang.CreateDeathMessage("Jugador", -1, -1, 0, -1, mp.Type, 0).ToString();
                 if (nombre.Length > 0 && mensaje.Contains(nombre)) conMensaje++;
-                if (mp.GetType() == typeof(HazHostilDeEfectosProjectile)) { nombreDelHaz = nombre; mensajeDelHaz = mensaje; }
+                if (mp.GetType() == typeof(HazHostilDeEfectosProyectil)) { nombreDelHaz = nombre; mensajeDelHaz = mensaje; }
                 // v6.222 — el rayo del dios Aethon Recuerdo TAMBIÉN es la Ira de un
                 // Ser Exterior (la carta): ya no existe un proyectil propio que
                 // medir; el mismo haz hostil de la librería es su rayo.
                 if (mp.Name == "JefeRC2Proj") mensajeDelDios = mensaje;   // retirado en la v6.222: queda vacío a propósito
-                if (mp.Name == "HazDelSelloProjectile" || mp.Name == "HazSolarSelladoProjectile") mensajeDelSello += " ‹" + mensaje + "›";
+                if (mp.Name == "HazDelSelloProyectil" || mp.Name == "HazSolarSelladoProyectil") mensajeDelSello += " ‹" + mensaje + "›";
             }
             string clavePlantilla = "DeathSource.Projectile";
             bool plantilla = Language.GetTextValue(clavePlantilla) != clavePlantilla;
@@ -411,7 +411,7 @@ namespace AethonArnes
             Registrar("v6.222 · ARMAS222 · MEDIDA — mensajes de muerte reales " + aviso);
 
             // Los jefes que matan por contacto: su nombre entra en el mensaje de contacto.
-            string[] clases = { "AethonBoss", "AethonBossFusionado", "AethonBossOscuro", "AethonSellado", "ElCronista", "GrimorioDormido", "OjoDelSelloMinion", "OjoSelladoMinion" };
+            string[] clases = { "AethonRecuerdo", "AethonRecuerdoCompleto", "AethonRecuerdoOscuro", "AethonSellado", "ElCronista", "GrimorioDormido", "SirvienteDeOjoDelSello", "SirvienteDeOjoSellado" };
             int bien = 0;
             string nombres = "";
             foreach (string c in clases)
@@ -445,7 +445,7 @@ namespace AethonArnes
             // el jugador de prueba empieza SIN la bolsa y SIN ninguna de las 26 armas
             for (int i = 0; i < 26; i++) Quitar222(p, _v222TiposArma[i]);
             Quitar222(p, tipo);
-            var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.TestingPlayer>();
+            var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDePruebas>();
             bool llevaNada = !BolsaDeLasArmasDeEfectos.LlevaElKit(p);
             int hueco = -1;
             for (int i = 10; i < 58 && hueco < 0; i++) if (p.inventory[i] == null || p.inventory[i].IsAir) hueco = i;
@@ -567,7 +567,7 @@ namespace AethonArnes
             if (_v222TipoMuñeco < 0)
             {
                 foreach (ModNPC m in ModContent.GetContent<ModNPC>())
-                    if (m.GetType().Name.IndexOf("DummyNegro", StringComparison.Ordinal) >= 0) { _v222TipoMuñeco = m.Type; break; }
+                    if (m.GetType().Name.IndexOf("MunecoNegro", StringComparison.Ordinal) >= 0) { _v222TipoMuñeco = m.Type; break; }
                 if (_v222TipoMuñeco < 0) _v222TipoMuñeco = NPCID.TargetDummy;
             }
             int idx = NPC.NewNPC(Main.player[0].GetSource_FromThis(), (int)centro.X, (int)centro.Y + 22, _v222TipoMuñeco);

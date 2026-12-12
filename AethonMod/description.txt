@@ -4,8 +4,10 @@ El Grimorio del Eterno que cargas no es un arma: es Aethon, una entidad primigen
 
 - LA CAÍDA: la primera noche, un cometa de tinta negro-morado cae por cada jugador sin libro y deja al Grimorio Dormido en su cráter.
 - Árboles de habilidades procedurales y absorción de armas del juego + mods.
+- LA BIBLIOTECA ÚNICA (v6.222): un solo motor de haces y estelas para TODO el mod — la Ira de un Ser Exterior, 26 armas nuevas (16 de haz, 10 de estela) y los seis haces del jefe Aethon Recuerdo.
+- EL RECUERDO VISTE RUNAS (v6.222): los ataques de Aethon Recuerdo van coronados de runas luminosas; tres polvos rúnicos nuevos escriben en el aire mientras pelea.
 - Bioma Sagrario Hueco con mineral propio.
 - LAS OLEADAS DEL HAMBRE: el festín del libro (oleadas que escalan por nivel y bioma).
 - AETHON, EL GRIMORIO ETERNO: el jefe final de 5 fases — la prueba del propio libro.
 - Economía de Fragmentos de Resonancia y 60+ armas cósmicas.
-- Localización ES (es-ES + espejos es-MX/en-US: español en cualquier idioma del juego).
+- Localización ES (es-ES nativo + espejo en-US: español en cualquier idioma del juego).

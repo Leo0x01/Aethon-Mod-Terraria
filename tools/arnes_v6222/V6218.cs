@@ -91,7 +91,7 @@ namespace AethonArnes
             // 1) LA CAZA DE JEFES (los datos del jugador)
             try
             {
-                var caza = p.GetModPlayer<CazaJefesPlayer>();
+                var caza = p.GetModPlayer<JugadorCazaJefes>();
                 caza.PuertasPagas.Clear();
                 caza.PuertasPagas.Add(3);
                 caza.PuertasPagas.Add(7);
@@ -101,7 +101,7 @@ namespace AethonArnes
                 caza.SolesDesdeLaGigante = 9; caza.DecimasSombra = 420;
                 var tag = new TagCompound();
                 caza.SaveData(tag);
-                var cargado = new CazaJefesPlayer();
+                var cargado = new JugadorCazaJefes();
                 cargado.LoadData(tag);
                 bool bien = cargado.VecesMoonLord == 3 && cargado.VecesAethon == 5 && cargado.VecesEmperatriz == 2
                     && cargado.LegadoMoonLord && cargado.YaTuvoLibro && cargado.LibroUsado && cargado.LibroRecibido
@@ -116,14 +116,14 @@ namespace AethonArnes
             // 2) EL NIVEL DEL GRIMORIO
             try
             {
-                int eterno = ModContent.ItemType<GrimoireEternal>();
+                int eterno = ModContent.ItemType<GrimorioEterno>();
                 Item libro = new Item(); libro.SetDefaults(eterno);
-                var nivel = libro.GetGlobalItem<ShardLevelItem>();
+                var nivel = libro.GetGlobalItem<FragmentoDeNivel>();
                 nivel.Level = 7; nivel.XP = 1234; nivel.PrimeraCincoEstrellas = false;
                 var tag = new TagCompound();
                 nivel.SaveData(libro, tag);
                 Item libro2 = new Item(); libro2.SetDefaults(eterno);
-                var nivel2 = libro2.GetGlobalItem<ShardLevelItem>();
+                var nivel2 = libro2.GetGlobalItem<FragmentoDeNivel>();
                 nivel2.LoadData(libro2, tag);
                 Comprobar218("GUARDADO", "el nivel del grimorio (nivel 7 · 1234 de experiencia) vuelve del guardado",
                     nivel2.Level == 7 && nivel2.XP == 1234 && !nivel2.PrimeraCincoEstrellas,
@@ -133,7 +133,7 @@ namespace AethonArnes
                 var tag5 = new TagCompound();
                 nivel.SaveData(libro, tag5);
                 Item libro3 = new Item(); libro3.SetDefaults(eterno);
-                var nivel3 = libro3.GetGlobalItem<ShardLevelItem>();
+                var nivel3 = libro3.GetGlobalItem<FragmentoDeNivel>();
                 nivel3.LoadData(libro3, tag5);
                 Comprobar218("GUARDADO", "«ya vio las cinco estrellas» vuelve del guardado", nivel3.PrimeraCincoEstrellas, "");
             }
@@ -163,7 +163,7 @@ namespace AethonArnes
             // 4) EL AVISO DE LOS ANILLOS DE LA FORMA ETERNA
             try
             {
-                int eterno = ModContent.ItemType<GrimoireEternal>();
+                int eterno = ModContent.ItemType<GrimorioEterno>();
                 Item alma = new Item(); alma.SetDefaults(eterno);
                 var a = alma.GetGlobalItem<AlmaEternoGlobalItem>();
                 a.AnillosAvisoVivido = true;
@@ -323,7 +323,7 @@ namespace AethonArnes
                 int antes = RegistroSistema.TotalFallos;
                 var ms = new MemoryStream(paquete);
                 var lector = new BinaryReader(ms);
-                ShardSyncSystem.HandlePacket(lector, quienEnvia);
+                SistemaDeSincronizacionDeFragmentos.HandlePacket(lector, quienEnvia);
                 long sinLeer = ms.Length - ms.Position;
                 int nuevos = RegistroSistema.TotalFallos - antes;
                 return (sinLeer == 0 && nuevos == 0 ? "BIEN" : "MAL")
@@ -374,12 +374,12 @@ namespace AethonArnes
 
             // 1) LOS MENSAJES DEL SERVIDOR AL PORTADOR: se escriben con su emisor de verdad
             //    y se entregan al repartidor en el papel del cliente destinatario.
-            int eterno = ModContent.ItemType<GrimoireEternal>();
+            int eterno = ModContent.ItemType<GrimorioEterno>();
             Item alma = new Item(); alma.SetDefaults(eterno);
             p.inventory[0] = alma;
             var a = alma.GetGlobalItem<AlmaEternoGlobalItem>();
             a.DevoracionPoder = 777; a.DevoracionExp = 123456789L; a.NivelDespertar = 4; a.OfrendaEsencias = 321;
-            p.GetModPlayer<ShardPlayer>().CaidaRecibida = false;
+            p.GetModPlayer<JugadorDeFragmentos>().CaidaRecibida = false;
 
             // LA DEVORACIÓN: el cliente que aún no sabe nada (todo en 0) recibe SU foto.
             byte[] devoracion = Capturar218(() => EcoRed.SincronizarDevoracion(p));
@@ -399,10 +399,10 @@ namespace AethonArnes
             if (dadiva == null) Comprobar218("RED", "la dádiva de la caída llega a su portador", false, "el servidor no envió nada");
             else
             {
-                p.GetModPlayer<ShardPlayer>().CaidaRecibida = false;
+                p.GetModPlayer<JugadorDeFragmentos>().CaidaRecibida = false;
                 string como = Recibir218(dadiva, 0, NetmodeID.MultiplayerClient);
                 Comprobar218("RED", "la dádiva de la caída llega a su portador (la marca del libro recibido)",
-                    p.GetModPlayer<ShardPlayer>().CaidaRecibida, como + " · paquete de " + dadiva.Length + " bytes");
+                    p.GetModPlayer<JugadorDeFragmentos>().CaidaRecibida, como + " · paquete de " + dadiva.Length + " bytes");
             }
 
             // EL RESTO DE LOS MENSAJES DEL SERVIDOR: se leen enteros y sin errores.

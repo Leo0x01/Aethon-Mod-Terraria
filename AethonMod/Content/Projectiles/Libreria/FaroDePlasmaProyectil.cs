@@ -148,7 +148,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     continue;
                 ProyectilDeLaLibreria.Golpear(n, Projectile.damage, 1.5f, _cola);
                 n.AddBuff(Variante == VarianteEscarcha ? BuffID.Frostburn : BuffID.OnFire, TicksDeBuff);
-                ImpactoLib.Golpe(punto, 0.35f, Tinte, suave: true, destello: false);
+                LibreriaDeImpactos.Golpe(punto, 0.35f, Tinte, suave: true, destello: false);
                 VecesQueGolpeo++;
             }
         }
@@ -184,7 +184,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.3f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
         }
     }
 }

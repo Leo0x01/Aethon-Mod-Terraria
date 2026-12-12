@@ -74,11 +74,11 @@ namespace AethonMod.Content.Systems
 
         private static void Entierro()
         {
-            AethonBoss.SubLlegada = 0;
-            AethonBoss.TiempoCorriendo = false;
-            AethonBoss.TiempoCongelado = false;
-            AethonBoss.TurnoAtaque = -1;         // v6.50.117 — el batón de los gemelos se suelta
-            AethonBoss.FusionDecretada = false;  // y la fusión decretada muere con el mundo
+            AethonRecuerdo.SubLlegada = 0;
+            AethonRecuerdo.TiempoCorriendo = false;
+            AethonRecuerdo.TiempoCongelado = false;
+            AethonRecuerdo.TurnoAtaque = -1;         // v6.50.117 — el batón de los gemelos se suelta
+            AethonRecuerdo.FusionDecretada = false;  // y la fusión decretada muere con el mundo
         }
 
         // ==================================================================
@@ -112,11 +112,11 @@ namespace AethonMod.Content.Systems
             // la noche ya no vuelve al morir «solo el de luz»)… pero SIN
             // carrera ni temblor: la coreografía de llegada NUNCA fue de
             // ellos — el reloj del mundo es del hermano de LUZ.
-            if (jefe.type != ModContent.NPCType<AethonBoss>())
+            if (jefe.type != ModContent.NPCType<AethonRecuerdo>())
             {
-                AethonBoss.SubLlegada = 0;
-                AethonBoss.TiempoCorriendo = false;
-                AethonBoss.TiempoCongelado = true;
+                AethonRecuerdo.SubLlegada = 0;
+                AethonRecuerdo.TiempoCorriendo = false;
+                AethonRecuerdo.TiempoCongelado = true;
                 if (!Main.dayTime) { Main.dayTime = true; Main.time = 27000.0; }
                 else if (Main.time > 27001.0 || Main.time < 26999.0) Main.time = 27000.0;
                 return;
@@ -124,7 +124,7 @@ namespace AethonMod.Content.Systems
 
             bool enEntrada = jefe.ai[0] == 0f;                 // EST_NACIENDO
             int sub = enEntrada ? (int)jefe.ai[1] : 0;
-            AethonBoss.SubLlegada = sub;
+            AethonRecuerdo.SubLlegada = sub;
             // v6.50.45 — LOS ESTADOS NUEVOS (8 reloj · 9 coro · 10 manada
             // · 11 telar · 12 decreto) TAMBIÉN SON LA PELEA: el mediodía
             // clavado los cubre (si no, el sol se escapaba a media manada).
@@ -133,8 +133,8 @@ namespace AethonMod.Content.Systems
             // abría a media danza y el sol se escapaba — y 90/91 la
             // órbita y el cine de fusión).
             bool enPelea = (jefe.ai[0] >= 1f && jefe.ai[0] <= 17f) ||
-                jefe.ai[0] == AethonBoss.EST_ORBITANDO ||
-                jefe.ai[0] == AethonBoss.EST_FUSIONANDO;
+                jefe.ai[0] == AethonRecuerdo.EST_ORBITANDO ||
+                jefe.ai[0] == AethonRecuerdo.EST_FUSIONANDO;
             bool muriendo = jefe.ai[0] == 99f;
 
             // v6.50.117 — EL DE LUZ MUERE PERO LA FAMILIA VIVE (el gemelo
@@ -143,9 +143,9 @@ namespace AethonMod.Content.Systems
             // arriba lo mantiene clavado hasta el final final.
             if (muriendo && FamiliaSinLaLuz())
             {
-                AethonBoss.SubLlegada = 0;
-                AethonBoss.TiempoCorriendo = false;
-                AethonBoss.TiempoCongelado = true;
+                AethonRecuerdo.SubLlegada = 0;
+                AethonRecuerdo.TiempoCorriendo = false;
+                AethonRecuerdo.TiempoCongelado = true;
                 if (!Main.dayTime) { Main.dayTime = true; Main.time = 27000.0; }
                 else if (Main.time > 27001.0 || Main.time < 26999.0) Main.time = 27000.0;
                 return;
@@ -164,7 +164,7 @@ namespace AethonMod.Content.Systems
             // falte para llegar (un cliente que se enteró tarde del
             // aparecer TERMINA su carrera: el sol llega al centro, no
             // salta — el camino más corto elige la dirección).
-            AethonBoss.TiempoCorriendo =
+            AethonRecuerdo.TiempoCorriendo =
                 (sub == 9 || (climaxLucha && !enCentro)) && !muriendo;
 
             // EL CERROJO DE LA v6.50.42 — SOLO si el reloj NO está
@@ -173,7 +173,7 @@ namespace AethonMod.Content.Systems
             // centro — y si la deriva cambió hasta el día, de vuelta al
             // mediodía, sin vueltas (el bug de la .41: la carrera que
             // REVIVÍA por la noche a 220× y daba la VUELTA COMPLETA).
-            if (climaxLucha && !AethonBoss.TiempoCorriendo)
+            if (climaxLucha && !AethonRecuerdo.TiempoCorriendo)
             {
                 if (!Main.dayTime)
                 {
@@ -185,7 +185,7 @@ namespace AethonMod.Content.Systems
             }
 
             // congela: la aparición en adelante, con el reloj ya posado.
-            AethonBoss.TiempoCongelado = climaxLucha && !AethonBoss.TiempoCorriendo;
+            AethonRecuerdo.TiempoCongelado = climaxLucha && !AethonRecuerdo.TiempoCorriendo;
 
             // === LA CARRERA DEL ESPEJO PURO (v6.50.52) — vanilla queda
             //     quieta (ModifyTimeRate la pone a 0 en este mismo tick)
@@ -194,7 +194,7 @@ namespace AethonMod.Content.Systems
             //     cruces de alba y ocaso resueltos en AMBOS sentidos aquí
             //     mismo, Main.time jamás negativa ni fuera de rango, y el
             //     aterrizaje sub-tick la POSA en 27000 exacto ===
-            if (AethonBoss.TiempoCorriendo)
+            if (AethonRecuerdo.TiempoCorriendo)
             {
                 double hacia = TicksHaciaElMediodia();
                 if (hacia != 0.0)
@@ -268,7 +268,7 @@ namespace AethonMod.Content.Systems
                 sub == 9 && (Main.GameUpdateCount % 13u) == 0u)
             {
                 float f = Math.Min(1f, jefe.ai[2] / 150f);
-                OndaLib.Kick(4f + 9f * f, 13);
+                LibreriaDeOndas.Kick(4f + 9f * f, 13);
             }
         }
 
@@ -286,13 +286,13 @@ namespace AethonMod.Content.Systems
         public override void ModifyTimeRate(ref double timeRate,
             ref double tileUpdateRate, ref double eventUpdateRate)
         {
-            if (AethonBoss.TiempoCorriendo)
+            if (AethonRecuerdo.TiempoCorriendo)
             {
                 timeRate = 0.0;         // vanilla QUIETA — corre el espejo
                 tileUpdateRate = 1.0;   // el mundo físico sigue normal
                 eventUpdateRate = 0.0;  // cero tiradas de eventos en el barrido
             }
-            else if (AethonBoss.TiempoCongelado)
+            else if (AethonRecuerdo.TiempoCongelado)
             {
                 // EL MEDIO DÍA ETERNO: el sol clavado en el centro.
                 timeRate = 0.0;
@@ -354,7 +354,7 @@ namespace AethonMod.Content.Systems
             try
             {
                 // LA LUZ MANDA (la llegada y el cerrojo leen SUS ai[]).
-                int tipoLuz = ModContent.NPCType<AethonBoss>();
+                int tipoLuz = ModContent.NPCType<AethonRecuerdo>();
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
                     NPC n = Main.npc[i];
@@ -363,8 +363,8 @@ namespace AethonMod.Content.Systems
                 // …y si la luz no está, su FAMILIA sostiene el mediodía.
                 int[] herederos =
                 {
-                    ModContent.NPCType<AethonBossOscuro>(),
-                    ModContent.NPCType<AethonBossFusionado>(),
+                    ModContent.NPCType<AethonRecuerdoOscuro>(),
+                    ModContent.NPCType<AethonRecuerdoCompleto>(),
                 };
                 for (int t = 0; t < herederos.Length; t++)
                     for (int i = 0; i < Main.maxNPCs; i++)
@@ -384,8 +384,8 @@ namespace AethonMod.Content.Systems
             {
                 int[] herederos =
                 {
-                    ModContent.NPCType<AethonBossOscuro>(),
-                    ModContent.NPCType<AethonBossFusionado>(),
+                    ModContent.NPCType<AethonRecuerdoOscuro>(),
+                    ModContent.NPCType<AethonRecuerdoCompleto>(),
                 };
                 for (int t = 0; t < herederos.Length; t++)
                     for (int i = 0; i < Main.maxNPCs; i++)

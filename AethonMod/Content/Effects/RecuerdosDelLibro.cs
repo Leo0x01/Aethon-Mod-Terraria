@@ -21,7 +21,7 @@ namespace AethonMod.Content.Effects
     //
     //  CÓMO SE LEE: el interior del grimorio es el cuerpo del dios — y lo
     //  que el libro devoró vive DENTRO, en su memoria. Cada tipo de jefe de
-    //  la lista del portador (ShardPlayer.JefesDevorados — la primera cena
+    //  la lista del portador (JugadorDeFragmentos.JefesDevorados — la primera cena
     //  de cada jefe, la que persiste en el .plr) es UN RECUERDO: su
     //  silueta de tinta, LEJOS (pequeña, en el cuarto superior de la
     //  pantalla), viajando lento de lado a lado con un paralaje mínimo.
@@ -90,7 +90,7 @@ namespace AethonMod.Content.Effects
             if (Main.gameMenu) return;
             Player p = Main.LocalPlayer;
             if (p == null || !p.active) return;
-            var sp = p.GetModPlayer<ShardPlayer>();
+            var sp = p.GetModPlayer<JugadorDeFragmentos>();
             if (sp == null) return;
             var devorados = sp.JefesDevorados;
             for (int i = 0; i < devorados.Count; i++)

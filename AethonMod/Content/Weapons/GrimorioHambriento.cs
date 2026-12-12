@@ -534,7 +534,7 @@ namespace AethonMod.Content.Weapons
             Item.value = Item.buyPrice(0, 1, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<GrietaDeTintaProjectile>();   // v6.50.95/.96 — LA GRIETA DE TINTA (adiós Nightglow 931): el hook Shoot necesita shoot>0
+            Item.shoot = ModContent.ProjectileType<GrietaDeTintaProyectil>();   // v6.50.95/.96 — LA GRIETA DE TINTA (adiós Nightglow 931): el hook Shoot necesita shoot>0
             Item.shootSpeed = 12f;
             Item.UseSound = SoundID.Item4; // el sonido de la familia del grimorio
         }
@@ -580,7 +580,7 @@ namespace AethonMod.Content.Weapons
 
             // v6.50.95/.96 — LA DESCARGA PRESTADA MURIÓ: el libro YA NO
             // dispara el Nightglow vanilla (931) — abre SU PROPIA herida:
-            // LA GRIETA DE TINTA (GrietaDeTintaProjectile), el sprite del
+            // LA GRIETA DE TINTA (GrietaDeTintaProyectil), el sprite del
             // usuario re-leído como UNA GRIETA (nace con estrella de
             // ruptura, aspira el mundo, brilla con aberración cromática,
             // glitchea en tajas, lleva EL OJO RASGADO que mira a su presa
@@ -589,7 +589,7 @@ namespace AethonMod.Content.Weapons
             // v6.50.93 — el ORIGEN es virtual: el Nervioso con el libro
             // FUERA dispara DESDE el libro flotante, no desde el jugador.
             Projectile.NewProjectile(source, OrigenDelDisparo(player, position), velocity,
-                ModContent.ProjectileType<GrietaDeTintaProjectile>(),
+                ModContent.ProjectileType<GrietaDeTintaProyectil>(),
                 damage, knockback, player.whoAmI);
             return false; // ya la spawneé yo: nada de doble vanilla
         }

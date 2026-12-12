@@ -128,7 +128,7 @@ namespace AethonMod.Content.Systems
         {
             if (Main.netMode == NetmodeID.MultiplayerClient) return;
             int tipoAltar = ModContent.TileType
-                <global::AethonMod.Content.Tiles.AltarOfrendasTile>();
+                <global::AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
             ActivoX = -1; ActivoY = -1;
             for (int x = 4; x < Main.maxTilesX - 4; x += 2)
             {
@@ -203,7 +203,7 @@ namespace AethonMod.Content.Systems
                 if (HayActivo)
                 {
                     int tipoAltar = ModContent.TileType
-                        <global::AethonMod.Content.Tiles.AltarOfrendasTile>();
+                        <global::AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
                     for (int dx = 0; dx < 2 && !coordsVivas; dx++)
                         for (int dy = 0; dy < 3 && !coordsVivas; dy++)
                         {

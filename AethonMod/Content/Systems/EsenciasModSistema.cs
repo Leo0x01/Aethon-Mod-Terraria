@@ -140,7 +140,7 @@ namespace AethonMod.Content.Systems
         // ================================================================
         // (v6.166 — el OnWorldLoad MURIÓ: corre cuando TODAVÍA no hay
         //  jugadores en el mundo (Main.ActivePlayers vacío) — el top-up
-        //  pagaba a NADIE. Se muda a TestingPlayer.OnEnterWorld, que
+        //  pagaba a NADIE. Se muda a JugadorDePruebas.OnEnterWorld, que
         //  corre POR JUGADOR con el jugador YA dentro del mundo.)
         // (v6.164 — el PostWorldGen murió: solo tocaba mundos NUEVOS y
         //  el usuario probó en un mundo EXISTENTE — nunca las vio. El

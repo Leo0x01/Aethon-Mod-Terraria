@@ -84,7 +84,7 @@ namespace AethonMod.Content.Systems
     ///   4. LA BRUMA DEL GRIMORIO — durante TODO el evento una MASA de
     ///      bruma MORADA y NEGRA cubre el sol y la luna (el festín es
     ///      algo creado por el propio grimorio): la librería de la casa
-    ///      (BrumaFX — puffs procedurales con flipbook de ruido, núcleo
+    ///      (EfectoDeBruma — puffs procedurales con flipbook de ruido, núcleo
     ///      morado + velo negro + satélites que orbitan y respiran)
     ///      dibujada en el MISMO lote del cielo sobre el astro activo.
     ///
@@ -450,7 +450,7 @@ namespace AethonMod.Content.Systems
         /// UNA MASA DE BRUMA MORADA Y NEGRA cubriendo el astro activo
         /// durante TODO el evento (la letra: «ya que este evento es algo
         /// creado por el propio grimorio»). La librería de la casa
-        /// (BrumaFX — puffs procedurales de ruido con flipbook): UN
+        /// (EfectoDeBruma — puffs procedurales de ruido con flipbook): UN
         /// NÚCLEO morado que cubre el astro, EL VELO negro de la tinta
         /// del grimorio algo descentrado, y CINCO SATÉLITES que orbitan
         /// y respiran alrededor — la masa VIVE (se retuerce, se
@@ -462,11 +462,11 @@ namespace AethonMod.Content.Systems
             float tiempo = Main.GlobalTimeWrappedHourly;
 
             // EL NÚCLEO — la masa morada que CUBRE el astro.
-            BrumaFX.Puff(centro, radio * 1.15f, BrumaMorada, 4711, tiempo,
+            EfectoDeBruma.Bocanilla(centro, radio * 1.15f, BrumaMorada, 4711, tiempo,
                 alpha: 0.52f * t, quality: 0.8f);
 
             // EL VELO — la tinta negra del grimorio, algo descentrada (respira aparte).
-            BrumaFX.Puff(centro + new Vector2(radio * 0.3f, -radio * 0.18f),
+            EfectoDeBruma.Bocanilla(centro + new Vector2(radio * 0.3f, -radio * 0.18f),
                 radio * 0.9f, BrumaNegra, 8231, tiempo + 37f,
                 alpha: 0.46f * t, quality: 0.7f);
 
@@ -477,7 +477,7 @@ namespace AethonMod.Content.Systems
                 float ang = tiempo * 0.10f + i * MathHelper.TwoPi / 5f;
                 float r = radio * (1.1f + 0.3f * (float)Math.Sin(tiempo * 0.4f + i * 2.1f));
                 Vector2 p = centro + new Vector2((float)Math.Cos(ang), (float)Math.Sin(ang) * 0.75f) * r;
-                BrumaFX.Puff(p, radio * 0.6f, (i & 1) == 0 ? BrumaMorada : BrumaNegra,
+                EfectoDeBruma.Bocanilla(p, radio * 0.6f, (i & 1) == 0 ? BrumaMorada : BrumaNegra,
                     900 + i * 53, tiempo + i * 11f, alpha: 0.32f * t, quality: 0.5f);
             }
         }

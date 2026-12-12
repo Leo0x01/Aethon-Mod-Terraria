@@ -33,7 +33,7 @@ namespace AethonMod.Content.Items.Alas
     /// <summary>2 — LAS RUNAS DEL VACÍO (v6.113 — LA COPIA MEJORADA DEL
     /// ECLIPSE: sin picos, simétricas, del color del vacío y con sus
     /// efectos — el anillo rúnico violeta y LAS MIGAS que caen de las
-    /// alas, en AlasAuroraHalo).</summary>
+    /// alas, en AureolaAlasAurora).</summary>
     public class AlasRunicasDelVacio : AlasPrismaBase
     {
         protected override byte Estilo => 2;

@@ -12,7 +12,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //  texturas del proyecto, lo más impresionante posible, con al menos
     //  10 a 20 capas de VFX»). De la INVESTIGACIÓN (el plano del haz:
     //  el haz que NACE del arma y sigue al cursor — la idea; la letra, el
-    //  render y las 26 capas son de la casa: TajoLib + VFXCore).
+    //  render y las 26 capas son de la casa: LibreriaDeTajos + VFXCore).
     //
     //  MANTÉN EL BOTÓN: 0,4 s de carga y el conducto sigue al cursor
     //  hasta 900 px. Daño mágico, sin maná (arma de investigación), la

@@ -30,13 +30,13 @@ namespace AethonMod.Content.Weapons.Definitivas
     //
     //  LAS FASES (el guion de la sentencia):
     //    1. LA CITACIÓN (36 ticks, 0,6 s): al mantener el clic nace
-    //       RenglonCargaProj — el ritual: el reglón fantasma se traza
+    //       RenglonDeCargaProyectil — el ritual: el reglón fantasma se traza
     //       entre DOS PLUMAS estelares que giran una vuelta enfrentadas
     //       mientras las chispas caen a la línea. Suena RunaCarga (el
     //       rugido rúnico de la casa). Si el canal se rompe, la cita muere
     //       sin renglón.
     //    2. EL RENGLÓN (480 actualizaciones, 4 s): el trueno y nace
-    //       RenglonLineaProj. EL TRAZO (26 act.): la barra se extiende a
+    //       RenglonDeLineaProyectil. EL TRAZO (26 act.): la barra se extiende a
     //       ambos lados del escritor hasta 2.400 px por lado, siguiendo al
     //       ratón. LA ESCRITURA (406 act.): la barra gira UNA REVOLUCIÓN
     //       ENTERA a velocidad de manecilla (arranque suave), con daño
@@ -82,7 +82,7 @@ namespace AethonMod.Content.Weapons.Definitivas
             Item.channel = true;             // LA CANALIZACIÓN DEL RITUAL
             Item.autoReuse = true;
             Item.noMelee = true;
-            Item.shoot = ModContent.ProjectileType<RenglonCargaProj>();
+            Item.shoot = ModContent.ProjectileType<RenglonDeCargaProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 10;                  // el precio de las definitivas
             Item.ArmorPenetration = 500;     // la pluma no pregunta por armaduras
@@ -93,8 +93,8 @@ namespace AethonMod.Content.Weapons.Definitivas
         public override bool CanUseItem(Player player)
         {
             // UNA sentencia a la vez: ni carga ni renglón vivo.
-            int cita = ModContent.ProjectileType<RenglonCargaProj>();
-            int renglon = ModContent.ProjectileType<RenglonLineaProj>();
+            int cita = ModContent.ProjectileType<RenglonDeCargaProyectil>();
+            int renglon = ModContent.ProjectileType<RenglonDeLineaProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
@@ -143,11 +143,11 @@ namespace AethonMod.Content.Weapons.Definitivas
     }
 
     // ======================================================================
-    //  RenglonCargaProj — LA CITACIÓN (36 ticks, 0,6 s): el reglón fantasma
+    //  RenglonDeCargaProyectil — LA CITACIÓN (36 ticks, 0,6 s): el reglón fantasma
     //  trazado entre dos plumas estelares mientras las chispas caen a la
     //  línea. Si el canal se rompe, la cita muere SIN renglón.
     // ======================================================================
-    public class RenglonCargaProj : ModProjectile
+    public class RenglonDeCargaProyectil : ModProjectile
     {
         /// <summary>La duración del ritual (en ticks).</summary>
         private const float Ritual = 36f;
@@ -157,7 +157,7 @@ namespace AethonMod.Content.Weapons.Definitivas
 
         private static readonly Efectos.Haces.LeyNodo LeyTinteRitual = TinteRitual;
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/Star";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/Estrella";
 
         public override void SetDefaults()
         {
@@ -235,7 +235,7 @@ namespace AethonMod.Content.Weapons.Definitivas
 
                 Projectile renglon = Projectile.NewProjectileDirect(
                     Projectile.GetSource_FromAI(), owner.Center, Vector2.Zero,
-                    ModContent.ProjectileType<RenglonLineaProj>(),
+                    ModContent.ProjectileType<RenglonDeLineaProyectil>(),
                     Projectile.damage, 6f, Projectile.owner,
                     Projectile.ai[0], 0f);
                 renglon.netUpdate = true;
@@ -327,13 +327,13 @@ namespace AethonMod.Content.Weapons.Definitivas
 
     // ======================================================================
     // ======================================================================
-    //  RenglonLineaProj — EL RENGLÓN (480 actualizaciones, 4 s): la barra
+    //  RenglonDeLineaProyectil — EL RENGLÓN (480 actualizaciones, 4 s): la barra
     //  de tinta de 4.800 px que ATRAVIESA al escritor y da UNA VUELTA
     //  ENTERA a la página. El eje, el filo y el lote los pone Efectos.Haces; las
     //  leyes propias (el grumo, el charco, las plumas, el punto final)
     //  viven abajo — CERO PICOS por FÓRMULA.
     // ======================================================================
-    public class RenglonLineaProj : ModProjectile
+    public class RenglonDeLineaProyectil : ModProjectile
     {
         /// <summary>El alcance del renglón POR LADO (la barra mide el doble).</summary>
         private const float LargoMax = 2400f;
@@ -392,7 +392,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         private static readonly Efectos.Haces.LeyVertice LeyVerticeCuerpo = VerticeCuerpo;
         private static readonly Efectos.Haces.LeyVertice LeyVerticeVelo = VerticeVelo;
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/Star";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/Estrella";
 
         public override void SetStaticDefaults()
         {
@@ -852,7 +852,7 @@ namespace AethonMod.Content.Weapons.Definitivas
                 try
                 {
                     _glow = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/SoftGlow",
+                        "AethonMod/Content/Effects/Procedural/ResplandorSuave",
                         AssetRequestMode.ImmediateLoad);
                     _flare = ModContent.Request<Texture2D>(
                         "AethonMod/Content/Effects/FlareEstrella4Puntas",

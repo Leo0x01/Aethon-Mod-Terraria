@@ -30,7 +30,7 @@ namespace AethonMod.Content.Globals
     //      latiendo detrás + su broche brillante (la que cumple).
     //
     //  El TEXTO vivo (el conteo 3/5 y el verde) lo pone
-    //  GrimoireEternal.ModifyTooltips — este global pone el JUICE.
+    //  GrimorioEterno.ModifyTooltips — este global pone el JUICE.
     // ======================================================================
     public class DespertarRequisitosGlobalItem : GlobalItem
     {
@@ -40,7 +40,7 @@ namespace AethonMod.Content.Globals
         {
             // SOLO el Grimorio del Eterno (la ventana de info del despertar).
             return entity.type == ModContent.ItemType<
-                global::AethonMod.Content.Weapons.GrimoireEternal>();
+                global::AethonMod.Content.Weapons.GrimorioEterno>();
         }
 
         public override void PostDrawTooltipLine(Item item, DrawableTooltipLine line)
@@ -114,7 +114,7 @@ namespace AethonMod.Content.Globals
                 if (cumplido == true)
                 {
                     Texture2D glow = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                        "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
                     if (glow != null && fuente != null)
                     {
                         float late = 0.70f + 0.30f * MathF.Sin(t * 3.2f);

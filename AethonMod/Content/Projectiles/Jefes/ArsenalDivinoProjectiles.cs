@@ -26,9 +26,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //
     //  ai[0] = LA FAMILIA. El resto de ai depende de cada familia (abajo).
     // ======================================================================
-    public class ProyectilDivinoProjectile : ModProjectile
+    public class ProyectilDivinoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         // v6.197 — EL CUARTO DATO (la cura del client.log): Projectile.ai y
         // Projectile.localAI son float[3] (maxAI = 3, verificado al IL — el
@@ -1096,7 +1096,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p != null && p.active && p.type == ModContent.ProjectileType<ProyectilDivinoProjectile>()
+                if (p != null && p.active && p.type == ModContent.ProjectileType<ProyectilDivinoProyectil>()
                     && p.ai[0] == Bomba && p.damage > 0 && p.ai[1] <= 1f)
                     return true;
             }

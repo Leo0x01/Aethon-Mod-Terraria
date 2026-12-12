@@ -9,7 +9,7 @@ using AethonMod.Content.Projectiles.Cosmic;
 namespace AethonMod.Content.Weapons.Cosmic
 {
     /// <summary>
-    /// DanzaOrbesStaff — LA DANZA DE LOS ORBES (v6.36 — IMAGEN 1).
+    /// BastonDeDanzaOrbes — LA DANZA DE LOS ORBES (v6.36 — IMAGEN 1).
     ///
     /// EL PRIMER CÓDIGO VIVO: la cadena follow() de la imagen —
     /// "this.x = x + this.size * (this.x - x) / dist" — hecha arma. Un
@@ -25,7 +25,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// quema al que toca (sol ×1.0, planetas ×0.7, lunas ×0.5, cada 10
     /// ticks). Un sistema a la vez. Sin maná.
     /// </summary>
-    public class DanzaOrbesStaff : ModItem
+    public class BastonDeDanzaOrbes : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -37,7 +37,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<DanzaOrbesProjectile>();
+            Item.shoot = ModContent.ProjectileType<DanzaOrbesProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // SIN MANÁ (la regla v6.35)
             Item.rare = ItemRarityID.Quest;
@@ -75,14 +75,14 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<DanzaOrbesProjectile>())
+                    p.type == ModContent.ProjectileType<DanzaOrbesProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// LenteAbismoStaff — LA LENTE DEL ABISMO (v6.36 — IMAGEN 2).
+    /// BastonDeLenteDelAbismo — LA LENTE DEL ABISMO (v6.36 — IMAGEN 2).
     ///
     /// EL SEGUNDO CÓDIGO VIVO: el animate() del agujero negro de la
     /// imagen — el reloj alimentando los tres materiales (disco,
@@ -98,7 +98,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// (×1.2 cada 12 ticks) y cada 90 ticks LA LENTE ENFOCA: muerde al
     /// enemigo más cercano (×0.6). Sin maná.
     /// </summary>
-    public class LenteAbismoStaff : ModItem
+    public class BastonDeLenteDelAbismo : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -110,7 +110,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 34; Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<LenteAbismoProjectile>();
+            Item.shoot = ModContent.ProjectileType<LenteAbismoProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // SIN MANÁ (la regla v6.35)
             Item.rare = ItemRarityID.Quest;
@@ -148,14 +148,14 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<LenteAbismoProjectile>())
+                    p.type == ModContent.ProjectileType<LenteAbismoProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// SolVivoStaff — EL SOL VIVO (v6.36 — IMAGEN 3).
+    /// BastonDeSolVivo — EL SOL VIVO (v6.36 — IMAGEN 3).
     ///
     /// EL TERCER CÓDIGO VIVO: el animate() del sol de la imagen — el
     /// pulso 0.5 + 0.5·sin(time·2.15) y el bloom 0.8 + 0.4·pulse
@@ -170,7 +170,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// LATE (×0.7 a 170 px) y cada 45 ticks las PROMINENCIAS azotan a
     /// los 2 enemigos más cercanos (×0.85). Sin maná.
     /// </summary>
-    public class SolVivoStaff : ModItem
+    public class BastonDeSolVivo : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -182,7 +182,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<SolVivoProjectile>();
+            Item.shoot = ModContent.ProjectileType<SolVivoProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0; Item.noMelee = true;   // SIN MANÁ (la regla v6.35)
             Item.rare = ItemRarityID.Quest;
@@ -220,14 +220,14 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<SolVivoProjectile>())
+                    p.type == ModContent.ProjectileType<SolVivoProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// SierpeEstelarStaff — LA SIERPE ESTELAR (v6.36 — IMAGEN 4).
+    /// BastonDeSierpeEstelar — LA SIERPE ESTELAR (v6.36 — IMAGEN 4).
     ///
     /// EL CUARTO CÓDIGO VIVO: los elems de la imagen — la criatura de
     /// 16 segmentos con su jerarquía EXACTA (la CABEZA en el primero,
@@ -242,7 +242,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// espina quema a su paso (×0.4 cada 8 ticks). Una sierpe a la
     /// vez. Sin maná.
     /// </summary>
-    public class SierpeEstelarStaff : ModItem
+    public class BastonDeSierpeEstelar : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -254,7 +254,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 32; Item.useAnimation = 32;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<SierpeEstelarProjectile>();
+            Item.shoot = ModContent.ProjectileType<SierpeEstelarProyectil>();
             Item.shootSpeed = 11f;
             Item.mana = 0; Item.noMelee = true;   // SIN MANÁ (la regla v6.35)
             Item.rare = ItemRarityID.Quest;
@@ -296,7 +296,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<SierpeEstelarProjectile>())
+                    p.type == ModContent.ProjectileType<SierpeEstelarProyectil>())
                     p.Kill();
             }
         }

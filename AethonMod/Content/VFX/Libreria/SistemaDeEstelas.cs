@@ -119,7 +119,7 @@ namespace AethonMod.Content.VFX
 
         /// <summary>
         /// Apunta la receta de una clase de proyectil. «clase» es el nombre de
-        /// la clase C# (por ejemplo «LagrimaSolarProjectile»); la receta recibe
+        /// la clase C# (por ejemplo «LagrimaSolarProyectil»); la receta recibe
         /// la casilla del proyectil y devuelve cómo pintar su estela.
         /// </summary>
         public static void Registrar(string clase, Func<int, PinturaDeCinta> receta)
@@ -174,29 +174,29 @@ namespace AethonMod.Content.VFX
         public override void Load()
         {
             // los cuerpos de luz
-            Registrar("EstrellaGrimorioProjectile", who => Efectos.Recetas.EstelaDegradada(
+            Registrar("EstrellaGrimorioProyectil", who => Efectos.Recetas.EstelaDegradada(
                 new Color(255, 214, 96), new Color(255, 240, 190), 16f));
-            Registrar("PlasmaStormProjectile", who => Efectos.Recetas.EstelaDeBrillo(new Color(120, 220, 255), 18f));
+            Registrar("TormentaDePlasmaProyectil", who => Efectos.Recetas.EstelaDeBrillo(new Color(120, 220, 255), 18f));
 
             // el fuego y la lava
-            Registrar("LagrimaSolarProjectile", who => Efectos.Recetas.EstelaDeFuego(new Color(255, 170, 60), 24f));
-            Registrar("MeteoroProjectile", who => Efectos.Recetas.EstelaDeFuego(new Color(255, 120, 30), 34f));
-            Registrar("AnguilaSolarProjectile", who => Efectos.Recetas.EstelaDeLava(new Color(255, 140, 40), 26f));
+            Registrar("LagrimaSolarProyectil", who => Efectos.Recetas.EstelaDeFuego(new Color(255, 170, 60), 24f));
+            Registrar("MeteoroProyectil", who => Efectos.Recetas.EstelaDeFuego(new Color(255, 120, 30), 34f));
+            Registrar("AnguilaSolarProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(255, 140, 40), 26f));
 
             // los rayos
-            Registrar("TruenoPerlinProjectile", who => Efectos.Recetas.EstelaDeRayo(new Color(190, 230, 255), 12f));
+            Registrar("TruenoPerlinProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(190, 230, 255), 12f));
             Registrar("RunicLightning", who => Efectos.Recetas.EstelaDeRayo(new Color(255, 235, 170), 12f));
-            Registrar("VenaTruenoProjectile", who => Efectos.Recetas.EstelaDeRayo(new Color(200, 225, 255), 12f));
-            Registrar("HeridaElectricaProjectile", who => Efectos.Recetas.EstelaDeRayo(new Color(170, 200, 255), 12f));
+            Registrar("VenaTruenoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(200, 225, 255), 12f));
+            Registrar("HeridaElectricaProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(170, 200, 255), 12f));
 
             // los barridos anchos
-            Registrar("CometaErranteProjectile", who => Efectos.Recetas.EstelaBarrida(new Color(90, 150, 255), 52f));
-            Registrar("CometaEclipseSelladoProjectile", who => Efectos.Recetas.EstelaBarrida(new Color(120, 60, 210), 48f));
-            Registrar("TajoAstralProjectile", who => Efectos.Recetas.EstelaBarrida(new Color(230, 220, 255), 56f));
+            Registrar("CometaErranteProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(90, 150, 255), 52f));
+            Registrar("CometaEclipseSelladoProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(120, 60, 210), 48f));
+            Registrar("TajoAstralProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(230, 220, 255), 56f));
 
             // la tinta y el humo
-            Registrar("PalabraCortadaProjectile", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
-            Registrar("QuantumSplitProjectile", who => Efectos.Recetas.EstelaDeHumo(new Color(150, 110, 255), 30f));
+            Registrar("PalabraCortadaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
+            Registrar("DivisionCuanticaProyectil", who => Efectos.Recetas.EstelaDeHumo(new Color(150, 110, 255), 30f));
 
             // v6.221 — LAS ARMAS DE LA LIBRERÍA (la letra: «con lo nuevo crea
             // nuevas armas, luego ponlas en una bolsa y dasela al jugador»):

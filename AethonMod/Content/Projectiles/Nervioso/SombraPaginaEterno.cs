@@ -16,7 +16,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
     /// use, cada sombra de la pagina que use sera individual»).
     ///
     /// LA SOMBRA VISIBLE: el tentáculo NEGRO LISO de la página original
-    /// (la v6.152: sin ojos, sin colmillos, sin líneas rojas — SombrasLib
+    /// (la v6.152: sin ojos, sin colmillos, sin líneas rojas — LibreriaDeSombras
     /// con Masa lisa y bruma) nacido DEL LIBRO FLOTANTE del Eterno.
     ///
     /// LA LETRA DEL DAÑO: «en el modo caza del grimorio del eterno, su
@@ -37,7 +37,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
         /// <summary>La presa (ai[0] = whoAmI + 1).</summary>
         private NPC Presa => Projectile.ai[0] <= 0 ? null : Main.npc[(int)Projectile.ai[0] - 1];
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetStaticDefaults() { }
 
@@ -136,7 +136,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                     // crédito; XP del libro; la sombra VUELVE.
                     Weapons.GrimorioHambrientoNervioso.AbsorberPresa(presa,
                         Main.player[Projectile.owner],
-                        ModContent.ItemType<Weapons.GrimoireEternal>());
+                        ModContent.ItemType<Weapons.GrimorioEterno>());
                     DevolverLaSombra();
                     Projectile.Kill();
                     return;
@@ -277,24 +277,24 @@ namespace AethonMod.Content.Projectiles.Nervioso
 
             // === LA COLUMNA VIVA (el hilillo del festín — como la del
             //     Nervioso, delgada: esta página es un hilo de hambre) ===
-            Vector2[] col = SombrasLib.ColumnaViva(raiz, Projectile.Center, tiempo, semilla, 16, 0.22f, gancho: 0.5f);
+            Vector2[] col = LibreriaDeSombras.ColumnaViva(raiz, Projectile.Center, tiempo, semilla, 16, 0.22f, gancho: 0.5f);
 
             // === LA MASA LISA Y NEGRA (la original v6.152: SIN ojos, SIN
             //     colmillos, SIN líneas rojas — tinta negra que fluye) ===
-            SombrasLib.Masa(col, 6f, 10f, 0.90f, semilla, tiempo, grosorCentro: 30f, lisa: true);
+            LibreriaDeSombras.Masa(col, 6f, 10f, 0.90f, semilla, tiempo, grosorCentro: 30f, lisa: true);
 
             // === LA BRUMA NEGRA (más densa que el arma: la página EXHALA
             //     al apretar — el uso SE VE siempre) ===
-            SombrasLib.BrumaColumna(col, 36f, 0.55f, tiempo, semilla, 12);
-            SombrasLib.BrumaColumna(col, 24f, 0.42f, tiempo, semilla + 71, 8);
+            LibreriaDeSombras.BrumaColumna(col, 36f, 0.55f, tiempo, semilla, 12);
+            LibreriaDeSombras.BrumaColumna(col, 24f, 0.42f, tiempo, semilla + 71, 8);
 
             // === LA PUNTA: la cabeza de bruma hacia la presa ===
             Vector2 punta = col[col.Length - 1];
             Vector2 rumbo = (col[col.Length - 1] - col[Math.Max(col.Length - 4, 0)])
                 .SafeNormalize(Projectile.rotation.ToRotationVector2());
             float vigor = 0.85f + 0.15f * MathF.Sin(tiempo * 8f);
-            SombrasLib.CabezaDeBruma(punta, rumbo, vigor, 1f, tiempo, semilla + 13);
-            SombrasLib.Bruma(punta, 32f, 0.5f, tiempo, semilla + 31,
+            LibreriaDeSombras.CabezaDeBruma(punta, rumbo, vigor, 1f, tiempo, semilla + 13);
+            LibreriaDeSombras.Bruma(punta, 32f, 0.5f, tiempo, semilla + 31,
                 new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
 
             // === LA MARCA DE LA COMIDA (el 1% apretando: la herida
@@ -306,7 +306,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                 {
                     Vector2 herida = presa.Center - Main.screenPosition;
                     float apriete = 0.30f + 0.18f * MathF.Sin(tiempo * 5f);
-                    VFXCore.Quad(herida, SombrasLib.Alfa(new Color(118, 74, 190), apriete),
+                    VFXCore.Quad(herida, LibreriaDeSombras.Alfa(new Color(118, 74, 190), apriete),
                         new Vector2(60f, 60f), 0f);
                 }
                 finally { VFXCore.FlushAdditive(); }

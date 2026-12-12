@@ -29,7 +29,7 @@ namespace AethonMod.Content.Weapons.Definitivas
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.autoReuse = false;
-            Item.shoot = ModContent.ProjectileType<GiganteRojaProjectile>();
+            Item.shoot = ModContent.ProjectileType<GiganteRojaProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 0;
             Item.rare = ItemRarityID.Red;
@@ -40,7 +40,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         public override bool CanUseItem(Player player)
         {
             // una gigante a la vez (es de pruebas — y llena la pantalla)
-            int tipo = ModContent.ProjectileType<GiganteRojaProjectile>();
+            int tipo = ModContent.ProjectileType<GiganteRojaProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];

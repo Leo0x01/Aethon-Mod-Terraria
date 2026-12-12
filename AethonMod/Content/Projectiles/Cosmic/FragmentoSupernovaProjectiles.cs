@@ -12,7 +12,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// FragmentoSupernovaMinion — v6.41 — EL FRAGMENTO DE SUPERNOVA.
+    /// SirvienteDeFragmentoSupernova — v6.41 — EL FRAGMENTO DE SUPERNOVA.
     ///
     /// RÉPLICA (arma de pruebas — la petición del usuario: "es un boss,
     /// pero cópialo como proyectil o minion y esto es solo para pruebas")
@@ -26,13 +26,13 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///     inclinadas con puntas rojo oscuro + LA PUPILA oscura (pase
     ///     alpha — el vacío del ojo) — se INCLINA con la velocidad
     ///     (banking ×0.03, el número de la referencia). v6.43: el cuerpo
-    ///     compuesto YA ES UN MOLDE (MoldeLib.OjoAlado — EL PRIMER MOLDE
+    ///     compuesto YA ES UN MOLDE (LibreriaDeMoldes.OjoAlado — EL PRIMER MOLDE
     ///     de la casa): este archivo solo ANCLA (centro+rotación+escala)
     ///     y PROYECTA; los números exactos viven en la librería.
     ///   · LAS AFTERIMAGES ORBITALES — LA FIRMA: 4 clones crema (alfa 50)
     ///     orbitando a 8px + 3 clones naranjas (alfa 77) a 16px, girando
     ///     y RESPIRANDO con el pulso triangular de 4 segundos (el bucle
-    ///     EXACTO de la referencia, trasladado a EspectroLib).
+    ///     EXACTO de la referencia, trasladado a LibreriaDeEspectros).
     ///   · EL HALO: anillo dorado + glow Goldenrod PULSANDO con periodo
     ///     1.4 s (el número exacto) + luz naranja ×1.25 (exacta).
     ///
@@ -46,21 +46,21 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///       anillo que se contrae) y 15 ticks de rayo de 900px con el
     ///       núcleo blanco + halo dorado→naranja de la referencia.
     ///   · Al morir una ráfaga: LA FLOR DE FUEGO — el estallido radial de
-    ///     seis lengüetas (PyraLib.Estallido, nacido de esta réplica).
+    ///     seis lengüetas (LibreriaDePyra.Estallido, nacido de esta réplica).
     ///
     /// CONVENCIONES DE LA CASA: daño por GolpeMotor en el cliente
     /// dueño (v6.50 — el cauce del motor: crítica real, varianza, on-hit
     /// y sync MP) + EsObjetivo, cero Main.rand en el render (el
     /// pulso y las órbitas son puro reloj), lote cerrado→cerrado.
     /// </summary>
-    public class FragmentoSupernovaMinion : ModProjectile
+    public class SirvienteDeFragmentoSupernova : ModProjectile
     {
         // La textura FANTASMA de los proyectiles 100%-código (el patrón de
-        // AuraPortadorHalo/AtaqueJefeProjectile): tML exige el asset default
-        // de la clase aunque el PreDraw (quads de MoldeLib) jamás la dibuje
+        // AureolaAuraPortador/AtaqueDelJefeProyectil): tML exige el asset default
+        // de la clase aunque el PreDraw (quads de LibreriaDeMoldes) jamás la dibuje
         // — sin este override, MissingResourceException y TODO el mod se
         // desactiva al cargar (la lección del client.log de la v6.50.3).
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AnillosSingularesHalo";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AureolaDeAnillosSingulares";
 
         // === EL CICLO (180 ticks: media vuelta de volea, media de beam). ===
         private const int Ciclo = 180;
@@ -71,7 +71,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         private const float VelHover = 9f;
 
         // === LA PALETA de los ECOS (las medidas EXACTAS del sprite
-        //     original; la del cuerpo vivo vive en MoldeLib.CrearOjoAlado). ===
+        //     original; la del cuerpo vivo vive en LibreriaDeMoldes.CrearOjoAlado). ===
         private static readonly Color EcoCrema = new(255, 233, 197, 50); // anillo interior
         private static readonly Color EcoNaranja = new(244, 142, 72, 77);// anillo exterior
 
@@ -176,7 +176,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 {
                     Vector2 vel = baseDir.RotatedBy(i * 0.5f) * 6f;
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(),
-                        Projectile.Center, vel, ModContent.ProjectileType<RafagaNovaProjectile>(),
+                        Projectile.Center, vel, ModContent.ProjectileType<RafagaNovaProyectil>(),
                         Projectile.damage, 2f, Projectile.owner);
                 }
                 SoundEngine.PlaySound(SoundID.Item12 with { Pitch = 0.35f }, Projectile.Center);
@@ -234,11 +234,11 @@ namespace AethonMod.Content.Projectiles.Cosmic
         /// de buff (la barra llena de vanilla reemplazaba el icono y el
         /// escuadrón moría «de pronto» — EscuadronUtil.Sostener
         /// re-ancla SIN expulsar a nadie). La única despedida: el CLIC
-        /// DERECHO del icono (FragmentoSupernovaBuff.RightClick →
+        /// DERECHO del icono (EstadoFragmentoSupernova.RightClick →
         /// EscuadronUtil.Despedir).</summary>
         private void CheckMinionBuff(Player duenio)
         {
-            int tipoBuff = ModContent.BuffType<FragmentoSupernovaBuff>();
+            int tipoBuff = ModContent.BuffType<EstadoFragmentoSupernova>();
             global::AethonMod.Content.Systems.EscuadronUtil.Sostener(Projectile, duenio, tipoBuff);
         }
 
@@ -268,7 +268,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 // la cola del pase alpha (auditoría v6.43/T4): la pupila
                 // caducada no espera al flush del frame siguiente.
                 VFXCore.Begin();
-                MoldeLib.Molde.OjoAlado.DescartarPaseAlpha();
+                LibreriaDeMoldes.Molde.OjoAlado.DescartarPaseAlpha();
             }
 
             // v6.50.11 — CURACIÓN: el lote sale SIEMPRE ABIERTO y vanilla (si
@@ -285,8 +285,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
             float rot = Projectile.rotation;
 
             // === EL PULSO TRIANGULAR DE 4s (el reloj de los espejos). ===
-            float pulso = EspectroLib.PulsoTriangular(tiempo + Seed * 0.13f);
-            float tempo = EspectroLib.TempoEspejos(tiempo, _edad);
+            float pulso = LibreriaDeEspectros.PulsoTriangular(tiempo + Seed * 0.13f);
+            float tempo = LibreriaDeEspectros.TempoEspejos(tiempo, _edad);
             LlenarEcos(centro, tempo, pulso);
 
             // --- PASO 1 (aditivo): los ecos + el cuerpo + el halo. ---
@@ -297,12 +297,12 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
             // v6.43 — EL OJO ALADO ES UN MOLDE: el cuerpo compuesto
             //  (cuerpo+alas+puntas+pupila) está DECLARADO una sola vez en
-            //  MoldeLib con los números EXACTOS de la réplica; aquí solo se
+            //  LibreriaDeMoldes con los números EXACTOS de la réplica; aquí solo se
             //  ANCLA y se PROYECTA — los quads caen al búfer de VFXCore en
             //  coords de MUNDO y FlushAdditive los vuelca (false: el lote
             //  del PreDraw ya se cerró). Las afterimages son el MODO
             //  FANTASMA del MISMO molde (silueta en un color sólido).
-            MoldeLib.Molde molde = MoldeLib.Molde.OjoAlado;
+            LibreriaDeMoldes.Molde molde = LibreriaDeMoldes.Molde.OjoAlado;
             VFXCore.Begin();
             for (int i = 0; i < _ecos.Length; i++)
             {
@@ -352,7 +352,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Vector2 fin = centro + _dirBeam * BeamLargo;
 
                 if (tTele >= 0 && tTele < BeamTelegraph)
-                    OndaLib.Telegrafo(Main.spriteBatch, centro - Main.screenPosition,
+                    LibreriaDeOndas.Telegrafo(Main.spriteBatch, centro - Main.screenPosition,
                         fin - Main.screenPosition, tTele / (float)BeamTelegraph,
                         Color.Goldenrod, 3f);
 
@@ -385,9 +385,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
         private void LlenarEcos(Vector2 centro, float tempo, float pulso)
         {
             for (int i = 0; i < 4; i++)
-                _ecos[i] = EspectroLib.EcoOrbital(centro, tempo, i * 0.25f, 8f * (0.6f + 0.4f * pulso));
+                _ecos[i] = LibreriaDeEspectros.EcoOrbital(centro, tempo, i * 0.25f, 8f * (0.6f + 0.4f * pulso));
             for (int i = 0; i < 3; i++)
-                _ecos[4 + i] = EspectroLib.EcoOrbital(centro, tempo, i * 0.34f, 16f * (0.6f + 0.4f * pulso));
+                _ecos[4 + i] = LibreriaDeEspectros.EcoOrbital(centro, tempo, i * 0.34f, 16f * (0.6f + 0.4f * pulso));
         }
 
         /// <summary>Un quad estirado de A a B sobre el lote abierto (el rayo).</summary>
@@ -404,22 +404,22 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// RafagaNovaProjectile — v6.41 — LA RÁFAGA NOVA.
+    /// RafagaNovaProyectil — v6.41 — LA RÁFAGA NOVA.
     ///
     /// El dardo ardiente de la volea del fragmento (el calco del
     /// proyectil de ataque de la referencia): vuela ACELERANDO ×1.01 por
-    /// tick con su cola de fantasmas (EspectroLib — la memoria de la casa),
+    /// tick con su cola de fantasmas (LibreriaDeEspectros — la memoria de la casa),
     /// y al morir FLORECE: la FLOR DE FUEGO radial de seis lengüetas
-    /// (PyraLib.Estallido — nacido de esta réplica) con su daño en área.
+    /// (LibreriaDePyra.Estallido — nacido de esta réplica) con su daño en área.
     /// </summary>
-    public class RafagaNovaProjectile : ModProjectile
+    public class RafagaNovaProyectil : ModProjectile
     {
         // La textura FANTASMA de los proyectiles 100%-código (el patrón de
-        // AuraPortadorHalo/AtaqueJefeProjectile): tML exige el asset default
-        // de la clase aunque el PreDraw (la cola de EspectroLib) jamás la dibuje
+        // AureolaAuraPortador/AtaqueDelJefeProyectil): tML exige el asset default
+        // de la clase aunque el PreDraw (la cola de LibreriaDeEspectros) jamás la dibuje
         // — sin este override, MissingResourceException y TODO el mod se
         // desactiva al cargar (la lección del client.log de la v6.50.3).
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AnillosSingularesHalo";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmetic/AureolaDeAnillosSingulares";
 
         /// <summary>Los ticks de la flor de fuego al morir.</summary>
         private const int MuerteTicks = 30;
@@ -430,7 +430,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         private int _edad;
         private bool _muriendo;
         private int _golpes;
-        private EspectroLib.Memoria _memoria;
+        private LibreriaDeEspectros.Memoria _memoria;
 
         /// <summary>Semilla determinista por identidad.</summary>
         private int Seed => Math.Max(1, Projectile.identity + 271);
@@ -455,7 +455,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 12;
             Projectile.aiStyle = -1;
-            _memoria = EspectroLib.Crear();
+            _memoria = LibreriaDeEspectros.Crear();
         }
 
         public override void AI()
@@ -471,7 +471,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 // La luz del dardo (naranja fuerte — la de la referencia ×1.75).
                 Lighting.AddLight(Projectile.Center, Color.OrangeRed.ToVector3() * 1.75f);
 
-                EspectroLib.Registrar(ref _memoria, Projectile.Center, Projectile.rotation);
+                LibreriaDeEspectros.Registrar(ref _memoria, Projectile.Center, Projectile.rotation);
 
                 // === LA MUERTE: tiempo agotado → LA FLOR. ===
                 if (Projectile.timeLeft <= 1)
@@ -558,7 +558,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 {
                     // === LA COLA DE FANTASMAS (búfer de VFXCore + su volcado
                     //     propio — no hay lote abierto: lo maneja Flush). ===
-                    EspectroLib.ColaHistoria(ref _memoria, 2, 5,
+                    LibreriaDeEspectros.ColaHistoria(ref _memoria, 2, 5,
                         new Color(255, 216, 150), new Vector2(30f, 12f), 0.5f, 1.2f);
                     VFXCore.FlushAdditive(null, false);
                 }
@@ -583,8 +583,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 {
                     // === LA FLOR DE FUEGO (el estallido de la referencia). ===
                     float progreso = 1f - Projectile.timeLeft / (float)MuerteTicks;
-                    PyraLib.Estallido(Main.spriteBatch, Projectile.Center - Main.screenPosition,
-                        RadioFlor, progreso, PyraPalettes.SolarFire, Seed,
+                    LibreriaDePyra.Estallido(Main.spriteBatch, Projectile.Center - Main.screenPosition,
+                        RadioFlor, progreso, PaletasDePyra.SolarFire, Seed,
                         Main.GlobalTimeWrappedHourly, 0.85f);
                 }
 

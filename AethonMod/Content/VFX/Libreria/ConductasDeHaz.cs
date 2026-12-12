@@ -42,7 +42,7 @@ namespace AethonMod.Content.VFX
             Player dueno = Dueño;
             if (dueno != null && dueno.active && !dueno.dead)
             {
-                Vector2? libro = global::AethonMod.Content.Projectiles.OjoEternoMinion.PosicionDelLibro(dueno);
+                Vector2? libro = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.PosicionDelLibro(dueno);
                 Vector2 objetivo = libro is Vector2 c ? c : dueno.MountedCenter + new Vector2(0f, -100f);
                 Boca = Vector2.Lerp(Boca, objetivo, 0.18f);
             }
@@ -66,7 +66,7 @@ namespace AethonMod.Content.VFX
 
             // EL CÍRCULO DEL ESCUADRÓN: donde está el anillo que forman los
             // ojos del dueño (la bruma vive dentro de él).
-            if (IraSerExteriorCeremoniaProjectile.CirculoDelEscuadron(Proyectil.owner,
+            if (CeremoniaDeLaIraDelSerExteriorProyectil.CirculoDelEscuadron(Proyectil.owner,
                     out Vector2 centro, out float radio, out int vivos) && vivos > 0)
             {
                 CentroDelCirculo = centro;
@@ -275,7 +275,7 @@ namespace AethonMod.Content.VFX
             Player presa = Main.player[presaIdx];
             float rumbo = presa != null && presa.active ? origen.AngleTo(presa.Center) : 0f;
 
-            return HazDeLaLibreria.Nacer<HazHostilDeEfectosProjectile>(dios.GetSource_FromAI(), origen, rumbo,
+            return HazDeLaLibreria.Nacer<HazHostilDeEfectosProyectil>(dios.GetSource_FromAI(), origen, rumbo,
                 daño, 0f, dios.target, new ConductaIraDelJefe { Carga = cargaReal, Laser = LaserTicks },
                 ojo.whoAmI);
         }

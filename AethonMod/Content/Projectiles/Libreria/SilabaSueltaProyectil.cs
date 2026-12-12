@@ -79,7 +79,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public override void OnKill(int timeLeft)
         {
             // LA MANCHA: polvo violeta que se queda mirando.
-            ImpactoLib.Golpe(Projectile.Center, 0.4f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.4f, Tinte);
             if (Main.dedServ) return;
             for (int i = 0; i < 14; i++)
             {

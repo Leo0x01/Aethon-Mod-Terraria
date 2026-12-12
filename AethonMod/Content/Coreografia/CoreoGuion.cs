@@ -147,7 +147,7 @@ namespace AethonMod.Content.Coreografia
                 {
                     Terraria.Audio.SoundEngine.PlaySound(guion.SonidoInicio, npc.Center);
                     if (guion.Anunciar)
-                        BarraConjuroUI.Mostrar(guion.ClaveNombre, guion.ColorTelegrafo,
+                        IUBarraDeConjuro.Mostrar(guion.ClaveNombre, guion.ColorTelegrafo,
                             inst.Movimiento.Duracion + DuracionDe(guion, Activo));
                 }
                 LuzEscenica.Latido(0, guion.ColorTelegrafo, 4f);
@@ -167,7 +167,7 @@ namespace AethonMod.Content.Coreografia
                         Pantalla.Vineta(0.8f, 0.9f);
                 }
                 LuzEscenica.Golpe(0, guion.ColorActivo, 2.2f);
-                BarraConjuroUI.Ocultar();
+                IUBarraDeConjuro.Ocultar();
             }
 
             // === BEAT 3: LA RECUPERACIÓN (el jefe «exhala»: la luz se
@@ -201,7 +201,7 @@ namespace AethonMod.Content.Coreografia
             if ((mascara & 8) != 0) return;         // ya salió
             npc.localAI[0] = mascara | 8;
             guion.AlSalir?.Invoke(npc, presa);
-            BarraConjuroUI.Ocultar();
+            IUBarraDeConjuro.Ocultar();
         }
 
         /// <summary>¿El reloj terminó el compás completo?</summary>

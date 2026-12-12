@@ -39,7 +39,7 @@ namespace AethonMod.Content.Effects
     //
     //  LA VIDA: la Piel del Eterno FLUYE por las tiras (bandas de V con
     //  uvFlujo — la textura es periódica), los cercanos son VERLET
-    //  (SombrasLib.ColumnaViva — inercia y overshoot de verdad), TODOS
+    //  (LibreriaDeSombras.ColumnaViva — inercia y overshoot de verdad), TODOS
     //  los ojos siguen al jugador (OjoAbismo, giro ±0.35 rad, parpadeo
     //  por escala Y) y TODO el cielo respira con EL LATIDO DEL CORAZÓN
     //  de amatista (SubmundoGrimorio.PulsoCorazon — el balanceo y los
@@ -331,7 +331,7 @@ namespace AethonMod.Content.Effects
                     // v6.154 — EL FONDO ES LA PÁGINA (la letra: «cambia
                     //     los tentaculos que hay por sombras de la
                     //     pagina»): la lejanía es TINTA NEGRA LISA — el
-                    //     cuerpo de la sombra del arma (SombraPaginaProjectile:
+                    //     cuerpo de la sombra del arma (SombraPaginaProyectil:
                     //     masa lisa, sin ojos, sin colmillos — la ley
                     //     v6.152), en SU negro-violeta profundo. La
                     //     POBLACIÓN crece con el despertar: +2 sombras
@@ -365,7 +365,7 @@ namespace AethonMod.Content.Effects
                             // una sola onda (la letra de la manada).
                             float tK = t * (0.36f + 0.05f * (k % 4)) + k * 0.31f
                                 + VFXCore.Hash01(sem, 7, 943) * 6.2f;
-                            Vector2[] espina = SombrasLib.Columna(raiz, cabeza, tK, sem, 16, 0.16f);
+                            Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 16, 0.16f);
                             Color tintaLejos = new Color(30, 18, 52);
                             DibujarTira(sb, espina, 22f, 46f, tintaLejos,
                                 (0.60f + 0.20f * latido) * a, flujo: tK * 0.026f + k * 0.19f);
@@ -378,7 +378,7 @@ namespace AethonMod.Content.Effects
                             // bruma de la base es PEQUEÑA (radio al ras
                             // del ancho de la punta, calidad mínima) y
                             // UNA por tentáculo: se apaga, no tapa.
-                            BrumaFX.Puff(espina[espina.Length - 1],
+                            EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
                                 52f + 20f * VFXCore.Hash01(sem, 5, 178),
                                 tintaLejos, sem * 3, t,
                                 alpha: 0.34f * a, quality: 0.16f);
@@ -424,13 +424,13 @@ namespace AethonMod.Content.Effects
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
-                //  (2) LAS BRUMAS DE PARALAJE (BrumaFX.MistBand ×3 — la
+                //  (2) LAS BRUMAS DE PARALAJE (EfectoDeBruma.MistBand ×3 — la
                 //      receta textual de la librería: capas 0/1/2 con
                 //      vientos distintos = PROFUNDIDAD) — entre lo lejano y
                 //      lo medio, la niebla del cuerpo del dios.
                 //
                 //      v6.122 — LA CURA DEL FONDO NEGRO: el contrato de
-                //      BrumaFX es «dibuja en el lote ABIERTO del llamador»
+                //      EfectoDeBruma es «dibuja en el lote ABIERTO del llamador»
                 //      y estas brumas corrían con el lote CERRADO (entre
                 //      el finally de la capa lejana y el Begin de la capa
                 //      media) → la primera QuadFrame lanzaba «Draw was
@@ -447,9 +447,9 @@ namespace AethonMod.Content.Effects
                     Main.Rasterizer, null, m);
                 try
                 {
-                    BrumaFX.MistBand(new Rectangle(-260, -160, (int)w + 520, (int)h + 320),
+                    EfectoDeBruma.MistBand(new Rectangle(-260, -160, (int)w + 520, (int)h + 320),
                         new Color(64, 42, 96), 5501, t, wind: 11f, layer: 0, alpha: 0.13f * a);
-                    BrumaFX.MistBand(new Rectangle(-260, -160, (int)w + 520, (int)h + 320),
+                    EfectoDeBruma.MistBand(new Rectangle(-260, -160, (int)w + 520, (int)h + 320),
                         new Color(52, 32, 84), 5507, t, wind: 19f, layer: 1, alpha: 0.11f * a);
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
@@ -501,12 +501,12 @@ namespace AethonMod.Content.Effects
                             // LA FASE DE LA MANADA (cada tinta su momento)
                             float tK = t * (0.44f + 0.06f * (k % 3)) + k * 0.27f
                                 + VFXCore.Hash01(sem, 7, 953) * 5.1f;
-                            Vector2[] espina = SombrasLib.Columna(raiz, cabeza, tK, sem, 18, 0.19f);
+                            Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 18, 0.19f);
                             DibujarTira(sb, espina, 22f, 52f, new Color(38, 24, 66),
                                 (0.50f + 0.16f * latido) * a, flujo: tK * 0.020f + k * 0.21f);
                             // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
                             // letra): una sola, al ras de la punta.
-                            BrumaFX.Puff(espina[espina.Length - 1],
+                            EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
                                 62f + 22f * VFXCore.Hash01(sem, 5, 278),
                                 new Color(38, 24, 66), sem * 3, t,
                                 alpha: 0.36f * a, quality: 0.16f);
@@ -520,7 +520,7 @@ namespace AethonMod.Content.Effects
                 //      vanilla (Sun3 prestado, clavado en el cenit) BRILLA
                 //      entre las capas — aquí su ARO DE BRUMA (el abrazo);
                 //      las capas cercanas pasarán por encima.
-                //      v6.122 — SU PROPIO LOTE (mismo contrato de BrumaFX:
+                //      v6.122 — SU PROPIO LOTE (mismo contrato de EfectoDeBruma:
                 //      el catch local tragaba el disparo del lote cerrado,
                 //      pero el halo JAMÁS se dibujaba — ni crash ni sol).
                 // ============================================================
@@ -531,9 +531,9 @@ namespace AethonMod.Content.Effects
                 {
                     Vector2 sol = new Vector2(w * 0.5f, h * 0.16f);  // el cenit (time 27000)
                     float radio = 92f;
-                    BrumaFX.Puff(sol, radio * 1.05f, new Color(96, 62, 158), 4711, t,
+                    EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, t,
                         alpha: 0.34f * a, quality: 0.7f);
-                    BrumaFX.Puff(sol + new Vector2(radio * 0.32f, -radio * 0.2f),
+                    EfectoDeBruma.Bocanilla(sol + new Vector2(radio * 0.32f, -radio * 0.2f),
                         radio * 0.8f, new Color(20, 10, 34), 8231, t + 37f,
                         alpha: 0.30f * a, quality: 0.6f);
                     for (int i = 0; i < 5; i++)
@@ -541,7 +541,7 @@ namespace AethonMod.Content.Effects
                         float ang = t * 0.09f + i * MathHelper.TwoPi / 5f;
                         float r = radio * (1.12f + 0.30f * MathF.Sin(t * 0.4f + i * 2.1f));
                         Vector2 pos = sol + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.75f) * r;
-                        BrumaFX.Puff(pos, radio * 0.55f, (i & 1) == 0
+                        EfectoDeBruma.Bocanilla(pos, radio * 0.55f, (i & 1) == 0
                             ? new Color(96, 62, 158) : new Color(20, 10, 34),
                             9100 + i * 13, t + i * 2.3f, alpha: 0.24f * a, quality: 0.5f);
                     }
@@ -602,7 +602,7 @@ namespace AethonMod.Content.Effects
                             // LA FASE DE LA MANADA (cada titán su momento)
                             float tK = t * (0.92f + 0.08f * (k % 2)) + k * 0.33f
                                 + VFXCore.Hash01(sem, 7, 963) * 4.7f;
-                            Vector2[] espina = SombrasLib.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
+                            Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
 
                             // EL CUERPO (fusiforme: raíz 34 → vientre 104 → cabeza 66)
                             DibujarTira(sb, espina, 34f, 104f, new Color(58, 36, 96),
@@ -611,7 +611,7 @@ namespace AethonMod.Content.Effects
                             // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
                             // letra): el titán es TINTA GRUESA — su bruma
                             // es apenas más ancha que su punta y YA.
-                            BrumaFX.Puff(espina[espina.Length - 1],
+                            EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
                                 104f + 34f * VFXCore.Hash01(sem, 5, 378),
                                 new Color(58, 36, 96), sem * 3, t,
                                 alpha: 0.38f * a, quality: 0.18f);
@@ -644,7 +644,7 @@ namespace AethonMod.Content.Effects
                                 MathF.Sin(t * 0.14f + k * 2.2f) * 150f * hincha,
                                 h * (0.38f + 0.24f * VFXCore.Hash01(sem, 4, 957)) +
                                 MathF.Cos(t * 0.10f + k * 1.3f) * 70f * hincha);
-                            Vector2[] espina = SombrasLib.ColumnaViva(raiz, cabeza, t, sem, 22, 0.24f, gancho: 0.42f);
+                            Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, t, sem, 22, 0.24f, gancho: 0.42f);
                             // v6.154 — EL BRILLO HÚMEDO DE LA TINTA: las
                             // vetas de los titanes arden en el violeta
                             // PROFUNDO de la página (el cuerpo es tinta —
@@ -654,7 +654,7 @@ namespace AethonMod.Content.Effects
                                 grosorCentroAlt: 88f);
                         }
                     }
-                    // LAS VOLUTAS entre titanes (BrumaFX.Tendril — la niebla
+                    // LAS VOLUTAS entre titanes (EfectoDeBruma.Tendril — la niebla
                     // serpentea entre los cuerpos del dios)
                     for (int k = 0; k < 2; k++)
                     {
@@ -666,7 +666,7 @@ namespace AethonMod.Content.Effects
                                 bx + MathF.Sin(t * 0.21f + p * 1.9f + k * 3.1f) * (90f + 40f * p),
                                 h * (0.22f + 0.13f * p) + MathF.Cos(t * 0.16f + p * 1.3f + k) * 34f);
                         }
-                        BrumaFX.Tendril(camino, 46f, new Color(84, 54, 140), 9700 + k * 7,
+                        EfectoDeBruma.Tendril(camino, 46f, new Color(84, 54, 140), 9700 + k * 7,
                             t, alpha: 0.20f * a);
                     }
                 }
@@ -702,7 +702,7 @@ namespace AethonMod.Content.Effects
             // v6.149 — LA CURA DEL CIELO MUERTO (la letra: «creo que el
             // problema con el mundo interior es que los tentaculos de
             // sombra de tinta al fondo no se muestran»): la v6.145 vistió
-            // la tira con SombrasLib.Masa, que dibuja por los lotes de
+            // la tira con LibreriaDeSombras.Masa, que dibuja por los lotes de
             // VFXCore en COORDENADAS DE MUNDO con la matriz del juego —
             // el cielo vive en COORDENADAS DE PANTALLA con la matriz del
             // paisaje: los tentáculos nacían fuera de pantalla
@@ -815,7 +815,7 @@ namespace AethonMod.Content.Effects
                         "AethonMod/Content/Effects/PielDelEterno", (AssetRequestMode)1).Value;
                 if (_chispa == null)
                     _chispa = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/SparkleStar", (AssetRequestMode)1).Value;
+                        "AethonMod/Content/Effects/DestelloDeEstrella", (AssetRequestMode)1).Value;
                 return _piel != null && _chispa != null;
             }
             catch
@@ -926,8 +926,8 @@ namespace AethonMod.Content.Effects
                 // called» ×2 al ENTRAR al mundo interior): vanilla llama a
                 // DrawSunAndMoon FUERA de su lote de fondo (el hook es de
                 // posicionamiento — el disco se dibuja después en lote
-                // aparte), y BrumaFX.Puff dibuja DIRECTO sobre
-                // Main.spriteBatch → el primer Puff corría con el lote
+                // aparte), y EfectoDeBruma.Bocanilla dibuja DIRECTO sobre
+                // Main.spriteBatch → el primer Bocanilla corría con el lote
                 // CERRADO y la excepción silenciosa apagaba el cielo (60
                 // fallos = _activo=false, el fondo negro de por vida). LA
                 // LECCIÓN v6.122 DEL PROPIO ARCHIVO: el que dibuja, abre su
@@ -942,9 +942,9 @@ namespace AethonMod.Content.Effects
                 {
                 // EL NÚCLEO morado que CUBRE el disco + EL VELO negro algo
                 // descentrado + EL ANILLO de satélites que orbitan
-                BrumaFX.Puff(pos, radio * 1.15f, new Color(96, 62, 158), 4711, t,
+                EfectoDeBruma.Bocanilla(pos, radio * 1.15f, new Color(96, 62, 158), 4711, t,
                     alpha: 0.50f, quality: 0.8f);
-                BrumaFX.Puff(pos + new Vector2(radio * 0.3f, -radio * 0.18f),
+                EfectoDeBruma.Bocanilla(pos + new Vector2(radio * 0.3f, -radio * 0.18f),
                     radio * 0.9f, new Color(20, 10, 34), 8231, t + 37f,
                     alpha: 0.44f, quality: 0.7f);
                 for (int i = 0; i < 5; i++)
@@ -952,7 +952,7 @@ namespace AethonMod.Content.Effects
                     float ang = t * 0.10f + i * MathHelper.TwoPi / 5f;
                     float r = radio * (1.1f + 0.3f * MathF.Sin(t * 0.4f + i * 2.1f));
                     Vector2 p = pos + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.75f) * r;
-                    BrumaFX.Puff(p, radio * 0.6f, (i & 1) == 0
+                    EfectoDeBruma.Bocanilla(p, radio * 0.6f, (i & 1) == 0
                         ? new Color(96, 62, 158) : new Color(20, 10, 34),
                         4700 + i * 11, t + i * 1.7f, alpha: 0.34f, quality: 0.5f);
                 }

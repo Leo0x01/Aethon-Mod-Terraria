@@ -115,9 +115,9 @@ namespace AethonMod
             // excepción que escape de un Unload de ModSystem la escala tML
             // a FATAL y reinicia el juego. Auditado en v6.50.6:
             // CieloLib.Reiniciar (?. — la librería fue ELIMINADA en
-            // v6.50.76), BrumaBrushes.Unload (guards),
-            // AuraLib/MediaResLib/BlackHoleLens (ya nulo-seguros) y
-            // EcoLib/AudioLib/PyraLib/Efectos.Estelas/OcasoBurstFX/PulsoLib/
+            // v6.50.76), PincelesDeBruma.Unload (guards),
+            // LibreriaDeAuras/LibreriaDeResolucionMedia/BlackHoleLens (ya nulo-seguros) y
+            // LibreriaDeEcos/LibreriaDeAudio/LibreriaDePyra/Efectos.Estelas/OcasoBurstFX/LibreriaDePulsos/
             // PantallaLib (contenedores readonly no-ancla, nunca barridos).
             //
             // v6.50.2 — FIX: el barrendero NO cubría lo que prometía:
@@ -249,7 +249,7 @@ namespace AethonMod
 
             // v6.50.2 — FIX: TODO recurso de GPU cuenta. Antes solo los
             // tipos EXACTOS Effect/Texture2D/BlendState: un RenderTarget2D
-            // declarado como RenderTarget2D (MediaResLib, la lente) NO era
+            // declarado como RenderTarget2D (LibreriaDeResolucionMedia, la lente) NO era
             // ancla y sobrevivía a la descarga — igual que RasterizerState,
             // SamplerState o cualquier GraphicsResource futuro. (El Dispose
             // defensivo de estos valores corre en el barrido.)
@@ -285,7 +285,7 @@ namespace AethonMod
         /// (re-Dispose es no-op) y 100% defensivo: TODO en try/catch para
         /// que la descarga jamás reviente.
         ///
-        /// LECCIÓN v5.87 DE LA CASA (BlackHoleLensSystem/MediaResLib, ya
+        /// LECCIÓN v5.87 DE LA CASA (SistemaLenteDeAgujeroNegro/LibreriaDeResolucionMedia, ya
         /// vivida): Mod.Unload corre en el hilo secundario de carga de tML
         /// y FNA3D exige el Dispose de recursos gráficos en el hilo
         /// principal — el Dispose se ENCOLA vía Main.QueueMainThreadAction
@@ -337,7 +337,7 @@ namespace AethonMod
 
         public override void HandlePacket(BinaryReader reader, int whoAmI)
         {
-            ShardSyncSystem.HandlePacket(reader, whoAmI);
+            SistemaDeSincronizacionDeFragmentos.HandlePacket(reader, whoAmI);
         }
     }
 }

@@ -36,7 +36,7 @@ namespace AethonMod.Content.Systems
     //
     //  LA MÁQUINA: cada jugador corre SU coordinador en SU pantalla (el
     //  dueño de los ojos es la autoridad de sus propios proyectiles — el
-    //  patrón del Disparar de OjoEternoMinion: owner == Main.myPlayer);
+    //  patrón del Disparar de SirvienteDeOjoEterno: owner == Main.myPlayer);
     //  los relojes viven aquí y se limpian con el mundo.
     // ======================================================================
     public class AtaquesCombinadosSistema : ModSystem
@@ -96,7 +96,7 @@ namespace AethonMod.Content.Systems
         private static bool RitualVivoDe(int jugador)
         {
             int tipoRitual = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProjectile>();
+                <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile pr = Main.projectile[i];
@@ -152,7 +152,7 @@ namespace AethonMod.Content.Systems
         private const ulong IRA_ENFRIAMIENTO_FINAL = 3600ul * 10ul;
 
         /// <summary>EL RITMO DE LA IRA EN TEXTO — lo lee el tooltip del
-        /// grimorio (GrimoireEternal): SIEMPRE dice la verdad de los
+        /// grimorio (GrimorioEterno): SIEMPRE dice la verdad de los
         /// const de arriba, el de la prueba y el del final.</summary>
         // v6.146 — EL RITMO DICE LA VERDAD (la letra: «en la info del
         // grimorio del eterno dice que es cada 30 minutos cuando
@@ -184,13 +184,13 @@ namespace AethonMod.Content.Systems
         // el contador… que el buff este gris y que se vaya iluminando de
         // abajo hacia arriba»): el contador por rejilla (PostDrawMenu
         // midiendo celdas a ojo) NUNCA fue fiable — ahora TODO vive en
-        // el PreDraw del propio buff (IraSerExteriorRecargaBuff): el
+        // el PreDraw del propio buff (EstadoDeRecargaDeLaIraDelSerExterior): el
         // icono gris encendiéndose de abajo hacia arriba + el
         // resplandor morado al 100 % + el reloj mm:ss debajo del icono,
         // con la posición REAL que vanilla le da al dibujarlo.
         // ================================================================
 
-        /// <summary>UN TICK DEL COORDINADOR (lo llama ShardPlayer.PostUpdate
+        /// <summary>UN TICK DEL COORDINADOR (lo llama JugadorDeFragmentos.PostUpdate
         /// — SOLO en la pantalla del dueño de los ojos).</summary>
         public static void Tick(Player p)
         {
@@ -208,7 +208,7 @@ namespace AethonMod.Content.Systems
                 // === EL ESCUADRÓN: cuántos ojos, cuántos con mejora, ===
                 // === cuántos en su mejora FINAL                    ===
                 int tipoOjo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                    <global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
                 var mejorados = new List<Projectile>();
                 int mejoras4 = 0;
                 for (int i = 0; i < Main.maxProjectiles; i++)
@@ -216,7 +216,7 @@ namespace AethonMod.Content.Systems
                     Projectile pr = Main.projectile[i];
                     if (pr == null || !pr.active || pr.type != tipoOjo) continue;
                     if (pr.owner != p.whoAmI) continue;
-                    int m = global::AethonMod.Content.Projectiles.OjoEternoMinion.MejorasDe(pr);
+                    int m = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.MejorasDe(pr);
                     if (m >= 1) mejorados.Add(pr);
                     if (m >= 4) mejoras4++;
                 }
@@ -260,7 +260,7 @@ namespace AethonMod.Content.Systems
                 //     Y mientras vive, LA COLA se empuja siempre adelante:
                 //     muerto el haz, la llave guarda 315 ticks más — el
                 //     silencio cubre TODO el ciclo y su resaca. ===
-                bool iraViva = IraSerExteriorCeremoniaProjectile.RitualDe(p.whoAmI) != null;
+                bool iraViva = CeremoniaDeLaIraDelSerExteriorProyectil.RitualDe(p.whoAmI) != null;
                 if (iraViva)
                     _iraColaHasta[p.whoAmI] = ahora + IRA_COLA_TICKS;
                 bool iraEnCola = _iraColaHasta.TryGetValue(p.whoAmI, out ulong hastaCola)
@@ -357,11 +357,11 @@ namespace AethonMod.Content.Systems
                 //     v6.86 — LA LETRA DE LA CIMA: el despertar 100 YA NO
                 //     BASTA — además el Señor de la Luna vencido ≥ 5 veces
                 //     y Aethon ≥ 1 (IraDisponible(p): los contadores los
-                //     lleva CazaJefesPlayer y los pagan los OnKill). ===
+                //     lleva JugadorCazaJefes y los pagan los OnKill). ===
                 if (DespertarGrimorio.IraDisponible(p))
                 {
                     // v6.146 — el buff del reloj LO LLEVA EL JUGADOR
-                    // (ShardPlayer.MantenerBuffDeLaIra — nace con el
+                    // (JugadorDeFragmentos.MantenerBuffDeLaIra — nace con el
                     // nivel 100 y no se va nunca; aquí ya no se
                     // administra).
 
@@ -428,9 +428,9 @@ namespace AethonMod.Content.Systems
                                 if (pr == null || !pr.active || pr.type != tipoOjo) continue;
                                 if (pr.owner != p.whoAmI) continue;
                                 ojosVivos++;
-                                if (global::AethonMod.Content.Projectiles.OjoEternoMinion
+                                if (global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                                         .MejorasDe(pr) >= global::AethonMod.Content.Projectiles
-                                        .OjoEternoMinion.MejorasMax)
+                                        .SirvienteDeOjoEterno.MejorasMax)
                                     ojosAlMax++;
                             }
                         }
@@ -470,7 +470,7 @@ namespace AethonMod.Content.Systems
             foreach (Projectile ojo in ojos)
             {
                 if (ojo == null || !ojo.active) continue;
-                int m = global::AethonMod.Content.Projectiles.OjoEternoMinion.MejorasDe(ojo);
+                int m = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.MejorasDe(ojo);
                 if (m > mejorM) { mejorM = m; mejor = ojo; }
             }
             return mejor;
@@ -504,7 +504,7 @@ namespace AethonMod.Content.Systems
                 Projectile.NewProjectile(ojo.GetSource_FromAI(),
                     ritual.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Cosmic.TruenoPerlinProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Cosmic.TruenoPerlinProyectil>(),
                     0, 0f, ritual.owner,
                     2f,                  // EL MODO: RITUAL (sostenido, sin golpe)
                     ojo.whoAmI * 1f,     // la boca: ESTE ojo
@@ -544,10 +544,10 @@ namespace AethonMod.Content.Systems
                 Projectile lider = ElMasDespierto(mejorados);
                 if (lider == null) return false;
                 int nivelOjo = (int)MathF.Floor(lider.ai[2]);
-                float multMejoras = global::AethonMod.Content.Projectiles.OjoEternoMinion
+                float multMejoras = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                     .MultMejoras(lider);
                 int danoRayo = Math.Max(1, (int)(lider.damage *
-                    WeaponScaling.MinionContactDamageMult(nivelOjo) * multMejoras));
+                    EscalaDeArmas.MinionContactDamageMult(nivelOjo) * multMejoras));
 
                 // EL DAÑO DEL SOL QUE NACERÁ (viaja en ai[2] del ritual):
                 // la combinación ×3… y CADA ANILLO EXTRA LO AUMENTA (la
@@ -562,7 +562,7 @@ namespace AethonMod.Content.Systems
                 int anillos = DespertarGrimorio.AnillosDelSol(despertar);
                 int danoSol = Math.Max(1, (int)(danoRayo * 3f *
                     (1f + 0.5f * (anillos - 1)) *
-                    global::AethonMod.Content.Projectiles.OjoEternoMinion.BonusHitoVivo(lider)));
+                    global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.BonusHitoVivo(lider)));
 
                 // EL RAYO CONVERGENTE: 2 SEGUNDOS de ceremonia ENCIMA DEL
                 // JUGADOR — al cumplir, EL SOL nace EN SU PUNTO CENTRAL
@@ -572,7 +572,7 @@ namespace AethonMod.Content.Systems
                     p.GetSource_Misc("SolCombinado"),
                     p.Center + new Vector2(0f, -150f), Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProyectil>(),
                     0, 0f, p.whoAmI,
                     1f,                          // EL MODO: SOL
                     blanco.whoAmI * 1f,          // el blanco elegido
@@ -648,12 +648,12 @@ namespace AethonMod.Content.Systems
                 //     libro, dejemos al despertar para habilidades y
                 //     poderes como soles agujeros negros y el haz»).
                 int nivelOjo = (int)MathF.Floor(lider.ai[2]);
-                float multMejoras = global::AethonMod.Content.Projectiles.OjoEternoMinion
+                float multMejoras = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                     .MultMejoras(lider);
                 int danoRayo = Math.Max(1, (int)(lider.damage *
-                    WeaponScaling.MinionContactDamageMult(nivelOjo) * multMejoras));
+                    EscalaDeArmas.MinionContactDamageMult(nivelOjo) * multMejoras));
                 int dano = Math.Max(1, (int)(danoRayo * (ascendidos ? 4.5f : 3.2f) *
-                    global::AethonMod.Content.Projectiles.OjoEternoMinion.BonusHitoVivo(lider)));
+                    global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.BonusHitoVivo(lider)));
 
                 // EL RAYO CONVERGENTE: 3 SEGUNDOS de ceremonia — al
                 // cumplir, la puerta (el agujero rúnico al azar — los
@@ -665,7 +665,7 @@ namespace AethonMod.Content.Systems
                     p.GetSource_Misc("AgujeroCombinado"),
                     p.Center + new Vector2(0f, -150f), Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProyectil>(),
                     0, 0f, p.whoAmI,
                     2f,                          // EL MODO: AGUJERO
                     blanco.whoAmI * 1f,
@@ -716,7 +716,7 @@ namespace AethonMod.Content.Systems
                 foreach (Projectile ojo in mejorados)
                 {
                     if (ojo == null || !ojo.active) continue;
-                    if (global::AethonMod.Content.Projectiles.OjoEternoMinion
+                    if (global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                             .MejorasDe(ojo) >= 4)
                         enLaCuarta.Add(ojo);
                 }
@@ -727,15 +727,15 @@ namespace AethonMod.Content.Systems
                 // v6.68 — LA VUELTA A CASA (igual que el sol y los agujeros):
                 //     el NIVEL DEL LIBRO del líder, no el despertar.
                 int nivelOjo = (int)MathF.Floor(lider.ai[2]);
-                float multMejoras = global::AethonMod.Content.Projectiles.OjoEternoMinion
+                float multMejoras = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                     .MultMejoras(lider);
                 int danoRayo = Math.Max(1, (int)(lider.damage *
-                    WeaponScaling.MinionContactDamageMult(nivelOjo) * multMejoras));
+                    EscalaDeArmas.MinionContactDamageMult(nivelOjo) * multMejoras));
                 // v6.51.9 — LA AUDITORÍA: igual que el sol y los agujeros —
                 // el despertar vive DENTRO del daño del líder (horneado) y
                 // el v6.88: el HITO del escuadrón (cada 20 niveles) se cobra UNA vez vía BonusHitoVivo.
                 int dano = Math.Max(1, (int)(danoRayo * 6.5f *
-                    global::AethonMod.Content.Projectiles.OjoEternoMinion.BonusHitoVivo(lider)));
+                    global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.BonusHitoVivo(lider)));
 
                 // EL RAYO CONVERGENTE DEL SUPREMO: 3 segundos — al cumplir,
                 // el SUPREMO o el AURORA (al azar) se abre EN EL PUNTO
@@ -744,7 +744,7 @@ namespace AethonMod.Content.Systems
                     p.GetSource_Misc("SupremoCombinado"),
                     p.Center + new Vector2(0f, -150f), Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Cosmic.RayoConvergenteProyectil>(),
                     0, 0f, p.whoAmI,
                     3f,                          // EL MODO: SUPREMO
                     blanco.whoAmI * 1f,
@@ -843,7 +843,7 @@ namespace AethonMod.Content.Systems
                 // TODO esté al máximo (ese silencio extra mataba el
                 // gesto tras cualquier mejora pendiente)
                 int tipoOjo = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                    <global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
                 var mejorados = new List<Projectile>();
                 int ojosVivos = 0;
                 for (int i = 0; i < Main.maxProjectiles; i++)
@@ -930,7 +930,7 @@ namespace AethonMod.Content.Systems
                 //     el ancla es UN PUNTO FIJO desde el tick 0: rayitos ·
                 //     brumas · puestos del círculo · el haz que nacerá —
                 //     TODO lo que el jugador ve vive en EL MISMO punto.
-                Vector2? libroNace = global::AethonMod.Content.Projectiles.OjoEternoMinion
+                Vector2? libroNace = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                     .PosicionDelLibro(p);
                 Vector2 nacimiento = libroNace is Vector2 lc
                     ? lc
@@ -938,7 +938,7 @@ namespace AethonMod.Content.Systems
 
                 Projectile.NewProjectile(p.GetSource_Misc("IraSerExterior"),
                     nacimiento, Vector2.Zero,
-                    ModContent.ProjectileType<IraSerExteriorCeremoniaProjectile>(),
+                    ModContent.ProjectileType<CeremoniaDeLaIraDelSerExteriorProyectil>(),
                     0, 0f, p.whoAmI,
                     0f,                   // ai[0]: LIBRE (v6.60.2: el rumbo es del cursor — el blanco murió con la mira)
                     dano * 1f,            // ai[1]: EL DAÑO DEL HAZ
@@ -947,7 +947,7 @@ namespace AethonMod.Content.Systems
                 // LA SOLEMNIDAD: el escuadrón entero estalla en polvo
                 // blanco-morado — el círculo empieza.
                 int tipoOjoIra = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.OjoEternoMinion>();
+                    <global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile pr = Main.projectile[i];
@@ -983,7 +983,7 @@ namespace AethonMod.Content.Systems
         /// los calculos».
         ///
         /// (1) LA PARTE MÁGICA — la cadena EXACTA del clic izquierdo del
-        ///     Eterno (GrimoireEternal.ModifyWeaponDamage, multiplicador
+        ///     Eterno (GrimorioEterno.ModifyWeaponDamage, multiplicador
         ///     por multiplicador) aplicada sobre la BASE 1000: el nivel
         ///     (+2,2 %/nivel — MagicDamageMult), el bonus de maná bajo
         ///     (LowManaDamageMult), el festín de armas
@@ -1005,12 +1005,12 @@ namespace AethonMod.Content.Systems
         {
             // (1) LA CADENA MÁGICA DEL GRIMORIO sobre la base 1000.
             float magica = 1000f
-                * WeaponScaling.MagicDamageMult(Math.Max(0, nivel))
-                * WeaponScaling.LowManaDamageMult(p.statMana, p.statManaMax2)
-                * (1f + Players.ShardPlayer.BonusDanoArmasDevoradas(p))
+                * EscalaDeArmas.MagicDamageMult(Math.Max(0, nivel))
+                * EscalaDeArmas.LowManaDamageMult(p.statMana, p.statManaMax2)
+                * (1f + Players.JugadorDeFragmentos.BonusDanoArmasDevoradas(p))
                 * (1f + DespertarGrimorio.BonusDano(despertar))
-                * (1f + Content.Weapons.GrimoireEternal.PeldanoDe(Math.Max(1, nivel)).Dano)
-                * (1f + Players.ShardPlayer.BonusDanoEsencias(p)
+                * (1f + Content.Weapons.GrimorioEterno.PeldanoDe(Math.Max(1, nivel)).Dano)
+                * (1f + Players.JugadorDeFragmentos.BonusDanoEsencias(p)
                     * Content.Globals.AlmaEternoGlobalItem.FactorDelLibro(p));
 
             // (2) EL 50 % DEL DAÑO TOTAL DE INVOACIÓN (el rayo del ojo más
@@ -1021,12 +1021,12 @@ namespace AethonMod.Content.Systems
             //     TOTAL de invocación» del escuadrón incluye sus hitos
             //     cada 20 niveles — BonusHitoVivo, como el rayo y los
             //     conjuros: una sola vez, en todas partes).
-            float multMejoras = global::AethonMod.Content.Projectiles.OjoEternoMinion
+            float multMejoras = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                 .MultMejoras(lider);
-            float hitoVivo = global::AethonMod.Content.Projectiles.OjoEternoMinion
+            float hitoVivo = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno
                 .BonusHitoVivo(lider);
             float danoOjo = lider.damage
-                * WeaponScaling.MinionContactDamageMult(nivel) * multMejoras * hitoVivo;
+                * EscalaDeArmas.MinionContactDamageMult(nivel) * multMejoras * hitoVivo;
 
             return Math.Max(1, (int)(magica + danoOjo * 0.5f));
         }

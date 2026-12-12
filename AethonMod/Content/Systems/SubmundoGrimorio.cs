@@ -80,7 +80,7 @@ namespace AethonMod.Content.Systems
     //     TRES CAPAS de tentáculos con la Piel del Eterno de la Forja,
     //     los ojos que te siguen, el polvo estelar y las brumas del
     //     astro. EL VELO de abajo viste la OSCURIDAD POR CAPAS con
-    //     BrumaFX real (CERO círculos planos — la letra) y las motas
+    //     EfectoDeBruma real (CERO círculos planos — la letra) y las motas
     //     son partículas de casa (CERO Dust de vanilla).
     //
     //  LO QUE SE CONSERVA (si funciona, no se toca): el motor ENTRAR/
@@ -151,7 +151,7 @@ namespace AethonMod.Content.Systems
         private const int LlanoY = 140;     // la PRIMERA FILA SÓLIDA del llano
         private const int PlazaX = 400;    // donde vive EL PILAR PRISMA
 
-        // v6.166 — EL FARO DEL PILAR EN EL MAPA (AltaresMapLayer): la
+        // v6.166 — EL FARO DEL PILAR EN EL MAPA (CapaDeMapaDeAltares): la
         // posición del pilar en COORDENADAS DE TILE (el centro del
         // mueble 3×5, para el icono del mapa).
         public static float PosPilarX => PlazaX + 1.5f;
@@ -237,7 +237,7 @@ namespace AethonMod.Content.Systems
         //  traga al portador). La cuenta vive con el MUNDO (se
         //  consagra en un altar, se abre en todos: la voluntad del
         //  libro es del mundo, no del mueble) y el ítem
-        //  «MundoInteriorEternoItem» SIGUE siendo la puerta portátil
+        //  «MundoInteriorEterno» SIGUE siendo la puerta portátil
         //  de siempre (las DOS puertas, la de la bolsa y la del
         //  altar).
         // ================================================================
@@ -1001,7 +1001,7 @@ namespace AethonMod.Content.Systems
             try
             {
                 WorldGen.PlaceObject(PlazaX, LlanoY - 1,
-                    ModContent.TileType<Tiles.PilarPrismaTile>(), false, 0);
+                    ModContent.TileType<Tiles.PilarPrismaBloque>(), false, 0);
                 // v6.165 — EL MAPA APRENDE EL PILAR (la letra: «el
                 // pilar en el mundo interior tampoco se ve en el
                 // mapa»): la región de repintado del minimapa se
@@ -1176,14 +1176,14 @@ namespace AethonMod.Content.Systems
             //  Interior» FIJADO entre sus buffs — el icono del paisaje
             //  plano y brumoso. Refrescado cada tick (nunca parpadea,
             //  nunca caduca); el CLIC DERECHO en el icono VIAJA (el
-            //  camino del botón que murió — MundoInteriorBuff).
+            //  camino del botón que murió — EstadoMundoInterior).
             // ==============================================================
             if (!Main.dedServ && !Main.gameMenu && PuertaAbierta)
             {
                 Player conPuerta = Main.LocalPlayer;
                 if (conPuerta != null && conPuerta.active && !conPuerta.dead)
                     conPuerta.AddBuff(ModContent.BuffType
-                        <global::AethonMod.Content.Buffs.MundoInteriorBuff>(), 2, true);
+                        <global::AethonMod.Content.Buffs.EstadoMundoInterior>(), 2, true);
             }
 
             if (!Activo || Main.gameMenu || Main.dedServ) return;
@@ -1214,7 +1214,7 @@ namespace AethonMod.Content.Systems
                 float onda = MathF.Sin(fase * MathHelper.TwoPi);
                 PulsoCorazon = MathF.Pow(MathF.Max(0f, onda), 3f);
                 if (PulsoCorazon > 0.85f && fase > 0.1f && fase < 0.4f && Main.netMode != 2)
-                    OndaLib.Kick(2);   // el golpe del corazón — suave, como manda la casa
+                    LibreriaDeOndas.Kick(2);   // el golpe del corazón — suave, como manda la casa
             }
 
             // ==============================================================
@@ -1246,7 +1246,7 @@ namespace AethonMod.Content.Systems
                             int nivel = 2;
                             try
                             {
-                                var sp = hambriento.GetModPlayer<Players.ShardPlayer>();
+                                var sp = hambriento.GetModPlayer<Players.JugadorDeFragmentos>();
                                 if (sp != null) nivel = Math.Max(2, Math.Min(10, sp.FuriaNivel));
                             }
                             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
@@ -1291,7 +1291,7 @@ namespace AethonMod.Content.Systems
                 //  propia): LAS ESENCIAS DEVORADAS circulan por el cuerpo
                 //  del dios — nacen en LAS VENTANAS de vida y alrededor
                 //  del portador, suben en espiral LENTA y se disuelven en
-                //  violeta. Partículas DE LA CASA (ParticleManager — los
+                //  violeta. Partículas DE LA CASA (AdministradorDeParticulas — los
                 //  Dust de vanilla MURIERON con el rework: «no debe tener
                 //  circulos planos»).
                 // ==========================================================
@@ -1341,7 +1341,7 @@ namespace AethonMod.Content.Systems
 
         /// <summary>
         /// v6.118 — LA MOTA DE ORO DE LA ESENCIA: una partícula de la casa
-        /// (ParticleManager) que nace dorada, sube en espiral LENTA,
+        /// (AdministradorDeParticulas) que nace dorada, sube en espiral LENTA,
         /// ILUMINA lo que toca (EmitLight) y se enfría hacia el violeta
         /// del vacío antes de disolverse — la esencia devorada que
         /// circula por el cuerpo del dios.
@@ -1351,27 +1351,27 @@ namespace AethonMod.Content.Systems
             try
             {
                 int dur = 150 + (int)(VFXCore.Hash01((int)pos.X, (int)pos.Y, 6150) * 110f);
-                var m = new global::AethonMod.Content.Particles.ParticleData
+                var m = new global::AethonMod.Content.SistemaDeParticulas.DatosDeParticula
                 {
                     Position = pos,
                     Velocity = new Vector2(
                         (VFXCore.Hash01((int)Main.GameUpdateCount, (int)pos.X, 6151) - 0.5f) * 0.5f,
                         -0.30f - VFXCore.Hash01((int)pos.Y, (int)Main.GameUpdateCount, 6152) * 0.35f),
                     Scale = Vector2.One * (0.42f + VFXCore.Hash01((int)pos.X, (int)Main.GameUpdateCount, 6153) * 0.45f),
-                    PackedColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 224, 150)),
-                    PackedStartColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(255, 224, 150)),
-                    PackedEndColor = global::AethonMod.Content.Particles.ParticleManager.PackColor(new Color(170, 120, 235)),
+                    PackedColor = global::AethonMod.Content.SistemaDeParticulas.AdministradorDeParticulas.PackColor(new Color(255, 224, 150)),
+                    PackedStartColor = global::AethonMod.Content.SistemaDeParticulas.AdministradorDeParticulas.PackColor(new Color(255, 224, 150)),
+                    PackedEndColor = global::AethonMod.Content.SistemaDeParticulas.AdministradorDeParticulas.PackColor(new Color(170, 120, 235)),
                     TimeLeft = dur,
                     Duration = dur,
-                    TextureId = global::AethonMod.Content.Particles.ParticleTex.SoftGlow,
+                    TextureId = global::AethonMod.Content.SistemaDeParticulas.TexturaDeParticula.SoftGlow,
                     BlendMode = 1,      // aditivo: la esencia ARDE
-                    LayerPriority = global::AethonMod.Content.Particles.LayerPriorities.AboveTiles,
+                    LayerPriority = global::AethonMod.Content.SistemaDeParticulas.PrioridadesDeCapa.AboveTiles,
                 };
-                m.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.FadeIn);
-                m.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.FadeOut);
-                m.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.ColorShift);
-                m.EnableComponent(global::AethonMod.Content.Particles.ComponentFlag.EmitLight);
-                global::AethonMod.Content.Particles.ParticleManager.Spawn(m);
+                m.EnableComponent(global::AethonMod.Content.SistemaDeParticulas.MarcaDeComponente.FadeIn);
+                m.EnableComponent(global::AethonMod.Content.SistemaDeParticulas.MarcaDeComponente.FadeOut);
+                m.EnableComponent(global::AethonMod.Content.SistemaDeParticulas.MarcaDeComponente.ColorShift);
+                m.EnableComponent(global::AethonMod.Content.SistemaDeParticulas.MarcaDeComponente.EmitLight);
+                global::AethonMod.Content.SistemaDeParticulas.AdministradorDeParticulas.Spawn(m);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
         }
@@ -1545,7 +1545,7 @@ namespace AethonMod.Content.Systems
             // esta mal, te dije que usaras nuestras librerias»): los
             // RECTS de SoftGlow, las BANDAS planas y EL OJO colosal
             // MURIERON. El velo viste LA OSCURIDAD POR CAPAS con los
-            // pinceles fBm de BrumaFX (la librería de la casa — el
+            // pinceles fBm de EfectoDeBruma (la librería de la casa — el
             // pincel dibuja EN el lote abierto del llamador: el contrato
             // de la capa queda INTACTO) y la revelación disipa con
             // AnimatedPuffs de verdad + EL IRIS con el NovaBurst
@@ -1595,7 +1595,7 @@ namespace AethonMod.Content.Systems
                         float py = h * (0.14f + 0.13f * (i % 5)) +
                             MathF.Cos(t * 0.3f + i * 2.1f) * h * 0.06f;
                         float radio = (0.30f + 0.10f * (i % 3)) * h + 120f * k;
-                        BrumaFX.AnimatedPuff(new Vector2(px, py), radio,
+                        EfectoDeBruma.AnimatedPuff(new Vector2(px, py), radio,
                             new Color(110, 72, 176), 6211 + i * 13,
                             life01: 1f - aRev, time: t,
                             alpha: (0.52f - 0.10f * (i % 3)) * k,
@@ -1629,32 +1629,32 @@ namespace AethonMod.Content.Systems
 
                 // CAPA 1 — EL TECHO: la masa que cuelga del cielo del
                 // cuerpo (dos puffs enormes respirando con el latido)
-                BrumaFX.Puff(new Vector2(w * 0.30f + MathF.Sin(t * 0.12f) * w * 0.04f, -h * 0.14f),
+                EfectoDeBruma.Bocanilla(new Vector2(w * 0.30f + MathF.Sin(t * 0.12f) * w * 0.04f, -h * 0.14f),
                     h * 0.60f, new Color(16, 9, 28), 6311, t,
                     alpha: 0.36f + 0.12f * latido, quality: 0.8f);
-                BrumaFX.Puff(new Vector2(w * 0.74f + MathF.Cos(t * 0.10f) * w * 0.04f, -h * 0.18f),
+                EfectoDeBruma.Bocanilla(new Vector2(w * 0.74f + MathF.Cos(t * 0.10f) * w * 0.04f, -h * 0.18f),
                     h * 0.54f, new Color(20, 11, 34), 6323, t + 21f,
                     alpha: 0.32f + 0.10f * latido, quality: 0.8f);
 
                 // CAPA 2 — EL HORIZONTE: el velo ENGORDA hacia abajo (el
                 // piso de niebla del cuerpo del dios — dos racimos)
-                BrumaFX.Cloud(new Vector2(w * 0.32f, h * 1.10f), h * 0.44f,
+                EfectoDeBruma.Cloud(new Vector2(w * 0.32f, h * 1.10f), h * 0.44f,
                     new Color(26, 14, 44), 6331, t, 5,
                     alpha: 0.30f + 0.08f * latido);
-                BrumaFX.Cloud(new Vector2(w * 0.78f, h * 1.14f), h * 0.40f,
+                EfectoDeBruma.Cloud(new Vector2(w * 0.78f, h * 1.14f), h * 0.40f,
                     new Color(30, 16, 52), 6343, t + 13f, 4,
                     alpha: 0.26f + 0.08f * latido);
 
                 // CAPA 3 — LOS COSTADOS: la oscuridad CIÑE los bordes
                 // laterales (el mundo vive DENTRO del cuerpo)
-                BrumaFX.Puff(new Vector2(-w * 0.07f, h * 0.42f), w * 0.26f,
+                EfectoDeBruma.Bocanilla(new Vector2(-w * 0.07f, h * 0.42f), w * 0.26f,
                     new Color(18, 10, 30), 6351, t + 7f, alpha: 0.24f, quality: 0.6f);
-                BrumaFX.Puff(new Vector2(w * 1.07f, h * 0.52f), w * 0.28f,
+                EfectoDeBruma.Bocanilla(new Vector2(w * 1.07f, h * 0.52f), w * 0.28f,
                     new Color(18, 10, 30), 6363, t + 17f, alpha: 0.24f, quality: 0.6f);
 
                 // EL ALIENTO VIOLETA entre las capas (la lectura de
-                // noche — la firma de SombrasLib destilada al velo)
-                BrumaFX.Cloud(new Vector2(w * 0.5f, h * 0.55f), h * 0.30f,
+                // noche — la firma de LibreriaDeSombras destilada al velo)
+                EfectoDeBruma.Cloud(new Vector2(w * 0.5f, h * 0.55f), h * 0.30f,
                     new Color(64, 42, 96), 6371, t * 0.8f, 3, alpha: 0.10f + 0.05f * latido);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
@@ -1691,7 +1691,7 @@ namespace AethonMod.Content.Systems
                     try
                     {
                         _softGlow = ModContent.Request<Texture2D>(
-                            "AethonMod/Content/Effects/Procedural/SoftGlow",
+                            "AethonMod/Content/Effects/Procedural/ResplandorSuave",
                             (AssetRequestMode)1).Value;
                     }
                     catch { return; }
@@ -1722,7 +1722,7 @@ namespace AethonMod.Content.Systems
                     //  — cuando el faro está lleno no hay mundo, solo el
                     //  violeta del trago) + SEIS MASAS fBm que ACELERAN
                     //  con el trago (0.6→1.4×) y ENSANCHAN su deriva —
-                    //  BrumaFX en el lote propio del faro (píxeles de
+                    //  EfectoDeBruma en el lote propio del faro (píxeles de
                     //  pantalla crudos: también en la pantalla de carga).
                     // ========================================================
                     Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value,
@@ -1736,7 +1736,7 @@ namespace AethonMod.Content.Systems
                             MathF.Sin(t * 0.4f + masa * 1.3f) * h * 0.06f;
                         float x = ((t * (46f + masa * 20f) * vel + masa * 520f) % (w + 1400f)) - 700f;
                         float radio = h * (0.16f + 0.05f * (masa % 3)) + 60f * a;
-                        BrumaFX.Puff(new Vector2(x, y), radio,
+                        EfectoDeBruma.Bocanilla(new Vector2(x, y), radio,
                             masa % 2 == 0 ? new Color(96, 62, 158) : new Color(30, 16, 52),
                             6411 + masa * 17, t + masa * 3.1f,
                             alpha: (0.40f + 0.07f * masa) * a, quality: 0.7f,
@@ -1753,7 +1753,7 @@ namespace AethonMod.Content.Systems
 
         // ==================================================================
         //  v6.118 — LAS BRUMAS DEL MUNDO (el pase del mundo — coords de
-        //  MUNDO convertidas a pantalla, en el lote de masa de BrumaFX):
+        //  MUNDO convertidas a pantalla, en el lote de masa de EfectoDeBruma):
         //  LAS COLUMNAS que ascienden de LAS VENTANAS de vida, LAS
         //  VOLUTAS que serpentean sobre el terreno y LA BRUMA REACTIVA
         //  que SE ABRE a tu paso y se cierra detrás (el cuestionario:
@@ -1798,7 +1798,7 @@ namespace AethonMod.Content.Systems
                 VFXCore.CerrarLoteSiAbierto();
                 try
                 {
-                    BrumaFX.BeginMass();
+                    EfectoDeBruma.BeginMass();
                     try
                     {
                         // === LAS COLUMNAS DE LAS VENTANAS (la carne
@@ -1809,7 +1809,7 @@ namespace AethonMod.Content.Systems
                             foreach (Vector2 vent in _vents)
                             {
                                 if (Vector2.DistanceSquared(vent, p.Center) > 1300f * 1300f) continue;
-                                BrumaFX.Column(vent - o,
+                                EfectoDeBruma.Column(vent - o,
                                     150f + 60f * latido,              // la altura respira con el corazón
                                     74f + 22f * latido,
                                     new Color(44, 26, 78),
@@ -1832,7 +1832,7 @@ namespace AethonMod.Content.Systems
                                     bx - o.X + s * 105f + MathF.Sin(t * 0.3f + s * 1.7f + k * 3f) * 34f,
                                     by - o.Y + MathF.Sin(s * 1.1f + t * 0.2f + k) * 30f);
                             }
-                            BrumaFX.Tendril(camino, 52f, new Color(58, 36, 92),
+                            EfectoDeBruma.Tendril(camino, 52f, new Color(58, 36, 92),
                                 6511 + k * 7, t, alpha: 0.18f + 0.06f * latido);
                         }
 
@@ -1849,7 +1849,7 @@ namespace AethonMod.Content.Systems
                             float dist = Vector2.Distance(pos, p.Center);
                             float abre = MathHelper.Clamp((dist - 120f) / 130f, 0f, 1f);
                             if (abre <= 0.05f) continue;             // la niebla SE ABRE alrededor
-                            BrumaFX.Puff(pos - o, 96f + 30f * (i % 2),
+                            EfectoDeBruma.Bocanilla(pos - o, 96f + 30f * (i % 2),
                                 new Color(40, 24, 70), 6611 + i * 13, t + i * 2.2f,
                                 alpha: 0.20f * abre, quality: 0.6f);
                         }
@@ -1870,7 +1870,7 @@ namespace AethonMod.Content.Systems
     }
 
     // ======================================================================
-    //  InteriorSpawnGate — EL SILENCIO DE LAS FIERAS (v6.114 → v6.118 —
+    //  PuertaDeAparicionInterior — EL SILENCIO DE LAS FIERAS (v6.114 → v6.118 —
     //  LA EXCEPCIÓN DEL FESTÍN): fuera del festín, dentro del libro NO
     //  despierta bestia alguna — el interior es el libro y sus páginas:
     //  la soledad es parte del horror. PERO el mundo ES ahora EL MUNDO
@@ -1881,7 +1881,7 @@ namespace AethonMod.Content.Systems
     //  casa: EditSpawnRate/EditSpawnRange viven en GlobalNPC —
     //  verificado por reflexión contra el tML 2026.09.3.1 real.)
     // ======================================================================
-    public class InteriorSpawnGate : GlobalNPC
+    public class PuertaDeAparicionInterior : GlobalNPC
     {
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns)
         {

@@ -57,7 +57,7 @@ namespace AethonMod.Content.Weapons
             Item.noUseGraphic = true;           // dibuja el proyectil sostenido
             Item.mana = 0;                      // arma de prueba: SIN maná
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<PrimerTrazoHeld>();
+            Item.shoot = ModContent.ProjectileType<PrimerTrazoSostenido>();
             Item.shootSpeed = 1f;
             Item.rare = ItemRarityID.Master;
             Item.value = Item.buyPrice(0, 0, 0, 0);
@@ -71,7 +71,7 @@ namespace AethonMod.Content.Weapons
             {
                 Projectile p = Main.projectile[i];
                 if (p != null && p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<PrimerTrazoHeld>())
+                    p.type == ModContent.ProjectileType<PrimerTrazoSostenido>())
                     return false;
             }
             return true;

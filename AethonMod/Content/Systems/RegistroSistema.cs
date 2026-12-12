@@ -26,7 +26,7 @@ namespace AethonMod.Content.Systems
     //      cuenta; las repeticiones SOLO cuentan (sin spam: el error
     //      de cada frame pesa 1 línea de aviso, no 3600).
     //   2. MEDIR: Registro.Resumen() cuenta errores distintos y
-    //      repeticiones por contexto — el F8 (DiagnosticoVFXSystem)
+    //      repeticiones por contexto — el F8 (SistemaDeDiagnosticoDeVFX)
     //      y el headless pueden leerlo.
     //   3. COMPARAR: tools/loop_retro_v6175.py mide el árbol (catches
     //      vacíos, azar en el dibujo, reservas, localización, GUARDIÁN

@@ -191,9 +191,9 @@ namespace AethonMod.Content.Projectiles.Grimorio
     //  trío no deja el clic en vacío: lanza esta brasa de tinta — un
     //  proyectil mágico pequeño y honrado, con el daño del arma.
     // ======================================================================
-    public class TrioRescoldoProjectile : ModProjectile
+    public class TrioRescoldoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetDefaults()
         {

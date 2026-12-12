@@ -205,7 +205,7 @@ namespace AethonMod.Content.Globals
         {
             if (p == null) return 0;
             int tipo = ModContent.ItemType
-                <global::AethonMod.Content.Items.Altar.ItemCorrupto>();
+                <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>();
             int total = 0;
             for (int k = 0; k < 58; k++)
             {
@@ -223,7 +223,7 @@ namespace AethonMod.Content.Globals
             if (p == null || coste <= 0) return true;
             if (EsenciasEnLaBolsa(p) < coste) return false;
             int tipo = ModContent.ItemType
-                <global::AethonMod.Content.Items.Altar.ItemCorrupto>();
+                <global::AethonMod.Content.Items.Altar.ObjetoCorrupto>();
             int falta = coste;
             for (int k = 0; k < 58 && falta > 0; k++)
             {
@@ -480,7 +480,7 @@ namespace AethonMod.Content.Globals
                     0f, origin, scale, SpriteEffects.None, 0f);
                 // EL GLOW: la bruma gris humo que respira por detrás del slot.
                 Texture2D glow = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                    "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
                 if (glow != null)
                     spriteBatch.Draw(glow, position, null,
                         new Color(70, 68, 82) * (0.16f + 0.07f * pulso), 0f,

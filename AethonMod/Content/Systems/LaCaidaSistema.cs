@@ -21,7 +21,7 @@ namespace AethonMod.Content.Systems
     //  la espera del jugador. El jugador toma al grimorio y el lugar
     //  donde estaba queda limpio, sin bruma, sin rastro de cómo llegó».
     //  EL COMETA, EL CRÁTER, EL ALTAR Y LA TILE DE BRUMA MURIERON: la
-    //  escena la dirige LlegadaBrumaProjectile (el mar de niebla), el
+    //  escena la dirige BrumaDeLlegadaProyectil (el mar de niebla), el
     //  mapa queda INTACTO y la corrupción vive DESDE EL INVENTARIO (las
     //  recetas de RecetasCorrupcionSistema piden LLEVAR el grimorio).
     //
@@ -47,7 +47,7 @@ namespace AethonMod.Content.Systems
     //      letra: «la caída no parece activarse cuando pasa la primera
     //      noche»), sin caída pendiente a su nombre, en noche recién caída
     //      (time > 480) y sin llegada YA esta noche → nace su
-    //      LlegadaBrumaProjectile (el mar de bruma) sobre el punto
+    //      BrumaDeLlegadaProyectil (el mar de bruma) sobre el punto
     //      CERCA DEL JUGADOR (la
     //      .118: 32–64 tiles a un lado — antes ~30 pantallas del spawn).
     //      v6.50.121 — EL COMETA ES DE TODOS: la .117-.120 exigían NO
@@ -63,7 +63,7 @@ namespace AethonMod.Content.Systems
     //      portador con una charla — el Eterno del inventario hace lo
     //      mismo que con los jefes en la primera muerte: SELLOS + LA
     //      SOMBRA DE LA PÁGINA devoran al doble caído (GrimorioDormido
-    //      gatilla al acercarse, CaidaDevoradaProjectile actúa,
+    //      gatilla al acercarse, CaidaDevoradaProyectil actúa,
     //      DevorarLibroCaido cierra) y el libro dice su línea por los
     //      PENSAMIENTOS (EcoRed).
     //   2. El cometa cruza el cielo, pica, excava su cráter y deja al
@@ -407,7 +407,7 @@ namespace AethonMod.Content.Systems
                         // 30 ticks (desfase propio — sin avalancha).
                         if ((Main.GameUpdateCount + (ulong)i * 7ul) % 30ul != 0ul) continue;
 
-                        var sp = p.GetModPlayer<Players.ShardPlayer>();
+                        var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                         if (sp == null) continue;
 
                         // v6.50.125 — LA MARCA DEL .PLR YA NO CALLA AL
@@ -491,7 +491,7 @@ namespace AethonMod.Content.Systems
         public static bool TieneGrimorio(Player p)
         {
             if (p == null) return false;
-            int eterno = ModContent.ItemType<Content.Weapons.GrimoireEternal>();
+            int eterno = ModContent.ItemType<Content.Weapons.GrimorioEterno>();
             for (int k = 0; k < 59; k++)
             {
                 Item inv = p.inventory[k];
@@ -515,7 +515,7 @@ namespace AethonMod.Content.Systems
         public static bool LlegadaEnMarcha(int idxJugador)
         {
             if (idxJugador < 0 || idxJugador >= Main.maxPlayers) return false;
-            int tipo = ModContent.ProjectileType<Projectiles.LlegadaBrumaProjectile>();
+            int tipo = ModContent.ProjectileType<Projectiles.BrumaDeLlegadaProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile pr = Main.projectile[i];
@@ -633,10 +633,10 @@ namespace AethonMod.Content.Systems
             Vector2 destino = PuntoDeImpacto(p);
 
             // EL MAR DE BRUMA nace sobre el punto (la escena entera la
-            // dirige LlegadaBrumaProjectile — sin cometa, sin vuelo).
+            // dirige BrumaDeLlegadaProyectil — sin cometa, sin vuelo).
             int idx = Projectile.NewProjectile(new EntitySource_Misc("LaLlegada"),
                 destino.X, destino.Y - 60f, 0f, 0f,
-                ModContent.ProjectileType<Projectiles.LlegadaBrumaProjectile>(),
+                ModContent.ProjectileType<Projectiles.BrumaDeLlegadaProyectil>(),
                 0, 0f, p.whoAmI, 0f, destino.X / 1000f, destino.Y / 1000f);
             if (idx < 0 || idx >= Main.maxProjectiles) return;
 
@@ -649,7 +649,7 @@ namespace AethonMod.Content.Systems
 
         // ================================================================
         //  EL PICO DE LA BRUMA — la llegada entrega el libro (lo llama la
-        //  escena: LlegadaBrumaProjectile al llegar a su momento)
+        //  escena: BrumaDeLlegadaProyectil al llegar a su momento)
         // ================================================================
 
         /// <summary>v6.51.0 — Registra LA LLEGADA y engendra al Grimorio
@@ -861,7 +861,7 @@ namespace AethonMod.Content.Systems
             {
                 if (Main.netMode == NetmodeID.MultiplayerClient) return -1;
                 int tipoAltar = ModContent.TileType
-                    <global::AethonMod.Content.Tiles.AltarOfrendasTile>();
+                    <global::AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
                 int tx = (int)(destino.X / 16f);
 
                 // LA FILA DEL SUELO: la primera tile SÓLIDA bajo el punto
@@ -994,11 +994,11 @@ namespace AethonMod.Content.Systems
                 // inventario no tiene hueco, QuickSpawnItem lo posa en el
                 // suelo a sus pies — el pacto nunca pierde el libro.
                 p.QuickSpawnItem(p.GetSource_Misc("LaCaida"),
-                    ModContent.ItemType<Content.Weapons.GrimoireEternal>(), 1);
+                    ModContent.ItemType<Content.Weapons.GrimorioEterno>(), 1);
 
                 // LA MARCA (la copia de la AUTORIDAD; la del .plr la trae la
                 // dádiva EcoRed.MsgTomarCaida en el cliente).
-                p.GetModPlayer<Players.ShardPlayer>().CaidaRecibida = true;
+                p.GetModPlayer<Players.JugadorDeFragmentos>().CaidaRecibida = true;
                 // v6.50.125 — y ESTE mundo queda servido para este nombre
                 // (cierra también las pendientes nacidas antes de la lista:
                 // mundos viejos con libros tomados hoy no repiten mañana).
@@ -1013,7 +1013,7 @@ namespace AethonMod.Content.Systems
                 // junto al libro se disipa YA.
                 DisiparBrumaDeLaLlegada(libro.Center);
 
-                // LA PRIMERA PALABRA — directa a los PENSAMIENTOS (EcoLib,
+                // LA PRIMERA PALABRA — directa a los PENSAMIENTOS (LibreriaDeEcos,
                 // morada): «Por fin.»
                 EcoRed.HablarAlPortador(p, "Mods.AethonMod.Caida.PrimerPensamiento",
                     new Color(178, 110, 236), rugido: true, escala: 0.72f, prioridad: true);
@@ -1077,13 +1077,13 @@ namespace AethonMod.Content.Systems
                     // quien ya carga su grimorio — la regla 1-por-alma vive
                     // en la posesión Y en la toma… y el devorado TAMBIÉN
                     // cuenta: esta fue SU caída.
-                    p.GetModPlayer<Players.ShardPlayer>().CaidaRecibida = true;
+                    p.GetModPlayer<Players.JugadorDeFragmentos>().CaidaRecibida = true;
                     // v6.50.125 — y ESTE mundo queda servido para este
                     // nombre (el silenciador por-mundo de la letra .125).
                     RegistrarCaidaDelMundo(p.name);
 
                     // LA VOZ DEL ETERNO — directa a los PENSAMIENTOS
-                    // (EcoLib, morada): el libro comenta SU festín.
+                    // (LibreriaDeEcos, morada): el libro comenta SU festín.
                     EcoRed.HablarAlPortador(p, "Mods.AethonMod.Caida.Devorado",
                         new Color(178, 110, 236), rugido: true, escala: 0.72f, prioridad: true);
                 }
@@ -1204,7 +1204,7 @@ namespace AethonMod.Content.Systems
                 int tipoDorada = ModContent.TileType
                     <global::AethonMod.Content.Tiles.AltarDeLaCaida>();
                 int tipoBruma = ModContent.TileType
-                    <global::AethonMod.Content.Tiles.BrumaAltarTile>();
+                    <global::AethonMod.Content.Tiles.AltarDeBrumaBloque>();
 
                 foreach (var (x, y) in viejos.ToArray())
                 {
@@ -1255,7 +1255,7 @@ namespace AethonMod.Content.Systems
         {
             try
             {
-                int tipo = ModContent.ProjectileType<Projectiles.LlegadaBrumaProjectile>();
+                int tipo = ModContent.ProjectileType<Projectiles.BrumaDeLlegadaProyectil>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile pr = Main.projectile[i];
@@ -1306,7 +1306,7 @@ namespace AethonMod.Content.Systems
         {
             try
             {
-                var sp = Main.LocalPlayer?.GetModPlayer<Players.ShardPlayer>();
+                var sp = Main.LocalPlayer?.GetModPlayer<Players.JugadorDeFragmentos>();
                 if (sp != null) sp.CaidaRecibida = true;
                 SensacionDelPacto(Main.LocalPlayer);
             }

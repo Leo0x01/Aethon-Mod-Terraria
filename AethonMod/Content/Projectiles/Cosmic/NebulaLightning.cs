@@ -173,9 +173,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 Texture2D glow = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                    "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
                 Texture2D star = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Procedural/Star").Value;
+                    "AethonMod/Content/Effects/Procedural/Estrella").Value;
 
                 Vector2 head = Projectile.Center - Main.screenPosition;
                 Vector2 origin = new Vector2(Projectile.localAI[0], Projectile.localAI[1]) -
@@ -234,7 +234,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float f = fade * flicker;
                 Efectos.Cintas.Filamento(camino, 2.1f,
                     new Color(70, 210, 255), new Color(255, 255, 255),
-                    0.85f * f, StormTaper.Flat, seed, flick,
+                    0.85f * f, AfiladoDeTormenta.Flat, seed, flick,
                     suavizar: false, crackle: true);
 
                 // RAMA lateral corta (una de cada dos segmentos, aleatoria)
@@ -247,7 +247,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         (20f + 14f * Hash01(seed, flick, s + 53));
                     Efectos.Cintas.Filamento(new Vector2[] { camino[s], bEnd }, 0.85f,
                         new Color(120, 230, 255), new Color(240, 252, 255),
-                        0.55f * f, StormTaper.Linear, seed + s, flick,
+                        0.55f * f, AfiladoDeTormenta.Linear, seed + s, flick,
                         suavizar: false, crackle: false, vena: false);
                 }
 

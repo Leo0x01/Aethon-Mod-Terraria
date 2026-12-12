@@ -39,14 +39,14 @@ namespace AethonMod.Content.Systems
     ///   autoritativo — el cliente MP ya no cuenta los suyos propios) y
     ///   sincroniza el estado (momentos + ticks) al portador para la
     ///   BARRA PALIDECIDA, el aura de ceniza y los celos del libro.
-    /// · EL LATIDO DE XP: el pulso de la barra dorada (ShardHUDSystem)
+    /// · EL LATIDO DE XP: el pulso de la barra dorada (SistemaDeHUDDeFragmentos)
     ///   viaja al portador cuando su libro cobra.
     ///
     /// CONTRATO:
     /// - HablarAlPortador(portador, clave, tinte, rugido, escala,
     ///   prioridad): la voz del grimorio de ESE portador.
     /// - HablarVarianteAlPortador(..., claveBase, variantes): el reparto
-    ///   sin repetición resuelto POR LA AUTORIDAD (EcoLib.ElegirClave).
+    ///   sin repetición resuelto POR LA AUTORIDAD (LibreriaDeEcos.ElegirClave).
     /// - SincronizarHambre(portador): el estado del hambre al portador.
     /// - LatidoDeXp(portador, xp): el pulso de la barra dorada.
     /// - AnunciarMundo(clave, color, args): chat de vanilla a TODOS (el
@@ -73,7 +73,7 @@ namespace AethonMod.Content.Systems
     /// </summary>
     public static class EcoRed
     {
-        // === LOS TIPOS DE MENSAJE (continúan la serie de ShardSyncSystem) ===
+        // === LOS TIPOS DE MENSAJE (continúan la serie de SistemaDeSincronizacionDeFragmentos) ===
         public const byte MsgVoz = 3;      // la voz del libro → SU portador
         public const byte MsgHambre = 4;   // el estado del hambre → SU portador
         public const byte MsgLatidoXp = 5; // el pulso de la barra dorada → SU portador
@@ -93,7 +93,7 @@ namespace AethonMod.Content.Systems
         // SU contador y el server (que corre el clic izquierdo por el uso
         // sincronizado) desataba la furia con SU propio 3. La selección
         // viaja ahora del cliente del portador a la AUTORIDAD y vive en
-        // ShardPlayer.OleadasPreparadasRemoto (toda la sesión).
+        // JugadorDeFragmentos.OleadasPreparadasRemoto (toda la sesión).
         public const byte MsgPrepararOleadas = 10; // cliente → server: la Carnada prepara N oleadas
         // v6.50.61 — LA PURGA: MsgPedirResonancia (11) murió con el
         // Testigo — su único llamador era la tienda. El ID queda
@@ -149,10 +149,10 @@ namespace AethonMod.Content.Systems
 
         /// <summary>
         /// LA VOZ DEL GRIMORIO de este portador. La clave llega YA
-        /// resuelta (con variante si la había — EcoLib.ElegirClave).
+        /// resuelta (con variante si la había — LibreriaDeEcos.ElegirClave).
         /// En SP habla directo; en MP el servidor empaqueta
         /// (destinatario+clave+color+escala+flags) y SOLO el cliente del
-        /// portador la encola en su EcoLib. El texto lo resuelve cada
+        /// portador la encola en su LibreriaDeEcos. El texto lo resuelve cada
         /// quien con SU hjson.
         /// </summary>
         public static void HablarAlPortador(Player portador, string clave, Color tinte,
@@ -169,7 +169,7 @@ namespace AethonMod.Content.Systems
                         // Lógica local del propio portador (celos, burbujas):
                         // su grimorio, su pantalla — sin red.
                         if (portador.whoAmI == Main.myPlayer)
-                            EcoLib.Hablar(Language.GetTextValue(clave), tinte, rugido, escala, prioridad);
+                            LibreriaDeEcos.Hablar(Language.GetTextValue(clave), tinte, rugido, escala, prioridad);
                         return;
 
                     case NetmodeID.Server:
@@ -188,7 +188,7 @@ namespace AethonMod.Content.Systems
 
                     default: // SP: el portador ES el jugador local
                         if (portador.whoAmI == Main.myPlayer)
-                            EcoLib.Hablar(Language.GetTextValue(clave), tinte, rugido, escala, prioridad);
+                            LibreriaDeEcos.Hablar(Language.GetTextValue(clave), tinte, rugido, escala, prioridad);
                         return;
                 }
             }
@@ -207,7 +207,7 @@ namespace AethonMod.Content.Systems
 
         /// <summary>
         /// LA VOZ CON REPARTO: elige la variante POR LA AUTORIDAD
-        /// (EcoLib.ElegirClave — la memoria anti-repetición vive en el
+        /// (LibreriaDeEcos.ElegirClave — la memoria anti-repetición vive en el
         /// servidor, así el reparto es el mismo para quien mire) y la
         /// manda ya resuelta. "Matar al Rey Gelatina veinte veces no
         /// puede escuchar siempre la misma línea" — ni en SP ni en MP.
@@ -216,7 +216,7 @@ namespace AethonMod.Content.Systems
             int variantes, Color tinte, bool rugido = true, float escala = 0.62f,
             bool prioridad = false)
         {
-            string clave = EcoLib.ElegirClave(claveBase, variantes);
+            string clave = LibreriaDeEcos.ElegirClave(claveBase, variantes);
             HablarAlPortador(portador, clave, tinte, rugido, escala, prioridad);
         }
 
@@ -227,7 +227,7 @@ namespace AethonMod.Content.Systems
         /// <summary>
         /// EL ESTADO DEL HAMBRE hacia SU portador: la barra dorada
         /// palidece, la ceniza del aura y los celos del libro leen los
-        /// momentos en su propio cliente. La la llama ShardPlayer cuando
+        /// momentos en su propio cliente. La la llama JugadorDeFragmentos cuando
         /// la autoridad cambia algo (momento nuevo, kill que alimenta,
         /// perdón del festín). No-op en SP y en clientes.
         /// </summary>
@@ -237,7 +237,7 @@ namespace AethonMod.Content.Systems
             {
                 if (Main.netMode != NetmodeID.Server) return; // SP no necesita red
                 if (portador == null || !portador.active) return;
-                var sp = portador.GetModPlayer<Players.ShardPlayer>();
+                var sp = portador.GetModPlayer<Players.JugadorDeFragmentos>();
                 if (sp == null) return;
 
                 EnviarPaquete(portador, p =>
@@ -319,7 +319,7 @@ namespace AethonMod.Content.Systems
         /// paquete lleva (slot, nivel, XP, banderas) de cada Grimorio
         /// visible del portador — el cliente lo aplica a SUS copias y
         /// celebra la subida (FX locales) solo con el DELTA.
-        /// La llama la autoridad tras cada cobro (GlobalNPCXP), tras las
+        /// La llama la autoridad tras cada cobro (GlobalNPCDeExperiencia), tras las
         /// esencias (server) y como red de seguridad periódica. No-op en
         /// SP y en clientes.
         /// </summary>
@@ -339,7 +339,7 @@ namespace AethonMod.Content.Systems
                     {
                         Item inv = portador.inventory[i];
                         if (inv != null && !inv.IsAir &&
-                            inv.type == ModContent.ItemType<Content.Weapons.GrimoireEternal>())
+                            inv.type == ModContent.ItemType<Content.Weapons.GrimorioEterno>())
                             libros++;
                     }
                     p.Write(libros);
@@ -347,9 +347,9 @@ namespace AethonMod.Content.Systems
                     {
                         Item inv = portador.inventory[i];
                         if (inv == null || inv.IsAir ||
-                            inv.type != ModContent.ItemType<Content.Weapons.GrimoireEternal>())
+                            inv.type != ModContent.ItemType<Content.Weapons.GrimorioEterno>())
                             continue;
-                        var sl = inv.GetGlobalItem<Globals.ShardLevelItem>();
+                        var sl = inv.GetGlobalItem<Globals.FragmentoDeNivel>();
                         p.Write((byte)i);
                         p.Write(sl != null ? sl.Level : 1);
                         p.Write(sl != null ? sl.XP : 0);
@@ -365,7 +365,7 @@ namespace AethonMod.Content.Systems
         /// de la tienda de esencias (DerrotaOleada10) en la copia del
         /// JUGADOR LOCAL — pero quien las marca es el servidor. Este
         /// paquete lleva la crónica completa hacia SU portador. La llama
-        /// GlobalNPCXP al marcar jefe devorado y GrimorioFuriaSistema al
+        /// GlobalNPCDeExperiencia al marcar jefe devorado y GrimorioFuriaSistema al
         /// cerrar la oleada 10.
         /// v6.50.1 — RESONANCIA TAMBIÉN CAMINA: sin SSC el .plr lo escribe
         /// el CLIENTE — los shards que acreditaba el server (OnKill de los
@@ -378,7 +378,7 @@ namespace AethonMod.Content.Systems
             {
                 if (Main.netMode != NetmodeID.Server) return;
                 if (portador == null || !portador.active) return;
-                var sp = portador.GetModPlayer<Players.ShardPlayer>();
+                var sp = portador.GetModPlayer<Players.JugadorDeFragmentos>();
                 if (sp == null) return;
 
                 EnviarPaquete(portador, p =>
@@ -430,7 +430,7 @@ namespace AethonMod.Content.Systems
         /// Eterno). El número manda en el CLIENTE (ModifyWeaponDamage y el
         /// techo de ojos lo leen allá) — este paquete lo lleva. Lo llaman
         /// la foto de entrada (MsgPedirLibros) y el propio trago del altar
-        /// (ShardPlayer.SyncAhoraDevoracion).
+        /// (JugadorDeFragmentos.SyncAhoraDevoracion).
         /// v6.50.129 — EL FESTÍN COMPLETO CAMINA: EXP + los 5 stats por
         /// clase + las 6 almas únicas (mismo cauce, mismo paquete — la
         /// máquina del portador calcula el daño del Eterno: TODOS los
@@ -480,7 +480,7 @@ namespace AethonMod.Content.Systems
                     p.Write(alma.OfrendaMonedas);
                     p.Write(alma.OfrendaMineral);
                     p.Write(alma.OfrendaArma);
-                    p.Write(portador.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>().EsenciasConsumidas);
+                    p.Write(portador.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>().EsenciasConsumidas);
                 });
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
@@ -622,12 +622,12 @@ namespace AethonMod.Content.Systems
                             // paquete lo deja en la réplica del server para
                             // que SU UseItem (el uso sincronizado) lea el
                             // valor que el REMOTO preparó. Vive en el
-                            // ShardPlayer (sesión completa, sin persistir).
+                            // JugadorDeFragmentos (sesión completa, sin persistir).
                             // v6.50.117 — LA PURGA DEL GÉNESIS: la rama del
                             // Altar (el spawn del fragmento del server) murió
                             // con el altar — solo queda la carnada.
                             byte oleadas = reader.ReadByte();
-                            var spc = solicitante.GetModPlayer<Players.ShardPlayer>();
+                            var spc = solicitante.GetModPlayer<Players.JugadorDeFragmentos>();
                             if (spc != null && oleadas >= 1 && oleadas <= 11)
                                 spc.OleadasPreparadasRemoto = oleadas;
                         }
@@ -656,7 +656,7 @@ namespace AethonMod.Content.Systems
                         byte r = reader.ReadByte(), g = reader.ReadByte(), b = reader.ReadByte();
                         float escala = reader.ReadSingle();
                         byte flags = reader.ReadByte();
-                        EcoLib.Hablar(Language.GetTextValue(clave),
+                        LibreriaDeEcos.Hablar(Language.GetTextValue(clave),
                             new Color(r, g, b), (flags & 2) != 0,
                             escala, (flags & 1) != 0);
                         break;
@@ -680,7 +680,7 @@ namespace AethonMod.Content.Systems
                         // el umbral de la oleada — la barra del indicador.
                         GrimorioFuriaSistema.PuntosCliente = reader.ReadByte();
                         GrimorioFuriaSistema.RequeridosCliente = reader.ReadByte();
-                        var sp = Main.LocalPlayer?.GetModPlayer<Players.ShardPlayer>();
+                        var sp = Main.LocalPlayer?.GetModPlayer<Players.JugadorDeFragmentos>();
                         if (sp != null)
                         {
                             sp.MomentosHambre = momentos;
@@ -700,7 +700,7 @@ namespace AethonMod.Content.Systems
                         byte slot = reader.ReadByte();
                         int nivel = reader.ReadInt32();
                         int xpLibro = reader.ReadInt32();
-                        if (xp > 0) ShardHUDSystem.MarcarGanancia(xp);
+                        if (xp > 0) SistemaDeHUDDeFragmentos.MarcarGanancia(xp);
                         if (slot < 10) // 255 = sin libro: solo el pulso
                         {
                             var yo = Main.LocalPlayer;
@@ -708,9 +708,9 @@ namespace AethonMod.Content.Systems
                             {
                                 Item inv = yo.inventory[slot];
                                 if (inv != null && !inv.IsAir &&
-                                    inv.type == ModContent.ItemType<Content.Weapons.GrimoireEternal>())
+                                    inv.type == ModContent.ItemType<Content.Weapons.GrimorioEterno>())
                                 {
-                                    var sl = inv.GetGlobalItem<Globals.ShardLevelItem>();
+                                    var sl = inv.GetGlobalItem<Globals.FragmentoDeNivel>();
                                     if (sl != null)
                                     {
                                         // MERGE (el contrato de MsgLibro):
@@ -753,9 +753,9 @@ namespace AethonMod.Content.Systems
                             if (slot >= 10) continue;
                             Item inv = yo.inventory[slot];
                             if (inv == null || inv.IsAir ||
-                                inv.type != ModContent.ItemType<Content.Weapons.GrimoireEternal>())
+                                inv.type != ModContent.ItemType<Content.Weapons.GrimorioEterno>())
                                 continue;
-                            var sl = inv.GetGlobalItem<Globals.ShardLevelItem>();
+                            var sl = inv.GetGlobalItem<Globals.FragmentoDeNivel>();
                             if (sl == null) continue;
                             // v6.50.1 — FIX (integridad de progresión): aplicar
                             // con MERGE, jamás degradar. Sin SSC la copia del
@@ -763,7 +763,7 @@ namespace AethonMod.Content.Systems
                             // que ItemIO traiga los datos del libro — el
                             // overwrite incondicional borraba progresión real
                             // del .plr en cada reconexión. El NetSend/NetReceive
-                            // de ShardLevelItem alimenta al server con los
+                            // de FragmentoDeNivel alimenta al server con los
                             // datos reales; este guard cubre la ventana previa
                             // y cualquier deriva.
                             if (nivel < sl.Level)
@@ -848,7 +848,7 @@ namespace AethonMod.Content.Systems
                             almaR.OfrendaMonedas = System.Math.Max(0L, ofrendaMonedas);
                             almaR.OfrendaMineral = System.Math.Max(0, ofrendaMineral);
                             almaR.OfrendaArma = ofrendaArma;
-                            var spLocal = Main.LocalPlayer.GetModPlayer<global::AethonMod.Content.Players.ShardPlayer>();
+                            var spLocal = Main.LocalPlayer.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>();
                             if (spLocal != null)
                                 spLocal.EsenciasConsumidas = System.Math.Max(0, esenciasComidas);
                         }
@@ -859,14 +859,14 @@ namespace AethonMod.Content.Systems
                     {
                         byte derrota10 = reader.ReadByte();
                         byte total = reader.ReadByte();
-                        var sp = Main.LocalPlayer?.GetModPlayer<Players.ShardPlayer>();
+                        var sp = Main.LocalPlayer?.GetModPlayer<Players.JugadorDeFragmentos>();
                         if (sp == null) break;
                         // v6.50.1 — FIX: MERGE, nunca wipe. La copia del
                         // server nace vacía cada sesión (sin SSC el .plr
                         // vive en el cliente): Clear() + overwrite borraba
                         // la crónica real y el derecho a las esencias de
                         // la copia persistente. Con el NetSend/NetReceive
-                        // de ShardLevelItem + este merge, la crónica que
+                        // de FragmentoDeNivel + este merge, la crónica que
                         // manda es la MÁS RICA de las dos.
                         sp.DerrotaOleada10 |= derrota10 != 0;
                         if (total > 0)
@@ -919,7 +919,7 @@ namespace AethonMod.Content.Systems
         /// v6.50 — LA FOTO DE ENTRADA: el cliente que entra al mundo pide
         /// el estado de SUS libros (nivel/XP/crónica/hambre) — vanilla
         /// sincroniza el inventario, pero NO los datos de GlobalItem. Se
-        /// llama desde ShardPlayer.OnEnterWorld (solo cliente MP).
+        /// llama desde JugadorDeFragmentos.OnEnterWorld (solo cliente MP).
         /// </summary>
         public static void PedirMisLibros()
         {

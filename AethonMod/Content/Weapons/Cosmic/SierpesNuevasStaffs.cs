@@ -24,14 +24,14 @@ namespace AethonMod.Content.Weapons.Cosmic
     // ======================================================================
 
     /// <summary>
-    /// OuroborosAstralStaff — EL OUROBOROS ASTRAL (v6.38 — PATRÓN 2).
+    /// BastonDeOuroborosAstral — EL OUROBOROS ASTRAL (v6.38 — PATRÓN 2).
     ///
     /// La persecución cíclica: doce cuentas que se persiguen EN CÍRCULO
     /// apuntando adelante — nadie manda, el anillo ES la cadena. Al
     /// morir, el adelanto desaparece y el mice problem las hunde en
     /// espiral logarítmica hasta el centro: la detonación.
     /// </summary>
-    public class OuroborosAstralStaff : ModItem
+    public class BastonDeOuroborosAstral : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -43,7 +43,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<OuroborosAstralProjectile>();
+            Item.shoot = ModContent.ProjectileType<OuroborosAstralProyectil>();
             Item.shootSpeed = 8f;
             Item.mana = 0; Item.noMelee = true;   // SIN MANÁ (la regla de la casa)
             Item.rare = ItemRarityID.Quest;
@@ -81,20 +81,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<OuroborosAstralProjectile>())
+                    p.type == ModContent.ProjectileType<OuroborosAstralProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// CaravanaEspectralStaff — LA CARAVANA ESPECTRAL (v6.38 — PATRÓN 3).
+    /// BastonDeCaravanaEspectral — LA CARAVANA ESPECTRAL (v6.38 — PATRÓN 3).
     ///
     /// El camino-memoria: el cuerpo NO reacciona a su padre — repite la
     /// trayectoria EXACTA del faro, muestreada a arclength fijo. Donde
     /// el farol pasó, la caravana permanece.
     /// </summary>
-    public class CaravanaEspectralStaff : ModItem
+    public class BastonDeCaravanaEspectral : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -106,7 +106,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<CaravanaEspectralProjectile>();
+            Item.shoot = ModContent.ProjectileType<CaravanaEspectralProyectil>();
             Item.shootSpeed = 13f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -144,20 +144,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<CaravanaEspectralProjectile>())
+                    p.type == ModContent.ProjectileType<CaravanaEspectralProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// AnguilaSolarStaff — LA ANGUILA SOLAR (v6.38 — PATRÓN 5).
+    /// BastonDeAnguilaSolar — LA ANGUILA SOLAR (v6.38 — PATRÓN 5).
     ///
     /// La onda viajera anguiliforme: el cuerpo ES una fórmula — la
     /// envolvente creciente y la onda que viaja hacia atrás con λ ≈ el
     /// largo del cuerpo. Solo las CRESTAS muerden de verdad.
     /// </summary>
-    public class AnguilaSolarStaff : ModItem
+    public class BastonDeAnguilaSolar : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -169,7 +169,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 28; Item.useAnimation = 28;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<AnguilaSolarProjectile>();
+            Item.shoot = ModContent.ProjectileType<AnguilaSolarProyectil>();
             Item.shootSpeed = 12f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -207,20 +207,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<AnguilaSolarProjectile>())
+                    p.type == ModContent.ProjectileType<AnguilaSolarProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// CienpiesRunicoStaff — EL CIEMPIÉS RÚNICO (v6.38 — PATRÓN 6).
+    /// BastonDeCienpiesRunico — EL CIEMPIÉS RÚNICO (v6.38 — PATRÓN 6).
     ///
     /// La marcha metacronal: doce placas pegadas al suelo con una pata
     /// por placa desfasada Δφ=45° — la onda de patas que recorre el
     /// cuerpo de atrás hacia delante. La transición de marcha es real.
     /// </summary>
-    public class CienpiesRunicoStaff : ModItem
+    public class BastonDeCienpiesRunico : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -232,7 +232,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 32; Item.useAnimation = 32;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<CienpiesRunicoProjectile>();
+            Item.shoot = ModContent.ProjectileType<CienpiesRunicoProyectil>();
             Item.shootSpeed = 8f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -270,20 +270,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<CienpiesRunicoProjectile>())
+                    p.type == ModContent.ProjectileType<CienpiesRunicoProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// FlageloEstelarStaff — EL FLAGELO ESTELAR (v6.38 — PATRÓN 7).
+    /// BastonDeFlageloEstelar — EL FLAGELO ESTELAR (v6.38 — PATRÓN 7).
     ///
     /// El látigo de Verlet con constraint por masa: la energía del mango
     /// se concentra en la punta (v·√m ≈ const). Cada 90 ticks el mango
     /// barre media vuelta en 10 — y la punta CHASQUEA.
     /// </summary>
-    public class FlageloEstelarStaff : ModItem
+    public class BastonDeFlageloEstelar : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -295,7 +295,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<FlageloEstelarProjectile>();
+            Item.shoot = ModContent.ProjectileType<FlageloEstelarProyectil>();
             Item.shootSpeed = 10f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -331,20 +331,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<FlageloEstelarProjectile>())
+                    p.type == ModContent.ProjectileType<FlageloEstelarProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// ViboraGenesiacaStaff — LA VÍBORA GENESÍACA (v6.38 — PATRÓN 9).
+    /// BastonDeViboraGenesiaca — LA VÍBORA GENESÍACA (v6.38 — PATRÓN 9).
     ///
     /// La doble hélice: la ley de cadena vive solo en la espina (la
     /// sierpe intacta); dos hebras — la dorada y la violeta — giran
     /// alrededor como los peldaños de una escalera viva.
     /// </summary>
-    public class ViboraGenesiacaStaff : ModItem
+    public class BastonDeViboraGenesiaca : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -356,7 +356,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 32; Item.useAnimation = 32;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<ViboraGenesiacaProjectile>();
+            Item.shoot = ModContent.ProjectileType<ViboraGenesiacaProyectil>();
             Item.shootSpeed = 11f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -394,21 +394,21 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<ViboraGenesiacaProjectile>())
+                    p.type == ModContent.ProjectileType<ViboraGenesiacaProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// BoaEclipseStaff — LA BOA DEL ECLIPSE (v6.38 — PATRÓN 10).
+    /// BastonDeBoaEclipse — LA BOA DEL ECLIPSE (v6.38 — PATRÓN 10).
     ///
     /// El constrictor: la cadena no cambia — cambia el líder. La cabeza
     /// hace la servo-espiral sobre la presa y cada vuelta completa es un
     /// stack de APRIETE. Como la boa real: aprieta sincronizada con la
     /// exhalación de la víctima.
     /// </summary>
-    public class BoaEclipseStaff : ModItem
+    public class BastonDeBoaEclipse : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -420,7 +420,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 34; Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<BoaEclipseProjectile>();
+            Item.shoot = ModContent.ProjectileType<BoaEclipseProyectil>();
             Item.shootSpeed = 15f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -458,20 +458,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<BoaEclipseProjectile>())
+                    p.type == ModContent.ProjectileType<BoaEclipseProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// FarolGuardianStaff — EL FAROL GUARDIÁN (v6.38 — PATRÓN 13).
+    /// BastonDeFarolDelGuardian — EL FAROL GUARDIÁN (v6.38 — PATRÓN 13).
     ///
     /// La cinemática inversa (FABRIK): el mando está INVERTIDO — la base
     /// es un farol colgante anclado al portador y la PUNTA persigue a la
     /// presa con las dos pasadas del reach. La criatura ALCANZA, no nada.
     /// </summary>
-    public class FarolGuardianStaff : ModItem
+    public class BastonDeFarolDelGuardian : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -483,7 +483,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 34; Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<FarolGuardianProjectile>();
+            Item.shoot = ModContent.ProjectileType<FarolGuardianProyectil>();
             Item.shootSpeed = 6f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -520,20 +520,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<FarolGuardianProjectile>())
+                    p.type == ModContent.ProjectileType<FarolGuardianProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// CintaAuroraStaff — LA CINTA AURORA (v6.38 — PATRÓN 14).
+    /// BastonDeCintaAurora — LA CINTA AURORA (v6.38 — PATRÓN 14).
     ///
     /// La cinta al viento: la espina está anclada a la espalda y el
     /// cuerpo visible es el offset de dos senos inconmensurables — y la
     /// amplitud es el VIENTO: la velocidad de carrera del portador.
     /// </summary>
-    public class CintaAuroraStaff : ModItem
+    public class BastonDeCintaAurora : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -545,7 +545,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<CintaAuroraProjectile>();
+            Item.shoot = ModContent.ProjectileType<CintaAuroraProyectil>();
             Item.shootSpeed = 6f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -581,20 +581,20 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<CintaAuroraProjectile>())
+                    p.type == ModContent.ProjectileType<CintaAuroraProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// ManadaAstralStaff — LA MANADA ASTRAL (v6.38 — PATRÓN 8).
+    /// BastonDeManadaAstral — LA MANADA ASTRAL (v6.38 — PATRÓN 8).
     ///
     /// Los boids de la casa: seis cazadores con distancia ELÁSTICA (se
     /// estiran al acelerar, nunca teletransportan) y LIDERAZGO ROTATIVO
     /// — el mando salta al cuello más cercano a la presa.
     /// </summary>
-    public class ManadaAstralStaff : ModItem
+    public class BastonDeManadaAstral : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -606,7 +606,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<ManadaAstralProjectile>();
+            Item.shoot = ModContent.ProjectileType<ManadaAstralProyectil>();
             Item.shootSpeed = 12f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -644,21 +644,21 @@ namespace AethonMod.Content.Weapons.Cosmic
             {
                 Projectile p = Main.projectile[i];
                 if (p.active && p.owner == player.whoAmI &&
-                    p.type == ModContent.ProjectileType<ManadaAstralProjectile>())
+                    p.type == ModContent.ProjectileType<ManadaAstralProyectil>())
                     p.Kill();
             }
         }
     }
 
     /// <summary>
-    /// CriaEstelarStaff — LA CRÍA ESTELAR (v6.38 — EL MINION DE LA CAMADA).
+    /// BastonDeCriaEstelar — LA CRÍA ESTELAR (v6.38 — EL MINION DE LA CAMADA).
     ///
     /// La sierpe estelar hecha sirviente: su hijita — el mismo ADN (la
     /// cadena, el nado tangente, el vaivén) pero cachorra y despierta.
     /// En reposo nada alrededor del dueño; en caza embiste. ES UN
     /// MINION: buff sostenido, espacio de sirvientes, nunca expira.
     /// </summary>
-    public class CriaEstelarStaff : ModItem
+    public class BastonDeCriaEstelar : ModItem
     {
         public override void SetStaticDefaults() { }
 
@@ -676,7 +676,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Quest;
             Item.UseSound = SoundID.Item44;    // el sello de invocación de la casa
-            Item.shoot = ModContent.ProjectileType<CriaEstelarMinion>();
+            Item.shoot = ModContent.ProjectileType<SirvienteDeCriaEstelar>();
             Item.shootSpeed = 10f;
             // (Este tML ya no tiene Item.buff — el buff lo aplica Shoot()
             // y la propia cría lo sostiene, patrón de la medusa nebulosa.)
@@ -699,7 +699,7 @@ namespace AethonMod.Content.Weapons.Cosmic
         {
             // La cría nace delante del jugador (el minion sostiene el
             // buff — patrón de la medusa: 2 ticks bastan).
-            player.AddBuff(ModContent.BuffType<CriaEstelarBuff>(), 2);
+            player.AddBuff(ModContent.BuffType<EstadoCriaEstelar>(), 2);
             Vector2 spawnPos = player.MountedCenter +
                 velocity.SafeNormalize(Vector2.Zero) * 48f;
             Projectile.NewProjectile(source, spawnPos, velocity, type, damage,

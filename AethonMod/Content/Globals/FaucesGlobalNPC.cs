@@ -21,7 +21,7 @@ namespace AethonMod.Content.Globals
     /// sombra sale del libro y lo DEVORA.»
     ///
     /// LA RECETA (investigación 2-b, verificada contra los jefes del género
-    /// y el propio AethonBoss de la casa —
+    /// y el propio AethonRecuerdo de la casa —
     /// que usa EXACTAMENTE este patrón desde hace 60 versiones):
     ///
     ///   CheckDead (1ª pasada) → life=1 · dontTakeDamage · damage=0 ·
@@ -34,7 +34,7 @@ namespace AethonMod.Content.Globals
     ///   bestiario, banners, flags downed*, OnKill de terceros. El jefe
     ///   muere DE VERDAD, con su botín completo.
     ///
-    /// AethonBoss (el jefe del mod) NO pasa por aquí: su CheckDead de
+    /// AethonRecuerdo (el jefe del mod) NO pasa por aquí: su CheckDead de
     /// ModNPC corre ANTES que este GlobalNPC y devuelve false siempre —
     /// su cine de muerte propia es sagrado.
     ///
@@ -63,7 +63,7 @@ namespace AethonMod.Content.Globals
     /// despues de la primera vez el jefe muere de forma normal».
     ///
     /// EL GATILLO (PreAI, autoridad): jefe ≤ 100 de vida + portador con
-    /// el Eterno VISIBLE + tipo de jefe SIN devorar (ShardPlayer.
+    /// el Eterno VISIBLE + tipo de jefe SIN devorar (JugadorDeFragmentos.
     /// JefesDevorados — se marca AL ARRANCAR: un tipo, UNA cena).
     /// LA COREOGRAFÍA (LargoPrimeraCena = 430 t ≈ 7,2 s):
     ///   0-40   fase 0 · EL SELLO — los círculos mágicos se materializan
@@ -252,11 +252,11 @@ namespace AethonMod.Content.Globals
             catch { return npc; }
         }
 
-        /// <summary>¿Es un jefe devorable? (AethonBoss se excluye: su CheckDead propio corre antes).</summary>
+        /// <summary>¿Es un jefe devorable? (AethonRecuerdo se excluye: su CheckDead propio corre antes).</summary>
         public static bool EsJefe(NPC npc)
         {
             if (npc == null || !npc.active) return false;
-            if (npc.type == ModContent.NPCType<NPCs.AethonBoss>()) return false;
+            if (npc.type == ModContent.NPCType<NPCs.AethonRecuerdo>()) return false;
             return npc.boss || NPCID.Sets.ShouldBeCountedAsBoss[npc.type];
         }
 
@@ -278,7 +278,7 @@ namespace AethonMod.Content.Globals
         /// <summary>¿El jugador lleva un Grimorio del Eterno en la BARRA RÁPIDA (slots 0-9)?</summary>
         private static bool TieneEternoVisible(Player p)
         {
-            int tipo = ModContent.ItemType<Weapons.GrimoireEternal>();
+            int tipo = ModContent.ItemType<Weapons.GrimorioEterno>();
             for (int i = 0; i < 10; i++)
             {
                 Item inv = p.inventory[i];
@@ -297,7 +297,7 @@ namespace AethonMod.Content.Globals
         /// «a la mano» (la primera cena, el pool de spawns).</summary>
         private static bool TieneEternoEnInventario(Player p)
         {
-            int tipo = ModContent.ItemType<Weapons.GrimoireEternal>();
+            int tipo = ModContent.ItemType<Weapons.GrimorioEterno>();
             for (int i = 0; i < 59; i++)
             {
                 Item inv = p.inventory[i];
@@ -310,7 +310,7 @@ namespace AethonMod.Content.Globals
         /// ¿ESTE jefe estrena su primera cena? Busca al portador que lo
         /// peleó (playerInteraction) con el Eterno visible y SIN este
         /// tipo en su lista de devorados (la «solo la primera vez» de la
-        /// letra — ShardPlayer.JefesDevorados).
+        /// letra — JugadorDeFragmentos.JefesDevorados).
         /// v6.93 — LA LETRA DEL CHECKLIST: «cuando un jefe está en el
         /// checklist actual, al derrotarlo SIEMPRE se hace la animación
         /// de devorar; en caso de que el jefe no aparezca en el
@@ -349,7 +349,7 @@ namespace AethonMod.Content.Globals
                 //     jefes conservan su playerInteraction de siempre).
                 if (!InteractuoConElPreso(p, jefe)) continue;   // el que lo peleó
                 if (!TieneEternoVisible(p)) continue;           // con el libro a mano
-                var sp = p.GetModPlayer<Players.ShardPlayer>();
+                var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                 if (sp == null) continue;
                 // v6.139 — LA CURA DEL FESTÍN ROTO (la letra: «es raro,
                 //     el grimorio parece que no esta devorando la primera
@@ -428,7 +428,7 @@ namespace AethonMod.Content.Globals
                 if (p == null || !p.active) return false;
 
                 // EL GRIMORIO QUE PORTA (la escalera que está pagando).
-                int tipoLibro = ModContent.ItemType<Weapons.GrimoireEternal>();
+                int tipoLibro = ModContent.ItemType<Weapons.GrimorioEterno>();
                 global::AethonMod.Content.Globals.AlmaEternoGlobalItem alma = null;
                 for (int k = 0; k < 10; k++)
                 {
@@ -449,7 +449,7 @@ namespace AethonMod.Content.Globals
                 // LA CIMA COMPUESTA (la puerta 100): sus tres presas.
                 if (puerta.Value.Contador == 3)
                     return tipoNpc == NPCID.MoonLordCore || tipoNpc == NPCID.HallowBoss
-                        || tipoNpc == ModContent.NPCType<global::AethonMod.Content.NPCs.AethonBoss>();
+                        || tipoNpc == ModContent.NPCType<global::AethonMod.Content.NPCs.AethonRecuerdo>();
 
                 // LAS REPETICIONES Y LAS DE SIEMPRE: la miniatura de la
                 // puerta ES el tipo del jefe (los gemelos: una puerta,
@@ -484,7 +484,7 @@ namespace AethonMod.Content.Globals
                 int nivel = 0;
                 try
                 {
-                    var sp = portador.GetModPlayer<Players.ShardPlayer>();
+                    var sp = portador.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (sp != null) nivel = Math.Max(0, sp.NivelGrimorioPublico);
                 }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("FaucesGlobalNPC", exRegistro); }
@@ -590,16 +590,16 @@ namespace AethonMod.Content.Globals
         /// v6.184 — LA PURGA NO SE COME AL FESTÍN (LA AUTOPSIA v4 del
         /// banco headless: el festín del Devoramundo «no iniciaba» en
         /// TRES versiones porque la purga mataba a SU PROPIA ANIMACIÓN:
-        /// el FauceDevoradorProjectile nace ENCIMA del preso con
+        /// el FauceDevoradorProyectil nace ENCIMA del preso con
         /// friendly=false y la purga lo mató AL INSTANTE de nacer — el
         /// festín clásico vivía porque purgaba ANTES de parirlo). LA
         /// REGLA: la boca del festín JAMÁS muere en su propia mesa — la
-        /// purga salta al FauceDevoradorProjectile SIEMPRE.</summary>
+        /// purga salta al FauceDevoradorProyectil SIEMPRE.</summary>
         public static void PurgarProyectilesDelJefe(NPC jefe, float radio = 1000f)
         {
             if (jefe == null || Main.netMode == NetmodeID.MultiplayerClient) return;
             int tipoFauce = ModContent.ProjectileType
-                <global::AethonMod.Content.Projectiles.Sombras.FauceDevoradorProjectile>();
+                <global::AethonMod.Content.Projectiles.Sombras.FauceDevoradorProyectil>();
             try
             {
                 for (int i = 0; i < Main.maxProjectiles; i++)
@@ -633,7 +633,7 @@ namespace AethonMod.Content.Globals
             // aunque el cine se interrumpiera, este tipo ya NO repite
             try
             {
-                var sp = portador.GetModPlayer<Players.ShardPlayer>();
+                var sp = portador.GetModPlayer<Players.JugadorDeFragmentos>();
                 // v6.170 — EL NOMBRE DEL JEFE, NO EL DE LA PIEZA (la
                 // letra: «el devoramundo es devorado varias veces ya
                 // que esta creado por secciones […] asegurate de que
@@ -685,7 +685,7 @@ namespace AethonMod.Content.Globals
             if (Main.projectile.Length > 0)
             {
                 int p = Projectile.NewProjectile(jefe.GetSource_FromAI(),
-                    jefe.Center, Vector2.Zero, ModContent.ProjectileType<PrimeraCenaProjectile>(),
+                    jefe.Center, Vector2.Zero, ModContent.ProjectileType<PrimeraCenaProyectil>(),
                     0, 0f, Main.myPlayer, jefe.whoAmI, portador.whoAmI);
                 if (p >= 0) Main.projectile[p].timeLeft = LargoPrimeraCena + 120;
             }
@@ -711,7 +711,7 @@ namespace AethonMod.Content.Globals
             //     muerden y drenan — pero la devoración es de los jefes:
             //     el banco de pruebas renace con su vida restaurada y
             //     NUNCA se congela en la cine del festín) ===
-            if (npc.type == ModContent.NPCType<global::AethonMod.Content.NPCs.DummyNegroNPC>())
+            if (npc.type == ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>())
                 return;
 
             // v6.175 — EL GUSANO INVOCADO NO ENTRA AL FESTÍN (la letra
@@ -769,7 +769,7 @@ namespace AethonMod.Content.Globals
             if (dueño.whoAmI >= 0 && Main.projectile.Length > 0)
             {
                 int p = Projectile.NewProjectile(dueño.GetSource_FromAI(),
-                    dueño.Center, Vector2.Zero, ModContent.ProjectileType<FauceDevoradorProjectile>(),
+                    dueño.Center, Vector2.Zero, ModContent.ProjectileType<FauceDevoradorProyectil>(),
                     0, 0f, Main.myPlayer, dueño.whoAmI, estilo);
                 if (p >= 0) Main.projectile[p].timeLeft = LargoFestin + 90;
             }
@@ -894,7 +894,7 @@ namespace AethonMod.Content.Globals
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 int p = Projectile.NewProjectile(npc.GetSource_Death(),
-                    npc.Center, Vector2.Zero, ModContent.ProjectileType<FauceDevoradorProjectile>(),
+                    npc.Center, Vector2.Zero, ModContent.ProjectileType<FauceDevoradorProyectil>(),
                     0, 0f, Main.myPlayer, npc.whoAmI, estilo);
                 if (p >= 0) Main.projectile[p].timeLeft = LargoFestin + 90;
             }
@@ -1189,7 +1189,7 @@ namespace AethonMod.Content.Globals
                 {
                     Player p = Main.player[i];
                     if (p == null || !p.active || p.dead) continue;
-                    var sp = p.GetModPlayer<Players.ShardPlayer>();
+                    var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (sp == null) continue;
                     if (sp.GuardianGracia > 0) gracia = true;          // la tregua del devorado
                     if (!sp.GuardianMazmorraDevorado && TieneEternoVisible(p))
@@ -1252,7 +1252,7 @@ namespace AethonMod.Content.Globals
                     Player p = Main.player[i];
                     if (p == null || !p.active) continue;
                     if (!TieneEternoEnInventario(p)) continue;
-                    var sp = p.GetModPlayer<Players.ShardPlayer>();
+                    var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (sp != null && sp.GuardianGracia > 0)
                     {
                         // …y JAMÁS durante la gracia
@@ -1268,7 +1268,7 @@ namespace AethonMod.Content.Globals
         /// EL EASTEREGG DEL GUARDIÁN (v6.50.115): el Guardián de la
         /// Mazmorra (la fase de defensa 9999) carga contra el jugador —
         /// pero ANTES de tocarlo, el grimorio lo DETIENE y lo devora.
-        /// UNA SOLA VEZ por portador (ShardPlayer.GuardianMazmorraDevorado
+        /// UNA SOLA VEZ por portador (JugadorDeFragmentos.GuardianMazmorraDevorado
         /// — la voz del libro lo anuncia: «solo lo devoraré una vez, con
         /// eso basta»), y el festín le regala 1 NIVEL COMPLETO al
         /// Eterno. La devoración usa LA PRIMERA CENA completa (los
@@ -1293,7 +1293,7 @@ namespace AethonMod.Content.Globals
                 if (npc == null || !npc.active || npc.life <= 0) return;
                 // ¿ya hay una espiral VIVA sobre ESTE guardián? (una sola)
                 int tipoEspiral = ModContent.ProjectileType
-                    <global::AethonMod.Content.Projectiles.Sombras.SombraEspiralGuardianProjectile>();
+                    <global::AethonMod.Content.Projectiles.Sombras.SombraEspiralGuardianProyectil>();
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile pe = Main.projectile[i];
@@ -1305,9 +1305,9 @@ namespace AethonMod.Content.Globals
                     Player p = Main.player[i];
                     if (p == null || !p.active || p.dead) continue;
                     if (!TieneEternoEnInventario(p)) continue;
-                    var sp = p.GetModPlayer<Players.ShardPlayer>();
+                    var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (sp == null || !sp.GuardianMazmorraDevorado) continue;   // solo quien ya devoró
-                    global::AethonMod.Content.Projectiles.Sombras.SombraEspiralGuardianProjectile.Spawn(npc, p);
+                    global::AethonMod.Content.Projectiles.Sombras.SombraEspiralGuardianProyectil.Spawn(npc, p);
                     return;
                 }
             }
@@ -1325,7 +1325,7 @@ namespace AethonMod.Content.Globals
                 if (p == null || !p.active || p.dead) continue;
                 if (!TieneEternoEnInventario(p)) continue;   // v6.50.117: basta con el libro en el INVENTARIO
 
-                var sp = p.GetModPlayer<Players.ShardPlayer>();
+                var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                 if (sp == null) continue;
                 if (sp.GuardianMazmorraDevorado) continue;   // ya ocurrió: SOLO UNA VEZ
 
@@ -1363,7 +1363,7 @@ namespace AethonMod.Content.Globals
                 //     ChatHelper = chat; Main.NewText = chat) — y encima la
                 //     voz del guardián caía al fallback «Desconocido» porque
                 //     la tabla de EcoSistema no tenía su tipo. AHORA: la frase
-                //     del grimorio viaja por EcoRed.HablarAlPortador (EcoLib:
+                //     del grimorio viaja por EcoRed.HablarAlPortador (LibreriaDeEcos:
                 //     la voz que habla con la MENTE del portador, con
                 //     prioridad sobre la cola); el aviso de sistema del nivel
                 //     regalado queda aparte, en el chat — no es diálogo.
@@ -1375,12 +1375,12 @@ namespace AethonMod.Content.Globals
                 // === +1 NIVEL COMPLETO al Eterno del portador (la
                 //     recompensa del atajo — SubirNivelDirecto celebra
                 //     con sus efectos de siempre) ===
-                int tipoLibro = ModContent.ItemType<Weapons.GrimoireEternal>();
+                int tipoLibro = ModContent.ItemType<Weapons.GrimorioEterno>();
                 for (int s = 0; s < 59; s++)
                 {
                     Item inv = p.inventory[s];
                     if (inv == null || inv.type != tipoLibro) continue;
-                    var sl = inv.GetGlobalItem<ShardLevelItem>();
+                    var sl = inv.GetGlobalItem<FragmentoDeNivel>();
                     if (sl != null) sl.SubirNivelDirecto(inv, 1);
                     break;
                 }
@@ -1484,7 +1484,7 @@ namespace AethonMod.Content.Globals
                 {
                     Player p = Main.player[i];
                     if (p == null || !p.active) continue;
-                    var sp = p.GetModPlayer<Players.ShardPlayer>();
+                    var sp = p.GetModPlayer<Players.JugadorDeFragmentos>();
                     if (sp == null) continue;
                     // solo quien lleva el libro (el festín es suyo) o quien
                     // lo peleó

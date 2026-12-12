@@ -105,7 +105,7 @@ namespace AethonArnes
 
         // ── v6.203 — LA CINEMÁTICA DE MUERTE (ARNES_MUERTE_SEG · ARNES_MUERTE_MODO),
         //    EL ATAQUE FORZADO (ARNES_ATAQUE) y EL ESTIRAMIENTO DE LAS SOMBRAS ──
-        private const int BRUMAS_ESPERADAS = 80;                 // BrumaDeLaMuerteProjectile.CUANTAS
+        private const int BRUMAS_ESPERADAS = 80;                 // BrumaDeLaMuerteProyectil.CUANTAS
         private static int _muerteEn = -1;                       // el tick del golpe letal (−1: no hay cine de muerte)
         private static bool _muerteDirecta;                      // B: life = 0 + checkDead (el golpe real) · A: la vida queda en 1
         private static bool _muerteDisparada, _muerteJefeCaido, _muerteVioUnaBruma;
@@ -379,7 +379,7 @@ namespace AethonArnes
             // el conector falso del hueco 0: los sistemas de red del mod hacen
             // Clients[i].Socket.AsyncSend al mandar un eco, y el hueco sin
             // conector es un NRE (ruido del arnés, no del mod)
-            Netplay.Clients[0].Socket ??= new SocketFalso();
+            Netplay.Clients[0].Socket ??= new EnchufeFalso();
             Netplay.Clients[0].Id = 0;
             // EL ALIADO CONECTADO (v6.217): el aliado (hueco 1) nace como un
             // jugador conectado de verdad y el juego lo actualiza; el mod le
@@ -387,7 +387,7 @@ namespace AethonArnes
             // Clients[1].Socket sin mirar si existe. Sin conector es un NRE
             // dentro de tModLoader (ruido del arnés, no del mod: un cliente
             // conectado de verdad trae su conector).
-            Netplay.Clients[1].Socket ??= new SocketFalso();
+            Netplay.Clients[1].Socket ??= new EnchufeFalso();
             Netplay.Clients[1].Id = 1;
             Registrar("red: el hueco 1 (el aliado) trae conector falso=" + (Netplay.Clients[1].Socket != null) + " · Id=" + Netplay.Clients[1].Id);
 
@@ -654,8 +654,8 @@ namespace AethonArnes
             {
                 bool delMod = _bancoMontura == "mod";
                 // la escoba de bruja de Terraria es la montura 23 (MountID.WitchBroom) y su bendición la 230
-                int tipo = delMod ? ModContent.MountType<global::AethonMod.Content.Mounts.AndarEstelarMount>() : 23;
-                int buff = delMod ? ModContent.BuffType<global::AethonMod.Content.Mounts.AndarEstelarBuff>() : 230;
+                int tipo = delMod ? ModContent.MountType<global::AethonMod.Content.Mounts.MonturaAndarEstelar>() : 23;
+                int buff = delMod ? ModContent.BuffType<global::AethonMod.Content.Mounts.EstadoAndarEstelar>() : 230;
                 p.active = true;
                 p.dead = false;
                 p.statLifeMax = p.statLifeMax2 = 1000000;
@@ -808,13 +808,13 @@ namespace AethonArnes
             if (_modo == "montura" && _tick == 40)
             {
                 int itemMontura = ModContent.ItemType
-                    <global::AethonMod.Content.Mounts.AndarEstelarItem>();
+                    <global::AethonMod.Content.Mounts.AndarEstelar>();
                 p.inventory[49] = new Item(itemMontura);
                 // MONTAR por código (el camino del ítem, sin UI)
                 p.mount.SetMount(ModContent.MountType
-                    <global::AethonMod.Content.Mounts.AndarEstelarMount>(), p);
+                    <global::AethonMod.Content.Mounts.MonturaAndarEstelar>(), p);
                 p.AddBuff(ModContent.BuffType
-                    <global::AethonMod.Content.Mounts.AndarEstelarBuff>(), 600);
+                    <global::AethonMod.Content.Mounts.EstadoAndarEstelar>(), 600);
                 p.statManaMax2 = 400; p.statMana = 400;
                 Registrar("MONTURA: el muñeco cabalga Andar Estelar (montado="
                     + p.mount.Active + " · tipo=" + p.mount.Type + ")");
@@ -823,13 +823,13 @@ namespace AethonArnes
             {
                 Player p2 = Main.player[0];
                 bool buffJinete = p2.HasBuff(ModContent.BuffType
-                    <global::AethonMod.Content.Mounts.AndarEstelarBuff>());
+                    <global::AethonMod.Content.Mounts.EstadoAndarEstelar>());
                 // LA CERRADURA: se pregunta al ModPlayer del modo montura (el
                 // mismo gancho que el juego llama al usar un ítem)
-                var modo = p2.GetModPlayer<global::AethonMod.Content.Mounts.AndarEstelarPlayer>();
+                var modo = p2.GetModPlayer<global::AethonMod.Content.Mounts.JugadorAndarEstelar>();
                 bool espadaUsable = modo.CanUseItem(new Item(ItemID.CopperShortsword));
                 bool grimorioUsable = modo.CanUseItem(new Item(ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.GrimoireEternal>()));
+                    <global::AethonMod.Content.Weapons.GrimorioEterno>()));
                 Registrar($"MONTURA t={_tick}: buffJinete={buffJinete} · montado={p2.mount.Active}"
                     + $" · maná={p2.statMana} · espadaUsable={espadaUsable} (debe False)"
                     + $" · grimorioUsable={grimorioUsable} (debe True)");
@@ -858,7 +858,7 @@ namespace AethonArnes
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile pr = Main.projectile[i];
-                if (pr != null && pr.active && pr.ModProjectile is BrumaDeLaMuerteProjectile) n++;
+                if (pr != null && pr.active && pr.ModProjectile is BrumaDeLaMuerteProyectil) n++;
             }
             return n;
         }
@@ -869,7 +869,7 @@ namespace AethonArnes
         /// <summary>v6.203 — cada bruma de la muerte vista en el tick: su fase, la primera vez que
         /// aparece cada fase y — LAS QUE YA LLEGARON (el trago) — a qué distancia están del CENTRO
         /// del muñeco (el centro de cuando corrió la IA de los proyectiles de ese tick).</summary>
-        private static void MedirBruma(BrumaDeLaMuerteProjectile bruma, Projectile pr)
+        private static void MedirBruma(BrumaDeLaMuerteProyectil bruma, Projectile pr)
         {
             if (!_muerteVioUnaBruma)
             {
@@ -883,7 +883,7 @@ namespace AethonArnes
                 _muertePrimeraEnFase[fase] = _tick;
                 Registrar("MUERTE: primera bruma en la fase " + FaseBruma(fase) + " — tick " + _tick + " (" + (_tick - _muerteTickDisparo) + " t tras el golpe)");
             }
-            if (fase != BrumaDeLaMuerteProjectile.FASE_TRAGADA) return;
+            if (fase != BrumaDeLaMuerteProyectil.FASE_TRAGADA) return;
             _muerteTragoVistas++;
             float d = Vector2.Distance(pr.Center, _centroMuñecoDuranteIA);
             if (d > _muerteDistTragoMax) _muerteDistTragoMax = d;
@@ -930,7 +930,7 @@ namespace AethonArnes
             {
                 Projectile pr = Main.projectile[i];
                 if (pr == null || !pr.active) { _figuraVista[i] = false; continue; }
-                if (!(pr.ModProjectile is RunaFiguradaProjectile figura)) continue;
+                if (!(pr.ModProjectile is RunaFiguradaProyectil figura)) continue;
                 if (!_figuraVista[i]) { _figuraVista[i] = true; _figurasNacidas++; }
                 _figurasAhora++;
                 if (pr.ai[0] < figura.Vuelo)
@@ -1099,12 +1099,12 @@ namespace AethonArnes
                     }
                 }
                 // v6.203 — LAS BRUMAS DE LA MUERTE no son hostiles (no muerden): se miden aparte
-                if (pr.ModProjectile is BrumaDeLaMuerteProjectile bruma) { MedirBruma(bruma, pr); continue; }
+                if (pr.ModProjectile is BrumaDeLaMuerteProyectil bruma) { MedirBruma(bruma, pr); continue; }
                 // v6.206 — EL SOL DEL JUICIO se cuenta ANTES del filtro hostil:
                 // al estrellarse se vuelve hostile=false (el estallido es luz,
                 // el rocío muerde) y el continue de abajo se lo comía — el
                 // informe decía «estrellados=0» con el juego funcionando bien.
-                if (pr.ModProjectile is SolDelJuicioProjectile sol)
+                if (pr.ModProjectile is SolDelJuicioProyectil sol)
                 {
                     _solesNacidos++;
                     int huecoSol = Math.Clamp(pr.whoAmI, 0, _solEstrelladoVisto.Length - 1);
@@ -1119,10 +1119,10 @@ namespace AethonArnes
                 _tiposVistos.Add(tipo);
                 // v6.202 — la sombra de la página del jefe (la copia del arma):
                 // el tentáculo viejo murió; la familia es ahora ella
-                bool esTentaculo = pr.ModProjectile is SombraDeLaPaginaJefeProjectile;
+                bool esTentaculo = pr.ModProjectile is SombraDeLaPaginaJefeProyectil;
                 if (esTentaculo) tentaculos++;
                 // v6.203 — EL ESTIRAMIENTO: la distancia PUNTA–DIOS de cada sombra de la corona, por su modo
-                if (pr.ModProjectile is SombraDeLaPaginaJefeProjectile sombra && sombra.Total > 1)
+                if (pr.ModProjectile is SombraDeLaPaginaJefeProyectil sombra && sombra.Total > 1)
                 {
                     // solo sombras MADURAS: 30 t o más en su modo actual (al nacer, al
                     // teletransportarse el dios o al cambiar de modo la punta está de paso)
@@ -1189,11 +1189,11 @@ namespace AethonArnes
                 if (n.friendly) AvisoUnaVez("npc-amistoso", "NPC AMISTOSO: " + tipo);
                 if (EsNan(n.position) || EsNan(n.velocity)) _nan++;
                 _esbirrosVistos.Add(tipo);
-                if (n.ModNPC is OjoDelSelloMinion) esbirros++;
+                if (n.ModNPC is SirvienteDeOjoDelSello) esbirros++;
                 if (_esbirrosConocidos.Add(i))
                 {
                     _esbirrosNacidos++;
-                    if (n.ModNPC is OjoDelSelloMinion)
+                    if (n.ModNPC is SirvienteDeOjoDelSello)
                         Registrar("IRA: nace el colosal " + tipo + " (sombras vivas=" + _tentaculosAhora + ", hueco " + i + ")");
                 }
                 if (n.life < n.lifeMax - 1)
@@ -1450,7 +1450,7 @@ namespace AethonArnes
                 foreach (ModSystem s in ModContent.GetContent<ModSystem>())
                 {
                     string nombre = s.GetType().Name;
-                    if (nombre != "CamaraCine" && nombre != "CineDeBruma" && nombre != "OndaSystem") continue;
+                    if (nombre != "CamaraCine" && nombre != "CineDeBruma" && nombre != "SistemaDeOndas") continue;
                     try { s.ModifyScreenPosition(); }
                     catch (Exception ex) { Violacion("ModSystem " + nombre, "ModifyScreenPosition LANZÓ " + ex.GetType().Name + ": " + ex.Message); }
                 }
@@ -1701,8 +1701,8 @@ namespace AethonArnes
                     + ": Mount.Draw cortaría un frame sin píxeles");
             // el cuerpo: MountData.backTexture, el recurso que el juego llena con el archivo «{Texture}_Back»
             if (!_texturasListas) CargarTexturas();
-            var montura = new List<global::AethonMod.Content.Mounts.AndarEstelarMount>(
-                ModContent.GetContent<global::AethonMod.Content.Mounts.AndarEstelarMount>())[0];
+            var montura = new List<global::AethonMod.Content.Mounts.MonturaAndarEstelar>(
+                ModContent.GetContent<global::AethonMod.Content.Mounts.MonturaAndarEstelar>())[0];
             string nombreCuerpo = montura.Texture + "_Back";
             bool cuerpoEnElMod = PrestarCuerpo(datos, nombreCuerpo);
             Asset<Texture2D> cuerpo = datos.backTexture;
@@ -1979,7 +1979,7 @@ namespace AethonArnes
                 VFXCore.Begin();
                 global::AethonMod.Content.VFX.DestelloAethon.Dibujar(
                     p.Center, Main.GlobalTimeWrappedHourly, 0f, 1f, 1f, 1f, 1f, 1f,
-                    global::AethonMod.Content.Mounts.AndarEstelarMount.Rastro, p.velocity.Length());
+                    global::AethonMod.Content.Mounts.MonturaAndarEstelar.Rastro, p.velocity.Length());
                 // el conteo real: QuadCount del búfer (public en la casa)
                 int enBuffer = VFXCore.QuadCount;
                 _sondaPruebas++;
@@ -2012,7 +2012,7 @@ namespace AethonArnes
             //     en 0 y la montura sigue activa (la queja: «tras un
             //     tiempo esta se desactiva»).
             //   · LA PRESENCIA ESTELAR: un segundo jugador cerca del
-            //     jinete recibe el buff PresenciaEstelarBuff.
+            //     jinete recibe el buff EstadoPresenciaEstelar.
             //  (el anillo de soles rúnicos es DIBUJO: los quads cuentan
             //   en el búfer del destello, en el chequeo (6) de arriba)
             // ════════════════════════════════════════════════════════
@@ -2098,8 +2098,8 @@ namespace AethonArnes
                         aliado.inventory[k] = new Item();
                     aliado.trashItem = new Item();
                 }
-                int buffPresencia = ModContent.BuffType<global::AethonMod.Content.Mounts.PresenciaEstelarBuff>();
-                // LA ENTREGA corre cada 30 ticks (AndarEstelarPlayer.PreUpdate):
+                int buffPresencia = ModContent.BuffType<global::AethonMod.Content.Mounts.EstadoPresenciaEstelar>();
+                // LA ENTREGA corre cada 30 ticks (JugadorAndarEstelar.PreUpdate):
                 // se espera a que el bucle del arnés la reparta y se anota
                 _presenciaBuff = buffPresencia;
                 _presenciaJugador = 1;
@@ -2135,7 +2135,7 @@ namespace AethonArnes
                     int manaAhora = p.statMana;
                     _sondaPruebas++;
                     _sondaEstado.Add("  EL PAGO ÚNICO DEL DASH (+120 ticks): maná=" + manaAhora
-                        + " (pagó " + _dashManaAlPagar + ") · dash vivo=" + global::AethonMod.Content.Mounts.AndarEstelarMount.VueloDash);
+                        + " (pagó " + _dashManaAlPagar + ") · dash vivo=" + global::AethonMod.Content.Mounts.MonturaAndarEstelar.VueloDash);
                     if (manaAhora < _dashManaAlPagar)
                         FalloSonda(SONDA_MONTURA, "el vuelo de dash SIGUE GASTANDO maná (" + _dashManaAlPagar + " → " + manaAhora + "): la carta dice UN pago de 200 y luego nada");
                     _dashTickPago = -1;   // una sola vez
@@ -2169,7 +2169,7 @@ namespace AethonArnes
                         // PreUpdate del mod cuando va a repartir
                         if (_tick % 300 == 0)
                         {
-                            var mpJinete = p.GetModPlayer<global::AethonMod.Content.Mounts.AndarEstelarPlayer>();
+                            var mpJinete = p.GetModPlayer<global::AethonMod.Content.Mounts.JugadorAndarEstelar>();
                             Registrar("PRESENCIA t=" + _tick + " · Andando=" + mpJinete.Andando
                                 + " · GameUpdateCount=" + Main.GameUpdateCount
                                 + " (%30=" + (Main.GameUpdateCount % 30) + ")"
@@ -2262,7 +2262,7 @@ namespace AethonArnes
             finally { Main.showItemText = textosViejos; }
         }
 
-        /// <summary>Las entregas al entrar al mundo, con el gancho REAL de la casa (TestingPlayer.OnEnterWorld).</summary>
+        /// <summary>Las entregas al entrar al mundo, con el gancho REAL de la casa (JugadorDePruebas.OnEnterWorld).</summary>
         private static void SondaEntregas()
         {
             _entregasProbadas = true;
@@ -2281,7 +2281,7 @@ namespace AethonArnes
                 // (b) LA FLOR DEL RECUERDO LLEGA al entrar al mundo
                 int tipoFlor = ModContent.ItemType<global::AethonMod.Content.Weapons.Cosmic.FlorDelRecuerdo>();
                 int antes = ContarEnInventario(p, tipoFlor) + ContarEnElSuelo(tipoFlor);
-                var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.TestingPlayer>();
+                var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDePruebas>();
                 // El jugador de verdad juega en partida INDIVIDUAL: allí el juego reserva para
                 // «mi jugador» todo lo que nace (Item.NewItem_Inner solo lo hace con netMode 0) y su
                 // propia rutina de recogida (Player.GrabItems) lo mete en el inventario. El servidor
@@ -2343,7 +2343,7 @@ namespace AethonArnes
 
         /// <summary>El conector falso del hueco 0: acepta todo lo que el mod
         /// quiera mandar (no hay nadie al otro lado) y nunca entrega datos.</summary>
-        private sealed class SocketFalso : Terraria.Net.Sockets.ISocket
+        private sealed class EnchufeFalso : Terraria.Net.Sockets.ISocket
         {
             public void Close() { }
             public bool IsConnected() => true;
@@ -2411,7 +2411,7 @@ namespace AethonArnes
             if (_muerteDisparada)
             {
                 _muerteVivasAlCerrar = ContarBrumas();
-                int nacidas = BrumaDeLaMuerteProjectile.Nacidas, llegadas = BrumaDeLaMuerteProjectile.Llegadas, disueltas = BrumaDeLaMuerteProjectile.Disueltas;
+                int nacidas = BrumaDeLaMuerteProyectil.Nacidas, llegadas = BrumaDeLaMuerteProyectil.Llegadas, disueltas = BrumaDeLaMuerteProyectil.Disueltas;
                 sb.AppendLine("── v6.203 — LA CINEMÁTICA DE MUERTE (golpe letal en el tick " + _muerteTickDisparo + " · modo "
                     + (_muerteDirecta ? "B: life = 0 + checkDead, el golpe real" : "A: la vida queda en 1") + ") ──");
                 sb.AppendLine("  entró en EST_MUERTE: " + (_muerteSinEstado == 0 ? "SÍ, desde el tick siguiente" : "NO — " + _muerteSinEstado + " ticks con vida ≤ 1 sin el estado 2 (EL BUG DE LA CARTA)"));
@@ -2456,7 +2456,7 @@ namespace AethonArnes
             else sb.AppendLine("── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo " + _modo + "; solo corre en el modo «montura») ──");
             if (_entregasProbadas)
             {
-                sb.AppendLine("── v6.214 — LAS ENTREGAS AL ENTRAR AL MUNDO (el gancho real TestingPlayer.OnEnterWorld) ──");
+                sb.AppendLine("── v6.214 — LAS ENTREGAS AL ENTRAR AL MUNDO (el gancho real JugadorDePruebas.OnEnterWorld) ──");
                 sb.AppendLine("  fallos distintos " + _entregasFallos + " · resultado: " + (_entregasFallos == 0 ? "VERDE" : "ROJO"));
                 foreach (string l in _entregasEstado) sb.AppendLine(l);
                 foreach (string l in _entregasFallosTexto) sb.AppendLine(l);

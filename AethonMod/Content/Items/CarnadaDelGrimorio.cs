@@ -74,7 +74,7 @@ namespace AethonMod.Content.Items
                 // ejecuta el clic IZQUIERDO (uso sincronizado) con SU
                 // propio valor (default 3). En MP el nuevo valor viaja a
                 // la AUTORIDAD (EcoRed.MsgPrepararOleadas →
-                // ShardPlayer.OleadasPreparadasRemoto). En SP y en el HOST
+                // JugadorDeFragmentos.OleadasPreparadasRemoto). En SP y en el HOST
                 // el estático YA es el del proceso que manda: cero red.
                 if (Main.netMode == NetmodeID.MultiplayerClient)
                     EcoRed.EnviarPrepararOleadas(OleadasPreparadas);
@@ -92,9 +92,9 @@ namespace AethonMod.Content.Items
             if (Main.netMode == NetmodeID.MultiplayerClient) return null; // el servidor manda
 
             // las hambres reales del libro, si ya tenía (y eran más)
-            var sp = player.GetModPlayer<Players.ShardPlayer>();
+            var sp = player.GetModPlayer<Players.JugadorDeFragmentos>();
             // v6.50.2 — FIX: en MP la selección del REMOTO vive en el
-            // ShardPlayer de la réplica del server (la mandó el clic derecho
+            // JugadorDeFragmentos de la réplica del server (la mandó el clic derecho
             // por EcoRed.MsgPrepararOleadas) — el estático local solo es
             // fiable en SP y para el propio HOST (mismo proceso).
             int oleadas = OleadasPreparadas;

@@ -46,7 +46,7 @@ namespace AethonMod.Content.VFX
     ///   <c>Efectos.Conducto</c>       EL MOTOR DEL HAZ ÚNICO: un perfil (la
     ///                                receta del conducto) y una conducta (cómo
     ///                                se porta) bastan para engendrar cualquier
-    ///                                haz del mod con <c>HazDeEfectosProjectile</c>.
+    ///                                haz del mod con <c>HazDeEfectosProyectil</c>.
     ///
     /// LO NUEVO DE LA FUSIÓN: el haz deja de ser un proyectil por arma. Un
     /// <c>PerfilDeHaz</c> dice cómo ES el conducto (paleta, capas,

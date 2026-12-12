@@ -162,7 +162,7 @@ namespace AethonMod.Content.VFX
 
             // (v6.81 — DeGolpe purgado con la Bolsa del Crecimiento: sus 7
             // llamadores vivos eran los proyectiles del Crecimiento y la purga
-            // lo dejó huérfano. SombrasLib.DeGolpe — la versión con ~30
+            // lo dejó huérfano. LibreriaDeSombras.DeGolpe — la versión con ~30
             // usuarios — sigue VIVA, intacta.)
 
             // ==================================================================
@@ -172,7 +172,7 @@ namespace AethonMod.Content.VFX
             private static Texture2D _star;
 
             /// <summary>LA ESTRELLA de 4 puntas (núcleo caliente) — las notas del réquiem, las runas y sellos del testamento, las pestañas del prisma.</summary>
-            public static Texture2D TexStar => Pedir(ref _star, "AethonMod/Content/Effects/Procedural/Star");
+            public static Texture2D TexStar => Pedir(ref _star, "AethonMod/Content/Effects/Procedural/Estrella");
 
             private static Texture2D Pedir(ref Texture2D campo, string ruta)
             {
@@ -247,7 +247,7 @@ namespace AethonMod.Content.VFX
             /// central de la referencia está a 0.81..1.00) y los tonos medios
             /// VIVIENDO dentro de la banda. Gris — el color va en runtime.
             /// </summary>
-            public static Texture2D TexRuido => Tex("AethonMod/Content/Effects/Procedural/CarnePlasma");
+            public static Texture2D TexRuido => Tex("AethonMod/Content/Effects/Procedural/CarneDePlasma");
 
             /// <summary>
             /// EL SEGUNDO RUIDO — SegundoRuido (v6.54.8): más binario que la
@@ -266,14 +266,14 @@ namespace AethonMod.Content.VFX
             /// (v6.55.0 — la máscara regenerada: los blobs viven SOLO en el
             /// corazón V 0.32..0.68 — jamás asoman al borde de la tira.)
             /// </summary>
-            public static Texture2D TexBits => Tex("AethonMod/Content/Effects/Procedural/BitsChispa");
+            public static Texture2D TexBits => Tex("AethonMod/Content/Effects/Procedural/ChispaDeBits");
 
             /// <summary>
             /// LA RAMPA — RampaGlow (v6.54.8): el perfil de calor transversal
             /// (la funda que envuelve el canal). La usa el shader del haz
             /// concentrado como cuarta textura multiplicada.
             /// </summary>
-            public static Texture2D TexRampa => Tex("AethonMod/Content/Effects/Procedural/RampaGlow");
+            public static Texture2D TexRampa => Tex("AethonMod/Content/Effects/Procedural/RampaDeResplandor");
 
             // ==================================================================
             //  v6.56.4 — HAZFUSIONESPINA, RETIRADA. La vía CPU de seis pasadas

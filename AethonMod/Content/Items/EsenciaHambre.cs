@@ -63,7 +63,7 @@ namespace AethonMod.Content.Items
 
             // EL GRIMORIO DEL ETERNO (sólo él: la letra lo pide por su
             // nombre — el Nervioso de prueba corre su propio minuto)
-            var et = Weapons.GrimoireEternal.EstadoEterno;
+            var et = Weapons.GrimorioEterno.EstadoEterno;
             et.Hambre = System.Math.Min(1f, et.Hambre + HambrePorUso);
 
             // LA VOZ del apetito nuevo (en la pantalla del portador)

@@ -72,12 +72,12 @@ namespace AethonMod.Content.Projectiles.Definitivas
         /// librería (v6.222): la Ira del grimorio, la del jefe y los de las
         /// armas, sin importar su conducta.</summary>
         private static readonly List<HazDeLaLibreria> _haces = new List<HazDeLaLibreria>(4);
-        private static readonly List<IraSerExteriorCeremoniaProjectile> _rituales =
-            new List<IraSerExteriorCeremoniaProjectile>(2);
+        private static readonly List<CeremoniaDeLaIraDelSerExteriorProyectil> _rituales =
+            new List<CeremoniaDeLaIraDelSerExteriorProyectil>(2);
 
         public override void OnModLoad()
         {
-            _tipoCeremonia = ModContent.ProjectileType<IraSerExteriorCeremoniaProjectile>();
+            _tipoCeremonia = ModContent.ProjectileType<CeremoniaDeLaIraDelSerExteriorProyectil>();
         }
 
         /// <summary>EL PUNTO ÚNICO DEL ATAQUE ENCAPIMA DEL MUNDO: la capa
@@ -111,7 +111,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 if (p.ModProjectile is HazDeLaLibreria haz)
                     _haces.Add(haz);
                 else if (p.type == _tipoCeremonia &&
-                    p.ModProjectile is IraSerExteriorCeremoniaProjectile ritual)
+                    p.ModProjectile is CeremoniaDeLaIraDelSerExteriorProyectil ritual)
                     _rituales.Add(ritual);
             }
             // El frame SIN ataque no toca el spriteBatch NI UNA vez (la

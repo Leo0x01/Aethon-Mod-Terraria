@@ -380,13 +380,13 @@ namespace AethonMod.Content.VFX
             if (Main.dedServ) return;
             Sonar(SoundID.Item122.WithPitchOffset(0.6f).WithVolumeScale(0.7f));
             Pantalla.Sacudir(2.5f, 0.15f, "AgujaDelCometa");
-            OndaLib.Kick(2f, 6);
+            LibreriaDeOndas.Kick(2f, 6);
         }
 
         public override void AlGolpear(NPC objetivo)
         {
             if (Main.dedServ) return;
-            ImpactoLib.Golpe(objetivo.Center, 0.3f, new Color(255, 236, 170), suave: true, destello: false);
+            LibreriaDeImpactos.Golpe(objetivo.Center, 0.3f, new Color(255, 236, 170), suave: true, destello: false);
             for (int i = 0; i < 3; i++)
                 PolvoDeLaLibreria.Soltar<PolvoFragmentoDeEstela>(objetivo.Center,
                     Main.rand.NextVector2CircularEdge(4f, 4f), new Color(255, 226, 150), Main.rand.NextFloat(0.6f, 1.1f));
@@ -451,7 +451,7 @@ namespace AethonMod.Content.VFX
             if (Main.dedServ) return;
             int nota = (int)(Tiempo / 12f) % 7;
             Chispas(objetivo.Center, 3, ColorDelArcoiris(nota), 2.6f);
-            ImpactoLib.Golpe(objetivo.Center, 0.3f, ColorDelArcoiris(nota), suave: true, destello: false);
+            LibreriaDeImpactos.Golpe(objetivo.Center, 0.3f, ColorDelArcoiris(nota), suave: true, destello: false);
         }
 
         public override void DibujarExtra(Efectos.Trazo trazo)
@@ -539,7 +539,7 @@ namespace AethonMod.Content.VFX
         public override void AlGolpear(NPC objetivo)
         {
             if (Main.dedServ) return;
-            ImpactoLib.Golpe(objetivo.Center, 0.25f, new Color(140, 96, 230), suave: true, destello: false);
+            LibreriaDeImpactos.Golpe(objetivo.Center, 0.25f, new Color(140, 96, 230), suave: true, destello: false);
             for (int i = 0; i < 2; i++)
                 PolvoDeLaLibreria.Soltar<PolvoHumoDeTinta>(objetivo.Center + Main.rand.NextVector2Circular(14f, 14f),
                     new Vector2(Main.rand.NextFloat(-0.3f, 0.3f), -0.4f), new Color(60, 30, 120), Main.rand.NextFloat(0.6f, 1.1f));
@@ -628,7 +628,7 @@ namespace AethonMod.Content.VFX
             if (dueno != null) dueno.velocity += Rumbo.ToRotationVector2() * 5f;
             if (Main.dedServ) return;
             Sonar(SoundID.Item122.WithPitchOffset(0.2f + LatigazoActual * 0.12f).WithVolumeScale(0.8f));
-            OndaLib.Kick(3f + LatigazoActual, 8);
+            LibreriaDeOndas.Kick(3f + LatigazoActual, 8);
         }
 
         public override void AlGolpear(NPC objetivo)
@@ -684,7 +684,7 @@ namespace AethonMod.Content.VFX
         {
             if (Main.dedServ) return;
             Chispas(objetivo.Center, 2, new Color(150, 62, 235), 2f);
-            OndaLib.Flash(new Color(150, 62, 235), 0.04f, 3, objetivo.Center);
+            LibreriaDeOndas.Flash(new Color(150, 62, 235), 0.04f, 3, objetivo.Center);
         }
 
         public override void DibujarExtra(Efectos.Trazo trazo)
@@ -779,12 +779,12 @@ namespace AethonMod.Content.VFX
         {
             if (Main.dedServ) return;
             Vector2 suelo = PuntaHastaElMuro(Perfil.Largo);
-            ImpactoLib.Golpe(suelo, 0.7f, new Color(96, 232, 236));
+            LibreriaDeImpactos.Golpe(suelo, 0.7f, new Color(96, 232, 236));
             Sonar(SoundID.Thunder.WithPitchOffset(Main.rand.NextFloat(-0.2f, 0.2f)).WithVolumeScale(0.7f));
-            OndaLib.Kick(3f, 8);
+            LibreriaDeOndas.Kick(3f, 8);
             SistemaDeRayos.Lanzar(ParametrosDeRayo.Arco(Boca, suelo), (uint)Main.rand.Next(1, int.MaxValue),
                 suelo, Boca - suelo, new Color(120, 230, 235), new Color(245, 255, 255),
-                14f, 14, AnimRayo.Arco, true, Proyectil.owner);
+                14f, 14, AnimacionDeRayo.Arco, true, Proyectil.owner);
             Ondas(suelo, 3, new Color(96, 232, 236), 1.4f);
         }
 

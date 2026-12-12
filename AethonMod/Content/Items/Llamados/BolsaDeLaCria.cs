@@ -13,10 +13,10 @@ namespace AethonMod.Content.Items.Llamados
     //
     //  v6.50.122 — LAS DOS MASCOTAS DE VERDAD (la letra que desenredó los
     //  conceptos): la PAREJA DEL RECUERDO — la cría de LUZ
-    //  (AethonMenorPet) y su gemela de OSCURIDAD (AethonMenorOscuroPet,
+    //  (MascotaAethonMenor) y su gemela de OSCURIDAD (MascotaAethonMenorOscuro,
     //  la engendra el buff mientras la de luz viva: la miniatura del
     //  JEFE, un solo ítem las despierta a las dos) — y EL GRIMORIO
-    //  MENOR (GrimorioMenorItem: la miniatura del LIBRO, con sus mini
+    //  MENOR (GrimorioMenor: la miniatura del LIBRO, con sus mini
     //  minions y sus travesuras). Dos ítems, dos mascotas, una bolsa.
     //
     //  LA VÍA (la canónica de la .118, ahora con su envoltura): el
@@ -58,8 +58,8 @@ namespace AethonMod.Content.Items.Llamados
             // travesuras contra los vecinos). El patrón de Dar de la
             // casa: primera ranura libre; si el inventario no tiene
             // hueco, cae a sus pies — la bolsa nunca pierde a una cría.
-            Dar(player, ModContent.ItemType<AethonMenorItem>());
-            Dar(player, ModContent.ItemType<GrimorioMenorItem>());
+            Dar(player, ModContent.ItemType<AethonMenor>());
+            Dar(player, ModContent.ItemType<GrimorioMenor>());
 
             // v6.50.126 — LA TINTA DEL COMETA (la letra: «crea un item
             // para activar el evento… como activador obligatorio para

@@ -64,13 +64,13 @@ namespace AethonMod.Content.Projectiles.Libreria
                 if (Vector2.Distance(n.Center, herido.Center) > AlcanceDeLaCadena) continue;
                 if (!Collision.CanHit(herido.Center, 1, 1, n.Center, 1, 1)) continue;
                 Golpear(n, (int)(Projectile.damage * DanoDelSalto), 2f, Projectile.Center);
-                ImpactoLib.Golpe(n.Center, 0.5f, Tinte);
+                LibreriaDeImpactos.Golpe(n.Center, 0.5f, Tinte);
                 SaltosDados++;
             }
         }
         public override void OnKill(int timeLeft)
         {
-            ImpactoLib.Golpe(Projectile.Center, 0.3f, Tinte);
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
         }
 
         public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);

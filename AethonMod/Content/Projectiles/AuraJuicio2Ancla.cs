@@ -189,14 +189,14 @@ namespace AethonMod.Content.Projectiles
                 try
                 {
                     _perlinSemi ??= ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/PerlinSemicirculo");
+                        "AethonMod/Content/Effects/SemicirculoDePerlin");
                     return _perlinSemi.IsLoaded ? _perlinSemi.Value : null;
                 }
                 catch { return null; }
             }
         }
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetDefaults()
         {
@@ -220,7 +220,7 @@ namespace AethonMod.Content.Projectiles
             // EL VÍNCULO — mientras el dueño viva y PORTÉ el aura 2,
             // el ancla vive; si la suelta o cae, muere.
             if (dueno == null || !dueno.active || dueno.dead ||
-                !AuraDeJuicio2Item.LlevaElAura(dueno))
+                !AuraDeJuicio2.LlevaElAura(dueno))
             {
                 Projectile.Kill();
                 return;
@@ -259,8 +259,8 @@ namespace AethonMod.Content.Projectiles
                 //  Vacío Exterior).
                 // ======================================================
                 int danoMaximo = DanoAuraMax(dueno);
-                Content.Buffs.AuraVacioBuff.DanoMaximoVivo = danoMaximo;
-                dueno.AddBuff(ModContent.BuffType<Content.Buffs.AuraVacioBuff>(), 30, true);
+                Content.Buffs.EstadoAuraDelVacio.DanoMaximoVivo = danoMaximo;
+                dueno.AddBuff(ModContent.BuffType<Content.Buffs.EstadoAuraDelVacio>(), 30, true);
 
                 bool marcoAlMenosUno = false;
 
@@ -391,11 +391,11 @@ namespace AethonMod.Content.Projectiles
                 // ==========================================================
                 if (marcoAlMenosUno)
                 {
-                    Content.Buffs.AuraVacioBuff.Trabajando = true;
+                    Content.Buffs.EstadoAuraDelVacio.Trabajando = true;
                 }
                 else
                 {
-                    Content.Buffs.AuraVacioBuff.Trabajando = false;
+                    Content.Buffs.EstadoAuraDelVacio.Trabajando = false;
                 }
             }
 
@@ -646,7 +646,7 @@ namespace AethonMod.Content.Projectiles
         // ================================================================
         //  EL RENDER — NADA sobre el jugador: SOLO los impíos. LAS
         //  PEQUEÑAS PARTÍCULAS DEL HUMO (v6.112: el manto largo murió
-        //  — motas de BrumaFX naciendo del punto de estancamiento,
+        //  — motas de EfectoDeBruma naciendo del punto de estancamiento,
         //  unos pasos por el hemisferio de fuga y se disuelven) y EL
         //  ARCO DE CHOQUE (la medialuna morada y negra con la concha
         //  abombada MIRANDO al portador).
@@ -737,7 +737,7 @@ namespace AethonMod.Content.Projectiles
 //            Vector2 o = Main.screenPosition;
 //            try
 //            {
-//                BrumaFX.BeginMass();
+//                EfectoDeBruma.BeginMass();
 //                int motas = 5 + (int)(k * 4f);              // 5 lejos → 9 pegado (más densidad cuanto más cerca)
 //                for (int p = 0; p < motas; p++)
 //                {
@@ -776,7 +776,7 @@ namespace AethonMod.Content.Projectiles
 //                        ? Color.Lerp(new Color(26, 14, 44), new Color(122, 78, 188),
 //                            (edad - 0.45f) / 0.55f)
 //                        : new Color(26, 14, 44);
-//                    BrumaFX.Puff(pos - o, radio, c, semilla * 31 + p, t + f0 * 7f,
+//                    EfectoDeBruma.Bocanilla(pos - o, radio, c, semilla * 31 + p, t + f0 * 7f,
 //                        MathHelper.Clamp(a, 0.12f, 0.60f), quality: 0.6f,
 //                        velocity: rumbo * (14f + 20f * f0) * (0.5f + 0.5f * edad));
 //                }

@@ -17,7 +17,7 @@ namespace AethonMod.Content.Effects
     //  el jefe, debe estar centrado en el sol y difuminarse hacia los
     //  bordes hasta ser transparente, además el sol no se apaga».
     //
-    //  LA SECUENCIA (leída del espejo AethonBoss.SubLlegada — vive en
+    //  LA SECUENCIA (leída del espejo AethonRecuerdo.SubLlegada — vive en
     //  TODAS las máquinas):
     //  · SUB 10 (EL MUNDO TIEMBLA): LOS DESTELLOS — chispas de luz
     //    naciendo y muriendo por todo el cielo + las SIETE COLUMNAS
@@ -93,7 +93,7 @@ namespace AethonMod.Content.Effects
             //     carrera) y la aparición — v6.50.52: la presentación ES
             //     la carrera; el cielo se llena de chispas que nacen y
             //     mueren, cada cliente las ve suyas) ===
-            int sub = AethonBoss.SubLlegada;
+            int sub = AethonRecuerdo.SubLlegada;
             if (!Main.gameMenu && (sub == 9 || sub == 10) && Main.rand.NextBool(5))
             {
                 ref Destello d = ref _destellos[_cursor];
@@ -147,9 +147,9 @@ namespace AethonMod.Content.Effects
 
             // === LEER EL ESTADO DEL MUNDO (el espejo de la casa — vive
             //     en todas las máquinas leyendo ai[] del jefe) ===
-            int sub = AethonBoss.SubLlegada;
+            int sub = AethonRecuerdo.SubLlegada;
             bool eclipse = false;
-            int tipoJefe = ModContent.NPCType<AethonBoss>();
+            int tipoJefe = ModContent.NPCType<AethonRecuerdo>();
             try
             {
                 for (int i = 0; i < Main.maxNPCs; i++)
@@ -343,7 +343,7 @@ namespace AethonMod.Content.Effects
                         //     CARRERA. ===
                         if (Main.dayTime)
                         {
-                            Vector2 posSol = AethonBoss.PosicionSolEnCielo();
+                            Vector2 posSol = AethonRecuerdo.PosicionSolEnCielo();
 
                             if (sub == 10)
                             {
@@ -502,7 +502,7 @@ namespace AethonMod.Content.Effects
         {
             try
             {
-                int tipo = ModContent.NPCType<AethonBoss>();
+                int tipo = ModContent.NPCType<AethonRecuerdo>();
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
                     NPC n = Main.npc[i];
@@ -583,7 +583,7 @@ namespace AethonMod.Content.Effects
             bool jefeVivo = false;
             try
             {
-                int tipo = ModContent.NPCType<AethonBoss>();
+                int tipo = ModContent.NPCType<AethonRecuerdo>();
                 for (int i = 0; i < Main.maxNPCs && !jefeVivo; i++)
                     if (Main.npc[i].active && Main.npc[i].type == tipo)
                         jefeVivo = true;

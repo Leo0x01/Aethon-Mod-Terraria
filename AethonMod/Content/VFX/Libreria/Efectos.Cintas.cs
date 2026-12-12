@@ -409,7 +409,7 @@ namespace AethonMod.Content.VFX
             /// <param name="alphaPorNodo">Alfa extra por nodo (la OLA de Efectos.Rayos) o null.</param>
             /// <param name="anchoPorNodo">Multiplicador de ancho por nodo (la OLA) o null.</param>
             public static void Filamento(Vector2[] pts, float width, Color halo, Color nucleo,
-                float alpha = 1f, StormTaper taper = StormTaper.Center,
+                float alpha = 1f, AfiladoDeTormenta taper = AfiladoDeTormenta.Center,
                 int seed = 0, int flick = 0, bool suavizar = false, bool crackle = true,
                 bool vena = true, float[] alphaPorNodo = null, float[] anchoPorNodo = null)
             {
@@ -430,7 +430,7 @@ namespace AethonMod.Content.VFX
             /// SistemaDeRayos para dibujar TODO el árbol en UN solo baile.
             /// </summary>
             public static void FilamentoEnLote(Vector2[] pts, float width, Color halo, Color nucleo,
-                float alpha = 1f, StormTaper taper = StormTaper.Center,
+                float alpha = 1f, AfiladoDeTormenta taper = AfiladoDeTormenta.Center,
                 int seed = 0, int flick = 0, bool suavizar = false, bool crackle = true,
                 bool vena = true, float[] alphaPorNodo = null, float[] anchoPorNodo = null)
             {
@@ -701,16 +701,16 @@ namespace AethonMod.Content.VFX
                 return r;
             }
 
-            /// <summary>La curva de anchura (el contrato del taper de StormLib).</summary>
-            private static float TaperLocal(StormTaper taper, float t)
+            /// <summary>La curva de anchura (el contrato del taper de LibreriaDeTormentas).</summary>
+            private static float TaperLocal(AfiladoDeTormenta taper, float t)
             {
                 switch (taper)
                 {
-                    case StormTaper.Linear:
+                    case AfiladoDeTormenta.Linear:
                         return MathHelper.Lerp(1f, 0.25f, t);
-                    case StormTaper.Impact:
+                    case AfiladoDeTormenta.Impact:
                         return MathHelper.Lerp(0.30f, 1f, (float)Math.Pow(t, 0.6));
-                    case StormTaper.Flat:
+                    case AfiladoDeTormenta.Flat:
                         return 1f;
                     default: // Center
                         return Math.Max(0.35f,

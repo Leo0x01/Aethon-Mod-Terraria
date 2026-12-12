@@ -50,7 +50,7 @@ namespace AethonMod.Content.Weapons.Definitivas
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
             Item.noMelee = true;
-            Item.shoot = ModContent.ProjectileType<TajoDelVacioProj>();
+            Item.shoot = ModContent.ProjectileType<TajoDelVacioProyectil>();
             Item.shootSpeed = 1f;
             Item.mana = 12;
             Item.ArmorPenetration = 200;
@@ -118,13 +118,13 @@ namespace AethonMod.Content.Weapons.Definitivas
     }
 
     // ======================================================================
-    //  TajoDelVacioProj — EL TAJO-HAZ: la lágrima de vacío que se clava
+    //  TajoDelVacioProyectil — EL TAJO-HAZ: la lágrima de vacío que se clava
     //  y atraviesa (fina en los extremos · gruesa al centro · negra al
     //  corazón · morada en el filo).
     // ======================================================================
-    public class TajoDelVacioProj : ModProjectile
+    public class TajoDelVacioProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float Vida = 42f;
         private float _t;

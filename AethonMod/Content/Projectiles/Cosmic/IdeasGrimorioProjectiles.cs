@@ -22,9 +22,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //      motas de tinta · E3: al golpear SE ROMPE en 3 mini-páginas
     //      homing · E4: las mini orbitan el impacto antes de caer.
     // ======================================================================
-    public class FolioErranteProjectile : ModProjectile
+    public class FolioErranteProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/FolioHoja";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/HojaDeFolio";
 
         public override void SetStaticDefaults() { Main.projFrames[Type] = 1; }
 
@@ -135,9 +135,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //      ESCRIBE una runa que estalla · E4: la pluma ORO del centro
     //      escribe EL VERSO: seis glifos secuenciales.
     // ======================================================================
-    public class PlumaPrimordialProjectile : ModProjectile
+    public class PlumaPrimordialProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/PlumaDardo";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/DardoDePluma";
 
         public override void SetDefaults()
         {
@@ -185,7 +185,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Vector2 pos = centro + perp * (i - (cuantas - 1) / 2f) * 26f;
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                     pos, Vector2.Zero,
-                    ModContent.ProjectileType<VersoVivoProjectile>(),
+                    ModContent.ProjectileType<VersoVivoProyectil>(),
                     (int)(Projectile.damage * 0.5f), 1.5f,
                     Projectile.owner, Nivel, 4f, i * 5f);
             }
@@ -214,9 +214,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //      pernos radiales · E3: ENCADENA: nace un sello nuevo junto al
     //      enemigo más cercano (hasta 2 saltos) · E4: TRES sellos.
     // ======================================================================
-    public class SelloErranteProjectile : ModProjectile
+    public class SelloErranteProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/SelloRueda";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/RuedaDeSello";
 
         public override void SetDefaults()
         {
@@ -275,7 +275,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         Vector2 vel = new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * 6.5f;
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                             Projectile.Center, vel,
-                            ModContent.ProjectileType<VersoVivoProjectile>(),
+                            ModContent.ProjectileType<VersoVivoProyectil>(),
                             (int)(Projectile.damage * 0.4f), 1f,
                             Projectile.owner, Nivel, 3f, 0f);
                     }
@@ -322,9 +322,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //      cortas · E4: LA HYDRA (tres desde el arranque, lo pone el
     //      item).
     // ======================================================================
-    public class LenguaTintaProjectile : ModProjectile
+    public class LenguaTintaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/LenguaCabeza";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/CabezaDeLengua";
 
         public override void SetDefaults()
         {
@@ -431,9 +431,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //      E3: el ojo LEE: cada 80 t dispara un glifo a la presa cer-
     //      cana (400 px) · E4: LA MIRADA: lee a TRES presas a la vez.
     // ======================================================================
-    public class OjoTextoProjectile : ModProjectile
+    public class OjoTextoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/OjoIris";
+        public override string Texture => "AethonMod/Content/Projectiles/Cosmic/IrisDeOjo";
 
         public override void SetDefaults()
         {
@@ -498,7 +498,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 Vector2 vel = (n.Center - Projectile.Center).SafeNormalize(Vector2.UnitX) * 13f;
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(),
                     Projectile.Center, vel,
-                    ModContent.ProjectileType<VersoVivoProjectile>(),
+                    ModContent.ProjectileType<VersoVivoProyectil>(),
                     (int)(Projectile.damage * 0.35f), 0.5f,
                     Projectile.owner, Nivel, 3f, 0f);
                 disparados++;
@@ -531,7 +531,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     //      3 = glifo-cita (invocado por otras ideas: runas escritas,
     //      pernos del sello, lecturas del ojo).
     // ======================================================================
-    public class VersoVivoProjectile : ModProjectile
+    public class VersoVivoProyectil : ModProjectile
     {
         public override string Texture => "AethonMod/Content/Projectiles/Cosmic/VersoGlifo";
 

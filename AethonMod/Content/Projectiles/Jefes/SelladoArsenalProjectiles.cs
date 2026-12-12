@@ -23,8 +23,8 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  Por eso este archivo es el arsenal ENTERO del sello: cada ataque es
     //  un proyectil HOSTIL de la casa (la lógica del jefe separada del
     //  grimorio — la regla de la v6.184: sus ataques jamás golpean al
-    //  propio dios), dibujado con los pinceles del motor (VFXCore, SigiloLib,
-    //  LumenLib, OndaLib, BrumaFX, SombrasLib, RuneSunRenderer) y con las
+    //  propio dios), dibujado con los pinceles del motor (VFXCore, LibreriaDeSigilos,
+    //  LibreriaDeLumen, LibreriaDeOndas, EfectoDeBruma, LibreriaDeSombras, RenderizadorDeSolRunico) y con las
     //  firmas de las armas del mod que el jugador NUNCA podrá activar.
     //
     //  ── CONTRATO CON EL NPC (AethonSellado.cs SOLO llama a estos Spawn) ──
@@ -35,44 +35,44 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  por el npc.damage del jefe — AQUÍ solo fracciones, jamás números
     //  absolutos (la regla de la casa).
     //
-    //    · GiganteEsclavaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · GiganteEsclavaSelladaProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        La esclava solar: nace 20 px → 120 px en 45 t, caza a 4 px/t
     //        (extraUpdates = 1: 2 px por actualización × 2) durante 6 s y
     //        luego IMPLOSIONA en una nova de bruma (radio 180, 1 pulso de
-    //        zona) copiando la receta de BrumaNovaGiganteProjectile.
-    //    · ChispaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño
+    //        zona) copiando la receta de BrumaNovaGiganteProyectil.
+    //    · ChispaSelladaProyectil.Spawn(NPC jefe, Vector2 origen, float daño
     //        [, Vector2 vel, bool padre])
     //        La chispa suelta (66 t, 2 rebotes). Con «padre = true» es la
     //        LLUVIA: el PADRE (no el NPC) dirige las 22 chispas en 66 t.
-    //    · EstrellaHijaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · EstrellaHijaSelladaProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        Estrella que orbita al jugador (130→70 px en 5 s) y le dispara
     //        3 chispas escalonadas con retícula previa.
-    //    · TormentaSolarSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · TormentaSolarSelladoProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        El director de la tormenta: 7 columnas nebulares (telegrafo de
     //        36 t en el suelo + sol que cae desde arriba + onda de impacto).
-    //    · DimensionNegraSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · DimensionNegraSelladaProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        Punto de bruma negra que ATRAE al jugador (vel += dir·0,35,
     //        tope suave, 2 s) y luego lo perfora con un rayo sostenido 20 t.
-    //    · CometaEclipseSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño
+    //    · CometaEclipseSelladoProyectil.Spawn(NPC jefe, Vector2 origen, float daño
     //        [, Vector2 rumbo])
     //        Cometa de cola cuádruple que cruza en diagonal a 14 px/t dos
     //        veces (ida y vuelta).
-    //    · AnilloPruebasSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · AnilloPruebasSelladoProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        16 estrellas en círculo de 230 px que se cierra hasta 36 px
-    //        sobre el jugador (inspirado en el arma de pruebas TestMagicRing).
-    //    · MiradaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //        sobre el jugador (inspirado en el arma de pruebas AnilloMagicoDePrueba).
+    //    · MiradaSelladaProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        El ojo que carga 0,6 s con retícula giratoria y dispara un
     //        rayo sostenido 20 t (inspirado en ElOjoQueMira).
-    //    · OchoSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · OchoSelladoProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        8 ojos alrededor del jugador (radio 210): retícula 36 t y luego
     //        rayos simultáneos hacia dentro.
-    //    · SelloInvertidoSelladoProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · SelloInvertidoSelladoProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        Anillo rúnico gigante (radio 170) que gira acelerando y lanza
     //        runas en espiral en ráfagas 5-3-2.
-    //    · PaginaArrancadaSelladaProjectile.Spawn(NPC jefe, Vector2 origen, float daño)
+    //    · PaginaArrancadaSelladaProyectil.Spawn(NPC jefe, Vector2 origen, float daño)
     //        La sombra de página arrancada: aparece en el jugador y lo
     //        persigue en cadenas de 3 (cada 40 t se re-ancla más cerca).
-    //    · TelegrafoSelladoProjectile.Spawn(NPC jefe, Vector2 origen, int ticks, int estilo)
+    //    · TelegrafoSelladoProyectil.Spawn(NPC jefe, Vector2 origen, int ticks, int estilo)
     //        El AVISO sin daño (damage = 0): anillo rúnico (0), onda de
     //        choque convergente (1) o bruma (2). Muere solo.
     //    (Columna/Sol/Runa espiral son HIJOS internos con Spawn público por
@@ -88,8 +88,8 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  i-frames de vanilla deduplican los rayos sostenidos.
     //
     //  ── REGLAS DE LA CASA (vivas en GiganteRoja/BrumaNova) ──
-    //  nubes SOLO con BrumaFX en coords de PANTALLA; los rayos jamás con
-    //  sprites (LumenLib.Ray / VFXCore.Quad / Capsule); VFXCore.Hash01
+    //  nubes SOLO con EfectoDeBruma en coords de PANTALLA; los rayos jamás con
+    //  sprites (LibreriaDeLumen.Ray / VFXCore.Quad / Capsule); VFXCore.Hash01
     //  determinista en Draw (Main.rand SOLO en AI, nunca en Draw); todo
     //  PreDraw termina VFXCore.RestaurarLoteVanilla(); return false; y sin
     //  catch { } vacíos (RegistroSistema.Fallo con contexto del ataque).
@@ -299,12 +299,12 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         /// <summary>LOS TRENZAS DE BRUMA (e): las 3 colitas de niebla que
         /// ondean DETRÁS del ojo (deterministas — la bruma de PANTALLA de
-        /// la casa: BrumaFX.Cloud dentro de SU lote BeginMass/End).</summary>
+        /// la casa: EfectoDeBruma.Cloud dentro de SU lote BeginMass/End).</summary>
         public static void TrenzasDeBruma(Vector2 centroMundo, float radio, Vector2 rumbo,
             float alfa, float tiempo, int semilla)
         {
             if (alfa <= 0.02f) return;
-            BrumaFX.BeginMass();
+            EfectoDeBruma.BeginMass();
             try
             {
                 Vector2 cs = centroMundo - Main.screenPosition;
@@ -316,7 +316,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Vector2 dir = (atras + rumbo.RotatedBy(MathHelper.PiOver2) * (lado + 0.12f * ondula)).SafeNormalize(atras);
                     Vector2 pos = cs + dir * (radio * (0.8f + 0.35f * k));
                     float tam = radio * (0.8f - 0.16f * k) * (1f + 0.1f * ondula);
-                    BrumaFX.Cloud(pos, tam, new Color(52, 24, 84), semilla + k * 53,
+                    EfectoDeBruma.Cloud(pos, tam, new Color(52, 24, 84), semilla + k * 53,
                         tiempo + k * 0.7f, 4, alpha: 0.5f * alfa);
                 }
             }
@@ -335,9 +335,9 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// de la línea (Hash01 determinista), ancho que PULSA
         /// (anchoNominal ± 8 px). Origen y fin EXACTOS. Dibuja directo
         /// al lote aditivo ABIERTO por el llamador (coords de PANTALLA —
-        /// el contrato de LumenLib.Ray). La receta: (1) LA FUNDA — el
+        /// el contrato de LibreriaDeLumen.Ray). La receta: (1) LA FUNDA — el
         /// velo ancho violeta (×1,7 del ancho, tenue); (2) EL CUERPO —
-        /// halo dorado (el LumenLib.Ray de la casa); (3) LAS CHISPAS del
+        /// halo dorado (el LibreriaDeLumen.Ray de la casa); (3) LAS CHISPAS del
         /// borde — cápsulas cortas a lo largo con jitter perpendicular
         /// Hash01 (los «bordes que chispean» de la letra); (4) EL NÚCLEO
         /// blanco (×0,32) + LA BOCA cegadora en el origen.</summary>
@@ -355,12 +355,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             float ancho = anchoNominal * thick;
 
             // (1) LA FUNDA — velo violeta ancho (×1,7 — la atmósfera del haz)
-            LumenLib.Ray(batch, origenPantalla, dir, largo, ancho * 1.7f,
+            LibreriaDeLumen.Ray(batch, origenPantalla, dir, largo, ancho * 1.7f,
                 VioletaSello, 0.28f * intensidad, pulso);
 
             // (2) EL CUERPO — el rayo dorado de la casa (velo+cuerpo+núcleo
-            //     + la boca cegadora: TODO el paquete LumenLib.Ray)
-            LumenLib.Ray(batch, origenPantalla, dir, largo, ancho,
+            //     + la boca cegadora: TODO el paquete LibreriaDeLumen.Ray)
+            LibreriaDeLumen.Ray(batch, origenPantalla, dir, largo, ancho,
                 OroSello, 0.85f * intensidad, pulso);
 
             // (3) LAS CHISPAS DEL BORDE — cápsulas cortas a lo largo de la
@@ -387,15 +387,15 @@ namespace AethonMod.Content.Projectiles.Jefes
             }
 
             // (4) EL NÚCLEO BLANCO — la vena caliente de punta a punta (la
-            //     proporción ×0,32 del LumenLib.Ray, más larga: concentra)
-            LumenLib.Ray(batch, origenPantalla + dir * 2f, dir, largo * 0.98f,
+            //     proporción ×0,32 del LibreriaDeLumen.Ray, más larga: concentra)
+            LibreriaDeLumen.Ray(batch, origenPantalla + dir * 2f, dir, largo * 0.98f,
                 ancho * 0.32f, PuntaOro, 0.95f * intensidad, pulso);
         }
 
         /// <summary>EL PUNTO DE IMPACTO del rayo (N7b): traza el haz
         /// contra los tiles desde el origen (pasos de 16 px, tope el
         /// largo) y devuelve dónde TERMINA de verdad el rayo (el primer
-        /// tile sólido) — para la onda OndaLib.Shock en el suelo.</summary>
+        /// tile sólido) — para la onda LibreriaDeOndas.Shock en el suelo.</summary>
         public static Vector2 FinDelRayo(Vector2 origen, Vector2 dir, float largo)
         {
             if (dir.LengthSquared() < 0.001f) return origen;
@@ -420,13 +420,13 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA LETRA: el arsenal entero avisa antes de golpear («se creativo
     //  con el proceso» — la coreografía se LEE antes de doler). Este
     //  proyectil es SOLO el aviso: damage = 0 (el contacto no existe),
-    //  dibuja y muere solo. estilo 0 = anillo rúnico (SigiloLib.AnilloRunico),
-    //  1 = onda convergente (OndaLib.Shock al revés), 2 = bruma (BrumaFX).
+    //  dibuja y muere solo. estilo 0 = anillo rúnico (LibreriaDeSigilos.AnilloRunico),
+    //  1 = onda convergente (LibreriaDeOndas.Shock al revés), 2 = bruma (EfectoDeBruma).
     //  ai[0] = ticks de vida · ai[1] = estilo.
     // ======================================================================
-    public class TelegrafoSelladoProjectile : ModProjectile
+    public class TelegrafoSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetDefaults()
         {
@@ -451,7 +451,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, int ticks, int estilo, float rumbo = 0f)
         {
             int idx = SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<TelegrafoSelladoProjectile>(), 0f, ticks, estilo);
+                ModContent.ProjectileType<TelegrafoSelladoProyectil>(), 0f, ticks, estilo);
             if (idx >= 0 && idx < Main.maxProjectiles)
             {
                 Main.projectile[idx].localAI[0] = rumbo;   // v6.194 (T3): la LÍNEA de visión
@@ -489,7 +489,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             float progreso = MathHelper.Clamp(1f - Projectile.timeLeft / (float)total, 0f, 1f);
             int estilo = (int)Projectile.ai[1];
             // EL CHILLIDO: el aviso late rápido justo antes del golpe (la
-            // firma de OndaLib.Telegrafo, aplicada al alpha general)
+            // firma de LibreriaDeOndas.Telegrafo, aplicada al alpha general)
             float late = progreso > 0.75f
                 ? 0.6f + 0.4f * MathF.Sin(t * 18f * MathF.PI) * ((progreso - 0.75f) / 0.25f)
                 : 1f;
@@ -543,7 +543,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // el anillo rúnico del estilo 0 también (el sello que cuenta)
                 VFXCore.Begin();
                 float aR = MathHelper.Lerp(96f, 40f, SelladoArsenalComun.Suavizado(progreso));
-                SigiloLib.AnilloRunico(Projectile.Center, aR, aR * 0.4f, -0.45f, t * 0.9f,
+                LibreriaDeSigilos.AnilloRunico(Projectile.Center, aR, aR * 0.4f, -0.45f, t * 0.9f,
                     6, 0.8f, t, 0, SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro,
                     0.9f * fade * late);
                 VFXCore.FlushAdditive();
@@ -553,7 +553,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // EL ANILLO RÚNICO que se cierra sobre el aviso (búfer: mundo)
                 VFXCore.Begin();
                 float a = MathHelper.Lerp(96f, 40f, SelladoArsenalComun.Suavizado(progreso));
-                SigiloLib.AnilloRunico(Projectile.Center, a, a * 0.4f, -0.45f, t * 0.9f,
+                LibreriaDeSigilos.AnilloRunico(Projectile.Center, a, a * 0.4f, -0.45f, t * 0.9f,
                     6, 0.8f, t, 0, SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro,
                     0.9f * fade * late);
                 VFXCore.FlushAdditive();
@@ -565,10 +565,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                 VFXCore.AbrirAdditive();
                 try
                 {
-                    OndaLib.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition,
+                    LibreriaDeOndas.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition,
                         1f - progreso, 110f, SelladoArsenalComun.VioletaSello,
                         0.65f * fade * late, SelladoArsenalComun.Semilla(Projectile), 7f,
-                        OndaFalloff.Quadratic, chromatic: true);
+                        CaidaDeOnda.Quadratic, chromatic: true);
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
             }
@@ -583,7 +583,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 //     la franja y las gotas iban con Main.spriteBatch.Draw
                 //     directo sobre el lote CERRADO (Begin() solo vacía el
                 //     búfer), y la bruma llamaba RestaurarLoteVanilla() ANTES
-                //     de BrumaFX.BeginMass() — un Begin sobre otro Begin. Ahora
+                //     de EfectoDeBruma.BeginMass() — un Begin sobre otro Begin. Ahora
                 //     son cuadros del búfer y la bruma abre su lote ella sola.
                 VFXCore.Begin();
                 try
@@ -614,11 +614,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
                 finally { VFXCore.FlushAdditive(); }
                 // y la bruma de siempre engordando en el jefe (el clima que se arma)
-                BrumaFX.BeginMass();
+                EfectoDeBruma.BeginMass();
                 try
                 {
                     Vector2 c = Projectile.Center - Main.screenPosition;
-                    BrumaFX.Cloud(c, 30f + 50f * progreso, new Color(52, 24, 84),
+                    EfectoDeBruma.Cloud(c, 30f + 50f * progreso, new Color(52, 24, 84),
                         SelladoArsenalComun.Semilla(Projectile), t, 4, alpha: 0.5f * fade * late);
                 }
                 finally
@@ -631,12 +631,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             }
             else
             {
-                // LA BRUMA que engorda (BrumaFX — coords de PANTALLA)
-                BrumaFX.BeginMass();
+                // LA BRUMA que engorda (EfectoDeBruma — coords de PANTALLA)
+                EfectoDeBruma.BeginMass();
                 try
                 {
                     Vector2 c = Projectile.Center - Main.screenPosition;
-                    BrumaFX.Cloud(c, 30f + 50f * progreso, new Color(52, 24, 84),
+                    EfectoDeBruma.Cloud(c, 30f + 50f * progreso, new Color(52, 24, 84),
                         SelladoArsenalComun.Semilla(Projectile), t, 4, alpha: 0.5f * fade * late);
                 }
                 finally
@@ -654,20 +654,20 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  GIGANTEESCLAVASELLADAPROJECTILE — LA ESCLAVA SOLAR DEL SELLO.
     //
     //  LA LETRA: «todo el arcenal que tiene el grimorio» — esta es la
-    //  hermana SELLADA de la gigante roja del arma (GiganteRojaProjectile):
+    //  hermana SELLADA de la gigante roja del arma (GiganteRojaProyectil):
     //  nace pequeña (20 px), crece a 120 px en 45 t, caza al jugador a
     //  4 px/t durante 6 s (extraUpdates = 1 CONTROLADO: 2 px por
     //  actualización × 2, y la implosión corre a tick REAL con 0) y luego
     //  IMPLOSIONA: nova de bruma 1 s (radio 180, UN pulso de daño de zona)
-    //  copiando la receta de BrumaNovaGiganteProjectile — cero texturas
-    //  de anillo: la secuencia de lotes CerrarLoteSiAbierto → BrumaFX.
-    //  BeginMass → nubes → End → aliento → OndaLib.Shock. El cuerpo es un
-    //  sol rúnico ROJO SINIESTRO (RuneSunRenderer.DrawSunBody).
+    //  copiando la receta de BrumaNovaGiganteProyectil — cero texturas
+    //  de anillo: la secuencia de lotes CerrarLoteSiAbierto → EfectoDeBruma.
+    //  BeginMass → nubes → End → aliento → LibreriaDeOndas.Shock. El cuerpo es un
+    //  sol rúnico ROJO SINIESTRO (RenderizadorDeSolRunico.DrawSunBody).
     //  ai[1] = edad en ticks reales · ai[2] = fase (0 nace/1 caza/2 nova).
     // ======================================================================
-    public class GiganteEsclavaSelladaProjectile : ModProjectile
+    public class GiganteEsclavaSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float R_NACE = 20f;
         private const float R_PLENA = 120f;
@@ -710,7 +710,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (vel.Length() > 1f) vel = Vector2.Normalize(vel) * VEL_UPDATE;
             }
             return SelladoArsenalComun.Lanzar(jefe, origen, vel,
-                ModContent.ProjectileType<GiganteEsclavaSelladaProjectile>(), daño);
+                ModContent.ProjectileType<GiganteEsclavaSelladaProyectil>(), daño);
         }
 
         public override void AI()
@@ -850,20 +850,20 @@ namespace AethonMod.Content.Projectiles.Jefes
             float alphaMul = Projectile.ai[2] < 0.5f
                 ? MathHelper.Lerp(0.55f, 1f, MathHelper.Clamp(Tick / T_NACE, 0f, 1f))
                 : 1f;
-            RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition, R,
+            RenderizadorDeSolRunico.DrawSunBody(Projectile.Center - Main.screenPosition, R,
                 Projectile.rotation + time * 0.15f, time,
                 main, darker, accent, backHot, backRed, shine, 0.35f, alphaMul);
 
             // EL COLLAR DE SIRVIENTE: un aro rúnico fino que la marca como
             // esclava del sello (búfer: coords de mundo)
             VFXCore.Begin();
-            SigiloLib.AnilloRunico(Projectile.Center, R * 0.8f, R * 0.3f, -0.5f, time * 0.6f,
+            LibreriaDeSigilos.AnilloRunico(Projectile.Center, R * 0.8f, R * 0.3f, -0.5f, time * 0.6f,
                 6, MathF.Max(R / 120f, 0.4f), time, 1,
                 SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro, 0.55f * alphaMul);
             VFXCore.FlushAdditive();
         }
 
-        // LA NOVA: LA MISMA RECETA de BrumaNovaGiganteProjectile, a escala
+        // LA NOVA: LA MISMA RECETA de BrumaNovaGiganteProyectil, a escala
         // de esclava (radio 180 → esc = 180/920). Círculo exterior carmesí,
         // círculo interior violeta, aliento aditivo, fogonazo y onda.
         private void DibujarNova()
@@ -884,15 +884,15 @@ namespace AethonMod.Content.Projectiles.Jefes
             Color masaVioleta = new Color(52, 20, 84);
 
             VFXCore.CerrarLoteSiAbierto();
-            BrumaFX.BeginMass();
+            EfectoDeBruma.BeginMass();
             try
             {
                 if (vida < 0.35f)
                 {
                     float corazon = 1f - vida / 0.35f;
-                    BrumaFX.Cloud(centro, 300f * esc * (0.6f + 0.4f * corazon), masaRoja,
+                    EfectoDeBruma.Cloud(centro, 300f * esc * (0.6f + 0.4f * corazon), masaRoja,
                         semilla, t, 5, alpha: 0.55f * apagon * corazon);
-                    BrumaFX.Cloud(centro, 170f * esc * (0.6f + 0.4f * corazon), masaVioleta,
+                    EfectoDeBruma.Cloud(centro, 170f * esc * (0.6f + 0.4f * corazon), masaVioleta,
                         semilla + 7, t * 0.9f, 4, alpha: 0.40f * apagon * corazon);
                 }
                 for (int k = 0; k < 12; k++)
@@ -900,16 +900,16 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float ang = k / 12f * MathHelper.TwoPi + semilla * 0.13f + vida * 0.45f;
                     Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova;
                     float tamano = (150f + 130f * vida) * esc;
-                    BrumaFX.Cloud(pos, tamano, masaRoja,
+                    EfectoDeBruma.Cloud(pos, tamano, masaRoja,
                         semilla + 17 + k * 31, t + k * 0.53f, 3, alpha: 0.58f * apagon * fadeIn);
-                    BrumaFX.Cloud(pos, tamano * 0.55f, masaClara,
+                    EfectoDeBruma.Cloud(pos, tamano * 0.55f, masaClara,
                         semilla + 53 + k * 31, t * 0.8f + k * 0.4f, 2, alpha: 0.34f * apagon * fadeIn);
                 }
                 for (int k = 0; k < 8; k++)
                 {
                     float ang = k / 8f * MathHelper.TwoPi + semilla * 0.31f - vida * 0.6f;
                     Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.96f) * radioNova * 0.55f;
-                    BrumaFX.Cloud(pos, (110f + 80f * vida) * esc, masaVioleta,
+                    EfectoDeBruma.Cloud(pos, (110f + 80f * vida) * esc, masaVioleta,
                         semilla + 101 + k * 37, t + k * 0.61f, 3, alpha: 0.46f * apagon * fadeIn);
                 }
             }
@@ -954,9 +954,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                 VFXCore.AbrirAdditive();
                 try
                 {
-                    OndaLib.Shock(Main.spriteBatch, centro, frente, R_NOVA,
+                    LibreriaDeOndas.Shock(Main.spriteBatch, centro, frente, R_NOVA,
                         new Color(255, 140, 120), 0.7f * (1f - frente), semilla, 12f,
-                        OndaFalloff.Quadratic, chromatic: true);
+                        CaidaDeOnda.Quadratic, chromatic: true);
                 }
                 catch (System.Exception exRegistro)
                 { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SelladoArsenal.GiganteEsclava.Onda", exRegistro); }
@@ -969,7 +969,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  CHISPASELLADAPROJECTILE — LA CHISPA SUELTA Y LA LLUVIA.
     //
     //  LA LETRA: «ataques usando las armas que existen en el mod» — la
-    //  chispa de cola de quads del arma de PRUEBAS (TestSparkle), aquí
+    //  chispa de cola de quads del arma de PRUEBAS (DestelloDePrueba), aquí
     //  morada y hostil. Dos modos: ai[0] = 0 es la chispa SUELTA (vuela,
     //  rebota 2 veces o 66 t); ai[0] = 1 es el PADRE de la lluvia: ¿quién
     //  dirige las 22 chispas en 66 t? LO DIRIGE EL PADRE (documentado —
@@ -977,9 +977,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  la IA del jefe; el padre guarda el daño en ai[2] y las hijas salen
     //  al 40 % — fracción del contrato, jamás número absoluto).
     // ======================================================================
-    public class ChispaSelladaProjectile : ModProjectile
+    public class ChispaSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetDefaults()
         {
@@ -1014,7 +1014,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 else vel = -Vector2.UnitY * 9.5f;
             }
             return SelladoArsenalComun.Lanzar(jefe, origen, vel,
-                ModContent.ProjectileType<ChispaSelladaProjectile>(),
+                ModContent.ProjectileType<ChispaSelladaProyectil>(),
                 padre ? 0f : daño,                 // el padre NO golpea por contacto
                 padre ? 1f : 0f, 0f,               // ai[0] = el modo
                 padre ? daño : 0f);                // ai[2] = el daño que heredan las hijas
@@ -1048,7 +1048,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float giro = (VFXCore.Hash01(Projectile.whoAmI, nacidas, 5) - 0.5f) * 0.6f;
                     Vector2 vel = rumbo.RotatedBy(giro) * 9.5f;
                     if (SelladoArsenalComun.LanzarHijo(Projectile, Projectile.Center, vel,
-                        ModContent.ProjectileType<ChispaSelladaProjectile>(),
+                        ModContent.ProjectileType<ChispaSelladaProyectil>(),
                         MathF.Max(1f, Projectile.ai[2] * 0.4f)) >= 0)
                         Projectile.localAI[1] = nacidas + 1;
                 }
@@ -1091,7 +1091,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             Vector2 rumbo = Projectile.velocity.LengthSquared() > 0.01f
                 ? Vector2.Normalize(Projectile.velocity) : -Vector2.UnitY;
 
-            // LA COLA DE QUADS (la firma del TestSparkle): cápsulas que se
+            // LA COLA DE QUADS (la firma del DestelloDePrueba): cápsulas que se
             // apagan tras el rumbo (lote directo: coords de PANTALLA)
             VFXCore.AbrirAdditive();
             try
@@ -1115,7 +1115,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             VFXCore.Quad(c, SelladoArsenalComun.VioletaSello * 0.9f, padre ? 30f : 24f);
             VFXCore.Quad(c, Color.White * 0.8f, 10f);
             if (padre)
-                SigiloLib.AnilloRunico(c, 46f, 16f, -0.4f, t * 1.1f, 8, 0.7f, t, 1,
+                LibreriaDeSigilos.AnilloRunico(c, 46f, 16f, -0.4f, t * 1.1f, 8, 0.7f, t, 1,
                     SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro, 0.6f);
             VFXCore.FlushAdditive();
         }
@@ -1129,12 +1129,12 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  hostil: orbita al jugador (radio 130→70 en 5 s) y le dispara TRES
     //  chispas escalonadas (t = 58/104/150), cada una con su retícula de
     //  24 t dibujada SOBRE el jugador. El cuerpo es un sol rúnico pequeño
-    //  (DrawSunBody) con su aro rúnico (SigiloLib.AnilloRunico).
+    //  (DrawSunBody) con su aro rúnico (LibreriaDeSigilos.AnilloRunico).
     //  ai[0] = ángulo base · ai[1] = edad · ai[2] = disparos hechos.
     // ======================================================================
-    public class EstrellaHijaSelladaProjectile : ModProjectile
+    public class EstrellaHijaSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetDefaults()
         {
@@ -1159,7 +1159,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 vel = ang0.ToRotationVector2() * 2.5f;
             }
             return SelladoArsenalComun.Lanzar(jefe, origen, vel,
-                ModContent.ProjectileType<EstrellaHijaSelladaProjectile>(), daño, ang0);
+                ModContent.ProjectileType<EstrellaHijaSelladaProyectil>(), daño, ang0);
         }
 
         public override void AI()
@@ -1193,7 +1193,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         rumbo = Vector2.Normalize(rumbo) * 9.5f;
                         float giro = (VFXCore.Hash01(Projectile.whoAmI, (int)Projectile.ai[2], 5) - 0.5f) * 0.36f;
                         SelladoArsenalComun.LanzarHijo(Projectile, Projectile.Center,
-                            rumbo.RotatedBy(giro), ModContent.ProjectileType<ChispaSelladaProjectile>(),
+                            rumbo.RotatedBy(giro), ModContent.ProjectileType<ChispaSelladaProyectil>(),
                             MathF.Max(1f, Projectile.damage * 0.4f));
                     }
                 }
@@ -1223,12 +1223,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             Color backHot = new Color(255, 190, 80);
             Color backRed = new Color(200, 120, 30);
             Color shine = new Color(255, 240, 185);
-            RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition, 17f,
+            RenderizadorDeSolRunico.DrawSunBody(Projectile.Center - Main.screenPosition, 17f,
                 Projectile.rotation + time * 0.2f, time,
                 main, darker, accent, backHot, backRed, shine, 0.5f, 1f);
 
             VFXCore.Begin();
-            SigiloLib.AnilloRunico(Projectile.Center, 30f, 11f, -0.5f, time * 0.8f,
+            LibreriaDeSigilos.AnilloRunico(Projectile.Center, 30f, 11f, -0.5f, time * 0.8f,
                 4, 0.6f, time, 0, main, SelladoArsenalComun.PuntaOro, 0.8f);
 
             // LA RETÍCULA: 24 t antes de cada chispa, un aro que se cierra
@@ -1243,7 +1243,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float cierra = k / 24f;
                     float late = 0.6f + 0.4f * MathF.Sin(time * 18f * MathF.PI);
                     float a = MathHelper.Lerp(70f, 26f, SelladoArsenalComun.Suavizado(cierra));
-                    SigiloLib.AnilloRunico(presa.Center, a, a * 0.4f, -0.45f, time * 2.2f,
+                    LibreriaDeSigilos.AnilloRunico(presa.Center, a, a * 0.4f, -0.45f, time * 2.2f,
                         6, 0.8f, time, 2, SelladoArsenalComun.VioletaSello,
                         SelladoArsenalComun.PuntaOro, 0.85f * late);
                 }
@@ -1256,7 +1256,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  TORMENTASOLARSELLADOPROJECTILE — EL DIRECTOR DE LA TORMENTA.
     //
     //  LA LETRA: el grimorio tiene soles y columnas (los soles rúnicos de
-    //  RuneSunProjectile); el sello los pone a llover SIETE veces. Este
+    //  SolRunicoProyectil); el sello los pone a llover SIETE veces. Este
     //  proyectil es SOLO el director (damage = 0, invisible): cada 10 t
     //  planta una columna en el suelo cerca del jugador y se muere al
     //  terminar. El daño lo llevan los soles que caen — el director lo
@@ -1264,9 +1264,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  el contacto del director).
     //  ai[0] = daño de los soles · ai[1] = edad · localAI[0] = columnas.
     // ======================================================================
-    public class TormentaSolarSelladoProjectile : ModProjectile
+    public class TormentaSolarSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private static readonly float[] Offsets = { -420f, -280f, -140f, 0f, 140f, 280f, 420f };
 
@@ -1291,7 +1291,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<TormentaSolarSelladoProjectile>(), 0f, daño);
+                ModContent.ProjectileType<TormentaSolarSelladoProyectil>(), 0f, daño);
         }
 
         public override void AI()
@@ -1309,7 +1309,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float off = Offsets[plantadas % Offsets.Length];
                         Vector2 suelo = SelladoArsenalComun.SueloBajo(presa.Center + new Vector2(off, 0f));
                         if (SelladoArsenalComun.LanzarHijo(Projectile, suelo, Vector2.Zero,
-                            ModContent.ProjectileType<ColumnaNebularSelladoProjectile>(), 0f,
+                            ModContent.ProjectileType<ColumnaNebularSelladoProyectil>(), 0f,
                             plantadas, 0f, MathF.Max(1f, Projectile.ai[0] * 0.85f)) >= 0)
                             Projectile.localAI[0] = plantadas + 1;
                     }
@@ -1332,7 +1332,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (presa != null)
                 {
                     VFXCore.Begin();
-                    SigiloLib.AnilloRunico(presa.Center, 250f, 90f, -0.5f, time * 0.3f,
+                    LibreriaDeSigilos.AnilloRunico(presa.Center, 250f, 90f, -0.5f, time * 0.3f,
                         12, 1.1f, time, 1, SelladoArsenalComun.OroSello,
                         SelladoArsenalComun.VioletaSello, 0.22f);
                     VFXCore.FlushAdditive();
@@ -1353,9 +1353,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  Al cumplir los 36 t PARE UN SOL nebular 640 px más arriba y muere.
     //  ai[0] = índice (semilla) · ai[1] = edad · ai[2] = daño del sol.
     // ======================================================================
-    public class ColumnaNebularSelladoProjectile : ModProjectile
+    public class ColumnaNebularSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const int T_TELEGRAFO = 36;
 
@@ -1380,7 +1380,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<ColumnaNebularSelladoProjectile>(), 0f, 0f, 0f, daño);
+                ModContent.ProjectileType<ColumnaNebularSelladoProyectil>(), 0f, 0f, 0f, daño);
         }
 
         public override void AI()
@@ -1397,7 +1397,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         SelladoArsenalComun.LanzarHijo(Projectile,
                             new Vector2(Projectile.Center.X, Projectile.Center.Y - 640f),
                             new Vector2(0f, 13f),
-                            ModContent.ProjectileType<SolNebularSelladoProjectile>(),
+                            ModContent.ProjectileType<SolNebularSelladoProyectil>(),
                             MathF.Max(1f, Projectile.ai[2]));
                     Projectile.Kill();
                 }
@@ -1431,7 +1431,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // EL ANILLO CONTRA EL SUELO: aro elíptico aplastado (búfer: mundo)
             VFXCore.Begin();
             float a = 84f;
-            SigiloLib.AnilloRunico(Projectile.Center, a, a * 0.36f, -0.95f, time * 0.5f,
+            LibreriaDeSigilos.AnilloRunico(Projectile.Center, a, a * 0.36f, -0.95f, time * 0.5f,
                 6, 0.9f, time, 0, SelladoArsenalComun.OroSello,
                 SelladoArsenalComun.VioletaSello, 0.85f * fade * late);
             // LAS CHISPAS que suben del anillo (Hash01 — determinista)
@@ -1446,12 +1446,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             }
             VFXCore.FlushAdditive();
 
-            // LA BRUMA que espera en el suelo (BrumaFX — coords de PANTALLA)
-            BrumaFX.BeginMass();
+            // LA BRUMA que espera en el suelo (EfectoDeBruma — coords de PANTALLA)
+            EfectoDeBruma.BeginMass();
             try
             {
                 Vector2 c = Projectile.Center - Main.screenPosition;
-                BrumaFX.Cloud(c + new Vector2(0f, -10f), 54f, new Color(56, 30, 92),
+                EfectoDeBruma.Cloud(c + new Vector2(0f, -10f), 54f, new Color(56, 30, 92),
                     semilla, time, 4, alpha: 0.4f * fade);
             }
             finally
@@ -1470,12 +1470,12 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA LETRA: «todo el arcenal del grimorio» — el sol rúnico del arma,
     //  violeta de sello. Cae desde el cielo a 13 px/t (tileCollide: la
     //  tierra lo detiene), y al IMPACTAR suelta la onda de choque de la
-    //  casa (OndaLib.Shock) y UN pulso de daño de zona (radio 130).
+    //  casa (LibreriaDeOndas.Shock) y UN pulso de daño de zona (radio 130).
     //  ai[0] = fase (0 cae / 1 impacto) · ai[1] = edad.
     // ======================================================================
-    public class SolNebularSelladoProjectile : ModProjectile
+    public class SolNebularSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float R_SOL = 34f;
         private const float R_IMPACTO = 130f;
@@ -1495,7 +1495,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, new Vector2(0f, 13f),
-                ModContent.ProjectileType<SolNebularSelladoProjectile>(), daño);
+                ModContent.ProjectileType<SolNebularSelladoProyectil>(), daño);
         }
 
         public override void AI()
@@ -1560,7 +1560,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             Color backHot = new Color(150, 80, 255);
             Color backRed = new Color(90, 40, 200);
             Color shine = new Color(235, 215, 255);
-            RuneSunRenderer.DrawSunBody(Projectile.Center - Main.screenPosition,
+            RenderizadorDeSolRunico.DrawSunBody(Projectile.Center - Main.screenPosition,
                 R_SOL * (impacto ? MathHelper.Lerp(0.2f, 1.6f, apaga) : 1f),
                 time * 0.2f, time,
                 main, darker, accent, backHot, backRed, shine, 0.4f, apaga);
@@ -1586,10 +1586,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                 VFXCore.AbrirAdditive();
                 try
                 {
-                    OndaLib.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition,
+                    LibreriaDeOndas.Shock(Main.spriteBatch, Projectile.Center - Main.screenPosition,
                         progreso, R_IMPACTO + 30f, new Color(210, 150, 255),
                         0.8f * (1f - progreso), SelladoArsenalComun.Semilla(Projectile), 11f,
-                        OndaFalloff.Quadratic, chromatic: true);
+                        CaidaDeOnda.Quadratic, chromatic: true);
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
             }
@@ -1601,7 +1601,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //
     //  LA LETRA: «ataques usando las armas que existen en el mod que no
     //  serán activadas para el jugador» — inspirado DIRECTO en el arma de
-    //  pruebas TestMagicRing (Content/Weapons/TestAdvanced.cs): 16
+    //  pruebas AnilloMagicoDePrueba (Content/Weapons/TestAdvanced.cs): 16
     //  estrellas de 4 puntas en círculo de 230 px que SE CIERRA hasta
     //  36 px sobre el jugador. El director (ai[0] = 0, damage 0 tras
     //  repartir) dibuja la guía y pare las 16 estrellas (ai[0] = 1, índice
@@ -1609,9 +1609,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  proyectil hostil — el contacto lo hace vanilla. La edad de las
     //  estrellas se lee del timeLeft común (100).
     // ======================================================================
-    public class AnilloPruebasSelladoProjectile : ModProjectile
+    public class AnilloPruebasSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float R_INICIO = 230f;
         private const float R_FINAL = 36f;
@@ -1642,7 +1642,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<AnilloPruebasSelladoProjectile>(), daño);
+                ModContent.ProjectileType<AnilloPruebasSelladoProyectil>(), daño);
         }
 
         public override void AI()
@@ -1667,7 +1667,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                                     Vector2 ang0 = (i / (float)ESTRELLAS * MathHelper.TwoPi).ToRotationVector2();
                                     SelladoArsenalComun.LanzarHijo(Projectile,
                                         presa.Center + ang0 * R_INICIO, Vector2.Zero,
-                                        ModContent.ProjectileType<AnilloPruebasSelladoProjectile>(),
+                                        ModContent.ProjectileType<AnilloPruebasSelladoProyectil>(),
                                         dEstrella, 1f, i);
                                 }
                             }
@@ -1715,13 +1715,13 @@ namespace AethonMod.Content.Projectiles.Jefes
             if (Projectile.ai[0] < 0.5f)
             {
                 // LA GUÍA del director: el aro que se cierra alrededor del
-                // jugador (búfer: mundo) — la estampa del TestMagicRing
+                // jugador (búfer: mundo) — la estampa del AnilloMagicoDePrueba
                 if (presa != null)
                 {
                     float edad = 104 - Projectile.timeLeft;
                     VFXCore.Begin();
                     float r = RadioCierre(edad);
-                    SigiloLib.AnilloRunico(presa.Center, r, r * 0.4f, -0.45f, time * 0.7f,
+                    LibreriaDeSigilos.AnilloRunico(presa.Center, r, r * 0.4f, -0.45f, time * 0.7f,
                         ESTRELLAS, 0.75f, time, 0, SelladoArsenalComun.OroSello,
                         SelladoArsenalComun.VioletaSello, 0.4f);
                     VFXCore.FlushAdditive();
@@ -1760,12 +1760,12 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  un punto de bruma negra que DOBLA el espacio. Aquí hostil: ATRAE
     //  al jugador (velocidad += dirección·0,35 durante 2 s, con tope
     //  suave de 11 px/t) mientras lo marca con retícula, y luego lo
-    //  perfora con un rayo sostenido 20 t (LumenLib.Ray).
+    //  perfora con un rayo sostenido 20 t (LibreriaDeLumen.Ray).
     //  ai[1] = edad · ai[2] = fase (0 atrae / 1 rayo).
     // ======================================================================
-    public class DimensionNegraSelladaProjectile : ModProjectile
+    public class DimensionNegraSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float T_ATRAE = 120f;     // 2 s de atracción
         private const float T_RAYO = 20f;
@@ -1790,7 +1790,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<DimensionNegraSelladaProjectile>(), daño);
+                ModContent.ProjectileType<DimensionNegraSelladaProyectil>(), daño);
         }
 
         public override void AI()
@@ -1860,14 +1860,14 @@ namespace AethonMod.Content.Projectiles.Jefes
             Player presa = SelladoArsenalComun.JugadorCercano(Projectile.Center, 950f);
             bool rayo = Projectile.ai[2] >= 0.5f;
 
-            // LA BRUMA NEGRA del agujero (BrumaFX — coords de PANTALLA)
-            BrumaFX.BeginMass();
+            // LA BRUMA NEGRA del agujero (EfectoDeBruma — coords de PANTALLA)
+            EfectoDeBruma.BeginMass();
             try
             {
                 Vector2 cs = c - Main.screenPosition;
-                BrumaFX.Cloud(cs, 52f, SombrasLib.HumoNegro, semilla, time, 5,
+                EfectoDeBruma.Cloud(cs, 52f, LibreriaDeSombras.HumoNegro, semilla, time, 5,
                     alpha: rayo ? 0.5f : 0.62f);
-                BrumaFX.Cloud(cs, 30f, SombrasLib.HumoVioleta, semilla + 9, time * 1.2f, 4,
+                EfectoDeBruma.Cloud(cs, 30f, LibreriaDeSombras.HumoVioleta, semilla + 9, time * 1.2f, 4,
                     alpha: 0.5f);
             }
             finally
@@ -1895,7 +1895,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             try
             {
                 VFXCore.RingQuad(c - Main.screenPosition, 34f, time * 0.8f,
-                    SombrasLib.Violeta * 0.8f);
+                    LibreriaDeSombras.Violeta * 0.8f);
                 // LA RETÍCULA: las líneas cardinales que giran
                 for (int i = 0; i < 4; i++)
                 {
@@ -1909,11 +1909,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (!rayo && presa != null && Projectile.ai[1] > T_ATRAE - 40f)
                 {
                     float prog = (Projectile.ai[1] - (T_ATRAE - 40f)) / 40f;
-                    OndaLib.Telegrafo(Main.spriteBatch, c - Main.screenPosition,
+                    LibreriaDeOndas.Telegrafo(Main.spriteBatch, c - Main.screenPosition,
                         presa.Center - Main.screenPosition, prog,
                         SelladoArsenalComun.VioletaSello, 2.5f);
                 }
-                // EL RAYO SOSTENIDO (LumenLib.Ray — jamás sprites)
+                // EL RAYO SOSTENIDO (LibreriaDeLumen.Ray — jamás sprites)
                 if (rayo && presa != null)
                 {
                     Vector2 dir = presa.Center - c;
@@ -1922,8 +1922,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                     {
                         dir = Vector2.Normalize(dir);
                         float pulso = 0.5f + 0.5f * MathF.Sin(time * 9f);
-                        LumenLib.Ray(Main.spriteBatch, c - Main.screenPosition, dir, largo,
-                            30f, SombrasLib.Violeta, 0.95f, pulso);
+                        LibreriaDeLumen.Ray(Main.spriteBatch, c - Main.screenPosition, dir, largo,
+                            30f, LibreriaDeSombras.Violeta, 0.95f, pulso);
                     }
                 }
             }
@@ -1940,9 +1940,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  apunta de nuevo al jugador). Contacto puro de vanilla: el cuerpo
     //  entero es la navaja. ai[0] = pierna (0 ida / 1 vuelta) · ai[1] = edad.
     // ======================================================================
-    public class CometaEclipseSelladoProjectile : ModProjectile
+    public class CometaEclipseSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float VEL = 14f;
         private const float T_PIERNA = 75f;     // 75 t × 14 px/t ≈ 1050 px de cruce
@@ -1969,7 +1969,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 rumbo = Vector2.Normalize(new Vector2(dx * 0.8f, 0.6f)) * VEL;   // la IDA: diagonal descendente
             }
             return SelladoArsenalComun.Lanzar(jefe, origen, rumbo,
-                ModContent.ProjectileType<CometaEclipseSelladoProjectile>(), daño);
+                ModContent.ProjectileType<CometaEclipseSelladoProyectil>(), daño);
         }
 
         public override void AI()
@@ -2019,10 +2019,10 @@ namespace AethonMod.Content.Projectiles.Jefes
             Vector2 rumbo = Projectile.velocity.LengthSquared() > 0.01f
                 ? Vector2.Normalize(Projectile.velocity) : Vector2.UnitX;
             float baseRot = rumbo.ToRotation();
-            Color[] paleta = LumenPalettes.EclipseFire;
+            Color[] paleta = PaletasDeLumen.EclipseFire;
 
             // LA COLA CUÁDRUPLE: cuatro cintas en abanico detrás del núcleo —
-            // el fuego de eclipse del LumenLib (lote directo: PANTALLA)
+            // el fuego de eclipse del LibreriaDeLumen (lote directo: PANTALLA)
             VFXCore.AbrirAdditive();
             try
             {
@@ -2058,8 +2058,8 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA LETRA: «armas que no serán activadas» — el arma ElOjoQueMira
     //  (Content/Weapons/Ojos/), vuelta contra el jugador: un ojo (círculo
     //  + iris, TODO con quads — jamás sprites) que carga 0,6 s (36 t) con
-    //  RETÍCULA GIRATORIA acelerando (SigiloLib) y dispara un RAYO
-    //  SOSTENIDO 20 t (LumenLib.Ray) que persigue al jugador.
+    //  RETÍCULA GIRATORIA acelerando (LibreriaDeSigilos) y dispara un RAYO
+    //  SOSTENIDO 20 t (LibreriaDeLumen.Ray) que persigue al jugador.
     //  ai[1] = edad · ai[2] = fase (0 carga / 1 rayo / 2 disipa).
     //
     //  v6.189 — N7: EL OJO ES UN MINION COMPLETAMENTE ANIMADO (la letra:
@@ -2069,23 +2069,23 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  algo asi como un rayo concentrado, pero no lo hace (…) es como un
     //  intento de rayo concentrado y es patetico»). EL OJO-VIVO: párpado
     //  que PARPADEA (8 t cada ~2,4 s por Hash01), iris que RESPIRA
-    //  (1±0,08 a 1,1 Hz — el iris-sol de RuneSunRenderer.DrawSunBody),
+    //  (1±0,08 a 1,1 Hz — el iris-sol de RenderizadorDeSolRunico.DrawSunBody),
     //  pupila que SIGUE con SACADAS (20-40 t por Hash01, no lerp), iris
     //  DE 7 PUNTAS en la fase del rayo (la estrella del sello, quads),
-    //  3 TRENZAS de bruma detrás (BrumaFX, deterministas) y al MORIR se
+    //  3 TRENZAS de bruma detrás (EfectoDeBruma, deterministas) y al MORIR se
     //  cierra y se deshace en bruma. EL RAYO (la receta del arma de
     //  verdad — el PerfilDeHaz de la librería de haces): FASE CARGA 36 t (la
     //  retícula + el PUNTO DE CONVERGENCIA que crece en la pupila —
     //  quads que se acortan hacia el centro, sonido Sellado_Rayo), FASE
     //  RAYO 20 t (RayoConcentradoSellado: núcleo blanco + halo dorado +
     //  chispas en el borde, ancho 26±8 PULSANDO, origen en la PUPILA y
-    //  fin con OndaLib.Shock en el suelo si toca tiles), FASE APAGADO
+    //  fin con LibreriaDeOndas.Shock en el suelo si toca tiles), FASE APAGADO
     //  (el quad se CONSUME desde el ojo — punta a punta). El daño por
     //  línea (GolpeRayo) queda INTACTO.
     // ======================================================================
-    public class MiradaSelladaProjectile : ModProjectile
+    public class MiradaSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float T_CARGA = 36f;      // 0,6 s
         private const float T_RAYO = 20f;
@@ -2111,7 +2111,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<MiradaSelladaProjectile>(), daño);
+                ModContent.ProjectileType<MiradaSelladaProyectil>(), daño);
         }
 
         public override void AI()
@@ -2241,7 +2241,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             if (fase == 0)
             {
                 float giro = time * (1.2f + 2.5f * (Projectile.ai[1] / T_CARGA));
-                SigiloLib.AnilloRunico(c, 62f, 24f, -0.5f, giro, 6, 0.8f, time, 2,
+                LibreriaDeSigilos.AnilloRunico(c, 62f, 24f, -0.5f, giro, 6, 0.8f, time, 2,
                     SelladoArsenalComun.OroSello, SelladoArsenalComun.PuntaOro, 0.9f * abierto);
                 // EL PUNTO DE CONVERGENCIA: 8 líneas radiales que nacen en el
                 // aro (62 px) y SE ACORTAN hasta la pupila con la carga
@@ -2367,9 +2367,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                             try
                             {
                                 float prog = (Projectile.ai[1] - T_CARGA) / T_RAYO;
-                                OndaLib.Shock(Main.spriteBatch, finReal - Main.screenPosition,
+                                LibreriaDeOndas.Shock(Main.spriteBatch, finReal - Main.screenPosition,
                                     prog, 120f, SelladoArsenalComun.CarminSello, 0.5f, semilla, 8f,
-                                    OndaFalloff.Quadratic, chromatic: true);
+                                    CaidaDeOnda.Quadratic, chromatic: true);
                             }
                             finally { VFXCore.CerrarLoteSiAbierto(); }
                         }
@@ -2386,8 +2386,8 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  (ai[0] = 0, damage 0 tras repartir, invisible) pare 8 ojos (ai[0]
     //  = 1, índice en ai[1]) ya en su sitio del círculo de radio 210
     //  alrededor del jugador. Cada ojo orbita lento, marca con RETÍCULA
-    //  36 t (el telegrafo de línea de OndaLib apuntando al jugador) y a
-    //  los 36 t los OCHO sueltan sus rayos (LumenLib.Ray) SIMULTÁNEOS
+    //  36 t (el telegrafo de línea de LibreriaDeOndas apuntando al jugador) y a
+    //  los 36 t los OCHO sueltan sus rayos (LibreriaDeLumen.Ray) SIMULTÁNEOS
     //  hacia dentro, 20 t. La edad de los ojos se lee del timeLeft común
     //  (84) — todos disparan a la vez.
     //
@@ -2398,9 +2398,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  CONCENTRADO nuevo (RayoConcentradoSellado: núcleo + halo +
     //  chispas), con el punto de impacto real contra tiles.
     // ======================================================================
-    public class OchoSelladoProjectile : ModProjectile
+    public class OchoSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const int OJOS = 8;
         private const float RADIO = 210f;
@@ -2429,7 +2429,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<OchoSelladoProjectile>(), daño);
+                ModContent.ProjectileType<OchoSelladoProyectil>(), daño);
         }
 
         public override void AI()
@@ -2454,7 +2454,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                                     Vector2 ang0 = (i / (float)OJOS * MathHelper.TwoPi).ToRotationVector2();
                                     SelladoArsenalComun.LanzarHijo(Projectile,
                                         presa.Center + ang0 * RADIO, Vector2.Zero,
-                                        ModContent.ProjectileType<OchoSelladoProjectile>(),
+                                        ModContent.ProjectileType<OchoSelladoProyectil>(),
                                         dOjo, 1f, i);
                                 }
                             }
@@ -2537,7 +2537,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (presa != null)
                 {
                     VFXCore.Begin();
-                    SigiloLib.AnilloRunico(presa.Center, RADIO, RADIO * 0.42f, -0.45f, time * 0.25f,
+                    LibreriaDeSigilos.AnilloRunico(presa.Center, RADIO, RADIO * 0.42f, -0.45f, time * 0.25f,
                         OJOS, 0.9f, time, 1, SelladoArsenalComun.VioletaSello,
                         SelladoArsenalComun.OroSello, 0.3f);
                     VFXCore.FlushAdditive();
@@ -2604,7 +2604,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // jugador — el chillido antes del coro
                 if (edad < T_RETICULA && presa != null)
                 {
-                    OndaLib.Telegrafo(Main.spriteBatch, cs,
+                    LibreriaDeOndas.Telegrafo(Main.spriteBatch, cs,
                         presa.Center - Main.screenPosition, edad / T_RETICULA,
                         SelladoArsenalComun.CarminSello, 2.2f);
                 }
@@ -2658,14 +2658,14 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  vuelve violeta y lo violeta dorado): un anillo rúnico GIGANTE
     //  (radio 170) plantado sobre el jugador que GIRA ACELERANDO y lanza
     //  runas en espiral en ráfagas 5-3-2 (t = 45/75/105). Las runas son
-    //  glifos de SigiloLib (RunasCorona) que cabalgan una espiral que se
-    //  abre — clase pública RunaSpiralSelladaProjectile (la casa la
+    //  glifos de LibreriaDeSigilos (RunasCorona) que cabalgan una espiral que se
+    //  abre — clase pública RunaEspiralSelladaProyectil (la casa la
     //  lista como hija del Sello Invertido).
     //  ai[0] = daño de las runas · ai[1] = edad · ai[2] = velocidad de giro.
     // ======================================================================
-    public class SelloInvertidoSelladoProjectile : ModProjectile
+    public class SelloInvertidoSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const int VIDA = 170;
 
@@ -2693,7 +2693,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             // el daño del contrato viaja en ai[0] para las runas (el aro es
             // puro espectáculo — cero contacto)
             return SelladoArsenalComun.Lanzar(jefe, origen, Vector2.Zero,
-                ModContent.ProjectileType<SelloInvertidoSelladoProjectile>(), 0f, daño, 0f, 0.012f);
+                ModContent.ProjectileType<SelloInvertidoSelladoProyectil>(), 0f, daño, 0f, 0.012f);
         }
 
         public override void AI()
@@ -2729,7 +2729,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 SelladoArsenalComun.LanzarHijo(Projectile,
                     Projectile.Center + a0.ToRotationVector2() * 34f,
                     a0.ToRotationVector2() * 2.6f,
-                    ModContent.ProjectileType<RunaSpiralSelladaProjectile>(),
+                    ModContent.ProjectileType<RunaEspiralSelladaProyectil>(),
                     MathF.Max(1f, daño * 0.7f), a0);
             }
             Projectile.netUpdate = true;
@@ -2757,15 +2757,15 @@ namespace AethonMod.Content.Projectiles.Jefes
             // CAMBIADOS (violeta el cuerpo, dorada la punta — al revés del
             // sello dorado de la casa)
             VFXCore.Begin();
-            SigiloLib.AnilloRunico(Projectile.Center, 170f, 64f, -0.55f, ang, 10, 1.5f, time, 0,
+            LibreriaDeSigilos.AnilloRunico(Projectile.Center, 170f, 64f, -0.55f, ang, 10, 1.5f, time, 0,
                 SelladoArsenalComun.VioletaSello, SelladoArsenalComun.OroSello, 0.9f * fade);
-            SigiloLib.AnilloRunico(Projectile.Center, 118f, 50f, 0.35f, -ang * 1.3f, 8, 1.1f, time, 2,
+            LibreriaDeSigilos.AnilloRunico(Projectile.Center, 118f, 50f, 0.35f, -ang * 1.3f, 8, 1.1f, time, 2,
                 SelladoArsenalComun.OroSello, SelladoArsenalComun.VioletaSello, 0.75f * fade);
-            SigiloLib.AnilloRunico(Projectile.Center, 66f, 33f, -1.05f, ang * 1.8f, 6, 0.8f, time, 4,
+            LibreriaDeSigilos.AnilloRunico(Projectile.Center, 66f, 33f, -1.05f, ang * 1.8f, 6, 0.8f, time, 4,
                 SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro, 0.8f * fade);
             // EL CORAZÓN: el glifo del sello (Runa de la corona)
-            int glifo = (int)(Projectile.ai[1] / 30f) % SigiloLib.RunasCorona.Length;
-            SigiloLib.Runa(Projectile.Center, ang * 0.5f, SigiloLib.RunasCorona, glifo,
+            int glifo = (int)(Projectile.ai[1] / 30f) % LibreriaDeSigilos.RunasCorona.Length;
+            LibreriaDeSigilos.Runa(Projectile.Center, ang * 0.5f, LibreriaDeSigilos.RunasCorona, glifo,
                 1.4f, time, 0f, SelladoArsenalComun.OroSello, SelladoArsenalComun.VioletaSello,
                 0.9f * fade);
             VFXCore.FlushAdditive();
@@ -2784,14 +2784,14 @@ namespace AethonMod.Content.Projectiles.Jefes
     // ======================================================================
     //  RUNASPIRALSELLADAPROJECTILE — LA RUNA DE LA ESPIRAL.
     //
-    //  La hija del Sello Invertido: un glifo rúnico pequeño (SigiloLib.
+    //  La hija del Sello Invertido: un glifo rúnico pequeño (LibreriaDeSigilos.
     //  RunasCorona — quads rúnicos de la casa) que cabalga una ESPIRAL
     //  que se abre y acelera. Contacto puro de vanilla (hitbox 16).
     //  ai[0] = ángulo de nacimiento · ai[1] = edad.
     // ======================================================================
-    public class RunaSpiralSelladaProjectile : ModProjectile
+    public class RunaEspiralSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const int VIDA = 74;
 
@@ -2810,7 +2810,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Spawn(NPC jefe, Vector2 origen, float daño)
         {
             return SelladoArsenalComun.Lanzar(jefe, origen, -Vector2.UnitY * 2.6f,
-                ModContent.ProjectileType<RunaSpiralSelladaProjectile>(), daño, -MathHelper.PiOver2);
+                ModContent.ProjectileType<RunaEspiralSelladaProyectil>(), daño, -MathHelper.PiOver2);
         }
 
         public override void AI()
@@ -2840,8 +2840,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                 float fade = Projectile.timeLeft < 12f
                     ? MathHelper.Clamp(Projectile.timeLeft / 12f, 0f, 1f) : 1f;
                 VFXCore.Begin();
-                int glifo = Math.Abs((int)(Projectile.ai[0] * 57f)) % SigiloLib.RunasCorona.Length;
-                SigiloLib.Runa(Projectile.Center, Projectile.rotation, SigiloLib.RunasCorona,
+                int glifo = Math.Abs((int)(Projectile.ai[0] * 57f)) % LibreriaDeSigilos.RunasCorona.Length;
+                LibreriaDeSigilos.Runa(Projectile.Center, Projectile.rotation, LibreriaDeSigilos.RunasCorona,
                     glifo, 0.85f, time, Projectile.ai[0] * 3f,
                     SelladoArsenalComun.VioletaSello, SelladoArsenalComun.OroSello, fade);
                 VFXCore.Quad(Projectile.Center, SelladoArsenalComun.OroSello * (0.3f * fade), 18f);
@@ -2858,18 +2858,18 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  PAGINAARRANCADAPROJECTILE — LA PÁGINA ARRANCADA.
     //
     //  LA LETRA: «armas que existen en el mod que no serán activadas» —
-    //  la sombra de la página del arma (SombraPaginaProjectile), robada
+    //  la sombra de la página del arma (SombraPaginaProyectil), robada
     //  por el sello y vuelta contra el jugador: una sombra de página que
     //  APARECE en el jugador y lo PERSIGUE EN CADENAS DE 3 — cada 40 t se
     //  RE-ANCLA más cerca (teleporta a 150 px de la presa y embiste). El
-    //  dibujo llama a SombrasLib ANTES de encolar los cuadros propios
+    //  dibujo llama a LibreriaDeSombras ANTES de encolar los cuadros propios
     //  (la lib abre y cierra SUS lotes: Begin/FlushAlpha) y después la
     //  hoja se dibuja con cápsulas alfa propias estilo tinta.
     //  ai[1] = edad · ai[2] = re-anclajes hechos.
     // ======================================================================
-    public class PaginaArrancadaSelladaProjectile : ModProjectile
+    public class PaginaArrancadaSelladaProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private const float T_CADENA = 40f;     // cada 40 t se re-ancla
         private const int CADENAS = 3;
@@ -2896,7 +2896,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (vel.Length() > 1f) vel = Vector2.Normalize(vel) * 7f;   // el primer embate
             }
             return SelladoArsenalComun.Lanzar(jefe, origen, vel,
-                ModContent.ProjectileType<PaginaArrancadaSelladaProjectile>(), daño);
+                ModContent.ProjectileType<PaginaArrancadaSelladaProyectil>(), daño);
         }
 
         public override void AI()
@@ -2970,11 +2970,11 @@ namespace AethonMod.Content.Projectiles.Jefes
 
             // === 1. LA LIB PRIMERO (la regla de la casa): la columna viva de
             //     tinta, su masa negra, su bruma y el charco del suelo —
-            //     SombrasLib abre y cierra SUS lotes solo
-            Vector2[] col = SombrasLib.ColumnaViva(raiz, c, time, semilla, 14, 0.3f, gancho: 0.45f);
-            SombrasLib.Masa(col, 9f, 15f, 0.85f * disipa, semilla, time);
-            SombrasLib.BrumaColumna(col, 38f, 0.5f * disipa, time, semilla + 53, 10);
-            SombrasLib.Charco(SelladoArsenalComun.SueloBajo(c) - new Vector2(0f, 4f),
+            //     LibreriaDeSombras abre y cierra SUS lotes solo
+            Vector2[] col = LibreriaDeSombras.ColumnaViva(raiz, c, time, semilla, 14, 0.3f, gancho: 0.45f);
+            LibreriaDeSombras.Masa(col, 9f, 15f, 0.85f * disipa, semilla, time);
+            LibreriaDeSombras.BrumaColumna(col, 38f, 0.5f * disipa, time, semilla + 53, 10);
+            LibreriaDeSombras.Charco(SelladoArsenalComun.SueloBajo(c) - new Vector2(0f, 4f),
                 44f, 0.4f * disipa, time, semilla + 7);
 
             // === 2. LA HOJA (los cuadros propios, DESPUÉS de la lib): la
@@ -2987,7 +2987,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 {
                     float aleteo = MathF.Sin(time * 3.1f + semilla) * 0.35f;
                     Main.spriteBatch.Draw(glow, c - Main.screenPosition, null,
-                        SombrasLib.Negro * (0.8f * disipa), aleteo + rumbo.ToRotation() * 0.25f,
+                        LibreriaDeSombras.Negro * (0.8f * disipa), aleteo + rumbo.ToRotation() * 0.25f,
                         glow.Size() * 0.5f, new Vector2(0.52f, 0.72f),
                         SpriteEffects.None, 0f);
                 }
@@ -3001,16 +3001,16 @@ namespace AethonMod.Content.Projectiles.Jefes
             {
                 Vector2 cs = c - Main.screenPosition;
                 VFXCore.Capsule(cs, 10f, 34f, MathHelper.PiOver2 + 0.1f,
-                    SombrasLib.Violeta * (0.6f * disipa));
+                    LibreriaDeSombras.Violeta * (0.6f * disipa));
                 VFXCore.Capsule(cs, 10f, 22f, MathHelper.PiOver2 - 0.15f,
-                    SombrasLib.Violeta * (0.35f * disipa));
+                    LibreriaDeSombras.Violeta * (0.35f * disipa));
             }
             finally { VFXCore.CerrarLoteSiAbierto(); }
 
             // === 4. EL GLIFO que la marca como página del grimorio
             VFXCore.Begin();
-            int glifo = Math.Abs(semilla) % SigiloLib.RunasSolares.Length;
-            SigiloLib.Runa(c, time * 1.2f, SigiloLib.RunasSolares, glifo, 0.6f, time,
+            int glifo = Math.Abs(semilla) % LibreriaDeSigilos.RunasSolares.Length;
+            LibreriaDeSigilos.Runa(c, time * 1.2f, LibreriaDeSigilos.RunasSolares, glifo, 0.6f, time,
                 semilla, SelladoArsenalComun.VioletaSello, SelladoArsenalComun.PuntaOro,
                 0.8f * disipa);
             VFXCore.FlushAdditive();

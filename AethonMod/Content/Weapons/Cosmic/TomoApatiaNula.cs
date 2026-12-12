@@ -12,7 +12,7 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// TomoApatiaNula — v6.41 — EL TOMO DE LA APATÍA NULA.
     ///
     /// ARMA DE PRUEBAS (la petición del usuario): la réplica exacta del
-    /// arma de referencia cuyo proyectil se recreó en TentaculoCosmicoProjectile
+    /// arma de referencia cuyo proyectil se recreó en TentaculoCosmicoProyectil
     /// — hasta los NÚMEROS son los de la referencia (daño 63,
     /// useTime 8 / useAnimation 20 / reuseDelay 8, knockback 5.5, rareza
     /// Roja) y el disparo con la dispersión ±0.7 rad del Shoot de referencia.
@@ -47,7 +47,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.knockBack = 5.5f;
             Item.rare = ItemRarityID.Red;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<TentaculoCosmicoProjectile>();
+            Item.shoot = ModContent.ProjectileType<TentaculoCosmicoProyectil>();
             Item.shootSpeed = 12f;
             // El sonido de la referencia era un burn grave y rajado: el calco
             // vanilla más cercano con el mismo perfil de pitch (-0.45..-0.6).
@@ -61,7 +61,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             // EL DISPARO DE LA REFERENCIA: cada tentáculo nace con una desviación
             // aleatoria de ±0.7 rad (la nube de gestación).
             Projectile.NewProjectileDirect(source, position, velocity.RotatedByRandom(0.7f),
-                ModContent.ProjectileType<TentaculoCosmicoProjectile>(), damage, knockback, player.whoAmI);
+                ModContent.ProjectileType<TentaculoCosmicoProyectil>(), damage, knockback, player.whoAmI);
             return false;
         }
 

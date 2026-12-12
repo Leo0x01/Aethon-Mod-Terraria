@@ -49,13 +49,13 @@ namespace AethonMod.Content.Systems
         {
             _tipos = new int[]
             {
-                ModContent.ItemType<global::AethonMod.Content.Items.Llamados.AethonMenorItem>(),
-                ModContent.ItemType<global::AethonMod.Content.Items.Llamados.GrimorioMenorItem>(),
+                ModContent.ItemType<global::AethonMod.Content.Items.Llamados.AethonMenor>(),
+                ModContent.ItemType<global::AethonMod.Content.Items.Llamados.GrimorioMenor>(),
             };
             _buffs = new int[]
             {
-                ModContent.BuffType<global::AethonMod.Content.Buffs.AethonMenorBuff>(),
-                ModContent.BuffType<global::AethonMod.Content.Buffs.GrimorioMenorBuff>(),
+                ModContent.BuffType<global::AethonMod.Content.Buffs.EstadoAethonMenor>(),
+                ModContent.BuffType<global::AethonMod.Content.Buffs.EstadoGrimorioMenor>(),
             };
         }
 

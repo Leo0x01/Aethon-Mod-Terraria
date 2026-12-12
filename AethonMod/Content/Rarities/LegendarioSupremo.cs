@@ -41,7 +41,7 @@ namespace AethonMod.Content.Rarities
                 try
                 {
                     int eterno = ModContent.ItemType
-                        <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                        <global::AethonMod.Content.Weapons.GrimorioEterno>();
 
                     // 1) EL LIBRO EN EL CURSOR (moverlo entre slots, la
                     //    tienda, el cofre: el color lo sigue).
@@ -80,9 +80,9 @@ namespace AethonMod.Content.Rarities
         /// del tooltip del arma — una sola fuente de verdad).</summary>
         private static Color ColorDelLibro(Item libro)
         {
-            var sl = libro.GetGlobalItem<global::AethonMod.Content.Globals.ShardLevelItem>();
-            return global::AethonMod.Content.Weapons.GrimoireEternal
-                .ColorEtiqueta(global::AethonMod.Content.Weapons.GrimoireEternal
+            var sl = libro.GetGlobalItem<global::AethonMod.Content.Globals.FragmentoDeNivel>();
+            return global::AethonMod.Content.Weapons.GrimorioEterno
+                .ColorEtiqueta(global::AethonMod.Content.Weapons.GrimorioEterno
                     .IndiceEtiqueta(sl?.Level ?? 1));
         }
     }

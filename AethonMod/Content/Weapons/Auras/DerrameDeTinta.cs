@@ -29,7 +29,7 @@ namespace AethonMod.Content.Weapons.Auras
             Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<DerrameDeTintaProjectile>();
+            Item.shoot = ModContent.ProjectileType<DerrameDeTintaProyectil>();
             Item.shootSpeed = 0f;
             Item.mana = 0;                   // SIN COSTE DE MANÁ
             Item.noMelee = true;

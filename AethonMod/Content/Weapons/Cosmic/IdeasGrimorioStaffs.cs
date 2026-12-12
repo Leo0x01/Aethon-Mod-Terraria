@@ -51,12 +51,12 @@ namespace AethonMod.Content.Weapons.Cosmic
         {
             try
             {
-                int tipo = ModContent.ItemType<Weapons.GrimoireEternal>();
+                int tipo = ModContent.ItemType<Weapons.GrimorioEterno>();
                 for (int i = 0; i < 58; i++)
                 {
                     Item it = p.inventory[i];
                     if (it != null && it.active && it.type == tipo)
-                        return it.GetGlobalItem<Globals.ShardLevelItem>().Level;
+                        return it.GetGlobalItem<Globals.FragmentoDeNivel>().Level;
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("IdeasGrimorioStaffs", exRegistro); }
@@ -81,7 +81,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 24; Item.useAnimation = 24;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<FolioErranteProjectile>();
+            Item.shoot = ModContent.ProjectileType<FolioErranteProyectil>();
             Item.shootSpeed = 13f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -125,7 +125,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 17; Item.useAnimation = 17;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<PlumaPrimordialProjectile>();
+            Item.shoot = ModContent.ProjectileType<PlumaPrimordialProyectil>();
             Item.shootSpeed = 16f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -178,7 +178,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 30; Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<SelloErranteProjectile>();
+            Item.shoot = ModContent.ProjectileType<SelloErranteProyectil>();
             Item.shootSpeed = 7f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -228,7 +228,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 26; Item.useAnimation = 26;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<LenguaTintaProjectile>();
+            Item.shoot = ModContent.ProjectileType<LenguaTintaProyectil>();
             Item.shootSpeed = 11f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -279,7 +279,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 20; Item.useAnimation = 20;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<OjoTextoProjectile>();
+            Item.shoot = ModContent.ProjectileType<OjoTextoProyectil>();
             Item.shootSpeed = 12f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;
@@ -334,7 +334,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 28; Item.useAnimation = 28;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<VersoVivoProjectile>();
+            Item.shoot = ModContent.ProjectileType<VersoVivoProyectil>();
             Item.shootSpeed = 12f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;

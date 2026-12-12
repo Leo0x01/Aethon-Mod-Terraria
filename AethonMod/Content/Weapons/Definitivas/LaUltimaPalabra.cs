@@ -14,7 +14,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     //  TODAS: la forja (el sprite con transparencia nativa), el motor
     //  de píxeles (la nova doble del juicio), el motor de capas (el
     //  rayo de tres fundas con su velo de ruido), Efectos.Haces (la columna
-    //  que cruza el mapa), OndaLib (la onda de choque), el charco que
+    //  que cruza el mapa), LibreriaDeOndas (la onda de choque), el charco que
     //  queda hirviendo y LAS ALMAS que vuelan.
     //
     //  EL RITUAL EN TRES ACTOS (la carga → el decreto → el juicio):
@@ -24,7 +24,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     //     de tres capas (núcleo blanco + funda dorada + halo) con su
     //     velo de ruido procedural y su núcleo de píxeles.
     //   · EL JUICIO: donde cae — la NOVA DOBLE (la flor de fuego de
-    //     OndaLib + el acto del motor de píxeles), la ONDA DE CHOQUE,
+    //     LibreriaDeOndas + el acto del motor de píxeles), la ONDA DE CHOQUE,
     //     EL CHARCO que queda hirviendo 5 segundos y LAS ALMAS.
     // ======================================================================
     public class LaUltimaPalabra : ModItem
@@ -40,7 +40,7 @@ namespace AethonMod.Content.Weapons.Definitivas
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.autoReuse = false;
             Item.channel = true;             // LA CARGA: vive mientras sostengas
-            Item.shoot = ModContent.ProjectileType<LaUltimaPalabraProjectile>();
+            Item.shoot = ModContent.ProjectileType<LaUltimaPalabraProyectil>();
             Item.shootSpeed = 0f;
             Item.mana = 0;                   // SIN COSTE DE MANÁ
             Item.noMelee = true;

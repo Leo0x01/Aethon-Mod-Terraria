@@ -38,7 +38,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
     /// presa por sombra — el festín del Nervioso sigue siendo un arte
     /// individual).
     ///
-    /// El cuerpo es el lenguaje de la casa (SombrasLib): la columna viva de
+    /// El cuerpo es el lenguaje de la casa (LibreriaDeSombras): la columna viva de
     /// verlet, la masa negra, los ojos que miran, la bruma que come la luz
     /// y EL DEVORADOR cubriendo a la presa mientras drena — y en la
     /// absorción, las ALMAS viajando por el cuerpo hacia el libro.
@@ -56,7 +56,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
 
         private NPC Presa => Projectile.ai[0] <= 0 ? null : Main.npc[(int)Projectile.ai[0] - 1];
 
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         public override void SetStaticDefaults() { }
 
@@ -135,7 +135,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                     Vector2 rumbo = presa != null && presaValida
                         ? (presa.Center - raiz).SafeNormalize(-Vector2.UnitY)
                         : -Vector2.UnitY;
-                    float avance = SombrasLib.DeGolpe(t / 20f);
+                    float avance = LibreriaDeSombras.DeGolpe(t / 20f);
                     Projectile.Center = raiz + rumbo * (24f + 130f * avance);
                     Projectile.rotation = rumbo.ToRotation();
                     if (t == 3) Sonar(SoundID.Item122.WithPitchOffset(-0.45f).WithVolumeScale(0.6f), Projectile.Center);
@@ -279,25 +279,25 @@ namespace AethonMod.Content.Projectiles.Nervioso
 
             // === LA COLUMNA VIVA (más delgada que la del arma: esta página
             //     es un hilillo de hambre, no un garrote) ===
-            Vector2[] col = SombrasLib.ColumnaViva(raiz, Projectile.Center, tiempo, semilla, 18, 0.24f, gancho: 0.5f);
+            Vector2[] col = LibreriaDeSombras.ColumnaViva(raiz, Projectile.Center, tiempo, semilla, 18, 0.24f, gancho: 0.5f);
             float disipa = fase == FASE_DISIPAR ? MathHelper.Clamp(1f - t / 44f, 0f, 1f)
                 : fase == FASE_ABSORBER ? MathHelper.Clamp(1f - t / 40f, 0f, 1f) : 1f;
             // v6.162 — LA SOMBRA ACTUAL (lisa: la tinta estilizada — la
             // MISMA pinta del arma y de la caza del Eterno).
-            SombrasLib.Masa(col, 7f, 11f, 0.92f * disipa, semilla, tiempo, grosorCentro: 34f, lisa: true);
+            LibreriaDeSombras.Masa(col, 7f, 11f, 0.92f * disipa, semilla, tiempo, grosorCentro: 34f, lisa: true);
 
             // === LA BRUMA NEGRA del cuerpo ===
-            SombrasLib.BrumaColumna(col, 40f, 0.50f * disipa, tiempo, semilla, 12);
-            SombrasLib.BrumaColumna(col, 26f, 0.38f * disipa, tiempo, semilla + 97, 8);
+            LibreriaDeSombras.BrumaColumna(col, 40f, 0.50f * disipa, tiempo, semilla, 12);
+            LibreriaDeSombras.BrumaColumna(col, 26f, 0.38f * disipa, tiempo, semilla + 97, 8);
 
             // === LOS OJOS — la página es TODA ojos, y miran a la presa ===
             Vector2 objetivo = presa != null && presa.active
                 ? presa.Center
                 : dueño.MountedCenter + Projectile.velocity * 30f;
-            float presencia = fase == FASE_EMERGER ? SombrasLib.DeGolpe(t / 20f) : 1f;
+            float presencia = fase == FASE_EMERGER ? LibreriaDeSombras.DeGolpe(t / 20f) : 1f;
             // v6.154 — LA SOMBRA NUEVA EN TODO (la letra): tinta
             // lisa, sin ojos — la bruma respira en su lugar.
-            SombrasLib.BrumaColumna(col, 32f, 0.52f * disipa, tiempo, semilla + 73, 8);
+            LibreriaDeSombras.BrumaColumna(col, 32f, 0.52f * disipa, tiempo, semilla + 73, 8);
 
             // === LA PUNTA ===
             Vector2 punta = col[col.Length - 1];
@@ -309,11 +309,11 @@ namespace AethonMod.Content.Projectiles.Nervioso
                 // EL DEVORADOR — la masa que CUBRE a la presa y TRAGA; la
                 // intensidad es lo COMIDO (0→1 con la vida que falta)
                 float comido = 1f - MathHelper.Clamp(presa.life / (float)Math.Max(1, presa.lifeMax), 0f, 1f);
-                SombrasLib.Devorador(punta, presa, comido, disipa, tiempo, semilla, col);
+                LibreriaDeSombras.Devorador(punta, presa, comido, disipa, tiempo, semilla, col);
 
                 // LA HERIDA: donde la página muerde, brilla rojo (la digestión)
                 VFXCore.Begin();
-                VFXCore.Quad(punta, SombrasLib.Alfa(SombrasLib.Rojo, 0.42f * disipa),
+                VFXCore.Quad(punta, LibreriaDeSombras.Alfa(LibreriaDeSombras.Rojo, 0.42f * disipa),
                     new Vector2(110f, 110f), rumbo.ToRotation());
                 VFXCore.FlushAdditive();
             }
@@ -329,10 +329,10 @@ namespace AethonMod.Content.Projectiles.Nervioso
                     Vector2 pos = Vector2.Lerp(Projectile.Center, raiz, ease)
                         + new Vector2(MathF.Sin(tiempo * 6f + i * 2.4f) * 14f * (1f - ease),
                                       MathF.Cos(tiempo * 5f + i * 1.7f) * 10f * (1f - ease));
-                    SombrasLib.Alma(pos, 26f - 10f * ease, (1f - ease) * disipa);
+                    LibreriaDeSombras.Alma(pos, 26f - 10f * ease, (1f - ease) * disipa);
                 }
                 // el último suspiro de bruma donde estaba la boca
-                SombrasLib.Bruma(Projectile.Center, 44f, 0.55f * disipa, tiempo, semilla + 31,
+                LibreriaDeSombras.Bruma(Projectile.Center, 44f, 0.55f * disipa, tiempo, semilla + 31,
                     new Vector2(0f, -18f));
             }
             else
@@ -340,12 +340,12 @@ namespace AethonMod.Content.Projectiles.Nervioso
                 // LA CABEZA DE BRUMA — la punta disuelta en humo hacia la presa
                 float vigor = fase switch
                 {
-                    FASE_EMERGER => 0.35f + 0.55f * SombrasLib.DeGolpe(t / 20f),
+                    FASE_EMERGER => 0.35f + 0.55f * LibreriaDeSombras.DeGolpe(t / 20f),
                     FASE_CAZA => 0.85f + 0.15f * MathF.Sin(tiempo * 8f),
                     _ => 0.5f * disipa,
                 };
-                SombrasLib.CabezaDeBruma(punta, rumbo, vigor * disipa, disipa, tiempo, semilla);
-                SombrasLib.Bruma(punta, 36f, 0.5f * disipa, tiempo, semilla + 31,
+                LibreriaDeSombras.CabezaDeBruma(punta, rumbo, vigor * disipa, disipa, tiempo, semilla);
+                LibreriaDeSombras.Bruma(punta, 36f, 0.5f * disipa, tiempo, semilla + 31,
                     new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
             }
         }

@@ -48,7 +48,7 @@ namespace AethonMod.Content.Systems
     //    se aplasta y rebota amortiguado al llegar a la pausa) y los
     //    GIROS SINCRONIZADOS del corro (la ola de campanas).
     //
-    //  EL CIRCUITO (sin cambios): GrimorioMenorPet.PreDraw detecta el
+    //  EL CIRCUITO (sin cambios): MascotaGrimorioMenor.PreDraw detecta el
     //  DUMMY de vista previa del seleccionador (isAPreviewDummy — lo crea
     //  UICharacter.DrawPets) y posa el libro EN SU RECUADRO como cualquier
     //  mascota. TickVistaPrevista (aquí) cuenta los segundos de pose de
@@ -205,7 +205,7 @@ namespace AethonMod.Content.Systems
         private static readonly List<Virote> _virotes = new();
 
         // === LOS PUFFS DE BRUMA (la estela de niebla del vagabundo) ===
-        private struct Puff
+        private struct Bocanilla
         {
             public Vector2 Pos;
             public Vector2 Vel;
@@ -213,7 +213,7 @@ namespace AethonMod.Content.Systems
             public float Tam;
         }
 
-        private static readonly List<Puff> _puffs = new();
+        private static readonly List<Bocanilla> _puffs = new();
 
         // === v6.50.128 — LAS POSICIONES DE LA CORONA durante la andanada ===
         private static readonly Vector2[] _ojosActo = new Vector2[3];
@@ -257,7 +257,7 @@ namespace AethonMod.Content.Systems
         }
 
         // ================================================================
-        //  EL RELOJ DE LA POSE (lo llama GrimorioMenorPet por cada dummy
+        //  EL RELOJ DE LA POSE (lo llama MascotaGrimorioMenor por cada dummy
         //  de vista previa que el seleccionador muestra)
         // ================================================================
 
@@ -478,7 +478,7 @@ namespace AethonMod.Content.Systems
             // LOS PUFFS de bruma se desgarran y mueren.
             for (int i = _puffs.Count - 1; i >= 0; i--)
             {
-                Puff p = _puffs[i];
+                Bocanilla p = _puffs[i];
                 p.Pos += p.Vel;
                 p.Vel *= 0.92f;
                 p.Vida -= dt;
@@ -883,7 +883,7 @@ namespace AethonMod.Content.Systems
             // LA ESTELA DE BRUMA: volando rápido, el vagabundo gotea
             // mechones de niebla de sus páginas.
             if (v.Vel.LengthSquared() > 26f && (v.TFase & 3) == 0)
-                _puffs.Add(new Puff
+                _puffs.Add(new Bocanilla
                 {
                     Pos = v.Pos + Main.rand.NextVector2Unit() * 7f,
                     Vel = -v.Vel * 0.14f + new Vector2(0f, 0.3f),
@@ -1347,7 +1347,7 @@ namespace AethonMod.Content.Systems
         {
             if (_manchas.Count == 0) return;
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow == null) return;
             float t = Main.GlobalTimeWrappedHourly;
             for (int i = 0; i < _manchas.Count; i++)
@@ -1374,7 +1374,7 @@ namespace AethonMod.Content.Systems
         {
             float t = Main.GlobalTimeWrappedHourly;
             Texture2D tex = Terraria.GameContent.TextureAssets.Item[
-                ModContent.ItemType<global::AethonMod.Content.Weapons.GrimoireEternal>()].Value;
+                ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>()].Value;
             if (tex == null) return;
 
             const float esc = 0.52f;
@@ -1514,7 +1514,7 @@ namespace AethonMod.Content.Systems
         private static void DibujarBrasaYChispas(SpriteBatch sb)
         {
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow == null) return;
             float t = Main.GlobalTimeWrappedHourly;
 
@@ -1541,7 +1541,7 @@ namespace AethonMod.Content.Systems
         {
             if (_virotes.Count == 0) return;
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow == null) return;
             for (int i = 0; i < _virotes.Count; i++)
             {
@@ -1561,11 +1561,11 @@ namespace AethonMod.Content.Systems
         {
             if (_puffs.Count == 0) return;
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow == null) return;
             for (int i = 0; i < _puffs.Count; i++)
             {
-                Puff p = _puffs[i];
+                Bocanilla p = _puffs[i];
                 Color col = new Color(58, 34, 88) * (MathHelper.Clamp(p.Vida * 1.4f, 0f, 1f) * 0.55f);
                 sb.Draw(glow, p.Pos, null, col, 0f, glow.Size() * 0.5f,
                     new Vector2(p.Tam, p.Tam * 0.8f) / glow.Size(), SpriteEffects.None, 0f);
@@ -1584,7 +1584,7 @@ namespace AethonMod.Content.Systems
             if (t >= T_ANILLOS + T_AGARRE + T_TIRON + T_ARRASTRE + T_SUELTA) return;
 
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow == null) return;
 
             Vector2 sol = PosicionDelSol();
@@ -1618,12 +1618,12 @@ namespace AethonMod.Content.Systems
             Color velo = new Color(14, 6, 26);
             for (int k = 0; k < 3; k++)
             {
-                float a = (VFX.SigiloLib.RingA0 + VFX.SigiloLib.RingAStep * k) * 26f * ciñe * 0.42f;
+                float a = (VFX.LibreriaDeSigilos.RingA0 + VFX.LibreriaDeSigilos.RingAStep * k) * 26f * ciñe * 0.42f;
                 float b = a * (0.34f + 0.07f * (k % 3));
                 float tilt = -0.55f + 0.20f * k
                     + 0.10f * MathF.Sin(time * (0.35f + 0.06f * k) + k * 1.9f);
                 float spin = time * ((k % 2 == 0 ? 1f : -1f) *
-                    (VFX.SigiloLib.RingSpin0 + VFX.SigiloLib.RingSpinStep * k)) * 1.8f;
+                    (VFX.LibreriaDeSigilos.RingSpin0 + VFX.LibreriaDeSigilos.RingSpinStep * k)) * 1.8f;
 
                 for (int i = 0; i < 26; i++)
                 {
@@ -1677,7 +1677,7 @@ namespace AethonMod.Content.Systems
 
             // EL AURA DEL SOL AGARRADO.
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow != null && t >= T_ANILLOS + T_AGARRE && t <= T_ANILLOS + T_AGARRE + T_TIRON + T_ARRASTRE)
             {
                 float jadeo = 0.26f + 0.14f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5.2f);
@@ -1688,31 +1688,31 @@ namespace AethonMod.Content.Systems
         }
 
         /// <summary>LOS ANILLOS RÚNICOS DE LOS AGUJEROS NEGROS: la
-        /// geometría EXACTA de SigiloLib.SistemaAnillos, portada al
+        /// geometría EXACTA de LibreriaDeSigilos.SistemaAnillos, portada al
         /// espacio del menú (tier 3 — la triple corona).</summary>
         private static void DibujarAnillosRunicos(SpriteBatch sb, Vector2 centro,
             float R, float time, float alpha, float apreto = 1f)
         {
             if (R < 2f || alpha <= 0.02f) return;
             Texture2D glow = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
             if (glow == null) return;
 
-            Color cuerpo = new Color(255, 190, 80);    // SigiloLib.CuerpoOro
-            Color punta = new Color(255, 240, 185);    // SigiloLib.PuntaOro
+            Color cuerpo = new Color(255, 190, 80);    // LibreriaDeSigilos.CuerpoOro
+            Color punta = new Color(255, 240, 185);    // LibreriaDeSigilos.PuntaOro
             Color brasa = new Color(255, 150, 40);
 
             const float spinUp = 1.8f;
 
             for (int k = 0; k < 3; k++)
             {
-                float a = (VFX.SigiloLib.RingA0 + VFX.SigiloLib.RingAStep * k) * R * 0.42f;
+                float a = (VFX.LibreriaDeSigilos.RingA0 + VFX.LibreriaDeSigilos.RingAStep * k) * R * 0.42f;
                 float b = a * (0.34f + 0.07f * (k % 3));
                 float tilt = -0.55f + 0.20f * k
                     + 0.10f * MathF.Sin(time * (0.35f + 0.06f * k) + k * 1.9f);
                 float spin = time * ((k % 2 == 0 ? 1f : -1f) *
-                    (VFX.SigiloLib.RingSpin0 + VFX.SigiloLib.RingSpinStep * k)) * spinUp;
-                int runas = VFX.SigiloLib.Runes0 + VFX.SigiloLib.RuneStep * k;
+                    (VFX.LibreriaDeSigilos.RingSpin0 + VFX.LibreriaDeSigilos.RingSpinStep * k)) * spinUp;
+                int runas = VFX.LibreriaDeSigilos.Runes0 + VFX.LibreriaDeSigilos.RuneStep * k;
 
                 // EL HALO DEL ARO.
                 for (int h = 0; h < 7; h++)
@@ -1755,7 +1755,7 @@ namespace AethonMod.Content.Systems
             }
         }
 
-        /// <summary>Punto sobre una elipse girada (SigiloLib.EllipsePoint).</summary>
+        /// <summary>Punto sobre una elipse girada (LibreriaDeSigilos.EllipsePoint).</summary>
         private static Vector2 PuntoElipse(Vector2 center, float a, float b, float tilt, float t)
         {
             float ct = MathF.Cos(t), st = MathF.Sin(t);
@@ -1764,7 +1764,7 @@ namespace AethonMod.Content.Systems
             return center + new Vector2(local.X * cR - local.Y * sR, local.X * sR + local.Y * cR);
         }
 
-        /// <summary>Ángulo de la TANGENTE de la elipse en t (SigiloLib).</summary>
+        /// <summary>Ángulo de la TANGENTE de la elipse en t (LibreriaDeSigilos).</summary>
         private static float AnguloTangente(float a, float b, float tilt, float t)
         {
             float dx = -a * MathF.Sin(t), dy = b * MathF.Cos(t);

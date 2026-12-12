@@ -24,9 +24,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //
     //  ai[0] = 0 dorado · 1 violeta · ai[1] = edad.
     // ======================================================================
-    public class ParejaSelladoProjectile : ModProjectile
+    public class ParejaSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private static readonly Color Oro = new(255, 206, 96);
         private static readonly Color Violeta = new(186, 108, 255);
@@ -135,7 +135,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LA EXPLOSIÓN DE LUZ DEL DIOS ya NO es el arsenal prestado del
     //  jefe Recuerdo (el EstiloEstallidoRadiante con su estrella
     //  cruzada de textura extraña): es LA EXPLOSIÓN DE LA MASCOTA —
-    //  EstallidoLuzLib, la receta EXACTA del Pequeño Recuerdo de
+    //  LibreriaDeEstallidoLuz, la receta EXACTA del Pequeño Recuerdo de
     //  Aethon — a ESCALA DE DIOS (×2,2). Nace, ARDE y se disuelve:
     //  la recogida de 6 agujas, los 14 rayos, la cruz, el núcleo que
     //  inunda, la estrella, la onda y las bokeh.
@@ -143,9 +143,9 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  HOSTIL (la lógica del JEFE — jamás golpea a su propio dios) y
     //  con la vida contada (R23).
     // ======================================================================
-    public class EstallidoSelladoProjectile : ModProjectile
+    public class EstallidoSelladoProyectil : ModProjectile
     {
-        public override string Texture => "AethonMod/Content/Effects/Procedural/SoftGlow";
+        public override string Texture => "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         /// <summary>LA ESCALA DE DIOS: la explosión de la mascota ×2,2.</summary>
         private const float ESCALA_DIOS = 2.2f;
@@ -195,7 +195,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 try
                 {
                     // LA EXPLOSIÓN CANÓNICA (la de la mascota — escalada)
-                    EstallidoLuzLib.Dibujar(Main.spriteBatch,
+                    LibreriaDeEstallidoLuz.Dibujar(Main.spriteBatch,
                         Projectile.Center - Main.screenPosition,
                         Projectile.ai[1], ESCALA_DIOS, Projectile.whoAmI * 31 + 7);
                 }

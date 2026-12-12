@@ -1,0 +1,374 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using AethonMod.Content.SistemaDeParticulas;
+
+namespace AethonMod.Content.VFX
+{
+    /// <summary>Cómo muere el alpha de la onda a lo largo de su vida.</summary>
+    public enum CaidaDeOnda
+    {
+        /// <summary>Lineal (impactos físicos).</summary>
+        Linear,
+        /// <summary>Cuadrático (energía que se disipa — el estándar).</summary>
+        Quadratic,
+        /// <summary>Lento (mágico: la onda se resiste a morir).</summary>
+        Slow,
+    }
+
+    /// <summary>
+    /// LibreriaDeOndas — v6.25 — LA LIBRERÍA DE LAS ONDAS DE IMPACTO.
+    ///
+    /// Nació del análisis de huecos de v6.25 (research/humo_v625/
+    /// ANALISIS_HUECOS.md): el ecosistema premium pone una onda expansiva
+    /// en TODO golpe importante (los grandes jefes en cada hit;
+    /// el borde roto del shader de onda, los anillos por estilos) —
+    /// nosotros solo teníamos el proyectil pesado de las muertes
+    /// cósmicas. Esta librería es "la onda de trabajo" reutilizable.
+    ///
+    /// EL CONTRATO DE IMPACTO (qué hace que una onda se lea "de verdad"):
+    ///   · UNA ONDA SON DOS ANILLOS: el frente fino-brillante + la
+    ///     RETAGUARDIA gruesa-tenue (×0.5 alpha, +6% radio) — la "onda
+    ///     de presión" detrás del frente de choque.
+    ///   · EL BORDE ROTO: el frente se dibuja en 12-16 segmentos de arco
+    ///     con radio vivo (±8% por hash) — nunca un círculo perfecto
+    ///     (lección del shader de onda de la investigación).
+    ///   · EL GROSOR NACE FINO Y ENGORDA mientras el alpha muere (la
+    ///     onda se "gasta" ensanchándose: 4px → 14px en una de 300px).
+    ///   · LA EXPANSIÓN FAST-OUT: r(t) = maxR·(1−(1−t)^2.2) — sale como
+    ///     una explosión y frena (física leída por el ojo).
+    ///   · EL PAQUETE: onda + sacudida de cámara (Kick) + destello
+    ///     LOCAL del arma (Flash, v6.50.7: el gradiente nace en el centro
+    ///     del proyectil y muere al alejarse — ya no es un velo de
+    ///     pantalla completa) — TRES líneas en el call-site.
+    ///
+    /// CONTRATO DE LOTE (la casa): Shock/Pulse dibujan en el SpriteBatch
+    /// ABIERTO que el llamador tenga (aditivo recomendado) y NO lo tocan.
+    /// `progress` lo lleva el llamador (0..1 — típicamente 1 − timeLeft/
+    /// maxTimeLeft): la librería NO guarda estado de ondas. TODO
+    /// determinista por semilla.
+    /// </summary>
+    public static class LibreriaDeOndas
+    {
+        // ==================================================================
+        //  TEXTURAS COMPARTIDAS
+        // ==================================================================
+
+        private static Asset<Texture2D> _glow, _ring;
+
+        /// <summary>El brillo radial suave (los segmentos del frente).</summary>
+        private static Texture2D GlowTex =>
+            (_glow ??= ModContent.Request<Texture2D>(
+                "AethonMod/Content/Effects/Procedural/ResplandorSuave")).Value;
+
+        /// <summary>El anillo fino (la retaguardia).</summary>
+        private static Texture2D RingTex =>
+            (_ring ??= ModContent.Request<Texture2D>(
+                "AethonMod/Content/Effects/Procedural/Anillo")).Value;
+
+        // ==================================================================
+        //  LAS CURVAS (públicas: las quiere todo el mundo)
+        // ==================================================================
+
+        /// <summary>
+        /// Curva de EXPANSIÓN fast-out: 1−(1−t)^2.2 — sale como una
+        /// explosión y frena al final (así se lee "energía").
+        /// </summary>
+        public static float Expansion(float progress)
+        {
+            progress = MathHelper.Clamp(progress, 0f, 1f);
+            return 1f - MathF.Pow(1f - progress, 2.2f);
+        }
+
+        /// <summary>Curva de falloff de alpha por tipo.</summary>
+        public static float Falloff(float progress, CaidaDeOnda type)
+        {
+            progress = MathHelper.Clamp(progress, 0f, 1f);
+            return type switch
+            {
+                CaidaDeOnda.Linear => 1f - progress,
+                CaidaDeOnda.Slow => MathF.Pow(1f - progress, 0.8f),
+                _ => MathF.Pow(1f - progress, 1.6f),   // Quadratic (el estándar)
+            };
+        }
+
+        /// <summary>Hash determinista [0,1).</summary>
+        private static float H01(int seed, int a, int b)
+            => VFXCore.Hash01(seed, a, b); // v6.56.9 — delegación a la canónica (auditoría §4)
+
+        /// <summary>Tinte de intensidad LINEAL de la casa (v6.50.3 — el Additive
+        /// de FNA es (SourceAlpha, One): el alfa GATEA; RGB intacto, alfa=f).</summary>
+        private static Color Tint(Color c, float f)
+        {
+            // v6.56.9 — delegación a la canónica (auditoría §4): familia
+            // PREMULTIPLICADA (RGB·f, A·f) — la fórmula vive en VFXCore.
+            return VFXCore.Tint(c, f);
+        }
+
+        // ==================================================================
+        //  LA ONDA — el frente roto + la retaguardia
+        // ==================================================================
+
+        /// <summary>
+        /// DIBUJA UNA ONDA EXPANSIVA en <paramref name="center"/> con radio
+        /// actual = Expansion(progress)·maxRadius: frente fino-brillante de
+        /// 12-16 segmentos con radio vivo (borde ROTO) + retaguardia en
+        /// anillo ×0.5 alpha a +6% de radio + aberración cromática opcional
+        /// (franjas R/B al ±1.8% — el idioma de las ondas cósmicas de la
+        /// casa). El GROSOR engorda de 0.4·thickness a 1.4·thickness
+        /// mientras el alpha muere.
+        /// </summary>
+        /// <param name="batch">Batch ABIERTO (aditivo recomendado).</param>
+        /// <param name="center">Centro (espacio del lote del llamador).</param>
+        /// <param name="progress">0..1 avance de la vida de la onda.</param>
+        /// <param name="maxRadius">Radio FINAL en px.</param>
+        /// <param name="thickness">Grosor máximo del frente (4..14 recomendado).</param>
+        /// <param name="chromatic">True = añade las franjas R/B.</param>
+        public static void Shock(SpriteBatch batch, Vector2 center, float progress,
+            float maxRadius, Color color, float intensity, int seed,
+            float thickness = 10f, CaidaDeOnda falloff = CaidaDeOnda.Quadratic,
+            bool chromatic = false)
+        {
+            if (batch == null || maxRadius < 4f) return;
+            progress = MathHelper.Clamp(progress, 0f, 1f);
+            intensity = MathHelper.Clamp(intensity, 0f, 1f);
+
+            float r = maxRadius * Expansion(progress);
+            if (r < 2f) return;
+            float a = intensity * Falloff(progress, falloff);
+            if (a <= 0.01f) return;
+
+            // === 1. LA RETAGUARDIA: el anillo grueso-tenue a +6% radio ===
+            //     (la "onda de presión" detrás del frente de choque).
+            float s = r * 1.06f * 2.174f;
+            batch.Draw(RingTex, center, null, Tint(color, a * 0.5f), 0f,
+                new Vector2(RingTex.Width, RingTex.Height) * 0.5f,
+                new Vector2(s, s) / new Vector2(RingTex.Width, RingTex.Height),
+                SpriteEffects.None, 0f);
+
+            // === 2. EL FRENTE ROTO: 12-16 segmentos de arco con radio ===
+            //     vivo (±8% por hash al cuarto de tick — el borde CRAZCA).
+            int segs = Math.Clamp((int)(r / 24f), 12, 16);
+            int tick4 = (int)(Main.GameUpdateCount * 0.25f);
+            float grosor = thickness * (0.4f + 0.6f * progress) * (1f + 0.35f * a);
+
+            for (int i = 0; i < segs; i++)
+            {
+                float ang0 = i / (float)segs * MathHelper.TwoPi;
+                float ang1 = (i + 1) / (float)segs * MathHelper.TwoPi;
+                float w0 = 1f + 0.08f * (H01(seed, i, tick4) - 0.5f);
+                float w1 = 1f + 0.08f * (H01(seed, i + 1, tick4) - 0.5f);
+
+                Vector2 p0 = center + new Vector2(MathF.Cos(ang0), MathF.Sin(ang0)) * (r * w0);
+                Vector2 p1 = center + new Vector2(MathF.Cos(ang1), MathF.Sin(ang1)) * (r * w1);
+
+                Seg(batch, p0, p1, grosor, Tint(color, a));
+
+                // LA ABERRACIÓN CROMÁTICA: franjas R/B al ±1.8% del radio.
+                if (chromatic)
+                {
+                    Color soloR = new((byte)(int)(color.R * 1.15f), (byte)(int)(color.G * 0.25f), (byte)(int)(color.B * 0.25f));
+                    Color soloB = new((byte)(int)(color.R * 0.25f), (byte)(int)(color.G * 0.25f), (byte)(int)(color.B * 1.15f));
+                    float rIn = 1f - 0.018f, rOut = 1f + 0.018f;
+                    Vector2 q0 = center + new Vector2(MathF.Cos(ang0), MathF.Sin(ang0)) * (r * w0 * rIn);
+                    Vector2 q1 = center + new Vector2(MathF.Cos(ang1), MathF.Sin(ang1)) * (r * w1 * rIn);
+                    Seg(batch, q0, q1, grosor * 0.55f, Tint(soloR, a * 0.45f));
+                    q0 = center + new Vector2(MathF.Cos(ang0), MathF.Sin(ang0)) * (r * w0 * rOut);
+                    q1 = center + new Vector2(MathF.Cos(ang1), MathF.Sin(ang1)) * (r * w1 * rOut);
+                    Seg(batch, q0, q1, grosor * 0.55f, Tint(soloB, a * 0.45f));
+                }
+            }
+        }
+
+        /// <summary>
+        /// PULSO simple: UN anillo que crece y muere — el eco barato (la
+        /// "muerte de NPC genérica", el latido de un sello). Frente
+        /// continuo (sin romper) + retaguardia tenue: 2 quads.
+        /// </summary>
+        public static void Pulse(SpriteBatch batch, Vector2 center, float progress,
+            float maxRadius, Color color, float intensity, int seed)
+        {
+            if (batch == null || maxRadius < 4f) return;
+            progress = MathHelper.Clamp(progress, 0f, 1f);
+            intensity = MathHelper.Clamp(intensity, 0f, 1f);
+
+            float r = maxRadius * Expansion(progress);
+            if (r < 2f) return;
+            float a = intensity * Falloff(progress, CaidaDeOnda.Quadratic);
+            if (a <= 0.01f) return;
+
+            // El latido sutil del pulso (vive, no crece muerto).
+            a *= 0.9f + 0.1f * MathF.Sin(Main.GlobalTimeWrappedHourly * 9f + seed);
+
+            float s = r * 2.174f;
+            batch.Draw(RingTex, center, null, Tint(color, a), 0f,
+                new Vector2(RingTex.Width, RingTex.Height) * 0.5f,
+                new Vector2(s, s) / new Vector2(RingTex.Width, RingTex.Height),
+                SpriteEffects.None, 0f);
+            s = r * 1.08f * 2.174f;
+            batch.Draw(RingTex, center, null, Tint(color, a * 0.4f), 0f,
+                new Vector2(RingTex.Width, RingTex.Height) * 0.5f,
+                new Vector2(s, s) / new Vector2(RingTex.Width, RingTex.Height),
+                SpriteEffects.None, 0f);
+        }
+
+        /// <summary>Segmento de arco (cápsula orientada entre dos puntos).</summary>
+        private static void Seg(SpriteBatch batch, Vector2 p0, Vector2 p1, float w, Color tint)
+        {
+            if (tint.A == 0 || w < 0.5f) return;
+            Vector2 mid = (p0 + p1) * 0.5f;
+            Vector2 d = p1 - p0;
+            float len = d.Length();
+            if (len < 0.1f) return;
+            float rot = MathF.Atan2(d.Y, d.X);
+            batch.Draw(GlowTex, mid, null, tint, rot,
+                new Vector2(GlowTex.Width, GlowTex.Height) * 0.5f,
+                new Vector2(len + w, w * 1.9f) / new Vector2(GlowTex.Width, GlowTex.Height),
+                SpriteEffects.None, 0f);
+        }
+
+        // ==================================================================
+        //  v6.41 — EL TELEGRAPH (el aviso que precede al golpe)
+        // ==================================================================
+
+        /// <summary>
+        /// v6.41 — EL TELEGRAPH: la LÍNEA DE AVISO que precede a un ataque
+        /// alineado (el rayo que va a caer, el beam que va a disparar). LA
+        /// regla de legibilidad del ecosistema premium: TODO golpe duro
+        /// avisa ~30-60 ticks antes con una línea fina que CRECE en brillo
+        /// — el jugador la ve, la entiende, la esquiva.
+        ///
+        /// El paquete (3 piezas, la gramática del aviso):
+        ///   · LA BANDA ANCHA: un corredor tenue (×0.18 alfa, ancho ×4)
+        ///     que marca el TERRENO del golpe — está ahí desde el tick 0.
+        ///   · EL NÚCLEO FINO: la línea central que GANA brillo con el
+        ///     progress (0.15 → 0.85) — el cuchillo que se afila.
+        ///   · EL ANILLO DE ORIGEN: un aro en el punto de disparo que se
+        ///     CONTRAE al ritmo del aviso (radio ×(1.6−progress) → 0.6) —
+        ///     el "cargando" del disparo.
+        ///
+        /// EL PARPADEO DEL ÚLTIMO SEGUNDO: en el tramo final (progress
+        /// &gt; 0.75) el núcleo late a 18 Hz — el aviso "chilla" justo
+        /// antes del golpe (determinista: seno del reloj, nada de random).
+        /// </summary>
+        /// <param name="batch">Batch ABIERTO (aditivo recomendado).</param>
+        /// <param name="origen">Punto de disparo (espacio del lote del llamador).</param>
+        /// <param name="fin">Punto de llegada del golpe.</param>
+        /// <param name="progress">0..1 del aviso (1 = el golpe dispara YA).</param>
+        /// <param name="color">El color del ataque que viene.</param>
+        /// <param name="anchoCore">Grosor del núcleo en px (2-4 recomendado).</param>
+        public static void Telegrafo(SpriteBatch batch, Vector2 origen, Vector2 fin,
+            float progress, Color color, float anchoCore = 3f)
+        {
+            if (batch == null) return;
+            progress = MathHelper.Clamp(progress, 0f, 1f);
+
+            float flick = 1f;
+            if (progress > 0.75f)
+            {
+                // EL CHILLIDO: el aviso late rápido justo antes del golpe.
+                float t = (progress - 0.75f) / 0.25f;
+                flick = 0.6f + 0.4f * MathF.Sin(Main.GlobalTimeWrappedHourly * 18f * MathF.PI) * t + 0.4f * t;
+            }
+
+            float aCore = (0.15f + 0.7f * progress) * flick;
+            float aBanda = 0.18f * (0.6f + 0.4f * progress);
+
+            // 1. LA BANDA ANCHA: el corredor del golpe.
+            Seg(batch, origen, fin, anchoCore * 4f, Tint(color, aBanda));
+
+            // 2. EL NÚCLEO FINO: la línea que se afila.
+            Seg(batch, origen, fin, anchoCore, Tint(color, aCore));
+
+            // 3. EL ANILLO DE ORIGEN: se contrae con la carga.
+            float r = (1.6f - progress) * anchoCore * 7f + 6f;
+            float s = MathF.Max(r, 4f) * 2.174f;
+            batch.Draw(RingTex, origen, null, Tint(color, aCore),
+                (fin - origen).ToRotation(),
+                new Vector2(RingTex.Width, RingTex.Height) * 0.5f,
+                new Vector2(s, s) / new Vector2(RingTex.Width, RingTex.Height),
+                SpriteEffects.None, 0f);
+        }
+
+        // ==================================================================
+        //  LA ONDA DE SUELO — medio-anillo pegado al piso + polvo
+        // ==================================================================
+
+        /// <summary>
+        /// v6.49 — LA ONDA DE SUELO VISUAL (solo el medio-anillo, sin el
+        /// paquete de polvo): para las MARCAS DE TELEGRAPH pegadas al piso
+        /// (la estrella fugaz de la Arquera la usa — la promesa del
+        /// comentario de AtaqueDelJefeProyectil, CUMPLIDA por fin). El
+        /// mismo contrato de la casa: batch ABIERTO, cero Main.rand,
+        /// cero alocaciones.
+        /// </summary>
+        public static void GroundVisual(SpriteBatch batch, Vector2 center, float progress,
+            float maxRadius, Color color, float intensity, float gravDir = 1f)
+        {
+            if (batch == null || maxRadius < 4f) return;
+            progress = MathHelper.Clamp(progress, 0f, 1f);
+            intensity = MathHelper.Clamp(intensity, 0f, 1f);
+
+            float r = maxRadius * Expansion(progress);
+            float a = intensity * Falloff(progress, CaidaDeOnda.Quadratic);
+            if (a <= 0.01f) return;
+
+            // === EL MEDIO-ANILLO: solo los segmentos de ARRIBA del piso ===
+            int segs = 14;
+            float grosor = 8f * (0.5f + 0.5f * progress);
+            for (int i = 0; i < segs; i++)
+            {
+                float ang0 = MathHelper.Pi + i / (float)segs * MathHelper.Pi;
+                float ang1 = MathHelper.Pi + (i + 1) / (float)segs * MathHelper.Pi;
+                // En gravedad invertida el suelo está ARRIBA: espejar.
+                float ang0m = gravDir < 0 ? -ang0 : ang0;
+                float ang1m = gravDir < 0 ? -ang1 : ang1;
+
+                Vector2 p0 = center + new Vector2(MathF.Cos(ang0m), MathF.Sin(ang0m)) * r;
+                Vector2 p1 = center + new Vector2(MathF.Cos(ang1m), MathF.Sin(ang1m)) * r;
+                Seg(batch, p0, p1, grosor, Tint(color, a * 0.8f));
+            }
+        }
+
+        // ==================================================================
+        //  EL PAQUETE DE IMPACTO — cámara y pantalla
+        // (aplicados por SistemaDeOndas en UN punto del frame — centralizados)
+        // ==================================================================
+
+        /// <summary>
+        /// SACUDIDA de cámara gestionada: registra un impulso (strength px,
+        /// decay cuadrático, vida en ticks) en el ACUMULADOR central que
+        /// SistemaDeOndas aplica SOLO en ModifyScreenPosition (un único punto
+        /// del frame). Máx 2 sacudidas simultáneas (la mayor gana).
+        /// Cap de amplitud: 14 px.
+        /// </summary>
+        /// <param name="directionAngle">Dirección del empujón; −1 = omnidireccional.</param>
+        public static void Kick(float strengthPx, int durationTicks = 12, float directionAngle = -1f)
+        {
+            if (Main.netMode == NetmodeID.Server) return;
+            SistemaDeOndas.Kick(strengthPx, durationTicks, directionAngle);
+        }
+
+        /// <summary>
+        /// DESTELLO LOCAL DEL ARMA (v6.50.7 — rediseñado a pedido): un
+        /// GRADIENTE RADIAL que nace en <paramref name="centroMundo"/> (el
+        /// CENTRO del proyectil del arma) y se apaga al alejarse — núcleo
+        /// brillante + falda ancha, lote aditivo propio con Identity y el
+        /// lote de interfaz restaurado (try/catch/finally). Antes era un
+        /// velo a PANTALLA COMPLETA que ahogaba el cuadro entero en color.
+        /// Máx 1 destello activo, fuerza por defecto 0.18, cooldown 30
+        /// ticks. Sin origen (null): cae al centro del jugador local.
+        /// </summary>
+        /// <param name="centroMundo">El centro del proyectil del arma (coords de mundo; null = jugador local).</param>
+        public static void Flash(Color color, float strength = 0.18f, int durationTicks = 8,
+            Vector2? centroMundo = null)
+        {
+            if (Main.netMode == NetmodeID.Server) return;
+            SistemaDeOndas.Flash(color, strength, durationTicks, centroMundo);
+        }
+    }
+}

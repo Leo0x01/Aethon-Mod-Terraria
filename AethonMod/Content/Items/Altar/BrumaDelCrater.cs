@@ -26,7 +26,7 @@ namespace AethonMod.Content.Items.Altar
     /// calla al sprite: la bruma EN PERSONA). Los jugadores la TOMAN
     /// (caminar encima la recoge, como cualquier drop) y la COLOCAN
     /// donde quieran: al colocarla nace LA TILE DE BRUMA — EL ALTAR
-    /// PRINCIPAL (BrumaAltarTile):
+    /// PRINCIPAL (AltarDeBrumaBloque):
     ///  · CUALQUIER COSA QUE SE LANCE a la bruma colocada se convierte
     ///    en ESENCIA CORRUPTA (y las ARMAS ganan la etiqueta CORRUPTO —
     ///    el camino de siempre del AltarDevoradorSistema: la bruma
@@ -91,7 +91,7 @@ namespace AethonMod.Content.Items.Altar
             try
             {
                 Texture2D glow = ModContent.Request<Texture2D>(
-                    "AethonMod/Content/Effects/Procedural/SoftGlow").Value;
+                    "AethonMod/Content/Effects/Procedural/ResplandorSuave").Value;
                 if (glow != null)
                 {
                     float t = Main.GlobalTimeWrappedHourly;

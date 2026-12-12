@@ -70,7 +70,7 @@ namespace AethonMod.Content.Globals
         {
             if (p == null || !p.active) return false;
             int eterno = ModContent.ItemType
-                <global::AethonMod.Content.Weapons.GrimoireEternal>();
+                <global::AethonMod.Content.Weapons.GrimorioEterno>();
             for (int k = 0; k < 59; k++)
             {
                 Item it = p.inventory[k];
@@ -136,7 +136,7 @@ namespace AethonMod.Content.Globals
                 int pr = Projectile.NewProjectile(npc.GetSource_FromAI(),
                     npc.Center, Vector2.Zero,
                     ModContent.ProjectileType
-                        <global::AethonMod.Content.Projectiles.Sombras.BocadoDelSueloProjectile>(),
+                        <global::AethonMod.Content.Projectiles.Sombras.BocadoDelSueloProyectil>(),
                     0, 0f, p.whoAmI, -1, 4f);
                 if (pr >= 0)
                 {
@@ -148,7 +148,7 @@ namespace AethonMod.Content.Globals
                 }
 
                 // EL TEATRILLO: polvos + el trago (el hambre ya cobró la
-                // presa por la vía de siempre — GlobalNPCXP).
+                // presa por la vía de siempre — GlobalNPCDeExperiencia).
                 if (!Main.dedServ)
                 {
                     for (int k = 0; k < 14; k++)

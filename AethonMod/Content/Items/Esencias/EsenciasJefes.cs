@@ -25,7 +25,7 @@ namespace AethonMod.Content.Items.Esencias
     // ======================================================================
 
     /// <summary>EL ALMA COMÚN: la maquinaria de las esencias de los jefes.</summary>
-    public abstract class EsenciaDeJefeItem : ModItem
+    public abstract class EsenciaDeJefe : ModItem
     {
         /// <summary>El nombre del guardián (para el aviso de "no hay libro").</summary>
         protected abstract string ClaveJefe { get; }
@@ -62,7 +62,7 @@ namespace AethonMod.Content.Items.Esencias
             {
                 Item inv = player.inventory[i];
                 if (inv != null && !inv.IsAir &&
-                    inv.type == ModContent.ItemType<Weapons.GrimoireEternal>())
+                    inv.type == ModContent.ItemType<Weapons.GrimorioEterno>())
                 {
                     libro = inv;
                     break;
@@ -77,7 +77,7 @@ namespace AethonMod.Content.Items.Esencias
                 return false;
             }
 
-            var sl = libro.GetGlobalItem<ShardLevelItem>();
+            var sl = libro.GetGlobalItem<FragmentoDeNivel>();
             if (sl == null) return false;
 
             if (Main.netMode == NetmodeID.MultiplayerClient)
@@ -95,7 +95,7 @@ namespace AethonMod.Content.Items.Esencias
             // prueba la variante de SU jefe (3 muestras para no
             // repetir) — el Rey sabe a dulce, el Ojo a vigilia, la
             // escarcha a invierno… cada alma con su propio sabor.
-            // v6.50.1 — FIX (LA VOZ EN LA PANTALLA EQUIVOCADA): EcoLib.Hablar
+            // v6.50.1 — FIX (LA VOZ EN LA PANTALLA EQUIVOCADA): LibreriaDeEcos.Hablar
             // hablaba en la pantalla de QUIEN EJECUTA el server (el host oía
             // el libro ajeno; en dedicado la voz moría sin render). La voz
             // es del PORTADOR: viaja por EcoRed a SU cliente.
@@ -162,43 +162,43 @@ namespace AethonMod.Content.Items.Esencias
     }
 
     /// <summary>EL REY GELATINA: el alma dulce del trono que rueda.</summary>
-    public class EsenciaDelReyGelatina : EsenciaDeJefeItem
+    public class EsenciaDelReyGelatina : EsenciaDeJefe
     {
         protected override string ClaveJefe => "KingSlime";
     }
 
     /// <summary>EL OJO DE CTHULHU: la vigilia hambrienta, ahora soñando contigo.</summary>
-    public class EsenciaDelOjoDeCthulhu : EsenciaDeJefeItem
+    public class EsenciaDelOjoDeCthulhu : EsenciaDeJefe
     {
         protected override string ClaveJefe => "EyeofCthulhu";
     }
 
     /// <summary>DEERCLOPS: la escarcha ancestral del invierno caminante.</summary>
-    public class EsenciaDeDeerclops : EsenciaDeJefeItem
+    public class EsenciaDeDeerclops : EsenciaDeJefe
     {
         protected override string ClaveJefe => "Deerclops";
     }
 
     /// <summary>LA ABEJA REINA: la miel real con aguijón.</summary>
-    public class EsenciaDeLaAbejaReina : EsenciaDeJefeItem
+    public class EsenciaDeLaAbejaReina : EsenciaDeJefe
     {
         protected override string ClaveJefe => "QueenBee";
     }
 
     /// <summary>EL DEVORADOR DE MUNDOS: cien fauces corrompidas en un hilo.</summary>
-    public class EsenciaDelDevoradorDeMundos : EsenciaDeJefeItem
+    public class EsenciaDelDevoradorDeMundos : EsenciaDeJefe
     {
         protected override string ClaveJefe => "EaterofWorlds";
     }
 
     /// <summary>EL CEREBRO DE CTHULHU: los reflejos que gritan en rojo.</summary>
-    public class EsenciaDelCerebroDeCthulhu : EsenciaDeJefeItem
+    public class EsenciaDelCerebroDeCthulhu : EsenciaDeJefe
     {
         protected override string ClaveJefe => "BrainofCthulhu";
     }
 
     /// <summary>SKELETRON: la maldición copiada a mano alzada.</summary>
-    public class EsenciaDeSkeletron : EsenciaDeJefeItem
+    public class EsenciaDeSkeletron : EsenciaDeJefe
     {
         protected override string ClaveJefe => "Skeletron";
     }

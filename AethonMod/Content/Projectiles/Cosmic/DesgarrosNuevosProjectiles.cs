@@ -10,7 +10,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// DesgarroCuanticoProjectile — LA SUTURA CUÁNTICA (v6.33).
+    /// DesgarroCuanticoProyectil — LA SUTURA CUÁNTICA (v6.33).
     ///
     /// EL DESGARRO CIRCULAR GLITCH (la referencia "desgarro de realidad
     /// cuántica"): 300 ticks de vida en el punto del cursor — 30 de
@@ -20,7 +20,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// el borde DISPARA RAYOS CUÁNTICOS a los 3 enemigos más cercanos
     /// (×0.6 — el código escapando de la realidad rota).
     /// </summary>
-    public class DesgarroCuanticoProjectile : ModProjectile
+    public class DesgarroCuanticoProyectil : ModProjectile
     {
         private const int Apertura = 30;
         private const int Cierre = 40;
@@ -134,7 +134,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 float time = Main.GlobalTimeWrappedHourly;
 
                 // EL DESGARRO GLITCH (la primitiva v6.33 — círculo fragmentado).
-                RiftLib.DesgarroGlitch(center, Radio, progress, time, Seed);
+                LibreriaDeGrietas.DesgarroGlitch(center, Radio, progress, time, Seed);
 
                 // LOS RAYOS VIVOS (los que acaban de dispararse — 8 ticks).
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,
@@ -147,7 +147,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     _rayos[i] = (target, vida - 1);
                     Vector2 dir = Vector2.Normalize(target - Projectile.Center);
                     Vector2 bord = Projectile.Center - Main.screenPosition + dir * (Radio * 0.8f);
-                    StormLib.Bolt(Main.spriteBatch, bord,
+                    LibreriaDeTormentas.Bolt(Main.spriteBatch, bord,
                         target - Main.screenPosition, Seed + i * 31, (int)(time * 21f),
                         5f, new Color(0, 229, 255), Color.White,
                         0.55f * (vida / 8f), 5, 11f);
@@ -189,7 +189,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     }
 
     /// <summary>
-    /// PortalDimensionalProjectile — EL PORTAL DIMENSIONAL (v6.33).
+    /// PortalDimensionalProyectil — EL PORTAL DIMENSIONAL (v6.33).
     ///
     /// LA PUERTA DE ANILLOS (la referencia "se abre portal dimensional"):
     /// 360 ticks — 36 de APERTURA (los anillos nacen del centro, el
@@ -198,7 +198,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// puerta los quiere cruzar) y el NÚCLEO BLANCO los TRITURA cada 18
     /// ticks (radio 60 — la otra dimensión muerde).
     /// </summary>
-    public class PortalDimensionalProjectile : ModProjectile
+    public class PortalDimensionalProyectil : ModProjectile
     {
         private const int Apertura = 36;
         private const int Cierre = 36;
@@ -290,7 +290,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try
             {
                 float progress = Progress();
-                RiftLib.PortalAnillos(Projectile.Center - Main.screenPosition,
+                LibreriaDeGrietas.PortalAnillos(Projectile.Center - Main.screenPosition,
                     Radio, progress, Main.GlobalTimeWrappedHourly, Seed);
             }
             catch

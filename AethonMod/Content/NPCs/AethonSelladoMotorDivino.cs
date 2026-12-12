@@ -34,7 +34,7 @@
 //   · LOS ATAQUES: el mismo esqueleto de las tres referencias (fase 1
 //     con CICLO FIJO, fase 2 con POOL ALEATORIO, fase 3 la desesperación).
 //   · LAS REGLAS DE LA CASA: si ataca con un ojo es un MINION (el ataque
-//     de los ojos son los OjoSelladoMinion de la casa, no proyectiles);
+//     de los ojos son los SirvienteDeOjoSellado de la casa, no proyectiles);
 //     si ataca con un rayo es un rayo CONCENTRADO (HazDelSello: el
 //     filamento de vértices con sus tres fundas); nada de círculos planos
 //     (la runa es TRAZO).
@@ -633,17 +633,17 @@ namespace AethonMod.Content.NPCs
         private void RecogerLaCoronaViva()
         {
             if (!EsHost) return;
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active || p.type != tipo) continue;
-                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra && sombra.DueñoJefe == NPC.whoAmI)
+                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProyectil sombra && sombra.DueñoJefe == NPC.whoAmI)
                     p.Kill();
             }
         }
 
-        // ── LAS SOMBRAS DE LA PÁGINA DEL JEFE (SombraDeLaPaginaJefeProjectile
+        // ── LAS SOMBRAS DE LA PÁGINA DEL JEFE (SombraDeLaPaginaJefeProyectil
         //    — la copia del arma, v6.202 — la
         //    cura del bug de la v6.199: NACEN DEL JEFE, PERSIGUEN AL
         //    JUGADOR — el proyectil del arma prestado NO se usa más) ──
@@ -656,14 +656,14 @@ namespace AethonMod.Content.NPCs
             // v6.202 — LA SOMBRA DE LA PÁGINA DEL JEFE (la carta): los tentáculos
             // del dios son LA COPIA del proyectil del arma (misma piel: la masa
             // lisa y la bruma de la página) adaptada al jefe — sin tocar al arma.
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProyectil>();
             int semilla = Main.rand.Next(1, 999999);
             for (int i = 0; i < cuantos; i++)
             {
                 int idx = Projectile.NewProjectile(NPC.GetSource_FromAI(),
                     NPC.Center, Vector2.Zero, tipo, DañoDivino(0.45f), 0f, Main.myPlayer);
                 if (idx >= 0 && idx < Main.maxProjectiles &&
-                    Main.projectile[idx].ModProjectile is Sello.SombraDeLaPaginaJefeProjectile sombra)
+                    Main.projectile[idx].ModProjectile is Sello.SombraDeLaPaginaJefeProyectil sombra)
                 {
                     sombra.Indice = i;
                     sombra.Total = cuantos;
@@ -673,7 +673,7 @@ namespace AethonMod.Content.NPCs
                     // necesitan mostrarse»): las sombras viven ESCONDIDAS en el
                     // cuerpo del dios (modo 4) y solo ASOMAN cuando el ataque de
                     // LA TRAMPA ESPIRAL las llama.
-                    sombra.ModoSombra = Sello.SombraDeLaPaginaJefeProjectile.MODO_PLEGADA;
+                    sombra.ModoSombra = Sello.SombraDeLaPaginaJefeProyectil.MODO_PLEGADA;
                     Main.projectile[idx].netUpdate = true;
                 }
             }
@@ -688,7 +688,7 @@ namespace AethonMod.Content.NPCs
             // sombras viven plegadas dentro del dios (invisibles) y solo
             // existen para el ataque de LA TRAMPA; si el jugador las MATÓ en
             // una trampa anterior, el dios pare una corona nueva PLEGADA.
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProyectil>();
             int vivos = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
@@ -704,7 +704,7 @@ namespace AethonMod.Content.NPCs
         //  y el látigo coreografiado: OrdenarLatigazo, EstirarLasSombras,
         //  SoltarLasSombras y LasPuntas ya nadie las llama — la corona vive
         //  PLEGADA y solo obedece a las órdenes de LA TRAMPA ESPIRAL, que
-        //  viven en SombraDeLaPaginaJefeProjectile.OrdenarAsomar/Enredar/Plegarse.)
+        //  viven en SombraDeLaPaginaJefeProyectil.OrdenarAsomar/Enredar/Plegarse.)
 
         // ════════════════════════════════════════════════════════════
         //  LOS PARIDORES — la ÚNICA puerta de los proyectiles del dios
@@ -737,7 +737,7 @@ namespace AethonMod.Content.NPCs
         /// `giro` > 0 curva fija; &lt; 0 caza a la presa tras 30 t; 0 vuela recta.</summary>
         private void Letra(Vector2 pos, Vector2 vel, float modificador, byte tinte = RUNA_ORO, float escala = 1f,
             float giro = 0f, byte alfabeto = GLIFO_VACIO)
-            => Parir<Sello.RunaDelSelloProjectile>(pos, vel, DañoDivino(modificador), 0f, vel.Length(), giro,
+            => Parir<Sello.RunaDelSelloProyectil>(pos, vel, DañoDivino(modificador), 0f, vel.Length(), giro,
                 r => { r.Tinte = tinte; r.Escala = escala; r.Alfabeto = alfabeto; });
 
         /// <summary>EL FUTURO de la presa: dónde estará en `ticks` si no
@@ -757,13 +757,13 @@ namespace AethonMod.Content.NPCs
             const float gravedad = 0.26f;
             Vector2 delta = futuro - NPC.Center;
             Vector2 vel = new Vector2(delta.X / vuelo, delta.Y / vuelo - 0.5f * gravedad * vuelo);
-            Parir<Sello.RunaPesadaProjectile>(NPC.Center, vel, DañoDivino(0.7f), 0f, gravedad, vuelo, r => r.Objetivo = futuro);
+            Parir<Sello.RunaPesadaProyectil>(NPC.Center, vel, DañoDivino(0.7f), 0f, gravedad, vuelo, r => r.Objetivo = futuro);
         }
 
         /// <summary>EL HAZ CONCENTRADO del dios: nace en su centro y barre.</summary>
         private void LanzarHaz(float rumbo, float giro, float largo, float vida, float modificador)
         {
-            int idx = Parir<Sello.HazDelSelloProjectile>(NPC.Center, Vector2.Zero, DañoDivino(modificador),
+            int idx = Parir<Sello.HazDelSelloProyectil>(NPC.Center, Vector2.Zero, DañoDivino(modificador),
                 0f, giro, largo, h => { h.Angulo0 = rumbo; });
             if (idx >= 0 && idx < Main.maxProjectiles) Main.projectile[idx].timeLeft = (int)vida;
         }
@@ -796,7 +796,7 @@ namespace AethonMod.Content.NPCs
                 Vector2 cuna = ancla + (giro0 + k * MathHelper.TwoPi / cuenta).ToRotationVector2()
                     * System.Math.Max(60f, cuenta * 3.4f);
                 int miVuelo = vuelo;
-                Parir<Sello.RunaFiguradaProjectile>(cuna, Vector2.Zero, DañoDivino(0.55f), 0f, 0f, 0f, f =>
+                Parir<Sello.RunaFiguradaProyectil>(cuna, Vector2.Zero, DañoDivino(0.55f), 0f, 0f, 0f, f =>
                 {
                     f.Figura = figura;
                     f.Ancla = ancla;
@@ -955,7 +955,7 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < _mLanzas; i++)
                 {
                     float adelanto = 10f + i * _mEntreLanzas;
-                    Parir<Sello.LanzaRunicaProjectile>(NPC.Center, Vector2.Zero, 0, 0f,
+                    Parir<Sello.LanzaRunicaProyectil>(NPC.Center, Vector2.Zero, 0, 0f,
                         senal + i * _mEntreLanzas, _mFaseVida >= 3 ? 19f : 16f,
                         l => { l.Objetivo = Prediccion(presa, adelanto); l.DañoDeVuelo = DañoDivino(1.0f); });
                 }
@@ -975,13 +975,13 @@ namespace AethonMod.Content.NPCs
 
         private void RepuntarLanzas(Player presa)
         {
-            int tipo = ModContent.ProjectileType<Sello.LanzaRunicaProjectile>();
+            int tipo = ModContent.ProjectileType<Sello.LanzaRunicaProyectil>();
             int n = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active || p.type != tipo) continue;
-                if (p.ModProjectile is Sello.LanzaRunicaProjectile lanza && lanza.Jefe == NPC.whoAmI)
+                if (p.ModProjectile is Sello.LanzaRunicaProyectil lanza && lanza.Jefe == NPC.whoAmI)
                     lanza.Repuntar(Prediccion(presa, 10f + (n++) * _mEntreLanzas));
             }
         }
@@ -1041,7 +1041,7 @@ namespace AethonMod.Content.NPCs
 
         // ── LOS OJOS DEL SELLO (ref. 1): 2/3/4 ojos-esbirro que cazan por
         //    su cuenta. LA REGLA DE LA CASA: el ojo SIEMPRE es un minion
-        //    (OjoSelladoMinion), nunca un proyectil-ojo ──
+        //    (SirvienteDeOjoSellado), nunca un proyectil-ojo ──
         private void PasoOjosDelSello(Player presa)
         {
             Vector2 puesto = presa.Center + new Vector2(0f, -340f);
@@ -1055,7 +1055,7 @@ namespace AethonMod.Content.NPCs
                 {
                     float ang = ang0 + (o - (cuantos - 1) * 0.5f) * 0.9f;
                     int idx = NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y,
-                        ModContent.NPCType<OjoSelladoMinion>(), 0, NPC.whoAmI, 0f, 0f, NPC.target);
+                        ModContent.NPCType<SirvienteDeOjoSellado>(), 0, NPC.whoAmI, 0f, 0f, NPC.target);
                     if (idx >= 0 && idx < Main.maxNPCs)
                     {
                         Main.npc[idx].velocity = ang.ToRotationVector2() * 7f;
@@ -1070,7 +1070,7 @@ namespace AethonMod.Content.NPCs
 
         private int ContarOjosDelSello()
         {
-            int tipo = ModContent.NPCType<OjoSelladoMinion>();
+            int tipo = ModContent.NPCType<SirvienteDeOjoSellado>();
             int vivos = 0;
             for (int i = 0; i < Main.maxNPCs; i++)
             {
@@ -1247,7 +1247,7 @@ namespace AethonMod.Content.NPCs
             if ((_mPaso == 34 || _mPaso == 68) && EsHost)
             {
                 Vector2 rumbo = (presa.Center - NPC.Center).SafeNormalize(Vector2.UnitY);
-                Parir<Sello.EstrellaDeRunasProjectile>(NPC.Center + rumbo * 40f, rumbo * 5f, DañoDivino(0.9f));
+                Parir<Sello.EstrellaDeRunasProyectil>(NPC.Center + rumbo * 40f, rumbo * 5f, DañoDivino(0.9f));
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.6f), NPC.Center);
             }
             if (_mPaso >= 170) SiguienteAtaque(presa);
@@ -1284,7 +1284,7 @@ namespace AethonMod.Content.NPCs
                 if (EsHost)
                 {
                     // LA CORONA ASOMA: las sombras escondidas descienden en espiral
-                    Sello.SombraDeLaPaginaJefeProjectile.OrdenarAsomar(NPC, presa);
+                    Sello.SombraDeLaPaginaJefeProyectil.OrdenarAsomar(NPC, presa);
                     SonarJefe("Sellado_TentaculoNace", 0.95f);
                     NPC.netUpdate = true;
                 }
@@ -1298,7 +1298,7 @@ namespace AethonMod.Content.NPCs
             else if (_mPaso == 60 && EsHost)
             {
                 // ══ LA TRAMPA CIERRA: inevitable ══
-                Sello.SombraDeLaPaginaJefeProjectile.OrdenarEnredar(NPC, presa);
+                Sello.SombraDeLaPaginaJefeProyectil.OrdenarEnredar(NPC, presa);
                 _mTrampaT = TRAMPA_DURACION;
                 SonarJefe("Sellado_TentaculoAtrapa", 1.0f);
                 if (!Main.dedServ)
@@ -1326,7 +1326,7 @@ namespace AethonMod.Content.NPCs
             if (_mPaso == 60 + TRAMPA_DURACION && EsHost)
             {
                 // LAS SOMBRAS SE SUELTAN: la corona vuelve al bolsillo del dios
-                Sello.SombraDeLaPaginaJefeProjectile.OrdenarPlegarse(NPC);
+                Sello.SombraDeLaPaginaJefeProyectil.OrdenarPlegarse(NPC);
             }
             if (_mPaso >= 60 + TRAMPA_DURACION + 20) SiguienteAtaque(presa);
         }
@@ -1345,12 +1345,12 @@ namespace AethonMod.Content.NPCs
             // ¿cuántas sombras siguen ENREDANDO? (el jugador puede MATARLAS
             // a golpes: cada sombra muerta es un 2 % de vida que se salva)
             int vivos = 0;
-            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProjectile>();
+            int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active || p.type != tipo) continue;
-                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProjectile s &&
+                if (p.ModProjectile is Sello.SombraDeLaPaginaJefeProyectil s &&
                     s.DueñoJefe == NPC.whoAmI && s.EstaEnredando()) vivos++;
             }
             if (vivos <= 0 || presa == null || !presa.active || presa.dead) return;
@@ -1395,7 +1395,7 @@ namespace AethonMod.Content.NPCs
                 // hay que MOVERSE para no recibir el estrellamiento)
                 Vector2 cuna = Prediccion(presa, 40f + cual * 8f) + new Vector2(
                     (cual % 2 == 0 ? -1f : 1f) * 60f * cual, -520f);
-                Parir<Sello.SolDelJuicioProjectile>(cuna, Vector2.UnitY * 13f, DañoDivino(0.85f));
+                Parir<Sello.SolDelJuicioProyectil>(cuna, Vector2.UnitY * 13f, DañoDivino(0.85f));
             }
             // EL ROCÍO: runas solares entre sol y sol (v6.221: 5 · 5 · 6 letras en su mismo arco de ±0,22 rad)
             if (_mPaso >= 34 && _mPaso < 20 + cuantos * 26 && (_mPaso - 34) % 26 == 0 && EsHost)
@@ -1418,8 +1418,8 @@ namespace AethonMod.Content.NPCs
                 Vector2 ancla = Prediccion(presa, 40f);
                 // v6.221 — cada espiral lleva 30 · 35 · 40 runas (antes 20): más runas por brazo
                 int cuenta = Densos(20);
-                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, ancla, cuenta, 4, 1f, RUNA_CARMIN, GLIFO_VACIO, 1.15f);
-                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_INVERTIDA, ancla, cuenta, 4, -1f, RUNA_VIOLETA, GLIFO_ABISMO, 1.15f);
+                LanzarFigura(Sello.RunaFiguradaProyectil.FIG_INVERTIDA, ancla, cuenta, 4, 1f, RUNA_CARMIN, GLIFO_VACIO, 1.15f);
+                LanzarFigura(Sello.RunaFiguradaProyectil.FIG_INVERTIDA, ancla, cuenta, 4, -1f, RUNA_VIOLETA, GLIFO_ABISMO, 1.15f);
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.6f).WithVolumeScale(0.6f), NPC.Center);
             }
             if (_mPaso == 90 && EsHost)
@@ -1441,7 +1441,7 @@ namespace AethonMod.Content.NPCs
                 int anillo = (_mPaso - 20) / 30;
                 // v6.221 — el anillo lleva 18 · 21 · 28 runas el primero (antes 12/14), dos más por anillo
                 int cuenta = Densos((_mFaseVida >= 3 ? 14 : 12) + anillo * 2);
-                LanzarFigura(Sello.RunaFiguradaProjectile.FIG_CIRCULO, NPC.Center, cuenta, 0,
+                LanzarFigura(Sello.RunaFiguradaProyectil.FIG_CIRCULO, NPC.Center, cuenta, 0,
                     (anillo % 2 == 0) ? 1f : -1f,
                     anillo == 0 ? RUNA_ORO : anillo == 1 ? RUNA_AZUL : RUNA_CARMIN,
                     anillo == 0 ? GLIFO_VACIO : anillo == 1 ? GLIFO_SOLAR : GLIFO_ABISMO, 1.1f);
@@ -1564,7 +1564,7 @@ namespace AethonMod.Content.NPCs
                     Vector2 dir = horizontal ? new Vector2(signo, 0f) : new Vector2(0f, signo);
                     Vector2 punto = Prediccion(presa, 16f * k);
                     _mPalabraOrigen[k] = punto - dir * (largo * 0.5f);
-                    Parir<Sello.PalabraCortadaDelSelloProjectile>(_mPalabraOrigen[k], Vector2.Zero, DañoDivino(0.9f),
+                    Parir<Sello.PalabraCortadaDelSelloProyectil>(_mPalabraOrigen[k], Vector2.Zero, DañoDivino(0.9f),
                         0f, 30f + k * 9f, 0f, a => { a.Largo = largo; a.Direccion = dir; });
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.6f), NPC.Center);
@@ -1593,7 +1593,7 @@ namespace AethonMod.Content.NPCs
                 {
                     float ang = giro0 + k * MathHelper.TwoPi / 3f;
                     Vector2 pos = presa.Center + ang.ToRotationVector2() * 300f;
-                    Parir<Sello.PortalRunicoProjectile>(pos, Vector2.Zero, DañoDivino(0.6f), 0f, 0f, 0f);
+                    Parir<Sello.PortalRunicoProyectil>(pos, Vector2.Zero, DañoDivino(0.6f), 0f, 0f, 0f);
                 }
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.7f), NPC.Center);
             }
@@ -1613,7 +1613,7 @@ namespace AethonMod.Content.NPCs
                 int cual = (_mPaso - 20) / 12;
                 Vector2 cuna = PosicionDelOjo(cual * (OJOS / cuantas), Main.GlobalTimeWrappedHourly);
                 Vector2 rumbo = (presa.Center - cuna).SafeNormalize(Vector2.UnitY);
-                Parir<Sello.EstrellaDeRunasProjectile>(cuna, rumbo * 5f, DañoDivino(0.9f));
+                Parir<Sello.EstrellaDeRunasProyectil>(cuna, rumbo * 5f, DañoDivino(0.9f));
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.5f).WithVolumeScale(0.7f), NPC.Center);
             }
             if (_mPaso >= 150) SiguienteAtaque(presa);
@@ -1687,7 +1687,7 @@ namespace AethonMod.Content.NPCs
             //     la bandera se miraba SOLO en el paso 0 y allí mismo se
             //     consumía; veinte ticks después el paso 20 ya no la veía y
             //     disparaba EL SEGUNDO rayo. La ley del ojo de la Ira de un
-            //     Ser Exterior (OjoDelSelloMinion: una ceremonia → UN
+            //     Ser Exterior (SirvienteDeOjoDelSello: una ceremonia → UN
             //     disparo): la bandera vale durante TODO el estado y solo se
             //     consume cuando el paso 20 ya pasó.
             bool esDelUmbral = _mSentenciaYaFirmada;
@@ -1743,7 +1743,7 @@ namespace AethonMod.Content.NPCs
                     float h1 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, k, 41);
                     float h2 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, k, 43);
                     Vector2 p = c + new Vector2((h1 - 0.5f) * 220f * f, (h2 - 0.5f) * 180f * f);
-                    global::AethonMod.Content.VFX.SombrasLib.Bruma(p, 34f + 26f * h1,
+                    global::AethonMod.Content.VFX.LibreriaDeSombras.Bruma(p, 34f + 26f * h1,
                         0.6f * (1f - f), tiempo, semilla + 100 + k);
                 }
             }
@@ -1753,21 +1753,21 @@ namespace AethonMod.Content.NPCs
             {
                 float avance = 1f - _mRugido / 180f;
                 int generacion = 9 - _mRugido / 20;
-                global::AethonMod.Content.VFX.SombrasLib.Bruma(c, 70f + generacion * 46f,
+                global::AethonMod.Content.VFX.LibreriaDeSombras.Bruma(c, 70f + generacion * 46f,
                     0.8f * (1f - avance * 0.5f), tiempo, 700 + generacion);
                 for (int k = 0; k < 6; k++)
                 {
                     float h1 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, k, 51);
                     float h2 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, k, 53);
                     Vector2 p = c + new Vector2((h1 - 0.5f) * 260f, (h2 - 0.5f) * 220f);
-                    global::AethonMod.Content.VFX.SombrasLib.Bruma(p, 44f + 30f * h1,
+                    global::AethonMod.Content.VFX.LibreriaDeSombras.Bruma(p, 44f + 30f * h1,
                         0.6f * (1f - avance * 0.6f), tiempo, semilla + 200 + k);
                 }
             }
 
             // 4) LA MUERTE (v6.203 — LA ÚLTIMA PÁGINA): el CORAZÓN violáceo de
             //    la nube, que crece del centro a la corona por debajo de las
-            //    80 brumas del cine (BrumaDeLaMuerteProjectile hacen el
+            //    80 brumas del cine (BrumaDeLaMuerteProyectil hacen el
             //    llenado; esto es el aliento que las une y los jirones que
             //    corren de ojo en ojo — elipse que respira, jamás un disco)
             if (Estado == EST_MUERTE)
@@ -1780,7 +1780,7 @@ namespace AethonMod.Content.NPCs
                     Vector2 deriva = new Vector2((float)System.Math.Sin(tiempo * 2.2f) * 12f,
                         (float)System.Math.Cos(tiempo * 1.7f) * 8f);
                     global::AethonMod.Content.VFX.VFXCore.Quad(c + deriva,
-                        global::AethonMod.Content.VFX.SombrasLib.Violeta * (0.26f * frente),
+                        global::AethonMod.Content.VFX.LibreriaDeSombras.Violeta * (0.26f * frente),
                         new Vector2(90f + 150f * estalla, 120f + 160f * estalla),
                         (float)System.Math.Sin(tiempo * 0.9f) * 0.25f);
                     global::AethonMod.Content.VFX.VFXCore.FlushAdditive();
@@ -1795,7 +1795,7 @@ namespace AethonMod.Content.NPCs
                     float h1 = global::AethonMod.Content.VFX.VFXCore.Hash01(semilla, i, 61);
                     Vector2 ojo = PosicionDelOjo(i, tiempo);
                     Vector2 p = Vector2.Lerp(c, ojo, frente);
-                    global::AethonMod.Content.VFX.SombrasLib.Bruma(p, 26f + 16f * h1, 0.66f * frente, tiempo, semilla + 300 + i);
+                    global::AethonMod.Content.VFX.LibreriaDeSombras.Bruma(p, 26f + 16f * h1, 0.66f * frente, tiempo, semilla + 300 + i);
                 }
             }
         }
@@ -1871,9 +1871,9 @@ namespace AethonMod.Content.NPCs
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active) continue;
                 if (!(p.ModProjectile is Sello.ProyectilDelSello hijo) || hijo.Jefe != NPC.whoAmI) continue;
-                if (hijo is Sello.RunaFiguradaProjectile) { if (p.timeLeft > 24) p.timeLeft = 24; }
-                else if (hijo is Sello.RunaDelSelloProjectile) { if (p.timeLeft > 90) p.timeLeft = 90; }
-                else if (hijo is Sello.EstrellaDeRunasProjectile estrella && p.hostile)
+                if (hijo is Sello.RunaFiguradaProyectil) { if (p.timeLeft > 24) p.timeLeft = 24; }
+                else if (hijo is Sello.RunaDelSelloProyectil) { if (p.timeLeft > 90) p.timeLeft = 90; }
+                else if (hijo is Sello.EstrellaDeRunasProyectil estrella && p.hostile)
                 {
                     // la estrella que aún vuela: ya no estalla — se apaga en 30 t
                     estrella.Vuelo = float.MaxValue;
