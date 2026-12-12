@@ -24,7 +24,7 @@
 //   · RunaDelSelloProjectile — LA LETRA: la bala (recta, curva o cazadora).
 //   · LanzaRunicaProjectile — LA LANZA DE RUNAS: la línea de runas que se
 //     escribe hasta el FUTURO de la presa y el asta (la runa doble S3) con
-//     la cinta de cometa del Grimorio (EstelaLib).
+//     la cinta de cometa del Grimorio (Efectos.Estelas).
 //   · RunaPesadaProjectile — LA RUNA PESADA: el arco parabólico carmín que
 //     estalla en letras doradas.
 //   · PalabraCortadaDelSelloProjectile — LA PALABRA CORTADA: la palabra se
@@ -454,7 +454,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 { Registro.Fallo("ProyectilDelSello." + GetType().Name, exRegistro); }
                 finally
                 {
-                    // el cierre extra: un helper de vértices (RayoStrip) puede
+                    // el cierre extra: un helper de vértices (Efectos.Cintas) puede
                     // dejar un lote ADITIVO abierto — vanilla quiere el suyo
                     VFXCore.CerrarLoteSiAbierto();
                     VFXCore.ReabrirLoteVanilla();
@@ -822,7 +822,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float onda = MathF.Sin(tiempo * 14f - f * 5f) * 5f * (1f - f);
                     pts[k] = c - dir * (120f * (1f - f)) + lado * onda;
                 }
-                EstelaLib.Ribbon(Main.spriteBatch, pts, 16f, EstelaProfile.Comet, cuerpo, 0.75f * apagado, sem, tiempo, head: true, taper: 0.6f);
+                Efectos.Estelas.Ribbon(Main.spriteBatch, pts, 16f, PerfilDeEstela.Comet, cuerpo, 0.75f * apagado, sem, tiempo, head: true, taper: 0.6f);
                 // las dos runas menores que la escoltan
                 for (int k = 0; k < 2; k++)
                 {
@@ -1057,9 +1057,9 @@ namespace AethonMod.Content.Projectiles.Jefes
                     float ondea = MathF.Sin(tiempo * 18f - f * 4f) * 28f * f * (1f - f);
                     camino[k] = origen + dir * (puntaF * f) + lado * ondea;
                 }
-                EstelaLib.Ribbon(Main.spriteBatch, camino, 26f + 6f * MathF.Sin(tiempo * 20f), EstelaProfile.Alive,
+                Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 26f + 6f * MathF.Sin(tiempo * 20f), PerfilDeEstela.Alive,
                     new Color(150, 92, 240), 0.85f * alfa, sem, tiempo, head: true, taper: 0.55f);
-                EstelaLib.Ribbon(Main.spriteBatch, camino, 11f, EstelaProfile.Comet,
+                Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 11f, PerfilDeEstela.Comet,
                     new Color(255, 208, 120), 0.75f * alfa, sem + 7, tiempo, head: true, taper: 0.7f);
                 // EL FILO
                 OrbitaLib.Capsule(origen + dir * (puntaF * 0.5f), puntaF, 3.4f, dir.ToRotation(),
@@ -1422,7 +1422,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             try
             {
                 // la cinta del cometa (el rastro de la Estrella del Grimorio)
-                EstelaLib.Ribbon(Main.spriteBatch, pts, 22f, EstelaProfile.Comet, new Color(255, 195, 85), 0.60f * apagado,
+                Efectos.Estelas.Ribbon(Main.spriteBatch, pts, 22f, PerfilDeEstela.Comet, new Color(255, 195, 85), 0.60f * apagado,
                     sem + 7, tiempo, head: true, taper: 0.7f);
                 // LOS RAYOS de la estrella (LumenLib — el arsenal del Grimorio)
                 for (int k = 0; k < 4; k++)
@@ -1781,7 +1781,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Vector2 ladoV = new(-dir.Y, dir.X);
                 pts[k] = Vector2.Lerp(a, b, f) + ladoV * (h1 * 9f * (0.3f + 0.7f * f)) + dir * (h2 * 6f);
             }
-            RayoStrip.Filamento(pts, 16f, Violeta, MoradoVivo,
+            Efectos.Cintas.Filamento(pts, 16f, Violeta, MoradoVivo,
                 alfa * 0.85f, StormTaper.Linear, sem, flick, suavizar: false, crackle: true);
             VFXCore.CerrarLoteSiAbierto();
 

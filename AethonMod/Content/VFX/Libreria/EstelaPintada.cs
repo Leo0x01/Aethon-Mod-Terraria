@@ -35,7 +35,7 @@ namespace AethonMod.Content.VFX
     /// qué máscara, con qué color y qué brillo, qué ancho tiene, cuántas veces
     /// cabe el dibujo a lo largo y a qué velocidad corre, cómo se cierra en los
     /// extremos y cómo se apaga. Es un dato inmutable: se puede guardar en una
-    /// receta (<see cref="RecetasVFX"/>) o construir a mano.
+    /// receta (<see cref="Efectos.Recetas"/>) o construir a mano.
     ///
     /// El ancho de la banda que se muestrea sale de dos números: «Ancho» es el
     /// ancho real de la estela en píxeles y «AnchoTextura» es el ancho con el que
@@ -311,7 +311,7 @@ namespace AethonMod.Content.VFX
         /// <summary>El color de la estela en el punto u: el fijo o el del degradado.</summary>
         public static Color ColorEn(PinturaDeCinta p, float u)
         {
-            if (p.Degradado != null && p.Degradado.Length > 0) return MascarasLib.MuestraRampa(p.Degradado, u);
+            if (p.Degradado != null && p.Degradado.Length > 0) return Efectos.Mascaras.MuestraRampa(p.Degradado, u);
             return p.Color;
         }
 
@@ -400,7 +400,7 @@ namespace AethonMod.Content.VFX
         private static int _profundidad;
 
         /// <summary>True si la estela puede dibujarse en esta máquina (hay tarjeta gráfica).</summary>
-        public static bool PuedeDibujar => MascarasLib.HayGraficos;
+        public static bool PuedeDibujar => Efectos.Mascaras.HayGraficos;
 
         /// <summary>
         /// Abre el lote de primitivas de las estelas: cierra el lote del juego si
@@ -437,7 +437,7 @@ namespace AethonMod.Content.VFX
         public static bool DibujarCamino(PinturaDeCinta pintura, Vector2[] pts, int n, Vector2 pantalla, float tiempo)
         {
             if (!PuedeDibujar || pts == null || n < 2) return false;
-            Texture2D textura = MascarasLib.Tratada(pintura.Mascara, pintura.Tratamiento, pintura.Degradado);
+            Texture2D textura = Efectos.Mascaras.Tratada(pintura.Mascara, pintura.Tratamiento, pintura.Degradado);
             if (textura == null || textura.IsDisposed) return false;
             int cantidad = Construir(pintura, pts, n, pantalla, tiempo, _vertices);
             if (cantidad < 4) return false;

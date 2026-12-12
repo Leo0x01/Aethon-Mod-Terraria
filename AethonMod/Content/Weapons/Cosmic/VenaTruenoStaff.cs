@@ -21,8 +21,8 @@ namespace AethonMod.Content.Weapons.Cosmic
     /// — los colores exactos de su código) que caen del cielo creciendo,
     /// PARPADEANDO y desintegrándose al morir.
     ///
-    /// El rayo es el de RayoLib (la recreación 1:1 del LightningGenerator de
-    /// vanilla 1.4.5) con la FIRMA VENA TRUENO del RayoSistema: CERO
+    /// El rayo es el de Efectos.Rayos (la recreación 1:1 del LightningGenerator de
+    /// vanilla 1.4.5) con la FIRMA VENA TRUENO del SistemaDeRayos: CERO
     /// sprites — el pincel es el pixel 1×1 del motor. Telegrafiada como
     /// la caída del dragón: 26 ticks de caída, el golpe aterriza al final
     /// (radial + cadena de 3 + Electrified). Sin maná (regla de la casa

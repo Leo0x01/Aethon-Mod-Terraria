@@ -14,7 +14,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// LA LETRA: «con lo nuevo crea nuevas armas, luego ponlas en una bolsa y
     /// dasela al jugador». «Lo nuevo» es la librería de estelas de la v6.220:
     /// cada arma de esta familia lleva UNA RECETA de la librería registrada en
-    /// EstelasPintadasSystem (la estela se pinta sola detrás de los personajes,
+    /// SistemaDeEstelas (la estela se pinta sola detrás de los personajes,
     /// en PostDrawTiles), y su núcleo se dibuja aquí con el contrato de lotes
     /// de la casa: TODO PreDraw termina con el lote de vanilla ABIERTO.
     ///

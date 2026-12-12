@@ -1617,7 +1617,7 @@ namespace AethonMod.Content.NPCs
                 Vector2[] pts = { cola, medio, cabeza };
                 int seed = Projectile.whoAmI * 31;
                 int flick = (int)(Main.GlobalTimeWrappedHourly * 60f) >> 1;
-                RayoStrip.Filamento(pts, 5.5f, Halo, Nucleo,
+                Efectos.Cintas.Filamento(pts, 5.5f, Halo, Nucleo,
                     0.95f, StormTaper.Center, seed, flick,
                     suavizar: false, crackle: true);
                 VFXCore.CerrarLoteSiAbierto();

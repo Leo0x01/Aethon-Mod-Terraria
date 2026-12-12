@@ -107,9 +107,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.velocity *= 0.988f;
 
             // === v6.25 — LA ESTELA DE LA SINFONÍA: el track del camino
-            //     (EstelaLib — el ring-buffer por identidad) ===
-            EstelaLib.Track(Projectile.whoAmI, 24).Push(Projectile.Center);
-            if (_age % 120f == 0f) EstelaLib.PurgeTracks();
+            //     (Efectos.Estelas — el ring-buffer por identidad) ===
+            Efectos.Estelas.Track(Projectile.whoAmI, 24).Push(Projectile.Center);
+            if (_age % 120f == 0f) Efectos.Estelas.PurgeTracks();
 
             // === LAS CADENAS: cada 9 ticks, un rayo al enemigo cercano
             //     (v6.50 — GolpeMotor: el golpe va por el cauce del motor,
@@ -314,16 +314,16 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         alpha: 0.22f - 0.05f * i, quality: 0.5f);
                 }
 
-                // === 1b. LA ESTELA DE RIBBON (v6.25 — EstelaLib: el CAMINO
+                // === 1b. LA ESTELA DE RIBBON (v6.25 — Efectos.Estelas: el CAMINO
                 //     REAL de la chispa, ribbon de grosor variable Comet con
                 //     triple capa velo/cuerpo/núcleo + cabeza integrada) ===
-                Vector2[] camino = EstelaLib.Track(Projectile.whoAmI, 24).Points();
+                Vector2[] camino = Efectos.Estelas.Track(Projectile.whoAmI, 24).Points();
                 if (camino.Length > 2)
                 {
                     for (int i = 0; i < camino.Length; i++)
                         camino[i] -= Main.screenPosition;
-                    EstelaLib.Ribbon(Main.spriteBatch, camino, 15f,
-                        EstelaProfile.Comet, prism, 0.55f, seed + 7, time);
+                    Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 15f,
+                        PerfilDeEstela.Comet, prism, 0.55f, seed + 7, time);
                 }
 
                 // === 2. EL CORAZÓN DE LUZ (LumenLib — bloom prismático + destello) ===

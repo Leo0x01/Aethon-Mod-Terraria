@@ -536,7 +536,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 //     que el rayo de perling de los mininion sea ligeramente
                 //     mas delgado»): 4,8 — el filo del rayo afina un paso
                 //     más sin perder el cuerpo. ===
-                RayoStrip.Filamento(canal, 4.8f, OjoHalo, OjoCore,
+                Efectos.Cintas.Filamento(canal, 4.8f, OjoHalo, OjoCore,
                     alpha * fade, StormTaper.Center, seed, flick,
                     suavizar: false, crackle: true);
                 VFXCore.CerrarLoteSiAbierto();
@@ -594,7 +594,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         if (!StormLib.IsLit(seed + 47 + c * 31, flick, 0.60f)) continue;
                         Vector2[] canalC = CanalOjo(ancla, _chainTo[c] - screen,
                             seed + 47 + c * 31, flick, 0.10f);
-                        RayoStrip.Filamento(canalC, 2.4f, OjoHalo, OjoCore,
+                        Efectos.Cintas.Filamento(canalC, 2.4f, OjoHalo, OjoCore,
                             0.85f * alpha * fade, StormTaper.Center,
                             seed + 47 + c * 31, flick, suavizar: false, crackle: true);
                     }

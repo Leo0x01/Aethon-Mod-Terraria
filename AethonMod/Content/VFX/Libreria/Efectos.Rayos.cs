@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 namespace AethonMod.Content.VFX
 {
     // ======================================================================
-    //  v6.50.18 — RayoLib: LOS RAYOS DE VERDAD (la recreación 1:1 del
+    //  v6.50.18 — Efectos.Rayos: LOS RAYOS DE VERDAD (la recreación 1:1 del
     //  sistema de Terraria)
     // ======================================================================
     //
@@ -62,19 +62,19 @@ namespace AethonMod.Content.VFX
     //      con el tinte aditivo lineal de la casa.
     //
     //  LOS PRESETS (los tres de vanilla, fieles):
-    //    · RayoParams.Tormenta   — el rayo del clima (cae de 1000 px).
-    //    · RayoParams.Arma       — LightningStrikeWeapon (cae de 750 px).
-    //    · RayoParams.Arco(a, b) — GetArcSurgeWeaponGenerator (a→b, los
+    //    · ParametrosDeRayo.Tormenta   — el rayo del clima (cae de 1000 px).
+    //    · ParametrosDeRayo.Arma       — LightningStrikeWeapon (cae de 750 px).
+    //    · ParametrosDeRayo.Arco(a, b) — GetArcSurgeWeaponGenerator (a→b, los
     //      parámetros se remapean por distancia 0..1000 px).
     // ======================================================================
 
     /// <summary>El rango [min, max] con Lerp/Contains (el FloatRange de vanilla, propio).</summary>
-    public struct RangoF
+    public struct RangoFlotante
     {
         public float Min;
         public float Max;
 
-        public RangoF(float min, float max) { Min = min; Max = max; }
+        public RangoFlotante(float min, float max) { Min = min; Max = max; }
 
         public float Lerp(float t) => Min + (Max - Min) * MathHelper.Clamp(t, 0f, 1f);
 
@@ -105,7 +105,7 @@ namespace AethonMod.Content.VFX
     }
 
     /// <summary>Los parámetros del generador — el LightningGenerator de vanilla, campo por campo.</summary>
-    public class RayoParams
+    public class ParametrosDeRayo
     {
         public bool ColisionaTiles;
         public float LimiteRotacionOrigen = 0.34906587f;   // ±20° del eje al nacer
@@ -123,10 +123,10 @@ namespace AethonMod.Content.VFX
         public float HorquillaLargo = 0.8f;                // 0.8 de lo que resta
         public int MaxHorquillas = 2;
         public int MaxProfundidad = 2;
-        public RangoF HorquillaRango = new RangoF(0.3f, 0.8f);
+        public RangoFlotante HorquillaRango = new RangoFlotante(0.3f, 0.8f);
 
         /// <summary>EL RAYO DEL CLIMA (StormLightning de vanilla, fiel): cae de 1000 px, choca con tiles y líquido.</summary>
-        public static RayoParams Tormenta => new RayoParams
+        public static ParametrosDeRayo Tormenta => new ParametrosDeRayo
         {
             LimiteRotacionOrigen = 0.34906587f,
             Longitud = 1000f,
@@ -143,12 +143,12 @@ namespace AethonMod.Content.VFX
             HorquillaLargo = 0.8f,
             MaxHorquillas = 2,
             MaxProfundidad = 2,
-            HorquillaRango = new RangoF(0.3f, 0.8f),
+            HorquillaRango = new RangoFlotante(0.3f, 0.8f),
             ColisionaTiles = true,
         };
 
         /// <summary>EL RAYO DE ARMA (LightningStrikeWeapon de vanilla): cae de 750 px, atraviesa tiles.</summary>
-        public static RayoParams Arma => new RayoParams
+        public static ParametrosDeRayo Arma => new ParametrosDeRayo
         {
             LimiteRotacionOrigen = 0.08726647f,
             Longitud = 750f,
@@ -165,7 +165,7 @@ namespace AethonMod.Content.VFX
             HorquillaLargo = 0.8f,
             MaxHorquillas = 2,
             MaxProfundidad = 2,
-            HorquillaRango = new RangoF(0.3f, 0.8f),
+            HorquillaRango = new RangoFlotante(0.3f, 0.8f),
             ColisionaTiles = false,
         };
 
@@ -174,10 +174,10 @@ namespace AethonMod.Content.VFX
         /// remapeos por distancia EXACTOS): mano→blanco, 5 capas al 1.2,
         /// paso de 6 px, horquilla al 10-50% del trayecto.
         /// </summary>
-        public static RayoParams Arco(Vector2 origen, Vector2 destino)
+        public static ParametrosDeRayo Arco(Vector2 origen, Vector2 destino)
         {
             float d = Vector2.Distance(origen, destino);
-            return new RayoParams
+            return new ParametrosDeRayo
             {
                 LimiteRotacionOrigen = 0f,
                 Longitud = 1f,
@@ -185,27 +185,27 @@ namespace AethonMod.Content.VFX
                 Paso = 6,
                 Capas = 5,
                 FactorCapas = 1.2f,
-                FactorDesvio = RayoLib.Remap(d, 0f, 1000f, 5f, 1f),
+                FactorDesvio = Efectos.Rayos.Remap(d, 0f, 1000f, 5f, 1f),
                 ReducirAzarTras = 0.7f,
-                HorquillaUmbral = RayoLib.Remap(d, 0f, 1000f, 0.3f, 0.5f),
-                HorquillaReflejo = RayoLib.Remap(d, 0f, 1000f, 0.6f, 0.2f),
+                HorquillaUmbral = Efectos.Rayos.Remap(d, 0f, 1000f, 0.3f, 0.5f),
+                HorquillaReflejo = Efectos.Rayos.Remap(d, 0f, 1000f, 0.6f, 0.2f),
                 HorquillaRot = 0.9f,
                 HorquillaPaso = 0.8f,
                 HorquillaLargo = 0.7f,
                 MaxHorquillas = 3,
                 MaxProfundidad = 3,
-                HorquillaRango = new RangoF(RayoLib.Remap(d, 0f, 1000f, 0.1f, 0.5f), 0.8f),
+                HorquillaRango = new RangoFlotante(Efectos.Rayos.Remap(d, 0f, 1000f, 0.1f, 0.5f), 0.8f),
                 ColisionaTiles = true,
             };
         }
     }
 
     /// <summary>UN rayo del árbol (el Bolt de vanilla): puntos + rotaciones + rango + profundidad.</summary>
-    public class RayoBolt
+    public class RayoGenerado
     {
         public Vector2[] Puntos;
         public float[] Rotaciones;
-        public RangoF Rango = new RangoF(0f, 1f);
+        public RangoFlotante Rango = new RangoFlotante(0f, 1f);
         public int Profundidad;
         public bool ChocoTile;
 
@@ -274,391 +274,395 @@ namespace AethonMod.Content.VFX
             OlaSalida = 0.35f,
         };
     }
-
-    /// <summary>
-    /// RayoLib — EL GENERADOR + EL RENDER. Todo estático, cero estado entre
-    /// frames salvo nada — el pincel es el pixel del motor (compartido),
-    /// cero texturas propias, NADA de PNG.
-    /// </summary>
-    public static class RayoLib
+    /// <summary>Efectos.Rayos — la antigua RayoLib, dentro de la librería única.</summary>
+    public static partial class Efectos
     {
-        // ------------------------------------------------------------------
-        //  EL REMAP DE VANILLA (Utils.Remap: lineal clampeado)
-        // ------------------------------------------------------------------
-        public static float Remap(float valor, float a, float b, float c, float d)
-        {
-            if (b - a < 0.0001f) return valor < a ? c : d;
-            float t = MathHelper.Clamp((valor - a) / (b - a), 0f, 1f);
-            return c + (d - c) * t;
-        }
-
-        // ------------------------------------------------------------------
-        //  EL GENERADOR (LightningGenerator.GenerateBolt, recreado)
-        // ------------------------------------------------------------------
 
         /// <summary>
-        /// GENERA el rayo (tronco + horquillas) hacia el blanco. La dirección
-        /// decide de DÓNDE nace: clima = Vector2.UnitY (cae de arriba);
-        /// arco = (blanco − origen) con Longitud 1 (nace EN la mano).
+        /// Efectos.Rayos — EL GENERADOR + EL RENDER. Todo estático, cero estado entre
+        /// frames salvo nada — el pincel es el pixel del motor (compartido),
+        /// cero texturas propias, NADA de PNG.
         /// </summary>
-        public static RayoBolt Generar(RayoParams p, List<RayoBolt> bolts, uint semilla,
-            Vector2 blanco, Vector2? direccion = null)
+        public static partial class Rayos
         {
-            Vector2 dir = direccion ?? Vector2.UnitY;
-            // el ±20° (o ±5° de arma) del eje al nacer — por semilla.
-            dir = dir.RotatedBy((new Lcg32(semilla).Siguiente() * 2.0 - 1.0) * p.LimiteRotacionOrigen) * p.Longitud;
-            RayoBolt tronco = GenerarBolt(p, bolts, semilla, 0, blanco - dir, blanco,
-                p.FuerzaRotacion, p.Paso, new RangoF(0f, 1f));
-            if (bolts != null)
+            // ------------------------------------------------------------------
+            //  EL REMAP DE VANILLA (Utils.Remap: lineal clampeado)
+            // ------------------------------------------------------------------
+            public static float Remap(float valor, float a, float b, float c, float d)
             {
-                foreach (RayoBolt b in bolts)
-                    if (b.Rotaciones == null || b.Rotaciones.Length != (b.Puntos?.Length ?? 0))
-                        b.Rotaciones = CalcRotaciones(b.Puntos);
+                if (b - a < 0.0001f) return valor < a ? c : d;
+                float t = MathHelper.Clamp((valor - a) / (b - a), 0f, 1f);
+                return c + (d - c) * t;
             }
-            return tronco;
-        }
 
-        /// <summary>El raymarch de un canal (la recursión de las horquillas vive dentro).</summary>
-        private static RayoBolt GenerarBolt(RayoParams p, List<RayoBolt> bolts, uint semilla,
-            int profundidad, Vector2 inicio, Vector2 blanco,
-            float fuerzaRot, float pasoF, RangoF rango)
-        {
-            var rng = new Lcg32(semilla);
-            float rot = 0f;                       // el rumbo acumulado
-            var capas = new float[p.Capas];       // el ángulo ACTUAL de cada capa
-            var tileBlanco = new Point((int)(blanco.X / 16f), (int)(blanco.Y / 16f));
-            Vector2 pos = inicio;
-            Vector2 cuerda = blanco - inicio;
-            float largoCuerda = cuerda.Length();
-            if (largoCuerda < 0.001f) largoCuerda = 0.001f;
-            Vector2 eje = cuerda / largoCuerda;
-            Vector2 perp = new Vector2(eje.Y, -eje.X);
-            int capacidad = (int)Math.Max(largoCuerda * 2f / pasoF, 1f);
-            var puntos = new Vector2[capacidad];
-            int horquillas = 0;
+            // ------------------------------------------------------------------
+            //  EL GENERADOR (LightningGenerator.GenerateBolt, recreado)
+            // ------------------------------------------------------------------
 
-            var bolt = new RayoBolt
+            /// <summary>
+            /// GENERA el rayo (tronco + horquillas) hacia el blanco. La dirección
+            /// decide de DÓNDE nace: clima = Vector2.UnitY (cae de arriba);
+            /// arco = (blanco − origen) con Longitud 1 (nace EN la mano).
+            /// </summary>
+            public static RayoGenerado Generar(ParametrosDeRayo p, List<RayoGenerado> bolts, uint semilla,
+                Vector2 blanco, Vector2? direccion = null)
             {
-                Puntos = puntos,
-                Profundidad = profundidad,
-                Rango = rango,
-            };
-
-            int i;
-            for (i = 0; i < capacidad; i++)
-            {
-                puntos[i] = pos;
-                Vector2 alBlanco = blanco - pos;
-                float adelante = Vector2.Dot(alBlanco, eje);
-                if (adelante < pasoF) break;   // llegó (o casi): fin del canal
-
-                float progreso = MathHelper.Clamp(1f - adelante / largoCuerda, 0f, 1f);
-
-                // LA COLISIÓN (tiles sólidos o la superficie del líquido — vanilla).
-                if (p.ColisionaTiles)
+                Vector2 dir = direccion ?? Vector2.UnitY;
+                // el ±20° (o ±5° de arma) del eje al nacer — por semilla.
+                dir = dir.RotatedBy((new Lcg32(semilla).Siguiente() * 2.0 - 1.0) * p.LimiteRotacionOrigen) * p.Longitud;
+                RayoGenerado tronco = GenerarBolt(p, bolts, semilla, 0, blanco - dir, blanco,
+                    p.FuerzaRotacion, p.Paso, new RangoFlotante(0f, 1f));
+                if (bolts != null)
                 {
-                    var tile = new Point((int)(pos.X / 16f), (int)(pos.Y / 16f));
-                    if (tile != tileBlanco && ChocaTile(pos))
-                    {
-                        bolt.Rango = new RangoF(rango.Min, rango.Lerp(progreso));
-                        bolt.ChocoTile = true;
-                        break;
-                    }
+                    foreach (RayoGenerado b in bolts)
+                        if (b.Rotaciones == null || b.Rotaciones.Length != (b.Puntos?.Length ?? 0))
+                            b.Rotaciones = CalcRotaciones(b.Puntos);
                 }
+                return tronco;
+            }
 
-                Vector2 rumbo = alBlanco / alBlanco.Length();
+            /// <summary>El raymarch de un canal (la recursión de las horquillas vive dentro).</summary>
+            private static RayoGenerado GenerarBolt(ParametrosDeRayo p, List<RayoGenerado> bolts, uint semilla,
+                int profundidad, Vector2 inicio, Vector2 blanco,
+                float fuerzaRot, float pasoF, RangoFlotante rango)
+            {
+                var rng = new Lcg32(semilla);
+                float rot = 0f;                       // el rumbo acumulado
+                var capas = new float[p.Capas];       // el ángulo ACTUAL de cada capa
+                var tileBlanco = new Point((int)(blanco.X / 16f), (int)(blanco.Y / 16f));
+                Vector2 pos = inicio;
+                Vector2 cuerda = blanco - inicio;
+                float largoCuerda = cuerda.Length();
+                if (largoCuerda < 0.001f) largoCuerda = 0.001f;
+                Vector2 eje = cuerda / largoCuerda;
+                Vector2 perp = new Vector2(eje.Y, -eje.X);
+                int capacidad = (int)Math.Max(largoCuerda * 2f / pasoF, 1f);
+                var puntos = new Vector2[capacidad];
+                int horquillas = 0;
 
-                // EL TIMÓN: cuánto se DESCARRILÓ de la cuerda (en la perp),
-                // normalizado por el sobre (más estrecho en los extremos:
-                // min(p, 1-p)·FactorDesvio·2) — clavado ±1.
-                float timon = MathHelper.Clamp(
-                    -Vector2.Dot(rumbo, perp) /
-                    Math.Max(0.01f, Math.Min(progreso, 1f - progreso) * p.FactorDesvio * 2f),
-                    -1f, 1f);
-
-                // LA CAPA QUE RE-ROULA HOY: P(capa k) = 0.5^(k+1) — la fina
-                // cada ~2 pasos, la gorda el 6.25%.
-                if (ElegirCapa(rng.Siguiente(), 0.5f, p.Capas, out int capa))
+                var bolt = new RayoGenerado
                 {
-                    float fuerza = fuerzaRot;
-                    for (int k = p.Capas - 1; k > capa; k--)
-                        fuerza /= p.FactorCapas;
+                    Puntos = puntos,
+                    Profundidad = profundidad,
+                    Rango = rango,
+                };
 
-                    float azar = (float)(rng.Siguiente() * 2.0 - 1.0);
-                    // la MEZCLA de vanilla: el azar MANDA, el timón corrige
-                    // (y se AUTO-LIMITA cuando empuja en contra del azar).
-                    float objetivo = (azar + (timon - azar * Math.Abs(timon)) / 2f) * fuerza;
-                    float delta = objetivo - capas[capa];
-                    rot += delta;
-                    capas[capa] = objetivo;
+                int i;
+                for (i = 0; i < capacidad; i++)
+                {
+                    puntos[i] = pos;
+                    Vector2 alBlanco = blanco - pos;
+                    float adelante = Vector2.Dot(alBlanco, eje);
+                    if (adelante < pasoF) break;   // llegó (o casi): fin del canal
 
-                    // LA HORQUILLA: solo en la capa superior (el quiebre
-                    // gordo), reflejada, si el kink cruzó el umbral.
-                    if (capa == p.Capas - 1 && bolts != null)
+                    float progreso = MathHelper.Clamp(1f - adelante / largoCuerda, 0f, 1f);
+
+                    // LA COLISIÓN (tiles sólidos o la superficie del líquido — vanilla).
+                    if (p.ColisionaTiles)
                     {
-                        float dado = rng.SiguienteF();
-                        float permiso = Remap(horquillas, 0f, p.MaxHorquillas, 1f, 0f);
-                        float reflejo = rot - delta * (1f + p.HorquillaReflejo);
-                        if (Math.Abs(delta) >= fuerzaRot * p.HorquillaUmbral &&
-                            p.HorquillaRango.Contiene(progreso) &&
-                            profundidad < p.MaxProfundidad &&
-                            dado < permiso &&
-                            Math.Abs(reflejo) < 1.3962634f)
+                        var tile = new Point((int)(pos.X / 16f), (int)(pos.Y / 16f));
+                        if (tile != tileBlanco && ChocaTile(pos))
                         {
-                            horquillas++;
-                            float largoH = (1f - progreso) * p.HorquillaLargo;
-                            Vector2 blancoH = pos + rumbo.RotatedBy(reflejo) * largoCuerda * largoH;
-                            GenerarBolt(p, bolts, rng.State + 1u, profundidad + 1, pos, blancoH,
-                                fuerzaRot * p.HorquillaRot, pasoF * p.HorquillaPaso,
-                                new RangoF(rango.Lerp(progreso), rango.Lerp(progreso + largoH)));
+                            bolt.Rango = new RangoFlotante(rango.Min, rango.Lerp(progreso));
+                            bolt.ChocoTile = true;
+                            break;
                         }
                     }
+
+                    Vector2 rumbo = alBlanco / alBlanco.Length();
+
+                    // EL TIMÓN: cuánto se DESCARRILÓ de la cuerda (en la perp),
+                    // normalizado por el sobre (más estrecho en los extremos:
+                    // min(p, 1-p)·FactorDesvio·2) — clavado ±1.
+                    float timon = MathHelper.Clamp(
+                        -Vector2.Dot(rumbo, perp) /
+                        Math.Max(0.01f, Math.Min(progreso, 1f - progreso) * p.FactorDesvio * 2f),
+                        -1f, 1f);
+
+                    // LA CAPA QUE RE-ROULA HOY: P(capa k) = 0.5^(k+1) — la fina
+                    // cada ~2 pasos, la gorda el 6.25%.
+                    if (ElegirCapa(rng.Siguiente(), 0.5f, p.Capas, out int capa))
+                    {
+                        float fuerza = fuerzaRot;
+                        for (int k = p.Capas - 1; k > capa; k--)
+                            fuerza /= p.FactorCapas;
+
+                        float azar = (float)(rng.Siguiente() * 2.0 - 1.0);
+                        // la MEZCLA de vanilla: el azar MANDA, el timón corrige
+                        // (y se AUTO-LIMITA cuando empuja en contra del azar).
+                        float objetivo = (azar + (timon - azar * Math.Abs(timon)) / 2f) * fuerza;
+                        float delta = objetivo - capas[capa];
+                        rot += delta;
+                        capas[capa] = objetivo;
+
+                        // LA HORQUILLA: solo en la capa superior (el quiebre
+                        // gordo), reflejada, si el kink cruzó el umbral.
+                        if (capa == p.Capas - 1 && bolts != null)
+                        {
+                            float dado = rng.SiguienteF();
+                            float permiso = Remap(horquillas, 0f, p.MaxHorquillas, 1f, 0f);
+                            float reflejo = rot - delta * (1f + p.HorquillaReflejo);
+                            if (Math.Abs(delta) >= fuerzaRot * p.HorquillaUmbral &&
+                                p.HorquillaRango.Contiene(progreso) &&
+                                profundidad < p.MaxProfundidad &&
+                                dado < permiso &&
+                                Math.Abs(reflejo) < 1.3962634f)
+                            {
+                                horquillas++;
+                                float largoH = (1f - progreso) * p.HorquillaLargo;
+                                Vector2 blancoH = pos + rumbo.RotatedBy(reflejo) * largoCuerda * largoH;
+                                GenerarBolt(p, bolts, rng.State + 1u, profundidad + 1, pos, blancoH,
+                                    fuerzaRot * p.HorquillaRot, pasoF * p.HorquillaPaso,
+                                    new RangoFlotante(rango.Lerp(progreso), rango.Lerp(progreso + largoH)));
+                            }
+                        }
+                    }
+
+                    // LA DES-RANDOMIZACIÓN (el rayo se endereza al final / cuando
+                    // está muy descarrilado): resetea a 0 la capa superior.
+                    float chance = Remap(progreso, p.ReducirAzarTras, 1f, 0f, 1f) +
+                                   Remap(Math.Abs(timon), 0.5f, 1f, 0f, 1f);
+                    if (ElegirCapa(rng.Siguiente(), chance, p.Capas, out int capaAlta))
+                    {
+                        rot -= capas[p.Capas - 1 - capaAlta];
+                        capas[p.Capas - 1 - capaAlta] = 0f;
+                    }
+
+                    pos += rumbo.RotatedBy(rot) * pasoF;
                 }
 
-                // LA DES-RANDOMIZACIÓN (el rayo se endereza al final / cuando
-                // está muy descarrilado): resetea a 0 la capa superior.
-                float chance = Remap(progreso, p.ReducirAzarTras, 1f, 0f, 1f) +
-                               Remap(Math.Abs(timon), 0.5f, 1f, 0f, 1f);
-                if (ElegirCapa(rng.Siguiente(), chance, p.Capas, out int capaAlta))
+                if (i < capacidad)
                 {
-                    rot -= capas[p.Capas - 1 - capaAlta];
-                    capas[p.Capas - 1 - capaAlta] = 0f;
+                    Array.Resize(ref puntos, i + 1);
+                    bolt.Puntos = puntos;
                 }
 
-                pos += rumbo.RotatedBy(rot) * pasoF;
+                if (bolts != null && (bolt.EsTronco || i > 2))
+                    bolts.Add(bolt);
+                return bolt;
             }
 
-            if (i < capacidad)
+            /// <summary>La elección de capa de vanilla: la moneda 0.5 por nivel, en cascada.</summary>
+            private static bool ElegirCapa(double r, float chance, int capas, out int capa)
             {
-                Array.Resize(ref puntos, i + 1);
-                bolt.Puntos = puntos;
-            }
-
-            if (bolts != null && (bolt.EsTronco || i > 2))
-                bolts.Add(bolt);
-            return bolt;
-        }
-
-        /// <summary>La elección de capa de vanilla: la moneda 0.5 por nivel, en cascada.</summary>
-        private static bool ElegirCapa(double r, float chance, int capas, out int capa)
-        {
-            capa = 0;
-            while (capa < capas)
-            {
-                if (r >= 1.0 - chance) return true;
-                r /= chance;
-                capa++;
-            }
-            return false;
-        }
-
-        /// <summary>El choque de vanilla: tile sólido/inclinado O la superficie de un líquido.</summary>
-        private static bool ChocaTile(Vector2 pos)
-        {
-            int x = (int)(pos.X / 16f);
-            int y = (int)(pos.Y / 16f);
-            if (x < 5 || x >= Main.maxTilesX - 5 || y < 5 || y >= Main.maxTilesY - 5)
+                capa = 0;
+                while (capa < capas)
+                {
+                    if (r >= 1.0 - chance) return true;
+                    r /= chance;
+                    capa++;
+                }
                 return false;
-            Tile tile = Main.tile[x, y];
-            if (tile == null || !tile.HasTile) return false;
-            if (WorldGen.SolidOrSlopedTile(x, y)) return true;
-            int liquido = tile.LiquidAmount;
-            return liquido > 0 && (int)pos.Y % 16 > 16 * (255 - liquido) / 255;
-        }
-
-        // ------------------------------------------------------------------
-        //  LAS ROTACIONES (CalcRotations + SmoothRotations de vanilla)
-        // ------------------------------------------------------------------
-
-        /// <summary>El suavizado doble de vanilla: promedio de vecinos ×2 pasadas.</summary>
-        public static float[] CalcRotaciones(Vector2[] puntos)
-        {
-            if (puntos == null || puntos.Length < 2) return new float[puntos?.Length ?? 0];
-            var rots = new float[puntos.Length];
-            rots[0] = (puntos[0] - puntos[1]).ToRotation();
-            float prev = rots[0];
-            for (int i = 1; i < rots.Length - 1; i++)
-            {
-                float actual = (puntos[i] - puntos[i + 1]).ToRotation();
-                rots[i] = prev + MathHelper.WrapAngle(actual - prev) / 2f;
-                prev = actual;
             }
-            rots[rots.Length - 1] = prev;
-            // la segunda pasada (la curvatura de verdad).
-            float antes = rots[0];
-            for (int i = 1; i < rots.Length - 1; i++)
+
+            /// <summary>El choque de vanilla: tile sólido/inclinado O la superficie de un líquido.</summary>
+            private static bool ChocaTile(Vector2 pos)
             {
-                float a = rots[i], b = rots[i + 1];
-                rots[i] = a + (MathHelper.WrapAngle(antes - a) + MathHelper.WrapAngle(b - a)) / 2f;
-                antes = a;
+                int x = (int)(pos.X / 16f);
+                int y = (int)(pos.Y / 16f);
+                if (x < 5 || x >= Main.maxTilesX - 5 || y < 5 || y >= Main.maxTilesY - 5)
+                    return false;
+                Tile tile = Main.tile[x, y];
+                if (tile == null || !tile.HasTile) return false;
+                if (WorldGen.SolidOrSlopedTile(x, y)) return true;
+                int liquido = tile.LiquidAmount;
+                return liquido > 0 && (int)pos.Y % 16 > 16 * (255 - liquido) / 255;
             }
-            return rots;
-        }
 
-        // ------------------------------------------------------------------
-        //  LA OLA (WaveTransition + StripColors/StripWidth de vanilla)
-        // ------------------------------------------------------------------
+            // ------------------------------------------------------------------
+            //  LAS ROTACIONES (CalcRotations + SmoothRotations de vanilla)
+            // ------------------------------------------------------------------
 
-        /// <summary>La transición que viaja: un smoothstep cuyo borde corre con la ola.</summary>
-        private static float OlaTransicion(float p, float w, float longitud, float desde, float hasta)
-            => Remap(p, MathHelper.Lerp(-longitud, 1f, w), MathHelper.Lerp(0f, 1f + longitud, w), hasta, desde);
-
-        /// <summary>
-        /// EL COLOR de un punto del canal (StripColors de vanilla): el frente
-        /// de energizado (cIn) multiplicado por el frente de retirada (cOut)
-        /// — el rayo NACE del origen, ARDE entero y se APAGA desde el origen.
-        /// </summary>
-        public static float OlaColor(float p, float progreso, RangoF rango, AnimRayo anim)
-        {
-            float pLocal = rango.Lerp(p);
-            float wIn = Remap(progreso, 0f, anim.OlaEntrada, 0f, 1f);
-            float cIn = OlaTransicion(pLocal, wIn, anim.OlaLongitud, 0f, 1f);
-            float wOut = Remap(progreso, 1f - anim.OlaSalida, 1f, 0f, 1f);
-            float cOut = OlaTransicion(pLocal, wOut, anim.OlaLongitud, 1f, 0f);
-            return MathHelper.Clamp(cIn * cOut, 0f, 1f);
-        }
-
-        /// <summary>
-        /// EL ANCHO de un punto del canal (StripWidth de vanilla): taper del
-        /// 50% hacia el impacto × taper del 50% en la segunda mitad de la
-        /// vida × la horquilla muriendo en punta.
-        /// </summary>
-        public static float OlaAncho(float p, float progreso, RangoF rango, float ancho, bool esTronco)
-        {
-            float pLocal = rango.Lerp(p);
-            float w = ancho * Remap(pLocal, 0.5f, 1f, 1f, 0.5f) *
-                      Remap(progreso, 0.5f, 1f, 1f, 0.5f);
-            if (rango.Max < 1f)
-                w *= Remap(rango.Max - pLocal, 0.1f, 0f, 1f, esTronco ? 0.5f : 0f);
-            return w;
-        }
-
-        // ------------------------------------------------------------------
-        //  EL TINTE ADITIVO (el de la casa: (RGB·√f, A·√f) — lineal en el
-        //  lote aditivo, compositing premult correcto en cualquier lote alfa)
-        // ------------------------------------------------------------------
-        internal static Color Tinte(Color c, float f)
-        {
-            f = MathHelper.Clamp(f, 0f, 1f);
-            float s = (float)Math.Sqrt(f);
-            return new Color(
-                (byte)(int)(c.R * s), (byte)(int)(c.G * s), (byte)(int)(c.B * s),
-                (byte)(int)(255f * s));
-        }
-
-        // ------------------------------------------------------------------
-        //  EL PINCEL — 100% CÓDIGO DE VERDAD: EL PIXEL 1×1 DEL MOTOR
-        // ------------------------------------------------------------------
-        //
-        //  v6.50.22 de la casa ya había desterrado las bandas PNG del
-        //  StormLib con LA PILA (la receta del LightningArc 466 de vanilla:
-        //  pasadas SÓLIDAS apiladas cuya SUMA es el degradado transversal).
-        //  RayoLib usa EL MISMO pincel — el pixel del motor (VFXCore.Pixel)
-        //  con la MISMA receta pública (StormLib.PilaW/PilaF): cero textura,
-        //  cero sprite, NI SIQUIERA horneada por código — el rayo de vanilla
-        //  ES geometría pura y así se pinta aquí. La VENA blanca (núcleo)
-        //  con su suelo de 1.5 px arde SIEMPRE.
-        // ------------------------------------------------------------------
-
-        /// <summary>El pincel del rayo: el pixel 1×1 del motor (nulo si la casa aún no lo tiene).</summary>
-        private static Texture2D Pixel => VFXCore.Pixel;
-
-        // ------------------------------------------------------------------
-        //  EL RENDER — el canal como cinta de quads con la OLA de vanilla
-        // ------------------------------------------------------------------
-
-        /// <summary>
-        /// DIBUJA un rayo del árbol (DENTRO del lote de primitivas de
-        /// RayoStrip — ver RayoSistema.PostDrawTiles). v6.50.25 — LA TIRA
-        /// DE PRIMITIVAS: la geometría CONTINUA de trapecios que COMPARTEN
-        /// vértices (cero juntas, cero solapes — la línea LISA que el
-        /// SpriteBatch de rectángulos no podía dar) con el ANCHO y el COLOR
-        /// gobernados por la OLA de vanilla EN LOS VÉRTICES — el frente que
-        /// energiza, la retirada que apaga, la horquilla que muere en punta.
-        /// SIN textura NI horneada NI sprite: solo vértices y color.
-        /// </summary>
-        public static void Dibujar(SpriteBatch batch, RayoBolt bolt, Color color, Color nucleo,
-            float ancho, float progreso, float intensidad, AnimRayo anim)
-        {
-            try
+            /// <summary>El suavizado doble de vanilla: promedio de vecinos ×2 pasadas.</summary>
+            public static float[] CalcRotaciones(Vector2[] puntos)
             {
-                if (bolt?.Puntos == null || bolt.Puntos.Length < 2) return;
-
-                // EL ALFA GLOBAL del canal (el uOpacity del drawer de
-                // vanilla: gana de OpacidadInicial a 1 en [FundidoInicio,
-                // FundidoMedio], cae a OpacidadFinal en [FundidoMedio,
-                // FundidoFin]).
-                float alfaGlobal = Remap(progreso, anim.FundidoInicio, anim.FundidoMedio,
-                        anim.OpacidadInicial, 1f) *
-                    Remap(progreso, anim.FundidoMedio, anim.FundidoFin, 1f, anim.OpacidadFinal);
-                // las horquillas decaen por profundidad (0.8^k): vanilla usa
-                // 0.5·0.8^(k−1) de saturación, pero el mock+VLM de la casa
-                // midió que a 0.5 la horquilla NO SE LEE (≈+40 RGB sobre el
-                // fondo en el lienzo de verificación — "no distinct forks",
-                // el propio VLM): 0.72 conserva el decaimiento geométrico
-                // y hace la silueta clásica VISIBLE (calibración documentada).
-                if (!bolt.EsTronco)
-                    alfaGlobal *= 0.72f * (float)Math.Pow(0.8, Math.Max(0, bolt.Profundidad - 1)) *
-                                  MathHelper.Clamp(intensidad, 0f, 1.5f);
-                if (alfaGlobal <= 0.01f) return;
-
-                int n = bolt.Puntos.Length;
-                Vector2 pantalla = Main.screenPosition;
-
-                // === LA OLA POR NODO (los atributos del vértice de vanilla):
-                //     el brillo (OlaColor) y el ancho (OlaAncho) de CADA
-                //     vértice del canal — la tira los interpola LINEALMENTE
-                //     de nodo a nodo (lo que la pila de rectángulos tenía
-                //     que aproximar por tramos con sus solapes de junta). ===
-                var pts = new Vector2[n];
-                var alfaNodo = new float[n];
-                var anchoNodo = new float[n];
-                float anchoSeguro = Math.Max(ancho, 0.05f);
-                for (int i = 0; i < n; i++)
+                if (puntos == null || puntos.Length < 2) return new float[puntos?.Length ?? 0];
+                var rots = new float[puntos.Length];
+                rots[0] = (puntos[0] - puntos[1]).ToRotation();
+                float prev = rots[0];
+                for (int i = 1; i < rots.Length - 1; i++)
                 {
-                    pts[i] = bolt.Puntos[i] - pantalla;
-                    float t = i / (float)(n - 1);
-                    alfaNodo[i] = OlaColor(t, progreso, bolt.Rango, anim);
-                    anchoNodo[i] = Math.Max(0f,
-                        OlaAncho(t, progreso, bolt.Rango, anchoSeguro, bolt.EsTronco)) / anchoSeguro;
+                    float actual = (puntos[i] - puntos[i + 1]).ToRotation();
+                    rots[i] = prev + MathHelper.WrapAngle(actual - prev) / 2f;
+                    prev = actual;
                 }
-
-                // LA TIRA: taper FLAT (la OLA es la única curva de ancho),
-                // sin crackle (la OLA gobierna el brillo). v6.50.26 — SIN
-                // Chaikin: el raymarch de vanilla YA trae su multi-escala
-                // angular (8 px por paso + 4-5 capas) y el suavizado encima
-                // REDONDEABA los kinks (el reporte: «demasiado redondeado
-                // cuando la línea se curva» — los rayos de verdad quiebran
-                // AGUDO, stepped leaders).
-                RayoStrip.FilamentoEnLote(pts, anchoSeguro, color, nucleo, alfaGlobal,
-                    StormTaper.Flat, 0, 0, suavizar: false, crackle: false,
-                    alphaPorNodo: alfaNodo, anchoPorNodo: anchoNodo);
+                rots[rots.Length - 1] = prev;
+                // la segunda pasada (la curvatura de verdad).
+                float antes = rots[0];
+                for (int i = 1; i < rots.Length - 1; i++)
+                {
+                    float a = rots[i], b = rots[i + 1];
+                    rots[i] = a + (MathHelper.WrapAngle(antes - a) + MathHelper.WrapAngle(b - a)) / 2f;
+                    antes = a;
+                }
+                return rots;
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoLib", exRegistro); }
-        }
 
-        /// <summary>El ángulo entre dos rumbos (0..π).</summary>
-        private static float Angulo(float r0, float r1)
-            => Math.Abs(MathHelper.WrapAngle(r1 - r0));
+            // ------------------------------------------------------------------
+            //  LA OLA (WaveTransition + StripColors/StripWidth de vanilla)
+            // ------------------------------------------------------------------
 
-        /// <summary>La extensión de junta de la casa (e = w/2·tan(δ/2), suelo 1.2 px).</summary>
-        private static float Junta(float w, float giro)
-            => MathHelper.Clamp(w * 0.5f * (float)Math.Tan(giro * 0.5f) + 1.2f, 1.2f, w * 0.5f + 1.2f);
+            /// <summary>La transición que viaja: un smoothstep cuyo borde corre con la ola.</summary>
+            private static float OlaTransicion(float p, float w, float longitud, float desde, float hasta)
+                => Remap(p, MathHelper.Lerp(-longitud, 1f, w), MathHelper.Lerp(0f, 1f + longitud, w), hasta, desde);
 
-        /// <summary>Quad centrado rotado (tamaño en px de pantalla, tamaño de textura 8×64).</summary>
-        private static void Quad(SpriteBatch batch, Texture2D tex, Vector2 pos,
-            Vector2 tam, float rot, Color tinte)
-        {
-            if (tinte.A == 0 || tam.X < 0.05f || tam.Y < 0.05f) return;
-            batch.Draw(tex, pos, null, tinte, rot,
-                new Vector2(tex.Width, tex.Height) * 0.5f,
-                tam / new Vector2(tex.Width, tex.Height),
-                SpriteEffects.None, 0f);
+            /// <summary>
+            /// EL COLOR de un punto del canal (StripColors de vanilla): el frente
+            /// de energizado (cIn) multiplicado por el frente de retirada (cOut)
+            /// — el rayo NACE del origen, ARDE entero y se APAGA desde el origen.
+            /// </summary>
+            public static float OlaColor(float p, float progreso, RangoFlotante rango, AnimRayo anim)
+            {
+                float pLocal = rango.Lerp(p);
+                float wIn = Remap(progreso, 0f, anim.OlaEntrada, 0f, 1f);
+                float cIn = OlaTransicion(pLocal, wIn, anim.OlaLongitud, 0f, 1f);
+                float wOut = Remap(progreso, 1f - anim.OlaSalida, 1f, 0f, 1f);
+                float cOut = OlaTransicion(pLocal, wOut, anim.OlaLongitud, 1f, 0f);
+                return MathHelper.Clamp(cIn * cOut, 0f, 1f);
+            }
+
+            /// <summary>
+            /// EL ANCHO de un punto del canal (StripWidth de vanilla): taper del
+            /// 50% hacia el impacto × taper del 50% en la segunda mitad de la
+            /// vida × la horquilla muriendo en punta.
+            /// </summary>
+            public static float OlaAncho(float p, float progreso, RangoFlotante rango, float ancho, bool esTronco)
+            {
+                float pLocal = rango.Lerp(p);
+                float w = ancho * Remap(pLocal, 0.5f, 1f, 1f, 0.5f) *
+                          Remap(progreso, 0.5f, 1f, 1f, 0.5f);
+                if (rango.Max < 1f)
+                    w *= Remap(rango.Max - pLocal, 0.1f, 0f, 1f, esTronco ? 0.5f : 0f);
+                return w;
+            }
+
+            // ------------------------------------------------------------------
+            //  EL TINTE ADITIVO (el de la casa: (RGB·√f, A·√f) — lineal en el
+            //  lote aditivo, compositing premult correcto en cualquier lote alfa)
+            // ------------------------------------------------------------------
+            internal static Color Tinte(Color c, float f)
+            {
+                f = MathHelper.Clamp(f, 0f, 1f);
+                float s = (float)Math.Sqrt(f);
+                return new Color(
+                    (byte)(int)(c.R * s), (byte)(int)(c.G * s), (byte)(int)(c.B * s),
+                    (byte)(int)(255f * s));
+            }
+
+            // ------------------------------------------------------------------
+            //  EL PINCEL — 100% CÓDIGO DE VERDAD: EL PIXEL 1×1 DEL MOTOR
+            // ------------------------------------------------------------------
+            //
+            //  v6.50.22 de la casa ya había desterrado las bandas PNG del
+            //  StormLib con LA PILA (la receta del LightningArc 466 de vanilla:
+            //  pasadas SÓLIDAS apiladas cuya SUMA es el degradado transversal).
+            //  Efectos.Rayos usa EL MISMO pincel — el pixel del motor (VFXCore.Pixel)
+            //  con la MISMA receta pública (StormLib.PilaW/PilaF): cero textura,
+            //  cero sprite, NI SIQUIERA horneada por código — el rayo de vanilla
+            //  ES geometría pura y así se pinta aquí. La VENA blanca (núcleo)
+            //  con su suelo de 1.5 px arde SIEMPRE.
+            // ------------------------------------------------------------------
+
+            /// <summary>El pincel del rayo: el pixel 1×1 del motor (nulo si la casa aún no lo tiene).</summary>
+            private static Texture2D Pixel => VFXCore.Pixel;
+
+            // ------------------------------------------------------------------
+            //  EL RENDER — el canal como cinta de quads con la OLA de vanilla
+            // ------------------------------------------------------------------
+
+            /// <summary>
+            /// DIBUJA un rayo del árbol (DENTRO del lote de primitivas de
+            /// Efectos.Cintas — ver SistemaDeRayos.PostDrawTiles). v6.50.25 — LA TIRA
+            /// DE PRIMITIVAS: la geometría CONTINUA de trapecios que COMPARTEN
+            /// vértices (cero juntas, cero solapes — la línea LISA que el
+            /// SpriteBatch de rectángulos no podía dar) con el ANCHO y el COLOR
+            /// gobernados por la OLA de vanilla EN LOS VÉRTICES — el frente que
+            /// energiza, la retirada que apaga, la horquilla que muere en punta.
+            /// SIN textura NI horneada NI sprite: solo vértices y color.
+            /// </summary>
+            public static void Dibujar(SpriteBatch batch, RayoGenerado bolt, Color color, Color nucleo,
+                float ancho, float progreso, float intensidad, AnimRayo anim)
+            {
+                try
+                {
+                    if (bolt?.Puntos == null || bolt.Puntos.Length < 2) return;
+
+                    // EL ALFA GLOBAL del canal (el uOpacity del drawer de
+                    // vanilla: gana de OpacidadInicial a 1 en [FundidoInicio,
+                    // FundidoMedio], cae a OpacidadFinal en [FundidoMedio,
+                    // FundidoFin]).
+                    float alfaGlobal = Remap(progreso, anim.FundidoInicio, anim.FundidoMedio,
+                            anim.OpacidadInicial, 1f) *
+                        Remap(progreso, anim.FundidoMedio, anim.FundidoFin, 1f, anim.OpacidadFinal);
+                    // las horquillas decaen por profundidad (0.8^k): vanilla usa
+                    // 0.5·0.8^(k−1) de saturación, pero el mock+VLM de la casa
+                    // midió que a 0.5 la horquilla NO SE LEE (≈+40 RGB sobre el
+                    // fondo en el lienzo de verificación — "no distinct forks",
+                    // el propio VLM): 0.72 conserva el decaimiento geométrico
+                    // y hace la silueta clásica VISIBLE (calibración documentada).
+                    if (!bolt.EsTronco)
+                        alfaGlobal *= 0.72f * (float)Math.Pow(0.8, Math.Max(0, bolt.Profundidad - 1)) *
+                                      MathHelper.Clamp(intensidad, 0f, 1.5f);
+                    if (alfaGlobal <= 0.01f) return;
+
+                    int n = bolt.Puntos.Length;
+                    Vector2 pantalla = Main.screenPosition;
+
+                    // === LA OLA POR NODO (los atributos del vértice de vanilla):
+                    //     el brillo (OlaColor) y el ancho (OlaAncho) de CADA
+                    //     vértice del canal — la tira los interpola LINEALMENTE
+                    //     de nodo a nodo (lo que la pila de rectángulos tenía
+                    //     que aproximar por tramos con sus solapes de junta). ===
+                    var pts = new Vector2[n];
+                    var alfaNodo = new float[n];
+                    var anchoNodo = new float[n];
+                    float anchoSeguro = Math.Max(ancho, 0.05f);
+                    for (int i = 0; i < n; i++)
+                    {
+                        pts[i] = bolt.Puntos[i] - pantalla;
+                        float t = i / (float)(n - 1);
+                        alfaNodo[i] = OlaColor(t, progreso, bolt.Rango, anim);
+                        anchoNodo[i] = Math.Max(0f,
+                            OlaAncho(t, progreso, bolt.Rango, anchoSeguro, bolt.EsTronco)) / anchoSeguro;
+                    }
+
+                    // LA TIRA: taper FLAT (la OLA es la única curva de ancho),
+                    // sin crackle (la OLA gobierna el brillo). v6.50.26 — SIN
+                    // Chaikin: el raymarch de vanilla YA trae su multi-escala
+                    // angular (8 px por paso + 4-5 capas) y el suavizado encima
+                    // REDONDEABA los kinks (el reporte: «demasiado redondeado
+                    // cuando la línea se curva» — los rayos de verdad quiebran
+                    // AGUDO, stepped leaders).
+                    Efectos.Cintas.FilamentoEnLote(pts, anchoSeguro, color, nucleo, alfaGlobal,
+                        StormTaper.Flat, 0, 0, suavizar: false, crackle: false,
+                        alphaPorNodo: alfaNodo, anchoPorNodo: anchoNodo);
+                }
+                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Rayos", exRegistro); }
+            }
+
+            /// <summary>El ángulo entre dos rumbos (0..π).</summary>
+            private static float Angulo(float r0, float r1)
+                => Math.Abs(MathHelper.WrapAngle(r1 - r0));
+
+            /// <summary>La extensión de junta de la casa (e = w/2·tan(δ/2), suelo 1.2 px).</summary>
+            private static float Junta(float w, float giro)
+                => MathHelper.Clamp(w * 0.5f * (float)Math.Tan(giro * 0.5f) + 1.2f, 1.2f, w * 0.5f + 1.2f);
+
+            /// <summary>Quad centrado rotado (tamaño en px de pantalla, tamaño de textura 8×64).</summary>
+            private static void Quad(SpriteBatch batch, Texture2D tex, Vector2 pos,
+                Vector2 tam, float rot, Color tinte)
+            {
+                if (tinte.A == 0 || tam.X < 0.05f || tam.Y < 0.05f) return;
+                batch.Draw(tex, pos, null, tinte, rot,
+                    new Vector2(tex.Width, tex.Height) * 0.5f,
+                    tam / new Vector2(tex.Width, tex.Height),
+                    SpriteEffects.None, 0f);
+            }
         }
     }
 
     // ======================================================================
-    //  RayoSistema — EL POZO DE RAYOS ACTIVOS (el ParticlePool de vanilla,
+    //  SistemaDeRayos — EL POZO DE RAYOS ACTIVOS (el ParticlePool de vanilla,
     //  en la casa: Update con luz, Draw en PostDrawTiles encima de todo)
     // ======================================================================
 
@@ -666,7 +670,7 @@ namespace AethonMod.Content.VFX
     internal struct RayoActivo
     {
         public bool Vivo;
-        public List<RayoBolt> Arbol;      // tronco + horquillas
+        public List<RayoGenerado> Arbol;      // tronco + horquillas
         public Color Color;
         public Color Nucleo;
         public float Ancho;
@@ -679,7 +683,7 @@ namespace AethonMod.Content.VFX
         public Vector2 OrigenAncla;       // la mano en el nacimiento (la elasticidad)
 
         // --- v6.50.24 — LA FIRMA VENA TRUENO (el rastro de trueno de la referencia) ---
-        public RayoParams Params;         // para la RECADA (re-germinar el zigzag)
+        public ParametrosDeRayo Params;         // para la RECADA (re-germinar el zigzag)
         public Vector2 Blanco;            // el blanco de cada re-germinación
         public Vector2 Direccion;         // la dirección (Vector2.Zero = sin)
         public bool TieneDireccion;
@@ -696,7 +700,7 @@ namespace AethonMod.Content.VFX
     /// los tiles (encima de NPCs y proyectiles — como el pase
     /// World_OverPlayers de vanilla).
     /// </summary>
-    public class RayoSistema : ModSystem
+    public class SistemaDeRayos : ModSystem
     {
         private const int Capacidad = 24;
         private static readonly RayoActivo[] _pozo = new RayoActivo[Capacidad];
@@ -714,7 +718,7 @@ namespace AethonMod.Content.VFX
         /// por sus propios proyectiles; esto es el CINE). Devuelve false si
         /// el pozo está a tope (el más viejo no-prioritario cede).
         /// </summary>
-        public static bool Lanzar(RayoParams p, uint semilla, Vector2 blanco, Vector2? direccion,
+        public static bool Lanzar(ParametrosDeRayo p, uint semilla, Vector2 blanco, Vector2? direccion,
             Color color, Color nucleo, float ancho, int vidaTicks, AnimRayo anim,
             bool luzEstable = true, int jugadorAncla = -1)
             => Lanzar(p, semilla, blanco, direccion, color, nucleo, ancho, vidaTicks, anim,
@@ -730,7 +734,7 @@ namespace AethonMod.Content.VFX
         /// (<paramref name="aperturaColapso"/>: el sobre del meandro se
         /// ensancha hasta ×3.5 en el colapso, la muerte del rayo caído).
         /// </summary>
-        public static bool Lanzar(RayoParams p, uint semilla, Vector2 blanco, Vector2? direccion,
+        public static bool Lanzar(ParametrosDeRayo p, uint semilla, Vector2 blanco, Vector2? direccion,
             Color color, Color nucleo, float ancho, int vidaTicks, AnimRayo anim,
             bool luzEstable, int jugadorAncla,
             int recada, bool parpadeo, float anchoFin, bool aperturaColapso)
@@ -738,8 +742,8 @@ namespace AethonMod.Content.VFX
             if (Main.netMode == NetmodeID.Server || Main.dedServ) return false;
             try
             {
-                var arbol = new List<RayoBolt>();
-                RayoLib.Generar(p, arbol, semilla, blanco, direccion);
+                var arbol = new List<RayoGenerado>();
+                Efectos.Rayos.Generar(p, arbol, semilla, blanco, direccion);
 
                 int slot = -1;
                 int masViejo = -1; int edadMax = -1;
@@ -802,13 +806,13 @@ namespace AethonMod.Content.VFX
                 if (r.AperturaColapso && p > 0.58f)
                     spread += 2.5f * ((p - 0.58f) / 0.42f);   // ×1→×3.5 en la agonía
                 r.Params.FactorDesvio = r.DesvioBase * spread;
-                var arbol = new List<RayoBolt>();
-                RayoLib.Generar(r.Params, arbol,
+                var arbol = new List<RayoGenerado>();
+                Efectos.Rayos.Generar(r.Params, arbol,
                     (uint)Main.rand.Next(1, int.MaxValue),
                     r.Blanco, r.TieneDireccion ? (Vector2?)r.Direccion : null);
                 if (arbol.Count > 0) r.Arbol = arbol;
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoLib", exRegistro); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Rayos", exRegistro); }
         }
 
         public override void PostUpdateWorld()
@@ -839,9 +843,9 @@ namespace AethonMod.Content.VFX
                 if (r.LuzEstable && r.Arbol != null && r.Arbol.Count > 0)
                 {
                     float p = r.Edad / (float)r.VidaTotal;
-                    float k = RayoLib.Remap(p, 0f, 0.3f, 0f, 1f) * RayoLib.Remap(p, 0.7f, 1f, 1f, 0f);
+                    float k = Efectos.Rayos.Remap(p, 0f, 0.3f, 0f, 1f) * Efectos.Rayos.Remap(p, 0.7f, 1f, 1f, 0f);
                     Vector3 c = r.Color.ToVector3() * k;
-                    RayoBolt tronco = null;
+                    RayoGenerado tronco = null;
                     foreach (var b in r.Arbol) if (b.EsTronco) { tronco = b; break; }
                     if (tronco?.Puntos != null)
                     {
@@ -869,9 +873,9 @@ namespace AethonMod.Content.VFX
             {
                 // v6.50.25 — UN SOLO LOTE DE PRIMITIVAS para TODOS los canales
                 // vivos (un solo baile End→primitivas→Begin por frame: la
-                // tira de vértices de RayoStrip vuelca los 24 canales del
+                // tira de vértices de Efectos.Cintas vuelca los 24 canales del
                 // pozo en UN solo pase del dispositivo — la línea LISA).
-                RayoStrip.AbrirLote();
+                Efectos.Cintas.AbrirLote();
                 try
                 {
 
@@ -919,11 +923,11 @@ namespace AethonMod.Content.VFX
                         }
                     }
 
-                    foreach (RayoBolt bolt in r.Arbol)
+                    foreach (RayoGenerado bolt in r.Arbol)
                     {
                         // ¿la ancla tira de ESTE canal? (solo el tronco nace
                         // en la mano; las horquillas nacen del canal).
-                        RayoBolt dibujar = bolt;
+                        RayoGenerado dibujar = bolt;
                         if (deltaAncla != Vector2.Zero && bolt.EsTronco && bolt.Puntos != null &&
                             bolt.Puntos.Length > 1)
                         {
@@ -937,7 +941,7 @@ namespace AethonMod.Content.VFX
                                 peso *= peso;                       // cuártica
                                 pts[k] = bolt.Puntos[k] + deltaAncla * peso;
                             }
-                            dibujar = new RayoBolt
+                            dibujar = new RayoGenerado
                             {
                                 Puntos = pts,
                                 Rotaciones = null,                  // recalcula (curvatura nueva)
@@ -946,15 +950,15 @@ namespace AethonMod.Content.VFX
                                 ChocoTile = bolt.ChocoTile,
                             };
                         }
-                        RayoLib.Dibujar(Main.spriteBatch, dibujar, r.Color, r.Nucleo,
+                        Efectos.Rayos.Dibujar(Main.spriteBatch, dibujar, r.Color, r.Nucleo,
                             ancho, progreso, r.Intensidad, r.Anim);
                     }
                 }
 
                 }
-                finally { RayoStrip.CerrarLote(); }
+                finally { Efectos.Cintas.CerrarLote(); }
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoLib", exRegistro); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Rayos", exRegistro); }
             finally
             {
                 VFXCore.CerrarLoteSiAbierto();

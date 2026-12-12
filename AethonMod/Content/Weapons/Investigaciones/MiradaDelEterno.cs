@@ -31,7 +31,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //      números no son de nadie — son el efecto que el usuario manda
     //      mantener («todas las armas o efectos se mantengan iguales»).
     //    · El CÓDIGO es TODO nuestra letra: la geometría y la evaluación
-    //      viven ahora en HazLib (la librería de haces de la casa) y las
+    //      viven ahora en Efectos.Haces (la librería de haces de la casa) y las
     //      leyes propias del arma (la espina, el velo, el ruido) están
     //      reescritas de cero abajo — sin un solo símbolo del port.
     //
@@ -50,7 +50,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //       actualizaciones, extraUpdates 1) desinflándose en los
     //       últimos 8 frames.
     //
-    //  EL RENDER (todo sobre HazLib, la letra: «deberías crear una
+    //  EL RENDER (todo sobre Efectos.Haces, la letra: «deberías crear una
     //  librería sobre los hazes… y así ya no tendremos más picos
     //  molestos»): dos capas de PAR (boca→punta) por UN draw call —
     //    · EL VELO (×1.9 de ancho, 44 nodos, FilasVelo): el halo de
@@ -265,7 +265,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
     // ======================================================================
     //  MiradaRayoProj — EL RAYO (~1,9 s): la ráfaga de 5.600 px que barre
     //  tras el ratón. El render es TODO de la casa: el eje y el filo de
-    //  borde los pone HazLib; las leyes propias (la espina y el velo)
+    //  borde los pone Efectos.Haces; las leyes propias (la espina y el velo)
     //  viven abajo como métodos estáticos — SIN PICOS por FÓRMULA.
     // ======================================================================
     public class MiradaRayoProj : ModProjectile
@@ -320,18 +320,18 @@ namespace AethonMod.Content.Weapons.Investigaciones
         }
 
         // ================================================================
-        //  LAS LEYES CACHEADAS — los delegados de HazLib
+        //  LAS LEYES CACHEADAS — los delegados de Efectos.Haces
         // ================================================================
 
         // v6.95 — INTERNAL: el ataque hostil del jefe (LA MIRADA DEL
         // DIOS) reutiliza estas leyes cacheadas — el MISMO aspecto del
         // arma de la casa, sin duplicar una coma.
-        internal static readonly HazLib.LeyAncho LeySemianchoCuerpo = SemianchoCuerpo;
-        internal static readonly HazLib.LeyAncho LeySemianchoVelo = SemianchoVelo;
-        internal static readonly HazLib.LeyNodo LeyTinteCuerpo = TinteCuerpo;
-        internal static readonly HazLib.LeyNodo LeyTinteVelo = TinteVelo;
-        internal static readonly HazLib.LeyVertice LeyVerticeCuerpo = VerticeCuerpo;
-        internal static readonly HazLib.LeyVertice LeyVerticeVelo = VerticeVelo;
+        internal static readonly Efectos.Haces.LeyAncho LeySemianchoCuerpo = SemianchoCuerpo;
+        internal static readonly Efectos.Haces.LeyAncho LeySemianchoVelo = SemianchoVelo;
+        internal static readonly Efectos.Haces.LeyNodo LeyTinteCuerpo = TinteCuerpo;
+        internal static readonly Efectos.Haces.LeyNodo LeyTinteVelo = TinteVelo;
+        internal static readonly Efectos.Haces.LeyVertice LeyVerticeCuerpo = VerticeCuerpo;
+        internal static readonly Efectos.Haces.LeyVertice LeyVerticeVelo = VerticeVelo;
 
         public override string Texture => "AethonMod/Content/Effects/FlareEstrella4Puntas";
 
@@ -496,7 +496,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
              * (Rampa(0.02f, 0.05f, p) * Rampa(0.95f, 0.81f, p)) * 0.34f;
 
         /// <summary>EL VÉRTICE de la espina — el INTERIOR del haz (el
-        /// borde lo pone HazLib): el ruido diagonal cizarrado
+        /// borde lo pone Efectos.Haces): el ruido diagonal cizarrado
         /// (frac(coords·2 + (0, x·5) − 3t)), el umbral suave (el 40 %
         /// oscuro no se pinta), el núcleo blanco (1/d), el fogonazo
         /// DE TINTA AZUL-NOCHE del arranque y el recolor dorado del
@@ -539,7 +539,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
 
         /// <summary>EL VÉRTICE del velo — la CÚPULA: pow(4y(1−y), 3)·3.5.
         /// En y=0/1 la potencia de 0 es 0 EXACTO: el halo nace y muere
-        /// en el borde sin encender nada (el filo de HazLib encima es
+        /// en el borde sin encender nada (el filo de Efectos.Haces encima es
         /// invisible — la cúpula ya es ~0 donde actúa).</summary>
         private static Color VerticeVelo(float x, float y, Color tinte)
         {
@@ -578,7 +578,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
         private static float Frac(float x) => x - MathF.Floor(x);
 
         // ================================================================
-        //  EL RENDER — dos capas de PAR sobre HazLib, UN draw call
+        //  EL RENDER — dos capas de PAR sobre Efectos.Haces, UN draw call
         // ================================================================
 
         public override bool PreDraw(ref Color lightColor)
@@ -598,20 +598,20 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 Vector2 punta = raiz + dir * Largo;
                 Vector2 boca = raiz - dir * 10f;
 
-                HazLib.Abrir();
+                Efectos.Haces.Abrir();
                 try
                 {
                     // CAPA 1 — EL VELO (primero, debajo): ×1.9 de ancho,
                     // 44 nodos, la cúpula — el halo que envuelve la espina.
-                    HazLib.PrepararPar(boca, punta, LeySemianchoVelo, 0f, 44);
-                    HazLib.Dibujar(LeyTinteVelo, LeyVerticeVelo, HazLib.FilasVelo);
+                    Efectos.Haces.PrepararPar(boca, punta, LeySemianchoVelo, 0f, 44);
+                    Efectos.Haces.Dibujar(LeyTinteVelo, LeyVerticeVelo, Efectos.Haces.FilasVelo);
 
                     // CAPA 2 — EL CUERPO (después, encima): el ancho de
                     // ley, 72 nodos, el ruido diagonal — la espina rosa.
-                    HazLib.PrepararPar(boca, punta, LeySemianchoCuerpo, 0f, 72);
-                    HazLib.Dibujar(LeyTinteCuerpo, LeyVerticeCuerpo, HazLib.FilasNucleo);
+                    Efectos.Haces.PrepararPar(boca, punta, LeySemianchoCuerpo, 0f, 72);
+                    Efectos.Haces.Dibujar(LeyTinteCuerpo, LeyVerticeCuerpo, Efectos.Haces.FilasNucleo);
                 }
-                finally { HazLib.Cerrar(); }
+                finally { Efectos.Haces.Cerrar(); }
 
                 // === EL MUZZLE: tres flares + dos glows con el LATIDO del
                 //     factor mágico (Cos01(t·85)) — el fogonazo FUCSIA del

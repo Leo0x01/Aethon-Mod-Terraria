@@ -1134,7 +1134,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 // v6.190 — EL NACIMIENTO POR IMPLOSIÓN: en los primeros
                 // NacimientoTicks ticks, 6 trazos cortos caen hacia el centro
                 // desde fuera (2,6 R) con ease-in vida² — LA RECETA DE LA CASA
-                // (HazConcentradoLib.SolesRunicosCarga). El sol NACE contrayéndose.
+                // (Efectos.Soles.SolesRunicosCarga). El sol NACE contrayéndose.
                 if (Projectile.localAI[0] < NacimientoTicks)
                 {
                     float prog = Projectile.localAI[0] / (float)NacimientoTicks;   // 0→1

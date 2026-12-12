@@ -176,11 +176,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
                 }
             }
 
-            // === LA ESTELA (EstelaLib — el ring-buffer por identidad) ===
+            // === LA ESTELA (Efectos.Estelas — el ring-buffer por identidad) ===
             if (_multicolor)
             {
-                EstelaLib.Track(Projectile.whoAmI, 24).Push(Projectile.Center);
-                if (_age % 120f == 0f) EstelaLib.PurgeTracks();
+                Efectos.Estelas.Track(Projectile.whoAmI, 24).Push(Projectile.Center);
+                if (_age % 120f == 0f) Efectos.Estelas.PurgeTracks();
             }
 
             // === LOS ARCOS QUE ATACAN (105+ — la letra: «sus arcos electricos
@@ -423,7 +423,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
             // pero SOLO si el nivel la tiene (el 0-29 se esfuma).
             if (!_dying && _explota) Detonate();
             // el rastro se purga
-            try { EstelaLib.ClearTracks(); }
+            try { Efectos.Estelas.ClearTracks(); }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("EstrellaGrimorio.Purga", exRegistro); }
         }
 
@@ -537,14 +537,14 @@ namespace AethonMod.Content.Projectiles.Grimorio
                             alpha: 0.22f - 0.05f * i, quality: 0.5f);
                     }
 
-                    // LA ESTELA DE RIBBON (EstelaLib — el camino real)
-                    Vector2[] camino = EstelaLib.Track(Projectile.whoAmI, 24).Points();
+                    // LA ESTELA DE RIBBON (Efectos.Estelas — el camino real)
+                    Vector2[] camino = Efectos.Estelas.Track(Projectile.whoAmI, 24).Points();
                     if (camino.Length > 2)
                     {
                         for (int i = 0; i < camino.Length; i++)
                             camino[i] -= Main.screenPosition;
-                        EstelaLib.Ribbon(Main.spriteBatch, camino, 15f,
-                            EstelaProfile.Comet, luz, 0.55f, seed + 7, time);
+                        Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 15f,
+                            PerfilDeEstela.Comet, luz, 0.55f, seed + 7, time);
                     }
                 }
 

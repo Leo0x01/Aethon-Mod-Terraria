@@ -192,7 +192,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     {
                         // v6.113 — EL MURO (la letra: «los 3 pilares no
                         // deben bajar deben ocupar toda la pantalla»): el
-                        // cuerpo lo dibuja HazLib en LA FASE 1.5 a lo largo
+                        // cuerpo lo dibuja Efectos.Haces en LA FASE 1.5 a lo largo
                         // de TODA la pantalla; aquí queda el CHARCO de la
                         // base con SU pulso por tiempo (telegrafo tenue ·
                         // erupción encendida · disolución apagándose).
@@ -236,7 +236,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                         // el cuerpo del pilar (anclado arriba, la punta baja).
                         // v6.104 — EL CUERPO YA NO SON QUADS PLANOS: lo
-                        //     dibuja HazLib en LA FASE 1.5 (TRES velos con
+                        //     dibuja Efectos.Haces en LA FASE 1.5 (TRES velos con
                         //     SU ruido — el manto dorado ancho, el cuerpo
                         //     blanco y el núcleo cegador); la geometría se
                         //     recalcula allá con las MISMAS leyes.
@@ -426,7 +426,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
                         // === (a) LOS RAYOS (el corazón de la imagen) —
                         //     v6.104 — YA NO SON QUADS PLANOS: cada rayo
-                        //     lo dibuja HazLib en LA FASE 1.5 (SU núcleo
+                        //     lo dibuja Efectos.Haces en LA FASE 1.5 (SU núcleo
                         //     blanco, SU halo CALIENTE y SU filo de borde
                         //     — los rayos HIERVEN como los del arma).
                         //     Aquí solo viven las puntas-estrella.
@@ -532,7 +532,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float giroV = _edad * 0.0125f + tandaV * 0.35f;
                         const float largoD = 860f;
                         // v6.104 — LOS RAYOS YA NO SON QUADS PLANOS: cada
-                        //     uno de los seis lo dibuja HazLib en LA FASE
+                        //     uno de los seis lo dibuja Efectos.Haces en LA FASE
                         //     1.5 (SU núcleo blanco, SU halo dorado y SU
                         //     filo — la rueda HIERVE). Aquí viven SOLO las
                         //     puntas-estrella y el cubo.
@@ -585,7 +585,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                             else
                             {
                                 // EL VUELO: v6.104 — el filo YA NO ES UN QUAD
-                                //     PLANO: lo dibuja HazLib en LA FASE 1.5
+                                //     PLANO: lo dibuja Efectos.Haces en LA FASE 1.5
                                 //     (el filo blanco + el halo con SU ruido).
                                 //     Aquí vive SOLO el corazón-estrella.
                                 VFXCore.Quad(Projectile.Center, BlancoCaliente * 0.9f,
@@ -791,7 +791,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 //  texturas planas, lisas o raras»): los CUERPOS largos
                 //  que eran glows estirados (la columna, el pilar, los
                 //  rayos de la danza, el filo de la lanza y los 44 rayos
-                //  del estallido) los dibuja ahora HazLib — la rejilla de
+                //  del estallido) los dibuja ahora Efectos.Haces — la rejilla de
                 //  quads con color por vértice, el grumo de ruido, el
                 //  núcleo caliente y EL FILO DE BORDE rgb=0 (los picos
                 //  matemáticamente imposibles): TODO hierve como los
@@ -804,7 +804,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 {
                     try
                     {
-                        HazLib.Abrir();
+                        Efectos.Haces.Abrir();
                         try
                         {
                             switch (Estilo)
@@ -831,11 +831,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                                             Main.screenPosition.Y + Main.screenHeight + 80f) - Main.screenPosition;
                                         _hazAlfa = aviso * vibra;
                                         _hazTinte = OroGrimorio;
-                                        HazLib.PrepararPar(arriba, abajo, 9f, 7f, 0f, 18);
-                                        HazLib.Dibujar(LeyTinteHazVelo, null, HazLib.FilasVelo);
+                                        Efectos.Haces.PrepararPar(arriba, abajo, 9f, 7f, 0f, 18);
+                                        Efectos.Haces.Dibujar(LeyTinteHazVelo, null, Efectos.Haces.FilasVelo);
                                         _hazTinte = BlancoCaliente;
-                                        HazLib.PrepararPar(arriba, abajo, 4f, 3f, 0f, 18);
-                                        HazLib.Dibujar(LeyTinteHazNucleo, null, HazLib.FilasNucleo);
+                                        Efectos.Haces.PrepararPar(arriba, abajo, 4f, 3f, 0f, 18);
+                                        Efectos.Haces.Dibujar(LeyTinteHazNucleo, null, Efectos.Haces.FilasNucleo);
                                     }
                                     else
                                     {
@@ -853,14 +853,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                                                 Main.screenPosition.Y + Main.screenHeight + 80f) - Main.screenPosition;
                                             _hazAlfa = alfaC;
                                             _hazTinte = OroGrimorio;
-                                            HazLib.PrepararPar(arriba, abajo, 98f * encoge, 80f * encoge, 0f, 18);
-                                            HazLib.Dibujar(LeyTinteHazVelo, null, HazLib.FilasVelo);
+                                            Efectos.Haces.PrepararPar(arriba, abajo, 98f * encoge, 80f * encoge, 0f, 18);
+                                            Efectos.Haces.Dibujar(LeyTinteHazVelo, null, Efectos.Haces.FilasVelo);
                                             _hazTinte = BlancoCaliente;
-                                            HazLib.PrepararPar(arriba, abajo, 44f * encoge, 32f * encoge, 0f, 18);
-                                            HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, HazLib.FilasNucleo);
+                                            Efectos.Haces.PrepararPar(arriba, abajo, 44f * encoge, 32f * encoge, 0f, 18);
+                                            Efectos.Haces.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, Efectos.Haces.FilasNucleo);
                                             _hazTinte = new Color(255, 253, 244);
-                                            HazLib.PrepararPar(arriba, abajo, 18f * encoge, 12f * encoge, 0f, 18);
-                                            HazLib.Dibujar(LeyTinteHazNucleo, null, HazLib.FilasNucleo);
+                                            Efectos.Haces.PrepararPar(arriba, abajo, 18f * encoge, 12f * encoge, 0f, 18);
+                                            Efectos.Haces.Dibujar(LeyTinteHazNucleo, null, Efectos.Haces.FilasNucleo);
                                         }
                                     }
                                     break;
@@ -883,14 +883,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                                             puntaP) - Main.screenPosition;
                                         _hazAlfa = disolverP;
                                         _hazTinte = OroGrimorio;
-                                        HazLib.PrepararPar(arriba, abajo, 95f, 80f, 0f, 14);
-                                        HazLib.Dibujar(LeyTinteHazVelo, null, HazLib.FilasVelo);
+                                        Efectos.Haces.PrepararPar(arriba, abajo, 95f, 80f, 0f, 14);
+                                        Efectos.Haces.Dibujar(LeyTinteHazVelo, null, Efectos.Haces.FilasVelo);
                                         _hazTinte = BlancoCaliente;
-                                        HazLib.PrepararPar(arriba, abajo, 40f, 32f, 0f, 16);
-                                        HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, HazLib.FilasNucleo);
+                                        Efectos.Haces.PrepararPar(arriba, abajo, 40f, 32f, 0f, 16);
+                                        Efectos.Haces.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, Efectos.Haces.FilasNucleo);
                                         _hazTinte = new Color(255, 253, 244);
-                                        HazLib.PrepararPar(arriba, abajo, 15f, 11f, 0f, 16);
-                                        HazLib.Dibujar(LeyTinteHazNucleo, null, HazLib.FilasNucleo);
+                                        Efectos.Haces.PrepararPar(arriba, abajo, 15f, 11f, 0f, 16);
+                                        Efectos.Haces.Dibujar(LeyTinteHazNucleo, null, Efectos.Haces.FilasNucleo);
                                     }
                                     break;
                                 }
@@ -919,11 +919,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                                             Vector2 aH = cH + dirH * 60f;
                                             Vector2 bH = cH + dirH * (60f + largoDH);
                                             _hazTinte = OroGrimorio;
-                                            HazLib.PrepararPar(aH, bH, 30f, 16f, 0f, 14);
-                                            HazLib.Dibujar(LeyTinteHazVelo, null, HazLib.FilasVelo);
+                                            Efectos.Haces.PrepararPar(aH, bH, 30f, 16f, 0f, 14);
+                                            Efectos.Haces.Dibujar(LeyTinteHazVelo, null, Efectos.Haces.FilasVelo);
                                             _hazTinte = BlancoCaliente;
-                                            HazLib.PrepararPar(aH, bH, 11f, 5f, 0f, 14);
-                                            HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, HazLib.FilasNucleo);
+                                            Efectos.Haces.PrepararPar(aH, bH, 11f, 5f, 0f, 14);
+                                            Efectos.Haces.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, Efectos.Haces.FilasNucleo);
                                         }
                                     }
                                     break;
@@ -942,11 +942,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                                             - Main.screenPosition;
                                         _hazAlfa = 0.95f;
                                         _hazTinte = OroGrimorio;
-                                        HazLib.PrepararPar(aL, bL, 26f, 14f, 0f, 10);
-                                        HazLib.Dibujar(LeyTinteHazVelo, null, HazLib.FilasVelo);
+                                        Efectos.Haces.PrepararPar(aL, bL, 26f, 14f, 0f, 10);
+                                        Efectos.Haces.Dibujar(LeyTinteHazVelo, null, Efectos.Haces.FilasVelo);
                                         _hazTinte = BlancoCaliente;
-                                        HazLib.PrepararPar(aL, bL, 10f, 4f, 0f, 10);
-                                        HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, HazLib.FilasNucleo);
+                                        Efectos.Haces.PrepararPar(aL, bL, 10f, 4f, 0f, 10);
+                                        Efectos.Haces.Dibujar(LeyTinteHazNucleo, LeyVerticeHazNucleo, Efectos.Haces.FilasNucleo);
                                     }
                                     break;
                                 }
@@ -981,8 +981,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                                         Vector2 dirR = angR.ToRotationVector2();
                                         Vector2 aR = cE2 + dirR * 46f;
                                         Vector2 bR = cE2 + dirR * (46f + largoR);
-                                        HazLib.PrepararPar(aR, bR, _hazAncho, _hazAncho * 0.5f, 0f, 12);
-                                        HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeRayoEstallido, HazLib.FilasNucleo);
+                                        Efectos.Haces.PrepararPar(aR, bR, _hazAncho, _hazAncho * 0.5f, 0f, 12);
+                                        Efectos.Haces.Dibujar(LeyTinteHazNucleo, LeyVerticeRayoEstallido, Efectos.Haces.FilasNucleo);
                                     }
                                     // ══ v6.210 — LA CRUZ ANAMÓRFICA HECHA
                                     //    RAYOS (la carta: «quitando esas
@@ -1009,8 +1009,8 @@ namespace AethonMod.Content.Projectiles.Jefes
                                             _hazAncho = 7f + 3f * (eje % 2);
                                             Vector2 aX = cE2 + dirX * 40f;
                                             Vector2 bX = cE2 + dirX * (40f + largoX);
-                                            HazLib.PrepararPar(aX, bX, _hazAncho, _hazAncho * 0.55f, 0f, 12);
-                                            HazLib.Dibujar(LeyTinteHazNucleo, LeyVerticeRayoEstallido, HazLib.FilasNucleo);
+                                            Efectos.Haces.PrepararPar(aX, bX, _hazAncho, _hazAncho * 0.55f, 0f, 12);
+                                            Efectos.Haces.Dibujar(LeyTinteHazNucleo, LeyVerticeRayoEstallido, Efectos.Haces.FilasNucleo);
                                         }
                                         for (int dX = 0; dX < 4; dX++)
                                         {
@@ -1026,10 +1026,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                                 }
                             }
                         }
-                        finally { HazLib.Cerrar(); }
+                        finally { Efectos.Haces.Cerrar(); }
                     }
                     catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtaqueJefeProjectile", exRegistro); }
-                    // (el Cerrar de HazLib deja SU lote aditivo abierto: se
+                    // (el Cerrar de Efectos.Haces deja SU lote aditivo abierto: se
                     // cierra aquí para que la FASE 2 haga su Begin limpia —
                     // el mismo estado en que la 1.5 no hubiera corrido)
                     VFXCore.CerrarLoteSiAbierto();

@@ -13,7 +13,7 @@ namespace AethonMod.Content.Weapons.Libreria
     /// dasela al jugador». Lo nuevo = la librería de estelas de la v6.220. Esta
     /// arma usa la receta ESTELA DE BRILLO DELGADA (la estela fina y luminosa
     /// de la carpeta Trails): una aguja de luz cálida muy rápida que atraviesa
-    /// hasta tres enemigos. La estela se registra en EstelasPintadasSystem.
+    /// hasta tres enemigos. La estela se registra en SistemaDeEstelas.
     ///
     /// EL DAÑO: 26 cada 9 ticks (173 por segundo si todo llega), el rango de un
     /// arma mágica de pre-hardmode rápida (Báculo de Agua: 17 cada 8, que

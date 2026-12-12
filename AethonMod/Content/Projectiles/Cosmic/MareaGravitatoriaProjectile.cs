@@ -106,9 +106,9 @@ namespace AethonMod.Content.Projectiles.Cosmic
         {
             _age += 1f;
 
-            // === LA ESTELA DE LA CRESTA (el track del camino — EstelaLib) ===
-            EstelaLib.Track(Projectile.whoAmI, 18).Push(Projectile.Center);
-            if (_age % 120f == 0f) EstelaLib.PurgeTracks();
+            // === LA ESTELA DE LA CRESTA (el track del camino — Efectos.Estelas) ===
+            Efectos.Estelas.Track(Projectile.whoAmI, 18).Push(Projectile.Center);
+            if (_age % 120f == 0f) Efectos.Estelas.PurgeTracks();
 
             // === EL EMPUJE DE MAREA (constante — el agua nunca se detiene;
             //     la velocidad es PERSISTENTE para que la caída acelere) ===

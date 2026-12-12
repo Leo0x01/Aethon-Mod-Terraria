@@ -44,7 +44,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///     vida": la ESTRELLA DE NEUTRONES enana (10 px) PULSA 2.5 s y se
     ///     APAGA (fade). Daño: aura pequeña 70 px pero ×1.5.
     ///
-    /// LA ESTELA de todo el ciclo (EstelaLib.Track + Ribbon Comet en el
+    /// LA ESTELA de todo el ciclo (Efectos.Estelas.Track + Ribbon Comet en el
     /// renderer) cuenta la historia del camino: violeta → dorado → rojo →
     /// blanco → azul.
     ///
@@ -276,8 +276,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // ============================================================
             //  LA ESTELA (la historia del camino — TODOS los actos)
             // ============================================================
-            EstelaLib.Track(Projectile.whoAmI, 24).Push(Projectile.Center);
-            if (_age % 120f == 0f) EstelaLib.PurgeTracks();
+            Efectos.Estelas.Track(Projectile.whoAmI, 24).Push(Projectile.Center);
+            if (_age % 120f == 0f) Efectos.Estelas.PurgeTracks();
 
             // ============================================================
             //  LA LUZ DEL MUNDO (por acto — el ciclo tiñe el cielo)

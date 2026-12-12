@@ -15,7 +15,7 @@ namespace AethonMod.Content.Effects.Bruma
     ///
     /// v6.25: también vacía el estado estático de las librerías nuevas
     /// (los campos de brasas de PyraLib y los tracks de camino de
-    /// EstelaLib) — la descarga queda LIMPIA de verdad.
+    /// Efectos.Estelas) — la descarga queda LIMPIA de verdad.
     ///
     /// v6.49 — LA HIGIENE AMPLIADA (auditorías AUD-A/C): la purga
     /// periódica del pool de Cinta (cintas huérfanas por muertes sin
@@ -54,7 +54,7 @@ namespace AethonMod.Content.Effects.Bruma
 
             // Estado estático de las librerías v6.25.
             PyraLib.ClearFields();
-            EstelaLib.ClearTracks();
+            Efectos.Estelas.ClearTracks();
 
             // v6.49 — el barrendero único también en la descarga: el pool
             // de cintas y el NÚCLEO de VFX (búfer/presupuesto/factor) no

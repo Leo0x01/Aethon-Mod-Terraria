@@ -238,7 +238,7 @@ namespace AethonMod.Content.Projectiles.Grimorio
 
             // ============================================================
             //  (1) EL ARCO ESCRITO — la estela de tinta que QUEDÓ:
-            //  EstelaLib.Ribbon sobre la trayectoria YA barrida (del
+            //  Efectos.Estelas.Ribbon sobre la trayectoria YA barrida (del
             //  arranque al filo actual), con EL PERFIL CALIGRÁFICO:
             //  nace fina (la punta de la pluma), ENGORDA en el medio
             //  (la carga del trazo) y afila al final. El camino lleva
@@ -281,9 +281,9 @@ namespace AethonMod.Content.Projectiles.Grimorio
                         new Vector2(-dirP.Y, dirP.X) * ondula;
                 }
                 // pts[ÚLTIMO] = CABEZA (el filo que avanza) — el contrato
-                // de EstelaLib: la cabeza es donde la pluma va AHORA.
-                EstelaLib.Ribbon(Main.spriteBatch, camino, 15f + _radio * 0.08f,
-                    EstelaProfile.Alive, tinta, 0.85f * alfa,
+                // de Efectos.Estelas: la cabeza es donde la pluma va AHORA.
+                Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 15f + _radio * 0.08f,
+                    PerfilDeEstela.Alive, tinta, 0.85f * alfa,
                     Projectile.whoAmI, t, head: true, taper: 0.55f);
 
                 // ========================================================
@@ -304,8 +304,8 @@ namespace AethonMod.Content.Projectiles.Grimorio
                     caminoFilo[i] = centro + dirP * (_radio * 0.86f) +
                         new Vector2(-dirP.Y, dirP.X) * ondula;
                 }
-                EstelaLib.Ribbon(Main.spriteBatch, caminoFilo,
-                    8f + _radio * 0.05f, EstelaProfile.Comet, oro,
+                Efectos.Estelas.Ribbon(Main.spriteBatch, caminoFilo,
+                    8f + _radio * 0.05f, PerfilDeEstela.Comet, oro,
                     0.75f * alfa, Projectile.whoAmI + 7, t, head: true, taper: 0.7f);
 
                 // LAS GOTAS viven en el MISMO lote aditivo (la tinta
@@ -332,8 +332,8 @@ namespace AethonMod.Content.Projectiles.Grimorio
                             baseG + salto * 0.25f,
                             baseG + salto,
                         };
-                        EstelaLib.Ribbon(Main.spriteBatch, hilo,
-                            5f * (1f - vida) + 1.5f, EstelaProfile.Alive,
+                        Efectos.Estelas.Ribbon(Main.spriteBatch, hilo,
+                            5f * (1f - vida) + 1.5f, PerfilDeEstela.Alive,
                             k % 2 == 0 ? tinta : oro,
                             alfa * tension * (1f - vida) * 0.8f,
                             Projectile.whoAmI * 13 + k, t, head: false, taper: 0.9f);

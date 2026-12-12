@@ -22,11 +22,11 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// NextBool, re-random cada 4 ticks) y desintegrándose en la agonía
     /// (el zigzag se ABRE mientras el alfa muere con X2Ease).
     ///
-    /// ESTE proyectil ES ESO, montado sobre el RayoLib de la casa (la
+    /// ESTE proyectil ES ESO, montado sobre el Efectos.Rayos de la casa (la
     /// recreación 1:1 del LightningGenerator de vanilla 1.4.5): el generador
     /// hace el zigzag (raymarch de 4 capas con timón y horquillas — los
     /// tres canales germinan con semillas distintas: el trío ligeramente
-    /// desalineado del dragón), y la FIRMA VENA TRUENO del RayoSistema
+    /// desalineado del dragón), y la FIRMA VENA TRUENO del SistemaDeRayos
     /// (v6.50.24: parpadeo + recada + ancho creciente + apertura del
     /// colapso) hace el flicker, la caída y la desintegración. CERO
     /// sprites: el pincel es el pixel 1×1 del motor con la pila de
@@ -120,7 +120,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
         }
 
         /// <summary>
-        /// EL TRÍO VENA TRUENO: tres canales del RayoSistema sobre el mismo
+        /// EL TRÍO VENA TRUENO: tres canales del SistemaDeRayos sobre el mismo
         /// blanco — 1 NARANJA + 2 AMARILLO (la receta del trío de la
         /// referencia), cada uno
         /// con su propia semilla (zigzags desalineados), su PARPADEO del
@@ -132,14 +132,14 @@ namespace AethonMod.Content.Projectiles.Cosmic
         {
             // El generador del clima de vanilla: cae de 1000 px con ±20° de
             // deriva, choca con tiles y líquidos, horquillas reflejadas.
-            RayoParams plantilla = RayoParams.Tormenta;
+            ParametrosDeRayo plantilla = ParametrosDeRayo.Tormenta;
 
             var colores = new[] { NaranjaVena, AmarilloVena, AmarilloVena };
             var anchos = new[] { 46f, 44f, 42f };
 
             for (int i = 0; i < 3; i++)
             {
-                RayoSistema.Lanzar(plantilla, (uint)Main.rand.Next(1, int.MaxValue),
+                SistemaDeRayos.Lanzar(plantilla, (uint)Main.rand.Next(1, int.MaxValue),
                     impacto, null,
                     colores[i], NucleoVena,
                     ancho: anchos[i], vidaTicks: 52, AnimRayo.VenaTrueno,
@@ -208,7 +208,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 // en AMARILLO VENA — el color del dragón).
                 if (Main.netMode != NetmodeID.Server && !Main.dedServ)
                 {
-                    RayoSistema.Lanzar(RayoParams.Arco(impacto, npc.Center),
+                    SistemaDeRayos.Lanzar(ParametrosDeRayo.Arco(impacto, npc.Center),
                         (uint)Main.rand.Next(1, int.MaxValue),
                         npc.Center, impacto - npc.Center,
                         AmarilloVena, NucleoVena,
@@ -219,7 +219,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             }
         }
 
-        // INVISIBLE: el canal lo dibuja el RayoSistema (PostDrawTiles).
+        // INVISIBLE: el canal lo dibuja el SistemaDeRayos (PostDrawTiles).
         public override bool PreDraw(ref Color lightColor) => false;
     }
 }

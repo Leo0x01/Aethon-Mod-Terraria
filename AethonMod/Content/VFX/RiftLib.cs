@@ -120,7 +120,7 @@ namespace AethonMod.Content.VFX
     ///     menguar el ancho — "la realidad sana comiéndose el corte".
     ///   · EL CIERRE ES JUSTO: el daño cesa 8 ticks ANTES de que el visual muera.
     ///
-    /// CONTRATO DE LOTE (idéntico al de StormLib/EstelaLib/OndaLib): los métodos
+    /// CONTRATO DE LOTE (idéntico al de StormLib/Efectos.Estelas/OndaLib): los métodos
     /// de DIBUJO pintan en el SpriteBatch que el LLAMADOR les pase y NUNCA lo
     /// abren/cierran. DOS lotes hacen falta para un desgarro completo:
     ///   1. EL VACÍO (TearVacio/GrietaVacio): lote NO-premultiplicado

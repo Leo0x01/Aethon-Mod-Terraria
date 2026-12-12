@@ -56,7 +56,7 @@ namespace AethonMod.Content.VFX
         // active=false por sincronización) dejaba la cinta viva PARA
         // SIEMPRE y el whoAmI reciclado HEREDABA la estela ajena. La
         // cinta ahora ROTTEN a los 3 ticks sin empuje (el mismo contrato
-        // que EstelaTrack.PurgeTracks) y Purgar() se lleva a los muertos
+        // que RastroDeEstela.PurgeTracks) y Purgar() se lleva a los muertos
         // al pool — lo llama un ModSystem (BrumaSystem) cada 120 ticks.
         private uint _últimoEmpujeAbsoluto;
         private static uint _tickUltimaPurga;

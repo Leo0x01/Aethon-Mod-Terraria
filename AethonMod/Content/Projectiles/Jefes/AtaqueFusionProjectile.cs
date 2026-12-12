@@ -486,7 +486,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                         //     LA TEXTURA PLANA: la barra era un SoftGlow
                         //     estirado de 1.300 px — LITERALMENTE un
                         //     rectángulo de luz. Ahora es UN HAZ DE VERDAD:
-                        //     HazLib con SU velo, SU núcleo blanco, SU
+                        //     Efectos.Haces con SU velo, SU núcleo blanco, SU
                         //     ruido hirviendo y SU filo de borde rgb=0) ===
                         case EstiloRejillaLaser:
                         {
@@ -508,34 +508,34 @@ namespace AethonMod.Content.Projectiles.Jefes
                             try
                             {
                                 VFXCore.CerrarLoteSiAbierto();
-                                HazLib.Abrir();
+                                Efectos.Haces.Abrir();
                                 try
                                 {
                                     Vector2 dirL = rot.ToRotationVector2();
                                     Vector2 aL = pos - dirL * (len * 0.5f);
                                     Vector2 bL = pos + dirL * (len * 0.5f);
                                     // EL VELO (el color de la barra — ancho).
-                                    HazLib.PrepararPar(aL, bL, ancho, ancho * 0.9f, 0f, 14);
-                                    HazLib.Dibujar(p => c * (alfa * 0.45f)
+                                    Efectos.Haces.PrepararPar(aL, bL, ancho, ancho * 0.9f, 0f, 14);
+                                    Efectos.Haces.Dibujar(p => c * (alfa * 0.45f)
                                         * MathHelper.Clamp(p / 0.06f, 0f, 1f)
                                         * MathHelper.Clamp((1f - p) / 0.10f, 0f, 1f),
-                                        null, HazLib.FilasVelo);
+                                        null, Efectos.Haces.FilasVelo);
                                     // EL NÚCLEO BLANCO (el filo que mata — fino).
                                     if (activa)
                                     {
-                                        HazLib.PrepararPar(aL, bL, ancho * 0.28f, ancho * 0.2f, 0f, 14);
-                                        HazLib.Dibujar(p => Color.White * (alfa * 0.75f)
+                                        Efectos.Haces.PrepararPar(aL, bL, ancho * 0.28f, ancho * 0.2f, 0f, 14);
+                                        Efectos.Haces.Dibujar(p => Color.White * (alfa * 0.75f)
                                             * MathHelper.Clamp(p / 0.06f, 0f, 1f)
                                             * MathHelper.Clamp((1f - p) / 0.10f, 0f, 1f),
-                                            null, HazLib.FilasNucleo);
+                                            null, Efectos.Haces.FilasNucleo);
                                     }
                                 }
-                                finally { HazLib.Cerrar(); }
+                                finally { Efectos.Haces.Cerrar(); }
                             }
                             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtaqueFusionProjectile", exRegistro); }
 
                             // v6.196 (T5b) — LOS BROCHES, DESPUÉS del par:
-                            // HazLib.Cerrar() deja el lote Additive ABIERTO
+                            // Efectos.Haces.Cerrar() deja el lote Additive ABIERTO
                             // (a profundidad 0 lo abre), así que los broches
                             // dibujan con el lote vivo — antes lo hacían
                             // justo después de un CerrarLoteSiAbierto que

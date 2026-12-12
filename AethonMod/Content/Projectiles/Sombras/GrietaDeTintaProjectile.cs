@@ -31,7 +31,7 @@ namespace AethonMod.Content.Projectiles.Sombras
     ///   — la espiga de 4 puntas creciendo con el ANILLO QUE IMPLOSIONA)
     ///   + RÁFAGA de chispas de anomalía (RiftPaletas.Vacio) + el sonido
     ///   grave del desgarro. La grieta NACE rasgando.
-    /// · 2 — EL RIBBON DEL VACÍO: estela-cometa violeta (EstelaLib) — el
+    /// · 2 — EL RIBBON DEL VACÍO: estela-cometa violeta (Efectos.Estelas) — el
     ///   rastro de NADA que deja lo abierto.
     /// · 3 — LAS ESTELAS FANTASMA: 3 ecos del sprite por oldPos (la página
     ///   que se deshace detrás).
@@ -168,7 +168,7 @@ namespace AethonMod.Content.Projectiles.Sombras
 
             // === 2 — EL RIBBON: el track de la espina (se dibuja en PreDraw) ===
             if (Main.netMode != NetmodeID.Server)
-                EstelaLib.Track(Projectile.whoAmI, 16).Push(Projectile.Center);
+                Efectos.Estelas.Track(Projectile.whoAmI, 16).Push(Projectile.Center);
 
             if (Main.netMode != NetmodeID.Server)
             {
@@ -359,7 +359,7 @@ namespace AethonMod.Content.Projectiles.Sombras
 
             // === 2 — EL RIBBON DEL VACÍO + 1 — LA ESTRELLA DE NACIMIENTO ===
             //     (lote aditivo propio: el rastro de NADA y la ruptura)
-            Vector2[] camino = EstelaLib.Track(Projectile.whoAmI, 16).Points();
+            Vector2[] camino = Efectos.Estelas.Track(Projectile.whoAmI, 16).Points();
             // v6.50.97 — LA SONDA EN LA ENTRADA: el End pelado asumía que el
             // PreDraw SIEMPRE llega con el lote del juego abierto. El client.log
             // demostró que NO (un End ajeno sin Begin envenena el frame): ahora
@@ -376,8 +376,8 @@ namespace AethonMod.Content.Projectiles.Sombras
                 {
                     for (int i = 0; i < camino.Length; i++)
                         camino[i] -= Main.screenPosition;
-                    EstelaLib.Ribbon(Main.spriteBatch, camino, 13f,
-                        EstelaProfile.Comet, SombrasLib.Violeta, 0.42f,
+                    Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 13f,
+                        PerfilDeEstela.Comet, SombrasLib.Violeta, 0.42f,
                         Semilla + 9, time, head: false);
                 }
                 // LA ESTRELLA DE RUPTURA: crece (charge 0→1 en 9 t — con su

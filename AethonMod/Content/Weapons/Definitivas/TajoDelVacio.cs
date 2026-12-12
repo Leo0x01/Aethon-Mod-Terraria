@@ -18,7 +18,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     //  muy fino en el centro se vuelve mas grueso, y como dije antes los
     //  colores son negro en el centro, morado en los bordes»).
     //
-    //  EL TAJO-HAZ — TODO sobre HazLib (NUESTROS HAZES, la librería de la
+    //  EL TAJO-HAZ — TODO sobre Efectos.Haces (NUESTROS HAZES, la librería de la
     //  casa: rejilla de quads con el FILO DE BORDE rgb=0 — imposible que
     //  un pico encienda):
     //    · LA FORMA: un PEQUEÑO haz de ~170 px — el semiancho es la
@@ -169,27 +169,27 @@ namespace AethonMod.Content.Weapons.Definitivas
             try
             {
                 // EL TAJO-HAZ: un PEQUEÑO haz (~170 px) centrado en el
-                // vuelo — TODO sobre HazLib, con LA RAMPA DE VIDA v6.122.
+                // vuelo — TODO sobre Efectos.Haces, con LA RAMPA DE VIDA v6.122.
                 Vector2 dir = Vector2.Normalize(Projectile.velocity);
                 Vector2 punta = Projectile.Center - Main.screenPosition;
                 Vector2 rabo = punta - dir * 170f;
 
-                HazLib.Abrir();
+                Efectos.Haces.Abrir();
                 try
                 {
-                    HazLib.IntensidadGlobal = HacesVida.Rampa(_t, Vida);
+                    Efectos.Haces.IntensidadGlobal = HacesVida.Rampa(_t, Vida);
 
                     // EL VELO — el aura MORADA ancha (la envolvente suave
                     // del huso: fina en los extremos, llena al centro).
-                    HazLib.PrepararPar(rabo, punta, SemianoHusoVelo, 0f, 40);
-                    HazLib.Dibujar(TinteHuso, VerticeVelo, HazLib.FilasVelo);
+                    Efectos.Haces.PrepararPar(rabo, punta, SemianoHusoVelo, 0f, 40);
+                    Efectos.Haces.Dibujar(TinteHuso, VerticeVelo, Efectos.Haces.FilasVelo);
 
                     // EL CUERPO — el HUSO: NEGRO al centro, MORADO en los
                     // bordes (la letra, palabra por palabra).
-                    HazLib.PrepararPar(rabo, punta, SemianoHuso, 0f, 40);
-                    HazLib.Dibujar(TinteHuso, VerticeHuso, HazLib.FilasNucleo);
+                    Efectos.Haces.PrepararPar(rabo, punta, SemianoHuso, 0f, 40);
+                    Efectos.Haces.Dibujar(TinteHuso, VerticeHuso, Efectos.Haces.FilasNucleo);
                 }
-                finally { HazLib.Cerrar(); }
+                finally { Efectos.Haces.Cerrar(); }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TajoDelVacio", exRegistro); }
             finally
@@ -233,7 +233,7 @@ namespace AethonMod.Content.Weapons.Definitivas
 
         /// <summary>EL VÉRTICE DEL HUSO: NEGRO en el CENTRO · MORADO en
         /// los BORDES (la letra de color: «negro en el centro, morado en
-        /// los bordes»). En el lote aditivo de HazLib el negro aporta
+        /// los bordes»). En el lote aditivo de Efectos.Haces el negro aporta
         /// CERO: el corazón del tajo se lee como el VACÍO NEGRO contra el
         /// mundo, recortado por el filo morado que arde.</summary>
         private static Color VerticeHuso(float x, float y, Color tinte)

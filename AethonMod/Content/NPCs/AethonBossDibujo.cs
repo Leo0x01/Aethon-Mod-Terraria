@@ -324,7 +324,7 @@ namespace AethonMod.Content.NPCs
             {
                 // v6.50.53 — EL FANTASMA DE LOS NPCS, MUERTO: el PerlinBolt
                 // del RAYO (la carga y el fuego, ai[1] 1-2) deja el lote
-                // ABIERTO EN ADITIVO — RayoStrip.CerrarLote reabre con
+                // ABIERTO EN ADITIVO — Efectos.Cintas.CerrarLote reabre con
                 // BlendState.Additive para los gorros del rayo, y el
                 // ReabrirLoteVanilla de abajo era un NO-OP («ya hay Begin
                 // vivo: no lo pisamos») → TODO NPC dibujado después del

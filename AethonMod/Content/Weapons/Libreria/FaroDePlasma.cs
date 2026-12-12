@@ -13,7 +13,7 @@ namespace AethonMod.Content.Weapons.Libreria
     ///
     /// La primera de las dos ARMAS SOSTENIDAS de la familia: mientras el
     /// jugador mantiene el clic sale de su mano un haz de plasma de la
-    /// librería — el mismo haz de cinco capas del jefe (RecetasVFX.HazSolar:
+    /// librería — el mismo haz de cinco capas del jefe (Efectos.Recetas.HazSolar:
     /// resplandor ancho, línea rugosa, llamas, brillo de fondo y núcleo
     /// blanco), aquí a escala de arma: 720 px de largo, acortado por los
     /// bloques sólidos. El daño es manual: cada 10 ticks golpea a todos los

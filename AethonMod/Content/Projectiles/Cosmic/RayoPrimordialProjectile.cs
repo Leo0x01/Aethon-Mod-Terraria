@@ -12,7 +12,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// RayoPrimordialProjectile — v6.50.18 — EL IMPACTO DEL RAYO DEL CLIMA.
     ///
     /// El proyectil NACE en el punto de impacto y EN EL TICK 0 lanza al
-    /// RayoSistema el canal generado por el RayoParams.Tormenta de RayoLib
+    /// SistemaDeRayos el canal generado por el ParametrosDeRayo.Tormenta de Efectos.Rayos
     /// (el LightningGenerator de vanilla 1.4.5: cae de 1000 px con ±20° de
     /// deriva, choca con tiles y el líquido, horquilla refleja del quiebre
     /// superior, LA OLA). El daño es INSTANTÁNEO (los rayos de vanilla no
@@ -55,7 +55,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             if (Main.netMode != NetmodeID.Server && !Main.dedServ)
             {
                 uint semilla = (uint)Main.rand.Next(1, int.MaxValue);
-                RayoSistema.Lanzar(RayoParams.Tormenta, semilla, impacto, null,
+                SistemaDeRayos.Lanzar(ParametrosDeRayo.Tormenta, semilla, impacto, null,
                     new Color(120, 230, 235), new Color(245, 255, 255),
                     ancho: 16f, vidaTicks: 45, AnimRayo.Clima,
                     luzEstable: true, jugadorAncla: -1);
@@ -121,7 +121,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     if (Main.netMode != NetmodeID.Server && !Main.dedServ)
                     {
                         uint semillaC = (uint)Main.rand.Next(1, int.MaxValue);
-                        RayoSistema.Lanzar(RayoParams.Arco(impacto, npc.Center), semillaC,
+                        SistemaDeRayos.Lanzar(ParametrosDeRayo.Arco(impacto, npc.Center), semillaC,
                             npc.Center, impacto - npc.Center,
                             new Color(120, 230, 235), new Color(245, 255, 255),
                             ancho: 9f, vidaTicks: 16, AnimRayo.Arco, luzEstable: false);
@@ -133,7 +133,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.netUpdate = true;
         }
 
-        // INVISIBLE: el canal lo dibuja el RayoSistema (PostDrawTiles).
+        // INVISIBLE: el canal lo dibuja el SistemaDeRayos (PostDrawTiles).
         public override bool PreDraw(ref Color lightColor) => false;
     }
 }

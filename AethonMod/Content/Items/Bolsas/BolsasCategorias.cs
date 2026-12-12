@@ -946,7 +946,7 @@ namespace AethonMod.Content.Items.Bolsas
     //  elegir la ganadora en juego.
     //  v6.93 — EL RENGLÓN FINAL (la letra: «ahora usando lo nuevo
     //  aprendido crea una nueva arma definitiva»): la PRIMERA definitiva
-    //  nacida sobre HazLib — la barra de tinta de 4.800 px que atraviesa
+    //  nacida sobre Efectos.Haces — la barra de tinta de 4.800 px que atraviesa
     //  al escritor y gira BORRANDO LA PÁGINA ENTERA. La bolsa la lleva.
     // ======================================================================
 
@@ -970,7 +970,7 @@ namespace AethonMod.Content.Items.Bolsas
                 // C el sueño, el resto los puedes borrar»); C — EL SUEÑO —
                 // es LA definitiva (y el haz de la Ira de un Ser Exterior).
                 (ModContent.ItemType<RayoPruebaC>(), 1),
-                // v6.93 — EL RENGLÓN FINAL: la primera definitiva de HazLib
+                // v6.93 — EL RENGLÓN FINAL: la primera definitiva de Efectos.Haces
                 // (la citación → el renglón que gira → el punto final).
                 (ModContent.ItemType<RenglonFinal>(), 1)
             };
@@ -1009,7 +1009,7 @@ namespace AethonMod.Content.Items.Bolsas
             // letra: «lo puedes borrar»): sin clickers en la lista.
             // v6.85 — LOS FRUTOS DE LAS INVESTIGACIONES:
             // R8 — LA MIRADA (el rayo de energía; v6.93: recreada 100 %
-            // de la casa sobre HazLib — La Mirada del Eterno).
+            // de la casa sobre Efectos.Haces — La Mirada del Eterno).
             l.Add((ModContent.ItemType<Weapons.Investigaciones.MiradaDelEterno>(), 1));
             // v6.174 — EL FARO DEL ECLIPSE (el rayo concentrado ORIGINAL:
             // 26 capas sobre TajoLib + VFXCore, el conducto sigue al cursor).
@@ -1017,7 +1017,7 @@ namespace AethonMod.Content.Items.Bolsas
             // v6.180 — EL ARMA PROYECTADA MUERE (la letra: «ya puedes
             // borrar el arma del plano del haz y todas sus
             // referencias, obviamente conserva la tecnica»): la TÉCNICA
-            // del haz vive en HazProyectadoLib y el Faro la usa — el
+            // del haz vive en Efectos.HazProyectado y el Faro la usa — el
             // arma, sus proyectiles y su capa NO existen.
             // v6.86 — R5 — EL ALTAR DE OFRENDAS (el altar que consagra
             // la ofrenda por el Eterno).
@@ -1172,7 +1172,7 @@ namespace AethonMod.Content.Items.Bolsas
             // grueso, y como dije antes los colores son negro en el
             // centro, morado en los bordes»): hasta tres tajos-haz cerca
             // de los enemigos — FINOS en los extremos, GRUESOS al centro,
-            // NEGRO al centro y MORADO en los bordes (todo HazLib).
+            // NEGRO al centro y MORADO en los bordes (todo Efectos.Haces).
             l.Add((ModContent.ItemType<Weapons.Definitivas.TajoDelVacio>(), 1));
             return l;
         }

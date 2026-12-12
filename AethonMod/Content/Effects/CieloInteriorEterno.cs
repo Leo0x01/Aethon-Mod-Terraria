@@ -439,7 +439,7 @@ namespace AethonMod.Content.Effects
                 //      interior), el catch de Draw apagaba el cielo para
                 //      siempre (_activo = false) y el mundo interior
                 //      quedaba NEGRO de por vida. SU PROPIO LOTE con la
-                //      matriz del paisaje — la lección v6.119 de RayoLib:
+                //      matriz del paisaje — la lección v6.119 de Efectos.Rayos:
                 //      el que dibuja, abre su lote.
                 // ============================================================
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,

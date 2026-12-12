@@ -11,7 +11,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// El proyectil más ligero de la familia: una aguja de luz cálida que vuela
     /// casi en línea recta con un vaivén mínimo, atraviesa hasta tres enemigos
     /// y deja LA ESTELA DELGADA DE BRILLO de la librería (receta registrada en
-    /// EstelasPintadasSystem: EstelaDeBrilloDelgada, color alba).
+    /// SistemaDeEstelas: EstelaDeBrilloDelgada, color alba).
     /// </summary>
     public class AgujaDelAlbaProyectil : ProyectilDeLaLibreria
     {

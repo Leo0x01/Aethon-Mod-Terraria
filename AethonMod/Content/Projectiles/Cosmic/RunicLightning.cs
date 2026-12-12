@@ -333,7 +333,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             float charge = MathHelper.Clamp(_age / TelegraphTicks, 0f, 1f);
             float pulse = 0.55f + 0.45f * (float)Math.Sin(time * 9f);
 
-            RayoStrip.Filamento(path, 0.67f + 0.48f * pulse * charge,
+            Efectos.Cintas.Filamento(path, 0.67f + 0.48f * pulse * charge,
                 GoldWarm, WhiteIncan,
                 0.45f * charge, StormTaper.Center, seed, flick,
                 suavizar: false, crackle: false, vena: false);

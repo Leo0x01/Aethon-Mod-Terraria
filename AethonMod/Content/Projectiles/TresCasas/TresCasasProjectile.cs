@@ -37,7 +37,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
     //  EL RENDIMIENTO: cero alocaciones por frame en los bucles calientes
     //  (los arrays de segmentos nacen UNA vez en OnSpawn), los polvos
     //  con cuentagotas y TODO el dibujo por capas de las texturas de
-    //  glow de la casa — la lección de HazLib: un draw call por capa.
+    //  glow de la casa — la lección de Efectos.Haces: un draw call por capa.
     // ======================================================================
     public class TresCasasProjectile : ModProjectile
     {

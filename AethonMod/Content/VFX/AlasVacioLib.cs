@@ -34,7 +34,7 @@ namespace AethonMod.Content.VFX
     //   · CERO TEXTURA DE RUIDO: el interior son RAMPS DE COLOR puros
     //     (la paleta del vacío de siempre) + dos venas de brillo y los
     //     glifos — nada con alfa que cruce el borde.
-    //   · LA LEY DEL FILO (la técnica que curó los hazes, HazLib v6.91):
+    //   · LA LEY DEL FILO (la técnica que curó los hazes, Efectos.Haces v6.91):
     //     el aporte de cada vértice de borde llega a ~0 EXACTO y el
     //     lote soft-add (dst += rgb·(1−dst)) NO PUEDE encender un píxel
     //     con un aporte de cero — los picos son MATEMÁTICAMENTE
@@ -49,7 +49,7 @@ namespace AethonMod.Content.VFX
     {
         // EL SOFT-ADD CANÓNICO DE LA CASA — la acumulación asintótica
         // (dst += rgb·(1−dst)): los bordes se funden EN CURVA y ningún
-        // aporte CLIPEA jamás (el mismo blend de AlasAuroraLib/HazLib).
+        // aporte CLIPEA jamás (el mismo blend de AlasAuroraLib/Efectos.Haces).
         private static readonly BlendState _pantalla = new BlendState
         {
             ColorSourceBlend = Blend.InverseDestinationColor,

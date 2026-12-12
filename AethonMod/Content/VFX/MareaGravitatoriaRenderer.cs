@@ -29,7 +29,7 @@ namespace AethonMod.Content.VFX
     ///     puntos de contacto que el proyectil va dejando (cada uno SECA
     ///     con la edad — encharcan el camino).
     ///   · LA ESTELA: la cresta deja rastro de agua (Ribbon Comet de
-    ///     EstelaLib sobre el track del proyectil).
+    ///     Efectos.Estelas sobre el track del proyectil).
     ///
     /// LA OLA MENOR (DrawMinor): la versión 0.4× para las hijas del
     /// rompeolas — misma anatomía en miniatura.
@@ -250,7 +250,7 @@ namespace AethonMod.Content.VFX
 
         private static void DrawEstela(Projectile p, float time, int seed)
         {
-            Vector2[] camino = EstelaLib.Track(p.whoAmI, 18).Points();
+            Vector2[] camino = Efectos.Estelas.Track(p.whoAmI, 18).Points();
             if (camino == null || camino.Length < 3) return;
 
             Vector2[] pantalla = new Vector2[camino.Length];
@@ -258,7 +258,7 @@ namespace AethonMod.Content.VFX
                 pantalla[i] = camino[i] - Main.screenPosition;
 
             BeginAdditive();
-            EstelaLib.Ribbon(Main.spriteBatch, pantalla, 10f, EstelaProfile.Comet,
+            Efectos.Estelas.Ribbon(Main.spriteBatch, pantalla, 10f, PerfilDeEstela.Comet,
                 AguaCuerpo, 0.34f, seed + 7, time, head: false);
             Main.spriteBatch.End();
         }

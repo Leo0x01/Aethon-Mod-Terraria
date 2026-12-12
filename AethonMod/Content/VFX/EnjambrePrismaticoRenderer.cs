@@ -16,7 +16,7 @@ namespace AethonMod.Content.VFX
     ///
     ///   FASE NÚCLEO: un corazón de luz prismático (LumenLib.Bloom con el
     ///   hue en DRIFT + Flare + Aurora de 6 bandas — el huevo del enjambre)
-    ///   con la ESTELA del vuelo (EstelaLib.Ribbon Comet).
+    ///   con la ESTELA del vuelo (Efectos.Estelas.Ribbon Comet).
     ///
     ///   FASE ENJAMBRE: 12 ABISPAJAS, cada una con:
     ///     · CUERPO: cápsula orientada por su velocidad (cabeza + abdomen
@@ -78,14 +78,14 @@ namespace AethonMod.Content.VFX
             float age, float time, int seed)
         {
             // === LA ESTELA del vuelo del núcleo (Ribbon Comet) ===
-            Vector2[] camino = EstelaLib.Track(p.Projectile.whoAmI, 14).Points();
+            Vector2[] camino = Efectos.Estelas.Track(p.Projectile.whoAmI, 14).Points();
             if (camino != null && camino.Length >= 3)
             {
                 Vector2[] pantalla = new Vector2[camino.Length];
                 for (int i = 0; i < camino.Length; i++)
                     pantalla[i] = camino[i] - Main.screenPosition;
                 BeginAdditive();
-                EstelaLib.Ribbon(Main.spriteBatch, pantalla, 12f, EstelaProfile.Comet,
+                Efectos.Estelas.Ribbon(Main.spriteBatch, pantalla, 12f, PerfilDeEstela.Comet,
                     Color.HotPink, 0.40f, seed + 7, time, head: false);
                 Main.spriteBatch.End();
             }

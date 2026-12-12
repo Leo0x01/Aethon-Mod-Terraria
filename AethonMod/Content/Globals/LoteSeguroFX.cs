@@ -14,7 +14,7 @@ namespace AethonMod.Content.Globals
     /// «System.InvalidOperationException: End was called, but Begin has
     /// not yet been called» en Main.DrawProjectiles. CAUSA: los PreDraw
     /// de las Doce Sentencias usan VFXCore.FlushAdditive/FlushAlpha y los
-    /// helpers de RayoStrip/OndaLib, que CIERRAN el SpriteBatch del pase
+    /// helpers de Efectos.Cintas/OndaLib, que CIERRAN el SpriteBatch del pase
     /// de entidades; al salir del PreDraw sin reabrirlo, el End final del
     /// bucle de proyectiles de Terraria revienta y tML mata el proceso.
     /// (El headless no lo cazó: el servidor dedicado NO ejecuta PreDraw —

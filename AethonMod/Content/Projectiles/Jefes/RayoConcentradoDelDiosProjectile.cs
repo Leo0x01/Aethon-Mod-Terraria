@@ -28,7 +28,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  (CarnePlasma + las venas rojas + la rampa + las chispas), la misma
     //  corona rúnica que encoge con la carga, los mismos soles rúnicos del
     //  accesorio que se implosionan en la carga y revientan al disparar, el
-    //  mismo cono de colisión de DefinitivasLib y el mismo temblor del
+    //  mismo cono de colisión de Efectos.Recursos y el mismo temblor del
     //  mundo — pero HOSTIL: el dueño de la boca NO es un jugador sino EL
     //  OJO DEL DIOS (el minion NPC OjoSelladoMinion o el mismo Ira), y la
     //  mira NO es el ratón del portador sino LA PRESA.
@@ -290,7 +290,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Utils.GetLerpValue(EnciendeEn + LaserTicks + 60, EnciendeEn + LaserTicks, Time, true), 3f);
                 // v6.221 — el cono que HIERE llega hasta donde el plasma se ve
                 // (AlcanceVisible), no hasta la punta oscura del conducto
-                return DefinitivasLib.Cono(targetHitbox, Projectile.Center, AlcanceVisible * (0.5f + grow * 0.5f),
+                return Efectos.Recursos.Cono(targetHitbox, Projectile.Center, AlcanceVisible * (0.5f + grow * 0.5f),
                     Projectile.rotation, 0.28f * Math.Max(grow, 0.02f));
             }
             return false;
@@ -306,10 +306,10 @@ namespace AethonMod.Content.Projectiles.Jefes
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server) return false;
-            Texture2D texture = DefinitivasLib.TexRuido;
-            Texture2D textureBits = DefinitivasLib.TexBits;
-            Texture2D textureGlow = DefinitivasLib.TexRampa;
-            Texture2D textureSecond = DefinitivasLib.TexRemolino;
+            Texture2D texture = Efectos.Recursos.TexRuido;
+            Texture2D textureBits = Efectos.Recursos.TexBits;
+            Texture2D textureGlow = Efectos.Recursos.TexRampa;
+            Texture2D textureSecond = Efectos.Recursos.TexRemolino;
             if (texture == null || textureBits == null || textureGlow == null || textureSecond == null)
                 return false;
 
@@ -322,10 +322,10 @@ namespace AethonMod.Content.Projectiles.Jefes
             try
             {
                 if (Time < EnciendeEn)
-                    HazConcentradoLib.SolesRunicosCarga(Projectile.Center,
+                    Efectos.Soles.SolesRunicosCarga(Projectile.Center,
                         Utils.GetLerpValue(20f, EnciendeEn, Time, true), Main.GlobalTimeWrappedHourly);
                 else if (Time < EnciendeEn + 22)
-                    HazConcentradoLib.SolesRunicosEstallido(Projectile.Center, Projectile.rotation,
+                    Efectos.Soles.SolesRunicosEstallido(Projectile.Center, Projectile.rotation,
                         (Time - EnciendeEn) / 22f, Main.GlobalTimeWrappedHourly);
             }
             catch { VFXCore.CerrarLoteSiAbierto(); }
@@ -401,25 +401,25 @@ namespace AethonMod.Content.Projectiles.Jefes
                         float p = i / 63f;
                         pts[i] = positions[(int)(p * 1499)] - Main.screenPosition;
                         semi[i] = MathF.Max(AnchoCuerpo(p) * 0.5f, 1f);
-                        colores[i] = DefinitivasLib.Alfa(Definitivas.RayoConcentradoDosProjectile.ColorConjuro(Projectile.localAI[0] - p * 48f), 0.55f * realSize);
+                        colores[i] = Efectos.Recursos.Alfa(Definitivas.RayoConcentradoDosProjectile.ColorConjuro(Projectile.localAI[0] - p * 48f), 0.55f * realSize);
                     }
-                    RayoStrip.AbrirLote();
+                    Efectos.Cintas.AbrirLote();
                     try
                     {
                         if (texture != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, semi,
-                                DefinitivasLib.Alfa(Definitivas.RayoConcentradoDosProjectile.ColorConjuro(Projectile.localAI[0]), 0.42f * realSize),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, semi,
+                                Efectos.Recursos.Alfa(Definitivas.RayoConcentradoDosProjectile.ColorConjuro(Projectile.localAI[0]), 0.42f * realSize),
                                 texture, 420f, 1.0f, Main.GlobalTimeWrappedHourly);
                         if (textureGlow != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.4f, _cacheSemisA),
-                                DefinitivasLib.Alfa(new Color(224, 60, 96), 0.42f * realSize),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.4f, _cacheSemisA),
+                                Efectos.Recursos.Alfa(new Color(224, 60, 96), 0.42f * realSize),
                                 textureGlow, 240f, 2.2f, Main.GlobalTimeWrappedHourly);
                         if (texture != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.28f, _cacheSemisB),
-                                DefinitivasLib.Alfa(new Color(255, 246, 255), 0.8f * realSize),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.28f, _cacheSemisB),
+                                Efectos.Recursos.Alfa(new Color(255, 246, 255), 0.8f * realSize),
                                 texture, 380f, 2.6f, Main.GlobalTimeWrappedHourly, 0.36f, 0.64f);
                     }
-                    finally { RayoStrip.CerrarLote(); }
+                    finally { Efectos.Cintas.CerrarLote(); }
                 }
             }
 

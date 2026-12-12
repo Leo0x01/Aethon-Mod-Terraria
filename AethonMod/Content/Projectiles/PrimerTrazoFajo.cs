@@ -307,20 +307,20 @@ namespace AethonMod.Content.Projectiles
                 array6[i] = StormLib.Tint(c2, 0.2f * _intensidad);
                 array7[i] = StormLib.Tint(new Color(255, 252, 245), 0.85f * _intensidad);
             }
-            Texture2D texRuido = DefinitivasLib.TexRuido;
-            Texture2D texRuido2 = DefinitivasLib.TexRuido;
-            Texture2D texRemolino = DefinitivasLib.TexRemolino;
-            Texture2D texRuido3 = DefinitivasLib.TexRuido;
+            Texture2D texRuido = Efectos.Recursos.TexRuido;
+            Texture2D texRuido2 = Efectos.Recursos.TexRuido;
+            Texture2D texRemolino = Efectos.Recursos.TexRemolino;
+            Texture2D texRuido3 = Efectos.Recursos.TexRuido;
             if (texRuido == null || texRuido2 == null)
             {
                 return false;
             }
             VFXCore.CerrarLoteSiAbierto();
-            RayoStrip.AbrirLote();
+            Efectos.Cintas.AbrirLote();
             try
             {
-                RayoStrip.FajaTexturadaEnLote(array, array3, array6, Color.White, texRuido, 560f, 0.9f, globalTimeWrappedHourly, 0.03f, 0.97f);
-                RayoStrip.FajaTexturadaEnLote(array, array2, array5, Color.White, texRuido2, 420f, 1.3f, globalTimeWrappedHourly);
+                Efectos.Cintas.FajaTexturadaEnLote(array, array3, array6, Color.White, texRuido, 560f, 0.9f, globalTimeWrappedHourly, 0.03f, 0.97f);
+                Efectos.Cintas.FajaTexturadaEnLote(array, array2, array5, Color.White, texRuido2, 420f, 1.3f, globalTimeWrappedHourly);
                 if (texRemolino != null)
                 {
                     float[] array8 = new float[array2.Length];
@@ -328,20 +328,20 @@ namespace AethonMod.Content.Projectiles
                     {
                         array8[j] = array2[j] * 0.8f;
                     }
-                    RayoStrip.FajaTexturadaEnLote(array, array8, StormLib.Tint(Color.White, 0.35f * _intensidad), texRemolino, 260f, 1.9f, globalTimeWrappedHourly);
+                    Efectos.Cintas.FajaTexturadaEnLote(array, array8, StormLib.Tint(Color.White, 0.35f * _intensidad), texRemolino, 260f, 1.9f, globalTimeWrappedHourly);
                 }
-                RayoStrip.FajaTexturadaEnLote(array, array4, array7, Color.White, texRuido3, 420f, 2.1f, globalTimeWrappedHourly, 0.36f, 0.64f);
+                Efectos.Cintas.FajaTexturadaEnLote(array, array4, array7, Color.White, texRuido3, 420f, 2.1f, globalTimeWrappedHourly, 0.36f, 0.64f);
             }
             finally
             {
-                RayoStrip.CerrarLote();
+                Efectos.Cintas.CerrarLote();
             }
             if (ChoquePared && Largo > 30f && _intensidad > 0.15f)
             {
                 Vector2 val4 = Utils.SafeNormalize(((Entity)((ModProjectile)this).Projectile).velocity, Vector2.UnitX);
                 Vector2 val5 = ((Entity)((ModProjectile)this).Projectile).Center + val4 * (Largo - 14f);
                 Texture2D glowOrb = VFXCore.GlowOrb;
-                Texture2D val6 = DefinitivasLib.Tex("AethonMod/Content/Effects/SparkleStar");
+                Texture2D val6 = Efectos.Recursos.Tex("AethonMod/Content/Effects/SparkleStar");
                 if (glowOrb != null)
                 {
                     Main.EntitySpriteDraw(glowOrb, val5 - Main.screenPosition, (Rectangle?)null, StormLib.Tint(Color.White, 0.55f * _intensidad), 0f, Utils.Size(glowOrb) * 0.5f, 1.1f * _intensidad, (SpriteEffects)0, 0f);

@@ -18,8 +18,8 @@ namespace AethonMod.Content.VFX
         /// <summary>Fino al nacer, GRUESO en el impacto (la caída del cielo).</summary>
         Impact,
         /// <summary>v6.50.25 — SIN curva propia (factor 1): el ancho lo
-        /// gobierna el llamador POR NODO (la OLA de vanilla de RayoLib —
-        /// RayoStrip.anchoPorNodo).</summary>
+        /// gobierna el llamador POR NODO (la OLA de vanilla de Efectos.Rayos —
+        /// Efectos.Cintas.anchoPorNodo).</summary>
         Flat,
     }
 
@@ -594,13 +594,13 @@ namespace AethonMod.Content.VFX
             // v6.50.25 — EL TRONCO + SUS RAMAS EN UN SOLO LOTE de
             // primitivas (un baile por cadena; gorros SOLO en los
             // extremos del tronco — las ramas mueren finas).
-            RayoStrip.AbrirLote();
+            Efectos.Cintas.AbrirLote();
             try
             {
                 // El tronco a brillo completo (taper lineal: tenso al anclaje
                 // de destino, como la vena de una descarga que se disipa).
                 // v6.50.26 — KINKS AGUDOS (stepped leaders): sin Chaikin.
-                RayoStrip.FilamentoEnLote(trunk, width, halo, core, alpha,
+                Efectos.Cintas.FilamentoEnLote(trunk, width, halo, core, alpha,
                     StormTaper.Linear, seed, flick, suavizar: false, crackle: true);
 
                 // === 2. v6.50.17 — LAS RAMAS DEL ÁRBOL FRACTAL (ramas de ramas,
@@ -615,13 +615,13 @@ namespace AethonMod.Content.VFX
                     for (int f = 1; f < arbol.Count; f++)
                     {
                         StormStrand s = arbol[f];
-                        RayoStrip.FilamentoEnLote(s.Points, width * s.WidthScale, halo, core,
+                        Efectos.Cintas.FilamentoEnLote(s.Points, width * s.WidthScale, halo, core,
                             alpha * s.Alpha, StormTaper.Linear, seed + 23 + f, flick,
                             suavizar: false, crackle: true);
                     }
                 }
             }
-            finally { RayoStrip.CerrarLote(); }
+            finally { Efectos.Cintas.CerrarLote(); }
 
             // Los GORROS de descarga SOLO en los extremos del tronco.
             EndCap(batch, trunk[0], width, halo, core, alpha);
@@ -720,7 +720,7 @@ namespace AethonMod.Content.VFX
             // «puntos difuminados alrededor de la línea» del reporte — las
             // ramas ahora MUEREN FINAS (taper Linear hasta el 25%), como
             // las descargas de verdad.
-            RayoStrip.AbrirLote();
+            Efectos.Cintas.AbrirLote();
             try
             {
                 for (int f = 0; f < arbol.Count; f++)
@@ -729,12 +729,12 @@ namespace AethonMod.Content.VFX
                     // El tronco al color A a brillo pleno; las ramas alternan
                     // A/B (la riqueza de DOS colores sin líneas paralelas).
                     Color cHalo = f == 0 ? haloA : (f % 2 == 1 ? haloB : haloA);
-                    RayoStrip.FilamentoEnLote(s.Points, width * s.WidthScale, cHalo, core,
+                    Efectos.Cintas.FilamentoEnLote(s.Points, width * s.WidthScale, cHalo, core,
                         alpha * s.Alpha, f == 0 ? StormTaper.Center : StormTaper.Linear,
                         seed + 17 + f * 13, flick, suavizar: false, crackle: true);
                 }
             }
-            finally { RayoStrip.CerrarLote(); }
+            finally { Efectos.Cintas.CerrarLote(); }
 
             // Los GORROS de descarga SOLO en los extremos del tronco.
             if (arbol.Count > 0)
@@ -843,11 +843,11 @@ namespace AethonMod.Content.VFX
             //     gorros solo en los ELECTRODOS, al final, con el lote del
             //     juego ya reabierto). El canal ya viene alisado por el
             //     Chaikin del meandro: sin doble suavizado. ===
-            RayoStrip.AbrirLote();
+            Efectos.Cintas.AbrirLote();
             try
             {
             // === EL TRONCO (el canal que meandra) ===
-            RayoStrip.FilamentoEnLote(canal, width, halo, core, alpha,
+            Efectos.Cintas.FilamentoEnLote(canal, width, halo, core, alpha,
                 StormTaper.Center, seed, flick, suavizar: false, crackle: true);
 
             // === LAS RAMAS EN LOS MÁXIMOS LOCALES DEL MEANDRO (la regla
@@ -890,7 +890,7 @@ namespace AethonMod.Content.VFX
                 Vector2[] rama = FractalPath(origen, origen + dirR * largo,
                     seedR, flick, gens, 0.12f);
 
-                RayoStrip.FilamentoEnLote(rama, width * 0.60f, halo, core,
+                Efectos.Cintas.FilamentoEnLote(rama, width * 0.60f, halo, core,
                     alpha * 0.55f, StormTaper.Linear, seedR, flick,
                     suavizar: false, crackle: true);
 
@@ -900,14 +900,14 @@ namespace AethonMod.Content.VFX
                 for (int h = 0; h < hojas.Count; h++)
                 {
                     StormStrand s = hojas[h];
-                    RayoStrip.FilamentoEnLote(s.Points, width * s.WidthScale, halo, core,
+                    Efectos.Cintas.FilamentoEnLote(s.Points, width * s.WidthScale, halo, core,
                         alpha * s.Alpha, StormTaper.Linear, seedR + 17 + h, flick,
                         suavizar: false, crackle: true);
                 }
                 ramas++;
             }
             }
-            finally { RayoStrip.CerrarLote(); }
+            finally { Efectos.Cintas.CerrarLote(); }
 
             // LOS GORROS de descarga (SOLO los electrodos arden — las
             // puntas de rama mueren finas, sin puntos de glow alrededor
@@ -1171,9 +1171,9 @@ namespace AethonMod.Content.VFX
 
             // v6.50.26 — LAS DOS CAPAS EN TIRAS (glow de funda + mid/vena):
             // cada Filamento hace su baile de lote idempotente (la casa).
-            RayoStrip.Filamento(pts, width * 1.30f, glow, mid, alpha * 0.80f,
+            Efectos.Cintas.Filamento(pts, width * 1.30f, glow, mid, alpha * 0.80f,
                 StormTaper.Center, seed, slot, suavizar: false, crackle: true);
-            RayoStrip.Filamento(pts, width * 0.62f, mid, coreC, alpha,
+            Efectos.Cintas.Filamento(pts, width * 0.62f, mid, coreC, alpha,
                 StormTaper.Center, seed + 5, slot, suavizar: false, crackle: true);
         }
 
@@ -1266,7 +1266,7 @@ namespace AethonMod.Content.VFX
             // como bandas apiladas («líneas pegadas una a otras»). El
             // SpriteBatch solo sabe dibujar RECTÁNGULOS: en una esquina, o
             // hay hueco o hay solape — la línea lisa no existe con quads.
-            // LA SOLUCIÓN: RayoStrip — la TIRA TRIANGULADA de primitivas
+            // LA SOLUCIÓN: Efectos.Cintas — la TIRA TRIANGULADA de primitivas
             // con COLOR POR VÉRTICE (la técnica del StormLightningDrawer de
             // vanilla): geometría CONTINUA de punta a punta (trapecios que
             // COMPARTEN sus vértices: cero juntas, cero solapes), perfil
@@ -1278,7 +1278,7 @@ namespace AethonMod.Content.VFX
             // (El baile del lote: cierra el SpriteBatch aditivo de la casa,
             // dibuja las primitivas y lo reabre con LOS MISMOS parámetros —
             // el aditivo es conmutativo, el Deferred no ordena: invisible.)
-            RayoStrip.Filamento(pts, width, halo, core, alpha, taper, seed, flick,
+            Efectos.Cintas.Filamento(pts, width, halo, core, alpha, taper, seed, flick,
                 suavizar: false, crackle: true);
 
             // Los GORROS de descarga en ambos extremos (sprites con el

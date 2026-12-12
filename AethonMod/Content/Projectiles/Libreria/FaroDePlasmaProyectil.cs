@@ -12,7 +12,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     ///
     /// El haz SOSTENIDO de la familia: mientras el jugador mantiene el clic
     /// sale de su mano un haz de la librería — el mismo de cinco capas que
-    /// pintó el jefe (RecetasVFX.HazDePlasma), aquí a escala de arma. Dos
+    /// pintó el jefe (Efectos.Recetas.HazDePlasma), aquí a escala de arma. Dos
     /// variantes en una sola clase (ai[0]): plasma (cálido, prende) y escarcha
     /// (frío, escarcha).
     ///
@@ -112,8 +112,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (_haz == null)
             {
                 _haz = Variante == VarianteEscarcha
-                    ? RecetasVFX.HazDeEscarcha(Vector2.Zero, Vector2.Zero)
-                    : RecetasVFX.HazSolar(Vector2.Zero, Vector2.Zero);
+                    ? Efectos.Recetas.HazDeEscarcha(Vector2.Zero, Vector2.Zero)
+                    : Efectos.Recetas.HazSolar(Vector2.Zero, Vector2.Zero);
                 _haz.Ancho = 58f;
             }
             _haz.Trazar(_cola, _punta, 16);

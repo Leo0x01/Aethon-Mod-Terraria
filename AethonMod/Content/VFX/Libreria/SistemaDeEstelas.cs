@@ -9,7 +9,7 @@ using AethonMod.Content.Systems;
 namespace AethonMod.Content.VFX
 {
     /// <summary>
-    /// EstelasPintadasSystem — v6.220 — EL QUE PINTA LAS ESTELAS DE LOS PROYECTILES.
+    /// SistemaDeEstelas — v6.220 — EL QUE PINTA LAS ESTELAS DE LOS PROYECTILES.
     ///
     /// La librería se usa así: se apunta cada clase de proyectil con la receta de
     /// su estela (<see cref="Registrar"/>) y este sistema hace el resto en cada
@@ -26,7 +26,7 @@ namespace AethonMod.Content.VFX
     /// exterior (<see cref="EstelaDe"/>), así que el arnés los comprueba en el
     /// servidor, donde no hay tarjeta gráfica.
     /// </summary>
-    public class EstelasPintadasSystem : ModSystem
+    public class SistemaDeEstelas : ModSystem
     {
         /// <summary>Las recetas apuntadas, por nombre de clase de proyectil.</summary>
         private static readonly Dictionary<string, Func<int, PinturaDeCinta>> _recetas =
@@ -174,39 +174,39 @@ namespace AethonMod.Content.VFX
         public override void Load()
         {
             // los cuerpos de luz
-            Registrar("EstrellaGrimorioProjectile", who => RecetasVFX.EstelaDegradada(
+            Registrar("EstrellaGrimorioProjectile", who => Efectos.Recetas.EstelaDegradada(
                 new Color(255, 214, 96), new Color(255, 240, 190), 16f));
-            Registrar("PlasmaStormProjectile", who => RecetasVFX.EstelaDeBrillo(new Color(120, 220, 255), 18f));
+            Registrar("PlasmaStormProjectile", who => Efectos.Recetas.EstelaDeBrillo(new Color(120, 220, 255), 18f));
 
             // el fuego y la lava
-            Registrar("LagrimaSolarProjectile", who => RecetasVFX.EstelaDeFuego(new Color(255, 170, 60), 24f));
-            Registrar("MeteoroProjectile", who => RecetasVFX.EstelaDeFuego(new Color(255, 120, 30), 34f));
-            Registrar("AnguilaSolarProjectile", who => RecetasVFX.EstelaDeLava(new Color(255, 140, 40), 26f));
+            Registrar("LagrimaSolarProjectile", who => Efectos.Recetas.EstelaDeFuego(new Color(255, 170, 60), 24f));
+            Registrar("MeteoroProjectile", who => Efectos.Recetas.EstelaDeFuego(new Color(255, 120, 30), 34f));
+            Registrar("AnguilaSolarProjectile", who => Efectos.Recetas.EstelaDeLava(new Color(255, 140, 40), 26f));
 
             // los rayos
-            Registrar("TruenoPerlinProjectile", who => RecetasVFX.EstelaDeRayo(new Color(190, 230, 255), 12f));
-            Registrar("RunicLightning", who => RecetasVFX.EstelaDeRayo(new Color(255, 235, 170), 12f));
-            Registrar("VenaTruenoProjectile", who => RecetasVFX.EstelaDeRayo(new Color(200, 225, 255), 12f));
-            Registrar("HeridaElectricaProjectile", who => RecetasVFX.EstelaDeRayo(new Color(170, 200, 255), 12f));
+            Registrar("TruenoPerlinProjectile", who => Efectos.Recetas.EstelaDeRayo(new Color(190, 230, 255), 12f));
+            Registrar("RunicLightning", who => Efectos.Recetas.EstelaDeRayo(new Color(255, 235, 170), 12f));
+            Registrar("VenaTruenoProjectile", who => Efectos.Recetas.EstelaDeRayo(new Color(200, 225, 255), 12f));
+            Registrar("HeridaElectricaProjectile", who => Efectos.Recetas.EstelaDeRayo(new Color(170, 200, 255), 12f));
 
             // los barridos anchos
-            Registrar("CometaErranteProjectile", who => RecetasVFX.EstelaBarrida(new Color(90, 150, 255), 52f));
-            Registrar("CometaEclipseSelladoProjectile", who => RecetasVFX.EstelaBarrida(new Color(120, 60, 210), 48f));
-            Registrar("TajoAstralProjectile", who => RecetasVFX.EstelaBarrida(new Color(230, 220, 255), 56f));
+            Registrar("CometaErranteProjectile", who => Efectos.Recetas.EstelaBarrida(new Color(90, 150, 255), 52f));
+            Registrar("CometaEclipseSelladoProjectile", who => Efectos.Recetas.EstelaBarrida(new Color(120, 60, 210), 48f));
+            Registrar("TajoAstralProjectile", who => Efectos.Recetas.EstelaBarrida(new Color(230, 220, 255), 56f));
 
             // la tinta y el humo
-            Registrar("PalabraCortadaProjectile", who => RecetasVFX.EstelaDeTinta(new Color(126, 62, 200), 20f));
-            Registrar("QuantumSplitProjectile", who => RecetasVFX.EstelaDeHumo(new Color(150, 110, 255), 30f));
+            Registrar("PalabraCortadaProjectile", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
+            Registrar("QuantumSplitProjectile", who => Efectos.Recetas.EstelaDeHumo(new Color(150, 110, 255), 30f));
 
             // v6.221 — LAS ARMAS DE LA LIBRERÍA (la letra: «con lo nuevo crea
             // nuevas armas, luego ponlas en una bolsa y dasela al jugador»):
             // cinco de las siete armas nuevas llevan estela de la librería; los
             // dos faros sostenidos dibujan su propio haz de cinco capas.
-            Registrar("AgujaDelAlbaProyectil", who => RecetasVFX.EstelaDeBrilloDelgada(new Color(255, 236, 170), 9f));
-            Registrar("DardoDelTruenoProyectil", who => RecetasVFX.EstelaDeRayo(new Color(190, 230, 255), 14f));
-            Registrar("FarolDeLavaProyectil", who => RecetasVFX.EstelaDeLava(new Color(255, 150, 50), 30f));
-            Registrar("SilabaSueltaProyectil", who => RecetasVFX.EstelaDeTinta(new Color(126, 62, 200), 20f));
-            Registrar("BarridoDeCometaProyectil", who => RecetasVFX.EstelaBarrida(new Color(205, 195, 255), 56f));
+            Registrar("AgujaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(new Color(255, 236, 170), 9f));
+            Registrar("DardoDelTruenoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(190, 230, 255), 14f));
+            Registrar("FarolDeLavaProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(255, 150, 50), 30f));
+            Registrar("SilabaSueltaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
+            Registrar("BarridoDeCometaProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(205, 195, 255), 56f));
         }
 
         public override void PostSetupContent()
@@ -218,7 +218,7 @@ namespace AethonMod.Content.VFX
                 if (!ModContent.TryFind<ModProjectile>("AethonMod", par.Key, out contenido))
                 {
                     // la clase cambió de nombre o ya no existe: se avisa, no se calla
-                    RegistroSistema.Aviso("EstelasPintadasSystem",
+                    RegistroSistema.Aviso("SistemaDeEstelas",
                         "clase de proyectil sin resolver: " + par.Key);
                     continue;
                 }
@@ -306,13 +306,13 @@ namespace AethonMod.Content.VFX
             catch (Exception ex)
             {
                 _roto = true;
-                RegistroSistema.Fallo("EstelasPintadasSystem", ex);
+                RegistroSistema.Fallo("SistemaDeEstelas", ex);
             }
             finally
             {
                 EstelaPintada.CerrarLote();
                 try { VFXCore.CerrarLoteSiAbierto(); }
-                catch (Exception ex) { RegistroSistema.Fallo("EstelasPintadasSystem", ex); }
+                catch (Exception ex) { RegistroSistema.Fallo("SistemaDeEstelas", ex); }
             }
         }
 
@@ -330,7 +330,7 @@ namespace AethonMod.Content.VFX
             _roto = false;
             _pintadas = 0;
             EstelaPintada.Descargar();
-            MascarasLib.Descargar();
+            Efectos.Mascaras.Descargar();
         }
     }
 }

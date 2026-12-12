@@ -18,7 +18,7 @@ namespace AethonMod.Content.VFX
     {
         public override void OnSpawn(Projectile projectile, IEntitySource source)
         {
-            EstelasPintadasSystem.AnunciarNacimiento(projectile);
+            SistemaDeEstelas.AnunciarNacimiento(projectile);
         }
     }
 }

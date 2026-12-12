@@ -84,7 +84,7 @@ namespace AethonMod.Content.VFX
         // aguja, LA SIERRA INVERTIDA que las dos curas geométricas
         // (v6.114 membrana + v6.115 borde maestro) no podían matar
         // porque NO era geometría — era el blend. El soft-add documentado
-        // de RayoStrip.cs (v6.50.26, códice §3.2): dst += rgb·(1−dst) —
+        // de Efectos.Cintas.cs (v6.50.26, códice §3.2): dst += rgb·(1−dst) —
         // acumulación ASINTÓTICA que nunca clipea, funde cada borde EN
         // CURVA y la banda del borde maestro VIVE sobre las puntas.
         private static readonly BlendState _pantalla = new BlendState
@@ -1814,14 +1814,14 @@ namespace AethonMod.Content.VFX
                     break;
                 case 3:
                     array = OrbitaLib.RunasAbismo;
-                    val = DefinitivasLib.Ambar;
-                    val2 = DefinitivasLib.Oro;
+                    val = Efectos.Recursos.Ambar;
+                    val2 = Efectos.Recursos.Oro;
                     num = 0.22f;
                     break;
                 default:
                     array = SigiloLib.RunasCorona;
-                    val = DefinitivasLib.Oro;
-                    val2 = DefinitivasLib.BlancoCalido;
+                    val = Efectos.Recursos.Oro;
+                    val2 = Efectos.Recursos.BlancoCalido;
                     num = 0.3f;
                     break;
                 }
@@ -2051,7 +2051,7 @@ namespace AethonMod.Content.VFX
                         Color punta = val2;
                         if (estilo.Runas == 4)
                         {
-                            cuerpo = DefinitivasLib.GradienteJuicio(globalTimeWrappedHourly * 0.07f + (float)gemela / (float)num4);
+                            cuerpo = Efectos.Recursos.GradienteJuicio(globalTimeWrappedHourly * 0.07f + (float)gemela / (float)num4);
                         }
                         float espejoLado = ((i < num4) || ((num4 & 1) == 1)) ? 1f : (-1f);
                     SigiloLib.Runa(val3 + screenPosition, (globalTimeWrappedHourly * 0.35f * ((i % 2 == 0) ? 1f : (-1f)) * espejoLado + num5) * dirGiro, array, (gemela * 3 + ((Entity)pl).whoAmI) % array.Length, escala, globalTimeWrappedHourly, num5, cuerpo, punta, num3 * num6, glowK: glowK);
@@ -2072,7 +2072,7 @@ namespace AethonMod.Content.VFX
                         Color punta2 = val2;
                         if (estilo.Runas == 4)
                         {
-                            cuerpo2 = DefinitivasLib.GradienteJuicio(globalTimeWrappedHourly * 0.07f + (float)j / 8f);
+                            cuerpo2 = Efectos.Recursos.GradienteJuicio(globalTimeWrappedHourly * 0.07f + (float)j / 8f);
                         }
                         SigiloLib.Runa(val4 + screenPosition, num8 + (float)Math.PI / 2f, array, j % array.Length, 1.05f, globalTimeWrappedHourly, fase, cuerpo2, punta2, brillo, perla: false);
                     }

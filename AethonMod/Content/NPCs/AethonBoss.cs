@@ -216,7 +216,7 @@ namespace AethonMod.Content.NPCs
         // luz, que sean 6 y que este posicionado de forma pareja, giren a
         // su alrededor, tambien hay que darle al jefe el Rayo concentrado
         // 2 como ataque definitvo, y tambien darle la mirada del eterno
-        // como ataque medio raro») — TODO sobre HazLib, la librería de
+        // como ataque medio raro») — TODO sobre Efectos.Haces, la librería de
         // haces de la casa: el filo rgb=0 EXACTO también para el dios.
         private const int EST_RENGLONES = 18; // v6.95 — LOS SEIS RENGLONES DEL DIOS (SEIS barras de tinta cada 60°, GIRANDO alrededor del jefe — la rueda del Renglón Final)
         private const int EST_RC2 = 19;       // v6.95 — EL RAYO CONCENTRADO DEL DIOS (EL ATAQUE DEFINITIVO: la carga del conjuro y el cono que barre — la firma que abre LA FURIA)
@@ -1982,7 +1982,7 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
         //  6 y que este posicionado de forma pareja, giren a su
         //  alrededor… el Rayo concentrado 2 como ataque definitvo… la
         //  mirada del eterno como ataque medio raro») — los proyectiles
-        //  viven en Jefes/JefeHacesProjectiles.cs, TODO sobre HazLib.
+        //  viven en Jefes/JefeHacesProjectiles.cs, TODO sobre Efectos.Haces.
         // ==================================================================
 
         /// <summary>

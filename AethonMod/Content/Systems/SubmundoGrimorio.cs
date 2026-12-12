@@ -1779,7 +1779,7 @@ namespace AethonMod.Content.Systems
         //  frame del interior (el guard «!Activo» lo explicaba todo:
         //  en el mundo real este hook jamás corría). LA CURA: salir
         //  SIEMPRE CERRADO — CerrarLoteSiAbierto en el finally (el
-        //  patrón del RayoLib.PostDrawTiles de la casa: quien sigue
+        //  patrón del Efectos.Rayos.PostDrawTiles de la casa: quien sigue
         //  abre su propio lote). El re-abrir queda para los PreDraw
         //  (el lote ABIERTO del pase de entidades) — jamás aquí.
         // ==================================================================

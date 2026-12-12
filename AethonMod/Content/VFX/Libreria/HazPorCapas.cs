@@ -53,7 +53,7 @@ namespace AethonMod.Content.VFX
     /// (la forma de los haces del estudio: entran y salen suavemente), se
     /// desplaza a su propia velocidad y ocupa una parte del ancho total.
     ///
-    /// Uso: se crea con sus capas (<see cref="RecetasVFX.HazDePlasma"/> da uno
+    /// Uso: se crea con sus capas (<see cref="Efectos.Recetas.HazDePlasma"/> da uno
     /// ya montado), se llama <see cref="Trazar"/> con los dos extremos y luego
     /// <see cref="Dibujar"/> en cada frame.
     /// </summary>
@@ -83,7 +83,7 @@ namespace AethonMod.Content.VFX
             Ancho = ancho;
             Entrada = 0.25f;
             Salida = 0.25f;
-            Camino = new EstelaPintada(PinturaDeCinta.Basica(Mascaras.EstelaDeBrillo, Color.White, ancho))
+            Camino = new EstelaPintada(PinturaDeCinta.Basica(global::AethonMod.Content.VFX.Mascaras.EstelaDeBrillo, Color.White, ancho))
             {
                 Suavizado = 0f,
             };

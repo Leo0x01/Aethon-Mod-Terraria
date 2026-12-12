@@ -377,10 +377,10 @@ namespace AethonMod.Content.VFX
                 default(EstiloAlas),
                 Ala("Runas Solares", (Color[])(object)new Color[3]
                 {
-                    DefinitivasLib.Oro,
+                    Efectos.Recursos.Oro,
                     new Color(255, 214, 130),
-                    DefinitivasLib.BlancoCalido
-                }, DefinitivasLib.BlancoCalido, "Ruido_13", 5, 92f, 50f, 3.5f, 14f, 8f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.34f, 5f, 0.3f, 1f, 0.35f, 0.05f, 0.1f, 0.018f, 0.85f, 1f, 0.95f, 0.3f, 0.34f, 0.62f, 0.16f, 1f, 1f, 1f, 1.2f, 1, 1f),
+                    Efectos.Recursos.BlancoCalido
+                }, Efectos.Recursos.BlancoCalido, "Ruido_13", 5, 92f, 50f, 3.5f, 14f, 8f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.34f, 5f, 0.3f, 1f, 0.35f, 0.05f, 0.1f, 0.018f, 0.85f, 1f, 0.95f, 0.3f, 0.34f, 0.62f, 0.16f, 1f, 1f, 1f, 1.2f, 1, 1f),
                 // v6.133 — LA COPIA EXACTA DEL ECLIPSE (la letra:
                 // «las alas se ven horrible por algun motivo no me
                 // gusta su forma, intenta copiar el codigo exacto de
@@ -427,22 +427,22 @@ namespace AethonMod.Content.VFX
                 }, new Color(90, 60, 140), "Ruido_6", 5, 90f, 52f, 3.5f, 19f, 12f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.18f, 5f, 0.45f, 0.55f, 0.05f, 0.085f, 0.16f, 0.018f, 0.95f, 1f, 0.88f, 0.3f, 0.36f, 0.62f, 0.15f, 1f, 1f, 1f, 1.05f, 2, 1.05f, 1f, 1f, lisas: true, escalaGlobal: 0.9f, alitas: 0.55f, coronas: 0.72f),
                 Ala("Runas del Eclipse", (Color[])(object)new Color[3]
                 {
-                    DefinitivasLib.Ambar,
+                    Efectos.Recursos.Ambar,
                     new Color(158, 78, 22),
                     new Color(64, 28, 10)
                 }, new Color(180, 120, 70), "Ruido_14", 5, 90f, 52f, 3.5f, 19f, 12f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.18f, 5f, 0.45f, 0.55f, 0.05f, 0.085f, 0.16f, 0.018f, 0.95f, 1f, 0.88f, 0.3f, 0.36f, 0.62f, 0.15f, 1f, 1f, 1f, 1.05f, 3, 1f),
                 Ala("Runas del Juicio", (Color[])(object)new Color[5]
                 {
-                    DefinitivasLib.Oro,
-                    DefinitivasLib.Ambar,
-                    DefinitivasLib.BlancoCalido,
-                    DefinitivasLib.Violeta,
-                    DefinitivasLib.Cian
-                }, DefinitivasLib.BlancoCalido, "Ruido_16", 5, 94f, 50f, 3.5f, 14f, 8f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.26f, 5f, 0.32f, 1.2f, 0.55f, 0.16f, 0.2f, 0.024f, 1.1f, 1f, 0.95f, 0.3f, 0.36f, 0.62f, 0.16f, 1f, 1f, 1f, 1.25f, 4, 1.1f),
+                    Efectos.Recursos.Oro,
+                    Efectos.Recursos.Ambar,
+                    Efectos.Recursos.BlancoCalido,
+                    Efectos.Recursos.Violeta,
+                    Efectos.Recursos.Cian
+                }, Efectos.Recursos.BlancoCalido, "Ruido_16", 5, 94f, 50f, 3.5f, 14f, 8f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.26f, 5f, 0.32f, 1.2f, 0.55f, 0.16f, 0.2f, 0.024f, 1.1f, 1f, 0.95f, 0.3f, 0.36f, 0.62f, 0.16f, 1f, 1f, 1f, 1.25f, 4, 1.1f),
                 Ala("Corolas del Alba", (Color[])(object)new Color[3]
                 {
-                    DefinitivasLib.BlancoCalido,
-                    DefinitivasLib.Oro,
+                    Efectos.Recursos.BlancoCalido,
+                    Efectos.Recursos.Oro,
                     new Color(255, 226, 160)
                 }, new Color(255, 250, 240), "Ruido_6", 7, 86f, 54f, 3.5f, 16f, 11f, 0.5f, 0.92f, 0.22f, 1.54f, 0.12f, 0.14f, 0.14f, 9f, 0.4f, 0.5f, 0f, 0.085f, 0.16f, 0.018f, 0.7f, 0.6f, 0.9f, 0.3f, 0.34f, 0.62f, 0.17f, 1f, 1f, 1f, 1.1f, 0),
                 // ==============================================================

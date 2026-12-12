@@ -33,7 +33,7 @@ namespace AethonMod.Content.Projectiles.Investigaciones
     //      y deja un destello final.
     //
     //  TODO con las librerías de la casa: el haz giratorio es LA PILA
-    //  DE CAPAS (RayoStrip.Filamento ×4 sobre LA MISMA polilínea — la
+    //  DE CAPAS (Efectos.Cintas.Filamento ×4 sobre LA MISMA polilínea — la
     //  ley v6.56.9), la corona picada es VFXCore.Quad con perfil
     //  determinista (Hash01 — R22) y el disco negro vive en el lote
     //  ALPHA (la ley del negro: aditivo suma cero — para oscurecer se
@@ -295,10 +295,10 @@ namespace AethonMod.Content.Projectiles.Investigaciones
                     }
 
                     // (3b) EL HAZ EN SÍ — la técnica de las seis capas (la
-                    //      del arma real — HazProyectadoLib, la casa)
-                    if (HazProyectadoLib.TexturasVivas)
+                    //      del arma real — Efectos.HazProyectado, la casa)
+                    if (Efectos.HazProyectado.TexturasVivas)
                     {
-                        HazProyectadoLib.Parametros p = default;
+                        Efectos.HazProyectado.Parametros p = default;
                         p.Inicio = centro;
                         p.Direccion = dir;
                         p.Largo = largoVivo;
@@ -310,9 +310,9 @@ namespace AethonMod.Content.Projectiles.Investigaciones
                         p.VelocidadFlujo = 14f;
                         p.Ondulacion = 0.7f;
                         p.Turbulencia = 0.6f;
-                        p.Colores = new HazProyectadoLib.Paleta
+                        p.Colores = new Efectos.HazProyectado.Paleta
                         { Exterior = Corona * 0.8f, Medio = Corona, Nucleo = CoronaViva };
-                        HazProyectadoLib.Dibujar(p);
+                        Efectos.HazProyectado.Dibujar(p);
                     }
                     else
                     {
@@ -327,13 +327,13 @@ namespace AethonMod.Content.Projectiles.Investigaciones
                                      (MathF.Sin(f * 9.4f + t * 3.1f + Projectile.whoAmI) * 4.2f *
                                       MathHelper.Clamp(f * 3f, 0f, 1f));
                         }
-                        RayoStrip.FilamentoEnLote(pts, 66f, Corona * 0.45f, Corona * 0.25f,
+                        Efectos.Cintas.FilamentoEnLote(pts, 66f, Corona * 0.45f, Corona * 0.25f,
                             0.26f * inten, StormTaper.Center, 0, 0, true, false, false);
-                        RayoStrip.FilamentoEnLote(pts, 34f, Corona, Corona * 0.6f,
+                        Efectos.Cintas.FilamentoEnLote(pts, 34f, Corona, Corona * 0.6f,
                             0.5f * inten, StormTaper.Center, 0, 0, true, false, false);
-                        RayoStrip.FilamentoEnLote(pts, 18f, CoronaViva, Corona,
+                        Efectos.Cintas.FilamentoEnLote(pts, 18f, CoronaViva, Corona,
                             0.8f * inten, StormTaper.Center, 0, 0, true, false, false);
-                        RayoStrip.FilamentoEnLote(pts, 7f, Nucleo, CoronaViva,
+                        Efectos.Cintas.FilamentoEnLote(pts, 7f, Nucleo, CoronaViva,
                             inten, StormTaper.Center, 0, 0, true, false, false);
                     }
 

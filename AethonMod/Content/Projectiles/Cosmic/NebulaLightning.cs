@@ -208,7 +208,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     (float)Math.Sin(Main.GlobalTimeWrappedHourly * 61f);
 
                 // === v6.50.25 — EL ZIGZAG: LA TIRA DE PRIMITIVAS (la línea
-                //     LISA de RayoStrip — antes eran CÁPSULAS de glow
+                //     LISA de Efectos.Cintas — antes eran CÁPSULAS de glow
                 //     estirado: una tira de energía difusa, la primera
                 //     generación). El camino nace del hash (semilla, flick,
                 //     segmento) — el MISMO rayo en todas las máquinas — y la
@@ -232,7 +232,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 camino[segs] = head;
 
                 float f = fade * flicker;
-                RayoStrip.Filamento(camino, 2.1f,
+                Efectos.Cintas.Filamento(camino, 2.1f,
                     new Color(70, 210, 255), new Color(255, 255, 255),
                     0.85f * f, StormTaper.Flat, seed, flick,
                     suavizar: false, crackle: true);
@@ -245,7 +245,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     float side = Hash01(seed, flick, s + 37) > 0.5f ? 1f : -1f;
                     Vector2 bEnd = camino[s] + (perp * side - dir * 0.45f) *
                         (20f + 14f * Hash01(seed, flick, s + 53));
-                    RayoStrip.Filamento(new Vector2[] { camino[s], bEnd }, 0.85f,
+                    Efectos.Cintas.Filamento(new Vector2[] { camino[s], bEnd }, 0.85f,
                         new Color(120, 230, 255), new Color(240, 252, 255),
                         0.55f * f, StormTaper.Linear, seed + s, flick,
                         suavizar: false, crackle: false, vena: false);

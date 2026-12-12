@@ -34,7 +34,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   VII · LA SINFONÍA — TODAS A LA VEZ: CodigosLib.SolVivo de núcleo,
     ///                        SierpesLib la cría orbitando, NebulaLib el
     ///                        gas, TelaLib la cinta, EspectroLib los fantasmas
-    ///                        del viaje, EstelaLib la estela, ParticleManager
+    ///                        del viaje, Efectos.Estelas la estela, ParticleManager
     ///                        la lluvia, OndaLib el telegraph del final…
     ///                        y al último tick: LA DETONACIÓN.
     ///
@@ -421,7 +421,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     }
                     case 6:
                     {
-                        // VII — LA SINFONÍA: la estela (EstelaLib) + la cinta
+                        // VII — LA SINFONÍA: la estela (Efectos.Estelas) + la cinta
                         // (TelaLib — su PRIMERA arma) + el telegraph del final.
                         int n = 0;
                         var pts = new Vector2[_camino.Length];
@@ -434,8 +434,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         {
                             var recorte = new Vector2[n];
                             Array.Copy(pts, recorte, n);
-                            EstelaLib.Ribbon(Main.spriteBatch, recorte, 20f,
-                                EstelaProfile.Comet, new Color(255, 246, 220), 0.8f,
+                            Efectos.Estelas.Ribbon(Main.spriteBatch, recorte, 20f,
+                                PerfilDeEstela.Comet, new Color(255, 246, 220), 0.8f,
                                 Seed, time, false, 120f);
                         }
 

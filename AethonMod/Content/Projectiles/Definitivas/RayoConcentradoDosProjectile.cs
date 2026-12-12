@@ -345,7 +345,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // EL SIZZLE del final (el chisporroteo al apagarse).
             if (Time == ChargeTime + LaserDuration + 20)
             {
-                DefinitivasLib.Sonar(SoundID.Item34.WithPitchOffset(-0.4f), Projectile.Center);
+                Efectos.Recursos.Sonar(SoundID.Item34.WithPitchOffset(-0.4f), Projectile.Center);
                 OndaLib.Kick(6f, 10);
             }
 
@@ -417,7 +417,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     Utils.GetLerpValue(ChargeTime + LaserDuration + 60, ChargeTime + LaserDuration, Time, true), 3f);
                 // EL CONO: 3500·(0.5+grow·0.5) con el semiángulo 0.28·grow
                 // — la colisión de cono propia de la casa.
-                return DefinitivasLib.Cono(targetHitbox, Projectile.Center, LargoCono * (0.5f + grow * 0.5f),
+                return Efectos.Recursos.Cono(targetHitbox, Projectile.Center, LargoCono * (0.5f + grow * 0.5f),
                     Projectile.rotation, 0.28f * Math.Max(grow, 0.02f));
             }
             return false;
@@ -477,10 +477,10 @@ namespace AethonMod.Content.Projectiles.Definitivas
         public override bool PreDraw(ref Color lightColor)
         {
             // LAS CUATRO TEXTURAS DEL PLASMA — las procedurales de la casa.
-            Texture2D texture = DefinitivasLib.TexRuido;          // la carne (CarnePlasma)
-            Texture2D textureBits = DefinitivasLib.TexBits;       // las chispas (BitsChispa)
-            Texture2D textureGlow = DefinitivasLib.TexRampa;      // la rampa (RampaGlow)
-            Texture2D textureSecond = DefinitivasLib.TexRemolino; // el 2º ruido (SegundoRuido — LAS VENAS)
+            Texture2D texture = Efectos.Recursos.TexRuido;          // la carne (CarnePlasma)
+            Texture2D textureBits = Efectos.Recursos.TexBits;       // las chispas (BitsChispa)
+            Texture2D textureGlow = Efectos.Recursos.TexRampa;      // la rampa (RampaGlow)
+            Texture2D textureSecond = Efectos.Recursos.TexRemolino; // el 2º ruido (SegundoRuido — LAS VENAS)
             Texture2D ring = VFXCore.Ring;                         // los anillos finos
 
             if (texture == null || textureBits == null || textureGlow == null || textureSecond == null || ring == null)
@@ -514,13 +514,13 @@ namespace AethonMod.Content.Projectiles.Definitivas
             {
                 if (Time < ChargeTime)
                 {
-                    HazConcentradoLib.SolesRunicosCarga(Projectile.Center,
+                    Efectos.Soles.SolesRunicosCarga(Projectile.Center,
                         Utils.GetLerpValue(20f, ChargeTime, Time, true),
                         Main.GlobalTimeWrappedHourly);
                 }
                 else if (Time < ChargeTime + 22)
                 {
-                    HazConcentradoLib.SolesRunicosEstallido(Projectile.Center,
+                    Efectos.Soles.SolesRunicosEstallido(Projectile.Center,
                         Projectile.rotation,
                         (Time - ChargeTime) / 22f,
                         Main.GlobalTimeWrappedHourly);
@@ -565,11 +565,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 // contrarrotando, con LA PALETA DEL CONJURO viajando.
                 Vector2 tamAnillo = VFXCore.RingQuadSize(rCorona);
                 Main.EntitySpriteDraw(ring, posPantalla, null,
-                    DefinitivasLib.Alfa(ColorConjuro(Projectile.localAI[0] + 6f), 0.55f * laserCharge),
+                    Efectos.Recursos.Alfa(ColorConjuro(Projectile.localAI[0] + 6f), 0.55f * laserCharge),
                     Main.GlobalTimeWrappedHourly * 0.7f, ring.Size() * 0.5f, tamAnillo, SpriteEffects.None, 0f);
                 Vector2 tamAnillo2 = VFXCore.RingQuadSize(rCorona * 1.38f);
                 Main.EntitySpriteDraw(ring, posPantalla, null,
-                    DefinitivasLib.Alfa(ColorConjuro(Projectile.localAI[0] + 18f), 0.3f * laserCharge),
+                    Efectos.Recursos.Alfa(ColorConjuro(Projectile.localAI[0] + 18f), 0.3f * laserCharge),
                     -Main.GlobalTimeWrappedHourly * 0.5f + 2.1f, ring.Size() * 0.5f, tamAnillo2, SpriteEffects.None, 0f);
             }
 
@@ -592,7 +592,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     Vector2 end = posPantalla + new Vector2(MathF.Cos(ang + 0.5f), MathF.Sin(ang + 0.5f)) * r1;
                     StormLib.Bolt(Main.spriteBatch, start, end, seed, flick, 2.2f,
                         ColorConjuro(Projectile.localAI[0] + i * 8f),
-                        DefinitivasLib.BlancoCalido,
+                        Efectos.Recursos.BlancoCalido,
                         0.35f + 0.45f * progreso, 5, 12f);
                 }
             }
@@ -603,7 +603,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             if (Time > ChargeTime && Time < ChargeTime + 8 && VFXCore.DestelloFinal != null)
             {
                 Main.EntitySpriteDraw(VFXCore.DestelloFinal, posPantalla, null,
-                    DefinitivasLib.Alfa(DefinitivasLib.BlancoCalido, 0.9f * (1f - (Time - ChargeTime) / 8f)),
+                    Efectos.Recursos.Alfa(Efectos.Recursos.BlancoCalido, 0.9f * (1f - (Time - ChargeTime) / 8f)),
                     Projectile.rotation, VFXCore.DestelloFinal.Size() * 0.5f,
                     new Vector2(1.6f, 1.6f) * realSize, SpriteEffects.None, 0f);
             }
@@ -620,7 +620,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 try
                 {
                     float late = 0.60f + 0.40f * MathF.Sin(Main.GlobalTimeWrappedHourly * 9.3f);
-                    HazConcentradoLib.SolRunico4Puntas(Projectile.Center,
+                    Efectos.Soles.SolRunico4Puntas(Projectile.Center,
                         12f + 26f * realSize, late * laserCharge, doradoExtra: 0.35f);
                 }
                 catch { VFXCore.CerrarLoteSiAbierto(); }
@@ -703,33 +703,33 @@ namespace AethonMod.Content.Projectiles.Definitivas
                         float p = i / 63f;
                         pts[i] = positions[(int)(p * 1499)] - Main.screenPosition;
                         semi[i] = MathF.Max(StripWidth(p) * 0.5f, 1f);
-                        colores[i] = DefinitivasLib.Alfa(ColorConjuro(Projectile.localAI[0] - p * CicloConjuro), 0.55f * realSize);
+                        colores[i] = Efectos.Recursos.Alfa(ColorConjuro(Projectile.localAI[0] - p * CicloConjuro), 0.55f * realSize);
                     }
-                    RayoStrip.AbrirLote();
+                    Efectos.Cintas.AbrirLote();
                     try
                     {
                         // LA FUNDA — violeta profundo, la sombra del conducto
                         if (texture != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, semi,
-                                DefinitivasLib.Alfa(ColorConjuro(Projectile.localAI[0]), 0.42f * realSize),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, semi,
+                                Efectos.Recursos.Alfa(ColorConjuro(Projectile.localAI[0]), 0.42f * realSize),
                                 texture, 420f, 1.0f, Main.GlobalTimeWrappedHourly);
                         // EL CUERPO — la paleta morado/rojo VIAJA a lo largo
                         if (texture != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.72f, _cacheSemisA),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.72f, _cacheSemisA),
                                 colores, Color.White,
                                 texture, 300f, 1.6f, Main.GlobalTimeWrappedHourly);
                         // LAS VENAS — la rampa de calor en rojo vivo
                         if (textureGlow != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.5f, _cacheSemisB),
-                                DefinitivasLib.Alfa(new Color(224, 60, 96), 0.42f * realSize),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.5f, _cacheSemisB),
+                                Efectos.Recursos.Alfa(new Color(224, 60, 96), 0.42f * realSize),
                                 textureGlow, 240f, 2.2f, Main.GlobalTimeWrappedHourly);
                         // EL NÚCLEO — blanco-violeta en la banda central
                         if (texture != null)
-                            RayoStrip.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.3f, _cacheSemisC),
-                                DefinitivasLib.Alfa(new Color(255, 246, 255), 0.8f * realSize),
+                            Efectos.Cintas.FajaTexturadaEnLote(pts, ArraySemis(semi, 0.3f, _cacheSemisC),
+                                Efectos.Recursos.Alfa(new Color(255, 246, 255), 0.8f * realSize),
                                 texture, 380f, 2.6f, Main.GlobalTimeWrappedHourly, 0.36f, 0.64f);
                     }
-                    finally { RayoStrip.CerrarLote(); }
+                    finally { Efectos.Cintas.CerrarLote(); }
                 }
             }
 

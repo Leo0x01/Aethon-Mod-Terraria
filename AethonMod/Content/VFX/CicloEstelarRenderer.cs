@@ -54,7 +54,7 @@ namespace AethonMod.Content.VFX
     ///     inspirada en NeutronStarRenderer, código propio) que PULSA
     ///     (mini-haz girando rápido) 2.5 s y luego se APAGA (fade).
     ///
-    /// LA ESTELA de todo el ciclo (EstelaLib.Track + Ribbon perfil
+    /// LA ESTELA de todo el ciclo (Efectos.Estelas.Track + Ribbon perfil
     /// Comet) cuenta la historia del camino: color por acto
     /// violeta → dorado → rojo → blanco → azul.
     ///
@@ -274,7 +274,7 @@ namespace AethonMod.Content.VFX
 
         private static void DrawEstela(Projectile p, int act, float age, float time, int seed)
         {
-            Vector2[] camino = EstelaLib.Track(p.whoAmI, 24).Points();
+            Vector2[] camino = Efectos.Estelas.Track(p.whoAmI, 24).Points();
             if (camino == null || camino.Length < 3) return;
             for (int i = 0; i < camino.Length; i++)
                 camino[i] -= Main.screenPosition;
@@ -306,7 +306,7 @@ namespace AethonMod.Content.VFX
             };
 
             BeginAdditive();
-            EstelaLib.Ribbon(Main.spriteBatch, camino, width, EstelaProfile.Comet,
+            Efectos.Estelas.Ribbon(Main.spriteBatch, camino, width, PerfilDeEstela.Comet,
                 c, 0.50f, seed + 7, time, head: false);
             Main.spriteBatch.End();
         }

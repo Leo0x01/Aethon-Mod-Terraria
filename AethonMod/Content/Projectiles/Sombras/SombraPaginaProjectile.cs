@@ -1257,8 +1257,8 @@ namespace AethonMod.Content.Projectiles.Sombras
             Vector2 punta = nodo[nodos - 1];
             Vector2 rumbo = (nodo[nodos - 1] - nodo[Math.Max(nodos - 3, 0)]).SafeNormalize(Vector2.UnitX);
 
-            // LA TEXTURA DE LA PÁGINA (cacheada por DefinitivasLib.Tex)
-            Texture2D papel = DefinitivasLib.Tex("AethonMod/Content/Effects/Procedural/TiraPagina");
+            // LA TEXTURA DE LA PÁGINA (cacheada por Efectos.Recursos.Tex)
+            Texture2D papel = Efectos.Recursos.Tex("AethonMod/Content/Effects/Procedural/TiraPagina");
             // v6.197 — LA SOMBRA DEL DESPERTAR ES NEGRA (la letra: «no
             // deben ser blancas, deben ser negras iguales al arma sombra
             // de la pagina»): la TiraPagina es clara (171,164,183 — se lee

@@ -32,7 +32,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   · LA ACUMULACIÓN: 840 ticks de canal (14 s EXACTOS) → crecimiento
     ///     0→1 → LA ABOMINACIÓN: la nube SE APRIETA, EL OJO MAYOR domina
     ///     con su pupila carmesí SIGUIENDO la dirección del vuelo, corona
-    ///     de ojos menores, estela Comet de EstelaLib y rugido propio.
+    ///     de ojos menores, estela Comet de Efectos.Estelas y rugido propio.
     ///   · LA RAMPA DE DAÑO: cada 6 ticks, área — con mult = 1 + 0.85·x
     ///     (100% → 185% — el número exacto).
     ///   · LA CARA (el interior caótico): desde crecimiento 0.55, un ojo
@@ -428,8 +428,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     var camino = new Vector2[_estela.Length];
                     for (int i = 0; i < _estela.Length; i++)
                         camino[i] = _estela[i] - Main.screenPosition;
-                    EstelaLib.Ribbon(Main.spriteBatch, camino, 26f,
-                        EstelaProfile.Comet, RojoCara, 0.45f * fade, seed + 3, time);
+                    Efectos.Estelas.Ribbon(Main.spriteBatch, camino, 26f,
+                        PerfilDeEstela.Comet, RojoCara, 0.45f * fade, seed + 3, time);
                 }
 
                 Main.spriteBatch.End();
@@ -515,8 +515,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                         pts[k] = center + new Vector2(
                             (float)Math.Cos(a2) * r2, (float)Math.Sin(a2) * r2 * 0.82f - 8f);
                     }
-                    EstelaLib.Ribbon(Main.spriteBatch, pts, 6f,
-                        EstelaProfile.Head, RojoCara, 0.35f * fade, seed + 60 + i, time);
+                    Efectos.Estelas.Ribbon(Main.spriteBatch, pts, 6f,
+                        PerfilDeEstela.Head, RojoCara, 0.35f * fade, seed + 60 + i, time);
                 }
             }
         }

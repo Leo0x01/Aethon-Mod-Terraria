@@ -11,8 +11,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// ArcoSobretensionProjectile — v6.50.18 — EL ARCO DEL ARC SURGE.
     ///
     /// Como el 1122 de vanilla: vive UN tick (el visual vive 16 en el
-    /// RayoSistema), nace EN el punto de impacto (la mira del jugador) y
-    /// clava el daño ahí. El canal es el preset RayoParams.Arco (el
+    /// SistemaDeRayos), nace EN el punto de impacto (la mira del jugador) y
+    /// clava el daño ahí. El canal es el preset ParametrosDeRayo.Arco (el
     /// GetArcSurgeWeaponGenerator de vanilla: mano→blanco, 5 capas al 1.2,
     /// paso 6 px, horquillas al 10-50% del trayecto), ANCLADO a la mano
     /// del jugador (la elasticidad cuártica de vanilla: el arco CUELGA de
@@ -58,7 +58,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             if (Main.netMode != NetmodeID.Server && !Main.dedServ)
             {
                 uint semilla = (uint)Main.rand.Next(1, int.MaxValue);
-                RayoSistema.Lanzar(RayoParams.Arco(mano, blanco), semilla,
+                SistemaDeRayos.Lanzar(ParametrosDeRayo.Arco(mano, blanco), semilla,
                     blanco, mano - blanco,
                     new Color(255, 60, 60), new Color(255, 235, 235),
                     ancho: 12f, vidaTicks: 16, AnimRayo.Arco,
@@ -109,7 +109,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                     if (Main.netMode != NetmodeID.Server && !Main.dedServ)
                     {
                         uint semillaH = (uint)Main.rand.Next(1, int.MaxValue);
-                        RayoSistema.Lanzar(RayoParams.Arco(mano, npc.Center), semillaH,
+                        SistemaDeRayos.Lanzar(ParametrosDeRayo.Arco(mano, npc.Center), semillaH,
                             npc.Center, mano - npc.Center,
                             new Color(255, 60, 60), new Color(255, 235, 235),
                             ancho: 10f, vidaTicks: 16, AnimRayo.Arco,
@@ -129,7 +129,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             try { target.AddBuff(BuffID.Electrified, 300); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArcoSobretensionProjectile", exRegistro); }
         }
 
-        // INVISIBLE: el canal lo dibuja el RayoSistema (PostDrawTiles).
+        // INVISIBLE: el canal lo dibuja el SistemaDeRayos (PostDrawTiles).
         public override bool PreDraw(ref Color lightColor) => false;
     }
 }

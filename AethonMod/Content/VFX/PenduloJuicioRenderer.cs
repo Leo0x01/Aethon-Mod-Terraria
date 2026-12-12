@@ -25,7 +25,7 @@ namespace AethonMod.Content.VFX
     ///     RUNAS GRABADAS — 8 marcas radiales oscuras sobre el cuerpo + un
     ///     aro de runas de pie (el estilo de la casa) + Flare al pasar por
     ///     el fondo (la velocidad máxima se lee).
-    ///   · EL ARCO: la ESTELA del barrido (EstelaLib.Ribbon Comet sobre el
+    ///   · EL ARCO: la ESTELA del barrido (Efectos.Estelas.Ribbon Comet sobre el
     ///     track de la maza — el rastro dorado de la sentencia) + FANTASMAS
     ///     del arco (3 posiciones anteriores de la maza, ghost-quads).
     ///   · EL CORTE: en el desprendimiento, chispas StormLib (MultiBolt
@@ -235,7 +235,7 @@ namespace AethonMod.Content.VFX
 
         private static void DrawEstela(PenduloJuicioProjectile p, float time, int seed)
         {
-            Vector2[] camino = EstelaLib.Track(p.Projectile.whoAmI, 16).Points();
+            Vector2[] camino = Efectos.Estelas.Track(p.Projectile.whoAmI, 16).Points();
             if (camino == null || camino.Length < 3) return;
 
             Vector2[] pantalla = new Vector2[camino.Length];
@@ -243,7 +243,7 @@ namespace AethonMod.Content.VFX
                 pantalla[i] = camino[i] - Main.screenPosition;
 
             BeginAdditive();
-            EstelaLib.Ribbon(Main.spriteBatch, pantalla, 9f, EstelaProfile.Comet,
+            Efectos.Estelas.Ribbon(Main.spriteBatch, pantalla, 9f, PerfilDeEstela.Comet,
                 Oro, 0.40f, seed + 7, time, head: false);
             Main.spriteBatch.End();
         }

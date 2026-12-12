@@ -254,10 +254,10 @@ namespace AethonMod.Content.Projectiles.Jefes
         private static Color _hazTinte = Color.White;
         private static float _hazAncho = 8f;
 
-        private static readonly HazLib.LeyNodo LeyTinteHazVelo = TinteHazVelo;
-        private static readonly HazLib.LeyNodo LeyTinteHazNucleo = TinteHazNucleo;
-        private static readonly HazLib.LeyVertice LeyVerticeHazNucleo = VerticeHazNucleo;
-        private static readonly HazLib.LeyVertice LeyVerticeRayoEstallido = VerticeRayoEstallido;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteHazVelo = TinteHazVelo;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteHazNucleo = TinteHazNucleo;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeHazNucleo = VerticeHazNucleo;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeRayoEstallido = VerticeRayoEstallido;
 
         private static Color TinteHazVelo(float p)
             => _hazTinte * (MathHelper.Clamp(p / 0.10f, 0f, 1f)

@@ -36,7 +36,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     /// casquete), COSTRAS oscuras deterministas pegadas al borde (se funden
     /// al arder), MENISCO brillante en la cabeza, núcleo blanco que crece
     /// con el calor, y el cuerpo SE ESTIRA con la velocidad. Estela: cinta
-    /// de 14 puntos propios con fase anclada (EstelaLib.Ribbon Comet).
+    /// de 14 puntos propios con fase anclada (Efectos.Estelas.Ribbon Comet).
     ///
     /// Contrato de la casa: batch PreDraw como SembradorPulsar · daño
     /// por v6.50 — GolpeMotor (el cauce del motor: crítica real, varianza,
@@ -521,7 +521,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             }
         }
 
-        /// <summary>LA CINTA: el camino propio de 14 puntos → EstelaLib.Ribbon
+        /// <summary>LA CINTA: el camino propio de 14 puntos → Efectos.Estelas.Ribbon
         /// (perfil Comet: cola de 3 px → cabeza de 15) con la fase anclada
         /// por la semilla de identidad.</summary>
         private void DibujarCinta(float time, float heat, float fade)
@@ -543,7 +543,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             }
 
             Color cinta = PyraPalettes.Sample(PyraPalettes.SolarFire, 0.55f + 0.35f * heat);
-            EstelaLib.Ribbon(Main.spriteBatch, pts, 15f, EstelaProfile.Comet, cinta,
+            Efectos.Estelas.Ribbon(Main.spriteBatch, pts, 15f, PerfilDeEstela.Comet, cinta,
                 0.55f * fade, Seed + 7, time, false);
         }
 

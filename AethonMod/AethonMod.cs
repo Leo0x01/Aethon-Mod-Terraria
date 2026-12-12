@@ -117,7 +117,7 @@ namespace AethonMod
             // CieloLib.Reiniciar (?. — la librería fue ELIMINADA en
             // v6.50.76), BrumaBrushes.Unload (guards),
             // AuraLib/MediaResLib/BlackHoleLens (ya nulo-seguros) y
-            // EcoLib/AudioLib/PyraLib/EstelaLib/OcasoBurstFX/PulsoLib/
+            // EcoLib/AudioLib/PyraLib/Efectos.Estelas/OcasoBurstFX/PulsoLib/
             // PantallaLib (contenedores readonly no-ancla, nunca barridos).
             //
             // v6.50.2 — FIX: el barrendero NO cubría lo que prometía:

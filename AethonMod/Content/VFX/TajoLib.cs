@@ -19,7 +19,7 @@ namespace AethonMod.Content.VFX
     /// radio 80 y 110° cada quad mide 4,75 px y 3 de ellos eran solape:
     /// el 63 % de la línea era «unión»). Más segmentos y más solape
     /// (v6.173) = más cuentas, más cerca. LA CURA: LA MALLA CONTINUA —
-    /// la luna es UNA TIRA DE TRIÁNGULOS (RayoStrip, el renderer de tiras
+    /// la luna es UNA TIRA DE TRIÁNGULOS (Efectos.Cintas, el renderer de tiras
     /// de la casa): cada banda nace de UNA sola pasada por el arco, sin
     /// principio ni fin por dentro — no hay empalmes que sumar.
     ///
@@ -41,7 +41,7 @@ namespace AethonMod.Content.VFX
     /// Faro del Eclipse y cualquier arma que necesite UN trazo sin uniones).
     ///
     /// CONTRATO (Sección A de la casa): batch ABIERTO en aditivo → ABIERTO
-    /// (RayoStrip cierra el lote vivo y lo reabre). Coordenadas de
+    /// (Efectos.Cintas cierra el lote vivo y lo reabre). Coordenadas de
     /// PANTALLA (el llamador resta Main.screenPosition). Cero Main.rand.
     /// </summary>
     public static class TajoLib
@@ -66,7 +66,7 @@ namespace AethonMod.Content.VFX
         }
 
         /// <summary>EL COLOR PRE-MULTIPLICADO del pozo de triángulos (el
-        /// contrato de RayoStrip.VertColor: el rgb escala en la CPU y el
+        /// contrato de Efectos.Cintas.VertColor: el rgb escala en la CPU y el
         /// alfa vale 255 — el lote de pantalla SUMA el rgb tal cual).</summary>
         public static Color Premult(Color c, float f)
         {
@@ -180,11 +180,11 @@ namespace AethonMod.Content.VFX
             }
 
             // --- 1·2·3·3.5 — LA LUNA ENTERA: DIEZ BANDAS CONTINUAS en el
-            //     pozo de triángulos de la casa (RayoStrip cierra el lote
+            //     pozo de triángulos de la casa (Efectos.Cintas cierra el lote
             //     de sprites vivo, vacia la malla y reabre el lote). ---
             try
             {
-                RayoStrip.AbrirLote();
+                Efectos.Cintas.AbrirLote();
                 try
                 {
                     Tejer(centro, radio, ang0, span, prog, brillo, ancho, halo, nucleo,
@@ -192,8 +192,8 @@ namespace AethonMod.Content.VFX
                 }
                 finally
                 {
-                    RayoStrip.VolcarTriangulos();
-                    RayoStrip.CerrarLote();
+                    Efectos.Cintas.VolcarTriangulos();
+                    Efectos.Cintas.CerrarLote();
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TajoLib", exRegistro); }
@@ -226,7 +226,7 @@ namespace AethonMod.Content.VFX
         /// de triángulos (dos por muestra). El semiancho de cada vértice
         /// es ancho·F·(0,06 + 0,94·G(u)): la luna nace gruesa al centro y
         /// se cierra en las puntas SIN recortes. Debe correr DENTRO de un
-        /// lote de RayoStrip (TajoDoble lo abre y lo cierra).
+        /// lote de Efectos.Cintas (TajoDoble lo abre y lo cierra).
         /// </summary>
         public static void Tejer(Vector2 centro, float radio, float ang0, float span, float prog,
             float brillo, float ancho, Color halo, Color nucleo, int seed, float time, float smeares)
@@ -275,15 +275,15 @@ namespace AethonMod.Content.VFX
 
         /// <summary>
         /// LA TIRA: n + 1 columnas (borde A, borde B, color) → 2·n
-        /// triángulos en el pozo de RayoStrip. Un solo trazo, cero
+        /// triángulos en el pozo de Efectos.Cintas. Un solo trazo, cero
         /// empalmes: la línea continua de la casa.
         /// </summary>
         public static void EmitirCinta(Vector2[] a, Vector2[] b, Color[] c, int n)
         {
             for (int i = 0; i < n; i++)
             {
-                RayoStrip.TrianguloColoresEnLote(a[i], b[i], b[i + 1], c[i], c[i], c[i + 1]);
-                RayoStrip.TrianguloColoresEnLote(a[i], b[i + 1], a[i + 1], c[i], c[i + 1], c[i + 1]);
+                Efectos.Cintas.TrianguloColoresEnLote(a[i], b[i], b[i + 1], c[i], c[i], c[i + 1]);
+                Efectos.Cintas.TrianguloColoresEnLote(a[i], b[i + 1], a[i + 1], c[i], c[i + 1], c[i + 1]);
             }
         }
 
@@ -310,12 +310,12 @@ namespace AethonMod.Content.VFX
             }
             try
             {
-                RayoStrip.AbrirLote();
+                Efectos.Cintas.AbrirLote();
                 try { EmitirCinta(_A, _B, _C, n); }
                 finally
                 {
-                    RayoStrip.VolcarTriangulos();
-                    RayoStrip.CerrarLote();
+                    Efectos.Cintas.VolcarTriangulos();
+                    Efectos.Cintas.CerrarLote();
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TajoLib", exRegistro); }
@@ -343,9 +343,9 @@ namespace AethonMod.Content.VFX
                 Vector2 p = PuntoArco(centro, radio, a) + dir * (ancho * (2.6f + 3.4f * h));
                 float tam = ancho * (0.4f + 0.45f * h);
                 Color c = Premult(halo, 0.3f * brillo * h);
-                RayoStrip.TrianguloColoresEnLote(p - new Vector2(tam, 0f), p + new Vector2(0f, tam),
+                Efectos.Cintas.TrianguloColoresEnLote(p - new Vector2(tam, 0f), p + new Vector2(0f, tam),
                     p + new Vector2(tam, 0f), c, c, c);
-                RayoStrip.TrianguloColoresEnLote(p - new Vector2(tam, 0f), p + new Vector2(tam, 0f),
+                Efectos.Cintas.TrianguloColoresEnLote(p - new Vector2(tam, 0f), p + new Vector2(tam, 0f),
                     p - new Vector2(0f, tam), c, c, c);
             }
         }

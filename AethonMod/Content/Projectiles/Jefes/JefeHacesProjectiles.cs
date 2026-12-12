@@ -19,7 +19,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  darle al jefe el Rayo concentrado 2 como ataque definitvo, y
     //  tambien darle la mirada del eterno como ataque medio raro»).
     //
-    //  TODO es HazLib de la casa (la librería de haces de la v6.93): el
+    //  TODO es Efectos.Haces de la casa (la librería de haces de la v6.93): el
     //  filo de borde rgb=0 EXACTO en cada vértice — LOS PICOS SON
     //  MATEMÁTICAMENTE IMPOSIBLES, jefe o jugador, sin excepción. Y la
     //  CERO-GC de la casa: leyes estáticas cacheadas en static readonly,
@@ -48,7 +48,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  efectos"): NINGÚN haz del dios nace ni muere de golpe — el
     //  NACIMIENTO y la MUERTE son 20 ticks de respiración (smoothstep:
     //  la luz se enciende y se apaga como la luz de verdad),
-    //  multiplicados en TODO el dibujo vía HazLib.IntensidadGlobal. El
+    //  multiplicados en TODO el dibujo vía Efectos.Haces.IntensidadGlobal. El
     //  Kill sigue mandando: para entonces la rampa ya llegó a CERO.
     // =====================================================================
     internal static class HacesVida
@@ -107,12 +107,12 @@ namespace AethonMod.Content.Projectiles.Jefes
         }
 
         // === LAS LEYES CACHEADAS ===
-        private static readonly HazLib.LeyAncho LeySemiancho = SemianoRenglon;
-        private static readonly HazLib.LeyAncho LeySemianchoVelo = SemianoRenglonVelo;
-        private static readonly HazLib.LeyNodo LeyTinte = TinteRenglon;
-        private static readonly HazLib.LeyNodo LeyTinteVelo = TinteRenglonVelo;
-        private static readonly HazLib.LeyVertice LeyVertice = VerticeRenglon;
-        private static readonly HazLib.LeyVertice LeyVerticeVelo = VerticeRenglonVelo;
+        private static readonly Efectos.Haces.LeyAncho LeySemiancho = SemianoRenglon;
+        private static readonly Efectos.Haces.LeyAncho LeySemianchoVelo = SemianoRenglonVelo;
+        private static readonly Efectos.Haces.LeyNodo LeyTinte = TinteRenglon;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteVelo = TinteRenglonVelo;
+        private static readonly Efectos.Haces.LeyVertice LeyVertice = VerticeRenglon;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeVelo = VerticeRenglonVelo;
 
         public override string Texture => "AethonMod/Content/Effects/Procedural/Star";
 
@@ -223,7 +223,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// <summary>EL VÉRTICE del cuerpo: el grumo de ruido diagonal
         /// (la tinta viva), el CHARCO DORADO junto al dios (x<0.3 vira al
         /// oro 255,214,120 — el broche del libro) y el núcleo blanco
-        /// (1/d) — el filo lo pone HazLib encima.</summary>
+        /// (1/d) — el filo lo pone Efectos.Haces encima.</summary>
         private static Color VerticeRenglon(float x, float y, Color tinte)
         {
             float t = Main.GlobalTimeWrappedHourly;
@@ -269,12 +269,12 @@ namespace AethonMod.Content.Projectiles.Jefes
                 RefrescarLeyes();
 
                 Vector2 centro = Projectile.Center - Main.screenPosition;
-                HazLib.Abrir();
+                Efectos.Haces.Abrir();
                 try
                 {
                     // v6.122 — LA RAMPA DE VIDA: la rueda ENCIENDE al nacer
                     // y EXPIRA al morir — jamás un corte brusco.
-                    HazLib.IntensidadGlobal = HacesVida.Rampa(Tiempo, Vida);
+                    Efectos.Haces.IntensidadGlobal = HacesVida.Rampa(Tiempo, Vida);
                     for (int i = 0; i < 6; i++)
                     {
                         Vector2 dir = (_angulo + i * (MathHelper.Pi / 3f)).ToRotationVector2();
@@ -284,14 +284,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                         // LA COMBA: cada renglón ondea ±26 px — la tinta cede.
                         float comba = MathF.Sin((float)_t * 0.045f + i * 1.3f) * 26f;
 
-                        HazLib.PrepararPar(boca, punta, LeySemianchoVelo, comba, 26);
-                        HazLib.Dibujar(LeyTinteVelo, LeyVerticeVelo, HazLib.FilasVelo);
+                        Efectos.Haces.PrepararPar(boca, punta, LeySemianchoVelo, comba, 26);
+                        Efectos.Haces.Dibujar(LeyTinteVelo, LeyVerticeVelo, Efectos.Haces.FilasVelo);
 
-                        HazLib.PrepararPar(boca, punta, LeySemiancho, comba, 30);
-                        HazLib.Dibujar(LeyTinte, LeyVertice, HazLib.FilasNucleo);
+                        Efectos.Haces.PrepararPar(boca, punta, LeySemiancho, comba, 30);
+                        Efectos.Haces.Dibujar(LeyTinte, LeyVertice, Efectos.Haces.FilasNucleo);
                     }
                 }
-                finally { HazLib.Cerrar(); }
+                finally { Efectos.Haces.Cerrar(); }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeHacesProjectiles", exRegistro); }
             finally
@@ -348,10 +348,10 @@ namespace AethonMod.Content.Projectiles.Jefes
             _t = Tiempo;
         }
 
-        private static readonly HazLib.LeyNodo LeyTinteCono = TinteCono;
-        private static readonly HazLib.LeyNodo LeyTinteVelo = TinteVeloRC2;
-        private static readonly HazLib.LeyVertice LeyVerticeCono = VerticeCono;
-        private static readonly HazLib.LeyVertice LeyVerticeVelo = VerticeVeloRC2;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteCono = TinteCono;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteVelo = TinteVeloRC2;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeCono = VerticeCono;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeVelo = VerticeVeloRC2;
 
         // EL SONIDO EN LOOP — la utilidad de la casa (el RC2 del jugador).
         private SonidoEnLoop _loop;
@@ -487,7 +487,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         {
             if (Tiempo > Carga + 20f && Tiempo < Carga + Laser + 10f)
             {
-                return DefinitivasLib.Cono(targetHitbox, Projectile.Center,
+                return Efectos.Recursos.Cono(targetHitbox, Projectile.Center,
                     LargoCono * (0.55f + _tamaño * 0.45f),
                     Projectile.rotation, 0.20f * Math.Max(_tamaño, 0.02f));
             }
@@ -550,7 +550,7 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         private static float Frac(float x) => x - MathF.Floor(x);
 
-        // === EL RENDER: la carga rúnica + el cono, TODO HazLib ===
+        // === EL RENDER: la carga rúnica + el cono, TODO Efectos.Haces ===
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server || Main.dedServ) return false;
@@ -568,7 +568,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (Tiempo < Carga + 10f)
                 {
                     float r = Tiempo / Carga;
-                    Texture2D estrella = DefinitivasLib.TexStar;
+                    Texture2D estrella = Efectos.Recursos.TexStar;
                     if (estrella != null)
                     {
                         VFXCore.AbrirAdditive();
@@ -599,7 +599,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     }
                 }
 
-                // === EL CONO: dos capas sobre HazLib, UN draw call —
+                // === EL CONO: dos capas sobre Efectos.Haces, UN draw call —
                 //     nace en la boca del dios y se abre p^0.8. ===
                 if (Tiempo > Carga - 8f && _tamaño > 0.01f)
                 {
@@ -635,27 +635,27 @@ namespace AethonMod.Content.Projectiles.Jefes
                         VFXCore.FlushAdditive(null, false);
                     }
 
-                    HazLib.Abrir();
+                    Efectos.Haces.Abrir();
                     try
                     {
                         // v6.122 — LA RAMPA DE VIDA DEL CONO (el conjuro
                         // de carga no se toca — solo el cono respira).
-                        HazLib.IntensidadGlobal =
+                        Efectos.Haces.IntensidadGlobal =
                             HacesVida.Rampa(Tiempo - Carga + 10f, Laser + 30f);
-                        HazLib.PrepararCono(boca, punta, 46f * _tamaño + 4f, 150f * _tamaño + 8f, 0f, 56);
-                        HazLib.Dibujar(LeyTinteVelo, LeyVerticeVelo, HazLib.FilasVelo);
+                        Efectos.Haces.PrepararCono(boca, punta, 46f * _tamaño + 4f, 150f * _tamaño + 8f, 0f, 56);
+                        Efectos.Haces.Dibujar(LeyTinteVelo, LeyVerticeVelo, Efectos.Haces.FilasVelo);
 
-                        HazLib.PrepararCono(boca, punta, 30f * _tamaño + 3f, 96f * _tamaño + 5f, 0f, 60);
-                        HazLib.Dibujar(LeyTinteCono, LeyVerticeCono, HazLib.FilasNucleo);
+                        Efectos.Haces.PrepararCono(boca, punta, 30f * _tamaño + 3f, 96f * _tamaño + 5f, 0f, 60);
+                        Efectos.Haces.Dibujar(LeyTinteCono, LeyVerticeCono, Efectos.Haces.FilasNucleo);
                     }
-                    finally { HazLib.Cerrar(); }
+                    finally { Efectos.Haces.Cerrar(); }
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeHacesProjectiles", exRegistro); }
             finally
             {
                 // v6.198 — EL CONTRATO DEL LOTE (R21/R49): si la
-                // excepción salta tras un HazLib.Abrir() (el pozo cierra
+                // excepción salta tras un Efectos.Haces.Abrir() (el pozo cierra
                 // el lote vivo), la salida dejaba el lote CERRADO — el
                 // finally del pozo no alcanza a correr en esa ruta. TODA
                 // salida del PreDraw reabre el lote de vanilla.
@@ -836,22 +836,22 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Vector2 punta = raiz + dir * Largo;
                     Vector2 boca = raiz - dir * 10f;
 
-                    HazLib.Abrir();
+                    Efectos.Haces.Abrir();
                     try
                     {
                         // v6.122 — LA RAMPA DE VIDA: el ojo se abre SUAVE
                         // y el rayo se disipa SUAVE — jamás un corte brusco.
-                        HazLib.IntensidadGlobal =
+                        Efectos.Haces.IntensidadGlobal =
                             HacesVida.Rampa(Tiempo - Carga, Rayo);
                         // CAPA 1 — EL VELO: la cúpula morada de la casa.
-                        HazLib.PrepararPar(boca, punta, MiradaRayoProj.LeySemianchoVelo, 0f, 44);
-                        HazLib.Dibujar(MiradaRayoProj.LeyTinteVelo, MiradaRayoProj.LeyVerticeVelo, HazLib.FilasVelo);
+                        Efectos.Haces.PrepararPar(boca, punta, MiradaRayoProj.LeySemianchoVelo, 0f, 44);
+                        Efectos.Haces.Dibujar(MiradaRayoProj.LeyTinteVelo, MiradaRayoProj.LeyVerticeVelo, Efectos.Haces.FilasVelo);
 
                         // CAPA 2 — EL CUERPO: la espina fucsia del libro.
-                        HazLib.PrepararPar(boca, punta, MiradaRayoProj.LeySemianchoCuerpo, 0f, 72);
-                        HazLib.Dibujar(MiradaRayoProj.LeyTinteCuerpo, MiradaRayoProj.LeyVerticeCuerpo, HazLib.FilasNucleo);
+                        Efectos.Haces.PrepararPar(boca, punta, MiradaRayoProj.LeySemianchoCuerpo, 0f, 72);
+                        Efectos.Haces.Dibujar(MiradaRayoProj.LeyTinteCuerpo, MiradaRayoProj.LeyVerticeCuerpo, Efectos.Haces.FilasNucleo);
                     }
-                    finally { HazLib.Cerrar(); }
+                    finally { Efectos.Haces.Cerrar(); }
                 }
 
                 // === EL OJO / MUZZLE: el flare estelar fucsia (la carga es
@@ -913,7 +913,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //    · EL RELANZAMIENTO (220-280): «vuelven a ser lanzado» — los
     //      doce haces vuelven a ARDER a plena potencia EN DIAGONAL.
     //    · LA DISOLUCIÓN (280-320): la rejilla se apaga.
-    //  TODO HazLib (la librería de haces de la casa): el filo rgb=0
+    //  TODO Efectos.Haces (la librería de haces de la casa): el filo rgb=0
     //  en cada vértice — NADA de texturas planas ni rectángulos.
     // =====================================================================
     public class JefeMiradaCieloProj : ModProjectile
@@ -1117,13 +1117,13 @@ namespace AethonMod.Content.Projectiles.Jefes
                         .AsegurarCargado())
                         return false;
                     MiradaRayoProj.RefrescarPara(1000f, Tiempo);
-                    HazLib.Abrir();
+                    Efectos.Haces.Abrir();
                     try
                     {
                         // v6.122 — LA RAMPA DE VIDA: la rejilla del cielo
                         // ENCIENDE y se disipa suave — el alfaHaz viejo
                         // solo vestía el polvo, los haces morían en seco.
-                        HazLib.IntensidadGlobal = HacesVida.Rampa(Tiempo, T_Fin, 24f);
+                        Efectos.Haces.IntensidadGlobal = HacesVida.Rampa(Tiempo, T_Fin, 24f);
                         for (int i = 0; i < 12; i++)
                         {
                             Segmento(i, out Vector2 a, out Vector2 b);
@@ -1134,14 +1134,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                             a = m + (a - m) * (0.25f + 0.75f * nace);
                             b = m + (b - m) * (0.25f + 0.75f * nace);
 
-                            HazLib.PrepararPar(a, b, MiradaRayoProj.LeySemianchoVelo, 0f, 30);
-                            HazLib.Dibujar(MiradaRayoProj.LeyTinteVelo, MiradaRayoProj.LeyVerticeVelo, HazLib.FilasVelo);
+                            Efectos.Haces.PrepararPar(a, b, MiradaRayoProj.LeySemianchoVelo, 0f, 30);
+                            Efectos.Haces.Dibujar(MiradaRayoProj.LeyTinteVelo, MiradaRayoProj.LeyVerticeVelo, Efectos.Haces.FilasVelo);
 
-                            HazLib.PrepararPar(a, b, MiradaRayoProj.LeySemianchoCuerpo, 0f, 44);
-                            HazLib.Dibujar(MiradaRayoProj.LeyTinteCuerpo, MiradaRayoProj.LeyVerticeCuerpo, HazLib.FilasNucleo);
+                            Efectos.Haces.PrepararPar(a, b, MiradaRayoProj.LeySemianchoCuerpo, 0f, 44);
+                            Efectos.Haces.Dibujar(MiradaRayoProj.LeyTinteCuerpo, MiradaRayoProj.LeyVerticeCuerpo, Efectos.Haces.FilasNucleo);
                         }
                     }
-                    finally { HazLib.Cerrar(); }
+                    finally { Efectos.Haces.Cerrar(); }
                 }
 
                 // LAS DOCE MARCAS del telegrafo: el destello fucsia en el
@@ -1183,7 +1183,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  ataque del dios — LA CARGA DE LOS SEIS SOLES (los destellos de 4
     //  puntas naciendo LEJOS — 320..520 px — y CAYENDO hacia la boca
     //  del dios: la implosión del conjuro) y EL CONDUCTO ONÍRICO: la
-    //  pila del Prueba C adaptada a HazLib — EL DOBLE GLOW (dos velos
+    //  pila del Prueba C adaptada a Efectos.Haces — EL DOBLE GLOW (dos velos
     //  envolventes, ×2.6 y ×1.9 — «EL DESENFOQUE MÁXIMO»), EL NÚCLEO
     //  SUAVE (×0.28 — la vena blanca fina) y LA AGUJA (la punta que se
     //  afila a ×0.06) con LA ESTRANGULACIÓN final (TODO el conducto
@@ -1212,8 +1212,8 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         private void RefrescarLeyes() => _t = Tiempo;
 
-        private static readonly HazLib.LeyNodo LeyTintePrueba = TintePrueba;
-        private static readonly HazLib.LeyVertice LeyVerticePrueba = VerticePrueba;
+        private static readonly Efectos.Haces.LeyNodo LeyTintePrueba = TintePrueba;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticePrueba = VerticePrueba;
 
         private SonidoEnLoop _loop;
 
@@ -1340,7 +1340,7 @@ namespace AethonMod.Content.Projectiles.Jefes
         {
             if (Tiempo > Carga + 20f && Tiempo < Carga + Laser + 10f)
             {
-                return DefinitivasLib.Cono(targetHitbox, Projectile.Center,
+                return Efectos.Recursos.Cono(targetHitbox, Projectile.Center,
                     LargoCono * (0.55f + _tamPrueba * 0.45f),
                     Projectile.rotation, 0.18f * Math.Max(_tamPrueba, 0.02f));
             }
@@ -1400,7 +1400,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 //     del dios, cayendo rectos, sin dar vueltas). ===
                 if (Tiempo < Carga + 10f)
                 {
-                    Texture2D destello = DefinitivasLib.TexStar;
+                    Texture2D destello = Efectos.Recursos.TexStar;
                     if (destello != null)
                     {
                         VFXCore.AbrirAdditive();
@@ -1429,7 +1429,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
 
                 // === EL CONDUCTO ONÍRICO: LA PILA DEL ARMA-C sobre
-                //     HazLib — EL DOBLE GLOW (dos velos: ×2.6 y ×1.9 —
+                //     Efectos.Haces — EL DOBLE GLOW (dos velos: ×2.6 y ×1.9 —
                 //     el desenfoque máximo) y EL NÚCLEO SUAVE (×0.28 —
                 //     la vena fina del sueño). TRES capas, UN draw
                 //     call. ===
@@ -1439,39 +1439,39 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Vector2 boca = centro + dir * 46f;
                     Vector2 punta = centro + dir * (LargoCono * (0.55f + _tamPrueba * 0.45f));
 
-                    HazLib.Abrir();
+                    Efectos.Haces.Abrir();
                     try
                     {
                         // v6.122 — LA RAMPA DE VIDA DEL CONO (los soles de
                         // la carga no se tocan — solo el cono respira).
-                        HazLib.IntensidadGlobal =
+                        Efectos.Haces.IntensidadGlobal =
                             HacesVida.Rampa(Tiempo - Carga + 10f, Laser + 30f);
                         // (1) EL GLOW EXTERIOR — la bruma del sueño (×2.6).
-                        HazLib.PrepararCono(boca, punta, 60f * _tamPrueba + 5f, 210f * _tamPrueba + 10f, 0f, 48);
-                        HazLib.Dibujar(p => RayoConcentradoDosProjectile
+                        Efectos.Haces.PrepararCono(boca, punta, 60f * _tamPrueba + 5f, 210f * _tamPrueba + 10f, 0f, 48);
+                        Efectos.Haces.Dibujar(p => RayoConcentradoDosProjectile
                             .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 20f)
                             * (MathHelper.Clamp(p / 0.05f, 0f, 1f)
                                * MathHelper.Clamp((1f - p) / 0.12f, 0f, 1f)) * 0.16f,
-                            null, HazLib.FilasVelo);
+                            null, Efectos.Haces.FilasVelo);
 
                         // (2) EL GLOW INTERIOR — la envolvente (×1.9).
-                        HazLib.PrepararCono(boca, punta, 42f * _tamPrueba + 4f, 150f * _tamPrueba + 8f, 0f, 52);
-                        HazLib.Dibujar(p => RayoConcentradoDosProjectile
+                        Efectos.Haces.PrepararCono(boca, punta, 42f * _tamPrueba + 4f, 150f * _tamPrueba + 8f, 0f, 52);
+                        Efectos.Haces.Dibujar(p => RayoConcentradoDosProjectile
                             .ColorConjuro(Main.GlobalTimeWrappedHourly * 60f + p * 48f + 10f)
                             * (MathHelper.Clamp(p / 0.05f, 0f, 1f)
                                * MathHelper.Clamp((1f - p) / 0.10f, 0f, 1f)) * 0.30f,
-                            null, HazLib.FilasVelo);
+                            null, Efectos.Haces.FilasVelo);
 
                         // (3) EL NÚCLEO SUAVE — la vena del arma-C (×0.28).
-                        HazLib.PrepararCono(boca, punta, 26f * _tamPrueba + 3f, 88f * _tamPrueba + 5f, 0f, 56);
-                        HazLib.Dibujar(LeyTintePrueba, LeyVerticePrueba, HazLib.FilasNucleo);
+                        Efectos.Haces.PrepararCono(boca, punta, 26f * _tamPrueba + 3f, 88f * _tamPrueba + 5f, 0f, 56);
+                        Efectos.Haces.Dibujar(LeyTintePrueba, LeyVerticePrueba, Efectos.Haces.FilasNucleo);
                     }
-                    finally { HazLib.Cerrar(); }
+                    finally { Efectos.Haces.Cerrar(); }
 
                     // (4) LOS SEIS SOLES CONDUCTO — los destellos de 4
                     //     puntas corriendo por las MÁRGENES del conducto
                     //     hacia la punta (la firma del arma-C).
-                    Texture2D destello2 = DefinitivasLib.TexStar;
+                    Texture2D destello2 = Efectos.Recursos.TexStar;
                     if (destello2 != null)
                     {
                         VFXCore.AbrirAdditive();
@@ -1521,7 +1521,7 @@ namespace AethonMod.Content.Projectiles.Jefes
     //             t: 155° — se esquiva leyéndolo, no corriendo).
     //    175-210· LA DISOLUCIÓN — el haz se estrangula y se apaga.
     //
-    //  TODO HazLib de la casa (velo dorado + núcleo blanco + corazón)
+    //  TODO Efectos.Haces de la casa (velo dorado + núcleo blanco + corazón)
     //  con la CERO-GC de siempre; el daño por Colliding de línea (la
     //  casa del CheckAABBvLineCollision, como la Mirada). Paleta ORO:
     //  la firma del juicio (distinta de la fucsia del libro y del
@@ -1548,9 +1548,9 @@ namespace AethonMod.Content.Projectiles.Jefes
         private static float _vAlfa = 1f;
         private static Color _vTinte = Color.White;
 
-        private static readonly HazLib.LeyNodo LeyTinteVeloV = TinteVeloVeredicto;
-        private static readonly HazLib.LeyNodo LeyTinteNucleoV = TinteNucleoVeredicto;
-        private static readonly HazLib.LeyVertice LeyVerticeV = VerticeVeredicto;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteVeloV = TinteVeloVeredicto;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteNucleoV = TinteNucleoVeredicto;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeV = VerticeVeredicto;
 
         private static Color TinteVeloVeredicto(float p)
             => _vTinte * (MathHelper.Clamp(p / 0.10f, 0f, 1f)
@@ -1711,7 +1711,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 a, b, 46f, ref punto);
         }
 
-        // === EL RENDER: el círculo del conjuro + el haz, TODO HazLib ===
+        // === EL RENDER: el círculo del conjuro + el haz, TODO Efectos.Haces ===
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.netMode == NetmodeID.Server || Main.dedServ) return false;
@@ -1729,7 +1729,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (Tiempo < Carga + 8f)
                 {
                     float r = MathHelper.Clamp(Tiempo / Carga, 0f, 1f);
-                    Texture2D estrella = DefinitivasLib.TexStar;
+                    Texture2D estrella = Efectos.Recursos.TexStar;
                     if (estrella != null)
                     {
                         VFXCore.AbrirAdditive();
@@ -1761,7 +1761,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                 }
 
                 // === EL HAZ: la línea telegráfica (fina) o la pared
-                //     encendida (tres capas), TODO HazLib, UN draw call. ===
+                //     encendida (tres capas), TODO Efectos.Haces, UN draw call. ===
                 bool telegrafo = Tiempo < Carga;
                 float fade = Tiempo >= Carga + Barrido
                     ? MathF.Max(0f, 1f - (Tiempo - Carga - Barrido) / 35f)
@@ -1772,7 +1772,7 @@ namespace AethonMod.Content.Projectiles.Jefes
                     Vector2 boca = centro - dir * 10f;
                     Vector2 punta = centro + dir * (telegrafo ? 2000f : LargoTotal);
 
-                    HazLib.Abrir();
+                    Efectos.Haces.Abrir();
                     try
                     {
                         if (telegrafo)
@@ -1782,11 +1782,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                             float vibra = 0.55f + 0.45f * MathF.Sin(tt * 22f);
                             _vAlfa = 0.10f + 0.30f * vibra * (Tiempo / Carga);
                             _vTinte = OroVeredicto;
-                            HazLib.PrepararPar(boca, punta, 10f, 7f, 0f, 40);
-                            HazLib.Dibujar(LeyTinteVeloV, null, HazLib.FilasVelo);
+                            Efectos.Haces.PrepararPar(boca, punta, 10f, 7f, 0f, 40);
+                            Efectos.Haces.Dibujar(LeyTinteVeloV, null, Efectos.Haces.FilasVelo);
                             _vTinte = BlancoVeredicto;
-                            HazLib.PrepararPar(boca, punta, 4f, 3f, 0f, 40);
-                            HazLib.Dibujar(LeyTinteNucleoV, null, HazLib.FilasNucleo);
+                            Efectos.Haces.PrepararPar(boca, punta, 4f, 3f, 0f, 40);
+                            Efectos.Haces.Dibujar(LeyTinteNucleoV, null, Efectos.Haces.FilasNucleo);
                         }
                         else
                         {
@@ -1794,15 +1794,15 @@ namespace AethonMod.Content.Projectiles.Jefes
                             float crece = MathHelper.Clamp((Tiempo - Carga) / 12f, 0f, 1f);
                             _vAlfa = fade * (0.85f + 0.15f * MathF.Sin(tt * 9f));
                             _vTinte = OroVeredicto;
-                            HazLib.PrepararPar(boca, punta, (96f - 40f * (1f - crece)) , 78f, 0f, 44);
-                            HazLib.Dibujar(LeyTinteVeloV, null, HazLib.FilasVelo);
+                            Efectos.Haces.PrepararPar(boca, punta, (96f - 40f * (1f - crece)) , 78f, 0f, 44);
+                            Efectos.Haces.Dibujar(LeyTinteVeloV, null, Efectos.Haces.FilasVelo);
                             _vTinte = BlancoVeredicto;
-                            HazLib.PrepararPar(boca, punta, (42f - 18f * (1f - crece)), 30f, 0f, 56);
-                            HazLib.Dibujar(LeyTinteNucleoV, LeyVerticeV, HazLib.FilasNucleo);
+                            Efectos.Haces.PrepararPar(boca, punta, (42f - 18f * (1f - crece)), 30f, 0f, 56);
+                            Efectos.Haces.Dibujar(LeyTinteNucleoV, LeyVerticeV, Efectos.Haces.FilasNucleo);
                             CorazonFaro(centro, dir);
                         }
                     }
-                    finally { HazLib.Cerrar(); }
+                    finally { Efectos.Haces.Cerrar(); }
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JefeHacesProjectiles", exRegistro); }
@@ -1816,8 +1816,8 @@ namespace AethonMod.Content.Projectiles.Jefes
             _vTinte = new Color(255, 253, 244);
             Vector2 boca = centro - dir * 10f;
             Vector2 punta = centro + dir * LargoTotal;
-            HazLib.PrepararPar(boca, punta, 18f, 12f, 0f, 56);
-            HazLib.Dibujar(LeyTinteNucleoV, null, HazLib.FilasNucleo);
+            Efectos.Haces.PrepararPar(boca, punta, 18f, 12f, 0f, 56);
+            Efectos.Haces.Dibujar(LeyTinteNucleoV, null, Efectos.Haces.FilasNucleo);
         }
     }
 }

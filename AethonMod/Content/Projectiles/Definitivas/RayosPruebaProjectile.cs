@@ -123,7 +123,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
     //  cada borde en CURVA por píxel. Todas las capas siguen la MISMA
     //  polilínea (mismos arrays de 1500 puntos, solo cambia el factor de
     //  ancho) — no hay esquinas poligonales duras (los picos de la
-    //  v6.56.6 nacieron de los QUADS de RayoStrip y el remolino binario
+    //  v6.56.6 nacieron de los QUADS de Efectos.Cintas y el remolino binario
     //  visto crudo, jamás del strip).
     //
     //  GPU-UNIVERSAL (la letra: «necesito que cualquier gpu incluso los
@@ -687,7 +687,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
 
             if (Time == ChargeTime + LaserDuration + 20)
             {
-                DefinitivasLib.Sonar(SoundID.Item34.WithPitchOffset(-0.4f), Projectile.Center);
+                Efectos.Recursos.Sonar(SoundID.Item34.WithPitchOffset(-0.4f), Projectile.Center);
                 OndaLib.Kick(6f, 10);
 
                 // v6.78 — EL ÚLTIMO SUSPIRO DE CALOR — v6.104 — MUERTO con
@@ -853,10 +853,10 @@ namespace AethonMod.Content.Projectiles.Definitivas
         /// estado vanilla válido (RestaurarLoteVanilla).</summary>
         internal void DibujarAtaque()
         {
-            Texture2D texture = DefinitivasLib.TexRuido;
-            Texture2D textureBits = DefinitivasLib.TexBits;
-            Texture2D textureGlow = DefinitivasLib.TexRampa;
-            Texture2D textureSecond = DefinitivasLib.TexRemolino;
+            Texture2D texture = Efectos.Recursos.TexRuido;
+            Texture2D textureBits = Efectos.Recursos.TexBits;
+            Texture2D textureGlow = Efectos.Recursos.TexRampa;
+            Texture2D textureSecond = Efectos.Recursos.TexRemolino;
             Texture2D ring = VFXCore.Ring;
 
             if (textureGlow == null || ring == null)
@@ -1121,7 +1121,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     // núcleo blanco-violeta a media escala (la cura de los
                     // brillitos apagados — la letra: «los brillitos ahora
                     // casi no se ven»; el círculo AMARILLO grande no vuelve).
-                    HazConcentradoLib.SolesRunicosCarga(Projectile.Center,
+                    Efectos.Soles.SolesRunicosCarga(Projectile.Center,
                         Utils.GetLerpValue(20f, ChargeTime, Time, true),
                         Main.GlobalTimeWrappedHourly,
                         radioLejos: 320f, radioVar: 200f, corazon: 0.5f,
@@ -1236,11 +1236,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
 
                 Vector2 tamAnillo = VFXCore.RingQuadSize(rCorona);
                 Main.EntitySpriteDraw(ring, posPantalla, null,
-                    DefinitivasLib.Alfa(ColorConjuro(Projectile.localAI[0] + 6f), 0.80f * laserCharge),
+                    Efectos.Recursos.Alfa(ColorConjuro(Projectile.localAI[0] + 6f), 0.80f * laserCharge),
                     Main.GlobalTimeWrappedHourly * 0.7f, ring.Size() * 0.5f, tamAnillo, SpriteEffects.None, 0f);
                 Vector2 tamAnillo2 = VFXCore.RingQuadSize(rCorona * 1.38f);
                 Main.EntitySpriteDraw(ring, posPantalla, null,
-                    DefinitivasLib.Alfa(ColorConjuro(Projectile.localAI[0] + 18f), 0.50f * laserCharge),
+                    Efectos.Recursos.Alfa(ColorConjuro(Projectile.localAI[0] + 18f), 0.50f * laserCharge),
                     -Main.GlobalTimeWrappedHourly * 0.5f + 2.1f, ring.Size() * 0.5f, tamAnillo2, SpriteEffects.None, 0f);
             }
 

@@ -12,7 +12,7 @@ namespace AethonMod.Content.Weapons.Libreria
     /// de las Armas de Efectos).
     ///
     /// La segunda arma sostenida de la familia: el mismo haz de cinco capas
-    /// con el color frío de la escarcha (RecetasVFX.HazDeEscarcha). Golpea
+    /// con el color frío de la escarcha (Efectos.Recetas.HazDeEscarcha). Golpea
     /// cada 10 ticks a todo lo que toca y les pone «Escarcha».
     ///
     /// EL DAÑO: 21 cada 10 ticks (126 por segundo) más la escarcha, con 3 de

@@ -689,7 +689,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 if (edad > 100f)
                 {
                     float progCarga = Utils.GetLerpValue(100f, T_TOTAL, edad, true);
-                    HazConcentradoLib.SolesRunicosCarga(centro,
+                    Efectos.Soles.SolesRunicosCarga(centro,
                         progCarga, time,
                         radioLejos: 320f, radioVar: 200f, corazon: 0.5f,
                         colorCorazon: CorazonRunico);
@@ -762,7 +762,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                 if (progSemilla > 0.05f)
                 {
                     float late = 0.60f + 0.40f * MathF.Sin(time * 9.3f);
-                    HazConcentradoLib.SolRunico4Puntas(centro,
+                    Efectos.Soles.SolRunico4Puntas(centro,
                         8f + 22f * progSemilla * progSemilla,
                         late * (0.35f + 0.65f * progSemilla),
                         corazon: 0.5f, colorCorazon: CorazonRunico);

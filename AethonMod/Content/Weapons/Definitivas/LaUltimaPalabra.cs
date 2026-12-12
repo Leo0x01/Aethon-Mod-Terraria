@@ -13,7 +13,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     //  todas las nuevas herramientas y tecnicas vfx» — TODAS significa
     //  TODAS: la forja (el sprite con transparencia nativa), el motor
     //  de píxeles (la nova doble del juicio), el motor de capas (el
-    //  rayo de tres fundas con su velo de ruido), HazLib (la columna
+    //  rayo de tres fundas con su velo de ruido), Efectos.Haces (la columna
     //  que cruza el mapa), OndaLib (la onda de choque), el charco que
     //  queda hirviendo y LAS ALMAS que vuelan.
     //

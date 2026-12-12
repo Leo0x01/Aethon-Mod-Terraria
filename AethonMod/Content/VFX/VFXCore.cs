@@ -1071,7 +1071,7 @@ namespace AethonMod.Content.VFX
         }
 
         /// <summary>
-        /// v6.56.1 — LA CURA DEL LOTE ADITIVO. RayoStrip.CerrarLote()
+        /// v6.56.1 — LA CURA DEL LOTE ADITIVO. Efectos.Cintas.CerrarLote()
         /// reabre el SpriteBatch en ADITIVO (para que el llamador dibuje
         /// sus gorros con el lote vivo); pero si un PreDraw SALÍA así, el
         /// resto de proyectiles del pase se dibujaba con blend aditivo
@@ -1080,7 +1080,7 @@ namespace AethonMod.Content.VFX
         /// parámetros EXACTOS del pase de entidades. Los sprites ya en
         /// cola se vuelcan con el blend con el que fueron encolados y el
         /// pase continúa limpio. Es LA SALIDA correcta de todo PreDraw
-        /// que haya usado RayoStrip (gorros de StormLib incluidos).
+        /// que haya usado Efectos.Cintas (gorros de StormLib incluidos).
         /// </summary>
         public static void RestaurarLoteVanilla()
         {
@@ -1433,13 +1433,13 @@ namespace AethonMod.Content.VFX
         /// ~35 copias privadas "Tint" de la familia (RGB·f, A·f) — la
         /// reversión v6.50.7, la correcta para el compositing
         /// premultiplicado de FNA en lotes de masa y aditivos. La fórmula
-        /// es idéntica a DefinitivasLib.Alfa y delega internamente en ella
+        /// es idéntica a Efectos.Recursos.Alfa y delega internamente en ella
         /// (una sola fuente de verdad para la fórmula). OJO: existe OTRA
         /// familia — el alpha-gate, TintAlfa — y JAMÁS se mezclan (cambian
         /// el brillo percibido).
         /// </summary>
         public static Color Tint(Color c, float f)
-            => DefinitivasLib.Alfa(c, f);
+            => Efectos.Recursos.Alfa(c, f);
 
         /// <summary>
         /// v6.56.9 — EL TINTE ALPHA-GATE CANÓNICO: la SEGUNDA familia de

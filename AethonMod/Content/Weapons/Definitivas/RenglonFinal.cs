@@ -16,7 +16,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     //  v6.93 — EL RENGLÓN FINAL (la sesión de HAZLIB; la letra del usuario:
     //  «ahora usando lo nuevo aprendido crea una nueva arma definitiva»).
     //  La librería de haces acaba de nacer y esta es SU PRIMERA DEFINITIVA:
-    //  el arma entera es un HazLib.PrepararPar con personalidad propia.
+    //  el arma entera es un Efectos.Haces.PrepararPar con personalidad propia.
     //
     //  LA IDEA: el grimorio devora armas desde la primera página… y al final
     //  de la última queda UNA línea por escribir. EL RENGLÓN FINAL no es un
@@ -47,7 +47,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     //       escritor mientras crece el período blanco… y estalla: el anillo
     //       de tinta dorada y violeta, el trueno del punto final.
     //
-    //  EL RENDER — TODO sobre HazLib (cero picos por fórmula, la ley de la
+    //  EL RENDER — TODO sobre Efectos.Haces (cero picos por fórmula, la ley de la
     //  casa): cada renglón (el vivo + los dos fantasmas) son DOS PARES
     //  apilados en el pozo de UN draw call:
     //    · EL VELO (×1.85 de ancho, FilasVelo): la cúpula pow(4y(1−y), 2.5)·3
@@ -155,7 +155,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         /// <summary>El progreso suavizado de la cita (0→1) — lo leen las leyes.</summary>
         private static float _ritual;
 
-        private static readonly HazLib.LeyNodo LeyTinteRitual = TinteRitual;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteRitual = TinteRitual;
 
         public override string Texture => "AethonMod/Content/Effects/Procedural/Star";
 
@@ -272,15 +272,15 @@ namespace AethonMod.Content.Weapons.Definitivas
                 float semi = 2f + 12f * suave;
 
                 // EL REGLÓN TRAZADO — la regla fantasma entre las dos plumas
-                // (un PAR liso de HazLib: el tinte tal cual, el filo de la casa).
-                HazLib.Abrir();
+                // (un PAR liso de Efectos.Haces: el tinte tal cual, el filo de la casa).
+                Efectos.Haces.Abrir();
                 try
                 {
-                    HazLib.PrepararPar(centro - dir * alcance, centro + dir * alcance,
+                    Efectos.Haces.PrepararPar(centro - dir * alcance, centro + dir * alcance,
                         semi, semi, 0f, 22);
-                    HazLib.Dibujar(LeyTinteRitual, null, HazLib.FilasNucleo);
+                    Efectos.Haces.Dibujar(LeyTinteRitual, null, Efectos.Haces.FilasNucleo);
                 }
-                finally { HazLib.Cerrar(); }
+                finally { Efectos.Haces.Cerrar(); }
 
                 // LAS PLUMAS DE LA CITACIÓN — dos sellos estelares enfrentados
                 // que giran UNA vuelta en sentidos opuestos, y el oro del escritor.
@@ -329,7 +329,7 @@ namespace AethonMod.Content.Weapons.Definitivas
     // ======================================================================
     //  RenglonLineaProj — EL RENGLÓN (480 actualizaciones, 4 s): la barra
     //  de tinta de 4.800 px que ATRAVIESA al escritor y da UNA VUELTA
-    //  ENTERA a la página. El eje, el filo y el lote los pone HazLib; las
+    //  ENTERA a la página. El eje, el filo y el lote los pone Efectos.Haces; las
     //  leyes propias (el grumo, el charco, las plumas, el punto final)
     //  viven abajo — CERO PICOS por FÓRMULA.
     // ======================================================================
@@ -383,14 +383,14 @@ namespace AethonMod.Content.Weapons.Definitivas
         }
 
         // ================================================================
-        //  LAS LEYES CACHEADAS — los delegados de HazLib
+        //  LAS LEYES CACHEADAS — los delegados de Efectos.Haces
         // ================================================================
-        private static readonly HazLib.LeyAncho LeySemianchoCuerpo = Semiancho;
-        private static readonly HazLib.LeyAncho LeySemianchoVelo = SemianchoVelo;
-        private static readonly HazLib.LeyNodo LeyTinteCuerpo = TinteCuerpo;
-        private static readonly HazLib.LeyNodo LeyTinteVelo = TinteVelo;
-        private static readonly HazLib.LeyVertice LeyVerticeCuerpo = VerticeCuerpo;
-        private static readonly HazLib.LeyVertice LeyVerticeVelo = VerticeVelo;
+        private static readonly Efectos.Haces.LeyAncho LeySemianchoCuerpo = Semiancho;
+        private static readonly Efectos.Haces.LeyAncho LeySemianchoVelo = SemianchoVelo;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteCuerpo = TinteCuerpo;
+        private static readonly Efectos.Haces.LeyNodo LeyTinteVelo = TinteVelo;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeCuerpo = VerticeCuerpo;
+        private static readonly Efectos.Haces.LeyVertice LeyVerticeVelo = VerticeVelo;
 
         public override string Texture => "AethonMod/Content/Effects/Procedural/Star";
 
@@ -609,7 +609,7 @@ namespace AethonMod.Content.Weapons.Definitivas
         }
 
         /// <summary>EL VÉRTICE del cuerpo — el INTERIOR del renglón (el borde
-        /// lo pone HazLib): el GRUMO DE DOS OCTAVAS (la gruesa fluye lenta
+        /// lo pone Efectos.Haces): el GRUMO DE DOS OCTAVAS (la gruesa fluye lenta
         /// por el renglón, la fina rasga rápido en contra), el NÚCLEO DE
         /// PLUMA blanco cálido hacia el eje, el CHARCO DORADO del escritor,
         /// el FOGONAZO de las puntas durante el trazo y el PERÍODO blanco
@@ -659,7 +659,7 @@ namespace AethonMod.Content.Weapons.Definitivas
 
         /// <summary>EL VÉRTICE del velo — la CÚPULA: pow(4y(1−y), 2.5)·3.
         /// En y=0/1 la potencia es 0 EXACTO: el halo nace y muere en el
-        /// borde sin encender nada (el filo de HazLib encima es invisible).</summary>
+        /// borde sin encender nada (el filo de Efectos.Haces encima es invisible).</summary>
         private static Color VerticeVelo(float x, float y, Color tinte)
         {
             float bulto = y * (4f - y * 4f);
@@ -676,7 +676,7 @@ namespace AethonMod.Content.Weapons.Definitivas
              * Tinta.Rampa(0f, 20f, VidaUtil - tiempo);
 
         // ================================================================
-        //  EL RENDER — los fantasmas + el renglón vivo sobre HazLib, UN
+        //  EL RENDER — los fantasmas + el renglón vivo sobre Efectos.Haces, UN
         //  draw call; después los focos (el escritor, las plumas, el período)
         //  en el lote aditivo de la casa.
         // ================================================================
@@ -692,7 +692,7 @@ namespace AethonMod.Content.Weapons.Definitivas
 
                 Vector2 centro = Projectile.Center - Main.screenPosition;
 
-                HazLib.Abrir();
+                Efectos.Haces.Abrir();
                 try
                 {
                     // === LAS COPIAS DE TINTA — los reglones ya escritos que
@@ -709,10 +709,10 @@ namespace AethonMod.Content.Weapons.Definitivas
                             Vector2 gb = centro + gdir * Largo;
                             float gc = Comba(_leyTiempo - retraso);
 
-                            HazLib.PrepararPar(ga, gb, LeySemianchoVelo, gc, 40);
-                            HazLib.Dibujar(LeyTinteVelo, LeyVerticeVelo, HazLib.FilasVelo);
-                            HazLib.PrepararPar(ga, gb, LeySemianchoCuerpo, gc, 56);
-                            HazLib.Dibujar(LeyTinteCuerpo, LeyVerticeCuerpo, HazLib.FilasNucleo);
+                            Efectos.Haces.PrepararPar(ga, gb, LeySemianchoVelo, gc, 40);
+                            Efectos.Haces.Dibujar(LeyTinteVelo, LeyVerticeVelo, Efectos.Haces.FilasVelo);
+                            Efectos.Haces.PrepararPar(ga, gb, LeySemianchoCuerpo, gc, 56);
+                            Efectos.Haces.Dibujar(LeyTinteCuerpo, LeyVerticeCuerpo, Efectos.Haces.FilasNucleo);
                         }
                     }
 
@@ -723,12 +723,12 @@ namespace AethonMod.Content.Weapons.Definitivas
                     Vector2 b = centro + dir * Largo;
                     float comba = Comba(_leyTiempo);
 
-                    HazLib.PrepararPar(a, b, LeySemianchoVelo, comba, 48);
-                    HazLib.Dibujar(LeyTinteVelo, LeyVerticeVelo, HazLib.FilasVelo);
-                    HazLib.PrepararPar(a, b, LeySemianchoCuerpo, comba, 84);
-                    HazLib.Dibujar(LeyTinteCuerpo, LeyVerticeCuerpo, HazLib.FilasNucleo);
+                    Efectos.Haces.PrepararPar(a, b, LeySemianchoVelo, comba, 48);
+                    Efectos.Haces.Dibujar(LeyTinteVelo, LeyVerticeVelo, Efectos.Haces.FilasVelo);
+                    Efectos.Haces.PrepararPar(a, b, LeySemianchoCuerpo, comba, 84);
+                    Efectos.Haces.Dibujar(LeyTinteCuerpo, LeyVerticeCuerpo, Efectos.Haces.FilasNucleo);
                 }
-                finally { HazLib.Cerrar(); }
+                finally { Efectos.Haces.Cerrar(); }
 
                 // === LOS FOCOS — el charco del escritor, las plumas de las
                 //     puntas y el período blanco que crece al cerrar. ===

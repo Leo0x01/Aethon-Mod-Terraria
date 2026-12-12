@@ -159,8 +159,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
                 BarrerConLaMaza();
 
                 // LA ESTELA del arco (el rastro del barrido).
-                EstelaLib.Track(Projectile.whoAmI, 16).Push(Projectile.Center);
-                if (_age % 120f == 0f) EstelaLib.PurgeTracks();
+                Efectos.Estelas.Track(Projectile.whoAmI, 16).Push(Projectile.Center);
+                if (_age % 120f == 0f) Efectos.Estelas.PurgeTracks();
 
                 // LA LUZ dorada del hilo (más brillo = más energía).
                 if (Main.netMode != NetmodeID.Server && _age % 3f == 0f)
@@ -185,7 +185,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
             Projectile.rotation += Projectile.velocity.X * 0.02f;   // gira al volar
 
             // LA ESTELA del vuelo.
-            EstelaLib.Track(Projectile.whoAmI, 16).Push(Projectile.Center);
+            Efectos.Estelas.Track(Projectile.whoAmI, 16).Push(Projectile.Center);
 
             if (Main.netMode != NetmodeID.Server && _age % 3f == 0f)
                 Lighting.AddLight(Projectile.Center, 0.5f, 0.36f, 0.12f);
