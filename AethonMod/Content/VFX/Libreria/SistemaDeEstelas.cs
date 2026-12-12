@@ -185,7 +185,7 @@ namespace AethonMod.Content.VFX
 
             // los rayos
             Registrar("TruenoPerlinProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(190, 230, 255), 12f));
-            Registrar("RunicLightning", who => Efectos.Recetas.EstelaDeRayo(new Color(255, 235, 170), 12f));
+            Registrar("RayoRunicoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(255, 235, 170), 12f));
             Registrar("VenaTruenoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(200, 225, 255), 12f));
             Registrar("HeridaElectricaProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(170, 200, 255), 12f));
 

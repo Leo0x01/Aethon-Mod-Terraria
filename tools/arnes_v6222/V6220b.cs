@@ -162,10 +162,11 @@ namespace AethonArnes
         private static void NacerProyectiles220()
         {
             string[] clases = SistemaDeEstelas.ClasesRegistradas();
-            C220("el mod apunta 19 clases de proyectil con su estela", clases.Length == 19 && SistemaDeEstelas.Registradas == 19,
+            // v6.222 — 29 clases: las 19 de siempre + las 10 armas de estela nuevas.
+            C220("el mod apunta 29 clases de proyectil con su estela", clases.Length == 29 && SistemaDeEstelas.Registradas == 29,
                 clases.Length + " clases: " + string.Join(", ", clases));
             string[] sinResolver = SistemaDeEstelas.ClasesSinResolver();
-            C220("las 19 clases se encontraron en el contenido del mod", sinResolver.Length == 0 && SistemaDeEstelas.Resueltas == 19,
+            C220("las 29 clases se encontraron en el contenido del mod", sinResolver.Length == 0 && SistemaDeEstelas.Resueltas == 29,
                 "resueltas " + SistemaDeEstelas.Resueltas + (sinResolver.Length > 0 ? " · sin resolver: " + string.Join(", ", sinResolver) : ""));
 
             InstalarCongelador220();
@@ -196,9 +197,9 @@ namespace AethonArnes
                     SistemaDeEstelas.TieneEstela(pr.type) && Efectos.Mascaras.Ficha(pintura.Mascara) != null && pintura.Ancho > 0f,
                     "tipo " + pr.type + " · máscara " + pintura.Mascara + " · ancho " + F220(pintura.Ancho) + " px");
             }
-            C220("nacieron los 19 proyectiles de prueba", nacidos == 19, "nacidos " + nacidos);
+            C220("nacieron los 29 proyectiles de prueba", nacidos == 29, "nacidos " + nacidos);
             C220("el juego avisó del nacimiento de cada proyectil de prueba (el aviso de nacimientos de la librería)",
-                SistemaDeEstelas.Nacimientos == avisosAntes + nacidos && sinAviso == 0 && nacidos == 19,
+                SistemaDeEstelas.Nacimientos == avisosAntes + nacidos && sinAviso == 0 && nacidos == 29,
                 "avisos " + avisosAntes + " → " + SistemaDeEstelas.Nacimientos + " · casillas sin aviso " + sinAviso);
             _v220NacidosEn = _tick;
         }
@@ -260,7 +261,7 @@ namespace AethonArnes
             }
             if (menosPuntos < 24) bien = false;
             if (sinPintura > 0) bien = false;
-            C220("las 19 estelas siguieron a sus proyectiles durante " + tiques + " tiques de vuelo", bien,
+            C220("las " + _v220Who.Count + " estelas siguieron a sus proyectiles durante " + tiques + " tiques de vuelo", bien,
                 detalle + " · puntos de la estela más corta " + menosPuntos + " · avance por tique ("
                 + F220(paso.X) + ", " + F220(paso.Y) + ") px");
         }

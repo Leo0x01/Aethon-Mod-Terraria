@@ -10,7 +10,7 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Cosmic
 {
     /// <summary>
-    /// RunicLightning — v6.21 — EL RAYO DEL CIELO DEL CETRO DEL TRUENO.
+    /// RayoRunicoProyectil — v6.21 — EL RAYO DEL CIELO DEL CETRO DEL TRUENO.
     ///
     /// RECONSTRUCCIÓN total del arma de rayos con LibreriaDeTormentas (la librería de
     /// la investigación v6.21). La v6.19 disparaba una línea horizontal de
@@ -33,7 +33,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   5. MUERTE VIOLENTA: el jitter REVIENTA (DeathGrow) mientras el
     ///      rayo se disuelve — nunca se desvanece educadamente.
     /// </summary>
-    public class RunicLightning : ModProjectile
+    public class RayoRunicoProyectil : ModProjectile
     {
         /// <summary>Ticks de telegraph antes del golpe.</summary>
         private const int TelegraphTicks = 10;
@@ -146,7 +146,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
                                 _strike, new Vector2(0f, 1f), 7f, 10, 16, 0.4f,
                                 "AethonSkyBolt"));
                     }
-                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RunicLightning", exRegistro); }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoRunicoProyectil", exRegistro); }
                 }
             }
 
@@ -186,7 +186,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, Projectile.damage, 2.5f, true);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { npc.AddBuff(BuffID.Electrified, 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RunicLightning", exRegistro); }
+                    try { npc.AddBuff(BuffID.Electrified, 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoRunicoProyectil", exRegistro); }
                 hit.Add(npc);
             }
 
@@ -199,7 +199,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
                 Content.Systems.GolpeMotor.Golpear(Projectile, npc, Projectile.damage, 3f, true);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { npc.AddBuff(BuffID.Electrified, 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RunicLightning", exRegistro); }
+                    try { npc.AddBuff(BuffID.Electrified, 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoRunicoProyectil", exRegistro); }
                 hit.Add(npc);
             }
 
@@ -234,7 +234,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
 
                 Content.Systems.GolpeMotor.Golpear(Projectile, best, chainDamage, 1.5f, true);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    try { best.AddBuff(BuffID.Electrified, 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RunicLightning", exRegistro); }
+                    try { best.AddBuff(BuffID.Electrified, 240); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RayoRunicoProyectil", exRegistro); }
             }
         }
 

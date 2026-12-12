@@ -4781,7 +4781,7 @@ Projectiles: {
 	RelojArenaProyectil.DisplayName: Reloj de Arena Cósmico
 	RencorPrimordialProyectil.DisplayName: Rencor Primordial
 	SolRunicoProyectil.DisplayName: Sol Rúnico
-	RunicLightning.DisplayName: Rayo Rúnico
+	RayoRunicoProyectil.DisplayName: Rayo Rúnico
 	SelloErranteProyectil.DisplayName: Sello Errante
 	SembradorPulsarProyectil.DisplayName: Púlsar del Sembrador
 	SierpeEstelarProyectil.DisplayName: Sierpe Estelar

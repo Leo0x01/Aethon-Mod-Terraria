@@ -1786,7 +1786,7 @@ namespace AethonMod.Content.Projectiles.Jefes
             VFXCore.CerrarLoteSiAbierto();
 
             // v6.203 — LAS RUNAS QUE RECORREN EL HAZ (el rayo rúnico de la
-            // casa, RunicLightning): letras de oro de pie sobre el filamento
+            // casa, RayoRunicoProyectil): letras de oro de pie sobre el filamento
             AbrirElLote();
             try
             {

@@ -36,7 +36,7 @@ namespace AethonMod.Content.Weapons.Cosmic
             Item.useTime = 26; Item.useAnimation = 26;
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<RunicLightning>();
+            Item.shoot = ModContent.ProjectileType<RayoRunicoProyectil>();
             Item.shootSpeed = 14f;
             Item.mana = 0; Item.noMelee = true;
             Item.rare = ItemRarityID.Quest;

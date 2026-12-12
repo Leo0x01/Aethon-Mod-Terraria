@@ -27,7 +27,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///     LibreriaDeTormentas reventando hacia afuera, la NUBE de bruma de la
     ///     detonación creciendo y las runas VOLANDO hacia afuera.
     ///
-    /// Daño 100% manual (patrón RunicLightning): columna nula, área al
+    /// Daño 100% manual (patrón RayoRunicoProyectil): columna nula, área al
     /// morir, cadenas al vuelo — determinismo MP gratis.
     /// </summary>
     public class SinfoniaPrimordialProyectil : ModProjectile

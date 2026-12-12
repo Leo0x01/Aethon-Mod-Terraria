@@ -87,8 +87,8 @@ namespace AethonArnes
                     if (f.Nombre.IndexOf(palabra, StringComparison.OrdinalIgnoreCase) >= 0)
                     { problemas.Add("nombre con palabra ajena («" + palabra + "»): " + f.Nombre); break; }
                 }
-                if (f.Carpeta == "Efectos.Estelas") estelas++;
-                if (f.Carpeta == "Efectos.Estelas/Claras") claras++;
+                if (f.Carpeta == "Estelas" || f.Carpeta == "Efectos.Estelas") estelas++;
+                if (f.Carpeta == "Estelas/Claras" || f.Carpeta == "Efectos.Estelas/Claras") claras++;
                 if (f.ConAlfa) conAlfa++;
                 if (f.Cuadros > 1) hojas++;
 

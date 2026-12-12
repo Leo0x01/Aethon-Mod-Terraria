@@ -29,7 +29,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     ///   · LAS RUNAS: dos círculos orbitando el borde de la tormenta
     ///     (8 doradas CW + 6 violetas CCW — la forma de los agujeros).
     ///
-    /// Daño 100% manual (patrón RunicLightning): determinismo MP gratis.
+    /// Daño 100% manual (patrón RayoRunicoProyectil): determinismo MP gratis.
     /// </summary>
     public class TormentaNebularProyectil : ModProjectile
     {

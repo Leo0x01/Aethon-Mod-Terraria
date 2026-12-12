@@ -4797,7 +4797,7 @@ Projectiles: {
 	RelojArenaProyectil.DisplayName: Cosmic Hourglass
 	RencorPrimordialProyectil.DisplayName: Primordial Grudge
 	SolRunicoProyectil.DisplayName: Runic Sun
-	RunicLightning.DisplayName: Runic Lightning
+	RayoRunicoProyectil.DisplayName: Runic Lightning
 	SelloErranteProyectil.DisplayName: Wandering Seal
 	SembradorPulsarProyectil.DisplayName: Sower's Pulsar Anchor
 	SierpeEstelarProyectil.DisplayName: Stellar Serpent
