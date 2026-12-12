@@ -33,6 +33,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using AethonMod.Content.Items.Bolsas;
 using AethonMod.Content.Projectiles.Libreria;
+using AethonMod.Content.Weapons.Libreria;
 using AethonMod.Content.VFX;
 
 namespace AethonArnes
@@ -53,11 +54,14 @@ namespace AethonArnes
         private static readonly long[] _v222VidaAntes = new long[8], _v222MinDe = new long[8];
         private static readonly List<int> _v222Nacidos = new List<int>();   // casillas vivas de los proyectiles del arma
         private static readonly HashSet<PerfilDeHaz> _v222Perfiles = new HashSet<PerfilDeHaz>();
-        private static readonly HashSet<int> _v222Colores = new HashSet<int>();
+        private static readonly HashSet<uint> _v222Colores = new HashSet<uint>();
         private static readonly HashSet<int> _v222Notas = new HashSet<int>();
-        private static Vector2 _v222Jugador, _v222Rumbo, _v222Cursor, _v222Boca, _v222Columna, _v222Planta;
+        private static Vector2 _v222Jugador, _v222Rumbo, _v222Cursor, _v222Boca, _v222NacioColumna, _v222Planta;
         private static int _v222NacidosTotal, _v222Encendidos, _v222Lunas, _v222VecesQueGolpeo, _v222Fase;
         private static bool _v222Encendido, _v222EstabaEncendido, _v222SinNaN, _v222Empujado, _v222Embistio, _v222Salpico, _v222Plantada, _v222Cortada, _v222AvisoNaN;
+        private static bool _v222Murio;                       // algún proyectil del arma ya murió antes de la medida
+        private static bool _v222SegundoCometa;               // el cometa: ya salió el segundo (el medido)
+        private static Vector2 _v222Caida;                    // dónde murió el cometa (el centro de su salpicadura)
         private static float _v222RumboMin, _v222RumboMax, _v222BocaMin, _v222BocaMax, _v222Radio, _v222LargoActual;
 
         // ── el programa de las 26 armas ──
@@ -111,8 +115,11 @@ namespace AethonArnes
         // El tick en que se miden (el arma ya ha hecho lo suyo) y el tick en que ya debe estar muerta.
         private static readonly int[] Ventana222 =
             { 200, 200, 200, 200, 60, 200, 160, 70, 130, 60, 140, 160, 120, 140, 150, 160, 150, 90, 150, 40, 100, 120, 80, 260, 160, 170 };
+        // EL FIN DE CADA UNA (con margen): el haz muere 50 ticks después de su
+        // último disparo; las estelas, cuando se les acaba su tiempo (o antes,
+        // si mueren al tocar algo: el cometa y la jabalina).
         private static readonly int[] Fin222 =
-            { 790, 760, 930, 790, 210, 406, 490, 204, 410, 152, 410, 468, 190, 520, 370, 896, 162, 102, 162, 52, 112, 132, 92, 272, 172, 182 };
+            { 790, 760, 930, 790, 210, 406, 490, 204, 410, 152, 410, 468, 222, 520, 370, 896, 201, 301, 162, 52, 112, 242, 92, 361, 241, 212 };
         // Las veces que el haz se enciende (las armas a ráfagas) durante su vida; 1 en las continuas.
         private static readonly int[] Encendidos222 = { 1, 1, 1, 1, 9, 1, 1, 4, 1, 3, 3, 2, 7, 1, 1, 6 };
 
@@ -148,8 +155,8 @@ namespace AethonArnes
         {
             try
             {
-                LanguageManager.Instance.SetCulture(GameCulture.FromCultureName(nombre));
-                return Language.ActiveCulture.CultureName == nombre;
+                LanguageManager.Instance.SetLanguage(GameCulture.FromCultureName(nombre));
+                return Language.ActiveCulture.Name == GameCulture.FromCultureName(nombre).Name;
             }
             catch (Exception ex)
             {
@@ -232,7 +239,8 @@ namespace AethonArnes
             C222("las 26 armas tienen su consejo en español (ninguna clave en crudo)", conConsejo == 26,
                 "consejos " + conConsejo + "/26" + (consejosMal.Length > 0 ? " · en crudo " + consejosMal : ""));
 
-            // ── CADA ARMA ES DISTINTA: 17 conductas de haz distintas y 10 clases de estela ──
+            // ── CADA ARMA ES DISTINTA: 17 conductas de haz y 10 clases de estela ──
+            // (Los Ojos del Espejo no tienen conducta propia: disparan las dos de sus ojos.)
             int distintos = 0;
             var numeros = new HashSet<int>();
             var clasesDeEstela = new HashSet<string>();
@@ -245,8 +253,8 @@ namespace AethonArnes
             numeros.Add(Efectos.Conducto.NumeroDe(typeof(ConductaOjoDerechoDelEspejo)));
             for (int i = 16; i < 26; i++) clasesDeEstela.Add(Proyectiles222[i]);
             C222("las 16 armas de haz tienen 17 conductas distintas (cada ojo del espejo la suya) y las 10 estelas, 10 clases distintas",
-                distintos == 16 && numeros.Count == 18 && clasesDeEstela.Count == 10,
-                "conductas de arma " + distintos + "/16 · números de conducta distintos " + numeros.Count + "/18 · clases de estela " + clasesDeEstela.Count + "/10");
+                distintos == 15 && numeros.Count == 17 && clasesDeEstela.Count == 10,
+                "conductas de arma " + distintos + "/15 + los dos ojos · números de conducta distintos " + numeros.Count + "/17 · clases de estela " + clasesDeEstela.Count + "/10");
 
             // ── LA REFERENCIA: la Ira de un Ser Exterior del arma, del jefe y del grimorio ──
             PerfilDeHaz pArma = new ConductaIraDelArma().Perfil, pJefe = new ConductaIraDelJefe().Perfil, pGrimorio = new ConductaIraDelGrimorio().Perfil;
@@ -278,7 +286,7 @@ namespace AethonArnes
             C222("el mod apunta 29 clases de proyectil con estela y ninguna queda sin resolver",
                 SistemaDeEstelas.Registradas == 29 && SistemaDeEstelas.Resueltas == 29 && SistemaDeEstelas.ClasesSinResolver().Length == 0,
                 "registradas " + SistemaDeEstelas.Registradas + " · resueltas " + SistemaDeEstelas.Resueltas);
-            int conEstela = 0, sinEstela = "";
+            int conEstela = 0; string sinEstela = "";
             for (int i = 16; i < 26; i++)
             {
                 if (SistemaDeEstelas.TieneEstela(_v222TiposProyectil[i]) && Efectos.Mascaras.Ficha(SistemaDeEstelas.PinturaDe(_v222TiposProyectil[i]).Mascara) != null) conEstela++;
@@ -377,15 +385,25 @@ namespace AethonArnes
             }
             string clavePlantilla = "DeathSource.Projectile";
             bool plantilla = Language.GetTextValue(clavePlantilla) != clavePlantilla;
-            C222("los " + hostiles + " proyectiles hostiles del mod tienen nombre de juego en " + idioma + " (ninguna clave en crudo ni un nombre técnico de clase)",
-                conNombre == hostiles && hostiles > 0, "con nombre " + conNombre + "/" + hostiles
+            // El español es la base del mod: allí un nombre técnico de clase
+            // también es un fallo. El inglés se audita al terminar el mod
+            // (decisión del autor): allí solo falla una clave en crudo, y los
+            // nombres técnicos quedan anotados como medida.
+            C222("los " + hostiles + " proyectiles hostiles del mod tienen nombre de juego en " + idioma
+                + (espanol ? " (ninguna clave en crudo ni un nombre técnico de clase)" : " (ninguna clave en crudo)"),
+                crudos == 0 && hostiles > 0 && (!espanol || tecnicos == 0), "con nombre " + conNombre + "/" + hostiles
                 + (crudos > 0 ? " · en crudo " + crudeza : "") + (tecnicos > 0 ? " · técnicos " + tecnico : ""));
+            if (!espanol && tecnicos > 0)
+                Registrar("v6.222 · ARMAS222 · MEDIDA — nombres de proyectil pendientes de la auditoría final del inglés (" + tecnicos + "): " + tecnico);
             C222("el mensaje de muerte de un proyectil del mod se compone en " + idioma + " con el nombre de ese proyectil",
                 plantilla && conMensaje == hostiles, "compuestos " + conMensaje + "/" + hostiles);
-            C222("el haz del jefe Aethon Sellado mata como «Ira de un Ser Exterior» (ya no como rayo concentrado)",
-                nombreDelHaz == "Ira de un Ser Exterior" && mensajeDelHaz.Contains("Ira de un Ser Exterior")
-                && !mensajeDelHaz.Contains("Rayo Concentrado") && !mensajeDelHaz.Contains("Concentrated"),
-                "mensaje " + mensajeDelHaz);
+            if (espanol)
+                C222("el haz del jefe Aethon Sellado mata como «Ira de un Ser Exterior» (ya no como rayo concentrado)",
+                    nombreDelHaz == "Ira de un Ser Exterior" && mensajeDelHaz.Contains("Ira de un Ser Exterior")
+                    && !mensajeDelHaz.Contains("Rayo Concentrado"), "mensaje " + mensajeDelHaz);
+            else
+                C222("en inglés el haz del jefe Aethon Sellado mata como «Wrath of an Outer Being» (ya no como «Concentrated»)",
+                    mensajeDelHaz.Contains("Wrath of an Outer Being") && !mensajeDelHaz.Contains("Concentrated"), "mensaje " + mensajeDelHaz);
             aviso = "en " + idioma + " — el haz del jefe: " + mensajeDelHaz + " · el rayo del dios Aethon (otro jefe): " + mensajeDelDios + " · " + mensajeDelSello;
             Registrar("v6.222 · ARMAS222 · MEDIDA — mensajes de muerte reales " + aviso);
 
@@ -639,10 +657,10 @@ namespace AethonArnes
                 Main.myPlayer = 0;
                 Main.mouseX = (int)(mira.X - Main.screenPosition.X);
                 Main.mouseY = (int)(mira.Y - Main.screenPosition.Y);
-                bool naceElJuego = objeto.ModItem.Shoot(p, new EntitySource_ItemUse(p, objeto),
+                bool naceElJuego = objeto.ModItem.Shoot(p, new EntitySource_ItemUse_WithAmmo(p, objeto, 1),
                     p.MountedCenter, velocidad, objeto.shoot, objeto.damage, objeto.knockBack);
                 if (naceElJuego)
-                    Projectile.NewProjectile(p.GetSource_ItemUse(objeto), p.MountedCenter, velocidad, objeto.shoot, objeto.damage, objeto.knockBack, 0f);
+                    Projectile.NewProjectile(p.GetSource_ItemUse(objeto), p.MountedCenter, velocidad, objeto.shoot, objeto.damage, objeto.knockBack, 0);
             }
             finally { Main.myPlayer = mi; }
             int nacidos = 0;
@@ -702,6 +720,11 @@ namespace AethonArnes
                 if (pr.ModProjectile is AbanicoDePlumasProyectil pluma && pluma.Embistio) _v222Embistio = true;
                 if (pr.ModProjectile is RelampagoEncadenadoProyectil rayo && rayo.SaltosDados > _v222Fase) _v222Fase = rayo.SaltosDados;
                 if (pr.ModProjectile is CometaDeTintaProyectil cometa && cometa.Salpico) _v222Salpico = true;
+                if (arma == 17)
+                {
+                    NPC cerca = MuñecoN222(0);
+                    if (cerca != null) _v222DistanciaMin = Math.Min(_v222DistanciaMin, Vector2.Distance(pr.Center, cerca.Center));
+                }
                 if (pr.ModProjectile is AnillosDelVacioProyectil anillo)
                 {
                     _v222Radio = Math.Max(_v222Radio, anillo.Radio);
@@ -722,14 +745,42 @@ namespace AethonArnes
                 }
                 if (pr.ModProjectile is ArpaDeEstrellasProyectil estrella) _v222Notas.Add(estrella.Nota);
             }
+            // LOS QUE YA MURIERON (en el turno del juego o en el de este tick):
+            // su bandera se lee en la casilla antes de soltarla. El cometa
+            // salpica justo al morir, así que de vivo nunca se le ve la marca.
+            foreach (int i in _v222Nacidos)
+            {
+                Projectile muerto = Main.projectile[i];
+                if (muerto == null || muerto.active || muerto.type != _v222TiposProyectil[arma]) continue;
+                _v222Murio = true;
+                if (muerto.ModProjectile is CometaDeTintaProyectil cometaMuerto)
+                {
+                    _v222Caida = muerto.Center;
+                    if (cometaMuerto.Salpico) _v222Salpico = true;
+                }
+            }
             _v222Nacidos.RemoveAll(i => i < 0 || i >= Main.maxProjectiles || Main.projectile[i] == null
                 || !Main.projectile[i].active || Main.projectile[i].type != _v222TiposProyectil[arma]);
+
+            // EL COMETA: el primero sale solo, para medir dónde cae de verdad;
+            // cuando ya ha muerto se colocan los dos muñecos respecto de SU
+            // caída (el de la caída y el que está 170 px más allá) y sale el
+            // segundo, que recorre el mismo arco y es el que se mide.
+            if (arma == 21 && !_v222SegundoCometa && _v222Caida != Vector2.Zero)
+            {
+                _v222SegundoCometa = true;
+                _v222Salpico = false;
+                float sueloDePie = _v222Fila * 16f - 22f;
+                Muñeco222(new Vector2(_v222Caida.X, sueloDePie));
+                Muñeco222(new Vector2(_v222Caida.X + 170f, sueloDePie));
+                UsarElArma222(arma, p, _v222Rumbo, _v222Cursor);
+            }
 
             if (t == 1 && arma == 9)
             {
                 // LA COLUMNA: nace 900 px por encima del cursor, mirando al suelo.
                 Projectile columna = vivos.Count > 0 ? vivos[0] : null;
-                _v222Columna = columna != null ? columna.Center : Vector2.Zero;
+                _v222NacioColumna = columna != null ? columna.Center : Vector2.Zero;
             }
 
             if (t == Ventana222[arma]) { MedirArma222(arma, t); return; }
@@ -761,11 +812,12 @@ namespace AethonArnes
             _v222NacidosTotal = 0; _v222Encendidos = 0; _v222Lunas = 0; _v222VecesQueGolpeo = 0; _v222Fase = 0;
             _v222Encendido = _v222EstabaEncendido = false; _v222SinNaN = true; _v222AvisoNaN = false;
             _v222Empujado = _v222Embistio = _v222Salpico = _v222Plantada = _v222Cortada = false;
+            _v222Murio = false; _v222DistanciaMin = float.MaxValue; _v222Caida = Vector2.Zero; _v222SegundoCometa = false;
             _v222RumboMin = float.MaxValue; _v222RumboMax = float.MinValue;
             _v222BocaMin = float.MaxValue; _v222BocaMax = float.MinValue;
             _v222Radio = 0f; _v222LargoActual = 0f;
             _v222Perfiles.Clear(); _v222Colores.Clear(); _v222Notas.Clear();
-            _v222Columna = Vector2.Zero; _v222Planta = Vector2.Zero;
+            _v222NacioColumna = Vector2.Zero; _v222Planta = Vector2.Zero;
             for (int k = 0; k < _v222Golpes.Length; k++) { _v222Golpes[k] = 0; _v222MinDe[k] = long.MaxValue; _v222VidaAntes[k] = 0; }
 
             // EL JUGADOR DE PIE sobre la pista, y ahí se le sujeta.
@@ -819,8 +871,9 @@ namespace AethonArnes
                 case 20:   // la cadena: tres cuerpos, cada uno a menos de 360 px del anterior
                     Muñeco222(mano + dir * 280f); Muñeco222(mano + dir * 400f); Muñeco222(mano + dir * 530f);
                     break;
-                case 21:   // el cometa cae a la pista: el primero recibe la salpicadura, el segundo se queda fuera
-                    Muñeco222(new Vector2(centro.X + 190f, suelo)); Muñeco222(new Vector2(centro.X + 310f, suelo));
+                case 21:
+                    // el cometa: sin muñecos todavía — nacen cuando el primer
+                    // cometa ya ha caído (véase Arma222)
                     break;
                 case 22:   // el anillo hueco: dos muñecos por los que pasa el borde
                     Muñeco222(centro + dir * 90f); Muñeco222(centro + perp * 70f + dir * 20f);
@@ -852,8 +905,13 @@ namespace AethonArnes
             int esperados = _v222FallosCasa + _v222Mal;   // los avisos que este banco ha puesto él mismo no cuentan
             C222(nombre + " corre sin avisar al registro de la casa y sin NaN", fallosAhora == esperados && _v222SinNaN,
                 "fallos " + fallosAhora + " · esperados " + esperados + " · NaN " + (_v222SinNaN ? "ninguno" : "SÍ"));
-            C222(nombre + " nace por el Shoot real de su ítem", _v222NacidosTotal == (arma == 8 ? 2 : arma == 25 ? 13 : 1) && vivos.Count > 0,
-                "nacidos " + _v222NacidosTotal + " · vivos al medir " + vivos.Count);
+            // LAS ESTELAS QUE MUEREN AL TOCAR (las plumas, la jabalina, el cometa)
+            // ya no están vivas al medir: lo que se exige es que hayan nacido
+            // (el abanico pare tres plumas, el arpa siete notas y un acorde de
+            // siete estrellas, y el espejo dos ojos).
+            C222(nombre + " nace por el Shoot real de su ítem",
+                _v222NacidosTotal == Nacidos222(arma) && (vivos.Count > 0 || _v222Murio),
+                "nacidos " + _v222NacidosTotal + " · vivos al medir " + vivos.Count + (_v222Murio ? " · ya murió al tocar" : ""));
 
             ConductaDeHaz conducta = null;
             foreach (Projectile pr in vivos)
@@ -925,16 +983,18 @@ namespace AethonArnes
                 }
                 case 9:
                     C222(nombre + " nace 900 px por encima del cursor y cae mirando al suelo",
-                        Math.Abs(_v222Columna.X - _v222Cursor.X) <= 4f && Math.Abs(_v222Columna.Y - (_v222Cursor.Y - ConductaColumnaDelCielo.Altura)) <= 4f
+                        Math.Abs(_v222NacioColumna.X - _v222Cursor.X) <= 4f && Math.Abs(_v222NacioColumna.Y - (_v222Cursor.Y - ConductaColumnaDelCielo.Altura)) <= 4f
                         && conducta != null && Math.Abs(conducta.Rumbo - MathHelper.PiOver2) < 0.001f,
-                        "nace en (" + _v222Columna.X.ToString("0") + ", " + _v222Columna.Y.ToString("0") + ") · esperado ("
+                        "nace en (" + _v222NacioColumna.X.ToString("0") + ", " + _v222NacioColumna.Y.ToString("0") + ") · esperado ("
                         + _v222Cursor.X.ToString("0") + ", " + (_v222Cursor.Y - ConductaColumnaDelCielo.Altura).ToString("0") + ")");
                     C222(nombre + " hiere a quien está debajo y muere en los bloques", _v222Encendido && _v222Golpes[0] >= 1
                         && conducta != null && conducta.Perfil.SeDetieneEnTiles, "encendida " + _v222Encendido + " · " + golpes);
                     break;
                 case 10:
+                    // La lente baja 0,9 px por cada tick de disparo: al medir ya
+                    // pasó su primera sentencia (90 ticks = 81 px).
                     C222(nombre + " baja escaneando mientras dispara y hiere a quien está debajo",
-                        _v222Encendido && _v222Golpes[0] >= 1 && _v222BocaMax - _v222BocaMin >= 200f,
+                        _v222Encendido && _v222Golpes[0] >= 1 && _v222BocaMax - _v222BocaMin >= 80f,
                         "encendida " + _v222Encendido + " · la lente bajó " + (_v222BocaMax - _v222BocaMin).ToString("0") + " px · " + golpes);
                     break;
                 case 11:
@@ -974,8 +1034,9 @@ namespace AethonArnes
                 }
                 case 17:
                     C222("el Fuego Fatuo quema con su aura y deja la quemadura del vacío exterior (la única del mod)",
-                        (_v222Golpes[0] >= 1 || PerdioVida222(0)) && Quemado222(0, _v222TipoQuemadura), "con la quemadura "
-                        + Quemado222(0, _v222TipoQuemadura) + " · " + golpes);
+                        PerdioVida222(0) && Quemado222(0, _v222TipoQuemadura), "con la quemadura "
+                        + Quemado222(0, _v222TipoQuemadura) + " · lo más cerca que pasó " + (_v222DistanciaMin == float.MaxValue ? -1f : _v222DistanciaMin).ToString("0")
+                        + " px (el aura llega a " + (FuegoFatuoProyectil.RadioDelAura + 22f).ToString("0") + ") · " + golpes);
                     break;
                 case 18:
                     C222("las tres plumas del Abanico frenan, esperan, eligen a su presa y se lanzan sobre ella", _v222Embistio && Heridos222(3) == 3,
@@ -990,11 +1051,24 @@ namespace AethonArnes
                         "saltos " + _v222Fase + " · heridos " + Heridos222(3) + "/3 · " + golpes);
                     break;
                 case 21:
-                    C222("el Cometa de Tinta salpica al caer: hiere y quema al cercano y no alcanza al lejano",
-                        _v222Salpico && PerdioVida222(0) && !PerdioVida222(1) && Quemado222(0, _v222TipoQuemadura),
-                        "salpicó " + _v222Salpico + " · cerca herido " + PerdioVida222(0) + " · lejos herido " + PerdioVida222(1)
-                        + " · quemadura " + Quemado222(0, _v222TipoQuemadura) + " · " + golpes);
+                {
+                    // LA SALPICADURA se prueba por lo que deja: el que está en la
+                    // caída, herido y con la quemadura; el que está 170 px más
+                    // allá, sin daño ni quemadura (el radio mide 110 px). La
+                    // marca y la posición del cometa se leen cuando ya ha muerto.
+                    NPC enLaCaida = MuñecoN222(0), masAlla = MuñecoN222(1);
+                    float dCerca = enLaCaida == null ? -1f : Vector2.Distance(enLaCaida.Center, _v222Caida);
+                    float dLejos = masAlla == null ? -1f : Vector2.Distance(masAlla.Center, _v222Caida);
+                    float alcance = CometaDeTintaProyectil.Radio + 22f;   // más la mitad del muñeco (44 de alto)
+                    C222("el Cometa de Tinta salpica al caer: hiere y quema al que está en la caída y no alcanza al que está 170 px más allá",
+                        _v222Salpico && PerdioVida222(0) && Quemado222(0, _v222TipoQuemadura) && !PerdioVida222(1) && !Quemado222(1, _v222TipoQuemadura)
+                        && dCerca <= alcance && dLejos > alcance,
+                        "salpicó " + _v222Salpico + " · cayó a " + (_v222Caida.X - Main.player[0].MountedCenter.X).ToString("0") + " px del jugador · el de la caída, a "
+                        + dCerca.ToString("0") + " px (herido " + PerdioVida222(0) + " · quemadura " + Quemado222(0, _v222TipoQuemadura) + ") · el lejano, a "
+                        + dLejos.ToString("0") + " px (herido " + PerdioVida222(1) + " · quemadura " + Quemado222(1, _v222TipoQuemadura) + ") · la salpicadura llega a "
+                        + alcance.ToString("0") + " px · " + golpes);
                     break;
+                }
                 case 22:
                     C222("los Anillos del Vacío crecen de 16 a 150 px y solo hieren a quien está sobre su borde",
                         _v222Radio > 100f && _v222VecesQueGolpeo >= 1 && PerdioVida222(0) && PerdioVida222(1),
@@ -1021,11 +1095,20 @@ namespace AethonArnes
                     break;
             }
             if (esHaz)
-                C222(nombre + " no se puede volver a usar mientras su haz vive (un haz por dueño)", !new Item(_v222TiposArma[arma]).ModItem.CanUseItem(p),
-                    "se puede usar " + new Item(_v222TiposArma[arma]).ModItem.CanUseItem(p) + " · haz vivo " + (vivos.Count > 0));
+            {
+                Item objeto = new Item(_v222TiposArma[arma]);
+                bool sePuede = objeto.ModItem.CanUseItem(Main.player[0]);
+                C222(nombre + " no se puede volver a usar mientras su haz vive (un haz por dueño)", !sePuede,
+                    "se puede usar " + sePuede + " · haz vivo " + (vivos.Count > 0));
+            }
         }
 
         private static int _v222TipoQuemadura;
+        private static float _v222DistanciaMin;   // lo más cerca que el fuego fatuo pasó del muñeco
+
+        /// <summary>Los proyectiles que nacen de UN uso de cada arma.</summary>
+        private static int Nacidos222(int arma)
+            => arma == 8 ? 2 : arma == 18 ? 3 : arma == 21 ? 2 : arma == 25 ? 13 : 1;
 
         private static void CierreDelArma222(int arma, int t)
         {
@@ -1043,6 +1126,10 @@ namespace AethonArnes
                 C222(nombre + " se enciende " + Encendidos222[arma] + (Encendidos222[arma] == 1 ? " vez" : " veces") + " durante su vida", encendidos == Encendidos222[arma],
                     "encendidas " + encendidos + " · golpes en total " + GolpesTexto222(_v222Muñecos.Count));
             }
+            if (arma == 10)
+                C222(nombre + " recorre su camino completo (tres sentencias de 90 ticks: la lente baja 243 px y se detiene)",
+                    _v222BocaMax - _v222BocaMin >= 230f, "bajó " + (_v222BocaMax - _v222BocaMin).ToString("0")
+                    + " px de los 243 de su programa · nació a " + _v222BocaMin.ToString("0") + " de altura en el mundo");
             Avanzar222();
         }
 
@@ -1062,12 +1149,14 @@ namespace AethonArnes
     }
 
     /// <summary>
-    /// EL CONTADOR DE GOLPES DEL BANCO DE LA v6.222: todo golpe que recibe un
-    /// muñeco (el del choque del juego y el golpe manual de las estelas) pasa
-    /// por aquí, venga de un proyectil o de cualquier otra fuente.
+    /// EL CONTADOR DE GOLPES DEL BANCO DE LA v6.222: cuenta los golpes de
+    /// choque que el juego resuelve sobre un muñeco (proyectil o ítem). El
+    /// golpe manual de las estelas no pasa por aquí: ese se ve por la vida
+    /// que pierde el muñeco (PerdioVida222).
     /// </summary>
     public class GolpesDelArnes6222 : GlobalNPC
     {
-        public override void ModifyIncomingHit(NPC npc, ref HitModifiers modifiers) => ArnesSistema.AnotarGolpe222(npc);
+        public override void OnHitByProjectile(NPC npc, Projectile projectile, NPC.HitInfo hit, int damageDone) => ArnesSistema.AnotarGolpe222(npc);
+        public override void OnHitByItem(NPC npc, Player player, Item item, NPC.HitInfo hit, int damageDone) => ArnesSistema.AnotarGolpe222(npc);
     }
 }

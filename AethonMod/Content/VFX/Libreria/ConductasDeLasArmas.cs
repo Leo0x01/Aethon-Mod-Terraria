@@ -326,6 +326,7 @@ namespace AethonMod.Content.VFX
         public const int Rafaga = 12, Respiro = 9, Cantidad = 9;
 
         private float _clavada;
+        private bool _clavadaFijada;
 
         public ConductaAgujaDelCometa()
         {
@@ -359,7 +360,11 @@ namespace AethonMod.Content.VFX
             Player dueno = DueñoVivo;
             if (dueno == null) return;
             NacerEnLaMano(dueno);
-            if (Disparando) Rumbo = _clavada;
+            // MIENTRAS DISPARA la aguja sigue clavada; en el tick en que
+            // nace cada ráfaga (Tiempo == Carga) y en los descansos, el haz
+            // vuelve a apuntar. La primera aguja nacía mirando al rumbo
+            // «cero» (todavía no había clavada: disparaba en horizontal).
+            if (Disparando && _clavadaFijada && Tiempo > Carga) Rumbo = _clavada;
             else MirarAlCursor(0.6f);
             Sostener(dueno);
         }
@@ -369,6 +374,7 @@ namespace AethonMod.Content.VFX
         public override void AlEncender()
         {
             _clavada = Rumbo;
+            _clavadaFijada = true;
             Player dueno = DueñoVivo;
             if (dueno != null) dueno.velocity += _clavada.ToRotationVector2() * -7f;
             if (Main.dedServ) return;

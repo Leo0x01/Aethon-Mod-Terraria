@@ -62,8 +62,11 @@ namespace AethonMod.Content.VFX
             }
             else if (MandaElCursor) _lente = Main.MouseWorld;
             // LAS DEMÁS MÁQUINAS no tienen el cursor del dueño: siguen la lente
-            // que les llega por la red (la posición del proyectil).
-            else _lente = Proyectil.Center;
+            // que les llega por la red (la posición del proyectil). Se descuenta
+            // el avance de UN tick del motor: el proyectil camina 1 px por tick
+            // en la dirección del rumbo y esa pasada hacía bajar la lente
+            // 40 px en cada descanso.
+            else _lente = Proyectil.Center - Proyectil.velocity;
             Boca = _lente;
             Rumbo = MathHelper.PiOver2;
             Sostener(dueno);
@@ -278,7 +281,7 @@ namespace AethonMod.Content.VFX
             Perfil.CadaCuantoPolvo = 1;
             CadaCuantoGolpea = 5;
             SincroniaCada = 4;
-            AplicarPrograma();
+            AplicarPrograma(0f);
         }
 
         protected override int PolvoDelArma => PolvoDe<PolvoChispaRunica>();
@@ -287,9 +290,12 @@ namespace AethonMod.Content.VFX
         /// o más = el trueno final).</summary>
         public static int EcoActual(float tiempo) => (int)(tiempo / (Eco + Silencio));
 
-        private void AplicarPrograma()
+        /// <summary>El programa del haz según el tiempo que lleva vivo. El
+        /// tiempo entra como dato y no se lee de <see cref="Tiempo"/> porque
+        /// en el constructor la conducta todavía no tiene proyectil.</summary>
+        private void AplicarPrograma(float tiempo)
         {
-            int eco = EcoActual(Tiempo);
+            int eco = EcoActual(tiempo);
             if (eco < Ecos)
             {
                 Carga = eco * (Eco + Silencio);
@@ -308,7 +314,7 @@ namespace AethonMod.Content.VFX
 
         protected override void AlCadaTick()
         {
-            AplicarPrograma();
+            AplicarPrograma(Tiempo);
             Player dueno = DueñoVivo;
             if (dueno == null) return;
             NacerEnLaMano(dueno);
@@ -316,7 +322,7 @@ namespace AethonMod.Content.VFX
             Sostener(dueno);
         }
 
-        public override void AlDibujarse() => AplicarPrograma();
+        public override void AlDibujarse() => AplicarPrograma(Tiempo);
 
         public override void AlEncender()
         {
@@ -513,7 +519,7 @@ namespace AethonMod.Content.VFX
             Vestir(_dorada);
             CadaCuantoGolpea = 6;
             SincroniaCada = 4;
-            AplicarPrograma();
+            AplicarPrograma(0f);
         }
 
         /// <summary>Lo que comparten las dos lunas (lo que cambia es la luz).</summary>
@@ -540,9 +546,11 @@ namespace AethonMod.Content.VFX
         /// <summary>Si la luna de ese número es la violeta.</summary>
         public static bool EsVioleta(int luna) => luna % 2 == 0;
 
-        private void AplicarPrograma()
+        /// <summary>El programa del haz según el tiempo que lleva vivo (el
+        /// constructor aún no tiene proyectil: ahí se le pasa 0).</summary>
+        private void AplicarPrograma(float tiempo)
         {
-            int luna = LunaActual(Tiempo);
+            int luna = LunaActual(tiempo);
             Perfil = EsVioleta(luna) ? _violeta : _dorada;
             if (luna >= Lunas)
             {
@@ -555,7 +563,7 @@ namespace AethonMod.Content.VFX
 
         protected override void AlCadaTick()
         {
-            AplicarPrograma();
+            AplicarPrograma(Tiempo);
             Player dueno = DueñoVivo;
             if (dueno == null) return;
             NacerEnLaMano(dueno);
@@ -565,7 +573,7 @@ namespace AethonMod.Content.VFX
 
         public override bool SigueVivo => Tiempo < Lunas * (Luna + Giro);
 
-        public override void AlDibujarse() => AplicarPrograma();
+        public override void AlDibujarse() => AplicarPrograma(Tiempo);
 
         public override void AlEncender()
         {

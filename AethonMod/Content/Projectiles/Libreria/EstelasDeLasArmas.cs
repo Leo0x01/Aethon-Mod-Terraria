@@ -213,6 +213,16 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>La parte del daño que cobra el aura (el roce cobra entero).</summary>
         public const float DanoDelAura = 0.4f;
 
+        /// <summary>La amplitud del meandro (radianes): la llama se aparta
+        /// hasta unos 35 px a uno y otro lado de su rumbo de salida.</summary>
+        public const float Meandro = 0.45f;
+
+        /// <summary>La velocidad del vaivén del meandro (radianes por tick).</summary>
+        public const float Vaiven = 0.07f;
+
+        private float _rumbo;
+        private bool _rumboFijado;
+
         protected override Color Tinte => new Color(120, 230, 200);
 
         public override void SetDefaults()
@@ -233,9 +243,20 @@ namespace AethonMod.Content.Projectiles.Libreria
         {
             float reloj = ++Projectile.ai[0];
 
-            // EL MEANDRO: el rumbo se curva y se endereza sin sorteo alguno,
-            // para que todas las máquinas dibujen el mismo paseo.
-            float rumbo = Projectile.velocity.ToRotation() + MathF.Sin(reloj * 0.07f) * 0.06f;
+            // EL RUMBO DE SALIDA: se lee una sola vez, de la velocidad con la
+            // que nació la llama (en todas las máquinas es la misma).
+            if (!_rumboFijado)
+            {
+                _rumbo = Projectile.velocity.ToRotation();
+                _rumboFijado = true;
+            }
+
+            // EL MEANDRO: la llama ondula alrededor de SU rumbo de salida, sin
+            // sorteo alguno (todas las máquinas dibujan el mismo paseo). El
+            // rumbo de salida es el eje: si la curva se sumara tick a tick
+            // sobre la dirección ya curvada, la llama no avanzaría hacia donde
+            // se apuntó: daría vueltas alrededor del jugador.
+            float rumbo = _rumbo + MathF.Cos(reloj * Vaiven) * Meandro;
             Projectile.velocity = new Vector2(MathF.Cos(rumbo), MathF.Sin(rumbo)) * Corre;
             Projectile.rotation = rumbo + MathHelper.PiOver2;
 
@@ -476,8 +497,19 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>La amplitud del zigzag (radianes).</summary>
         public const float Zigzag = 0.85f;
 
+        /// <summary>El avance de la fase del zigzag (radianes por tick).</summary>
+        public const float Fase = 0.5f;
+
+        /// <summary>
+        /// El semiancho de la banda que barre la chispa (px): la amplitud de
+        /// su zigzag (20 px por tick, 0,85 rad, una fase de 0,5 por tick).
+        /// </summary>
+        public const float Banda = 36f;
+
         private readonly bool[] _vistos = new bool[Main.maxNPCs];
         private int _saltos;
+        private Vector2 _origen;
+        private bool _origenFijado;
 
         /// <summary>Los saltos que ya dio.</summary>
         public int SaltosDados => _saltos;
@@ -500,12 +532,38 @@ namespace AethonMod.Content.Projectiles.Libreria
         {
             // EL ZIGZAG: el rumbo general vive en ai[2] y la chispa oscila
             // alrededor de él sin sorteo (todas las máquinas, el mismo rayo).
-            float fase = Projectile.ai[1] + 0.5f;
+            if (!_origenFijado)
+            {
+                _origen = Projectile.Center;
+                _origenFijado = true;
+            }
+            float fase = Projectile.ai[1] + Fase;
             Projectile.ai[1] = fase;
             float rumbo = Projectile.ai[2] + MathF.Sin(fase) * Zigzag;
             Projectile.velocity = new Vector2(MathF.Cos(rumbo), MathF.Sin(rumbo)) * Corre;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Iluminar(0.6f);
+        }
+
+        /// <summary>
+        /// LA BANDA DEL RAYO: la chispa teje a uno y otro lado de su rumbo
+        /// general (hasta unos 34 px) y su casilla mide 12 px. Mirando solo la
+        /// casilla, el cuerpo puesto justo delante del jugador se quedaba sin
+        /// golpe las más de las veces (la chispa pasaba de largo en el extremo
+        /// de su vaivén). Hiere a todo cuerpo que toque la banda que el rayo
+        /// ya recorrió: lo que el rayo barre, el rayo hiere.
+        /// </summary>
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+        {
+            Vector2 eje = new Vector2(MathF.Cos(Projectile.ai[2]), MathF.Sin(Projectile.ai[2]));
+            Vector2 alBlanco = targetHitbox.Center() - (_origenFijado ? _origen : Projectile.Center);
+            float radio = MathF.Max(targetHitbox.Width, targetHitbox.Height) * 0.5f;
+            float recorrido = Vector2.Dot(Projectile.Center - (_origenFijado ? _origen : Projectile.Center), eje);
+            float largo = Vector2.Dot(alBlanco, eje);
+            // el cuerpo donde acaba de nacer (o saltar) cuenta: está alrededor del origen
+            if (largo < -radio || largo > recorrido + radio) return false;
+            float lateral = MathF.Abs(alBlanco.X * eje.Y - alBlanco.Y * eje.X);
+            return lateral <= Banda + radio;
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => Saltar(target);
@@ -532,6 +590,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             _vistos[siguiente.whoAmI] = true;
             _saltos++;
             Projectile.Center = siguiente.Center + Main.rand.NextVector2Circular(6f, 6f);
+            _origen = Projectile.Center;   // la banda vuelve a nacer en el cuerpo nuevo
             Projectile.netUpdate = true;
 
             if (!Main.dedServ)

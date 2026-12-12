@@ -156,8 +156,12 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (_conducta == null) NacerLaConducta();
             PerfilDeHaz perfil = _conducta.Perfil;
             float tiempo = Projectile.ai[0];
-            float carga = _conducta.Carga;
-            float fin = carga + _conducta.Laser;
+            // EL FIN VIGENTE: el que dejó escrito el programa del tick
+            // ANTERIOR. Las armas a ráfagas y a lunas reescriben su carga
+            // dentro de CadaTick; si el apagado se mirara contra el fin
+            // NUEVO, la luna que acababa nunca se apagaba (el Reloj de las
+            // Dos Lunas se quedaba encendido entre luna y luna).
+            float finVigente = _conducta.Carga + _conducta.Laser;
 
             _conducta.CadaTick();
             if (!_conducta.SigueVivo)
@@ -167,12 +171,10 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
 
             // LAS ARMAS A RÁFAGAS (v6.222): una conducta puede reescribir su
-            // carga y su láser DENTRO de CadaTick (el arma que dispara a
-            // golpes y descansa). Los tiempos se releen aquí para que el
-            // encendido y el apagado de ESTE tick ya usen los nuevos; con los
-            // viejos, el haz encendía y se apagaba en el mismo tick.
-            carga = _conducta.Carga;
-            fin = carga + _conducta.Laser;
+            // carga y su láser DENTRO de CadaTick. Los tiempos se releen
+            // aquí para que la envoltura de ESTE tick ya use los nuevos.
+            float carga = _conducta.Carga;
+            float fin = carga + _conducta.Laser;
 
             Projectile.Center = _conducta.Boca;
             Projectile.rotation = _conducta.Rumbo;
@@ -188,12 +190,17 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }, Projectile.Center);
             }
 
-            if (!_encendido && _conducta.Laser > 0f && tiempo >= carga) Encender(perfil);
-            if (_encendido && tiempo >= fin)
+            // EL APAGADO primero, contra el fin vigente. EL ENCENDIDO solo
+            // DENTRO de la ventana: con el criterio viejo (tiempo >= carga)
+            // el haz se reencendía en CADA tick de descanso de una ráfaga
+            // (la Aguja del Cometa empujaba a su dueño ochenta veces por uso
+            // en lugar de nueve, y sonaba y sacudía en cada una).
+            if (_encendido && tiempo >= finVigente)
             {
                 _encendido = false;
                 _conducta.AlApagar();
             }
+            if (!_encendido && _conducta.Laser > 0f && tiempo >= carga && tiempo < fin) Encender(perfil);
 
             // LA ENVOLVENTE DE TAMAÑO: nace en cero, tarda ~60 ticks en
             // abrirse del todo y se cierra en los últimos 60.
