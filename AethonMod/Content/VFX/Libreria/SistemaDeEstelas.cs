@@ -207,6 +207,23 @@ namespace AethonMod.Content.VFX
             Registrar("FarolDeLavaProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(255, 150, 50), 30f));
             Registrar("SilabaSueltaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
             Registrar("BarridoDeCometaProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(205, 195, 255), 56f));
+
+            // v6.222 — LAS DIEZ ARMAS DE ESTELA DE LA LIBRERÍA COMBINADA (la
+            // letra: «crea nuevas armas al menos 20 con esta nueva librería
+            // combinada y asegúrate de que cada arma se comporte diferente»).
+            // Cada una combina su receta con uno de los seis polvos nuevos.
+            Registrar("ChispaRunicaProyectil", who => Efectos.Recetas.EstelaDeChispas(new Color(255, 208, 96), 10f));
+            Registrar("FuegoFatuoProyectil", who => Efectos.Recetas.EstelaDegradada(
+                new Color(255, 170, 60), new Color(120, 230, 200), 26f));
+            Registrar("AbanicoDePlumasProyectil", who => Efectos.Recetas.EstelaDeBrillo(new Color(255, 246, 214), 14f));
+            Registrar("JabalinaDeEscarchaProyectil", who => Efectos.Recetas.EstelaDegradada(
+                new Color(150, 215, 255), Color.White, 12f));
+            Registrar("RelampagoEncadenadoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(255, 236, 170), 14f));
+            Registrar("CometaDeTintaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 24f));
+            Registrar("AnillosDelVacioProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(190, 130, 255), 60f));
+            Registrar("VelaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeHumo(new Color(255, 226, 170), 20f));
+            Registrar("CuernoDeLaMareaProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(96, 232, 236), 40f));
+            Registrar("ArpaDeEstrellasProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(new Color(230, 200, 255), 10f));
         }
 
         public override void PostSetupContent()

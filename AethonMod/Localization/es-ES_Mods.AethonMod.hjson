@@ -8,7 +8,113 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
-	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
+	// v6.222 — INICIO DE LAS ARMAS DE LA LIBRERÍA COMBINADA (es) — bloque generado por tools/gen_textos_v6222.py
+	IraDeUnSerExterior: {
+		DisplayName: "Ira de un Ser Exterior"
+		Tooltip: "El haz de referencia del jefe Aethon Sellado y del grimorio del Eterno\nCarga y luego arde diez segundos siguiendo tu cursor\nEl mismo haz que dispara el jefe: úsalo para aprender su ritmo"
+	}
+	IraDeUnSerExteriorAlba: {
+		DisplayName: "Ira de un Ser Exterior: Alba"
+		Tooltip: "La Ira del alba: oro y blanco, con soles corriendo por el haz\nCarga antes y golpea más rápido que el haz de referencia"
+	}
+	IraDeUnSerExteriorEclipse: {
+		DisplayName: "Ira de un Ser Exterior: Eclipse"
+		Tooltip: "La Ira del eclipse: morado oscuro, envuelta en relámpagos\nCarga más tarde y golpea más despacio, pero más fuerte\nA cada enemigo que quema lo deja entre humo de tinta"
+	}
+	IraDeUnSerExteriorMarea: {
+		DisplayName: "Ira de un Ser Exterior: Marea"
+		Tooltip: "La Ira de la marea: azul y turquesa, con anillos de onda\nUn haz más ancho que golpea más rápido y hace menos daño"
+	}
+	AgujaDelCometa: {
+		DisplayName: "Aguja del Cometa"
+		Tooltip: "Dispara nueve agujas de oro a ráfagas\nCada aguja conserva el rumbo con el que nació\nVuelve a disparar en cuanto muere la última aguja"
+	}
+	PrismaDeLosSieteAngulos: {
+		DisplayName: "Prisma de los Siete Ángulos"
+		Tooltip: "El haz gira a tu alrededor pasando por siete colores\nSu boca da vueltas sobre tu cabeza: quédate cerca de tus enemigos"
+	}
+	SerpienteDeTinta: {
+		DisplayName: "Serpiente de Tinta"
+		Tooltip: "Un conducto que serpea como una serpiente y busca al enemigo más cercano\nSu cuerpo sigue el camino que dibuja su cabeza"
+	}
+	LatigoDeCometa: {
+		DisplayName: "Látigo de Cometa"
+		Tooltip: "Cuatro latigazos anchos que barren alternando hacia cada lado\nCada latigazo es más rápido y más agudo que el anterior"
+	}
+	OjosDelEspejo: {
+		DisplayName: "Ojos del Espejo"
+		Tooltip: "Invoca dos ojos flotantes a tus lados\nLos dos disparan a tu cursor al mismo tiempo"
+	}
+	ColumnaDelCielo: {
+		DisplayName: "Columna del Cielo"
+		Tooltip: "Llama tres columnas de luz que caen del cielo\nCada columna muere donde toca un bloque, con trueno y golpe en el suelo"
+	}
+	VeredictoDelAlba: {
+		DisplayName: "Veredicto del Alba"
+		Tooltip: "Una lente dorada baja desde arriba escaneando el suelo\nCongela el instante de cada cuarto golpe\n«En el alba nada se esconde»"
+	}
+	HiloQueCose: {
+		DisplayName: "Hilo que Cose"
+		Tooltip: "El conducto pasa por hasta cinco enemigos, cosiéndolos\nRemienda su camino mientras arde"
+	}
+	TruenoDelEco: {
+		DisplayName: "Trueno del Eco"
+		Tooltip: "Seis ecos, cada uno más largo y más fuerte que el anterior\nTermina con un trueno final que sacude la pantalla"
+	}
+	PenduloEmpapado: {
+		DisplayName: "Péndulo Empapado"
+		Tooltip: "El haz se balancea como un péndulo\nCada enemigo que golpea empuja el balanceo con más fuerza"
+	}
+	BrujulaQueFija: {
+		DisplayName: "Brújula que Fija"
+		Tooltip: "Gira mientras carga\nSe clava en el enemigo más cercano y no lo suelta hasta apagarse"
+	}
+	RelojDeLasDosLunas: {
+		DisplayName: "Reloj de las Dos Lunas"
+		Tooltip: "Seis lunas que alternan violeta y oro\nCada luna arde con su propio color y su propio ritmo"
+	}
+	ChispaRunica: {
+		DisplayName: "Chispa Rúnica"
+		Tooltip: "Un glifo dorado que entra en órbita alrededor de su presa\nGolpea cada vez que la rodea y luego sale por la tangente\nAtraviesa los muros"
+	}
+	FuegoFatuo: {
+		DisplayName: "Fuego Fatuo"
+		Tooltip: "Una llama lenta que pasea dibujando meandros y atraviesa los muros\nQuema con la única quemadura del mod: la del vacío exterior\nNo persigue ni estalla: invita al enemigo a acercarse"
+	}
+	AbanicoDePlumas: {
+		DisplayName: "Abanico de Plumas"
+		Tooltip: "Despliega tres plumas\nFrenan, esperan en el aire eligiendo presa y se lanzan sobre ella"
+	}
+	JabalinaDeEscarcha: {
+		DisplayName: "Jabalina de Escarcha"
+		Tooltip: "El proyectil más rápido de la librería\nDeja esquirlas de hielo, hiela a su presa y congela el instante del golpe"
+	}
+	RelampagoEncadenado: {
+		DisplayName: "Relámpago Encadenado"
+		Tooltip: "Un rayo dorado que corre en zigzag\nCada cuerpo que atraviesa lo teletransporta al siguiente que no ha visitado, hasta cinco\nAtraviesa los muros"
+	}
+	CometaDeTinta: {
+		DisplayName: "Cometa de Tinta"
+		Tooltip: "Un cometa de tinta que sale en arco y atraviesa a los enemigos\nDonde cae salpica: daño entero en el centro y la mitad en el borde\nDeja la quemadura del vacío a los que empapa"
+	}
+	AnillosDelVacio: {
+		DisplayName: "Anillos del Vacío"
+		Tooltip: "Un anillo hueco que crece desde el ancho de una mano hasta ciento cincuenta píxeles\nSolo golpea a los enemigos que están sobre su borde\nAtraviesa los muros"
+	}
+	VelaDelAlba: {
+		DisplayName: "Vela del Alba"
+		Tooltip: "Vuela hasta donde apuntas y se planta allí\nDurante seis segundos gira a su alrededor un haz fino de plasma\nSu haz quema con la quemadura del vacío exterior"
+	}
+	CuernoDeLaMarea: {
+		DisplayName: "Cuerno de la Marea"
+		Tooltip: "Una ola que corre por el suelo, salta y rebota en las paredes\nCrece mientras vive y empuja a los enemigos con mucha fuerza"
+	}
+	ArpaDeEstrellas: {
+		DisplayName: "Arpa de Estrellas"
+		Tooltip: "Cada disparo es una nota: siete notas, siete colores y siete ondas distintas\nCada séptimo uso toca un acorde de siete estrellas"
+	}
+	// v6.222 — FIN DE LAS ARMAS DE LA LIBRERÍA COMBINADA (es)
+		// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
 	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
 	AgujaDelAlba: {
 		DisplayName: Aguja del Alba
@@ -74,14 +180,9 @@ Items: {
 	}
 
 	BolsaDeLasArmasDeEfectos: {
-		DisplayName: Bolsa de las Armas de Efectos
-		Tooltip:
-			'''
-			Las siete armas nacidas de la librería de estelas.
-			La Aguja del Alba, el Dardo del Trueno, el Farol de Lava, la Sílaba Suelta,
-			el Barrido de Cometa, el Faro de Plasma y el Faro de Escarcha
-			'''
-		Entregado: La Bolsa de las Armas de Efectos llega a tu inventario.
+		DisplayName: "Bolsa de las Armas de Efectos"
+		Tooltip: "Las armas de la librería combinada de efectos.\nLas siete de la v6.221 y las veintiséis de la v6.222: la Ira de un Ser Exterior de referencia,\nsus tres versiones (Alba, Eclipse y Marea), doce haces propios y diez armas de estela\nClic derecho: te entrega las que te falten"
+		Entregado: La Bolsa de las Armas de Efectos llega a tu inventario con 26 armas nuevas.
 	}
 
 	// v6.189 — THE CRYSTAL SIGH (T9, the letter: "crea una nueva arma simple que
@@ -4421,7 +4522,35 @@ Buffs: {
 }
 
 Projectiles: {
-	AgujeroRunicoPuroProjectile.DisplayName: Agujero Rúnico Puro
+	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
+	IraDeUnSerExteriorProyectil.DisplayName: "Ira de un Ser Exterior"
+	IraDeUnSerExteriorAlbaProyectil.DisplayName: "Ira del Alba"
+	IraDeUnSerExteriorEclipseProyectil.DisplayName: "Ira del Eclipse"
+	IraDeUnSerExteriorMareaProyectil.DisplayName: "Ira de la Marea"
+	AgujaDelCometaProyectil.DisplayName: "Aguja del Cometa"
+	PrismaDeLosSieteAngulosProyectil.DisplayName: "Prisma de los Siete Ángulos"
+	SerpienteDeTintaProyectil.DisplayName: "Serpiente de Tinta"
+	LatigoDeCometaProyectil.DisplayName: "Látigo de Cometa"
+	OjosDelEspejoProyectil.DisplayName: "Ojo del Espejo"
+	ColumnaDelCieloProyectil.DisplayName: "Columna del Cielo"
+	VeredictoDelAlbaProyectil.DisplayName: "Veredicto del Alba"
+	HiloQueCoseProyectil.DisplayName: "Hilo que Cose"
+	TruenoDelEcoProyectil.DisplayName: "Trueno del Eco"
+	PenduloEmpapadoProyectil.DisplayName: "Péndulo Empapado"
+	BrujulaQueFijaProyectil.DisplayName: "Brújula que Fija"
+	RelojDeLasDosLunasProyectil.DisplayName: "Reloj de las Dos Lunas"
+	ChispaRunicaProyectil.DisplayName: "Chispa Rúnica"
+	FuegoFatuoProyectil.DisplayName: "Fuego Fatuo"
+	AbanicoDePlumasProyectil.DisplayName: "Pluma del Abanico"
+	JabalinaDeEscarchaProyectil.DisplayName: "Jabalina de Escarcha"
+	RelampagoEncadenadoProyectil.DisplayName: "Relámpago Encadenado"
+	CometaDeTintaProyectil.DisplayName: "Cometa de Tinta"
+	AnillosDelVacioProyectil.DisplayName: "Anillo del Vacío"
+	VelaDelAlbaProyectil.DisplayName: "Vela del Alba"
+	CuernoDeLaMareaProyectil.DisplayName: "Cuerno de la Marea"
+	ArpaDeEstrellasProyectil.DisplayName: "Estrella del Arpa"
+	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
+		AgujeroRunicoPuroProjectile.DisplayName: Agujero Rúnico Puro
 	// IraSelladoProjectile.DisplayName: Ira Sellado Projectile
 	// AuraJuicio2Ancla.DisplayName: Aura Juicio2 Ancla
 	// CoronaDePlumasProjectile.DisplayName: Corona De Plumas Projectile

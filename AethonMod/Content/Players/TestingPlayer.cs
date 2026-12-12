@@ -204,23 +204,24 @@ namespace AethonMod.Content.Players
             // ==============================================================
             //  v6.221 — LA BOLSA DE LAS ARMAS DE EFECTOS, DIRECTO A LA MANO
             //  (la carta: «con lo nuevo crea nuevas armas, luego ponlas en
-            //  una bolsa y dasela al jugador»): las siete armas nacidas de la
-            //  librería de estelas viajan en SU bolsa y la bolsa nace en el
-            //  inventario del portador al entrar al mundo — en cualquier modo
-            //  de juego, UNA por jugador si no la lleva (la regla R8: ninguna
-            //  arma nueva se queda sin llegar al jugador). El mismo blindaje
-            //  de la casa que la Flor del Recuerdo y el Andar Estelar.
+            //  una bolsa y dasela al jugador»): las armas de la librería
+            //  viajan en SU bolsa y la bolsa nace en el inventario del
+            //  portador al entrar al mundo — en cualquier modo de juego,
+            //  UNA por jugador si no la lleva (la regla R8: ninguna arma
+            //  nueva se queda sin llegar al jugador). El mismo blindaje de
+            //  la casa que la Flor del Recuerdo y el Andar Estelar.
+            //
+            //  v6.222 — LA BOLSA RENOVADA (la carta: «todas las nuevas armas
+            //  ponlas en la misma bolsa y dáselas al jugador»): la bolsa
+            //  lleva ahora las veintiséis armas de la librería combinada.
+            //  Quien ya tenía la bolsa de la v6.221 pero la guardó en un
+            //  cofre recibe otra al entrar: la bolsa solo entrega lo que
+            //  falte, así que nadie se queda sin las armas nuevas.
             // ==============================================================
             try
             {
                 int tipoEfectos = ModContent.ItemType<BolsaDeLasArmasDeEfectos>();
-                bool llevaEfectos = false;
-                for (int k = 0; k < 58; k++)
-                {
-                    Item it = Player.inventory[k];
-                    if (it != null && !it.IsAir && it.type == tipoEfectos) { llevaEfectos = true; break; }
-                }
-                if (!llevaEfectos)
+                if (!BolsaDeLasArmasDeEfectos.LlevaElKit(Player))
                 {
                     Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoEfectos, 1);
                     if (Player.whoAmI == Main.myPlayer && !Main.dedServ)

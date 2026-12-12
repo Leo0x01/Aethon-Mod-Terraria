@@ -46,6 +46,11 @@ namespace AethonMod.Content.VFX
         /// Ira: diez golpes por segundo; 20 = un haz pesado y lento).</summary>
         public int CadaCuantoGolpea = 6;
 
+        /// <summary>Cada cuántos ticks el haz avisa a la red de su boca y su
+        /// rumbo. La Ira, que persigue despacio, cada 15; un latigazo o un
+        /// péndulo, que cambian de rumbo rápido, cada 2.</summary>
+        public int SincroniaCada = 15;
+
         /// <summary>Hacia dónde mira el conducto (radianes).</summary>
         public float Rumbo;
 

@@ -8,7 +8,113 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
-	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
+	// v6.222 — INICIO DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en) — bloque generado por tools/gen_textos_v6222.py
+	IraDeUnSerExterior: {
+		DisplayName: "Ira de un Ser Exterior"
+		Tooltip: "The reference beam of the Aethon Sealed boss and of the Eternal's grimoire\nCharges, then burns for ten seconds following your cursor\nThe very beam the boss fires: use it to learn its rhythm"
+	}
+	IraDeUnSerExteriorAlba: {
+		DisplayName: "Ira de un Ser Exterior: Alba"
+		Tooltip: "The Ira of the dawn: gold and white, with suns running along the beam\nCharges sooner and hits faster than the reference beam"
+	}
+	IraDeUnSerExteriorEclipse: {
+		DisplayName: "Ira de un Ser Exterior: Eclipse"
+		Tooltip: "The Ira of the eclipse: dark purple, wrapped in lightning\nLonger charge, slower and heavier hits\nEvery enemy it burns is left in ink smoke"
+	}
+	IraDeUnSerExteriorMarea: {
+		DisplayName: "Ira de un Ser Exterior: Marea"
+		Tooltip: "The Ira of the tide: blue and turquoise, with wave rings\nA wider beam that hits faster and deals less damage"
+	}
+	AgujaDelCometa: {
+		DisplayName: "Needle of the Comet"
+		Tooltip: "Fires nine golden needles in bursts\nEach needle keeps the bearing it was born with\nFires again as soon as the last needle dies"
+	}
+	PrismaDeLosSieteAngulos: {
+		DisplayName: "Prism of the Seven Angles"
+		Tooltip: "The beam orbits around you, turning through seven colors\nIts mouth spins around your head: stay close to your enemies"
+	}
+	SerpienteDeTinta: {
+		DisplayName: "Serpent of Ink"
+		Tooltip: "A channel that slithers like a serpent and seeks the nearest enemy\nIts body follows the path that its head draws"
+	}
+	LatigoDeCometa: {
+		DisplayName: "Whip of the Comet"
+		Tooltip: "Four wide whip cracks that sweep alternately to each side\nEach crack is faster and shriller than the last"
+	}
+	OjosDelEspejo: {
+		DisplayName: "Eyes of the Mirror"
+		Tooltip: "Summons two floating eyes at your sides\nBoth fire at your cursor at the same time"
+	}
+	ColumnaDelCielo: {
+		DisplayName: "Pillar of the Sky"
+		Tooltip: "Calls three pillars of light that fall from the sky\nEach pillar dies where it touches a block, with thunder and an impact"
+	}
+	VeredictoDelAlba: {
+		DisplayName: "Verdict of Dawn"
+		Tooltip: "A golden lens comes down from above, scanning the ground\nFreezes the instant of every fourth hit\n'In the dawn, nothing hides'"
+	}
+	HiloQueCose: {
+		DisplayName: "Thread that Sews"
+		Tooltip: "The channel passes through up to five enemies, sewing them together\nIt mends its path while it burns"
+	}
+	TruenoDelEco: {
+		DisplayName: "Thunder of the Echo"
+		Tooltip: "Six echoes, each longer and stronger than the last\nEnds with a final thunder that shakes the screen"
+	}
+	PenduloEmpapado: {
+		DisplayName: "Drenched Pendulum"
+		Tooltip: "The beam swings like a pendulum\nEvery enemy it hits pushes the swing harder"
+	}
+	BrujulaQueFija: {
+		DisplayName: "Compass that Fixes"
+		Tooltip: "Spins while it charges\nLocks onto the nearest enemy and digs into it until it burns out"
+	}
+	RelojDeLasDosLunas: {
+		DisplayName: "Clock of the Two Moons"
+		Tooltip: "Six moons that alternate violet and gold\nEach moon burns with its own color and its own rhythm"
+	}
+	ChispaRunica: {
+		DisplayName: "Runic Spark"
+		Tooltip: "A golden glyph that enters orbit around its prey\nIt strikes every time it circles it, then leaves along the tangent\nCrosses walls"
+	}
+	FuegoFatuo: {
+		DisplayName: "Will-o'-the-Wisp"
+		Tooltip: "A slow wisp that meanders through walls\nBurns nearby enemies with the only burn of the mod: the void of the outer one\nIt does not chase and does not explode: it invites them to come close"
+	}
+	AbanicoDePlumas: {
+		DisplayName: "Fan of Feathers"
+		Tooltip: "Unfolds three feathers\nThey brake, wait in the air choosing a prey and dive on it"
+	}
+	JabalinaDeEscarcha: {
+		DisplayName: "Javelin of Frost"
+		Tooltip: "The fastest projectile of the library\nLeaves ice shards, chills its prey with Frostburn and freezes the instant of the hit"
+	}
+	RelampagoEncadenado: {
+		DisplayName: "Chained Lightning"
+		Tooltip: "A golden bolt that runs in a zigzag\nEvery body it pierces, it teleports to the next one it has not visited, up to five\nCrosses walls"
+	}
+	CometaDeTinta: {
+		DisplayName: "Comet of Ink"
+		Tooltip: "An ink comet that arcs and passes through enemies\nWhere it lands it splashes: full damage at the center, half at the edge\nLeaves the void burn on those it soaks"
+	}
+	AnillosDelVacio: {
+		DisplayName: "Rings of the Void"
+		Tooltip: "A hollow ring that grows from the width of a hand to one hundred and fifty pixels\nIt only hits the enemies that are on its edge\nCrosses walls"
+	}
+	VelaDelAlba: {
+		DisplayName: "Candle of Dawn"
+		Tooltip: "Flies to where you aim and plants itself there\nFor six seconds a thin plasma beam spins around it\nIts beam burns with the void of the outer one"
+	}
+	CuernoDeLaMarea: {
+		DisplayName: "Horn of the Tide"
+		Tooltip: "A wave that runs along the ground, hops and bounces off walls\nIt grows as it lives and pushes enemies with great force"
+	}
+	ArpaDeEstrellas: {
+		DisplayName: "Harp of Stars"
+		Tooltip: "Each shot is a note: seven notes, seven colors and seven wave shapes\nEvery seventh use plays a chord of seven stars"
+	}
+	// v6.222 — FIN DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en)
+		// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
 	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
 	AgujaDelAlba: {
 		DisplayName: Dawn Needle
@@ -74,14 +180,9 @@ Items: {
 	}
 
 	BolsaDeLasArmasDeEfectos: {
-		DisplayName: Bag of Effect Weapons
-		Tooltip:
-			'''
-			The seven weapons born from the trail library.
-			The Dawn Needle, the Thunder Dart, the Lava Lantern, the Loose Syllable,
-			the Comet Sweep, the Plasma Beacon and the Frost Beacon
-			'''
-		Entregado: The Bag of Effect Weapons arrives in your inventory.
+		DisplayName: "Bag of the Effect Weapons"
+		Tooltip: "The weapons of the combined effects library.\nThe seven of v6.221 and the twenty-six of v6.222: the reference Ira de un Ser Exterior,\nits three versions (Alba, Eclipse and Marea), twelve beams of its own and ten trail weapons\nRight click to receive the ones you are missing"
+		Entregado: The Bag of the Effect Weapons arrives in your inventory.
 	}
 
 	// v6.189 — THE CRYSTAL SIGH (T9, the letter: "crea una nueva arma simple que
@@ -4437,7 +4538,35 @@ Buffs: {
 }
 
 Projectiles: {
-	AgujeroRunicoPuroProjectile.DisplayName: Pure Runic Black Hole
+	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
+	IraDeUnSerExteriorProyectil.DisplayName: "Ira de un Ser Exterior"
+	IraDeUnSerExteriorAlbaProyectil.DisplayName: "Ira of the Dawn"
+	IraDeUnSerExteriorEclipseProyectil.DisplayName: "Ira of the Eclipse"
+	IraDeUnSerExteriorMareaProyectil.DisplayName: "Ira of the Tide"
+	AgujaDelCometaProyectil.DisplayName: "Needle of the Comet"
+	PrismaDeLosSieteAngulosProyectil.DisplayName: "Prism of the Seven Angles"
+	SerpienteDeTintaProyectil.DisplayName: "Serpent of Ink"
+	LatigoDeCometaProyectil.DisplayName: "Whip of the Comet"
+	OjosDelEspejoProyectil.DisplayName: "Eye of the Mirror"
+	ColumnaDelCieloProyectil.DisplayName: "Pillar of the Sky"
+	VeredictoDelAlbaProyectil.DisplayName: "Verdict of Dawn"
+	HiloQueCoseProyectil.DisplayName: "Thread that Sews"
+	TruenoDelEcoProyectil.DisplayName: "Thunder of the Echo"
+	PenduloEmpapadoProyectil.DisplayName: "Drenched Pendulum"
+	BrujulaQueFijaProyectil.DisplayName: "Compass that Fixes"
+	RelojDeLasDosLunasProyectil.DisplayName: "Clock of the Two Moons"
+	ChispaRunicaProyectil.DisplayName: "Runic Spark"
+	FuegoFatuoProyectil.DisplayName: "Will-o'-the-Wisp"
+	AbanicoDePlumasProyectil.DisplayName: "Feather of the Fan"
+	JabalinaDeEscarchaProyectil.DisplayName: "Javelin of Frost"
+	RelampagoEncadenadoProyectil.DisplayName: "Chained Lightning"
+	CometaDeTintaProyectil.DisplayName: "Comet of Ink"
+	AnillosDelVacioProyectil.DisplayName: "Ring of the Void"
+	VelaDelAlbaProyectil.DisplayName: "Candle of Dawn"
+	CuernoDeLaMareaProyectil.DisplayName: "Horn of the Tide"
+	ArpaDeEstrellasProyectil.DisplayName: "Star of the Harp"
+	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
+		AgujeroRunicoPuroProjectile.DisplayName: Pure Runic Black Hole
 	IraSelladoProjectile.DisplayName: Ira Sellado Projectile
 	AuraJuicio2Ancla.DisplayName: Aura Juicio2 Ancla
 	CoronaDePlumasProjectile.DisplayName: Corona De Plumas Projectile

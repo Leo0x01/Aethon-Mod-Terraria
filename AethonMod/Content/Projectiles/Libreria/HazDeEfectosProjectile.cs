@@ -166,6 +166,14 @@ namespace AethonMod.Content.Projectiles.Libreria
                 return;
             }
 
+            // LAS ARMAS A RÁFAGAS (v6.222): una conducta puede reescribir su
+            // carga y su láser DENTRO de CadaTick (el arma que dispara a
+            // golpes y descansa). Los tiempos se releen aquí para que el
+            // encendido y el apagado de ESTE tick ya usen los nuevos; con los
+            // viejos, el haz encendía y se apagaba en el mismo tick.
+            carga = _conducta.Carga;
+            fin = carga + _conducta.Laser;
+
             Projectile.Center = _conducta.Boca;
             Projectile.rotation = _conducta.Rumbo;
             Projectile.velocity = _conducta.Rumbo.ToRotationVector2();
@@ -214,7 +222,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
             }
 
-            if (Main.netMode != NetmodeID.MultiplayerClient && tiempo % 15f == 0f)
+            if (Main.netMode != NetmodeID.MultiplayerClient && tiempo % MathF.Max(1f, _conducta.SincroniaCada) == 0f)
                 Projectile.netUpdate = true;
 
             Projectile.ai[0] = tiempo + 1f;

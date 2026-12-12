@@ -28,6 +28,27 @@ namespace AethonMod.Content.VFX
             Efectos.Conducto.Registrar(new ConductaIraDelArma());
             Efectos.Conducto.Registrar(new ConductaIraDelJefe());
 
+            // ── LAS TRES VERSIONES DE LA IRA (v6.222) ──────────────────────
+            Efectos.Conducto.Registrar(new ConductaIraDelAlba());
+            Efectos.Conducto.Registrar(new ConductaIraDelEclipse());
+            Efectos.Conducto.Registrar(new ConductaIraDelMarea());
+
+            // ── LAS DOCE ARMAS DE HAZ DE LA LIBRERÍA COMBINADA (v6.222) ───
+            // El orden es fijo: el número de cada conducta viaja en ai[1].
+            Efectos.Conducto.Registrar(new ConductaAgujaDelCometa());
+            Efectos.Conducto.Registrar(new ConductaPrismaDeLosSieteAngulos());
+            Efectos.Conducto.Registrar(new ConductaSerpienteDeTinta());
+            Efectos.Conducto.Registrar(new ConductaLatigoDeCometa());
+            Efectos.Conducto.Registrar(new ConductaOjoIzquierdoDelEspejo());
+            Efectos.Conducto.Registrar(new ConductaOjoDerechoDelEspejo());
+            Efectos.Conducto.Registrar(new ConductaColumnaDelCielo());
+            Efectos.Conducto.Registrar(new ConductaVeredictoDelAlba());
+            Efectos.Conducto.Registrar(new ConductaHiloQueCose());
+            Efectos.Conducto.Registrar(new ConductaTruenoDelEco());
+            Efectos.Conducto.Registrar(new ConductaPenduloEmpapado());
+            Efectos.Conducto.Registrar(new ConductaBrujulaQueFija());
+            Efectos.Conducto.Registrar(new ConductaRelojDeLasDosLunas());
+
             On_Main.UpdateAudio += BajarLaMusica;
         }
 
