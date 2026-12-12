@@ -606,6 +606,16 @@ namespace AethonMod.Content.Projectiles.Jefes
                             break;
                         }
                     }
+
+                    // v6.222 — LA CAPA DE RUNAS LUMINOSAS (la carta: el rework
+                    // del Recuerdo en runas): después del dibujo propio de cada
+                    // diente y con el lote de pantalla cerrado, el ataque del
+                    // Recuerdo Completo gana SU anillo de glifos — el mismo del
+                    // arsenal. Solo píxeles: nada del comportamiento cambia.
+                    float radioF = Estilo == EstiloSolMoribundo ? 92f
+                        : Estilo == EstiloRejillaLaser ? 46f
+                        : Estilo == EstiloPaginaTinta ? 34f : 24f;
+                    RunasDelRecuerdo.Vestir(Projectile, radioF, radioF * 0.42f);
                 }
                 // v6.196 (T5b) — EL End DEL FINALLY ES CONDICIONAL: si un
                 // dibujo del switch lanzó, el catch de abajo ya cerró el

@@ -212,4 +212,82 @@ namespace AethonMod.Content.Dusts
             return false;
         }
     }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  v6.222 — LAS RUNAS PEQUEÑAS DEL RECUERDO (la carta: polvos con
+    //  texturas de runas pequeñas DISTINTAS). Tres glifos nuevos, cada uno
+    //  con SU movimiento: la ChispaRúnica de arriba ya existía (un glifo de
+    //  tres trazos que gira); estas son OTRAS runas, con otros gestos.
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// PolvoRunaMenor — v6.222 — LA RUNA MENOR: un glifo angular de cuatro
+    /// trazos (la letra que arde). Deriva en espiral lenta — como si la
+    /// palabra cayera girando por la página del aire — y se apaga en un
+    /// segundo.
+    /// </summary>
+    public class PolvoRunaMenor : PolvoDeLaLibreria
+    {
+        public override string Texture => "AethonMod/Content/Dusts/PolvoRunaMenor";
+
+        public override bool Update(Dust dust)
+        {
+            dust.position += dust.velocity;
+            // LA ESPIRAL: la runa frena y su deriva se curva sola (la
+            // velocidad entera gira un poquito cada tick).
+            dust.velocity = dust.velocity.RotatedBy(0.06f) * 0.96f;
+            dust.rotation += 0.045f;
+            if (!Fundir(dust, 4, 0.988f)) return false;
+            Luz(dust, 0.24f);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// PolvoRunaCirculo — v6.222 — LA RUNA DEL CÍRCULO: un glifo encerrado en
+    /// un aro abierto (la runa que LATE). Flota casi quieta, latiendo en
+    /// talla y en luz, y tarda más que sus hermanas en disolverse: es la runa
+    /// que el Recuerdo deja ESCRITA en el aire.
+    /// </summary>
+    public class PolvoRunaCirculo : PolvoDeLaLibreria
+    {
+        public override string Texture => "AethonMod/Content/Dusts/PolvoRunaCirculo";
+
+        public override bool Update(Dust dust)
+        {
+            dust.position += dust.velocity;
+            dust.velocity *= 0.92f;
+            // EL LATIDO: la talla y la luz respiran al mismo compás.
+            float late = 1f + 0.10f * MathF.Sin(Main.GameUpdateCount * 0.22f + dust.position.X * 0.05f);
+            dust.scale *= late;
+            dust.rotation += 0.012f;
+            if (!Fundir(dust, 3, 0.994f)) return false;
+            Luz(dust, 0.26f);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// PolvoRunaDoble — v6.222 — LA RUNA DOBLE: dos glifos gemelos enlazados
+    /// por un travesaño (la runa que CAE). Cae lento con vaivén de lado a
+    /// lado, como una hoja escrita por las dos caras, y se apaga al llegar
+    /// abajo.
+    /// </summary>
+    public class PolvoRunaDoble : PolvoDeLaLibreria
+    {
+        public override string Texture => "AethonMod/Content/Dusts/PolvoRunaDoble";
+
+        public override bool Update(Dust dust)
+        {
+            dust.position += dust.velocity;
+            // EL VAIVÉN: la runa cae meciéndose (de pie, sin tumbarse: se LEE).
+            float edad = dust.alpha;
+            dust.velocity.X = MathF.Sin(edad * 0.11f) * 0.5f;
+            if (dust.velocity.Y < 0.55f) dust.velocity.Y += 0.010f;
+            dust.rotation = MathF.Sin(edad * 0.11f) * 0.25f;   // el mece, sin girar del todo
+            if (!Fundir(dust, 3, 0.992f)) return false;
+            Luz(dust, 0.20f);
+            return false;
+        }
+    }
 }

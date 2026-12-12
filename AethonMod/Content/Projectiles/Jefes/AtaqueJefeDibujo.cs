@@ -1523,6 +1523,14 @@ namespace AethonMod.Content.Projectiles.Jefes
                     }
                 }
                 Main.spriteBatch.End();
+
+                // v6.222 — LA CAPA DE RUNAS LUMINOSAS (la carta: «convertirlos
+                // en runas luminosas»): DESPUÉS del dibujo propio del estilo y
+                // con el lote ya cerrado, el ataque del Recuerdo gana su anillo
+                // de glifos girando y sus dos guardianas. Solo píxeles: el
+                // comportamiento no se toca, y los estilos puramente
+                // cosméticos (pilar, bienvenida, muerte, sol) quedan fuera.
+                RunasDelRecuerdo.VestirElArsenal(Projectile, Estilo, _edad);
             }
             catch
             {

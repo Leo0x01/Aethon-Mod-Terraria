@@ -61,6 +61,11 @@ namespace AethonMod.Content.VFX
             Perfil = PerfilDeHaz.Ira();
             Perfil.Nombre = "Ira de un Ser Exterior";
             Perfil.BajaLaMusica = false;
+            // v6.222 — EL POLVO DE RUNAS (la carta: el rework del Recuerdo en
+            // runas luminosas): el conducto suelta la RUNA MENOR mientras
+            // arde — la letra que cae girando de la palabra que hiere.
+            Perfil.Polvo = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaMenor>();
+            Perfil.CadaCuantoPolvo = 2;
         }
     }
 
