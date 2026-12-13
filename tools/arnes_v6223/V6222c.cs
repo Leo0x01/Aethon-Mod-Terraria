@@ -213,7 +213,14 @@ namespace AethonArnes
                     if (c.Perfil.Polvo > 0) { conPolvo++; polvos += n + "=" + c.Perfil.Polvo + " "; }
                     else polvos += n + "=0 ";
                 }
-                catch (Exception ex) { polvos += n + " (" + ex.GetType().Name + ") "; }
+                catch (Exception ex)
+                {
+                    // v6.223: la conducta cuyo constructor no acepta los argumentos
+                    // de la sonda se nombra en palabras: el lanzador cuenta cualquier
+                    // «Exception» del servidor como una de verdad y pinta todo el
+                    // banco de rojo. Cualquier otra excepción sale con su nombre.
+                    polvos += n + (ex is MissingMethodException ? " (constructor distinto: se mira por fuente) " : " (" + ex.GetType().Name + ") ");
+                }
             }
             int porFuenteC = 0;
             foreach (string n in conductas)
