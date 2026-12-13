@@ -11,7 +11,8 @@
 //   armas222 — sin jefe. (1) Lo estático: la referencia (la Ira de un Ser
 //              Exterior del arma, del grimorio y del jefe), los textos de
 //              muerte YA COMPUESTOS por el juego en español y en inglés, las
-//              recetas, la bolsa de 33 y las 29 estelas. (2) La entrega real
+//              recetas, la bolsa de 34 (las 33 de la v6.222 más el Metrónomo
+//              Tardío de la v6.223) y las 30 estelas. (2) La entrega real
 //              al entrar al mundo. (3) La bolsa al abrirse. (4) Las 26 armas
 //              una a una: nacen por el Shoot de su propio ítem y corren su IA
 //              de verdad contra muñecos sujetos, con el daño resuelto por el
@@ -46,6 +47,8 @@ namespace AethonArnes
         private static bool _v222Cerrado;
         private static int _v222Fila, _v222Columna, _v222TipoBolsa, _v222TipoMuñeco = -1, _v222Arma;
         private static readonly int[] _v222TiposArma = new int[26], _v222TiposProyectil = new int[26];
+        // la 34.ª arma de la bolsa: el Metrónomo Tardío, la única de la v6.223 (se cuenta, se quita y se vuelve a entregar como las demás)
+        private static int _v223TipoMetronomo;
 
         // ── lo que se mide del arma que corre ahora ──
         private static readonly List<int> _v222Muñecos = new List<int>();
@@ -283,8 +286,9 @@ namespace AethonArnes
                 "«" + alba.Nombre + "» · «" + eclipse.Nombre + "» · «" + marea.Nombre + "» · relámpagos del eclipse " + eclipse.Relampagos);
 
             // ── LOS POLVOS Y LAS ESTELAS DE LA BIBLIOTECA ──
-            C222("el mod apunta 29 clases de proyectil con estela y ninguna queda sin resolver",
-                SistemaDeEstelas.Registradas == 29 && SistemaDeEstelas.Resueltas == 29 && SistemaDeEstelas.ClasesSinResolver().Length == 0,
+            // v6.223 — 30 clases: las 19 de siempre + las 10 armas de estela + el Metrónomo Tardío (la única arma nueva de esa versión)
+            C222("el mod apunta 30 clases de proyectil con estela y ninguna queda sin resolver",
+                SistemaDeEstelas.Registradas == 30 && SistemaDeEstelas.Resueltas == 30 && SistemaDeEstelas.ClasesSinResolver().Length == 0,
                 "registradas " + SistemaDeEstelas.Registradas + " · resueltas " + SistemaDeEstelas.Resueltas);
             int conEstela = 0; string sinEstela = "";
             for (int i = 16; i < 26; i++)
@@ -304,6 +308,15 @@ namespace AethonArnes
                 "quemadura cósmica " + (cosmica ? "VIVE" : "borrada") + " · quemadura del vacío exterior " + (vacio ? "vive" : "FALTA"));
             C222("el Juicio del Alba ya no existe como estado (nadie lo aplicaba desde la v6.100)", !juicio, juicio ? "todavía vive" : "borrado");
 
+            // ── LA 34.ª ARMA DE LA BOLSA: el Metrónomo Tardío, la única de la v6.223 ──
+            _v223TipoMetronomo = ModContent.TryFind<ModItem>("AethonMod/MetronomoTardio", out ModItem metronomoTardio) ? metronomoTardio.Type : 0;
+            C222("el Metrónomo Tardío (la única arma nueva de la v6.223) existe y la bolsa lo cuenta como tal, aparte de las 26",
+                _v223TipoMetronomo > 0 && BolsaDeLasArmasDeEfectos.EsElArmaDeLaV6223(_v223TipoMetronomo)
+                && !BolsaDeLasArmasDeEfectos.EsNuevaDeLaV6222(_v223TipoMetronomo),
+                "tipo " + _v223TipoMetronomo + " · EsElArmaDeLaV6223 "
+                + (_v223TipoMetronomo > 0 && BolsaDeLasArmasDeEfectos.EsElArmaDeLaV6223(_v223TipoMetronomo))
+                + " · EsNuevaDeLaV6222 " + (_v223TipoMetronomo > 0 && BolsaDeLasArmasDeEfectos.EsNuevaDeLaV6222(_v223TipoMetronomo)));
+
             // ── LA BOLSA Y EL COFRE (por reflexión sobre Contenido, que es protected) ──
             MethodInfo contenido = typeof(BolsaCategoria).GetMethod("Contenido", BindingFlags.NonPublic | BindingFlags.Instance);
             ModItem bolsa = null, maestra = null;
@@ -318,22 +331,24 @@ namespace AethonArnes
             {
                 _v222TipoBolsa = bolsa.Type;
                 var dentro = (List<(int tipo, int pila)>)contenido.Invoke(bolsa, null);
-                int propias = 0, repetidas = 0;
+                int propias = 0, repetidas = 0, deLaV6223 = 0;
                 var vistas = new HashSet<int>();
                 foreach (var par in dentro)
                 {
                     if (!vistas.Add(par.tipo)) repetidas++;
                     if (Array.IndexOf(_v222TiposArma, par.tipo) >= 0 && par.pila == 1) propias++;
+                    if (par.tipo == _v223TipoMetronomo && par.pila == 1) deLaV6223++;
                 }
-                dentroBien = dentro.Count == 33 && propias == 26 && repetidas == 0;
-                detalle = "dentro " + dentro.Count + " · las 26 nuevas " + propias + " · repetidas " + repetidas;
+                dentroBien = dentro.Count == 34 && propias == 26 && deLaV6223 == 1 && repetidas == 0;
+                detalle = "dentro " + dentro.Count + " · las 26 de la v6.222 " + propias + " · el Metrónomo de la v6.223 " + deLaV6223
+                    + " · repetidas " + repetidas;
                 if (maestra != null)
                 {
                     var cofre = (List<(int tipo, int pila)>)contenido.Invoke(maestra, null);
                     foreach (var par in cofre) if (par.tipo == bolsa.Type) enElCofre = true;
                 }
             }
-            C222("la Bolsa de las Armas de Efectos contiene 33 armas (las 7 de la v6.221 + las 26 de la v6.222), cada una una sola vez", dentroBien, detalle);
+            C222("la Bolsa de las Armas de Efectos contiene 34 armas (las 7 de la v6.221 + las 26 de la v6.222 + el Metrónomo Tardío de la v6.223), cada una una sola vez", dentroBien, detalle);
             C222("la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa)", enElCofre, maestra == null ? "no se encontró la Bolsa Maestra" : "en la lista " + (enElCofre ? "sí" : "no"));
 
             // ── LOS MENSAJES DE MUERTE, YA COMPUESTOS POR EL JUEGO ──
@@ -442,15 +457,16 @@ namespace AethonArnes
         {
             Player p = Main.player[0];
             int tipo = _v222TipoBolsa;
-            // el jugador de prueba empieza SIN la bolsa y SIN ninguna de las 26 armas
+            // el jugador de prueba empieza SIN la bolsa, SIN ninguna de las 26 armas y SIN el Metrónomo
             for (int i = 0; i < 26; i++) Quitar222(p, _v222TiposArma[i]);
+            Quitar222(p, _v223TipoMetronomo);
             Quitar222(p, tipo);
             var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDePruebas>();
             bool llevaNada = !BolsaDeLasArmasDeEfectos.LlevaElKit(p);
             int hueco = -1;
             for (int i = 10; i < 58 && hueco < 0; i++) if (p.inventory[i] == null || p.inventory[i].IsAir) hueco = i;
-            int trasEntrar = -1, enInventario = -1, trasSegunda = -1, conUnArma = -1, trasTercera = -1;
-            bool llevaBolsa = false, llevaArma = false;
+            int trasEntrar = -1, enInventario = -1, trasSegunda = -1, conUnArma = -1, trasTercera = -1, conElMetrónomo = -1, trasCuarta = -1;
+            bool llevaBolsa = false, llevaArma = false, llevaMetrónomo = false;
             int myViejo = Main.myPlayer, redVieja = Main.netMode;
             try
             {
@@ -463,6 +479,7 @@ namespace AethonArnes
                 llevaBolsa = BolsaDeLasArmasDeEfectos.LlevaElKit(p);
                 deLaCasa.OnEnterWorld();
                 trasSegunda = Total222(p, tipo);
+                // la v6.223 apretó la regla: un arma de las 26 de la v6.222 ya NO basta para «llevar el kit»
                 Quitar222(p, tipo);
                 if (hueco >= 0) p.inventory[hueco].SetDefaults(_v222TiposArma[0]);
                 llevaArma = BolsaDeLasArmasDeEfectos.LlevaElKit(p);
@@ -471,22 +488,34 @@ namespace AethonArnes
                 if (hueco >= 0) p.inventory[hueco].TurnToAir();
                 deLaCasa.OnEnterWorld();
                 trasTercera = Total222(p, tipo);
+                // y quien solo trae el Metrónomo Tardío (la única de la v6.223) sí «lleva el kit»
+                Quitar222(p, tipo);
+                if (hueco >= 0) p.inventory[hueco].SetDefaults(_v223TipoMetronomo);
+                llevaMetrónomo = BolsaDeLasArmasDeEfectos.LlevaElKit(p);
+                deLaCasa.OnEnterWorld();
+                conElMetrónomo = Total222(p, tipo);
+                if (hueco >= 0) p.inventory[hueco].TurnToAir();
+                deLaCasa.OnEnterWorld();
+                trasCuarta = Total222(p, tipo);
             }
             finally { Main.myPlayer = myViejo; Main.netMode = redVieja; }
-            C222("quien no lleva la bolsa ni ninguna de las 26 armas nuevas no «lleva el kit»", llevaNada);
+            C222("quien no lleva la bolsa ni ninguna de las armas nuevas no «lleva el kit»", llevaNada);
             C222("la Bolsa de las Armas de Efectos nace al entrar al mundo por el gancho real de la casa (una sola)", trasEntrar == 1 && hueco >= 0,
                 "nacen " + trasEntrar + " · hueco libre para el arma " + hueco);
             C222("tras la recogida del juego la bolsa está en el inventario (una)", enInventario == 1, "en inventario " + enInventario);
             C222("con la bolsa en el inventario el jugador «lleva el kit»", llevaBolsa);
             C222("entrar al mundo una segunda vez no duplica la bolsa", trasSegunda == 1, "total " + trasSegunda);
-            C222("quien ya lleva una de las armas nuevas (sin la bolsa) «lleva el kit» y NO recibe otra bolsa", llevaArma && conUnArma == 0,
-                "lleva el kit " + llevaArma + " · bolsas " + conUnArma);
+            C222("quien solo trae un arma de las 26 de la v6.222 (sin la bolsa) ya NO «lleva el kit»: desde la v6.223 la bolsa le vuelve a nacer al entrar (una)",
+                !llevaArma && conUnArma == 1, "lleva el kit " + llevaArma + " · bolsas " + conUnArma);
+            C222("quien solo trae el Metrónomo Tardío de la v6.223 (sin la bolsa) «lleva el kit» y NO recibe otra bolsa",
+                llevaMetrónomo && conElMetrónomo == 0, "lleva el kit " + llevaMetrónomo + " · bolsas " + conElMetrónomo);
             C222("al quedarse sin nada, la bolsa vuelve a nacer al entrar (una)", trasTercera == 1, "total " + trasTercera);
+            C222("y al quedarse sin nada otra vez, la bolsa vuelve a nacer (una)", trasCuarta == 1, "total " + trasCuarta);
         }
 
-        private static int[] ConteoDeLas33(Player p)
+        private static int[] ConteoDeLas34(Player p)
         {
-            int[] conteo = new int[33];
+            int[] conteo = new int[34];   // 0–25 las de la v6.222 · 26–32 las de la v6.221 · 33 el Metrónomo Tardío de la v6.223
             for (int i = 0; i < 58; i++)
             {
                 if (p.inventory[i] == null) continue;
@@ -494,6 +523,7 @@ namespace AethonArnes
                 if (k >= 0) conteo[k] += p.inventory[i].stack;
                 k = Array.IndexOf(_v221TiposArma, p.inventory[i].type);
                 if (k >= 0) conteo[26 + k] += p.inventory[i].stack;
+                if (p.inventory[i].type == _v223TipoMetronomo && _v223TipoMetronomo > 0) conteo[33] += p.inventory[i].stack;
             }
             for (int i = 0; i < Main.maxItems; i++)
             {
@@ -503,6 +533,7 @@ namespace AethonArnes
                 if (k >= 0) conteo[k] += it.stack;
                 k = Array.IndexOf(_v221TiposArma, it.type);
                 if (k >= 0) conteo[26 + k] += it.stack;
+                if (it.type == _v223TipoMetronomo && _v223TipoMetronomo > 0) conteo[33] += it.stack;
             }
             return conteo;
         }
@@ -511,7 +542,7 @@ namespace AethonArnes
         {
             int total = 0, unas = 0;
             foreach (int c in conteo) { total += c; if (c == 1) unas++; }
-            return "armas " + total + "/33 · una de cada " + unas + "/33";
+            return "armas " + total + "/" + conteo.Length + " · una de cada " + unas + "/" + conteo.Length;
         }
 
         private static void Bolsa222()
@@ -524,15 +555,16 @@ namespace AethonArnes
             Quitar222(p, _v222TipoBolsa);
             for (int i = 0; i < 26; i++) Quitar222(p, _v222TiposArma[i]);
             for (int i = 0; i < 7; i++) Quitar222(p, _v221TiposArma[i]);
+            Quitar222(p, _v223TipoMetronomo);
 
             bolsa.RightClick(p);
-            int[] primera = ConteoDeLas33(p);
+            int[] primera = ConteoDeLas34(p);
             bool todas = true;
             foreach (int c in primera) if (c != 1) todas = false;
-            C222("abrir la bolsa entrega exactamente las 33 armas (las 26 nuevas y las 7 anteriores), una de cada", todas, Junto222(primera));
+            C222("abrir la bolsa entrega exactamente las 34 armas (las 26 de la v6.222, las 7 anteriores y el Metrónomo Tardío), una de cada", todas, Junto222(primera));
 
             bolsa.RightClick(p);
-            int[] segunda = ConteoDeLas33(p);
+            int[] segunda = ConteoDeLas34(p);
             bool sinDuplicar = true;
             foreach (int c in segunda) if (c != 1) sinDuplicar = false;
             C222("abrir la bolsa otra vez no duplica ninguna arma", sinDuplicar, Junto222(segunda));
@@ -540,12 +572,12 @@ namespace AethonArnes
             int cual = 15;   // el Reloj de las Dos Lunas
             Quitar222(p, _v222TiposArma[cual]);
             bolsa.RightClick(p);
-            int[] tercera = ConteoDeLas33(p);
+            int[] tercera = ConteoDeLas34(p);
             bool soloEsa = tercera[cual] == 1;
-            for (int i = 0; i < 33; i++) if (i != cual && tercera[i] != 1) soloEsa = false;
+            for (int i = 0; i < 34; i++) if (i != cual && tercera[i] != 1) soloEsa = false;
             C222("al perder una de las armas nuevas, la bolsa devuelve solo esa", soloEsa, Junto222(tercera));
 
-            // el jugador se queda con las 33 (las armas se prueban luego una a una por su propio ítem)
+            // el jugador se queda con las 34 (las armas se prueban luego una a una por su propio ítem)
         }
 
         // ══════════════════════════ LAS 26 ARMAS, UNA A UNA ══════════════════════════

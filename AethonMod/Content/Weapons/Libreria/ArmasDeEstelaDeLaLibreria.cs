@@ -279,9 +279,10 @@ namespace AethonMod.Content.Weapons.Libreria
     /// MetronomoTardio — v6.223 — EL METRÓNOMO TARDÍO: el arma única de la
     /// v6.223, basada en el Delayed Tardus Metron de Asuka R♯ (R. Kreutz)
     /// de Guilty Gear Strive. La varita-reloj dispara la esfera solar que
-    /// viaja lenta dentro de su cubo de caras espaciales abiertas; el cubo
-    /// golpea hasta tres veces (una cada 22 ticks), luego las caras se
-    /// cierran sobre la esfera, el conjunto brilla y estalla en área.
+    /// viaja lenta dentro de su cubo de caras espaciales abiertas; al
+    /// herir a alguien la esfera queda colgada de su presa y la golpea
+    /// hasta tres veces (una cada 22 ticks), luego las caras se cierran
+    /// sobre la esfera, el conjunto brilla y estalla en área sobre ella.
     ///
     /// La regla R8 de la casa: toda arma nueva llega al jugador (la bolsa
     /// de los efectos y el regalo al entrar al mundo).
@@ -292,7 +293,7 @@ namespace AethonMod.Content.Weapons.Libreria
         protected override int Daño => 26;
         protected override int Uso => 22;               // el compás del metrónomo
         protected override float Retroceso => 2.5f;
-        protected override float Velocidad => 8f;       // LENTA: la deriva del original
+        protected override float Velocidad => 5f;       // LENTA: la deriva del original
         protected override int Mana => 8;
         protected override SoundStyle Sonido => SoundID.Item122.WithPitchOffset(-0.25f);
 

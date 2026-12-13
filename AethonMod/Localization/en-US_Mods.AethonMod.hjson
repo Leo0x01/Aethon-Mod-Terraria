@@ -337,11 +337,11 @@ Items: {
 		Tooltip:
 			'''
 			The weapons of the combined effects library.
-			The seven of v6.221 and the twenty-six of v6.222: the reference Ira de un Ser Exterior,
-			its three versions (Alba, Eclipse and Marea), twelve beams of its own and ten trail weapons
+			The seven of v6.221, the twenty-six of v6.222 (Ira de un Ser Exterior with its three versions,
+			twelve beams of its own and ten trail weapons) and the Tardy Metronome of v6.223
 			Right click to receive the ones you are missing
 			'''
-		Entregado: The Bag of the Effect Weapons arrives in your inventory.
+		Entregado: The Bag of the Effect Weapons arrives in your inventory: open it to receive the weapons you are missing.
 	}
 
 	// v6.189 — THE CRYSTAL SIGH (T9, the letter: "crea una nueva arma simple que

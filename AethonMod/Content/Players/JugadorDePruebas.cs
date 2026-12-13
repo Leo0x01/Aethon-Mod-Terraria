@@ -217,6 +217,13 @@ namespace AethonMod.Content.Players
             //  Quien ya tenía la bolsa de la v6.221 pero la guardó en un
             //  cofre recibe otra al entrar: la bolsa solo entrega lo que
             //  falte, así que nadie se queda sin las armas nuevas.
+            //
+            //  v6.223 — EL ARMA ÚNICA DE LA VERSIÓN VIAJA EN LA MISMA BOLSA:
+            //  quien guardó la bolsa en un cofre y solo trae un arma vieja
+            //  (de la v6.221 o de la v6.222) vuelve a recibirla al entrar;
+            //  solo el Metrónomo Tardío en la mano cuenta como «ya trae
+            //  lo nuevo» (LlevaElKit). La bolsa solo entrega lo que falte:
+            //  ninguna arma llega duplicada.
             // ==============================================================
             try
             {

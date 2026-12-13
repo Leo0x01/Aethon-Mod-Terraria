@@ -30,6 +30,15 @@ namespace AethonMod.Content.Items.Bolsas
     /// los efectos nuevos (Alba, Eclipse, Marea), doce haces propios de la
     /// librería y diez armas de estela con los polvos nuevos.
     ///
+    /// v6.223 — EL ARMA ÚNICA DE LA VERSIÓN VIAJA AQUÍ (la carta: «quiero
+    /// que crees una nueva arma única, esta debes dársela al jugador» y
+    /// «toda arma nueva va en una bolsa y debes dársela al jugador»): EL
+    /// METRÓNOMO TARDÍO entra en el Contenido(), y la regla R8 se aprieta:
+    /// la bolsa nace al entrar al mundo salvo que el jugador ya lleve LA
+    /// BOLSA o EL ARMA DE ESTA VERSIÓN. Quien guarda la bolsa en un cofre y
+    /// solo trae un arma vieja vuelve a recibirla (y como solo entrega lo
+    /// que falte, nadie se queda sin el arma nueva).
+    ///
     /// La misma semántica de la casa: bolsa permanente, clic derecho y solo
     /// entrega lo que FALTE. Además de entrar en el cofre maestro, la bolsa
     /// llega DIRECTO a la mano del jugador al entrar al mundo (la regla R8:
@@ -40,7 +49,7 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "La Bolsa de las Armas de Efectos";
         protected override string NombreCorto => "Bolsa de los Efectos";
         protected override Color ColorFiesta => new(150, 170, 255);
-        protected override string Nota => "Las armas de la librería combinada de efectos: las siete de la v6.221 y las veintiséis de la v6.222";
+        protected override string Nota => "Las armas de la librería combinada de efectos: las siete de la v6.221, las veintiséis de la v6.222 y el Metrónomo Tardío de la v6.223";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -91,12 +100,13 @@ namespace AethonMod.Content.Items.Bolsas
         }
 
         /// <summary>
-        /// v6.222 — ¿El jugador ya lleva el kit de la librería combinada?
-        /// Devuelve verdadero si lleva la bolsa o cualquiera de las armas
-        /// nuevas. Sirve para que las veintiséis armas de la v6.222 lleguen
-        /// también a quien ya había recibido la bolsa de la v6.221 y la
-        /// guardó en un cofre: sin la bolsa y sin las armas, la bolsa vuelve
-        /// a nacer en su inventario (y solo entrega las que falten).
+        /// v6.223 — ¿El jugador ya lleva el kit de la versión? Devuelve
+        /// verdadero si lleva LA BOLSA o EL ARMA DE ESTA VERSIÓN (el
+        /// Metrónomo Tardío). Con las armas viejas de la v6.221 y de la
+        /// v6.222 NO basta: quien las trae en la mano y guardó la bolsa en
+        /// un cofre vuelve a recibir la bolsa al entrar al mundo, y como
+        /// solo entrega lo que falte, el arma nueva le llega sin duplicar
+        /// ninguna otra (la regla R8: toda arma nueva llega al jugador).
         /// </summary>
         public static bool LlevaElKit(Player jugador)
         {
@@ -106,10 +116,14 @@ namespace AethonMod.Content.Items.Bolsas
                 Item it = jugador.inventory[k];
                 if (it == null || it.IsAir) continue;
                 if (it.type == bolsa) return true;
-                if (EsNuevaDeLaV6222(it.type)) return true;
+                if (EsElArmaDeLaV6223(it.type)) return true;
             }
             return false;
         }
+
+        /// <summary>El arma única de la v6.223: el Metrónomo Tardío.</summary>
+        public static bool EsElArmaDeLaV6223(int tipo)
+            => tipo == ModContent.ItemType<MetronomoTardio>();
 
         /// <summary>Si el tipo es una de las veintiséis armas nuevas de la v6.222.</summary>
         public static bool EsNuevaDeLaV6222(int tipo)
@@ -139,8 +153,7 @@ namespace AethonMod.Content.Items.Bolsas
                 || tipo == ModContent.ItemType<AnillosDelVacio>()
                 || tipo == ModContent.ItemType<VelaDelAlba>()
                 || tipo == ModContent.ItemType<CuernoDeLaMarea>()
-                || tipo == ModContent.ItemType<ArpaDeEstrellas>()
-                || tipo == ModContent.ItemType<MetronomoTardio>();     // v6.223: el arma única
+                || tipo == ModContent.ItemType<ArpaDeEstrellas>();
         }
     }
 }

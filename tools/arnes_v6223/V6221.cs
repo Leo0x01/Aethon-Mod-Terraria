@@ -414,8 +414,8 @@ namespace AethonArnes
                 if (SistemaDeEstelas.TieneEstela(mp.Type) && Efectos.Mascaras.Ficha(SistemaDeEstelas.PinturaDe(mp.Type).Mascara) != null) estelas++;
             }
             C221("las cinco armas con estela tienen receta propia de la librería (máscara del catálogo)", estelas == 5, "estelas " + estelas + "/5");
-            C221("el mod apunta 29 clases de proyectil con estela (14 + 5 de la v6.221 + 10 de la librería combinada) y ninguna queda sin resolver",
-                SistemaDeEstelas.Registradas == 29 && SistemaDeEstelas.Resueltas == 29 && SistemaDeEstelas.ClasesSinResolver().Length == 0,
+            C221("el mod apunta 30 clases de proyectil con estela (14 + 5 de la v6.221 + 10 de la librería combinada + el Metrónomo Tardío de la v6.223) y ninguna queda sin resolver",
+                SistemaDeEstelas.Registradas == 30 && SistemaDeEstelas.Resueltas == 30 && SistemaDeEstelas.ClasesSinResolver().Length == 0,
                 "registradas " + SistemaDeEstelas.Registradas + " · resueltas " + SistemaDeEstelas.Resueltas);
 
             // LA BOLSA Y EL COFRE (por reflexión sobre Contenido, que es protected).
@@ -435,7 +435,7 @@ namespace AethonArnes
                 int propias = 0;
                 foreach (var par in dentro)
                     if (Array.IndexOf(_v221TiposArma, par.tipo) >= 0 && par.pila == 1) propias++;
-                dentroBien = dentro.Count == 33 && propias == 7;
+                dentroBien = dentro.Count == 34 && propias == 7;
                 detalle = "dentro " + dentro.Count + " · las siete de la v6.221 " + propias;
                 if (maestra != null)
                 {
@@ -443,7 +443,7 @@ namespace AethonArnes
                     foreach (var par in cofre) if (par.tipo == bolsa.Type) enElCofre = true;
                 }
             }
-            C221("la Bolsa de las Armas de Efectos contiene 33 armas (las siete de la v6.221 + las 26 de la v6.222), las siete antiguas una de cada", dentroBien, detalle);
+            C221("la Bolsa de las Armas de Efectos contiene 34 armas (las siete de la v6.221 + las 26 de la v6.222 + el Metrónomo Tardío de la v6.223), las siete antiguas una de cada", dentroBien, detalle);
             C221("la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa)", enElCofre, maestra == null ? "no se encontró la Bolsa Maestra" : "lista " + (enElCofre ? "sí" : "no"));
         }
 
