@@ -287,6 +287,12 @@ namespace AethonArnes
             _v222rnCerrado = true;
             Registrar("v6.222 · RUNAS222 · RESUMEN: " + (_v222rnBien + _v222rnMal) + " comprobaciones · BIEN "
                 + _v222rnBien + " · MAL " + _v222rnMal + " · resultado: " + (_v222rnMal == 0 ? "VERDE" : "ROJO"));
+            // v6.223 — el banco terminaba sus comprobaciones y SE QUEDA vivo: el
+            // lanzador agotaba sus diez minutos sin ver el ARNES_FIN y lo daba
+            // por rojo. El informe de siempre (NaN, violaciones del lote, el
+            // registro de la casa) y la salida, como el resto de los bancos.
+            try { Informe(null); } catch { }
+            Terminar(_v222rnMal == 0 ? 0 : 6);
         }
     }
 }

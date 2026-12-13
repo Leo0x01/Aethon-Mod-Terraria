@@ -486,6 +486,10 @@ namespace AethonArnes
                 deLaCasa.OnEnterWorld();
                 conUnArma = Total222(p, tipo);
                 if (hueco >= 0) p.inventory[hueco].TurnToAir();
+                // la bolsa que le nació al que solo traía un arma sigue en el
+                // suelo: «quedarse sin nada» es sin bolsa, sin arma y sin nada
+                // a los pies (v6.223: el paso anterior ya sí le nace una bolsa)
+                Quitar222(p, tipo);
                 deLaCasa.OnEnterWorld();
                 trasTercera = Total222(p, tipo);
                 // y quien solo trae el Metrónomo Tardío (la única de la v6.223) sí «lleva el kit»
