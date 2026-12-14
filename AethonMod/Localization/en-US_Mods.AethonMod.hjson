@@ -8,329 +8,117 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
-	// v6.222 — INICIO DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en) — bloque generado por tools/gen_textos_v6222.py
-	IraDeUnSerExterior: {
-		DisplayName: Ira de un Ser Exterior
+	// v6.224 — EL SET NUEVO DE ARMAS DE ESTELA: diez armas, cada una con una
+	// textura del proyecto que NINGUNA clase había usado (Weapons/Libreria).
+	VeredictoDelAlba: {
+		DisplayName: Dawn Verdict
 		Tooltip:
 			'''
-			The reference beam of the Aethon Sealed boss and of the Eternal's grimoire
-			Charges, then burns for ten seconds following your cursor
-			The very beam the boss fires: use it to learn its rhythm
+			The solar ring that orbits its prey while it lives
+			Hits it every lap and seeks the next one when it dies
 			'''
 	}
-
-	IraDeUnSerExteriorAlba: {
-		DisplayName: Ira de un Ser Exterior: Alba
+	TruenoDelEco: {
+		DisplayName: Echo Thunder
 		Tooltip:
 			'''
-			The Ira of the dawn: gold and white, with suns running along the beam
-			Charges sooner and hits faster than the reference beam
+			The heavy dart that flies straight and pierces up to eight bodies
+			Every enemy struck hears the thunder again: half damage, twelve ticks later
 			'''
 	}
-
-	IraDeUnSerExteriorEclipse: {
-		DisplayName: Ira de un Ser Exterior: Eclipse
-		Tooltip:
-			'''
-			The Ira of the eclipse: dark purple, wrapped in lightning
-			Longer charge, slower and heavier hits
-			Every enemy it burns is left in ink smoke
-			'''
-	}
-
-	IraDeUnSerExteriorMarea: {
-		DisplayName: Ira de un Ser Exterior: Marea
-		Tooltip:
-			'''
-			The Ira of the tide: blue and turquoise, with wave rings
-			A wider beam that hits faster and deals less damage
-			'''
-	}
-
-	AgujaDelCometa: {
-		DisplayName: Needle of the Comet
-		Tooltip:
-			'''
-			Fires nine golden needles in bursts
-			Each needle keeps the bearing it was born with
-			Fires again as soon as the last needle dies
-			'''
-	}
-
-	PrismaDeLosSieteAngulos: {
-		DisplayName: Prism of the Seven Angles
-		Tooltip:
-			'''
-			The beam orbits around you, turning through seven colors
-			Its mouth spins around your head: stay close to your enemies
-			'''
-	}
-
-	SerpienteDeTinta: {
-		DisplayName: Serpent of Ink
-		Tooltip:
-			'''
-			A channel that slithers like a serpent and seeks the nearest enemy
-			Its body follows the path that its head draws
-			'''
-	}
-
-	LatigoDeCometa: {
-		DisplayName: Whip of the Comet
-		Tooltip:
-			'''
-			Four wide whip cracks that sweep alternately to each side
-			Each crack is faster and shriller than the last
-			'''
-	}
-
-	OjosDelEspejo: {
-		DisplayName: Eyes of the Mirror
-		Tooltip:
-			'''
-			Summons two floating eyes at your sides
-			Both fire at your cursor at the same time
-			'''
-	}
-
 	ColumnaDelCielo: {
 		DisplayName: Pillar of the Sky
 		Tooltip:
 			'''
-			Calls three pillars of light that fall from the sky
-			Each pillar dies where it touches a block, with thunder and an impact
+			Three bolts fall from the sky where you pointed
+			Each one bursts when it reaches the ground
 			'''
 	}
-
-	VeredictoDelAlba: {
-		DisplayName: Verdict of Dawn
+	OjosDelEspejo: {
+		DisplayName: Eyes of the Mirror
 		Tooltip:
 			'''
-			A golden lens comes down from above, scanning the ground
-			Freezes the instant of every fourth hit
-			'In the dawn, nothing hides'
+			The eye that dies on impact… and is reborn behind whoever took it
+			Four rebirths: its reflection forgives nothing
 			'''
 	}
-
-	HiloQueCose: {
-		DisplayName: Thread that Sews
-		Tooltip:
-			'''
-			The channel passes through up to five enemies, sewing them together
-			It mends its path while it burns
-			'''
-	}
-
-	TruenoDelEco: {
-		DisplayName: Thunder of the Echo
-		Tooltip:
-			'''
-			Six echoes, each longer and stronger than the last
-			Ends with a final thunder that shakes the screen
-			'''
-	}
-
-	PenduloEmpapado: {
-		DisplayName: Drenched Pendulum
-		Tooltip:
-			'''
-			The beam swings like a pendulum
-			Every enemy it hits pushes the swing harder
-			'''
-	}
-
-	BrujulaQueFija: {
-		DisplayName: Compass that Fixes
-		Tooltip:
-			'''
-			Spins while it charges
-			Locks onto the nearest enemy and digs into it until it burns out
-			'''
-	}
-
-	RelojDeLasDosLunas: {
-		DisplayName: Clock of the Two Moons
-		Tooltip:
-			'''
-			Six moons that alternate violet and gold
-			Each moon burns with its own color and its own rhythm
-			'''
-	}
-
-	ChispaRunica: {
-		DisplayName: Runic Spark
-		Tooltip:
-			'''
-			A golden glyph that enters orbit around its prey
-			It strikes every time it circles it, then leaves along the tangent
-			Crosses walls
-			'''
-	}
-
-	FuegoFatuo: {
-		DisplayName: Will-o'-the-Wisp
-		Tooltip:
-			'''
-			A slow wisp that meanders through walls
-			Burns nearby enemies with the only burn of the mod: the void of the outer one
-			It does not chase and does not explode: it invites them to come close
-			'''
-	}
-
-	AbanicoDePlumas: {
-		DisplayName: Fan of Feathers
-		Tooltip:
-			'''
-			Unfolds three feathers
-			They brake, wait in the air choosing a prey and dive on it
-			'''
-	}
-
-	JabalinaDeEscarcha: {
-		DisplayName: Javelin of Frost
-		Tooltip:
-			'''
-			The fastest projectile of the library
-			Leaves ice shards, chills its prey with Frostburn and freezes the instant of the hit
-			'''
-	}
-
-	RelampagoEncadenado: {
-		DisplayName: Chained Lightning
-		Tooltip:
-			'''
-			A golden bolt that runs in a zigzag
-			Every body it pierces, it teleports to the next one it has not visited, up to five
-			Crosses walls
-			'''
-	}
-
-	CometaDeTinta: {
-		DisplayName: Comet of Ink
-		Tooltip:
-			'''
-			An ink comet that arcs and passes through enemies
-			Where it lands it splashes: full damage at the center, half at the edge
-			Leaves the void burn on those it soaks
-			'''
-	}
-
-	AnillosDelVacio: {
-		DisplayName: Rings of the Void
-		Tooltip:
-			'''
-			A hollow ring that grows from the width of a hand to one hundred and fifty pixels
-			It only hits the enemies that are on its edge
-			Crosses walls
-			'''
-	}
-
 	VelaDelAlba: {
 		DisplayName: Candle of Dawn
 		Tooltip:
 			'''
-			Flies to where you aim and plants itself there
-			For six seconds a thin plasma beam spins around it
-			Its beam burns with the void of the outer one
+			The flame that chases its prey
+			Turns tighter and tighter until it finds it
 			'''
 	}
-
 	CuernoDeLaMarea: {
 		DisplayName: Horn of the Tide
 		Tooltip:
 			'''
-			A wave that runs along the ground, hops and bounces off walls
-			It grows as it lives and pushes enemies with great force
+			The slow wave that shoves enemies aside
+			The control weapon: they go where you want
 			'''
 	}
-
+	RelojDeLasDosLunas: {
+		DisplayName: Clock of the Two Moons
+		Tooltip:
+			'''
+			The weight that hangs and swings in a wide arc
+			Sweeps the ground from side to side, again and again
+			'''
+	}
+	AbanicoDePlumas: {
+		DisplayName: Fan of Feathers
+		Tooltip:
+			'''
+			The feather that sways in an S as it advances
+			Cuts through enemy rows from side to side
+			'''
+	}
+	PrismaDeLosSieteAngulos: {
+		DisplayName: Prism of the Seven Angles
+		Tooltip:
+			'''
+			The slow cloud that floats where you drop it
+			Everything entering its light takes the angle, again and again
+			'''
+	}
 	ArpaDeEstrellas: {
 		DisplayName: Harp of Stars
 		Tooltip:
 			'''
-			Each shot is a note: seven notes, seven colors and seven wave shapes
-			Every seventh use plays a chord of seven stars
+			The note that bounces off walls like a living score
+			Seven bounces, each one a higher pitch
 			'''
 	}
-
-	// v6.223 — THE UNIQUE WEAPON OF THE VERSION: the Tardy Metronome, based
-	// on Asuka R. Kreutz's Delayed Tardus Metron from Guilty Gear Strive.
 	MetronomoTardio: {
 		DisplayName: Tardy Metronome
 		Tooltip:
 			'''
-			Fires a solar sphere inside a cube of pulled-away faces
-			Each face mirrors space with its own color
-			Hits up to three times with the original's tardy tempo
-			When the faces close, the cube shines and bursts
+			Fires a solar sphere inside a cube of space-bearing faces that open up
+			Each face mirrors the space with its own parallax
+			Strikes up to three times with the original's late beat
+			When the faces close, the cube flares and bursts
 			'''
 	}
-
-	// v6.222 — FIN DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en)
+	// v6.224 — THE NEW SET (old block removed with its weapons)
+	CicloEstelarProyectil.DisplayName: Cycle Star
+	EstrellaMuertaProyectil.DisplayName: Dead Star Dart
+	LluviaDeMeteorosProyectil.DisplayName: Meteor Fragment
+	EclipsePrimordialProyectil.DisplayName: Eclipse Moon
+	OjoDivinoProyectil.DisplayName: Divine Eye
+	MareaGravitatoriaProyectil.DisplayName: Tidal Wave
+	PenduloDeJuicioProyectil.DisplayName: Judgement Sphere
+	BoaEclipseProyectil.DisplayName: Eclipse Boa
+	MedusaNebularProyectil.DisplayName: Medusa Cloud
+	SinfoniaPrimordialProyectil.DisplayName: Symphony Note
 	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
 	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
-	AgujaDelAlba: {
-		DisplayName: Dawn Needle
-		Tooltip:
-			'''
-			   A fast needle of warm light that pierces up to three enemies
-			   Leaves the thin glow trail of the effects library
-			'''
-	}
 
-	DardoDelTrueno: {
-		DisplayName: Thunder Dart
-		Tooltip:
-			'''
-			   An electric dart that chains to up to two nearby enemies
-			   Leaves the lightning trail of the effects library
-			'''
-	}
 
-	FarolDeLava: {
-		DisplayName: Lava Lantern
-		Tooltip:
-			'''
-			   Throws a glob of lava in an arc: it bursts, damages an area and sets enemies on fire
-			   Leaves the lava trail of the effects library
-			'''
-	}
 
-	SilabaSuelta: {
-		DisplayName: Loose Syllable
-		Tooltip:
-			'''
-			   An ink glyph that chases the nearest enemy
-			   Leaves the ink trail of the effects library
-			'''
-	}
 
-	BarridoDeCometa: {
-		DisplayName: Comet Sweep
-		Tooltip:
-			'''
-			   A comet that returns to your hand and pierces enemies on the way out and back
-			   Leaves the wide sweep of the effects library
-			'''
-	}
 
-	FaroDePlasma: {
-		DisplayName: Plasma Beacon
-		Tooltip:
-			'''
-			   Hold the use button: a 720 px plasma beam that sets enemies on fire
-			   The five-layer plasma beam of the effects library
-			'''
-	}
 
-	FaroDeEscarcha: {
-		DisplayName: Frost Beacon
-		Tooltip:
-			'''
-			   Hold the use button: a 720 px frost beam that frosts enemies
-			   The five-layer frost beam of the effects library
-			'''
-	}
 
 	BolsaDeLasArmasDeEfectos: {
 		DisplayName: Bag of the Effect Weapons
@@ -4691,32 +4479,6 @@ Buffs: {
 
 Projectiles: {
 	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
-	IraDeUnSerExteriorProyectil.DisplayName: Wrath of an Outer Being
-	IraDeUnSerExteriorAlbaProyectil.DisplayName: Wrath of the Dawn
-	IraDeUnSerExteriorEclipseProyectil.DisplayName: Wrath of the Eclipse
-	IraDeUnSerExteriorMareaProyectil.DisplayName: Wrath of the Tide
-	AgujaDelCometaProyectil.DisplayName: Needle of the Comet
-	PrismaDeLosSieteAngulosProyectil.DisplayName: Prism of the Seven Angles
-	SerpienteDeTintaProyectil.DisplayName: Serpent of Ink
-	LatigoDeCometaProyectil.DisplayName: Whip of the Comet
-	OjosDelEspejoProyectil.DisplayName: Eye of the Mirror
-	ColumnaDelCieloProyectil.DisplayName: Pillar of the Sky
-	VeredictoDelAlbaProyectil.DisplayName: Verdict of Dawn
-	HiloQueCoseProyectil.DisplayName: Thread that Sews
-	TruenoDelEcoProyectil.DisplayName: Thunder of the Echo
-	PenduloEmpapadoProyectil.DisplayName: Drenched Pendulum
-	BrujulaQueFijaProyectil.DisplayName: Compass that Fixes
-	RelojDeLasDosLunasProyectil.DisplayName: Clock of the Two Moons
-	ChispaRunicaProyectil.DisplayName: Runic Spark
-	FuegoFatuoProyectil.DisplayName: Will-o'-the-Wisp
-	AbanicoDePlumasProyectil.DisplayName: Feather of the Fan
-	JabalinaDeEscarchaProyectil.DisplayName: Javelin of Frost
-	RelampagoEncadenadoProyectil.DisplayName: Chained Lightning
-	CometaDeTintaProyectil.DisplayName: Comet of Ink
-	AnillosDelVacioProyectil.DisplayName: Ring of the Void
-	VelaDelAlbaProyectil.DisplayName: Candle of Dawn
-	CuernoDeLaMareaProyectil.DisplayName: Horn of the Tide
-	ArpaDeEstrellasProyectil.DisplayName: Star of the Harp
 	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole
@@ -4923,12 +4685,7 @@ Projectiles: {
 	SolDelJuicioProyectil.DisplayName: Sun of Judgment
 	FlorQueFloreceProyectil.DisplayName: Blooming Flower
 	PetaloCortanteProyectil.DisplayName: Cutting Petal
-	AgujaDelAlbaProyectil.DisplayName: Needle of Dawn
-	BarridoDeCometaProyectil.DisplayName: Comet Sweep
-	DardoDelTruenoProyectil.DisplayName: Thunder Dart
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
-	FarolDeLavaProyectil.DisplayName: Lava Lantern
-	SilabaSueltaProyectil.DisplayName: Loose Syllable
 }
 
 Registro: {
@@ -4955,4 +4712,10 @@ PilarInterior: {
 Mapa: {
 	Altar: The Consecration Altar
 	Pilar: The Pillar of the Eternal
+}
+
+Dusts: {
+	PolvoRunaDelHaz: {
+		DisplayName: Beam Rune
+	}
 }

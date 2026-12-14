@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.Dusts;
@@ -11,95 +13,82 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Libreria
 {
     /// <summary>
-    /// MetronomoTardioProyectil — v6.223 — EL METRÓNOMO TARDÍO.
+    /// MetronomoTardioProyectil — v6.223, rehecho a fondo en la v6.224 — EL
+    /// METRÓNOMO TARDÍO (el Delayed Tardus Metron de Asuka R. Kreutz de Guilty
+    /// Gear Strive: el sol blanco que se vuelve amarillo y naranja, con su
+    /// pulso y su luz, encerrado en un CUBO de seis caras separadas que
+    /// enseñan el espacio; las caras se cierran, el sol se enciende y estalla).
     ///
-    /// EL ARMA ÚNICA DE LA v6.223, basada en el Delayed Tardus Metron de
-    /// Asuka R♯ (R. Kreutz) de Guilty Gear Strive: una esfera de energía
-    /// solar que viaja LENTA dentro de un cubo de seis caras despegadas y
-    /// abiertas; cada cara refleja el espacio (nebulosa + estrellas) con su
-    /// propio tinte multicolor; cuando las caras se cierran sobre la esfera,
-    /// el conjunto brilla y ESTALLA.
+    /// v6.224 — LA LETRA: «el ataque metronomo tardio esta mal no se parece en
+    /// nada a lo que se supone que deberia ser ademas el proyectil es muy
+    /// pequeño, y ademas tampoco forma un cubo». El cubo viejo era un abanico de
+    /// hexágonos planos de 30 px. EL CUBO NUEVO ES DE VERDAD, EN 3D:
+    /// · GeometriaDelCuboTardio hace la matemática: seis caras cuadradas de
+    ///   46 px de lado (el cubo entero ≈ 170 px, CUATRO veces el jugador) en
+    ///   las seis direcciones de un cubo, miradas por una cámara inclinada a
+    ///   240 px con perspectiva real: se acercan y crecen, se alejan y
+    ///   empequeñecen, y giran siguiendo el compás.
+    /// · RenderizadorDelCuboTardio lo pinta: con una malla de vértices (las
+    ///   caras y la ESFERA solar indexada, con su superficie girando) a través
+    ///   de un BasicEffect; si el equipo la rechaza, la misma escena por
+    ///   SpriteBatch.
+    /// · Cada cara es una VENTANA al espacio: nebulosa y estrellas con paralaje
+    ///   (el paisaje se desplaza según por dónde viaja el proyectil), con su
+    ///   tinte multicolor y su marco; el sol del centro late con el compás.
+    /// Sin librerías ni referencias externas: la geometría, la cámara y la
+    /// esfera están escritas aquí mismo (la decisión de la casa).
     ///
-    /// LAS FASES (ai[0], la misma máquina de estados de la casa):
-    ///   0 — LA DERIVA: el cubo abierto navega despacio con un vaivén de
-    ///       péndulo (es un metrónomo). Golpea hasta 3 veces (una cada 22
-    ///       ticks, como el multi-hit del original). TRAS EL PRIMER GOLPE
-    ///       la esfera queda colgada de la presa: late a su alrededor como
-    ///       el péndulo de un metrónomo y no la suelta hasta el tercer golpe.
-    ///   1 — EL CIERRE: a los 145 ticks de vuelo (o al tercer golpe), las 6
-    ///       caras convergen sobre el núcleo con easing de la librería.
-    ///       Dura 30 ticks y el cubo se detiene (la esfera queda suspendida).
-    ///   2 — EL BRILLO: el cubo cerrado late con más luz cada tick y suelta
-    ///       chispas tardías hacia dentro. Dura 18 ticks (~0,3 s del
-    ///       original convertido al tick de Terraria).
-    ///   3 — EL ESTALLIDO: la explosión de área con el golpe manual de la
-    ///       casa, la onda expansiva de LibreriaDeImpactos, polvos de la
-    ///       librería y el traqueteo de cámara. Nace en un solo tick.
-    ///
-    /// LA VÍA ÚNICA DEL DAÑO: el cubo hiere con el golpe manual de la casa
-    /// (HerirPorRoce en la deriva, Estallar al final), en SP y en el
-    /// servidor. El pipeline vanilla de colisión queda APAGADO (CanHitNPC
-    /// devuelve false): nadie golpea dos veces, el compás de 22 ticks y el
-    /// tope de tres golpes los lleva la IA, y el arma se comporta igual en
-    /// el juego, en el servidor y en el sandbox del arnés (donde el dueño
-    /// del proyectil no tiene cliente conectado).
-    ///
-    /// LA DECISIÓN 2D (documentada): tML no renderiza mallas 3D dentro del
-    /// SpriteBatch del juego; el original es un efecto 2D sobre esfera 3D
-    /// en un juego de peleas. Las «caras» del cubo son QUADS 2D: cada cara
-    /// es una VENTANA al espacio — un recorte (sourceRect) de una textura
-    /// de nebulosa y otro de estrellas que se desplazan contra el rumbo del
-    /// cubo a distinta velocidad (las estrellas, más rápido: el paralaje),
-    /// con su tinte propio (los cuadros multicolor del original), su
-    /// rotación propia y un marco que marca el panel. Fiel al original,
-    /// legible en el pixel art de Terraria, y sin mallas ni shaders nuevos.
+    /// FASES (ai[0]): 0 LA DERIVA (145 t; hasta 3 golpes, uno cada 22 t) ·
+    /// 1 EL CIERRE (30 t) · 2 EL BRILLO (18 t) · 3 EL ESTALLIDO (onda de 14 t
+    /// y daño en área de 160 px). ai[1] es el reloj de la fase, ai[2] el
+    /// avance del cierre y ai[3] la edad total (alimenta la deriva del
+    /// paralaje). La vía del daño sigue siendo el golpe manual de la casa (SP
+    /// y servidor); el conducto vanilla queda apagado (CanHitNPC false).
     /// </summary>
     public class MetronomoTardioProyectil : ProyectilDeLaLibreria
     {
-        /// <summary>Los ticks de deriva antes de cerrar sola (si no golpea 3 veces).</summary>
         public const int Deriva = 145;
-
-        /// <summary>Los ticks que dura el cierre de las caras.</summary>
         public const int Cierra = 30;
-
-        /// <summary>Los ticks de brillo antes del estallido (~0,3 s del original).</summary>
         public const int Brilla = 18;
-
-        /// <summary>El radio del estallido (px).</summary>
+        public const int Onda = 14;
         public const int RadioDelEstallido = 160;
-
-        /// <summary>El daño del estallido en área (el triple del golpe: 30 % del arma por 3).</summary>
         public const float DanoDelEstallido = 0.3f;
-
-        /// <summary>Cada cuántos ticks golpea al mismo enemigo (el 22 del original).</summary>
         public const int CadaCuantoGolpea = 22;
-
-        /// <summary>El tope de golpes de la deriva (el multi-hit del original).</summary>
         public const int GolpesMaximos = 3;
 
-        /// <summary>El margen del roce (px alrededor de la caja del proyectil).</summary>
-        public const float MargenDeRoce = 8f;
+        /// <summary>El roce alcanza 12 px más allá de la caja del proyectil (las caras sobresalen de la caja).</summary>
+        public const float MargenDeRoce = 12f;
 
-        /// <summary>El ritmo del compás del péndulo (fase por tick).</summary>
         public const float RitmoDelCompas = 0.055f;
-
-        /// <summary>La amplitud del vaivén del rumbo (radianes por tick, al pico).</summary>
         public const float VaivenDelCompas = 0.016f;
 
-        /// <summary>El lado (en px de textura) del recorte de espacio que mira cada cara.</summary>
-        public const int LadoDeLaVentana = 30;
+        /// <summary>EL LADO DE LA CAJA: 64 px — el proyectil ya no es un puntito.</summary>
+        public const int LadoDeLaCaja = 64;
 
-        /// <summary>El lado de la textura del espacio (96: el recorte se desplaza dentro).</summary>
-        public const int LadoDeLaTextura = 96;
+        /// <summary>El compás del cubo (el péndulo de sus paneles y el giro de su sol), abierto aquí para las pruebas de la casa.</summary>
+        public const float RitmoDelPendulo = 0.035f;
+        public const float VaivenDelPendulo = 0.454f;
+        public const float GiroDelSol = 0.05f;
 
-        /// <summary>
-        /// LA CURVA DE LA DERIVA: dónde estará la esfera en el tick «t»
-        /// desde su nacimiento (px relativos al punto de disparo, con el
-        /// compás del péndulo aplicado paso a paso — la misma cuenta de la
-        /// IA). Función pura y determinista: el banco de pruebas planta su
-        /// muñeco sobre esta curva, como un jugador que apunta donde el
-        /// cubo va a pasar.
-        /// </summary>
+        /// <summary>Los colores del sol: naranja, amarillo y blanco. Las chispas y el estallido los mezclan.</summary>
+        private static readonly Color[] ChispasDelSol = new Color[]
+        {
+            new Color(255, 150, 50), new Color(255, 222, 96), new Color(255, 252, 240),
+        };
+
+        private int _golpes;
+        private int _presa = -1;
+        private readonly Dictionary<int, int> _enfriamiento = new Dictionary<int, int>();
+
+        private static EscenaDelCuboTardio _escena;
+        private static TexturasDelCuboTardio _texturas;
+
+        public int Golpes => _golpes;
+        public int Presa => _presa;
+
+        protected override Color Tinte => new Color(255, 196, 96);
+
+        /// <summary>La deriva del paralaje: dónde ha viajado el proyectil tras «tick» compases. La consulta también el arma para la vista previa.</summary>
         public static Vector2 DerivaEn(int tick, Vector2 paso)
         {
             Vector2 pos = Vector2.Zero;
@@ -111,83 +100,52 @@ namespace AethonMod.Content.Projectiles.Libreria
             return pos;
         }
 
-        /// <summary>
-        /// Si un enemigo puede recibir el golpe manual: vivo, persiguible,
-        /// ni inmortal ni dañable por el juego. Es el mismo espíritu de
-        /// VFXCore.EsObjetivo, leído campo por campo (sin depender de lo
-        /// que el motor esconda dentro de CanBeChasedBy).
-        /// </summary>
         public static bool EsHerible(NPC n)
             => n != null && n.active && n.chaseable && !n.immortal && !n.dontTakeDamage
                && !n.friendly && n.lifeMax > 0;
 
-        private int _golpes;
-        private int _presa = -1;                                    // la casilla de la presa a la que late
-        private readonly Dictionary<int, int> _enfriamiento = new Dictionary<int, int>(); // casilla → tick del último golpe
-
-        /// <summary>Los golpes que ya dio en la deriva: la ventana del banco
-        /// (el arnés cruza esta cuenta con la suya propia).</summary>
-        public int Golpes => _golpes;
-
-        /// <summary>La casilla de la presa a la que late (−1 si no hay).</summary>
-        public int Presa => _presa;
-
-        protected override Color Tinte => new Color(255, 196, 96);
-
-        // los seis tintes de las caras: los cuadros multicolor del original
-        private static readonly Color[] Tintes = new Color[]
-        {
-            new Color(120, 220, 255),   // cian de la nebulosa fría
-            new Color(255, 120, 200),  // magenta del pliegue
-            new Color(160, 120, 255),  // violeta del fondo
-            new Color(255, 210, 120),  // ámbar del sol que asoma
-            new Color(120, 255, 170),  // verde de la deriva
-            new Color(200, 140, 255),  // lila del cierre
-        };
-
         public override void SetDefaults()
         {
-            Projectile.width = 40;               // la hitbox abarca el núcleo del cubo
-            Projectile.height = 40;
+            Projectile.width = LadoDeLaCaja;          // LA CAJA: el cubo entero
+            Projectile.height = LadoDeLaCaja;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Magic;
-            Projectile.penetrate = -1;           // vive hasta su propio cierre: el tope de golpes lo lleva la IA
+            Projectile.penetrate = -1;
             Projectile.timeLeft = Deriva + Cierra + Brilla + 40;
             Projectile.ignoreWater = true;
-            Projectile.tileCollide = false;      // el cubo atraviesa los muros
+            Projectile.tileCollide = false;
         }
 
-        /// <summary>
-        /// LA VÍA ÚNICA: el pipeline vanilla de colisión queda apagado (el
-        /// daño lo asesta HerirPorRoce con el golpe manual de la casa, con
-        /// su compás y su tope). Sin esto, en el juego de verdad la esfera
-        /// golpearía por las dos vías a la vez.
-        /// </summary>
         public override bool? CanHitNPC(NPC target) => false;
 
         public override void AI()
         {
             float reloj = ++Projectile.ai[1];
+            Projectile.ai[3] += 1f;                  // LA EDAD: total de ticks, para la deriva del paralaje
 
-            // ── 2) EL BRILLO: el cubo cerrado late hacia el estallido ──
-            if (Projectile.ai[0] == 2f)
+            if (Projectile.ai[0] == 3f)              // FASE 3 — LA ONDA DEL ESTALLIDO: se apaga y muere
+            {
+                Projectile.velocity *= 0.8f;
+                Iluminar(1.6f * (1f - reloj / 15f));
+                if (reloj >= Onda) Projectile.Kill();
+                return;
+            }
+
+            if (Projectile.ai[0] == 2f)              // FASE 2 — EL BRILLO: el sol se enciende
             {
                 Projectile.velocity *= 0.9f;
                 Iluminar(0.8f + reloj / Brilla * 0.8f);
-                if (Main.rand.NextBool(3))
-                    Chispas(1, 1.6f);
+                if (Main.rand.NextBool(3)) Chispas(1, 1.6f);
                 if (reloj >= Brilla) Estallar();
                 return;
             }
 
-            // ── 1) EL CIERRE: las caras convergen sobre el núcleo ──
-            if (Projectile.ai[0] == 1f)
+            if (Projectile.ai[0] == 1f)              // FASE 1 — EL CIERRE: las caras se pegan al sol
             {
-                Projectile.velocity *= 0.86f;    // el cubo se detiene en el aire
-                // el cierre es un péndulo que llega: arranca suave y se asienta
+                Projectile.velocity *= 0.86f;
                 float cierre = Efectos.Curvas.Evaluar(CurvaDeEfecto.Seno, SentidoCurva.Entrada,
                     MathHelper.Clamp(reloj / Cierra, 0f, 1f));
-                Projectile.ai[2] = cierre;       // el progreso de las caras (lo lee PreDraw)
+                Projectile.ai[2] = cierre;
                 Iluminar(0.5f + cierre * 0.4f);
                 if (reloj >= Cierra)
                 {
@@ -198,14 +156,10 @@ namespace AethonMod.Content.Projectiles.Libreria
                 return;
             }
 
-            // ── 0) LA DERIVA: el péndulo que navega despacio ──
+            // FASE 0 — LA DERIVA: persigue a su presa con un lateo de reloj, o va a su aire
             NPC presa = PresaViva();
             if (presa != null && _golpes < GolpesMaximos)
             {
-                // EL LATE: tras el primer golpe la esfera cuelga de la presa.
-                // Un muelle amortiguado la lleva al ancla (el centro de la
-                // presa con un pequeño vaivén de dos compases) y ahí se
-                // queda, solapándola, hasta el tercer golpe.
                 Vector2 ancla = presa.Center + Lateo(reloj);
                 Projectile.velocity = Vector2.Lerp(Projectile.velocity, (ancla - Projectile.Center) * 0.12f, 0.25f);
                 if (Projectile.velocity.Length() > 6f) Projectile.velocity = Projectile.velocity.SafeNormalize(ancla - Projectile.Center) * 6f;
@@ -213,15 +167,11 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
             else
             {
-                // el vaivén del metrónomo: el rumbo se balancea como el
-                // péndulo del arma (sin presa, la curva de la deriva es un
-                // vaivén que no se va del todo)
-                float compás = MathF.Sin(reloj * RitmoDelCompas) * VaivenDelCompas;
-                Projectile.velocity = Projectile.velocity.RotatedBy(compás);
-                // la deriva nunca se detiene del todo: el original avanza lento
+                float compas = MathF.Sin(reloj * RitmoDelCompas) * VaivenDelCompas;
+                Projectile.velocity = Projectile.velocity.RotatedBy(compas);
                 if (Projectile.velocity.Length() < 2.2f)
                     Projectile.velocity = Projectile.velocity.SafeNormalize(Vector2.UnitX) * 2.2f;
-                Projectile.rotation += compás;
+                Projectile.rotation += compas;
             }
             Iluminar(0.55f);
             if (Main.rand.NextBool(6)) Chispas(1, 0.7f);
@@ -229,35 +179,26 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (reloj >= Deriva) Cerrar();
         }
 
-        /// <summary>La presa a la que la esfera late (o null si murió o si
-        /// aún no hay ninguna: entonces retoma su deriva).</summary>
+        /// <summary>La postura del cubo este fotograma, según la fase y el reloj (la llena la geometría).</summary>
+        public PosturaDelCuboTardio PosturaActual()
+        {
+            return GeometriaDelCuboTardio.Postura(Projectile.ai[0], Projectile.ai[1], Projectile.ai[3], Projectile.ai[2], Projectile.Center);
+        }
+
         private NPC PresaViva()
         {
             if (_presa < 0 || _presa >= Main.maxNPCs) return null;
             NPC n = Main.npc[_presa];
-            if (!EsHerible(n))
-            {
-                _presa = -1;                      // la presa murió: la esfera la suelta
-                return null;
-            }
+            if (!EsHerible(n)) { _presa = -1; return null; }
             return n;
         }
 
-        /// <summary>El vaivén del péndulo colgado de la presa: un pequeño
-        /// círculo de dos compases (44 ticks) alrededor de su centro.</summary>
         private static Vector2 Lateo(float reloj)
         {
             float angulo = reloj * (MathHelper.TwoPi / (CadaCuantoGolpea * 2));
             return new Vector2(MathF.Cos(angulo), MathF.Sin(angulo)) * 6f;
         }
 
-        /// <summary>
-        /// EL ROCE — la vía única de daño de la deriva: cada tick, el
-        /// enemigo herible que toque la caja del cubo (margen incluido)
-        /// recibe el golpe manual de la casa, si su compás de 22 ticks lo
-        /// permite. La presa a la que la esfera late tiene prioridad; un
-        /// golpe por tick y tres en total: el tercero dispara el cierre.
-        /// </summary>
         private void HerirPorRoce(NPC presa)
         {
             if (_golpes >= GolpesMaximos || Main.netMode == NetmodeID.MultiplayerClient) return;
@@ -267,7 +208,6 @@ namespace AethonMod.Content.Projectiles.Libreria
                 Projectile.width + (int)MargenDeRoce * 2, Projectile.height + (int)MargenDeRoce * 2);
             int ahora = (int)Main.GameUpdateCount;
 
-            // los enfriamientos vencidos no ocupan sitio
             if (_enfriamiento.Count > 0)
             {
                 List<int> vencidos = null;
@@ -283,7 +223,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 NPC n = Main.npc[i];
                 if (!EsHerible(n) || !n.Hitbox.Intersects(roce)) continue;
                 if (_enfriamiento.TryGetValue(n.whoAmI, out int cuando) && ahora - cuando < CadaCuantoGolpea) continue;
-                if (presa != null && n.whoAmI == presa.whoAmI) { blanco = n; break; }   // la presa latida, primero
+                if (presa != null && n.whoAmI == presa.whoAmI) { blanco = n; break; }
                 float distancia = Vector2.DistanceSquared(n.Center, Projectile.Center);
                 if (distancia < mejor) { mejor = distancia; blanco = n; }
             }
@@ -292,8 +232,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             Golpear(blanco, Projectile.damage, Projectile.knockBack, Projectile.Center);
             _golpes++;
             _enfriamiento[blanco.whoAmI] = ahora;
-            _presa = blanco.whoAmI;                // desde aquí la esfera late hacia ella
-            Projectile.velocity *= 0.35f;          // el golpe la frena: se queda «tardía» junto a la presa
+            _presa = blanco.whoAmI;
+            Projectile.velocity *= 0.35f;
             Chispas(6, 1.2f);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
             if (_golpes >= GolpesMaximos) Cerrar();
@@ -301,16 +241,13 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            // la salida sin estallido (timeLeft agotado): las caras se
-            // apagan sueltas, sin la onda expansiva
             Chispas(10, 1f);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.25f, Tinte);
         }
 
-        /// <summary>El comienzo del cierre: el cubo detiene su deriva.</summary>
         private void Cerrar()
         {
-            if (Projectile.ai[0] != 0f) return;   // ya está cerrando: no se repite
+            if (Projectile.ai[0] != 0f) return;
             Projectile.ai[0] = 1f;
             Projectile.ai[1] = 0f;
             Projectile.ai[2] = 0f;
@@ -318,13 +255,15 @@ namespace AethonMod.Content.Projectiles.Libreria
         }
 
         /// <summary>
-        /// EL ESTALLIDO: el daño en área con el golpe manual de la casa (en
-        /// SP y en el servidor; el cliente multijugador no golpea nunca).
+        /// EL ESTALLIDO: golpe de cine, rugido grave, 26 ráfagas de chispas del
+        /// sol y daño en área (el 30 % del daño, por tres) a todo enemigo en
+        /// 160 px. Después pasa a la fase 3: ya no hace daño ni se mueve, y
+        /// solo queda la onda mientras se apaga.
         /// </summary>
         private void Estallar()
         {
-            // la onda expansiva y el traqueteo de cámara de la casa
             LibreriaDeImpactos.GolpeDeCine(Projectile.Center, 1f, ticksCongelar: 4);
+            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.7f), Projectile.Center);
             if (!Main.dedServ)
             {
                 for (int i = 0; i < 26; i++)
@@ -335,19 +274,22 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                int daño = Math.Max(1, (int)(Projectile.damage * DanoDelEstallido * 3f));
+                int dano = Math.Max(1, (int)(Projectile.damage * DanoDelEstallido * 3f));
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
                     NPC n = Main.npc[i];
                     if (!EsHerible(n)) continue;
                     if (Vector2.Distance(n.Center, Projectile.Center) > RadioDelEstallido) continue;
-                    Golpear(n, daño, 4f, Projectile.Center);
+                    Golpear(n, dano, 4f, Projectile.Center);
                 }
             }
-            Projectile.Kill();
+            Projectile.ai[0] = 3f;
+            Projectile.ai[1] = 0f;
+            Projectile.velocity = Vector2.Zero;
+            Projectile.damage = 0;
+            Projectile.timeLeft = 15;
         }
 
-        /// <summary>Las chispas tardías del reloj invertido (solo en cliente).</summary>
         private void Chispas(int cantidad, float fuerza, Vector2? rumboFijo = null)
         {
             if (Main.dedServ) return;
@@ -355,116 +297,94 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 Vector2 v = rumboFijo ?? Main.rand.NextVector2Circular(1.4f, 1.4f);
                 PolvoDeLaLibreria.Soltar<PolvoChispaTardia>(
-                    Projectile.Center + Main.rand.NextVector2Circular(8f, 8f),
-                    v * fuerza, Tintes[Main.rand.Next(Tintes.Length)], Main.rand.NextFloat(0.5f, 0.9f));
+                    Projectile.Center + Main.rand.NextVector2Circular(18f, 18f),
+                    v * fuerza, ChispasDelSol[Main.rand.Next(ChispasDelSol.Length)], Main.rand.NextFloat(0.5f, 0.9f));
             }
         }
 
-        /// <summary>Un recorte de la textura del espacio que envuelve: el
-        /// cielo que mira cada cara se desplaza y vuelve a entrar por el
-        /// otro lado (la textura es periódica: el salto no se nota).</summary>
-        private static int Envolver(int valor)
+        /// <summary>
+        /// Las texturas del cubo se piden una vez por sesión de juego (y otra si
+        /// el juego recargó los recursos y las viejas quedaron descartadas).
+        /// El disco es el PNG del proyectil; el resplandor es el de la casa.
+        /// Se piden en modo asíncono (el modo por omisión de Request): el juego
+        /// las carga en segundo plano y el primer .Value espera a que estén.
+        /// </summary>
+        private void CargarTexturas()
         {
-            int rango = LadoDeLaTextura - LadoDeLaVentana;
-            return ((valor % rango) + rango) % rango;
+            if (_texturas.Brillo == null || _texturas.Brillo.IsDisposed || _texturas.Sol == null || _texturas.Sol.IsDisposed)
+            {
+                _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioTardio",
+                    AssetRequestMode.AsyncLoad).Value;
+                _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasTardias",
+                    AssetRequestMode.AsyncLoad).Value;
+                _texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoTardio",
+                    AssetRequestMode.AsyncLoad).Value;
+                _texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia",
+                    AssetRequestMode.AsyncLoad).Value;
+                _texturas.Disco = TextureAssets.Projectile[Projectile.type].Value;
+                _texturas.Brillo = VFXCore.SoftGlow;
+            }
         }
 
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.dedServ) return false;
-            Texture2D nucleo = Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D espacio = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Projectiles/Libreria/EspacioTardio").Value;
-            Texture2D estrellas = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Projectiles/Libreria/EstrellasTardias").Value;
-            Texture2D marco = ModContent.Request<Texture2D>(
-                "AethonMod/Content/Projectiles/Libreria/MarcoTardio").Value;
+            PosturaDelCuboTardio p = PosturaActual();
             Vector2 pantalla = Projectile.Center - Main.screenPosition;
-            float reloj = Projectile.ai[1];
-            float fase = Projectile.ai[0];
-            float cierre = fase <= 0f ? 0f : (fase == 1f ? MathHelper.Clamp(Projectile.ai[2], 0f, 1f) : 1f);
-            float latido = 1f + MathF.Sin(reloj * 0.22f) * 0.06f;       // la respiración del sol
+            GraphicsDevice gd = Main.graphics.GraphicsDevice;
 
-            // EL RESPLANDOR DEL NÚCLEO (aditivo, como la casa manda): detrás de todo
-            Texture2D brillo = VFXCore.SoftGlow;
+            // En la fase 3 no hay cubo: solo la onda del estallido.
+            if (gd != null && !gd.IsDisposed && Projectile.ai[0] != 3f)
+            {
+                CargarTexturas();
+                if (_escena == null) _escena = new EscenaDelCuboTardio();
+                Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
+                int ancho = gd.Viewport.Width;
+                GeometriaDelCuboTardio.Armar(in p, pantalla, matriz, ancho, gd.Viewport.Height, _escena);
+
+                // La malla se pinta fuera del lote de sprites de Terraria (con su propio efecto):
+                // se cierra el lote, se pinta el cubo y se reabre el lote tal como estaba.
+                VFXCore.CerrarLoteSiAbierto();
+                TexturasDelCuboTardio texturas = _texturas;
+                RenderizadorDelCuboTardio.Dibujar(in p, _escena, in texturas, pantalla,
+                    RenderizadorDelCuboTardio.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
+                VFXCore.ReabrirLoteVanilla();
+
+                // Por la malla el sol ya lleva sus halos; por la vía 2D se añade el resplandor a mano.
+                if (!RenderizadorDelCuboTardio.UsoLaMalla && texturas.Brillo != null && !texturas.Brillo.IsDisposed)
+                {
+                    Texture2D brillo = texturas.Brillo;
+                    float lado = p.Radio * (4.6f + p.Cierre * 2f + p.Brillo * 4f);
+                    VFXCore.AbrirAdditive();
+                    Main.spriteBatch.Draw(brillo, pantalla, null,
+                        VFXCore.TintAlfa(GeometriaDelCuboTardio.SolNaranja, 0.5f + p.Brillo * 0.4f), 0f,
+                        new Vector2(brillo.Width, brillo.Height) * 0.5f,
+                        lado / brillo.Width, SpriteEffects.None, 0f);
+                    VFXCore.RestaurarLoteVanilla();
+                }
+            }
+            DibujarOnda(pantalla);
+            return false;
+        }
+
+        /// <summary>LA ONDA DEL ESTALLIDO: dos anillos que se abren de 24 a 160 px y un destello, todo aditivo, desvaneciéndose en 14 ticks.</summary>
+        private void DibujarOnda(Vector2 pantalla)
+        {
+            if (Projectile.ai[0] != 3f) return;
+            float t = MathHelper.Clamp(Projectile.ai[1] / Onda, 0f, 1f);
+            float avance = 1f - (1f - t) * (1f - t);           // sale rápido, frena al final
+            float radio = MathHelper.Lerp(24f, RadioDelEstallido, avance);
+            float resto = 1f - t;
             VFXCore.AbrirAdditive();
+            VFXCore.RingQuad(pantalla, radio, 0f, VFXCore.TintAlfa(GeometriaDelCuboTardio.SolBlanco, resto * 0.9f));
+            VFXCore.RingQuad(pantalla, radio * 0.8f, 0.35f, VFXCore.TintAlfa(Tinte, resto * 0.6f));
+            Texture2D brillo = VFXCore.SoftGlow;
             if (brillo != null && !brillo.IsDisposed)
             {
-                float ladoBrillo = nucleo.Width * (2.2f + cierre * 2.2f) * latido;
-                Main.spriteBatch.Draw(brillo, pantalla, null,
-                    VFXCore.TintAlfa(Tinte, 0.45f + cierre * 0.4f), 0f,
-                    new Vector2(brillo.Width, brillo.Height) * 0.5f,
-                    ladoBrillo / brillo.Width, SpriteEffects.None, 0f);
+                Main.spriteBatch.Draw(brillo, pantalla, null, VFXCore.TintAlfa(Tinte, resto * 0.9f), 0f,
+                    new Vector2(brillo.Width, brillo.Height) * 0.5f, radio * 3f / brillo.Width, SpriteEffects.None, 0f);
             }
             VFXCore.RestaurarLoteVanilla();
-
-            // EL CUBO: seis caras alrededor del núcleo. Cada cara nace en
-            // su punto cardinal, mira hacia su cuadrante y se mece como un
-            // panel suelto; con el cierre, cada cara viaja al núcleo y se
-            // encoge hasta cerrar el cubo. Se dibujan en el lote ALFA (son
-            // paneles oscuros: en aditivo no se verían).
-            float despegue = MathHelper.Lerp(34f, 9f, cierre);         // el brazo del panel
-            float giroCara = MathHelper.Lerp(1f, 0.12f, cierre);        // cuán girada se ve
-            float lado = MathHelper.Lerp(30f, 18f, cierre) * latido;     // el tamaño aparente
-            float escala = lado / LadoDeLaVentana;
-            Vector2 origenVentana = new Vector2(LadoDeLaVentana, LadoDeLaVentana) * 0.5f;
-            Vector2 origenMarco = new Vector2(marco.Width, marco.Height) * 0.5f;
-            float escalaMarco = lado / (marco.Width - 6f);              // el aro mide 30 px dentro del marco de 36
-            float pulso = fase == 2f ? 0.5f + 0.5f * MathF.Sin(reloj * 0.6f) : 0f;
-            for (int i = 0; i < 6; i++)
-            {
-                float ang = i * (MathHelper.TwoPi / 6f) + Projectile.rotation * 0.5f;
-                Vector2 sitio = pantalla + ang.ToRotationVector2() * despegue;
-                float rot = ang + MathHelper.PiOver2 + MathF.Sin(reloj * 0.13f + i * 2.1f) * 0.4f * giroCara;
-                Color tinte = Tintes[i];
-                Color colorDelMarco = cierre > 0f ? Color.Lerp(tinte, Color.White, cierre * 0.8f) : tinte;
-
-                // EL PARALAJE: el cielo que refleja cada cara se desplaza
-                // CONTRA el rumbo del cubo, como el paisaje en la ventanilla
-                // de un tren: la nebulosa (lejos) despacio, las estrellas
-                // (cerca) más de dos veces más rápido, y un vaivén propio
-                // que las mantiene vivas cuando el cubo se detiene.
-                int andarX = (int)(Projectile.Center.X * 0.14f + MathF.Sin(reloj * 0.03f + i) * 3f);
-                int andarY = (int)(Projectile.Center.Y * 0.14f + MathF.Cos(reloj * 0.025f + i * 1.3f) * 3f);
-                Rectangle ventanaNebulosa = new Rectangle(
-                    Envolver(andarX + i * 23), Envolver(andarY + i * 41), LadoDeLaVentana, LadoDeLaVentana);
-                Rectangle ventanaEstrellas = new Rectangle(
-                    Envolver(andarX * 2 + i * 29 + 11), Envolver(andarY * 2 + i * 17 + 7), LadoDeLaVentana, LadoDeLaVentana);
-
-                // 1) la nebulosa (lejanía), con el tinte propio de la cara
-                Main.spriteBatch.Draw(espacio, sitio, ventanaNebulosa, VFXCore.TintAlfa(tinte, 0.9f), rot,
-                    origenVentana, escala, SpriteEffects.None, 0f);
-                // 2) las estrellas (cercanía), blancas
-                Main.spriteBatch.Draw(estrellas, sitio, ventanaEstrellas, Color.White, rot,
-                    origenVentana, escala, SpriteEffects.None, 0f);
-                // 3) el marco: el panel multicolor del original
-                Main.spriteBatch.Draw(marco, sitio, null, colorDelMarco, rot, origenMarco, escalaMarco,
-                    SpriteEffects.None, 0f);
-            }
-
-            // EL CIERRE Y EL BRILLO: los marcos se encienden (aditivo) y
-            // laten hacia el estallido
-            if (cierre > 0f)
-            {
-                VFXCore.AbrirAdditive();
-                for (int i = 0; i < 6; i++)
-                {
-                    float ang = i * (MathHelper.TwoPi / 6f) + Projectile.rotation * 0.5f;
-                    Vector2 sitio = pantalla + ang.ToRotationVector2() * despegue;
-                    float rot = ang + MathHelper.PiOver2 + MathF.Sin(reloj * 0.13f + i * 2.1f) * 0.4f * giroCara;
-                    Main.spriteBatch.Draw(marco, sitio, null,
-                        VFXCore.TintAlfa(Color.White, cierre * 0.25f + pulso * 0.6f), rot, origenMarco,
-                        escalaMarco, SpriteEffects.None, 0f);
-                }
-                VFXCore.RestaurarLoteVanilla();
-            }
-
-            // EL NÚCLEO SOLAR: el sprite radial blanco→ámbar, sobre las
-            // caras (dentro del cubo cerrado sigue brillando), latiendo
-            float escalaNucleo = (0.75f + 0.1f * MathF.Sin(reloj * 0.22f)) * (1f + cierre * 0.2f);
-            Main.spriteBatch.Draw(nucleo, pantalla, null, Color.White, Projectile.rotation * 0.3f,
-                new Vector2(nucleo.Width, nucleo.Height) * 0.5f, escalaNucleo, SpriteEffects.None, 0f);
-            return false;
         }
     }
 }

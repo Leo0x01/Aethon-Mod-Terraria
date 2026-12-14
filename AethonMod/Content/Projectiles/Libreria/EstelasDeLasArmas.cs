@@ -1,71 +1,622 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using AethonMod.Content.Buffs;
 using AethonMod.Content.Dusts;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Projectiles.Libreria
 {
     /// <summary>
-    /// Las armas de ESTELA de la librería combinada de la v6.222 (primera
-    /// mitad: de la Chispa Rúnica al Relámpago Encadenado).
+    /// Los proyectiles del SET NUEVO de armas de estela (v6.224).
     ///
-    /// LA LETRA: «crea nuevas armas al menos 20 con esta nueva librería
-    /// combinada y asegúrate de que cada arma se comporte diferente e incluye
-    /// la mayor cantidad de efectos posibles». Cada una de estas estelas usa
-    /// la librería de una forma distinta a las siete armas de la v6.221:
+    /// LA LETRA: «las nuevas armas se ven horribles borralas todas […] y
+    /// crea un nuevo set de armas, asegurate de usar texturas diferentes
+    /// siempre usas las mismas y tenemos muchas texturas en el proyecto
+    /// para elegir para nuevas armas».
     ///
-    ///   1. LA CHISPA RÚNICA       — vuela, entra en órbita alrededor de su
-    ///                               presa girando y golpeando, y sale
-    ///   2. EL FUEGO FATUO         — meandro lento que quema con la única
-    ///                               quemadura del mod (vacío exterior)
-    ///   3. EL ABANICO DE PLUMAS   — tres plumas que frenan, esperan y se
-    ///                               lanzan sobre el enemigo
-    ///   4. LA JABALINA DE ESCARCHA — dardo rapidísimo que hiela y congela
-    ///                               el instante del golpe
-    ///   5. EL RELÁMPAGO ENCADENADO — el rayo viaja de cuerpo en cuerpo
-    ///                               (se teletransporta al siguiente)
+    /// El set viejo (las veintisiete de la v6.221–v6.223) se retiró entero;
+    /// este es EL SET NUEVO: DIEZ proyectiles, cada uno con UNA CONDUCTA
+    /// DISTINTA y con UNA TEXTURA DEL PROYECTO QUE NINGUNA CLASE USABA (las
+    /// que quedaron guardadas en Projectiles/Libreria y Effects/Procedural
+    /// cuando las armas viejas se retiraron, y los dibujos nuevos de esta
+    /// carpeta):
     ///
-    /// La estela de cada una se registra en SistemaDeEstelas; el dibujo y la
-    /// luz son los de la base (<see cref="ProyectilDeLaLibreria"/>).
+    ///   1. EL VEREDICTO DEL ALBA          — el ANILLO que gira alrededor de
+    ///                                        su presa mientras esta vive
+    ///   2. EL TRUENO DEL ECO              — el dardo que atraviesa y
+    ///                                        vuelve a HERIR doce ticks
+    ///                                        después (el eco)
+    ///   3. LA COLUMNA DEL CIELO           — el rayo que CAE del cielo y
+    ///                                        estalla al tocar el suelo
+    ///   4. LOS OJOS DEL ESPEJO            — el ojo que RENACE detrás del
+    ///                                        que lo recibió (cuatro veces)
+    ///   5. LA VELA DEL ALBA               — la llama que PERSIGUE a su
+    ///                                        presa virando poco a poco
+    ///   6. EL CUERNO DE LA MAREA          — la onda lenta que EMPUJA a
+    ///                                        los enemigos hacia un lado
+    ///   7. EL RELOJ DE LAS DOS LUNAS     — la pesa que OSCILA colgada de
+    ///                                        un hilo y barre el suelo
+    ///   8. EL ABANICO DE PLUMAS           — la pluma que MAREA en S y
+    ///                                        atraviesa las filas
+    ///   9. EL PRISMA DE LOS SIETE ÁNGULOS — la nube lenta que hiere por
+    ///                                        ROCE y va cambiando de color
+    ///  10. EL ARPA DE ESTRELLAS           — la nota que REBOTA en los
+    ///                                        muros, más agudo cada vez
+    ///
+    /// La estela de cada uno se registra en SistemaDeEstelas; el núcleo se
+    /// dibuja con la base (<see cref="ProyectilDeLaLibreria"/>). El daño
+    /// manual pasa por la base (Golpear), que ya aplica el +10 % de Andar
+    /// Estelar del dueño.
     /// </summary>
 
     /// <summary>
-    /// La Chispa Rúnica: un glifo dorado que vuela en línea recta con un
-    /// vaivén corto, busca al enemigo más cercano, ENTRA EN ÓRBITA alrededor
-    /// de él (un círculo completo y medio, golpeando cada vez que lo roza) y
-    /// sale disparada en la tangente para volver a empezar.
+    /// El Veredicto del Alba: el ANILLO solar que gira en órbita alrededor de
+    /// su presa mientras esta vive, golpeándola cada vuelta; la presa muere y
+    /// el anillo busca a la siguiente.
     /// </summary>
-    public class ChispaRunicaProyectil : ProyectilDeLaLibreria
+    public class VeredictoDelAlbaProyectil : ProyectilDeLaLibreria
     {
-        /// <summary>Los ticks de vuelo recto antes de buscar una presa.</summary>
-        public const int Vuelo = 34;
-
-        /// <summary>Los ticks que dura cada órbita.</summary>
-        public const int Gira = 46;
-
         /// <summary>El radio de la órbita (px).</summary>
-        public const float Radio = 64f;
+        public const float Radio = 92f;
 
-        /// <summary>Los radianes que recorre la chispa por tick de órbita.</summary>
-        public const float VueltasPorTick = 0.3f;
-
-        /// <summary>La velocidad de crucero (px por tick).</summary>
-        public const float Corre = 15f;
+        /// <summary>Los radianes por tick de la órbita (una vuelta ~2,6 s).</summary>
+        public const float GiroPorTick = 0.04f;
 
         /// <summary>Hasta dónde busca a su presa (px).</summary>
-        public const float Busca = 460f;
+        public const float Busca = 500f;
 
-        /// <summary>Cada cuántos ticks puede golpear al mismo enemigo.</summary>
-        public const int CadaCuantoGolpea = 14;
+        /// <summary>El dibujo del anillo: una de las texturas guardadas del set viejo.</summary>
+        public override string Texture => "AethonMod/Content/Projectiles/Libreria/AnillosDelVacioProyectil";
 
         private int _presa = -1;
-        private int _sentido = 1;
+        private float _angulo;
 
-        protected override Color Tinte => new Color(255, 208, 96);
+        protected override Color Tinte => new Color(255, 214, 96);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 26;
+            Projectile.height = 26;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 300;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 16;
+        }
+
+        public override void AI()
+        {
+            NPC presa = _presa >= 0 && _presa < Main.maxNPCs ? Main.npc[_presa] : null;
+            if (presa == null || !presa.active || !VFXCore.EsObjetivo(presa))
+            {
+                presa = PresaMasCercana(Busca);
+                _presa = presa?.whoAmI ?? -1;
+                _angulo = (Projectile.Center - (presa?.Center ?? Vector2.Zero)).ToRotation();
+            }
+            if (presa != null)
+            {
+                _angulo += GiroPorTick;
+                Vector2 punto = presa.Center + _angulo.ToRotationVector2() * Radio;
+                Projectile.velocity = Vector2.Lerp(Projectile.velocity, punto - Projectile.Center, 0.18f);
+                Projectile.rotation += GiroPorTick * 1.6f;
+            }
+            else
+            {
+                Projectile.velocity *= 0.98f;
+                Projectile.rotation += 0.08f;
+            }
+            Iluminar(0.5f);
+            if (!Main.dedServ && Main.rand.NextBool(5))
+                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(Projectile.Center,
+                    -Projectile.velocity * 0.1f, Tinte, 0.6f);
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// El Trueno del Eco: el dardo pesado que vuela en línea recta y atraviesa
+    /// hasta ocho cuerpos. Cada enemigo golpeado vuelve a oír el trueno doce
+    /// ticks después: la mitad del daño, otra vez.
+    /// </summary>
+    public class TruenoDelEcoProyectil : ProyectilDeLaLibreria
+    {
+        public const int Vida = 120;
+
+        /// <summary>Los ticks que tarda en llegar el eco a cada enemigo golpeado.</summary>
+        public const int RetardoDelEco = 12;
+
+        /// <summary>La parte del daño que lleva el eco (la mitad).</summary>
+        public const float DanoDelEco = 0.5f;
+
+        /// <summary>El dibujo del dardo: una de las texturas guardadas del set viejo.</summary>
+        public override string Texture => "AethonMod/Content/Projectiles/Libreria/RelampagoEncadenadoProyectil";
+
+        /// <summary>Los ecos pendientes: a quién y cuántos ticks lleva esperando.</summary>
+        private readonly List<(int quien, int ticks)> _ecos = new List<(int, int)>();
+
+        protected override Color Tinte => new Color(150, 190, 255);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 22;
+            Projectile.height = 22;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = 8;
+            Projectile.timeLeft = Vida;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 10;
+        }
+
+        public override void AI()
+        {
+            if (Projectile.ai[0] < 20f) Projectile.velocity *= 1.02f;     // aún está cogiendo empaque
+            Projectile.rotation = Projectile.velocity.ToRotation();
+            Iluminar(0.55f);
+            if (!Main.dedServ && Main.rand.NextBool(4))
+                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(Projectile.Center,
+                    -Projectile.velocity * 0.06f, Tinte, 0.7f);
+
+            // LOS ECOS: cada uno cuenta sus ticks y, al cumplirse, hiere de nuevo.
+            for (int i = _ecos.Count - 1; i >= 0; i--)
+            {
+                (int quien, int ticks) = _ecos[i];
+                if (++ticks < RetardoDelEco)
+                {
+                    _ecos[i] = (quien, ticks);
+                    continue;
+                }
+                _ecos.RemoveAt(i);
+                NPC n = quien >= 0 && quien < Main.maxNPCs ? Main.npc[quien] : null;
+                if (n != null && n.active && VFXCore.EsObjetivo(n))
+                {
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                        Golpear(n, Math.Max(1, (int)(Projectile.damage * DanoDelEco)), 1f, Projectile.Center);
+                    if (!Main.dedServ)
+                    {
+                        PolvoDeLaLibreria.Soltar<PolvoAnilloDeOnda>(n.Center, Vector2.Zero, Tinte, 0.9f);
+                        Terraria.Audio.SoundEngine.PlaySound(SoundID.Item93.WithPitchOffset(0.2f), n.Center);
+                    }
+                }
+            }
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            _ecos.Add((target.whoAmI, 0));
+        }
+
+        public override void OnKill(int timeLeft)
+        {
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// La Columna del Cielo: el rayo que nace 900 px arriba de donde apuntó el
+    /// arma y cae a toda velocidad; al tocar el suelo (o lo que sea) estalla:
+    /// la mitad del daño a todo lo que haya en 60 px.
+    /// </summary>
+    public class ColumnaDelCieloProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>Los ticks de separación entre los tres rayos de una columna.</summary>
+        public const int EntreRayos = 9;
+
+        /// <summary>Los ticks que dura la caída (los 900 px a 16 px por tick).</summary>
+        public const int Cae = 54;
+
+        /// <summary>La parte del daño que lleva el estallido.</summary>
+        public const float DanoDelEstallido = 0.5f;
+
+        /// <summary>El dibujo del rayo: una de las texturas guardadas del set viejo.</summary>
+        public override string Texture => "AethonMod/Content/Projectiles/Libreria/JabalinaDeEscarchaProyectil";
+
+        protected override Color Tinte => new Color(235, 240, 255);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 16;
+            Projectile.height = 16;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = 2;
+            Projectile.timeLeft = Cae + 30;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = true;
+        }
+
+        public override void AI()
+        {
+            if (Projectile.ai[0] == 0f)
+            {
+                // El primer tick: sube al cielo y empieza a caer.
+                Projectile.ai[0] = 1f;
+                Projectile.position.Y -= 900f;
+                Projectile.velocity = new Vector2(0f, 16f);
+            }
+            Projectile.rotation = Projectile.velocity.ToRotation() + MathF.PI / 2f;
+            Iluminar(0.6f);
+            if (!Main.dedServ && Main.rand.NextBool(3))
+                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(Projectile.Center, new Vector2(0f, -1.5f), Tinte, 0.8f);
+        }
+
+        public override void OnKill(int timeLeft)
+        {
+            LibreriaDeImpactos.Golpe(Projectile.Center, 0.45f, Tinte);
+            if (Main.netMode == NetmodeID.MultiplayerClient) return;
+            int daño = Math.Max(1, (int)(Projectile.damage * DanoDelEstallido));
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n != null && n.active && VFXCore.EsObjetivo(n)
+                    && !(Vector2.Distance(n.Center, Projectile.Center) > 60f))
+                    Golpear(n, daño, 3f, Projectile.Center);
+            }
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// Los Ojos del Espejo: el ojo que se apaga al golpear… y renace detrás
+    /// de quien lo recibió, disparado en sentido contrario. Cuatro
+    /// renacimientos; el quinto es el último.
+    /// </summary>
+    public class OjosDelEspejoProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>Los renacimientos que le quedan a cada ojo.</summary>
+        public const int Renacers = 4;
+
+        /// <summary>El dibujo del ojo: el procedente de la librería de efectos.</summary>
+        public override string Texture => "AethonMod/Content/Effects/Procedural/OjoDivino";
+
+        private float _ticks;
+
+        protected override Color Tinte => new Color(220, 200, 255);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 30;
+            Projectile.height = 18;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = 3;
+            Projectile.timeLeft = 190;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 18;
+        }
+
+        public override void AI()
+        {
+            _ticks += 1f;
+            Projectile.velocity *= 0.985f;
+            Projectile.rotation = MathF.Sin(_ticks * 0.11f) * 0.08f;
+            Iluminar(0.45f);
+            if (!Main.dedServ && Main.rand.NextBool(6))
+                PolvoDeLaLibreria.Soltar<PolvoHumoDeTinta>(Projectile.Center, new Vector2(0f, -0.3f), Tinte, 0.7f);
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            // ai[1] lleva la cuenta de renacimientos (el renacido hereda la cuenta).
+            if (Projectile.ai[1] >= Renacers || Main.netMode == NetmodeID.MultiplayerClient) return;
+            Projectile.ai[1] += 1f;
+            Vector2 detras = target.Center - Projectile.velocity.SafeNormalize(Vector2.UnitX) * 150f;
+            Projectile renacido = Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), detras,
+                -Projectile.velocity, Projectile.type, Projectile.damage, Projectile.knockBack, Projectile.owner,
+                1f, Projectile.ai[1], 0f);
+            if (renacido != null) renacido.netUpdate = true;
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(0f);
+    }
+
+    /// <summary>
+    /// La Vela del Alba: la llama que persigue a su presa virando poco a poco
+    /// hasta dar con ella.
+    /// </summary>
+    public class VelaDelAlbaProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>La velocidad de crucero (px por tick).</summary>
+        public const float Corre = 11f;
+
+        /// <summary>Lo que corrige su rumbo en cada tick (0 a 1).</summary>
+        public const float Gana = 0.09f;
+
+        /// <summary>Hasta dónde busca a su presa (px).</summary>
+        public const float Busca = 620f;
+
+        public const int Vida = 210;
+
+        private float _ticks;
+
+        protected override Color Tinte => new Color(255, 226, 150);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 12;
+            Projectile.height = 24;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = 2;
+            Projectile.timeLeft = Vida;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 14;
+        }
+
+        public override void AI()
+        {
+            _ticks += 1f;
+            NPC presa = PresaMasCercana(Busca);
+            if (presa != null)
+            {
+                float rumbo = (presa.Center - Projectile.Center).ToRotation();
+                float nuevo = Utils.AngleLerp(Projectile.velocity.ToRotation(), rumbo, Gana);
+                Projectile.velocity = nuevo.ToRotationVector2() * Corre;
+            }
+            Projectile.rotation = MathF.Sin(_ticks * 0.17f) * 0.09f;
+            Iluminar(0.6f);
+            if (!Main.dedServ && Main.rand.NextBool(3))
+                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(Projectile.Center + new Vector2(0f, -10f),
+                    new Vector2(0f, -0.9f), Tinte, 0.55f);
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// El Cuerno de la Marea: la onda lenta que EMPUJA hacia delante a todo
+    /// enemigo que esté en su frente; el arma del control.
+    /// </summary>
+    public class CuernoDeLaMareaProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>La velocidad de crucero (px por tick).</summary>
+        public const float Corre = 4.5f;
+
+        /// <summary>El empujón que lleva cada golpe.</summary>
+        public const float Empuje = 6f;
+
+        /// <summary>El ancho del frente que barre la onda (px a cada lado del eje).</summary>
+        public const float AnchoDelFrente = 70f;
+
+        protected override Color Tinte => new Color(96, 200, 255);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 28;
+            Projectile.height = 18;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 200;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 22;
+        }
+
+        public override void AI()
+        {
+            Projectile.rotation = Projectile.velocity.ToRotation();
+            Iluminar(0.4f);
+            if (Main.netMode == NetmodeID.MultiplayerClient || !(Projectile.velocity.LengthSquared() > 1f)) return;
+            Vector2 rumbo = Projectile.velocity.SafeNormalize(Vector2.UnitX);
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n != null && n.active && VFXCore.EsObjetivo(n))
+                {
+                    Vector2 alNpc = n.Center - Projectile.Center;
+                    // La distancia al eje de la onda (el producto cruzado): si no pasa del ancho, empuja.
+                    if (!(MathF.Abs(alNpc.X * -rumbo.Y + alNpc.Y * rumbo.X) > AnchoDelFrente))
+                        n.velocity += rumbo * 0.35f;
+                }
+            }
+        }
+
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            target.velocity += Projectile.velocity.SafeNormalize(Vector2.UnitX) * 0.6f;
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// El Reloj de las Dos Lunas: la pesa que cuelga de un hilo de 130 px y
+    /// oscila en arco amplio, barriendo el suelo de un lado a otro.
+    /// </summary>
+    public class RelojDeLasDosLunasProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>El largo del hilo del que cuelga (px).</summary>
+        public const float Hilo = 130f;
+
+        /// <summary>Los ticks de una oscilación completa.</summary>
+        public const float Periodo = 64f;
+
+        /// <summary>La amplitud del arco (radianes a cada lado).</summary>
+        public const float Amplitud = 1.1f;
+
+        /// <summary>El dibujo de la pesa: una de las texturas guardadas del set viejo.</summary>
+        public override string Texture => "AethonMod/Content/Projectiles/Libreria/ChispaRunicaProyectil";
+
+        /// <summary>El punto de donde cuelga el hilo.</summary>
+        private Vector2 _ancla;
+
+        protected override Color Tinte => new Color(230, 200, 255);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 18;
+            Projectile.height = 18;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 240;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 12;
+        }
+
+        public override void AI()
+        {
+            if (Projectile.ai[0] == 0f)
+            {
+                Projectile.ai[0] = 1f;
+                _ancla = Projectile.Center - new Vector2(0f, Hilo);
+            }
+            float angulo = MathF.Sin(Projectile.timeLeft * (MathF.PI / 32f)) * Amplitud;
+            Vector2 punto = _ancla + angulo.ToRotationVector2() * Hilo;
+            Projectile.velocity = punto - Projectile.Center;
+            Projectile.rotation = angulo;
+            Iluminar(0.5f);
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// El Abanico de Plumas: la pluma que marea en S mientras avanza y
+    /// atraviesa las filas de enemigos de lado a lado.
+    /// </summary>
+    public class AbanicoDePlumasProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>La velocidad de crucero (px por tick), que nunca baja.</summary>
+        public const float Corre = 13f;
+
+        /// <summary>Lo que se desvía su rumbo en cada tick.</summary>
+        public const float Amplitud = 0.55f;
+
+        /// <summary>Los ticks de una S completa.</summary>
+        public const float Periodo = 26f;
+
+        protected override Color Tinte => new Color(210, 170, 255);
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 22;
+            Projectile.height = 12;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = 6;
+            Projectile.timeLeft = 160;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 12;
+        }
+
+        public override void AI()
+        {
+            float fase = Projectile.ai[0]++ * (MathF.PI / 13f);
+            float rapidez = MathF.Max(Corre, Projectile.velocity.Length());
+            Projectile.velocity = (Projectile.velocity.ToRotation() + MathF.Cos(fase) * Amplitud * 0.09f).ToRotationVector2() * rapidez;
+            Projectile.rotation = Projectile.velocity.ToRotation();
+            Iluminar(0.5f);
+            if (!Main.dedServ && Main.rand.NextBool(5))
+                PolvoDeLaLibreria.Soltar<PolvoHumoDeTinta>(Projectile.Center, -Projectile.velocity * 0.08f, Tinte, 0.55f);
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
+    }
+
+    /// <summary>
+    /// El Prisma de los Siete Ángulos: la nube lenta que flota donde la
+    /// sueltan; todo lo que entra en su luz recibe el ángulo una y otra vez,
+    /// y la nube va cambiando de color (los siete ángulos).
+    /// </summary>
+    public class PrismaDeLosSieteAngulosProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>El radio de la luz (px).</summary>
+        public const float Radio = 90f;
+
+        /// <summary>Cada cuántos ticks hiere a lo que tiene dentro.</summary>
+        public const int CadaCuanto = 20;
+
+        public const int Vida = 300;
+
+        /// <summary>Los siete colores del prisma, por turno.</summary>
+        public static readonly Color[] Angulos = new Color[]
+        {
+            new Color(255, 120, 120), new Color(255, 190, 90), new Color(250, 240, 120),
+            new Color(120, 240, 140), new Color(110, 210, 255), new Color(150, 130, 255),
+            new Color(230, 130, 255),
+        };
+
+        /// <summary>El dibujo de la nube: una de las texturas guardadas del set viejo.</summary>
+        public override string Texture => "AethonMod/Content/Projectiles/Libreria/CometaDeTintaProyectil";
+
+        private int _ticks;
+        private Color _tinte = Angulos[0];
+
+        protected override Color Tinte => _tinte;
+
+        public override void SetDefaults()
+        {
+            Projectile.width = 40;
+            Projectile.height = 40;
+            Projectile.friendly = true;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = Vida;
+            Projectile.ignoreWater = true;
+            Projectile.tileCollide = false;
+        }
+
+        public override void AI()
+        {
+            _ticks++;
+            Projectile.scale = 1f + 0.15f * MathF.Sin(_ticks * 0.05f);
+            Projectile.velocity *= 0.96f;
+            Projectile.rotation += 0.01f;
+            _tinte = Angulos[_ticks / 34 % Angulos.Length];
+            Iluminar(0.35f);
+            if (Main.netMode != NetmodeID.MultiplayerClient && _ticks % CadaCuanto == 0)
+            {
+                for (int i = 0; i < Main.maxNPCs; i++)
+                {
+                    NPC n = Main.npc[i];
+                    if (n != null && n.active && VFXCore.EsObjetivo(n)
+                        && !(Vector2.Distance(n.Center, Projectile.Center) > Radio))
+                        Golpear(n, Projectile.damage, 2f, Projectile.Center);
+                }
+            }
+            if (!Main.dedServ && Main.rand.NextBool(6))
+                PolvoDeLaLibreria.Soltar<PolvoAnilloDeOnda>(Projectile.Center + Main.rand.NextVector2Circular(63f, 63f),
+                    new Vector2(0f, -0.2f), _tinte, 0.5f);
+        }
+
+        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation, 1.4f);
+    }
+
+    /// <summary>
+    /// El Arpa de Estrellas: la nota que rebota en los muros como una
+    /// partitura viva; siete rebotes y cada uno suena más agudo.
+    /// </summary>
+    public class ArpaDeEstrellasProyectil : ProyectilDeLaLibreria
+    {
+        /// <summary>Los rebotes que da antes de apagarse contra un muro.</summary>
+        public const int Rebotes = 7;
+
+        private int _saltos;
+
+        protected override Color Tinte => new Color(255, 226, 170);
 
         public override void SetDefaults()
         {
@@ -74,539 +625,31 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Magic;
             Projectile.penetrate = 4;
-            Projectile.timeLeft = 200;
-            Projectile.ignoreWater = true;
-            Projectile.tileCollide = false;      // la chispa cruza los muros para llegar a su órbita
-            Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = CadaCuantoGolpea;
-        }
-
-        public override void AI()
-        {
-            float reloj = ++Projectile.ai[1];
-
-            // LA ÓRBITA: la chispa recorre el círculo alrededor de su presa.
-            if (Projectile.ai[0] == 2f)
-            {
-                NPC presa = Presa();
-                if (presa == null || reloj >= Gira)
-                {
-                    Salir(presa);
-                    return;
-                }
-                Projectile.ai[2] += VueltasPorTick * _sentido;
-                Vector2 punto = presa.Center + new Vector2(
-                    MathF.Cos(Projectile.ai[2]), MathF.Sin(Projectile.ai[2])) * Radio;
-                Projectile.velocity = punto - Projectile.Center;
-                Projectile.rotation = Projectile.ai[2] + MathHelper.PiOver2;
-                Chispas(1);
-                Iluminar(0.5f);
-                return;
-            }
-
-            // LA BUSCA: vuela hacia la presa hasta estar a distancia de órbita.
-            if (Projectile.ai[0] == 1f)
-            {
-                NPC presa = Presa();
-                if (presa == null)
-                {
-                    Salir(null);
-                    return;
-                }
-                float deseado = (presa.Center - Projectile.Center).ToRotation();
-                float rumbo = Utils.AngleLerp(Projectile.velocity.ToRotation(), deseado, 0.25f);
-                Projectile.velocity = rumbo.ToRotationVector2() * (Corre * 1.25f);
-                Projectile.rotation = rumbo + MathHelper.PiOver2;
-                if (Vector2.Distance(presa.Center, Projectile.Center) <= Radio + 24f)
-                {
-                    Projectile.ai[0] = 2f;
-                    Projectile.ai[1] = 0f;
-                    Projectile.ai[2] = (Projectile.Center - presa.Center).ToRotation();
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.55f), Projectile.Center);
-                }
-                Iluminar(0.4f);
-                return;
-            }
-
-            // EL VUELO: recto con un vaivén corto, como una chispa que salta.
-            Projectile.velocity = Projectile.velocity.RotatedBy(MathF.Sin(reloj * 0.5f) * 0.02f);
-            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
-            if (reloj % 5f == 0f) Chispas(1);
-            if (reloj >= Vuelo && PresaMasCercana(Busca) != null)
-            {
-                Projectile.ai[0] = 1f;
-                Projectile.ai[1] = 0f;
-                // El sentido de la vuelta sale de la identidad del proyectil:
-                // todas las máquinas calculan el mismo.
-                _sentido = (Projectile.identity & 1) == 0 ? 1 : -1;
-            }
-            Iluminar(0.4f);
-        }
-
-        /// <summary>La presa de la órbita: la que tenía si sigue viva, o la más cercana.</summary>
-        private NPC Presa()
-        {
-            NPC propia = _presa >= 0 ? Main.npc[_presa] : null;
-            if (propia != null && propia.active && VFXCore.EsObjetivo(propia)) return propia;
-            NPC otra = PresaMasCercana(Busca);
-            if (otra != null) _presa = otra.whoAmI;
-            return otra;
-        }
-
-        /// <summary>El fin de una órbita: la chispa sale por la tangente.</summary>
-        private void Salir(NPC presa)
-        {
-            Projectile.ai[0] = 0f;
-            Projectile.ai[1] = 0f;
-            float tangente = Projectile.ai[2] + MathHelper.PiOver2 * _sentido;
-            Projectile.velocity = tangente.ToRotationVector2() * Corre;
-            if (presa != null) Chispas(4);
-        }
-
-        /// <summary>Las chispas rúnicas de la librería (solo en cliente).</summary>
-        private void Chispas(int cantidad)
-        {
-            if (Main.dedServ) return;
-            for (int i = 0; i < cantidad; i++)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoChispaRunica>(
-                    Projectile.Center + Main.rand.NextVector2Circular(6f, 6f),
-                    Main.rand.NextVector2Circular(1.4f, 1.4f), Tinte, Main.rand.NextFloat(0.5f, 0.9f));
-            }
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            Chispas(7);
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.35f, Tinte);
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            Chispas(14);
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.4f, Tinte);
-        }
-
-        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
-    }
-
-    /// <summary>
-    /// El Fuego Fatuo: una llama verde-agua que camina despacio dibujando
-    /// meandros, atraviesa los bloques y quema a todo el que se le acerca con
-    /// la ÚNICA quemadura del mod (QuemaduraVacioExterior). No estalla ni
-    /// persigue: invita al enemigo a acercarse.
-    /// </summary>
-    public class FuegoFatuoProyectil : ProyectilDeLaLibreria
-    {
-        /// <summary>La velocidad del meandro (px por tick).</summary>
-        public const float Corre = 5.5f;
-
-        /// <summary>El radio del aura que quema (px).</summary>
-        public const float RadioDelAura = 78f;
-
-        /// <summary>Cada cuántos ticks cobra el aura.</summary>
-        public const int CadaCuanto = 16;
-
-        /// <summary>Los ticks de quemadura del vacío que deja.</summary>
-        public const int TicksDeQuemadura = 180;
-
-        /// <summary>La parte del daño que cobra el aura (el roce cobra entero).</summary>
-        public const float DanoDelAura = 0.4f;
-
-        /// <summary>La amplitud del meandro (radianes): la llama se aparta
-        /// hasta unos 35 px a uno y otro lado de su rumbo de salida.</summary>
-        public const float Meandro = 0.45f;
-
-        /// <summary>La velocidad del vaivén del meandro (radianes por tick).</summary>
-        public const float Vaiven = 0.07f;
-
-        private float _rumbo;
-        private bool _rumboFijado;
-
-        protected override Color Tinte => new Color(120, 230, 200);
-
-        public override void SetDefaults()
-        {
-            Projectile.width = 16;
-            Projectile.height = 16;
-            Projectile.friendly = true;
-            Projectile.DamageType = DamageClass.Magic;
-            Projectile.penetrate = -1;        // el daño es por roce y por aura: no muere al herir
-            Projectile.timeLeft = 300;
-            Projectile.ignoreWater = true;
-            Projectile.tileCollide = false;   // el fuego fatuo atraviesa los muros
-            Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = CadaCuanto;
-        }
-
-        public override void AI()
-        {
-            float reloj = ++Projectile.ai[0];
-
-            // EL RUMBO DE SALIDA: se lee una sola vez, de la velocidad con la
-            // que nació la llama (en todas las máquinas es la misma).
-            if (!_rumboFijado)
-            {
-                _rumbo = Projectile.velocity.ToRotation();
-                _rumboFijado = true;
-            }
-
-            // EL MEANDRO: la llama ondula alrededor de SU rumbo de salida, sin
-            // sorteo alguno (todas las máquinas dibujan el mismo paseo). El
-            // rumbo de salida es el eje: si la curva se sumara tick a tick
-            // sobre la dirección ya curvada, la llama no avanzaría hacia donde
-            // se apuntó: daría vueltas alrededor del jugador.
-            float rumbo = _rumbo + MathF.Cos(reloj * Vaiven) * Meandro;
-            Projectile.velocity = new Vector2(MathF.Cos(rumbo), MathF.Sin(rumbo)) * Corre;
-            Projectile.rotation = rumbo + MathHelper.PiOver2;
-
-            if (!Main.dedServ && reloj % 7f == 0f)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(
-                    Projectile.Center + Main.rand.NextVector2Circular(5f, 5f),
-                    new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), Main.rand.NextFloat(-1.2f, -0.4f)),
-                    Tinte, 0.6f);
-            }
-            Iluminar(0.6f);
-
-            // EL AURA: cada dieciséis ticks quema a todo el que está cerca.
-            if (reloj % CadaCuanto != 0f) return;
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC n = Main.npc[i];
-                if (n == null || !VFXCore.EsObjetivo(n)) continue;
-                float distancia = Vector2.Distance(n.Center, Projectile.Center);
-                if (distancia > RadioDelAura + Math.Max(n.width, n.height) * 0.5f) continue;
-                Golpear(n, (int)(Projectile.damage * DanoDelAura), 1f, Projectile.Center);
-                n.AddBuff(ModContent.BuffType<QuemaduraVacioExterior>(), TicksDeQuemadura);
-                LibreriaDeImpactos.Golpe(n.Center, 0.2f, Tinte, suave: true, destello: false);
-            }
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            target.AddBuff(ModContent.BuffType<QuemaduraVacioExterior>(), TicksDeQuemadura);
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.5f, Tinte);
-            if (Main.dedServ) return;
-            for (int i = 0; i < 16; i++)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(Projectile.Center,
-                    Main.rand.NextVector2Circular(3f, 3f), Tinte, Main.rand.NextFloat(0.5f, 1f));
-            }
-        }
-
-        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
-    }
-
-    /// <summary>
-    /// La pluma del Abanico: sale disparada, FRENA hasta quedarse quieta en
-    /// el aire, espera latiendo mientras elige a su presa, y se lanza sobre
-    /// ella como una flecha. Tres plumas por uso.
-    /// </summary>
-    public class AbanicoDePlumasProyectil : ProyectilDeLaLibreria
-    {
-        /// <summary>Los ticks que tarda en frenarse.</summary>
-        public const int Frena = 14;
-
-        /// <summary>Los ticks que pasa quieta, esperando.</summary>
-        public const int Espera = 34;
-
-        /// <summary>La velocidad del embiste (px por tick).</summary>
-        public const float CorreDelEmbiste = 26f;
-
-        /// <summary>La velocidad máxima del embiste.</summary>
-        public const float TopeDelEmbiste = 34f;
-
-        /// <summary>Hasta dónde elige a su presa (px).</summary>
-        public const float Busca = 540f;
-
-        protected override Color Tinte => new Color(255, 246, 214);
-
-        /// <summary>Verdadero cuando la pluma ya se lanzó.</summary>
-        public bool Embistio => Projectile.ai[1] != 0f;
-
-        public override void SetDefaults()
-        {
-            Projectile.width = 12;
-            Projectile.height = 12;
-            Projectile.friendly = true;
-            Projectile.DamageType = DamageClass.Magic;
-            Projectile.penetrate = 1;
-            Projectile.timeLeft = 150;
+            Projectile.timeLeft = 240;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = true;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 12;
         }
 
         public override void AI()
         {
-            float reloj = ++Projectile.ai[0];
+            Projectile.rotation += 0.06f;
+            Iluminar(0.45f);
+        }
 
-            // EL EMBISTE: ya eligió; corre derecha y cada vez más rápido.
-            if (Projectile.ai[1] != 0f)
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            if (_saltos < Rebotes)
             {
-                Projectile.velocity *= 1.01f;
-                if (Projectile.velocity.Length() > TopeDelEmbiste)
-                    Projectile.velocity = Projectile.velocity.SafeNormalize(Vector2.UnitX) * TopeDelEmbiste;
-                Projectile.rotation = Projectile.velocity.ToRotation();
-                Iluminar(0.4f);
-                return;
+                _saltos++;
+                if (Projectile.velocity.X != oldVelocity.X) Projectile.velocity.X = -oldVelocity.X;
+                if (Projectile.velocity.Y != oldVelocity.Y) Projectile.velocity.Y = -oldVelocity.Y;
+                if (!Main.dedServ)
+                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item26.WithPitchOffset(-0.3f + _saltos * 0.09f), Projectile.Center);
+                return false;
             }
-
-            // LA SALIDA: frena hasta quedarse quieta.
-            if (reloj <= Frena)
-            {
-                Projectile.velocity *= 0.84f;
-                Projectile.rotation = Projectile.velocity.ToRotation();
-                Iluminar(0.35f);
-                return;
-            }
-
-            // LA ESPERA: quieta en el aire, latiendo, apuntando a su presa.
-            Projectile.velocity *= 0.86f;
-            NPC presa = PresaMasCercana(Busca);
-            float deseado = presa != null ? (presa.Center - Projectile.Center).ToRotation() : Projectile.rotation;
-            Projectile.rotation = Utils.AngleLerp(Projectile.rotation, deseado, 0.18f);
-            Projectile.Center += new Vector2(0f, MathF.Sin(reloj * 0.45f) * 0.5f);
-            if (!Main.dedServ && reloj % 6f == 0f)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoPlumaDeLuz>(Projectile.Center,
-                    Main.rand.NextVector2Circular(0.6f, 0.6f), Tinte, Main.rand.NextFloat(0.4f, 0.7f));
-            }
-            if (reloj >= Frena + Espera)
-            {
-                Projectile.ai[1] = 1f;
-                Projectile.velocity = Projectile.rotation.ToRotationVector2() * CorreDelEmbiste;
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item1.WithPitchOffset(0.45f), Projectile.Center);
-            }
-            Iluminar(0.35f);
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            Plumas(8);
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            Plumas(5);
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.25f, Tinte);
-        }
-
-        private void Plumas(int cantidad)
-        {
-            if (Main.dedServ) return;
-            for (int i = 0; i < cantidad; i++)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoPlumaDeLuz>(Projectile.Center,
-                    Main.rand.NextVector2Circular(2.2f, 2.2f), Tinte, Main.rand.NextFloat(0.5f, 1.1f));
-            }
-        }
-
-        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
-    }
-
-    /// <summary>
-    /// La Jabalina de Escarcha: el proyectil más rápido de la librería. Cada
-    /// tres ticks deja un fragmento de hielo, hiela a quien atraviesa
-    /// (Escarcha de vanilla) y congela el instante del golpe dos ticks.
-    /// </summary>
-    public class JabalinaDeEscarchaProyectil : ProyectilDeLaLibreria
-    {
-        /// <summary>Los ticks de Escarcha que deja en el enemigo.</summary>
-        public const int TicksDeEscarcha = 180;
-
-        /// <summary>El hit-stop del golpe (solo un jugador).</summary>
-        public const int CongelaElGolpe = 2;
-
-        protected override Color Tinte => new Color(150, 215, 255);
-
-        public override void SetDefaults()
-        {
-            Projectile.width = 12;
-            Projectile.height = 12;
-            Projectile.friendly = true;
-            Projectile.DamageType = DamageClass.Magic;
-            Projectile.penetrate = 1;
-            Projectile.timeLeft = 45;
-            Projectile.ignoreWater = true;
-            Projectile.tileCollide = true;
-        }
-
-        public override void AI()
-        {
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            if (!Main.dedServ && ++Projectile.ai[0] % 3f == 0f)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoFragmentoDeEstela>(
-                    Projectile.Center + Main.rand.NextVector2Circular(4f, 4f),
-                    -Projectile.velocity * 0.04f + Main.rand.NextVector2Circular(0.8f, 0.8f),
-                    Tinte, 0.7f);
-            }
-            Iluminar(0.55f);
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            target.AddBuff(BuffID.Frostburn, TicksDeEscarcha);
-            LibreriaDeTiempos.Congelar(CongelaElGolpe);
-            Esquirlas(8);
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            Esquirlas(14);
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.45f, Tinte);
-            Terraria.Audio.SoundEngine.PlaySound(SoundID.Shatter, Projectile.Center);
-        }
-
-        private void Esquirlas(int cantidad)
-        {
-            if (Main.dedServ) return;
-            for (int i = 0; i < cantidad; i++)
-            {
-                PolvoDeLaLibreria.Soltar<PolvoFragmentoDeEstela>(Projectile.Center,
-                    Main.rand.NextVector2Circular(3f, 3f), Tinte, Main.rand.NextFloat(0.5f, 1.1f));
-            }
-        }
-
-        public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);
-    }
-
-    /// <summary>
-    /// El Relámpago Encadenado: un rayo dorado que corre en zigzag y, cada
-    /// vez que atraviesa un cuerpo, SE TELETRANSPORTA al siguiente cuerpo que
-    /// no ha visitado (hasta cinco cuerpos), dejando el arco de la librería
-    /// dibujado entre los dos.
-    /// </summary>
-    public class RelampagoEncadenadoProyectil : ProyectilDeLaLibreria
-    {
-        /// <summary>Hasta qué cuerpo salta (px).</summary>
-        public const float Salto = 360f;
-
-        /// <summary>Los cuerpos que recorre antes de morir.</summary>
-        public const int Cuerpos = 5;
-
-        /// <summary>La velocidad del zigzag (px por tick).</summary>
-        public const float Corre = 20f;
-
-        /// <summary>La amplitud del zigzag (radianes).</summary>
-        public const float Zigzag = 0.85f;
-
-        /// <summary>El avance de la fase del zigzag (radianes por tick).</summary>
-        public const float Fase = 0.5f;
-
-        /// <summary>
-        /// El semiancho de la banda que barre la chispa (px): la amplitud de
-        /// su zigzag (20 px por tick, 0,85 rad, una fase de 0,5 por tick).
-        /// </summary>
-        public const float Banda = 36f;
-
-        private readonly bool[] _vistos = new bool[Main.maxNPCs];
-        private int _saltos;
-        private Vector2 _origen;
-        private bool _origenFijado;
-
-        /// <summary>Los saltos que ya dio.</summary>
-        public int SaltosDados => _saltos;
-
-        protected override Color Tinte => new Color(255, 236, 170);
-
-        public override void SetDefaults()
-        {
-            Projectile.width = 12;
-            Projectile.height = 12;
-            Projectile.friendly = true;
-            Projectile.DamageType = DamageClass.Magic;
-            Projectile.penetrate = Cuerpos;
-            Projectile.timeLeft = 110;
-            Projectile.ignoreWater = true;
-            Projectile.tileCollide = false;   // el rayo cruza los muros
-        }
-
-        public override void AI()
-        {
-            // EL ZIGZAG: el rumbo general vive en ai[2] y la chispa oscila
-            // alrededor de él sin sorteo (todas las máquinas, el mismo rayo).
-            if (!_origenFijado)
-            {
-                _origen = Projectile.Center;
-                _origenFijado = true;
-            }
-            float fase = Projectile.ai[1] + Fase;
-            Projectile.ai[1] = fase;
-            float rumbo = Projectile.ai[2] + MathF.Sin(fase) * Zigzag;
-            Projectile.velocity = new Vector2(MathF.Cos(rumbo), MathF.Sin(rumbo)) * Corre;
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            Iluminar(0.6f);
-        }
-
-        /// <summary>
-        /// LA BANDA DEL RAYO: la chispa teje a uno y otro lado de su rumbo
-        /// general (hasta unos 34 px) y su casilla mide 12 px. Mirando solo la
-        /// casilla, el cuerpo puesto justo delante del jugador se quedaba sin
-        /// golpe las más de las veces (la chispa pasaba de largo en el extremo
-        /// de su vaivén). Hiere a todo cuerpo que toque la banda que el rayo
-        /// ya recorrió: lo que el rayo barre, el rayo hiere.
-        /// </summary>
-        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
-        {
-            Vector2 eje = new Vector2(MathF.Cos(Projectile.ai[2]), MathF.Sin(Projectile.ai[2]));
-            Vector2 alBlanco = targetHitbox.Center() - (_origenFijado ? _origen : Projectile.Center);
-            float radio = MathF.Max(targetHitbox.Width, targetHitbox.Height) * 0.5f;
-            float recorrido = Vector2.Dot(Projectile.Center - (_origenFijado ? _origen : Projectile.Center), eje);
-            float largo = Vector2.Dot(alBlanco, eje);
-            // el cuerpo donde acaba de nacer (o saltar) cuenta: está alrededor del origen
-            if (largo < -radio || largo > recorrido + radio) return false;
-            float lateral = MathF.Abs(alBlanco.X * eje.Y - alBlanco.Y * eje.X);
-            return lateral <= Banda + radio;
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => Saltar(target);
-
-        /// <summary>El salto al siguiente cuerpo sin visitar.</summary>
-        private void Saltar(NPC herido)
-        {
-            if (herido.whoAmI >= 0 && herido.whoAmI < _vistos.Length) _vistos[herido.whoAmI] = true;
-            NPC siguiente = null;
-            float masCerca = Salto;
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC n = Main.npc[i];
-                if (n == null || _vistos[i] || !VFXCore.EsObjetivo(n)) continue;
-                float distancia = Vector2.Distance(n.Center, herido.Center);
-                if (distancia < masCerca)
-                {
-                    masCerca = distancia;
-                    siguiente = n;
-                }
-            }
-            if (siguiente == null) return;
-
-            _vistos[siguiente.whoAmI] = true;
-            _saltos++;
-            Projectile.Center = siguiente.Center + Main.rand.NextVector2Circular(6f, 6f);
-            _origen = Projectile.Center;   // la banda vuelve a nacer en el cuerpo nuevo
-            Projectile.netUpdate = true;
-
-            if (!Main.dedServ)
-            {
-                SistemaDeRayos.Lanzar(ParametrosDeRayo.Arco(herido.Center, siguiente.Center),
-                    (uint)(Main.GameUpdateCount + _saltos), siguiente.Center, siguiente.Center - herido.Center,
-                    Tinte, Color.White, 10f, 14, AnimacionDeRayo.Arco, true, Projectile.owner);
-                LibreriaDeImpactos.Golpe(siguiente.Center, 0.5f, Tinte);
-            }
-            Terraria.Audio.SoundEngine.PlaySound(
-                SoundID.Item122.WithPitchOffset(0.2f + _saltos * 0.08f), siguiente.Center);
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            LibreriaDeImpactos.Golpe(Projectile.Center, 0.4f, Tinte);
+            return true;
         }
 
         public override bool PreDraw(ref Color lightColor) => DibujarNucleo(Projectile.rotation);

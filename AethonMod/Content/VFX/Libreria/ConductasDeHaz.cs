@@ -32,6 +32,30 @@ namespace AethonMod.Content.VFX
         {
             Perfil = PerfilDeHaz.Ira();
             Perfil.BrumaDeBoca = true;
+            // v6.224 — LAS RUNAS DEL HAZ (la carta: «me parece buena idea que
+            // el ataque ira de un ser exterior del grimorio tenga pequeñas
+            // partículas de polvo en su haz, pero que este polvo sean
+            // diferentes runas muy pequeñas»): una runa cada 9 ticks mientras
+            // el conjuro dispara — las doce láminas del abecedario, teñidas
+            // con la paleta de la Ira del tramo donde nazcan.
+            Perfil.RunasDelConducto = 1;
+            Perfil.CadaCuantoRuna = 9;
+            // v6.224 — EL CONO DEL GRIMORIO (la letra: «el daño está
+            // distribuido en toda la pantalla en vez de centrarse solo en
+            // el ataque […] dirijo el ataque hacia una dirección y hace
+            // daño incluso a los enemigos de la otra dirección»). Hasta la
+            // v6.223 este haz hería con la SILUETA COMPLETA del conducto:
+            // la envolvente del plasma mide 1494 px de semiancho a 1000 px
+            // de la boca y 2631 px a 3000 px (recalculado con AnchoDe y el
+            // perfil de la Ira), así que herir «hacia allá» mataba también
+            // al enemigo del lado contrario de la pantalla. El RC2 de
+            // siempre (y el haz del jefe desde la v6.222) hiere con el CONO
+            // de la casa: 0,20 rad de semiángulo, la media apertura del Rayo
+            // Concentrado 2 original. El conducto SE DIBUJA entero — es un
+            // conjuro que llena la pantalla — pero SOLO hiere donde el
+            // jugador apunta: la carga se lee, el cono se esquiva en
+            // perpendicular.
+            Perfil.SemianguloDeColision = 0.20f;
             Carga = 0f;
             Laser = 800f;
             BrumaDelCirculo = true;
@@ -91,6 +115,13 @@ namespace AethonMod.Content.VFX
         public ConductaIraDelArma()
         {
             Perfil = PerfilDeHaz.Ira();
+            // v6.224 — EL CONO DEL ARMA DE REFERENCIA: la letra («esto
+            // pasa tanto en el grimorio del eterno como en sus armas»)
+            // trae el mismo arreglo que el grimorio: el haz del arma hería
+            // con la silueta completa del conducto (miles de píxeles de
+            // semiancho) y ahora hiere con el cono estrecho de la casa
+            // (0,20 rad), como el RC2 y el haz del jefe.
+            Perfil.SemianguloDeColision = 0.20f;
             Carga = 120f;
             Laser = 600f;
         }

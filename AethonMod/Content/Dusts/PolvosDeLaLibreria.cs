@@ -68,6 +68,21 @@ namespace AethonMod.Content.Dusts
             Dust.NewDustPerfect(posicion, ModContent.DustType<T>(), velocidad, 0, color, escala);
         }
 
+        /// <summary>v6.224 — Suelta UNA RUNA DEL HAZ con su lámina (0-11)
+        /// elegida: cada polvo del haz de la Ira es un glifo DISTINTO del
+        /// abecedario de la casa, del color del tramo del conducto donde
+        /// nació. La lámina viaja en el customData DEL POLVO (una instancia
+        /// de ModDust por tipo la compartirían todos: el dato es del polvo,
+        /// no del tipo).</summary>
+        public static void SoltarRuna(Vector2 posicion, Vector2 velocidad, Color color,
+            float escala, int lamina)
+        {
+            Dust d = Dust.NewDustPerfect(posicion, ModContent.DustType<PolvoRunaDelHaz>(),
+                velocidad, 0, color, escala);
+            if (d != null && d.active)
+                d.customData = Math.Clamp(lamina, 0, 11);
+        }
+
         public override bool PreDraw(Dust dust)
         {
             Texture2D tex = ModContent.Request<Texture2D>(Texture).Value;
@@ -310,6 +325,71 @@ namespace AethonMod.Content.Dusts
             dust.rotation = MathF.Sin(edad * 0.11f) * 0.25f;   // el mece, sin girar del todo
             if (!Fundir(dust, 3, 0.992f)) return false;
             Luz(dust, 0.20f);
+            return false;
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  v6.224 — LAS RUNAS DIMINUTAS DEL HAZ DE LA IRA (la carta: «me
+    //  parece buena idea que el ataque ira de un ser exterior del
+    //  grimorio tenga pequeñas partículas de polvo en su haz, pero que
+    //  este polvo sean diferentes runas muy pequeñas, al menos 10 tipos
+    //  diferentes con el color correspondiente del ataque ira de un
+    //  ser exterior»). DOCE glifos del abecedario horneado de la casa
+    //  (AbecedarioRunas.png — los círculos del dios), recortados por
+    //  scripts/gen_runas_del_haz_v6224.py a láminas de 22×26. El color
+    //  lo pone quien las suelta: el motor del haz las tiñe con la
+    //  PALETA DE LA IRA a lo largo del conducto (PerfilDeHaz.ColorEn),
+    //  así el polvo es «del color correspondiente» en cada tramo.
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// PolvoRunaDelHaz — v6.224 — LA RUNA DEL HAZ: un glifo diminuto del
+    /// abecedario que viaja por el conducto de la Ira. Nace dentro del
+    /// plasma, deriva LENTA por el haz (casi sin fuerzas: la runa flota en
+    /// la luz) y se lee un instante antes de apagarse. La LÁMINA de cada
+    /// polvo viaja en su customData (doce texturas:
+    /// PolvoRunaDelHaz0Lamina…11Lamina), así cada polvo es una runa
+    /// DISTINTA.
+    /// </summary>
+    public class PolvoRunaDelHaz : PolvoDeLaLibreria
+    {
+        /// <summary>La lámina de la runa «cual» (0-11): una textura por
+        /// glifo del abecedario (la carta: «al menos 10 tipos
+        /// diferentes»).</summary>
+        public static string LaminaDe(int cual)
+            => "AethonMod/Content/Dusts/PolvoRunaDelHaz" + Math.Clamp(cual, 0, 11) + "Lamina";
+
+        /// <summary>La lámina de ESTE polvo: el entero que dejó el
+        /// lanzador en customData (−1: la primera lámina).</summary>
+        private static int LaminaDe(Dust dust)
+            => dust.customData is int n ? n : 0;
+
+        public override string Texture => LaminaDe(0);
+
+        public override bool Update(Dust dust)
+        {
+            dust.position += dust.velocity;
+            // LA DERIVA LENTA: la runa casi no se mueve — flota en el plasma,
+            // frena suave y mece su rotación como una página suelta.
+            dust.velocity *= 0.94f;
+            dust.rotation += 0.03f * MathF.Sin(dust.alpha * 0.09f);
+            if (!Fundir(dust, 4, 0.986f)) return false;
+            Luz(dust, 0.30f);      // la runa brilla más que el polvo común
+            return false;
+        }
+
+        /// <summary>El dibujo propio de la LÁMINA de esta runa (el Texture
+        /// estático solo nombra la primera para el autoload de tML).</summary>
+        public override bool PreDraw(Dust dust)
+        {
+            Texture2D tex = ModContent.Request<Texture2D>(LaminaDe(LaminaDe(dust))).Value;
+            if (tex == null || tex.IsDisposed) return false;
+            float fundido = MathHelper.Clamp(1f - dust.alpha / 255f, 0f, 1f);
+            Color tinte = new Color(dust.color.R, dust.color.G, dust.color.B, 255) * fundido;
+            Main.spriteBatch.Draw(tex, dust.position - Main.screenPosition, null, tinte, dust.rotation,
+                new Vector2(tex.Width, tex.Height) * 0.5f, dust.scale,
+                SpriteEffects.None, 0f);
             return false;
         }
     }

@@ -1,4 +1,5 @@
 using System;
+using AethonMod.Content.Mounts;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -155,8 +156,15 @@ namespace AethonMod.Content.Projectiles.Grimorio
                         _golpeados[Array.IndexOf(_golpeados, 0)] = n.whoAmI;
                         // EL GOLPE (el daño lo trae el proyectil — el
                         // del arma, ya escalado por el nivel del libro).
-                        var golpe = n.CalculateHitInfo(Projectile.damage, Projectile.owner);
-                        golpe.Knockback = 3.5f * duenio.direction;
+                        // v6.224 — con el factor de Andar Estelar del dueño
+                        // (es un golpe manual: no pasa por los ganchos del
+                        // pipeline) y con la DIRECCIÓN del golpe de verdad
+                        // (de la palabra hacia el enemigo), no el índice
+                        // del dueño, que era lo que se pasaba antes.
+                        int daño = JugadorAndarEstelar.DañoEstelar(duenio, Projectile.damage);
+                        var golpe = n.CalculateHitInfo(daño, n.Center.X >= Projectile.Center.X ? 1 : -1,
+                            false, 0f, null, false, 0f);
+                        golpe.Knockback = 3.5f;
                         n.StrikeNPC(golpe);
                         if (Main.netMode == NetmodeID.Server)
                             Terraria.NetMessage.SendStrikeNPC(n, in golpe);

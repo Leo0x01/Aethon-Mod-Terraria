@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using AethonMod.Content.Mounts;
 using AethonMod.Content.VFX;
 using AethonMod.Content.Globals;
 
@@ -581,8 +582,12 @@ namespace AethonMod.Content.Projectiles.Sombras
                                     : global::AethonMod.Content.Projectiles
                                         .Nervioso.SombraPaginaEterno.GolpeDeLaSombra(
                                             dueño, dueñoPool);
+                                // v6.224 — EL FACTOR DE ANDAR ESTELAR: cuando el daño
+                                //     viene hecho de casa (DanoHeredado), se multiplica
+                                //     aquí; cuando nace de la fórmula de la sombra, el
+                                //     factor ya entró dentro de GolpeDeLaSombra.
                                 float quitar = DanoHeredado > 0
-                                    ? base_
+                                    ? base_ * JugadorAndarEstelar.FactorEstelar(dueño)
                                     : MathF.Max(base_, 25f) * (1f + SombrasConcentradas);
                                 // v6.199 — LA MORDIDA DEL 120 (la letra: «la
                                 //     sombra 120 que usa el jugador debe hacer

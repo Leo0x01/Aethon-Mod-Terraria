@@ -198,38 +198,61 @@ namespace AethonMod.Content.VFX
             Registrar("PalabraCortadaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
             Registrar("DivisionCuanticaProyectil", who => Efectos.Recetas.EstelaDeHumo(new Color(150, 110, 255), 30f));
 
-            // v6.221 — LAS ARMAS DE LA LIBRERÍA (la letra: «con lo nuevo crea
-            // nuevas armas, luego ponlas en una bolsa y dasela al jugador»):
-            // cinco de las siete armas nuevas llevan estela de la librería; los
-            // dos faros sostenidos dibujan su propio haz de cinco capas.
-            Registrar("AgujaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(new Color(255, 236, 170), 9f));
-            Registrar("DardoDelTruenoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(190, 230, 255), 14f));
-            Registrar("FarolDeLavaProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(255, 150, 50), 30f));
-            Registrar("SilabaSueltaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
-            Registrar("BarridoDeCometaProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(205, 195, 255), 56f));
-
-            // v6.222 — LAS DIEZ ARMAS DE ESTELA DE LA LIBRERÍA COMBINADA (la
-            // letra: «crea nuevas armas al menos 20 con esta nueva librería
-            // combinada y asegúrate de que cada arma se comporte diferente»).
-            // Cada una combina su receta con uno de los seis polvos nuevos.
-            Registrar("ChispaRunicaProyectil", who => Efectos.Recetas.EstelaDeChispas(new Color(255, 208, 96), 10f));
-            Registrar("FuegoFatuoProyectil", who => Efectos.Recetas.EstelaDegradada(
-                new Color(255, 170, 60), new Color(120, 230, 200), 26f));
-            Registrar("AbanicoDePlumasProyectil", who => Efectos.Recetas.EstelaDeBrillo(new Color(255, 246, 214), 14f));
-            Registrar("JabalinaDeEscarchaProyectil", who => Efectos.Recetas.EstelaDegradada(
-                new Color(150, 215, 255), Color.White, 12f));
-            Registrar("RelampagoEncadenadoProyectil", who => Efectos.Recetas.EstelaDeRayo(new Color(255, 236, 170), 14f));
-            Registrar("CometaDeTintaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 24f));
-            Registrar("AnillosDelVacioProyectil", who => Efectos.Recetas.EstelaBarrida(new Color(190, 130, 255), 60f));
-            Registrar("VelaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeHumo(new Color(255, 226, 170), 20f));
-            Registrar("CuernoDeLaMareaProyectil", who => Efectos.Recetas.EstelaDeLava(new Color(96, 232, 236), 40f));
-            Registrar("ArpaDeEstrellasProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(new Color(230, 200, 255), 10f));
+            // v6.224 — EL SET NUEVO DE ARMAS DE ESTELA (la carta: «borralas
+            // todas […] y crea un nuevo set de armas, asegurate de usar
+            // texturas diferentes siempre usas las mismas»): las veintisiete
+            // armas viejas de la librería se retiraron con sus estelas. Las
+            // DIEZ nuevas (texturas del proyecto que nadie usaba) llevan cada
+            // una su receta y SU color:
+            //   el anillo que orbita           — degradada dorada
+            //   el dardo del eco               — brillo delgada, azul
+            //   el rayo que cae del cielo      — brillo blanca, ancha
+            //   el ojo que renace              — tinta violácea
+            //   la llama que persigue          — fuego ámbar
+            //   la onda que empuja             — barrida celeste
+            //   la pesa que oscila             — brillo lavanda
+            //   la pluma que marea             — humo lila
+            //   la nube de los siete ángulos   — chispas violetas
+            //   la nota que rebota             — rayo dorado
+            Registrar("VeredictoDelAlbaProyectil", who => Efectos.Recetas.EstelaDegradada(
+                new Color(255, 214, 96), new Color(255, 250, 220), 14f));
+            Registrar("TruenoDelEcoProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(
+                new Color(150, 190, 255), 10f));
+            Registrar("ColumnaDelCieloProyectil", who => Efectos.Recetas.EstelaDeBrillo(
+                new Color(235, 240, 255), 26f));
+            Registrar("OjosDelEspejoProyectil", who => Efectos.Recetas.EstelaDeTinta(
+                new Color(220, 200, 255), 22f));
+            Registrar("VelaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeFuego(
+                new Color(255, 226, 150), 16f));
+            Registrar("CuernoDeLaMareaProyectil", who => Efectos.Recetas.EstelaBarrida(
+                new Color(96, 200, 255), 56f));
+            Registrar("RelojDeLasDosLunasProyectil", who => Efectos.Recetas.EstelaDeBrillo(
+                new Color(230, 200, 255), 18f));
+            Registrar("AbanicoDePlumasProyectil", who => Efectos.Recetas.EstelaDeHumo(
+                new Color(210, 170, 255), 28f));
+            Registrar("PrismaDeLosSieteAngulosProyectil", who => Efectos.Recetas.EstelaDeChispas(
+                new Color(190, 160, 255), 12f));
+            Registrar("ArpaDeEstrellasProyectil", who => Efectos.Recetas.EstelaDeRayo(
+                new Color(255, 226, 170), 12f));
 
             // v6.223 — el arma única: la esfera solar del Metrónomo Tardío
             // deja una estela degradada ámbar→blanca (el rastro del sol que
             // viaja dentro de su cubo de caras espaciales).
             Registrar("MetronomoTardioProyectil", who => Efectos.Recetas.EstelaDegradada(
                 new Color(255, 170, 60), new Color(255, 244, 200), 24f));
+
+            // v6.224 — LA FLOR DEL RECUERDO CON LA LIBRERÍA (la letra:
+            // «con el arma la flor del recuerdo quiero que uses la
+            // librería de estelas para mejorarla»). Sus dos proyectiles
+            // entran en el registro: la FLOR que florece (la corola entera
+            // deja el rastro degradado rosa→blanco del recuerdo mientras
+            // cae al punto donde abrirá) y el PÉTALO CORTANTE (la hoja
+            // giratoria, una estela de brillo delgada en el rosa de la
+            // flor). Las recetas viajan por NOMBRE de clase, como siempre.
+            Registrar("FlorQueFloreceProyectil", who => Efectos.Recetas.EstelaDegradada(
+                new Color(255, 182, 220), new Color(255, 250, 245), 22f));
+            Registrar("PetaloCortanteProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(
+                new Color(255, 196, 228), 9f));
         }
 
         public override void PostSetupContent()
@@ -354,6 +377,8 @@ namespace AethonMod.Content.VFX
             _pintadas = 0;
             EstelaPintada.Descargar();
             Efectos.Mascaras.Descargar();
+            // El cubo 3D del Metrónomo Tardío guarda un BasicEffect (un shader del dispositivo): hay que devolverlo al descargar.
+            global::AethonMod.Content.Projectiles.Libreria.RenderizadorDelCuboTardio.Descargar();
         }
     }
 }

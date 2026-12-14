@@ -656,34 +656,53 @@ namespace AethonMod.Content.Mounts
             Presenciado = false;
         }
 
-        // ── LA CERRADURA DE ARMAS (la carta: «solo puede usar el Grimorio
-        //    del Eterno para atacar […] si puede atacar si tiene un arma
-        //    con Zenith en su nombre») ──
-        public override bool CanUseItem(Item item)
-        {
-            // LA PUERTA (v6.216): como el reparto — Andando O Montado (la
-            // pregunta del dibujo, que no depende del orden de ganchos)
-            if (!(Andando || Montado(Player))) return true;
-            // EL GRIMORIO DEL ETERNO: siempre
-            if (item.type == ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>())
-                return true;
-            // LAS ARMAS ZENITH (la carta): por NOMBRE, con la cultura actual
-            string nombre = Lang.GetItemNameValue(item.type);
-            if (nombre != null && nombre.IndexOf("Zenith", StringComparison.OrdinalIgnoreCase) >= 0)
-                return true;
-            // TODO LO DEMÁS: no pasa nada (la carta)
-            return false;
-        }
+        // ── (v6.224 — LA CERRADURA DE ARMAS MURIÓ: la letra: «también
+        //    debes permitir que desde la montura se puedan usar cosas,
+        //    así que quita la restricción que tiene la montura de solo
+        //    usar el grimorio». El jinete del destello puede usar CUAL-
+        //    QUIER cosa, como cualquier montura de vanilla. El override
+        //    entero se retira: sin él, CanUseItem vuelve a su valor de
+        //    fábrica (true) y la montura ya no bloquea nada.) ──
 
         // ── LA POTENCIA: +10 % A TODO (jinete y presenciado — la carta) ──
         public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Andando || Presenciado || Montado(Player)) modifiers.FinalDamage *= 1.10f;   // v6.216: la puerta canónica también aquí
+            float factor = FactorEstelar(Player);
+            if (factor != 1f) modifiers.FinalDamage *= factor;   // v6.216: la puerta canónica también aquí
         }
 
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Andando || Presenciado || Montado(Player)) modifiers.FinalDamage *= 1.10f;   // v6.216: la puerta canónica también aquí
+            float factor = FactorEstelar(Player);
+            if (factor != 1f) modifiers.FinalDamage *= factor;   // v6.216: la puerta canónica también aquí
+        }
+
+        /// <summary>
+        /// v6.224 — EL FACTOR DE ANDAR ESTELAR, EN UN SOLO SITIO (la letra:
+        /// «el aumento de daño que da el buff de Andar Estelar no se ve
+        /// reflejado en el daño del grimorio del eterno»). El +10 % solo
+        /// llegaba a los golpes que pasan por el pipeline del jugador; los
+        /// golpes MANUALES de la casa (el daño por roce del grimorio, los de
+        /// las sombras de la página, el de la palabra cortada, el de los
+        /// proyectiles de la librería) y la línea de daño del grimorio no lo
+        /// veían. Cualquiera puede preguntar aquí qué factor lleva un
+        /// jugador: 1,1 si anda, está presentado o va montado; 1 si no.
+        /// </summary>
+        public static float FactorEstelar(Player p)
+        {
+            if (p == null) return 1f;
+            JugadorAndarEstelar modPlayer = p.GetModPlayer<JugadorAndarEstelar>();
+            if (!modPlayer.Andando && !modPlayer.Presenciado && !Montado(p)) return 1f;
+            return 1.1f;
+        }
+
+        /// <summary>
+        /// v6.224 — El daño de un golpe manual ya con el factor de Andar
+        /// Estelar del dueño (nunca por debajo de 1).
+        /// </summary>
+        public static int DañoEstelar(Player dueño, int daño)
+        {
+            return Math.Max(1, (int)(daño * FactorEstelar(dueño)));
         }
 
         // ── LA PRESENCIA ESTELAR: cada medio segundo, los aliados y los

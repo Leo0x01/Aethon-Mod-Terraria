@@ -221,6 +221,18 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     Efectos.Conducto.SembrarPolvo(RellenarTrazo(), perfil.Polvo, 2, 1.4f);
                 }
+                // v6.224 — LAS RUNAS DEL CONDUCTO (la carta: «pequeñas
+                // partículas de polvo en su haz, pero que este polvo sean
+                // diferentes runas muy pequeñas»): el haz encendido suelta
+                // runas diminutas del abecedario, cada una con su lámina y su
+                // color del tramo. Van a SU compás, más lento que el polvo
+                // común: la runa se LEE, no llena el haz.
+                if (_encendido && perfil.RunasDelConducto > 0
+                    && tiempo % MathF.Max(1, perfil.CadaCuantoRuna) == 0f)
+                {
+                    for (int r = 0; r < perfil.RunasDelConducto; r++)
+                        Efectos.Conducto.SembrarRuna(RellenarTrazo());
+                }
                 if (tiempo == fin + 20f)
                 {
                     // EL ÚLTIMO SUSPIRO: el haz se apaga con su golpe de aire.

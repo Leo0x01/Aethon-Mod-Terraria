@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using AethonMod.Content.Mounts;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Projectiles.Nervioso
@@ -220,6 +221,7 @@ namespace AethonMod.Content.Projectiles.Nervioso
                     - portador.statLifeMax2 * 0.05f
                     + portador.statManaMax2 * 0.01f;
                 if (golpe < 1f) golpe = 1f;   // la sombra pica, aunque el portador sea gigante
+                golpe *= JugadorAndarEstelar.FactorEstelar(portador);   // v6.224 — un golpe manual de la casa: el +10 % de Andar Estelar se aplica aquí
                 return (int)Math.Ceiling(golpe);
             }
             catch { return 1; }

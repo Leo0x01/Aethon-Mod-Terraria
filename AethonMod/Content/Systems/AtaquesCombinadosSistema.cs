@@ -1028,6 +1028,16 @@ namespace AethonMod.Content.Systems
             float danoOjo = lider.damage
                 * EscalaDeArmas.MinionContactDamageMult(nivel) * multMejoras * hitoVivo;
 
+            // (3) v6.224 — EL +10 % DEL ANDAR ESTELAR YA NO SE HORNEA AQUÍ.
+            //     La primera idea (multiplicar el daño del haz al nacer) se
+            //     retiró: el haz hiere con proyectiles DE VERDAD, que pasan
+            //     por el pipeline de vanilla, y el pipeline ya aplica el
+            //     bono en el instante del golpe (ModifyHitNPCWithProj →
+            //     FactorEstelar). Horneado aquí, el bono entraba DOS VECES
+            //     (al nacer y al golpear: +21 % en vez de +10 %) y quedaba
+            //     congelado: si el jinete se bajaba del destello antes de
+            //     que el haz llegara, el golpe seguía con él (y al revés).
+            //     Aquí el haz vuelve a nacer con su daño limpio.
             return Math.Max(1, (int)(magica + danoOjo * 0.5f));
         }
     }

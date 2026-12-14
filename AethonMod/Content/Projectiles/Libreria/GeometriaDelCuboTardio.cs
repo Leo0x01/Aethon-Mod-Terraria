@@ -1,0 +1,711 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace AethonMod.Content.Projectiles.Libreria
+{
+    /// <summary>
+    /// PosturaDelCuboTardio — v6.224 — TODO lo que cambia de un fotograma a
+    /// otro en el cubo del Metrónomo Tardío (lo llena el proyectil según su
+    /// fase). Las unidades son píxeles de mundo y radianes.
+    /// </summary>
+    public struct PosturaDelCuboTardio
+    {
+        /// <summary>Giro alrededor del eje vertical: el compás del péndulo.</summary>
+        public float Giro;
+
+        /// <summary>Cabeceo: inclinación adelante/atrás del conjunto.</summary>
+        public float Cabeceo;
+
+        /// <summary>Alabeo: vuelco lateral del conjunto.</summary>
+        public float Alabeo;
+
+        /// <summary>Distancia del centro a cada panel (abierta, o acercándose al sol).</summary>
+        public float Despegue;
+
+        /// <summary>Lado del panel.</summary>
+        public float Lado;
+
+        /// <summary>Radio del sol (late con el compás).</summary>
+        public float Radio;
+
+        /// <summary>Cierre: 0 abierto … 1 cerrado sobre el sol.</summary>
+        public float Cierre;
+
+        /// <summary>Brillo: 0 … 1 (la fase previa al estallido: enciende todo).</summary>
+        public float Brillo;
+
+        /// <summary>Giros del sol sobre sí mismo (radianes): su superficie da vueltas.</summary>
+        public float GiroDelSol;
+
+        /// <summary>Desplazamiento (en texturas completas) del espacio que
+        /// enseñan las ventanas: el cubo viaja y el fondo se corre despacio.</summary>
+        public Vector2 Deriva;
+    }
+
+    /// <summary>
+    /// CaraProyectada — una de las seis caras del cubo ya girada y
+    /// proyectada: las esquinas en el espacio del modelo (para la GPU), las
+    /// esquinas en píxeles lógicos de pantalla (para la vía 2D y los límites)
+    /// y su profundidad.
+    /// </summary>
+    public struct CaraProyectada
+    {
+        public int Indice;
+        public Vector3 Esquina0, Esquina1, Esquina2, Esquina3;
+        public Vector2 Pantalla0, Pantalla1, Pantalla2, Pantalla3;
+        public Vector3 Normal;
+        public Vector3 Centro;
+        public float Profundidad;
+        public bool Frontal;
+        public Color Tinte;
+    }
+
+    /// <summary>La escena de un fotograma: matrices, caras ordenadas de lejos a
+    /// cerca y los ejes de la cámara (los carteles del sol miran a la cámara).</summary>
+    public sealed class EscenaDelCuboTardio
+    {
+        public readonly CaraProyectada[] Caras = new CaraProyectada[GeometriaDelCuboTardio.Caras];
+        public readonly int[] Orden = new int[GeometriaDelCuboTardio.Caras];
+        public Matrix Vista;
+        public Matrix Proyeccion;
+        public Vector3 Ojo;
+        public Vector3 Derecha;
+        public Vector3 Arriba;
+        public float ProfundidadDelSol;
+        public Vector2 Minimo;
+        public Vector2 Maximo;
+    }
+
+    /// <summary>
+    /// MallaDelSol — la esfera de verdad del sol: (anillos+1)·(segmentos+1)
+    /// vértices sobre la esfera unidad, con su normal (el mismo punto), sus UV
+    /// (repetición horizontal sin costura) y los índices de los triángulos.
+    /// </summary>
+    public sealed class MallaDelSol
+    {
+        public readonly Vector3[] Normales;
+        public readonly Vector2[] Uvs;
+        public readonly short[] Indices;
+        public int Vertices => Normales.Length;
+        public int Triangulos => Indices.Length / 3;
+        public int Anillos;
+        public int Segmentos;
+
+        internal MallaDelSol(Vector3[] normales, Vector2[] uvs, short[] indices, int anillos, int segmentos)
+        {
+            Normales = normales;
+            Uvs = uvs;
+            Indices = indices;
+            Anillos = anillos;
+            Segmentos = segmentos;
+        }
+    }
+
+    /// <summary>
+    /// OrdenDePintado — una orden de dibujo tal y como la recibe la GPU:
+    /// qué textura, con qué mezcla, desde qué vértice y cuántos (triángulos
+    /// sueltos; la esfera lleva los índices de su malla).
+    /// </summary>
+    public struct OrdenDePintado
+    {
+        public int Textura;
+        public bool Aditivo;
+        public int Desde;
+        public int Vertices;
+        public bool Esfera;
+
+        public OrdenDePintado(int textura, bool aditivo, int desde, int vertices, bool esfera = false)
+        {
+            Textura = textura;
+            Aditivo = aditivo;
+            Desde = desde;
+            Vertices = vertices;
+            Esfera = esfera;
+        }
+    }
+
+    /// <summary>
+    /// GeometriaDelCuboTardio — v6.224 — LA GEOMETRÍA del cubo del Metrónomo
+    /// Tardío: números, matrices y la lista de vértices; NADA de GPU ni de
+    /// Terraria. Por eso el espejo offline (scripts/dotnet_espejo_cubo3d_v6224)
+    /// compila ESTE MISMO archivo contra el FNA.dll real del tModLoader y
+    /// rasteriza por software EXACTAMENTE los vértices, colores y órdenes que
+    /// pinta el juego (el sandbox no tiene GPU: esta es la prueba).
+    ///
+    /// EL MODELO (leído en el FNA.dll y en el ReLogic reales, no de memoria):
+    /// el tModLoader dibuja los sprites en «píxeles lógicos» (mundo −
+    /// screenPosition) y la matriz GameViewMatrix los lleva a píxeles del
+    /// dispositivo con el zoom centrado (SpriteViewMatrix.Rebuild:
+    /// traslación(0,0039)·giros·T(−t)·Escala(zoom), t = tamaño/2 − tamaño/2/zoom).
+    /// Aquí el cubo y el sol se proyectan a esos MISMOS píxeles lógicos (una
+    /// unidad de modelo = un píxel en el plano del centro: la cámara está a
+    /// 240 px y el divisor es 240) y la matriz del juego entra después, así el
+    /// cubo se ve igual a cualquier zoom y en su sitio junto a los sprites.
+    ///
+    /// EL ESPACIO DEL MODELO: x a la derecha, y hacia abajo (como la pantalla),
+    /// z hacia el jugador. La cámara está arriba y delante (32°) mirando al
+    /// centro; su matriz de vista se escribe a mano con los ejes derecha /
+    /// arriba / hacia atrás para que +x salga a la derecha y la cara de arriba
+    /// (−y) salga arriba, sin espejo.
+    ///
+    /// LA CADENA (convención de vectores renglón, v·M): modelo → vista →
+    /// proyección propia → pantalla lógica → matriz del juego → ventana.
+    /// La proyección propia es homogénea: x' = x·240 + cx·w (w = −z de
+    /// vista); así el zoom y la sacudida del juego entran ANTES de dividir y
+    /// el resultado es el de un sprite en la misma posición.
+    /// El z' se fija a 0,5·w (dentro del rango de recorte de Direct3D [0,1]
+    /// y de Vulkan/OpenGL [−1,1]; no hay prueba de profundidad, así que no
+    /// hace falta profundidad: el orden de pintado lo da la CPU).
+    /// </summary>
+    public static class GeometriaDelCuboTardio
+    {
+        public const int Caras = 6;
+
+        /// <summary>Lado de cada panel abierto (px de mundo): 46 — el cubo
+        /// entero ronda los 86 px, el doble del jugador (42 px), como la
+        /// imagen de referencia.</summary>
+        public const float LadoDeCara = 46f;
+
+        /// <summary>Distancia del centro a cada panel abierto: medio lado (23)
+        /// más 8 de separación — huecos pequeños entre paneles, como el cubo
+        /// «explotado» de la referencia (con 54 quedaban sueltos y no se leía
+        /// como un cubo).</summary>
+        public const float DespegueAbierto = 31f;
+
+        /// <summary>Distancia del centro a cada panel al cerrar: se pegan al
+        /// sol (el sol los tapa con su brillo).</summary>
+        public const float DespegueCerrado = 17f;
+
+        /// <summary>Los paneles encogen al cerrar.</summary>
+        public const float EscalaAlCerrar = 0.60f;
+
+        /// <summary>Radio del sol (58 px de diámetro: más grande que la
+        /// ventana de cualquier panel, como en la imagen de referencia).</summary>
+        public const float RadioDelSol = 29f;
+
+        /// <summary>Distancia de la cámara al centro del cubo (px).</summary>
+        public const float DistanciaDeLaCamara = 240f;
+
+        /// <summary>Inclinación de la cámara (32°): mira desde arriba y de
+        /// frente — el aspecto isométrico de la referencia.</summary>
+        public const float InclinacionDeLaCamara = 0.56f;
+
+        /// <summary>Los píxeles lógicos que cubre una textura de espacio.</summary>
+        public const float LadoDelEspacio = 150f;
+
+        /// <summary>Los píxeles lógicos que cubre una textura de estrellas.</summary>
+        public const float LadoDeLasEstrellas = 96f;
+
+        /// <summary>El ángulo de reposo del cubo: visto por la esquina, como
+        /// en la referencia (dos paneles a los lados y el de arriba en rombo).</summary>
+        public const float GiroDeEsquina = MathF.PI / 4f;
+
+        /// <summary>Lo que tarda el cubo en cerrarse (ticks) y lo que brilla antes de estallar.</summary>
+        public const int DuracionDelCierre = 30;
+
+        public const int DuracionDelBrillo = 18;
+
+        /// <summary>El péndulo del metrónomo: giro del cubo 45° ± 26°.</summary>
+        public const float RitmoDelPendulo = 0.035f;
+
+        public const float VaivenDelPendulo = 0.454f;
+
+        /// <summary>El sol gira sobre sí mismo (radianes por tick).</summary>
+        public const float GiroDelSolPorTick = 0.05f;
+
+        /// <summary>El espacio de las ventanas se corre una textura completa cada
+        /// tantos píxeles de mundo (el paralaje).</summary>
+        public const float RecorridoDeLaDeriva = 384f;
+
+        /// <summary>
+        /// LA POSTURA de un fotograma según la fase del proyectil (la misma
+        /// fórmula en el juego y en el espejo): el péndulo se para al cerrar
+        /// (la amplitud del giro baja con el cierre, sin saltos), el sol late
+        /// con la edad y crece al cerrar y al brillar. «fase»: 0 deriva,
+        /// 1 cierre, 2 brillo; «reloj» los ticks de la fase; «edad» los ticks
+        /// totales; «cierreDeAi» el avance del cierre (ai[2]).
+        /// </summary>
+        public static PosturaDelCuboTardio Postura(float fase, float reloj, float edad, float cierreDeAi, Vector2 centroMundo)
+        {
+            float cierre = fase == 1f ? MathHelper.Clamp(cierreDeAi, 0f, 1f) : (fase >= 2f ? 1f : 0f);
+            float brillo = fase == 2f ? MathHelper.Clamp(reloj / DuracionDelBrillo, 0f, 1f) : (fase >= 3f ? 1f : 0f);
+            float latido = 1f + MathF.Sin(edad * 0.22f) * 0.05f;
+            PosturaDelCuboTardio p = default;
+            p.Giro = GiroDeEsquina + MathF.Sin(edad * RitmoDelPendulo) * VaivenDelPendulo * (1f - cierre);
+            p.Cabeceo = MathF.Sin(edad * 0.021f) * 0.09f;
+            p.Alabeo = MathF.Sin(edad * 0.017f + 1.3f) * 0.06f;
+            p.Despegue = MathHelper.Lerp(DespegueAbierto, DespegueCerrado, cierre);
+            p.Lado = MathHelper.Lerp(LadoDeCara, LadoDeCara * EscalaAlCerrar, cierre);
+            p.Radio = RadioDelSol * latido * (1f + cierre * 0.25f + brillo * 0.45f);
+            p.Cierre = cierre;
+            p.Brillo = brillo;
+            p.GiroDelSol = edad * GiroDelSolPorTick;
+            p.Deriva = centroMundo / RecorridoDeLaDeriva;
+            return p;
+        }
+
+        /// <summary>Las capas por cara (espacio, estrellas y marco): 6 vértices cada una.</summary>
+        public const int CapasPorCara = 3;
+
+        /// <summary>Vértices de las capas de una cara.</summary>
+        public const int VerticesPorCara = CapasPorCara * 6;
+
+        /// <summary>El primer vértice de la esfera del sol.</summary>
+        public const int DesdeDelSol = Caras * VerticesPorCara;
+
+        /// <summary>Los halos aditivos del sol (6 vértices cada uno).</summary>
+        public const int Halos = 3;
+
+        /// <summary>Textura 0: la nebulosa del espacio.</summary>
+        public const int TexturaEspacio = 0;
+
+        /// <summary>Textura 1: las estrellas.</summary>
+        public const int TexturaEstrellas = 1;
+
+        /// <summary>Textura 2: el marco de los paneles.</summary>
+        public const int TexturaMarco = 2;
+
+        /// <summary>Textura 3: la superficie del sol.</summary>
+        public const int TexturaSol = 3;
+
+        /// <summary>Textura 4: el brillo radial (los halos).</summary>
+        public const int TexturaBrillo = 4;
+
+        /// <summary>Cuántas texturas maneja la lista de órdenes.</summary>
+        public const int Texturas = 5;
+
+        /// <summary>Las seis normales de reposo (índices 0..5): arriba (−y),
+        /// derecha, abajo, izquierda, frente (+z) y atrás.</summary>
+        public static readonly Vector3[] Normales =
+        {
+            new Vector3(0f, -1f, 0f), new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, 0f),
+            new Vector3(-1f, 0f, 0f), new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, -1f),
+        };
+
+        /// <summary>Las tangentes de reposo (u, v) de cada cara: con la normal
+        /// forman un cuadrado de lado LadoDeCara.</summary>
+        public static readonly Vector3[] TangentesU =
+        {
+            new Vector3(1f, 0f, 0f), new Vector3(0f, 0f, 1f), new Vector3(1f, 0f, 0f),
+            new Vector3(0f, 0f, -1f), new Vector3(1f, 0f, 0f), new Vector3(-1f, 0f, 0f),
+        };
+
+        public static readonly Vector3[] TangentesV =
+        {
+            new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f), new Vector3(0f, 0f, -1f),
+            new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f),
+        };
+
+        /// <summary>Los tintes de cada panel (giran con él): el de arriba es
+        /// oro fundido, los laterales verde y coral, el resto azules y violeta
+        /// — el arcoíris de la imagen de referencia, sobre un espacio azul.</summary>
+        public static readonly Color[] Tintes =
+        {
+            new Color(255, 214, 128), new Color(150, 236, 150), new Color(96, 116, 190),
+            new Color(255, 138, 96), new Color(255, 176, 104), new Color(150, 124, 196),
+        };
+
+        /// <summary>Color del sol en el centro (su normal mira a la cámara).</summary>
+        public static readonly Color SolBlanco = new Color(255, 252, 240);
+
+        /// <summary>Color del sol en el anillo intermedio.</summary>
+        public static readonly Color SolAmarillo = new Color(255, 222, 96);
+
+        /// <summary>Color del sol en el limbo.</summary>
+        public static readonly Color SolNaranja = new Color(255, 150, 50);
+
+        private static MallaDelSol _mallaDelSol;
+
+        /// <summary>La malla del sol (18 segmentos × 10 anillos = 209 vértices;
+        /// los 40 triángulos de los polos salen degenerados y no pintan nada).</summary>
+        public static MallaDelSol MallaDelSol => _mallaDelSol ??= CrearMallaDelSol(18, 10);
+
+        /// <summary>El color con sus canales rebajados a «f» y la alfa intacta
+        /// (oscurecer sin volver translúcido: los paneles son opacos).</summary>
+        public static Color Disminuir(Color c, float f)
+            => new Color((byte)(c.R * f), (byte)(c.G * f), (byte)(c.B * f), c.A);
+
+        /// <summary>El color con otra alfa.</summary>
+        public static Color ConAlfa(Color c, float alfa)
+            => new Color(c.R, c.G, c.B, (byte)(MathHelper.Clamp(alfa, 0f, 1f) * 255f + 0.5f));
+
+        public static MallaDelSol CrearMallaDelSol(int segmentos, int anillos)
+        {
+            int columnas = segmentos + 1;
+            int filas = anillos + 1;
+            Vector3[] normales = new Vector3[filas * columnas];
+            Vector2[] uvs = new Vector2[filas * columnas];
+            for (int r = 0; r < filas; r++)
+            {
+                float polar = MathF.PI * r / anillos;
+                float seno = MathF.Sin(polar);
+                for (int s = 0; s < columnas; s++)
+                {
+                    float azimut = MathHelper.TwoPi * s / segmentos;
+                    int i = r * columnas + s;
+                    normales[i] = new Vector3(seno * MathF.Cos(azimut), MathF.Cos(polar), seno * MathF.Sin(azimut));
+                    // dos repeticiones horizontales: la textura es periódica en u
+                    uvs[i] = new Vector2(2f * s / segmentos, (float)r / anillos);
+                }
+            }
+
+            short[] indices = new short[anillos * segmentos * 6];
+            int k = 0;
+            for (int r = 0; r < anillos; r++)
+            {
+                for (int s = 0; s < segmentos; s++)
+                {
+                    short a = (short)(r * columnas + s);
+                    short b = (short)(a + 1);
+                    short c = (short)(a + columnas);
+                    short d = (short)(c + 1);
+                    indices[k++] = a;
+                    indices[k++] = c;
+                    indices[k++] = b;
+                    indices[k++] = b;
+                    indices[k++] = c;
+                    indices[k++] = d;
+                }
+            }
+            return new MallaDelSol(normales, uvs, indices, anillos, segmentos);
+        }
+
+        /// <summary>Proyecta un punto del modelo a píxeles lógicos y devuelve
+        /// su profundidad (distancia a lo largo del eje de la cámara).</summary>
+        public static Vector2 Proyectar(Vector3 punto, Matrix vista, float distancia, Vector2 centro, out float profundidad)
+        {
+            Vector3 v = Vector3.Transform(punto, vista);
+            profundidad = -v.Z;
+            return centro + new Vector2(distancia * v.X / profundidad, -distancia * v.Y / profundidad);
+        }
+
+        /// <summary>El giro del modelo de una postura (alabeo, cabeceo y giro).</summary>
+        public static Matrix GiroDe(in PosturaDelCuboTardio p)
+            => Matrix.CreateFromYawPitchRoll(p.Giro, p.Cabeceo, p.Alabeo);
+
+        /// <summary>
+        /// Arma la escena de un fotograma: las seis caras giradas, proyectadas
+        /// y ordenadas de lejos a cerca, el sol, los ejes de la cámara y las
+        /// matrices. «centro» es el centro del cubo en píxeles lógicos;
+        /// «matrizDelJuego» es Main.GameViewMatrix.TransformationMatrix;
+        /// «ancho» y «alto» los del dispositivo (GraphicsDevice.Viewport).
+        /// </summary>
+        public static void Armar(in PosturaDelCuboTardio p, Vector2 centro, Matrix matrizDelJuego,
+            int ancho, int alto, EscenaDelCuboTardio escena)
+        {
+            float seno = MathF.Sin(InclinacionDeLaCamara);
+            float coseno = MathF.Cos(InclinacionDeLaCamara);
+            // los ejes de la cámara en el espacio del modelo (y hacia abajo, z hacia el jugador)
+            Vector3 derecha = new Vector3(1f, 0f, 0f);
+            Vector3 arriba = new Vector3(0f, -coseno, -seno);
+            Vector3 atras = new Vector3(0f, -seno, coseno);
+            Vector3 ojo = atras * DistanciaDeLaCamara;
+
+            // vista a mano (renglones: derecha, arriba, hacia atrás): un punto
+            // delante de la cámara queda con z negativo, como espera la proyección
+            Matrix vista = Matrix.Identity;
+            vista.M11 = derecha.X;
+            vista.M12 = derecha.Y;
+            vista.M13 = derecha.Z;
+            vista.M21 = arriba.X;
+            vista.M22 = arriba.Y;
+            vista.M23 = arriba.Z;
+            vista.M31 = atras.X;
+            vista.M32 = atras.Y;
+            vista.M33 = atras.Z;
+            vista.M41 = -Vector3.Dot(derecha, ojo);
+            vista.M42 = -Vector3.Dot(arriba, ojo);
+            vista.M43 = -Vector3.Dot(atras, ojo);
+
+            // proyección propia: w = −z de vista; z' = 0,5·w; x e y en píxeles lógicos
+            Matrix perspectiva = Matrix.Identity;
+            perspectiva.M33 = -0.5f;
+            perspectiva.M34 = -1f;
+            // sin la unidad de la cuarta coordenada: w = profundidad exacta (la
+            // tarjeta y la proyección por CPU dividen por el mismo número)
+            perspectiva.M44 = 0f;
+            Matrix pantalla = Matrix.Identity;
+            pantalla.M11 = DistanciaDeLaCamara;
+            pantalla.M41 = centro.X;
+            // el renglón 2 (y de vista) es el que lleva el −D al eje y; el renglón 1
+            // ya llevó su +D al eje x (el espejo offline detectó aquí un 12 por un 22)
+            pantalla.M22 = -DistanciaDeLaCamara;
+            pantalla.M42 = centro.Y;
+            Matrix ventana = Matrix.CreateOrthographicOffCenter(0f, ancho, alto, 0f, 0f, -1f);
+
+            escena.Vista = vista;
+            escena.Proyeccion = Matrix.Multiply(Matrix.Multiply(Matrix.Multiply(perspectiva, pantalla), matrizDelJuego), ventana);
+            escena.Ojo = ojo;
+            escena.Derecha = derecha;
+            escena.Arriba = arriba;
+            escena.ProfundidadDelSol = DistanciaDeLaCamara;
+
+            Matrix giro = GiroDe(in p);
+            float medio = p.Lado * 0.5f;
+            float minimoX = centro.X - p.Radio;
+            float minimoY = centro.Y - p.Radio;
+            float maximoX = centro.X + p.Radio;
+            float maximoY = centro.Y + p.Radio;
+            for (int i = 0; i < Caras; i++)
+            {
+                Vector3 n = Vector3.TransformNormal(Normales[i], giro);
+                Vector3 u = Vector3.TransformNormal(TangentesU[i], giro);
+                Vector3 v = Vector3.TransformNormal(TangentesV[i], giro);
+                Vector3 c = n * p.Despegue;
+                Vector3 uu = u * medio;
+                Vector3 vv = v * medio;
+                CaraProyectada cara = default;
+                cara.Indice = i;
+                cara.Normal = n;
+                cara.Centro = c;
+                cara.Tinte = Tintes[i];
+                cara.Esquina0 = c - uu - vv;
+                cara.Esquina1 = c + uu - vv;
+                cara.Esquina2 = c + uu + vv;
+                cara.Esquina3 = c - uu + vv;
+                float fondo;
+                cara.Pantalla0 = Proyectar(cara.Esquina0, vista, DistanciaDeLaCamara, centro, out fondo);
+                cara.Pantalla1 = Proyectar(cara.Esquina1, vista, DistanciaDeLaCamara, centro, out fondo);
+                cara.Pantalla2 = Proyectar(cara.Esquina2, vista, DistanciaDeLaCamara, centro, out fondo);
+                cara.Pantalla3 = Proyectar(cara.Esquina3, vista, DistanciaDeLaCamara, centro, out fondo);
+                cara.Frontal = Vector3.Dot(n, ojo - c) > 0f;
+                Vector3 centroVisto = Vector3.Transform(c, vista);
+                cara.Profundidad = -centroVisto.Z;
+                escena.Caras[i] = cara;
+
+                minimoX = MathF.Min(minimoX, MathF.Min(MathF.Min(cara.Pantalla0.X, cara.Pantalla1.X), MathF.Min(cara.Pantalla2.X, cara.Pantalla3.X)));
+                minimoY = MathF.Min(minimoY, MathF.Min(MathF.Min(cara.Pantalla0.Y, cara.Pantalla1.Y), MathF.Min(cara.Pantalla2.Y, cara.Pantalla3.Y)));
+                maximoX = MathF.Max(maximoX, MathF.Max(MathF.Max(cara.Pantalla0.X, cara.Pantalla1.X), MathF.Max(cara.Pantalla2.X, cara.Pantalla3.X)));
+                maximoY = MathF.Max(maximoY, MathF.Max(MathF.Max(cara.Pantalla0.Y, cara.Pantalla1.Y), MathF.Max(cara.Pantalla2.Y, cara.Pantalla3.Y)));
+            }
+
+            escena.Minimo = new Vector2(minimoX, minimoY);
+            escena.Maximo = new Vector2(maximoX, maximoY);
+
+            // orden de lejos a cerca (el sol se pinta después, sobre todas)
+            int[] orden = escena.Orden;
+            for (int i = 0; i < Caras; i++)
+            {
+                orden[i] = i;
+            }
+            for (int i = 1; i < Caras; i++)
+            {
+                int valor = orden[i];
+                float clave = escena.Caras[valor].Profundidad;
+                int j = i - 1;
+                while (j >= 0 && escena.Caras[orden[j]].Profundidad < clave)
+                {
+                    orden[j + 1] = orden[j];
+                    j--;
+                }
+                orden[j + 1] = valor;
+            }
+        }
+
+        /// <summary>La UV de la ventana al espacio de un punto de pantalla: el
+        /// espacio se queda quieto en pantalla (con su deriva) y el panel pasa
+        /// por delante — de ahí el paralaje.</summary>
+        public static Vector2 UvDeVentana(Vector2 pantalla, Vector2 centro, Vector2 deriva, float lado)
+            => new Vector2(0.5f + (pantalla.X - centro.X) / lado + deriva.X, 0.5f + (pantalla.Y - centro.Y) / lado + deriva.Y);
+
+        /// <summary>Escribe las dos mitades de un cuadrilátero (seis vértices:
+        /// 0-2-1 y 0-3-2) con las UV dadas por esquina.</summary>
+        public static void EscribirCuadrilatero(Vector3 e0, Vector3 e1, Vector3 e2, Vector3 e3,
+            Vector2 u0, Vector2 u1, Vector2 u2, Vector2 u3, Color color,
+            VertexPositionColorTexture[] destino, int desde)
+        {
+            destino[desde] = new VertexPositionColorTexture(e0, color, u0);
+            destino[desde + 1] = new VertexPositionColorTexture(e2, color, u2);
+            destino[desde + 2] = new VertexPositionColorTexture(e1, color, u1);
+            destino[desde + 3] = new VertexPositionColorTexture(e0, color, u0);
+            destino[desde + 4] = new VertexPositionColorTexture(e3, color, u3);
+            destino[desde + 5] = new VertexPositionColorTexture(e2, color, u2);
+        }
+
+        /// <summary>Una capa de una cara: «uvDeMarco» true pinta el borde con
+        /// UV 0..1 en las esquinas; false pinta una ventana (espacio o
+        /// estrellas) con UV por posición en pantalla.</summary>
+        public static void EscribirCapaDeCara(in CaraProyectada cara, Vector2 centro, Vector2 deriva, float lado,
+            Color color, bool uvDeMarco, VertexPositionColorTexture[] destino, int desde)
+        {
+            Vector2 u0, u1, u2, u3;
+            if (uvDeMarco)
+            {
+                u0 = Vector2.Zero;
+                u1 = new Vector2(1f, 0f);
+                u2 = Vector2.One;
+                u3 = new Vector2(0f, 1f);
+            }
+            else
+            {
+                u0 = UvDeVentana(cara.Pantalla0, centro, deriva, lado);
+                u1 = UvDeVentana(cara.Pantalla1, centro, deriva, lado);
+                u2 = UvDeVentana(cara.Pantalla2, centro, deriva, lado);
+                u3 = UvDeVentana(cara.Pantalla3, centro, deriva, lado);
+            }
+            EscribirCuadrilatero(cara.Esquina0, cara.Esquina1, cara.Esquina2, cara.Esquina3, u0, u1, u2, u3, color, destino, desde);
+        }
+
+        // ------------------------------------------------------------------
+        //  LOS COLORES DE CADA CAPA (una sola fuente: juego y espejo)
+        // ------------------------------------------------------------------
+
+        /// <summary>La ventana al espacio: el tinte del panel sobre la
+        /// nebulosa; al brillar todo tiende a blanco.</summary>
+        public static Color ColorDeVentana(in CaraProyectada cara, float encendido)
+            => Color.Lerp(Disminuir(cara.Tinte, LejosDe(in cara)), Color.White, 0.4f + 0.6f * encendido);
+
+        /// <summary>Las estrellas: blancas; las del panel trasero, a la mitad.</summary>
+        public static Color ColorDeEstrellas(in CaraProyectada cara)
+            => ConAlfa(Color.White, LejosDe(in cara));
+
+        /// <summary>El marco: su aro blanco toma el matiz del panel; oscuro
+        /// (con su filete negro) y blanco al brillar.</summary>
+        public static Color ColorDeMarco(in CaraProyectada cara, float encendido)
+            => Color.Lerp(Disminuir(Color.Lerp(Color.White, cara.Tinte, 0.35f), 0.6f + 0.4f * LejosDe(in cara)),
+                Color.White, encendido);
+
+        /// <summary>Cuánta luz le llega a un panel: 1 al que da a la cámara,
+        /// 0,5 al que da a la espalda (el panel oscuro de la referencia).</summary>
+        public static float LejosDe(in CaraProyectada cara) => cara.Frontal ? 1f : 0.5f;
+
+        /// <summary>El resplandor de los marcos al cerrar y al brillar (0 … 1).</summary>
+        public static float EncendidoDeMarco(in PosturaDelCuboTardio p)
+            => MathHelper.Clamp(p.Cierre * 0.4f + p.Brillo * (0.45f + 0.35f * MathF.Sin(p.GiroDelSol * 9f)), 0f, 1f);
+
+        /// <summary>El marco encendido: el tinte del panel hacia blanco, con
+        /// la alfa del resplandor (se pinta aditivo).</summary>
+        public static Color ColorDeFuego(in CaraProyectada cara, float encendido, float resplandor)
+            => ConAlfa(Color.Lerp(cara.Tinte, Color.White, encendido), resplandor);
+
+        /// <summary>El color del sol según cuánto mira su normal a la cámara:
+        /// naranja en el limbo → amarillo → blanco en el centro.</summary>
+        public static Color ColorDelSol(float frente)
+        {
+            float f = MathF.Max(0f, frente);
+            f = f * f * f;
+            return f < 0.5f
+                ? Mezcla(SolNaranja, SolAmarillo, f * 2f)
+                : Mezcla(SolAmarillo, SolBlanco, (f - 0.5f) * 2f);
+        }
+
+        private static Color Mezcla(Color a, Color b, float t)
+            => new Color((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t), (byte)(a.A + (b.A - a.A) * t));
+
+        /// <summary>El factor de los halos: crecen al cerrar y al brillar.</summary>
+        public static float ResplandorDelSol(in PosturaDelCuboTardio p)
+            => 1f + p.Cierre * 0.5f + p.Brillo * 1.3f;
+
+        // ------------------------------------------------------------------
+        //  LA LISTA DE VÉRTICES Y EL ORDEN DE PINTADO
+        // ------------------------------------------------------------------
+
+        /// <summary>Vértices que necesita la lista: caras × capas, la esfera y los halos.</summary>
+        public static int CapacidadDeVertices
+            => DesdeDelSol + MallaDelSol.Vertices + Halos * 6;
+
+        /// <summary>Órdenes de pintado que puede devolver «Ordenar»: caras ×
+        /// capas, el fuego de cada cara, la esfera y los halos.</summary>
+        public const int CapacidadDeOrdenes = Caras * CapasPorCara + Caras + 2;
+
+        /// <summary>
+        /// LLENA el buffer de vértices y devuelve, en «orden», las órdenes de
+        /// pintado — exactamente las que ejecuta el juego:
+        /// 1) las seis caras de lejos a cerca, cada una con su ventana al
+        ///    espacio, sus estrellas y su marco (mezcla alfa);
+        /// 2) si el cierre o el brillo encienden los marcos, otra pasada de
+        ///    los marcos aditiva;
+        /// 3) la esfera del sol, sobre las caras (como en la referencia);
+        /// 4) tres halos aditivos que miran a la cámara.
+        /// Devuelve cuántas órdenes escribió.
+        /// </summary>
+        public static int Ordenar(in PosturaDelCuboTardio p, EscenaDelCuboTardio escena, Vector2 centro,
+            VertexPositionColorTexture[] vertices, OrdenDePintado[] orden)
+        {
+            Vector2 deriva = p.Deriva;
+            float encendido = MathHelper.Clamp(p.Brillo, 0f, 1f);
+            int ordenes = 0;
+            for (int k = 0; k < Caras; k++)
+            {
+                int desde = k * VerticesPorCara;
+                CaraProyectada cara = escena.Caras[escena.Orden[k]];
+                EscribirCapaDeCara(in cara, centro, deriva, LadoDelEspacio, ColorDeVentana(in cara, encendido), false, vertices, desde);
+                EscribirCapaDeCara(in cara, centro, deriva * 1.8f, LadoDeLasEstrellas, ColorDeEstrellas(in cara), false, vertices, desde + 6);
+                EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeMarco(in cara, encendido), true, vertices, desde + 12);
+                orden[ordenes++] = new OrdenDePintado(TexturaEspacio, false, desde, 6);
+                orden[ordenes++] = new OrdenDePintado(TexturaEstrellas, false, desde + 6, 6);
+                orden[ordenes++] = new OrdenDePintado(TexturaMarco, false, desde + 12, 6);
+            }
+
+            float resplandor = EncendidoDeMarco(in p);
+            if (resplandor > 0.01f)
+            {
+                for (int k = 0; k < Caras; k++)
+                {
+                    int desde = k * VerticesPorCara + 12;
+                    CaraProyectada cara = escena.Caras[escena.Orden[k]];
+                    EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeFuego(in cara, encendido, resplandor), true, vertices, desde);
+                    orden[ordenes++] = new OrdenDePintado(TexturaMarco, true, desde, 6);
+                }
+            }
+
+            int delSol = EscribirSol(in p, escena.Ojo, MallaDelSol, vertices, DesdeDelSol);
+            orden[ordenes++] = new OrdenDePintado(TexturaSol, false, DesdeDelSol, delSol, true);
+
+            int desdeHalo = DesdeDelSol + delSol;
+            EscribirHalos(in p, escena, vertices, desdeHalo);
+            orden[ordenes++] = new OrdenDePintado(TexturaBrillo, true, desdeHalo, Halos * 6);
+            return ordenes;
+        }
+
+        /// <summary>Escribe la esfera del sol (los vértices de su malla, con la
+        /// posición = normal·radio y el color por normal). Devuelve cuántos
+        /// vértices escribió; los índices son los de la malla.</summary>
+        public static int EscribirSol(in PosturaDelCuboTardio p, Vector3 ojo, MallaDelSol malla,
+            VertexPositionColorTexture[] destino, int desde)
+        {
+            Vector3 alOjo = Vector3.Normalize(ojo);
+            float coseno = MathF.Cos(p.GiroDelSol);
+            float seno = MathF.Sin(p.GiroDelSol);
+            for (int i = 0; i < malla.Normales.Length; i++)
+            {
+                Vector3 n0 = malla.Normales[i];
+                Vector3 n = new Vector3(n0.X * coseno - n0.Z * seno, n0.Y, n0.X * seno + n0.Z * coseno);
+                destino[desde + i] = new VertexPositionColorTexture(n * p.Radio, ColorDelSol(Vector3.Dot(n, alOjo)), malla.Uvs[i]);
+            }
+            return malla.Normales.Length;
+        }
+
+        /// <summary>Tres halos aditivos: uno lejano naranja, uno medio
+        /// amarillo y uno corto blanco (el núcleo ardiente).</summary>
+        public static void EscribirHalos(in PosturaDelCuboTardio p, EscenaDelCuboTardio escena,
+            VertexPositionColorTexture[] destino, int desde)
+        {
+            float radio = p.Radio * ResplandorDelSol(in p);
+            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 4.6f, ConAlfa(SolNaranja, 0.18f), destino, desde);
+            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 2.3f, ConAlfa(SolAmarillo, 0.55f), destino, desde + 6);
+            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 1.15f, ConAlfa(SolBlanco, 0.8f), destino, desde + 12);
+        }
+
+        /// <summary>Un cartel que mira a la cámara (para los halos): esquinas
+        /// = centro ± derecha·radio ± arriba·radio, UV completas.</summary>
+        public static void EscribirCartel(Vector3 centro, Vector3 derecha, Vector3 arriba, float radio, Color color,
+            VertexPositionColorTexture[] destino, int desde)
+        {
+            Vector3 d = derecha * radio;
+            Vector3 a = arriba * radio;
+            EscribirCuadrilatero(centro - d - a, centro + d - a, centro + d + a, centro - d + a,
+                Vector2.Zero, new Vector2(1f, 0f), Vector2.One, new Vector2(0f, 1f), color, destino, desde);
+        }
+
+        /// <summary>El punto de una celda de una cara en pantalla (bilineal
+        /// entre las cuatro esquinas proyectadas) — para la vía 2D.</summary>
+        public static Vector2 PuntoDeCelda(in CaraProyectada cara, float s, float t)
+        {
+            float fs = 1f - s;
+            float ft = 1f - t;
+            return cara.Pantalla0 * (fs * ft) + cara.Pantalla1 * (s * ft) + cara.Pantalla2 * (s * t) + cara.Pantalla3 * (fs * t);
+        }
+    }
+}

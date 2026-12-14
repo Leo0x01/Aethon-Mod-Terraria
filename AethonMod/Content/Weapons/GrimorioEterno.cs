@@ -8,6 +8,7 @@ using Terraria.ModLoader;
 using Terraria.DataStructures;
 using AethonMod.Content.Systems;
 using AethonMod.Content.Globals;
+using AethonMod.Content.Mounts;
 
 namespace AethonMod.Content.Weapons
 {
@@ -708,6 +709,20 @@ namespace AethonMod.Content.Weapons
             crit += PeldanoDe(GetShard(Item)?.Level ?? 1).Critico * 100f;
         }
 
+        /// <summary>v6.224 — LA LETRA: «el aumento de daño que da el buff de
+        /// Andar Estelar no se ve reflejado en el daño del grimorio del
+        /// eterno». La línea de daño del grimorio se escribe aquí: el daño
+        /// que dice la ventana es el de verdad (el del portador, con su
+        /// equipo) por el factor de Andar Estelar (+10 % cuando anda, está
+        /// presentado o va montado).</summary>
+        private string LineaDeDano(float factor)
+        {
+            int daño = (int)(Main.LocalPlayer.GetWeaponDamage(Item, true) * factor);
+            bool mod = Item.DamageType != null && !(Item.DamageType is VanillaDamageClass);
+            string clase = Item.DamageType != null ? Item.DamageType.DisplayName.Value : Lang.tip[55].Value;
+            return daño + (mod ? " " : "") + clase;
+        }
+
         public override void ModifyManaCost(Player player, ref float reduce, ref float mult)
         {
             // la regla de la casa: SIN MANÁ — el nivel escala daño y
@@ -1405,14 +1420,24 @@ namespace AethonMod.Content.Weapons
             //     mismo que pegará el ojo al nacer (el equipo de
             //     invocación del portador se suma vivo en el pipeline
             //     de vanilla, como al mágico el suyo). ===
+            //     v6.224 — EL FACTOR DE ANDAR ESTELAR: la letra decía que el
+            //     +10 % del buff no se veía «reflejado en el daño del
+            //     grimorio». Aquí se ve: la línea de daño se reescribe con
+            //     el daño real del portador por el factor, y el daño de
+            //     invocación cuenta lo mismo.
+            float factorEstelar = JugadorAndarEstelar.FactorEstelar(Main.LocalPlayer);
             if (!completa)
             {
-                int summonDmg = EscalaDeArmas.DanoOjosDelEterno(
-                    Item.damage, sl.Level, Main.LocalPlayer);
+                int summonDmg = (int)(EscalaDeArmas.DanoOjosDelEterno(
+                    Item.damage, sl.Level, Main.LocalPlayer) * factorEstelar);
                 int ancla = -1;
                 for (int i = 0; i < tooltips.Count; i++)
                 {
-                    if (tooltips[i].Name == "Damage") { ancla = i + 1; break; }
+                    if (!(tooltips[i].Name != "Damage"))
+                    {
+                        if (factorEstelar != 1f) tooltips[i].Text = LineaDeDano(factorEstelar);
+                        ancla = i + 1; break;
+                    }
                 }
                 var summonLine = new TooltipLine(Mod, "SummonDamage",
                     $"[c/BE78FD:{summonDmg} daño de invocación]");

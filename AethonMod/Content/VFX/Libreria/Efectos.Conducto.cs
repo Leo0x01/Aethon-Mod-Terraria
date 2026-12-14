@@ -364,6 +364,33 @@ namespace AethonMod.Content.VFX
                 }
             }
 
+            /// <summary>v6.224 — LAS RUNAS DEL HAZ: suelta UNA runa diminuta
+            /// del abecedario de la casa dentro del conducto, tiñida con el
+            /// color del PERFIL en el tramo donde nace (la carta: «pequeñas
+            /// partículas de polvo en su haz, pero que este polvo sean
+            /// diferentes runas muy pequeñas […] con el color correspondiente
+            /// del ataque»). La lámina (0-11) la elige el azar del tick: cada
+            /// runa que se ve es un glifo distinto.</summary>
+            public static void SembrarRuna(Trazo trazo)
+            {
+                if (Main.dedServ) return;
+                Preparar(trazo);
+                PerfilDeHaz perfil = trazo.Perfil;
+                float fin = trazo.Carga + trazo.Laser;
+                float u = Main.rand.NextFloat() * 0.78f;
+                int idx = (int)(u * (Puntos - 1));
+                Vector2 eje = _rotas[idx].ToRotationVector2();
+                Vector2 perp = eje.RotatedBy(MathHelper.PiOver2);
+                // la runa nace dentro del CUERPO del conducto (no del
+                // resplandor): el polvo de la Ira está EN el haz.
+                float semi = MathF.Min(AnchoDe(perfil, u, trazo.Tiempo, trazo.TamañoReal, fin) * 0.55f, 120f);
+                Vector2 pos = _puntos[idx] + perp * (semi * Main.rand.NextFloat(-0.85f, 0.85f));
+                Vector2 velocidad = -eje * 0.22f + perp * Main.rand.NextFloat(-0.15f, 0.15f);
+                global::AethonMod.Content.Dusts.PolvoDeLaLibreria.SoltarRuna(pos, velocidad,
+                    perfil.ColorEn(trazo.Reloj - u * perfil.Ciclo),
+                    Main.rand.NextFloat(0.55f, 0.85f), Main.rand.Next(12));
+            }
+
             // ── EL DIBUJO ────────────────────────────────────────────────────
             /// <summary>EL DIBUJO COMPLETO DE UN HAZ: la boca (soles de carga,
             /// bruma, corona y aros) y la pila de capas del conducto, con los

@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using AethonMod.Content.Mounts;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Projectiles.Libreria
@@ -21,6 +22,8 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// El daño manual usa la firma REAL del motor (la misma de la mascota del
     /// Mini Estallido y de la pareja del Aethon Menor):
     /// npc.StrikeNPC(new NPC.HitInfo { … }, fromNet: false, noPlayerInteraction: true).
+    /// v6.224: como ese daño no pasa por el pipeline del jugador, el +10 % de
+    /// Andar Estelar se aplica aquí a mano (JugadorAndarEstelar.DañoEstelar).
     /// </summary>
     public abstract class ProyectilDeLaLibreria : ModProjectile
     {
@@ -89,12 +92,15 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// pipeline del jugador (noPlayerInteraction: true). En un cliente
         /// multijugador no se golpea (el daño lo resuelve el servidor).
         /// «clase» es mágica si no se dice otra cosa (el barrido es melee).
+        /// v6.224: es de instancia y multiplica por el factor de Andar Estelar
+        /// del dueño (+10 % si anda, está presentado o va montado), así el
+        /// bono del grimorio también se ve en los golpes manuales.
         /// </summary>
-        internal static void Golpear(NPC objetivo, int daño, float retroceso, Vector2 desde,
+        protected void Golpear(NPC objetivo, int daño, float retroceso, Vector2 desde,
             DamageClass clase = null)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient) return;
-            int golpe = System.Math.Max(1, daño);
+            int golpe = JugadorAndarEstelar.DañoEstelar(Main.player[Projectile.owner], daño);
             objetivo.StrikeNPC(new NPC.HitInfo
             {
                 Damage = golpe,

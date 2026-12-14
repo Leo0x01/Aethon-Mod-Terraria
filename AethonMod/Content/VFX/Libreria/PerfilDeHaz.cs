@@ -158,6 +158,18 @@ namespace AethonMod.Content.VFX
         /// <summary>Cada cuántos ticks suelta un polvo.</summary>
         public int CadaCuantoPolvo = 3;
 
+        /// <summary>v6.224 — LAS RUNAS DEL HAZ (la carta: «que este polvo
+        /// sean diferentes runas muy pequeñas, al menos 10 tipos
+        /// diferentes con el color correspondiente del ataque»): el
+        /// conducto suelta glifos diminutos del abecedario de la casa,
+        /// tiñéndolos con la paleta del perfil en el tramo donde nazcan.
+        /// 0 = apagado.</summary>
+        public int RunasDelConducto = 0;
+
+        /// <summary>Cada cuántos ticks suelta una runa (va aparte del polvo
+        /// común: la runa se LEE, no llena el haz).</summary>
+        public int CadaCuantoRuna = 9;
+
         /// <summary>La bruma que nace en el círculo y cae a la boca.</summary>
         public bool BrumaDeBoca = false;
 
