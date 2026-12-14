@@ -1,5 +1,5 @@
-ARNÉS DE AETHON SELLADO — modo metronomo224 · 64 líneas
-ticks=157 · fase final=1 · fotos=0
+ARNÉS DE AETHON SELLADO — modo metronomo224 · 72 líneas
+ticks=705 · fase final=1 · fotos=0
 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
 PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
 daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
@@ -70,24 +70,32 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — la caja de choque de la esfera nace de 64×64 px (el cubo entero, no un puntito) · caja 64×64 px
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — nace con el paso lento del arma (5 px/tick) sin desvío: la curva del banco y la del juego son la misma · paso (4,26, -2,61) · rápido 5,00 px/t
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — LA PUERTA VANILLA CERRADA: CanHitNPC dice que no a la presa (el daño pasa solo por el golpe manual, con su compás y su tope) · ProjectileLoader.CanHitNPC(presa) = False
-[t=1,22s] [v6.224] METRONOMO224 · MAL — LA ESCENA COMPLETA — la esfera hiere por roce al llegar a su presa (el primer golpe a menos de 60 px de ella) · el primer golpe a -1 px · golpes a la presa 0 en los ticks [] · compases -1 y -1 ticks · nació en 31 · la cuenta del cubo al cerrar 0 · gancho 0 · bamboleo 0 · vida 0
-[t=1,22s] [v6.224] METRONOMO224 · MAL — tras el primer golpe la esfera queda COLGADA de su presa (nunca a más de 60 px, y llega a pegársele: a 20 px o menos) · tras el golpe: lo más lejos 0 px · lo más cerca 340282300000000000000000000000000000000 px · al cerrar 0 px
-[t=1,22s] [v6.224] METRONOMO224 · MAL — EL MULTI-HIT DEL ORIGINAL: tres golpes de deriva a la misma presa, uno cada 22 ticks · medidos -1 y -1 ticks (22)
-[t=1,22s] [v6.224] METRONOMO224 · MAL — el TERCER golpe dispara el cierre (el mismo tick, mucho antes de los 145): el cubo va colgado de su presa y su cuenta dice 3 · cerró en la muestra -1 (la inmediata a la del tercer golpe, en -1) con 0 ticks de vuelo (el reloj del golpe -1) · Golpes 0 · Presa -2 (casilla 2)
-[t=1,22s] [v6.224] METRONOMO224 · MAL — el estallido hiere UNA vez más a la presa (3 de deriva + 1 de área = 4, tras el cierre y el brillo) y nunca más · del tercer golpe al estallido -1 ticks (48) · golpes en total 0 (4)
-[t=1,22s] [v6.224] METRONOMO224 · MAL — el estallido alcanza al vecino (a 90 px: dentro de los 160) y lo hiere una sola vez · gancho 0 · bamboleo 0 · vida 0
-[t=1,22s] [v6.224] METRONOMO224 · BIEN — el estallido respeta su radio: el muñeco lejano (a 260 px) no recibe nada · gancho 0 · bamboleo 0 · vida 0
-[t=1,22s] [v6.224] METRONOMO224 · MAL — el cubo estalla SOBRE su presa, suspendido en el aire (a 40 px o menos; en el brillo no se mueve) · al morir 34052 px de su presa · velocidad máxima en el brillo 0,000 px/t
-[t=1,22s] [v6.224] METRONOMO224 · MAL — las tres cuentas del banco dicen lo mismo (el gancho HitEffect, el bamboleo del muñeco y la vida que pierde) · gancho 0 · bamboleo 0 · vida 0 · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
-[t=1,22s] [v6.224] METRONOMO224 · MAL — las fases en orden: cierre (30 ticks, el easing llega a 1) → brillo (18 ticks) → estallido · cierre -1 ticks (30) · brillo -1 ticks (18) · ai[2] máximo 0,00 · easing sin retrocesos
-[t=1,22s] [v6.224] METRONOMO224 · MAL — EL CUBO EN VUELO: la postura real de cada diez ticks está sana (sin NaN ni infinitos), el despegue de las caras sigue su cierre sin saltos, se ven las tres fases (deriva, cierre y brillo) y el cubo armado con la postura REAL de cada fase es un cubo sano · 0 posturas muestreadas · fases vistas [] · cubos de vuelo sanos 0/3 · peor ajuste del despegue 0,0000 px · caja mínima en vuelo 340282300000000000000000000000000000000,0 px
-[t=1,22s] [v6.224] METRONOMO224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 1 · nacidos 1 · casilla 0
-[t=1,92s] [v6.224] METRONOMO224 · MAL — SIN PRESA la esfera deriva sobre su curva determinista (DerivaEn: desvío máximo de 2 px o menos, medido tick a tick) · 0 muestras · desvío máximo 0,000 px
-[t=1,92s] [v6.224] METRONOMO224 · MAL — sin presa la esfera cierra sola a los 145 ticks de deriva (sin un solo golpe) · cerró con 0 ticks de vuelo · Golpes 0 · Presa -2
-[t=1,92s] [v6.224] METRONOMO224 · MAL — su cierre (30) y su brillo (18) terminan en el estallido, y el estallido no hiere a nadie · cierre -1 ticks (30) · brillo -1 ticks (18) · ai[2] máximo 0,00 · easing sin retrocesos · presa: gancho 0 · bamboleo 0 · vida 0 · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
-[t=1,92s] [v6.224] METRONOMO224 · MAL — en vuelo (145 de deriva + 30 de cierre + 18 de brillo) la postura se mantiene sana y el sol crece al brillar (hasta 1,70 veces su radio y algo más con el latido) · 0 posturas muestreadas · fases vistas [] · cubos de vuelo sanos 0/3 · radio abierto máximo 0,00 · radio al brillar 0,00
-[t=1,92s] [v6.224] METRONOMO224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 2 · nacidos 1 · casilla 0
-[t=2,62s] [v6.224] METRONOMO224 · MAL — si la presa muere tras el primer golpe, la esfera la SUELTA (Presa = −1) y retoma su deriva · presa muerta False · soltada False · gancho 0 · bamboleo 0 · vida 0
-[t=2,62s] [v6.224] METRONOMO224 · MAL — sin los tres golpes, cierra sola a los 145 ticks (no se queda colgada de un fantasma); su deriva pasa de largo junto al vecino y su estallido no hiere a nadie · cerró con 0 ticks de vuelo · Golpes 0 · Presa -2 · cierre -1 ticks (30) · brillo -1 ticks (18) · ai[2] máximo 0,00 · easing sin retrocesos · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
-[t=2,62s] [v6.224] METRONOMO224 · BIEN — el Registro de la casa no anota ni un fallo durante el banco · 0 fallos nuevos
-[t=2,62s] v6.224 · METRONOMO224 · RESUMEN: 57 comprobaciones · BIEN 41 · MAL 16 · resultado: ROJO
+[t=1,02s] [v6.224] METRONOMO224 · golpe 1 a la presa en el tick 61 de la escena 0
+[t=1,38s] [v6.224] METRONOMO224 · golpe 2 a la presa en el tick 83 de la escena 0
+[t=1,75s] [v6.224] METRONOMO224 · golpe 3 a la presa en el tick 105 de la escena 0
+[t=2,55s] [v6.224] METRONOMO224 · golpe 4 a la presa en el tick 153 de la escena 0
+[t=2,55s] [v6.224] METRONOMO224 · golpe 1 a el vecino en el tick 153 de la escena 0
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — LA ESCENA COMPLETA — la esfera hiere por roce al llegar a su presa (el primer golpe a menos de 60 px de ella) · el primer golpe a 48 px · golpes a la presa 4 en los ticks [61, 83, 105, 153] · compases 22 y 22 ticks · nació en 31 · la cuenta del cubo al cerrar 3 · gancho 4 · bamboleo 4 · vida 4
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — tras el primer golpe la esfera queda COLGADA de su presa (nunca a más de 60 px, y llega a pegársele: a 20 px o menos) · tras el golpe: lo más lejos 45 px · lo más cerca 2 px · al cerrar 5 px
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — EL MULTI-HIT DEL ORIGINAL: tres golpes de deriva a la misma presa, uno cada 22 ticks · medidos 22 y 22 ticks (22)
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — el TERCER golpe dispara el cierre (el mismo tick, mucho antes de los 145): el cubo va colgado de su presa y su cuenta dice 3 · cerró en la muestra 106 (la inmediata a la del tercer golpe, en 105) con 75 ticks de vuelo (el reloj del golpe 75) · Golpes 3 · Presa 2 (casilla 2)
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — el estallido hiere UNA vez más a la presa (3 de deriva + 1 de área = 4, tras el cierre y el brillo) y nunca más · del tercer golpe al estallido 48 ticks (48) · golpes en total 4 (4)
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — el estallido alcanza al vecino (a 90 px: dentro de los 160) y lo hiere una sola vez · gancho 1 · bamboleo 1 · vida 1
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — el estallido respeta su radio: el muñeco lejano (a 260 px) no recibe nada · gancho 0 · bamboleo 0 · vida 0
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — el cubo estalla SOBRE su presa, suspendido en el aire (a 40 px o menos; en el brillo no se mueve) · al morir 5 px de su presa · velocidad máxima en el brillo 0,002 px/t
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — las tres cuentas del banco dicen lo mismo (el gancho HitEffect, el bamboleo del muñeco y la vida que pierde) · gancho 4 · bamboleo 4 · vida 4 · vecino: gancho 1 · bamboleo 1 · vida 1 · lejano: gancho 0 · bamboleo 0 · vida 0
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — las fases en orden: cierre (30 ticks, el easing llega a 1) → brillo (18 ticks) → estallido · cierre 30 ticks (30) · brillo 18 ticks (18) · ai[2] máximo 1,00 · easing sin retrocesos
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — EL CUBO EN VUELO: la postura real de cada diez ticks está sana (sin NaN ni infinitos), el despegue de las caras sigue su cierre sin saltos, se ven las tres fases (deriva, cierre y brillo) y el cubo armado con la postura REAL de cada fase es un cubo sano · 13 posturas muestreadas · fases vistas [0, 1, 2] · cubos de vuelo sanos 3/3 · peor ajuste del despegue 0,0000 px · caja mínima en vuelo 76,5 px
+[t=3,48s] [v6.224] METRONOMO224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 1 · nacidos 1 · casilla 0
+[t=7,62s] [v6.224] METRONOMO224 · BIEN — SIN PRESA la esfera deriva sobre su curva determinista (DerivaEn: desvío máximo de 2 px o menos, medido tick a tick) · 144 muestras · desvío máximo 0,020 px
+[t=7,62s] [v6.224] METRONOMO224 · BIEN — sin presa la esfera cierra sola a los 145 ticks de deriva (sin un solo golpe) · cerró con 145 ticks de vuelo · Golpes 0 · Presa -1
+[t=7,62s] [v6.224] METRONOMO224 · BIEN — su cierre (30) y su brillo (18) terminan en el estallido, y el estallido no hiere a nadie · cierre 30 ticks (30) · brillo 18 ticks (18) · ai[2] máximo 1,00 · easing sin retrocesos · presa: gancho 0 · bamboleo 0 · vida 0 · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
+[t=7,62s] [v6.224] METRONOMO224 · BIEN — en vuelo (145 de deriva + 30 de cierre + 18 de brillo) la postura se mantiene sana y el sol crece al brillar (hasta 1,70 veces su radio y algo más con el latido) · 20 posturas muestreadas · fases vistas [0, 1, 2] · cubos de vuelo sanos 3/3 · radio abierto máximo 30,38 · radio al brillar 45,20
+[t=7,62s] [v6.224] METRONOMO224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 2 · nacidos 1 · casilla 0
+[t=8,12s] [v6.224] METRONOMO224 · golpe 1 a la presa en el tick 487 de la escena 2
+[t=8,13s] [v6.224] METRONOMO224 · la presa muere tras el primer golpe (tick 488, edad 31): a ver si la esfera la suelta
+[t=8,15s] [v6.224] METRONOMO224 · la esfera soltó a su presa muerta 1 ticks después (Presa = −1) y retoma la deriva
+[t=11,75s] [v6.224] METRONOMO224 · BIEN — si la presa muere tras el primer golpe, la esfera la SUELTA (Presa = −1) y retoma su deriva · presa muerta True · soltada True · gancho 1 · bamboleo 1 · vida 1
+[t=11,75s] [v6.224] METRONOMO224 · BIEN — sin los tres golpes, cierra sola a los 145 ticks (no se queda colgada de un fantasma); su deriva pasa de largo junto al vecino y su estallido no hiere a nadie · cerró con 145 ticks de vuelo · Golpes 1 · Presa -1 · cierre 30 ticks (30) · brillo 18 ticks (18) · ai[2] máximo 1,00 · easing sin retrocesos · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
+[t=11,75s] [v6.224] METRONOMO224 · BIEN — el Registro de la casa no anota ni un fallo durante el banco · 0 fallos nuevos
+[t=11,75s] v6.224 · METRONOMO224 · RESUMEN: 57 comprobaciones · BIEN 57 · MAL 0 · resultado: VERDE

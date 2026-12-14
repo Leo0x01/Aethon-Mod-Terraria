@@ -87,8 +87,14 @@ namespace AethonArnes
 
         // ── la esfera en vuelo ──
         private static int _v224bWho = -1, _v224bEscena, _v224bTickNacio, _v224bTickDeLaMuerte;
+        /// <summary>v6.224 — muertes de la esfera sin haber llegado al
+        /// cierre (la caza del ai[3]: debe ser 0 siempre).</summary>
+        private static int _v224bMuertesPrematuras;
         private static Vector2 _v224bNace, _v224bPasoDeNacimiento, _v224bCentroAntesDeMorir;
         private static int _v224bEnCierre = -1, _v224bEnBrillo = -1, _v224bEnMuerte = -1, _v224bEdadAlCerrar, _v224bGolpesAlCerrar, _v224bPresaAlCerrar, _v224bRelojAntes;
+        /// <summary>v6.224 — el tick en que se vio la fase 3 (la onda del
+        /// estallido): el brillo puro se cronometra de fase 2 a fase 3.</summary>
+        private static int _v224bEnEstallido = -1;
         private static float _v224bCierreMaximo, _v224bCierreAnterior, _v224bVelocidadMaximaEnBrillo, _v224bDistanciaAlMorir, _v224bDistanciaAlCerrar;
         private static bool _v224bCierreMonotono = true;
         private static float _v224bDistanciaDelPrimerGolpe = -1f, _v224bMaximaTrasElGolpe, _v224bMinimaTrasElGolpe = float.MaxValue;
@@ -644,7 +650,7 @@ namespace AethonArnes
             _v224bEscena = escena;
             _v224bWho = -1;
             ResetearCuenta224b();
-            _v224bEnCierre = _v224bEnBrillo = _v224bEnMuerte = -1;
+            _v224bEnCierre = _v224bEnBrillo = _v224bEnMuerte = _v224bEnEstallido = -1;
             _v224bEdadAlCerrar = _v224bGolpesAlCerrar = _v224bRelojAntes = 0;
             _v224bPresaAlCerrar = -2;
             _v224bCierreMaximo = _v224bCierreAnterior = _v224bVelocidadMaximaEnBrillo = _v224bDistanciaAlMorir = _v224bDistanciaAlCerrar = 0f;
@@ -707,6 +713,7 @@ namespace AethonArnes
             _v224bTickNacio = _tick;
             _v224bNace = esfera.Center;
             _v224bPasoDeNacimiento = esfera.velocity;
+            _v224bMuertesPrematuras = 0;
 
             // LOS MUÑECOS: la presa plantada SOBRE LA CURVA DE DERIVA de la esfera
             // (DerivaEn, la cuenta exacta de la IA) en su tick 40 — como un
@@ -766,6 +773,10 @@ namespace AethonArnes
                 // murió: ¿tras el cierre y el brillo? Entonces fue el estallido
                 _v224bDistanciaAlMorir = DistanciaALaPresa224b(_v224bCentroAntesDeMorir);
                 if (_v224bEnCierre >= 0 && _v224bEnBrillo >= 0) _v224bEnMuerte = _tick;
+                // v6.224 — LA EVIDENCIA DE LA MUERTE PREMATURA (cazada: la AI
+                // reventaba en ai[3], una ranura que Projectile.ai no tiene):
+                // la esfera que muera sin haber visto el cierre se cuenta.
+                if (_v224bEnCierre < 0) _v224bMuertesPrematuras++;
                 Avanzar224b();
                 return;
             }
@@ -806,6 +817,7 @@ namespace AethonArnes
                 if (_v224bEnBrillo < 0) _v224bEnBrillo = _tick;
                 _v224bVelocidadMaximaEnBrillo = Math.Max(_v224bVelocidadMaximaEnBrillo, esfera.velocity.Length());
             }
+            if (fase == 3f && _v224bEnEstallido < 0) _v224bEnEstallido = _tick;   // la onda del estallido (14 ticks)
 
             float distancia = DistanciaALaPresa224b(esfera.Center);
             if (_v224bPorGancho[0] > 0 && distancia >= 0f)
@@ -890,7 +902,11 @@ namespace AethonArnes
             // (si la esfera murió sin las fases, el estallido no fue: edad −1)
             if (_v224bEnMuerte < 0) _v224bEnMuerte = _tick - 40;
             int duracionDelCierre = _v224bEnCierre >= 0 && _v224bEnBrillo >= 0 ? _v224bEnBrillo - _v224bEnCierre : -1;
-            int duracionDelBrillo = _v224bEnBrillo >= 0 ? _v224bEnMuerte - _v224bEnBrillo : -1;
+            // v6.224 — EL BRILLO ES LA FASE PURA: hasta ver la fase 3 (el
+            // estallido con su onda de 14 ticks sigue VIVO y del total de 32
+            // medían solo 18 de brillo): se cronometra de fase 2 a fase 3.
+            int duracionDelBrillo = _v224bEnEstallido >= 0 && _v224bEnBrillo >= 0 ? _v224bEnEstallido - _v224bEnBrillo
+                : (_v224bEnBrillo >= 0 ? _v224bEnMuerte - _v224bEnBrillo : -1);
             bool fases = _v224bEnCierre >= 0 && _v224bEnBrillo >= 0;
             bool duracionesBien = duracionDelCierre >= MetronomoTardioProyectil.Cierra && duracionDelCierre <= MetronomoTardioProyectil.Cierra + 1
                 && duracionDelBrillo >= MetronomoTardioProyectil.Brilla && duracionDelBrillo <= MetronomoTardioProyectil.Brilla + 1;

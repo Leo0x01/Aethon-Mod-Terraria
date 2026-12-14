@@ -83,12 +83,16 @@ namespace AethonArnes
             p.position = new Vector2(Main.spawnTileX * 16f + 8f - p.width / 2f, Main.spawnTileY * 16f - p.height);
             p.velocity = Vector2.Zero;
 
-            // LA CERRADURA MURIÓ: ni el ModPlayer ni la montura declaran CanUseItem
+            // LA CERRADURA MURIÓ: ni el ModPlayer ni la montura declaran su
+            // PROPIO CanUseItem (ModPlayer trae uno BASE que la reflexión
+            // encuentra siempre: se exige que la clase DECLARANTE no sea ella).
             MethodInfo cerrojo1 = typeof(JugadorAndarEstelar).GetMethod("CanUseItem", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             MethodInfo cerrojo2 = typeof(MonturaAndarEstelar).GetMethod("CanUseItem", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            bool propio1 = cerrojo1 != null && cerrojo1.DeclaringType == typeof(JugadorAndarEstelar);
+            bool propio2 = cerrojo2 != null && cerrojo2.DeclaringType == typeof(MonturaAndarEstelar);
             C224c("la cerradura de armas de la montura ya no existe (ni el ModPlayer ni la montura declaran CanUseItem: montado se puede usar cualquier cosa)",
-                cerrojo1 == null && cerrojo2 == null,
-                "JugadorAndarEstelar.CanUseItem " + (cerrojo1 == null ? "ya no existe" : "EXISTE") + " · MonturaAndarEstelar.CanUseItem " + (cerrojo2 == null ? "ya no existe" : "EXISTE"));
+                !propio1 && !propio2,
+                "JugadorAndarEstelar.CanUseItem " + (propio1 ? "declarado" : "ya no existe") + " · MonturaAndarEstelar.CanUseItem " + (propio2 ? "declarado" : "ya no existe"));
 
             // EL FACTOR: 1 desmontado
             bool uno = Math.Abs(JugadorAndarEstelar.FactorEstelar(p) - 1f) < 0.0001f;
@@ -129,7 +133,11 @@ namespace AethonArnes
                 }
             }
             catch (Exception ex) { Registrar("[v6.224] ESTELAR224 · la línea de daño del grimorio falló: " + ex.GetType().Name); }
-            bool línea = línea11 == (int)(línea1 * 1.1f) && línea11 > línea1 && línea1 > 0;
+            // v6.224 — EL TRUNCADO ES DEL JUEGO: la ventana del grimorio
+            // escribe int(daño × factor) — con daño bajo (9), 9,9 se lee 9
+            // (la misma cuenta que pega). El factor SE APLICA: la línea con
+            // 1,1 es exactamente int(línea con 1 × 1,1), nunca otra cosa.
+            bool línea = línea11 == (int)(línea1 * 1.1f) && línea11 >= línea1 && línea1 > 0;
             C224c("la línea de daño del grimorio se multiplica por el factor de Andar Estelar (LineaDeDano(1,1) = LineaDeDano(1) × 1,1: lo que lee la ventana es lo que pega)",
                 línea, "LineaDeDano(1) = " + línea1 + " · LineaDeDano(1,1) = " + línea11);
 
@@ -178,7 +186,11 @@ namespace AethonArnes
                         var pv = new Item(v.Type);
                         vela = pv.ModItem.CanUseItem(p);
                         var pm = new Item(ItemID.WoodenSword);
-                        madera = pm.ModItem.CanUseItem(p);
+                        // v6.224 — LA ESPADA DE VANILLA NO TIENE ModItem (es
+                        // null: la prueba vieja caía en excepción y quedaba en
+                        // False): la puerta de verdad es ItemLoader.CanUseItem,
+                        // por la que pasa TODO ítem, vanilla o mod.
+                        madera = Terraria.ModLoader.ItemLoader.CanUseItem(pm, p);
                     }
                     catch (Exception ex) { Registrar("[v6.224] ESTELAR224 · la prueba de CanUseItem falló: " + ex.GetType().Name); }
                     C224c("montado, el grimorio del eterno se puede usar (la cerradura de la v6.216 murió)", grimorio, "CanUseItem " + grimorio);
