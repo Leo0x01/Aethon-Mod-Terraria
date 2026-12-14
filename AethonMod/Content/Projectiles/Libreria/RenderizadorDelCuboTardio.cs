@@ -95,6 +95,9 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         private static bool _mallaRota;
 
+        /// <summary>¿Ya se avisó (una vez por sesión) que el cubo va por la vía 2D? (v6.226)</summary>
+        private static bool _anunciadoPlano;
+
         /// <summary>En cuántas celdas se parte cada lado de una cara en la vía 2D (2×2 por cara).</summary>
         private const int Divisiones = 2;
 
@@ -140,6 +143,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             _orden = null;
             _indices = null;
             _mallaRota = false;
+            _anunciadoPlano = false;
         }
 
         /// <summary>
@@ -186,8 +190,21 @@ namespace AethonMod.Content.Projectiles.Libreria
                     _mallaRota = true;
                 }
             }
+            // v6.226 — EL AVISO DE LA VÍA: si la malla no se usó y no se
+            // había anunciado esta sesión, el registro lo deja por escrito
+            // (una sola línea: la malla del cubo se descartó y el plano 2D
+            // sostiene el dibujo). Antes este detalle solo vivía en la
+            // memoria del proceso y nadie podía leerlo en el client.log.
+            if (!_anunciadoPlano)
+            {
+                _anunciadoPlano = true;
+                RegistroSistema.Aviso("RenderizadorDelCuboTardio: la malla 3D no se dibujó en esta sesión",
+                    "el cubo del Metrónomo Tardío se pinta por la vía 2D (SpriteBatch)" +
+                    (_mallaRota ? " tras un fallo de la malla" : ""));
+            }
             DibujarPlano(in postura, escena, in texturas, centro);
         }
+
 
         /// <summary>
         /// LA MALLA. GeometriaDelCuboTardio.Ordenar deja en _vertices todas las
@@ -327,6 +344,15 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// el tinte «color». Se hace con un lote inmediato y una matriz: el
         /// SpriteBatch dibuja el rectángulo de origen y la matriz lo sesga
         /// hasta las cuatro esquinas en pantalla.
+        ///
+        /// v6.226 — LA UV SE ENVUELVE ANTES DE USARLA: la deriva del paralaje
+        /// es ABSOLUTA (centroMundo / 384: en un mundo grande llega a 40+), y
+        /// un sourceRectangle de (u·ancho) px con u = 43 caía fuera de la
+        /// textura: LA CELDA NO SE PINTABA y el cubo quedaba reducido a su
+        /// sol (la carta: «no se ve 3d, solo una bolita»). El envoltorio
+        /// (mod 1) es el que la malla hace de verdad con LinearWrap: la
+        /// ventana muestra la MISMA porción de nebulosa en cualquier esquina
+        /// del mundo.
         /// </summary>
         private static void DibujarCelda(SpriteBatch sb, Texture2D textura, Vector2 a, Vector2 b, Vector2 d,
             Vector2 ua, Vector2 ub, Vector2 ud, Color color)
@@ -335,16 +361,26 @@ namespace AethonMod.Content.Projectiles.Libreria
             float dv = ud.Y - ua.Y;
             if (MathF.Abs(du) < 0.0001f || MathF.Abs(dv) < 0.0001f) return;
 
+            // EL ENVOLTORIO: la base común (ua plegada a 0..1) y el trozo
+            // (ub−ua) intacto; esquina y matriz se calculan sobre el papel
+            // plegado, así el rect de origen siempre vive dentro de la textura.
+            Vector2 uaPliegue = new Vector2(ua.X - MathF.Floor(ua.X), ua.Y - MathF.Floor(ua.Y));
+
             // El rectángulo de origen, en píxeles de textura (1 como mínimo para no dibujar nada vacío).
-            int x = (int)MathF.Floor(ua.X * textura.Width);
-            int y = (int)MathF.Floor(ua.Y * textura.Height);
-            int ancho = Math.Max(1, (int)MathF.Floor(ub.X * textura.Width) - x);
-            int alto = Math.Max(1, (int)MathF.Floor(ud.Y * textura.Height) - y);
+            int x = (int)MathF.Floor(uaPliegue.X * textura.Width);
+            int y = (int)MathF.Floor(uaPliegue.Y * textura.Height);
+            int ancho = Math.Max(1, (int)MathF.Floor((uaPliegue.X + du) * textura.Width) - x);
+            int alto = Math.Max(1, (int)MathF.Floor((uaPliegue.Y + dv) * textura.Height) - y);
+            if (x < 0) { ancho += x; x = 0; }
+            if (y < 0) { alto += y; y = 0; }
+            if (x + ancho > textura.Width) ancho = textura.Width - x;
+            if (y + alto > textura.Height) alto = textura.Height - y;
+            if (ancho <= 0 || alto <= 0) return;
             Rectangle origen = new Rectangle(x, y, ancho, alto);
 
             // Dónde cae en pantalla la esquina del rectángulo de origen (ua no suele ser un píxel exacto).
-            Vector2 esquina = a + (b - a) * ((x / (float)textura.Width - ua.X) / du)
-                                + (d - a) * ((y / (float)textura.Height - ua.Y) / dv);
+            Vector2 esquina = a + (b - a) * ((x / (float)textura.Width - uaPliegue.X) / du)
+                                + (d - a) * ((y / (float)textura.Height - uaPliegue.Y) / dv);
 
             Matrix matriz = Matrix.Identity;
             matriz.M11 = (b.X - a.X) / (du * textura.Width);

@@ -638,7 +638,7 @@ namespace AethonArnes
                 + (consejoEn.Contains("cube of space-bearing faces") ? "" : " · el consejo en inglés NO habla del cubo"));
 
             Mod elMod = ModLoader.GetMod("AethonMod");
-            C224b("el mod dice ser la v6.225", elMod != null && elMod.Version.ToString().StartsWith("6.225", StringComparison.Ordinal),
+            C224b("el mod dice ser la v6.226", elMod != null && elMod.Version.ToString().StartsWith("6.226", StringComparison.Ordinal),
                 elMod == null ? "no se encontró el mod" : "versión " + elMod.Version);
 
             Disparar224b(0);
