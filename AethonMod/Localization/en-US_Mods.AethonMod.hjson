@@ -124,9 +124,10 @@ Items: {
 		DisplayName: Bag of the Effect Weapons
 		Tooltip:
 			'''
-			The weapons of the combined effects library.
-			The seven of v6.221, the twenty-six of v6.222 (Ira de un Ser Exterior with its three versions,
-			twelve beams of its own and ten trail weapons) and the Tardy Metronome of v6.223
+			The weapons of the effects library as of v6.224: the ten new trail weapons
+			(Dawn Verdict, Echo Thunder, Pillar of the Sky, Eyes of the Mirror, Candle of Dawn,
+			Horn of the Tide, Clock of the Two Moons, Fan of Feathers, Prism of the Seven Angles,
+			Harp of Stars) and the Tardy Metronome, rebuilt as a 3D cube of six panels
 			Right click to receive the ones you are missing
 			'''
 		Entregado: The Bag of the Effect Weapons arrives in your inventory: open it to receive the weapons you are missing.

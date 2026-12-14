@@ -148,9 +148,10 @@ Items: {
 		DisplayName: Bolsa de las Armas de Efectos
 		Tooltip:
 			'''
-			Las armas de la librería combinada de efectos.
-			Las siete de la v6.221, las veintiséis de la v6.222 (la Ira de un Ser Exterior con sus tres versiones,
-			doce haces propios y diez armas de estela) y el Metrónomo Tardío de la v6.223
+			Las armas de la librería de la v6.224: las diez armas de estela nuevas
+			(Veredicto del Alba, Trueno del Eco, Columna del Cielo, Ojos del Espejo, Vela del Alba,
+			Cuerno de la Marea, Reloj de las Dos Lunas, Abanico de Plumas, Prisma de los Siete Ángulos,
+			Arpa de Estrellas) y el Metrónomo Tardío, rehecho como un cubo 3D de seis paneles
 			Clic derecho: te entrega las que te falten
 			'''
 		Entregado: La Bolsa de las Armas de Efectos llega a tu inventario: ábrela y recibe las armas que te falten.
