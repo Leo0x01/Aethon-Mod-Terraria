@@ -4475,9 +4475,8 @@ Buffs: {
 }
 
 Projectiles: {
-	// v6.224 — LOS PROYECTILES DEL SET NUEVO DE ARMAS DE ESTELA: los nombres
-	// de juego con los que se compone cada mensaje de muerte (la v6.223 los
-	// tenía; el set nuevo nació sin ellos).
+	// v6.224 — THE NEW WEAPON SET'S PROJECTILES: in-game names for the death
+	// messages (es-ES had them for the old set; the new one was born without).
 	VeredictoDelAlbaProyectil.DisplayName: Veredicto del Alba
 	TruenoDelEcoProyectil.DisplayName: Trueno del Eco
 	ColumnaDelCieloProyectil.DisplayName: Columna del Cielo
@@ -4488,7 +4487,6 @@ Projectiles: {
 	AbanicoDePlumasProyectil.DisplayName: Abanico de Plumas
 	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma de los Siete Ángulos
 	ArpaDeEstrellasProyectil.DisplayName: Estrella del Arpa
-	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
 	// MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Agujero Rúnico Puro
@@ -4696,16 +4694,6 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Flor que Florece
 	PetaloCortanteProyectil.DisplayName: Pétalo Cortante
 	FaroDePlasmaProyectil.DisplayName: Faro de Plasma
-	// AbanicoDePlumasProyectil.DisplayName: Abanico De Plumas Proyectil
-	// ArpaDeEstrellasProyectil.DisplayName: Arpa De Estrellas Proyectil
-	// ColumnaDelCieloProyectil.DisplayName: Columna Del Cielo Proyectil
-	// CuernoDeLaMareaProyectil.DisplayName: Cuerno De La Marea Proyectil
-	// OjosDelEspejoProyectil.DisplayName: Ojos Del Espejo Proyectil
-	// PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma De Los Siete Angulos Proyectil
-	// RelojDeLasDosLunasProyectil.DisplayName: Reloj De Las Dos Lunas Proyectil
-	// TruenoDelEcoProyectil.DisplayName: Trueno Del Eco Proyectil
-	// VelaDelAlbaProyectil.DisplayName: Vela Del Alba Proyectil
-	// VeredictoDelAlbaProyectil.DisplayName: Veredicto Del Alba Proyectil
 }
 
 Registro: {

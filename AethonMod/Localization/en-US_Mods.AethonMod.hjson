@@ -4493,17 +4493,16 @@ Buffs: {
 Projectiles: {
 	// v6.224 — THE NEW WEAPON SET'S PROJECTILES: in-game names for the death
 	// messages (es-ES had them for the old set; the new one was born without).
-	VeredictoDelAlbaProyectil.DisplayName: Dawn Verdict
-	TruenoDelEcoProyectil.DisplayName: Echo Thunder
-	ColumnaDelCieloProyectil.DisplayName: Pillar of the Sky
-	OjosDelEspejoProyectil.DisplayName: Eyes of the Mirror
-	VelaDelAlbaProyectil.DisplayName: Candle of Dawn
-	CuernoDeLaMareaProyectil.DisplayName: Horn of the Tide
-	RelojDeLasDosLunasProyectil.DisplayName: Clock of the Two Moons
-	AbanicoDePlumasProyectil.DisplayName: Fan of Feathers
-	PrismaDeLosSieteAngulosProyectil.DisplayName: Prism of the Seven Angles
-	ArpaDeEstrellasProyectil.DisplayName: Star of the Harp
-	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
+	VeredictoDelAlbaProyectil.DisplayName: Veredicto Del Alba Proyectil
+	TruenoDelEcoProyectil.DisplayName: Trueno Del Eco Proyectil
+	ColumnaDelCieloProyectil.DisplayName: Columna Del Cielo Proyectil
+	OjosDelEspejoProyectil.DisplayName: Ojos Del Espejo Proyectil
+	VelaDelAlbaProyectil.DisplayName: Vela Del Alba Proyectil
+	CuernoDeLaMareaProyectil.DisplayName: Cuerno De La Marea Proyectil
+	RelojDeLasDosLunasProyectil.DisplayName: Reloj De Las Dos Lunas Proyectil
+	AbanicoDePlumasProyectil.DisplayName: Abanico De Plumas Proyectil
+	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma De Los Siete Angulos Proyectil
+	ArpaDeEstrellasProyectil.DisplayName: Arpa De Estrellas Proyectil
 	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole
@@ -4711,16 +4710,6 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Blooming Flower
 	PetaloCortanteProyectil.DisplayName: Cutting Petal
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
-	AbanicoDePlumasProyectil.DisplayName: Abanico De Plumas Proyectil
-	ArpaDeEstrellasProyectil.DisplayName: Arpa De Estrellas Proyectil
-	ColumnaDelCieloProyectil.DisplayName: Columna Del Cielo Proyectil
-	CuernoDeLaMareaProyectil.DisplayName: Cuerno De La Marea Proyectil
-	OjosDelEspejoProyectil.DisplayName: Ojos Del Espejo Proyectil
-	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma De Los Siete Angulos Proyectil
-	RelojDeLasDosLunasProyectil.DisplayName: Reloj De Las Dos Lunas Proyectil
-	TruenoDelEcoProyectil.DisplayName: Trueno Del Eco Proyectil
-	VelaDelAlbaProyectil.DisplayName: Vela Del Alba Proyectil
-	VeredictoDelAlbaProyectil.DisplayName: Veredicto Del Alba Proyectil
 }
 
 Registro: {

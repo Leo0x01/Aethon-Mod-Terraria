@@ -563,15 +563,15 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void AI()
         {
-            // v6.224 — LA S ALREDEDOR DEL RUMBO DE NACIMIENTO (no del rumbo
-            // cambiado): el rumbo de la mano se guarda UNA vez en ai[1] al
-            // nacer, y la pluma marea alrededor de ÉL (la versión anterior
-            // integraba sobre su propio rumbo ya virado: la S se abría en
-            // abanico en vez de ondular en línea).
+            // v6.224 — LA S DE VERDAD: el rumbo de la mano se guarda UNA vez en
+            // ai[1] al nacer, y la pluma marea alrededor de ÉL con la AMPLITUD
+            // COMPLETA (±0,55 rad: el desvío real es ±32 px — la versión
+            // anterior multiplicaba la amplitud por 0,09: un micro-temblor de
+            // ±3 px que no cruzaba ninguna fila «de lado a lado»).
             if (Projectile.ai[1] == 0f) Projectile.ai[1] = Projectile.velocity.ToRotation() + 0.0001f;
             float fase = Projectile.ai[0]++ * (MathF.PI / 13f);
             float rapidez = MathF.Max(Corre, Projectile.velocity.Length());
-            Projectile.velocity = (Projectile.ai[1] + MathF.Cos(fase) * Amplitud * 0.09f).ToRotationVector2() * rapidez;
+            Projectile.velocity = (Projectile.ai[1] + MathF.Cos(fase) * Amplitud).ToRotationVector2() * rapidez;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Iluminar(0.5f);
             if (!Main.dedServ && Main.rand.NextBool(5))
