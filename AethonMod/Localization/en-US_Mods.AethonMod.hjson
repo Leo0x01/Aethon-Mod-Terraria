@@ -18,6 +18,7 @@ Items: {
 			Hits it every lap and seeks the next one when it dies
 			'''
 	}
+
 	TruenoDelEco: {
 		DisplayName: Echo Thunder
 		Tooltip:
@@ -26,6 +27,7 @@ Items: {
 			Every enemy struck hears the thunder again: half damage, twelve ticks later
 			'''
 	}
+
 	ColumnaDelCielo: {
 		DisplayName: Pillar of the Sky
 		Tooltip:
@@ -34,6 +36,7 @@ Items: {
 			Each one bursts when it reaches the ground
 			'''
 	}
+
 	OjosDelEspejo: {
 		DisplayName: Eyes of the Mirror
 		Tooltip:
@@ -42,6 +45,7 @@ Items: {
 			Four rebirths: its reflection forgives nothing
 			'''
 	}
+
 	VelaDelAlba: {
 		DisplayName: Candle of Dawn
 		Tooltip:
@@ -50,6 +54,7 @@ Items: {
 			Turns tighter and tighter until it finds it
 			'''
 	}
+
 	CuernoDeLaMarea: {
 		DisplayName: Horn of the Tide
 		Tooltip:
@@ -58,6 +63,7 @@ Items: {
 			The control weapon: they go where you want
 			'''
 	}
+
 	RelojDeLasDosLunas: {
 		DisplayName: Clock of the Two Moons
 		Tooltip:
@@ -66,6 +72,7 @@ Items: {
 			Sweeps the ground from side to side, again and again
 			'''
 	}
+
 	AbanicoDePlumas: {
 		DisplayName: Fan of Feathers
 		Tooltip:
@@ -74,6 +81,7 @@ Items: {
 			Cuts through enemy rows from side to side
 			'''
 	}
+
 	PrismaDeLosSieteAngulos: {
 		DisplayName: Prism of the Seven Angles
 		Tooltip:
@@ -82,6 +90,7 @@ Items: {
 			Everything entering its light takes the angle, again and again
 			'''
 	}
+
 	ArpaDeEstrellas: {
 		DisplayName: Harp of Stars
 		Tooltip:
@@ -90,6 +99,7 @@ Items: {
 			Seven bounces, each one a higher pitch
 			'''
 	}
+
 	MetronomoTardio: {
 		DisplayName: Tardy Metronome
 		Tooltip:
@@ -100,6 +110,7 @@ Items: {
 			When the faces close, the cube flares and bursts
 			'''
 	}
+
 	// v6.224 — THE NEW SET (old block removed with its weapons)
 	CicloEstelarProyectil.DisplayName: Cycle Star
 	EstrellaMuertaProyectil.DisplayName: Dead Star Dart
@@ -111,15 +122,16 @@ Items: {
 	BoaEclipseProyectil.DisplayName: Eclipse Boa
 	MedusaNebularProyectil.DisplayName: Medusa Cloud
 	SinfoniaPrimordialProyectil.DisplayName: Symphony Note
+
 	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
 	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
-
-
-
-
-
-
-
+	
+	
+	
+	
+	
+	
+	
 	BolsaDeLasArmasDeEfectos: {
 		DisplayName: Bag of the Effect Weapons
 		Tooltip:
@@ -4479,6 +4491,18 @@ Buffs: {
 }
 
 Projectiles: {
+	// v6.224 — THE NEW WEAPON SET'S PROJECTILES: in-game names for the death
+	// messages (es-ES had them for the old set; the new one was born without).
+	VeredictoDelAlbaProyectil.DisplayName: Dawn Verdict
+	TruenoDelEcoProyectil.DisplayName: Echo Thunder
+	ColumnaDelCieloProyectil.DisplayName: Pillar of the Sky
+	OjosDelEspejoProyectil.DisplayName: Eyes of the Mirror
+	VelaDelAlbaProyectil.DisplayName: Candle of Dawn
+	CuernoDeLaMareaProyectil.DisplayName: Horn of the Tide
+	RelojDeLasDosLunasProyectil.DisplayName: Clock of the Two Moons
+	AbanicoDePlumasProyectil.DisplayName: Fan of Feathers
+	PrismaDeLosSieteAngulosProyectil.DisplayName: Prism of the Seven Angles
+	ArpaDeEstrellasProyectil.DisplayName: Star of the Harp
 	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
 	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
@@ -4687,6 +4711,16 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Blooming Flower
 	PetaloCortanteProyectil.DisplayName: Cutting Petal
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
+	AbanicoDePlumasProyectil.DisplayName: Abanico De Plumas Proyectil
+	ArpaDeEstrellasProyectil.DisplayName: Arpa De Estrellas Proyectil
+	ColumnaDelCieloProyectil.DisplayName: Columna Del Cielo Proyectil
+	CuernoDeLaMareaProyectil.DisplayName: Cuerno De La Marea Proyectil
+	OjosDelEspejoProyectil.DisplayName: Ojos Del Espejo Proyectil
+	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma De Los Siete Angulos Proyectil
+	RelojDeLasDosLunasProyectil.DisplayName: Reloj De Las Dos Lunas Proyectil
+	TruenoDelEcoProyectil.DisplayName: Trueno Del Eco Proyectil
+	VelaDelAlbaProyectil.DisplayName: Vela Del Alba Proyectil
+	VeredictoDelAlbaProyectil.DisplayName: Veredicto Del Alba Proyectil
 }
 
 Registro: {
@@ -4715,8 +4749,4 @@ Mapa: {
 	Pilar: The Pillar of the Eternal
 }
 
-Dusts: {
-	PolvoRunaDelHaz: {
-		DisplayName: Beam Rune
-	}
-}
+Dusts.PolvoRunaDelHaz.DisplayName: Beam Rune

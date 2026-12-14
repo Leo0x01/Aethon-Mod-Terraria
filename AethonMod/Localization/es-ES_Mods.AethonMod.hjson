@@ -8,39 +8,6 @@
 Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 
 Items: {
-	// v6.222 — INICIO DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en) — bloque generado por tools/gen_textos_v6222.py
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// v6.223 — THE UNIQUE WEAPON OF THE VERSION: the Tardy Metronome, based
-	// on Asuka R. Kreutz's Delayed Tardus Metron from Guilty Gear Strive.
-	// v6.224 — EL SET NUEVO DE ARMAS DE ESTELA (la carta: «las nuevas armas
-	// se ven horribles borralas todas […] y crea un nuevo set de armas,
-	// asegurate de usar texturas diferentes»). Cada arma usa una textura
-	// del proyecto que ninguna clase había usado.
 	// v6.224 — EL SET NUEVO DE ARMAS DE ESTELA: diez armas, cada una con una
 	// textura del proyecto que NINGUNA clase había usado (Weapons/Libreria).
 	VeredictoDelAlba: {
@@ -51,6 +18,7 @@ Items: {
 			La golpea cada vuelta y busca a la siguiente al morir
 			'''
 	}
+
 	TruenoDelEco: {
 		DisplayName: Trueno del Eco
 		Tooltip:
@@ -59,6 +27,7 @@ Items: {
 			Cada enemigo golpeado vuelve a oír el trueno: medio daño, doce ticks después
 			'''
 	}
+
 	ColumnaDelCielo: {
 		DisplayName: Columna del Cielo
 		Tooltip:
@@ -67,6 +36,7 @@ Items: {
 			Cada uno estalla al llegar al suelo
 			'''
 	}
+
 	OjosDelEspejo: {
 		DisplayName: Ojos del Espejo
 		Tooltip:
@@ -75,6 +45,7 @@ Items: {
 			Cuatro renacers: su reflejo no perdona
 			'''
 	}
+
 	VelaDelAlba: {
 		DisplayName: Vela del Alba
 		Tooltip:
@@ -83,6 +54,7 @@ Items: {
 			Vira cada vez más cerrado hasta dar con ella
 			'''
 	}
+
 	CuernoDeLaMarea: {
 		DisplayName: Cuerno de la Marea
 		Tooltip:
@@ -91,6 +63,7 @@ Items: {
 			El arma del control: ellos van donde tú quieres
 			'''
 	}
+
 	RelojDeLasDosLunas: {
 		DisplayName: Reloj de las Dos Lunas
 		Tooltip:
@@ -99,6 +72,7 @@ Items: {
 			Barre el suelo de un lado al otro, una y otra vez
 			'''
 	}
+
 	AbanicoDePlumas: {
 		DisplayName: Abanico de Plumas
 		Tooltip:
@@ -107,6 +81,7 @@ Items: {
 			Atraviesa las filas de enemigos de lado a lado
 			'''
 	}
+
 	PrismaDeLosSieteAngulos: {
 		DisplayName: Prisma de los Siete Ángulos
 		Tooltip:
@@ -115,6 +90,7 @@ Items: {
 			Todo lo que entra en su luz recibe el ángulo, una y otra vez
 			'''
 	}
+
 	ArpaDeEstrellas: {
 		DisplayName: Arpa de Estrellas
 		Tooltip:
@@ -123,6 +99,7 @@ Items: {
 			Siete rebotes y cada uno más agudo
 			'''
 	}
+
 	MetronomoTardio: {
 		DisplayName: Metrónomo Tardío
 		Tooltip:
@@ -134,16 +111,27 @@ Items: {
 			'''
 	}
 
-	// v6.222 — FIN DE LAS ARMAS DE LA LIBRERÍA COMBINADA (en)
+	// v6.224 — THE NEW SET (old block removed with its weapons)
+	// CicloEstelarProyectil.DisplayName: Cycle Star
+	// EstrellaMuertaProyectil.DisplayName: Dead Star Dart
+	// LluviaDeMeteorosProyectil.DisplayName: Meteor Fragment
+	// EclipsePrimordialProyectil.DisplayName: Eclipse Moon
+	// OjoDivinoProyectil.DisplayName: Divine Eye
+	// MareaGravitatoriaProyectil.DisplayName: Tidal Wave
+	// PenduloDeJuicioProyectil.DisplayName: Judgement Sphere
+	// BoaEclipseProyectil.DisplayName: Eclipse Boa
+	// MedusaNebularProyectil.DisplayName: Medusa Cloud
+	// SinfoniaPrimordialProyectil.DisplayName: Symphony Note
+
 	// v6.221 — THE WEAPONS OF THE EFFECTS LIBRARY (the letter: «con lo nuevo crea
 	// nuevas armas, luego ponlas en una bolsa y dasela al jugador») and their bag.
-
-
-
-
-
-
-
+	
+	
+	
+	
+	
+	
+	
 	BolsaDeLasArmasDeEfectos: {
 		DisplayName: Bolsa de las Armas de Efectos
 		Tooltip:
@@ -4487,19 +4475,22 @@ Buffs: {
 }
 
 Projectiles: {
-	// v6.224 — LOS PROYECTILES DEL SET NUEVO (bloque viejo retirado con sus armas)
-	// v6.224 — LOS PROYECTILES DEL SET NUEVO
-	CicloEstelarProyectil.DisplayName: Estrella del Ciclo
-	EstrellaMuertaProyectil.DisplayName: Dardo de la Estrella Muerta
-	LluviaDeMeteorosProyectil.DisplayName: Fragmento de Meteoro
-	EclipsePrimordialProyectil.DisplayName: Luna del Eclipse
-	OjoDivinoProyectil.DisplayName: Ojo Divino
-	MareaGravitatoriaProyectil.DisplayName: Onda Gravitatoria
-	PenduloDeJuicioProyectil.DisplayName: Esfera del Juicio
-	BoaEclipseProyectil.DisplayName: Boa del Eclipse
-	MedusaNebularProyectil.DisplayName: Nube de Medusa
-	SinfoniaPrimordialProyectil.DisplayName: Nota de la Sinfonía
-	PolvoRunaDelHaz.DisplayName: Runa del Haz
+	// v6.224 — LOS PROYECTILES DEL SET NUEVO DE ARMAS DE ESTELA: los nombres
+	// de juego con los que se compone cada mensaje de muerte (la v6.223 los
+	// tenía; el set nuevo nació sin ellos).
+	VeredictoDelAlbaProyectil.DisplayName: Veredicto del Alba
+	TruenoDelEcoProyectil.DisplayName: Trueno del Eco
+	ColumnaDelCieloProyectil.DisplayName: Columna del Cielo
+	OjosDelEspejoProyectil.DisplayName: Ojos del Espejo
+	VelaDelAlbaProyectil.DisplayName: Vela del Alba
+	CuernoDeLaMareaProyectil.DisplayName: Cuerno de la Marea
+	RelojDeLasDosLunasProyectil.DisplayName: Reloj de las Dos Lunas
+	AbanicoDePlumasProyectil.DisplayName: Abanico de Plumas
+	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma de los Siete Ángulos
+	ArpaDeEstrellasProyectil.DisplayName: Estrella del Arpa
+	// v6.222 — INICIO DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA — bloque generado por tools/gen_textos_v6222.py
+	// MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
+	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Agujero Rúnico Puro
 	AuraJuicio2Ancla.DisplayName: Ancla del Aura del Vacío
 	CoronaDePlumasProyectil.DisplayName: Corona de Plumas
@@ -4705,6 +4696,16 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Flor que Florece
 	PetaloCortanteProyectil.DisplayName: Pétalo Cortante
 	FaroDePlasmaProyectil.DisplayName: Faro de Plasma
+	// AbanicoDePlumasProyectil.DisplayName: Abanico De Plumas Proyectil
+	// ArpaDeEstrellasProyectil.DisplayName: Arpa De Estrellas Proyectil
+	// ColumnaDelCieloProyectil.DisplayName: Columna Del Cielo Proyectil
+	// CuernoDeLaMareaProyectil.DisplayName: Cuerno De La Marea Proyectil
+	// OjosDelEspejoProyectil.DisplayName: Ojos Del Espejo Proyectil
+	// PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma De Los Siete Angulos Proyectil
+	// RelojDeLasDosLunasProyectil.DisplayName: Reloj De Las Dos Lunas Proyectil
+	// TruenoDelEcoProyectil.DisplayName: Trueno Del Eco Proyectil
+	// VelaDelAlbaProyectil.DisplayName: Vela Del Alba Proyectil
+	// VeredictoDelAlbaProyectil.DisplayName: Veredicto Del Alba Proyectil
 }
 
 Registro: {
@@ -4733,8 +4734,4 @@ Mapa: {
 	Pilar: El Pilar del Eterno
 }
 
-Dusts: {
-	PolvoRunaDelHaz: {
-		DisplayName: Runa del haz
-	}
-}
+Dusts.PolvoRunaDelHaz.DisplayName: Runa del haz

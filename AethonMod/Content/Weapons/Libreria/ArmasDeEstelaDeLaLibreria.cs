@@ -64,7 +64,9 @@ namespace AethonMod.Content.Weapons.Libreria
             Item.noMelee = true;
             Item.autoReuse = true;
             Item.rare = ItemRarityID.Blue;
-            Item.value = Item.buyPrice(0, 1, 0, 0);
+            // 1 PLATA de verdad: buyPrice(plat, oro, plata, cobre) — la versión
+            // anterior decía (0, 1, 0, 0) = 1 ORO (10 000 de cobre).
+            Item.value = Item.buyPrice(0, 0, 1, 0);
             Item.UseSound = Sonido;
         }
 

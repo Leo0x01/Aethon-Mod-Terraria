@@ -73,6 +73,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         private int _presa = -1;
         private float _angulo;
+        private float _recorrido;
 
         protected override Color Tinte => new Color(255, 214, 96);
 
@@ -98,13 +99,26 @@ namespace AethonMod.Content.Projectiles.Libreria
                 presa = PresaMasCercana(Busca);
                 _presa = presa?.whoAmI ?? -1;
                 _angulo = (Projectile.Center - (presa?.Center ?? Vector2.Zero)).ToRotation();
+                _recorrido = 0f;    // la vuelta cuenta desde la presa NUEVA
             }
             if (presa != null)
             {
                 _angulo += GiroPorTick;
+                _recorrido += GiroPorTick;
                 Vector2 punto = presa.Center + _angulo.ToRotationVector2() * Radio;
                 Projectile.velocity = Vector2.Lerp(Projectile.velocity, punto - Projectile.Center, 0.18f);
                 Projectile.rotation += GiroPorTick * 1.6f;
+                // v6.224 — EL GOLPE DE CADA VUELTA: la órbita (92 px) nunca
+                // cruza la caja del objetivo (26 px de anillo contra 20×44 de
+                // presa: el anillo pasa DE LARGO) — así que el golpe de la
+                // vuelta lo pone el anillo mismo al COMPLETARLA, con la
+                // cadencia de localNPCHitCooldown (16) de por medio.
+                if (_recorrido >= MathHelper.TwoPi)
+                {
+                    _recorrido -= MathHelper.TwoPi;
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                        Golpear(presa, Projectile.damage, Projectile.knockBack, Projectile.Center);
+                }
             }
             else
             {
@@ -238,11 +252,14 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void AI()
         {
-            if (Projectile.ai[0] == 0f)
+            // EL PRIMER TICK: sube al cielo y empieza a caer. La compuerta es
+            // ai[1] (no ai[0]: esa lleva el escalonado i×9 de los tres rayos),
+            // así los TRES rayos se alzan — cada uno 16 px más arriba por tick
+            // de espera, y llegan al suelo escalonados cada 9 ticks.
+            if (Projectile.ai[1] == 0f)
             {
-                // El primer tick: sube al cielo y empieza a caer.
-                Projectile.ai[0] = 1f;
-                Projectile.position.Y -= 900f;
+                Projectile.ai[1] = 1f;
+                Projectile.position.Y -= 900f + Projectile.ai[0] * 16f;
                 Projectile.velocity = new Vector2(0f, 16f);
             }
             Projectile.rotation = Projectile.velocity.ToRotation() + MathF.PI / 2f;
@@ -314,11 +331,21 @@ namespace AethonMod.Content.Projectiles.Libreria
             // ai[1] lleva la cuenta de renacimientos (el renacido hereda la cuenta).
             if (Projectile.ai[1] >= Renacers || Main.netMode == NetmodeID.MultiplayerClient) return;
             Projectile.ai[1] += 1f;
-            Vector2 detras = target.Center - Projectile.velocity.SafeNormalize(Vector2.UnitX) * 150f;
-            Projectile renacido = Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), detras,
-                -Projectile.velocity, Projectile.type, Projectile.damage, Projectile.knockBack, Projectile.owner,
-                1f, Projectile.ai[1], 0f);
-            if (renacido != null) renacido.netUpdate = true;
+            // v6.224 — RENACE DELANTE de quien lo recibió y SIGUE AVANZANDO (la
+            // versión anterior nacía 150 px ATRÁS volando hacia atrás: el reflejo
+            // se escapaba del espejo y no tocaba a nadie). El renacido vuela en
+            // la MISMA dirección que el original, desde el otro lado de la presa:
+            // la cadena recorre la fila. Con penetrate 1 la cadena muere donde
+            // debe (cada ojo hiere una vez más, no infinito).
+            Vector2 delante = target.Center + Projectile.velocity.SafeNormalize(Vector2.UnitX) * 150f;
+            Projectile renacido = Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), delante,
+                Projectile.velocity, Projectile.type, Projectile.damage, Projectile.knockBack, Projectile.owner,
+                0f, Projectile.ai[1], 0f);
+            if (renacido != null)
+            {
+                renacido.penetrate = 1;
+                renacido.netUpdate = true;
+            }
         }
 
         public override bool PreDraw(ref Color lightColor) => DibujarNucleo(0f);
@@ -412,6 +439,11 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void AI()
         {
+            // v6.224 — EL EMPUJÓN VA HACIA DELANTE (la versión anterior sumaba
+            // rumbo a TODO el que caía en la línea del eje — INCLUSO detrás de
+            // la onda, y el de atrás salía disparado hacia delante pasando por
+            // el frente). Ahora solo empuja a quien está DELANTE de la boca de
+            // la onda (proyección al eje entre −24 y 140 px) y a su ancho.
             Projectile.rotation = Projectile.velocity.ToRotation();
             Iluminar(0.4f);
             if (Main.netMode == NetmodeID.MultiplayerClient || !(Projectile.velocity.LengthSquared() > 1f)) return;
@@ -422,8 +454,10 @@ namespace AethonMod.Content.Projectiles.Libreria
                 if (n != null && n.active && VFXCore.EsObjetivo(n))
                 {
                     Vector2 alNpc = n.Center - Projectile.Center;
+                    float alEje = Vector2.Dot(alNpc, rumbo);
+                    float alCostado = MathF.Abs(alNpc.X * -rumbo.Y + alNpc.Y * rumbo.X);
                     // La distancia al eje de la onda (el producto cruzado): si no pasa del ancho, empuja.
-                    if (!(MathF.Abs(alNpc.X * -rumbo.Y + alNpc.Y * rumbo.X) > AnchoDelFrente))
+                    if (alEje >= -24f && alEje <= 140f && !(alCostado > AnchoDelFrente))
                         n.velocity += rumbo * 0.35f;
                 }
             }
@@ -479,12 +513,17 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (Projectile.ai[0] == 0f)
             {
                 Projectile.ai[0] = 1f;
+                // v6.224 — LA PESA CUELGA DE VERDAD: el ancla es 130 px ENCIMA
+                // del punto donde nace la pesa (la versión anterior la ponía
+                // debajo: la pesa «flotaba» sobre el punto de disparo en vez de
+                // colgar). La pesa vive SIEMPRE debajo del ancla y oscila alrededor.
                 _ancla = Projectile.Center - new Vector2(0f, Hilo);
             }
-            float angulo = MathF.Sin(Projectile.timeLeft * (MathF.PI / 32f)) * Amplitud;
+            float fase = Projectile.timeLeft * (MathF.PI / 32f);
+            float angulo = MathHelper.PiOver2 + MathF.Sin(fase) * Amplitud;
             Vector2 punto = _ancla + angulo.ToRotationVector2() * Hilo;
             Projectile.velocity = punto - Projectile.Center;
-            Projectile.rotation = angulo;
+            Projectile.rotation = angulo - MathHelper.PiOver2;
             Iluminar(0.5f);
         }
 
@@ -524,9 +563,15 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void AI()
         {
+            // v6.224 — LA S ALREDEDOR DEL RUMBO DE NACIMIENTO (no del rumbo
+            // cambiado): el rumbo de la mano se guarda UNA vez en ai[1] al
+            // nacer, y la pluma marea alrededor de ÉL (la versión anterior
+            // integraba sobre su propio rumbo ya virado: la S se abría en
+            // abanico en vez de ondular en línea).
+            if (Projectile.ai[1] == 0f) Projectile.ai[1] = Projectile.velocity.ToRotation() + 0.0001f;
             float fase = Projectile.ai[0]++ * (MathF.PI / 13f);
             float rapidez = MathF.Max(Corre, Projectile.velocity.Length());
-            Projectile.velocity = (Projectile.velocity.ToRotation() + MathF.Cos(fase) * Amplitud * 0.09f).ToRotationVector2() * rapidez;
+            Projectile.velocity = (Projectile.ai[1] + MathF.Cos(fase) * Amplitud * 0.09f).ToRotationVector2() * rapidez;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Iluminar(0.5f);
             if (!Main.dedServ && Main.rand.NextBool(5))
@@ -577,7 +622,15 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.timeLeft = Vida;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
+            // v6.224 — SOLO EL ÁNGULO: sin inmunidad local y con la caja de
+            // colisión APAGADA, la nube hiere solo con su ritmo de 20 ticks
+            // (la versión anterior dejaba la caja vanilla 40×40 viva y el
+            // muñeco recibía TAMBIÉN el choque de cada 10 ticks del juego).
+            Projectile.usesLocalNPCImmunity = false;
+            Projectile.localNPCHitCooldown = 0;
         }
+
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox) => false;
 
         public override void AI()
         {

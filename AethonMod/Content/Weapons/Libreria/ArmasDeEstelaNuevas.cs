@@ -79,13 +79,15 @@ namespace AethonMod.Content.Weapons.Libreria
             Vector2 position, Vector2 velocity, int type, int damage, float knockBack)
         {
             // LA COLUMNA: tres rayos escalonados — el arma apunta al cielo y el
-            // cielo contesta donde estaba el cursor.
+            // cielo contesta donde estaba el cursor. El escalonado vive SOLO en
+            // la ai[0] (i×9: el rayo se alza 16 px más por tick de espera y
+            // llega 9 ticks después); recortar timeLeft aquí mataba al rayo
+            // que aún volaba (llegaba «muerto» y sin estallar).
             for (int i = 0; i < 3; i++)
             {
                 Projectile p = Projectile.NewProjectileDirect(source,
                     Main.MouseWorld + new Vector2(Main.rand.Next(-40, 41), 0f),
                     velocity, type, damage, knockBack, player.whoAmI, i * 9f);
-                p.timeLeft -= i * 9;
                 p.netUpdate = true;
             }
             return false;
