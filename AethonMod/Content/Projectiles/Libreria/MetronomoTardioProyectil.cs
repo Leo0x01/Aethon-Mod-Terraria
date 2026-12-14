@@ -78,6 +78,12 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         private int _golpes;
         private int _presa = -1;
+        /// <summary>v6.224 — LA EDAD TOTAL en un campo de la instancia: la
+        /// versión anterior la llevaba en ai[3], una ranura que este tML NO
+        /// TIENE (Projectile.ai solo trae 3) — la AI reventaba con
+        /// IndexOutOfRange en su primer tick y la esfera moría al nacer sin
+        /// golpear, cerrar ni estallar jamás.</summary>
+        private float _edad;
         private readonly Dictionary<int, int> _enfriamiento = new Dictionary<int, int>();
 
         private static EscenaDelCuboTardio _escena;
@@ -121,7 +127,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public override void AI()
         {
             float reloj = ++Projectile.ai[1];
-            Projectile.ai[3] += 1f;                  // LA EDAD: total de ticks, para la deriva del paralaje
+            _edad += 1f;                       // LA EDAD: total de ticks, para la deriva del paralaje (campo propio: ai[3] no existe en este tML)
 
             if (Projectile.ai[0] == 3f)              // FASE 3 — LA ONDA DEL ESTALLIDO: se apaga y muere
             {
@@ -182,7 +188,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>La postura del cubo este fotograma, según la fase y el reloj (la llena la geometría).</summary>
         public PosturaDelCuboTardio PosturaActual()
         {
-            return GeometriaDelCuboTardio.Postura(Projectile.ai[0], Projectile.ai[1], Projectile.ai[3], Projectile.ai[2], Projectile.Center);
+            return GeometriaDelCuboTardio.Postura(Projectile.ai[0], Projectile.ai[1], _edad, Projectile.ai[2], Projectile.Center);
         }
 
         private NPC PresaViva()
