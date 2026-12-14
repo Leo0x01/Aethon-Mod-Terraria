@@ -10,96 +10,36 @@ Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 Items: {
 	// v6.224 — EL SET NUEVO DE ARMAS DE ESTELA: diez armas, cada una con una
 	// textura del proyecto que NINGUNA clase había usado (Weapons/Libreria).
-	VeredictoDelAlba: {
-		DisplayName: Dawn Verdict
-		Tooltip:
-			'''
-			The solar ring that orbits its prey while it lives
-			Hits it every lap and seeks the next one when it dies
-			'''
-	}
-
-	TruenoDelEco: {
-		DisplayName: Echo Thunder
-		Tooltip:
-			'''
-			The heavy dart that flies straight and pierces up to eight bodies
-			Every enemy struck hears the thunder again: half damage, twelve ticks later
-			'''
-	}
-
-	ColumnaDelCielo: {
-		DisplayName: Pillar of the Sky
-		Tooltip:
-			'''
-			Three bolts fall from the sky where you pointed
-			Each one bursts when it reaches the ground
-			'''
-	}
-
-	OjosDelEspejo: {
-		DisplayName: Eyes of the Mirror
-		Tooltip:
-			'''
-			The eye that dies on impact… and is reborn behind whoever took it
-			Four rebirths: its reflection forgives nothing
-			'''
-	}
-
-	VelaDelAlba: {
-		DisplayName: Candle of Dawn
-		Tooltip:
-			'''
-			The flame that chases its prey
-			Turns tighter and tighter until it finds it
-			'''
-	}
-
-	CuernoDeLaMarea: {
-		DisplayName: Horn of the Tide
-		Tooltip:
-			'''
-			The slow wave that shoves enemies aside
-			The control weapon: they go where you want
-			'''
-	}
-
-	RelojDeLasDosLunas: {
-		DisplayName: Clock of the Two Moons
-		Tooltip:
-			'''
-			The weight that hangs and swings in a wide arc
-			Sweeps the ground from side to side, again and again
-			'''
-	}
-
-	AbanicoDePlumas: {
-		DisplayName: Fan of Feathers
-		Tooltip:
-			'''
-			The feather that sways in an S as it advances
-			Cuts through enemy rows from side to side
-			'''
-	}
-
-	PrismaDeLosSieteAngulos: {
-		DisplayName: Prism of the Seven Angles
-		Tooltip:
-			'''
-			The slow cloud that floats where you drop it
-			Everything entering its light takes the angle, again and again
-			'''
-	}
-
-	ArpaDeEstrellas: {
-		DisplayName: Harp of Stars
-		Tooltip:
-			'''
-			The note that bounces off walls like a living score
-			Seven bounces, each one a higher pitch
-			'''
-	}
-
+	// v6.225 — retirada VeredictoDelAlba (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada TruenoDelEco (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada ColumnaDelCielo (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada OjosDelEspejo (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada VelaDelAlba (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada CuernoDeLaMarea (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada RelojDeLasDosLunas (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada AbanicoDePlumas (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada PrismaDeLosSieteAngulos (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada ArpaDeEstrellas (la carta: «puedes borrar las nuevas armas»)
+	
+	
 	MetronomoTardio: {
 		DisplayName: Tardy Metronome
 		Tooltip:
@@ -4495,16 +4435,6 @@ Projectiles: {
 	// messages. The en-US of this mod is NOT a translation: it is the same
 	// Spanish traveling in the fallback suitcase (see the file header) — the
 	// projectile names follow that house rule.
-	VeredictoDelAlbaProyectil.DisplayName: Veredicto del Alba
-	TruenoDelEcoProyectil.DisplayName: Trueno del Eco
-	ColumnaDelCieloProyectil.DisplayName: Columna del Cielo
-	OjosDelEspejoProyectil.DisplayName: Ojos del Espejo
-	VelaDelAlbaProyectil.DisplayName: Vela del Alba
-	CuernoDeLaMareaProyectil.DisplayName: Cuerno de la Marea
-	RelojDeLasDosLunasProyectil.DisplayName: Reloj de las Dos Lunas
-	AbanicoDePlumasProyectil.DisplayName: Abanico de Plumas
-	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma de los Siete Ángulos
-	ArpaDeEstrellasProyectil.DisplayName: Estrella del Arpa
 	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole

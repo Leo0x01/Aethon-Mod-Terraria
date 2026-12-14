@@ -198,43 +198,10 @@ namespace AethonMod.Content.VFX
             Registrar("PalabraCortadaProyectil", who => Efectos.Recetas.EstelaDeTinta(new Color(126, 62, 200), 20f));
             Registrar("DivisionCuanticaProyectil", who => Efectos.Recetas.EstelaDeHumo(new Color(150, 110, 255), 30f));
 
-            // v6.224 — EL SET NUEVO DE ARMAS DE ESTELA (la carta: «borralas
-            // todas […] y crea un nuevo set de armas, asegurate de usar
-            // texturas diferentes siempre usas las mismas»): las veintisiete
-            // armas viejas de la librería se retiraron con sus estelas. Las
-            // DIEZ nuevas (texturas del proyecto que nadie usaba) llevan cada
-            // una su receta y SU color:
-            //   el anillo que orbita           — degradada dorada
-            //   el dardo del eco               — brillo delgada, azul
-            //   el rayo que cae del cielo      — brillo blanca, ancha
-            //   el ojo que renace              — tinta violácea
-            //   la llama que persigue          — fuego ámbar
-            //   la onda que empuja             — barrida celeste
-            //   la pesa que oscila             — brillo lavanda
-            //   la pluma que marea             — humo lila
-            //   la nube de los siete ángulos   — chispas violetas
-            //   la nota que rebota             — rayo dorado
-            Registrar("VeredictoDelAlbaProyectil", who => Efectos.Recetas.EstelaDegradada(
-                new Color(255, 214, 96), new Color(255, 250, 220), 14f));
-            Registrar("TruenoDelEcoProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(
-                new Color(150, 190, 255), 10f));
-            Registrar("ColumnaDelCieloProyectil", who => Efectos.Recetas.EstelaDeBrillo(
-                new Color(235, 240, 255), 26f));
-            Registrar("OjosDelEspejoProyectil", who => Efectos.Recetas.EstelaDeTinta(
-                new Color(220, 200, 255), 22f));
-            Registrar("VelaDelAlbaProyectil", who => Efectos.Recetas.EstelaDeFuego(
-                new Color(255, 226, 150), 16f));
-            Registrar("CuernoDeLaMareaProyectil", who => Efectos.Recetas.EstelaBarrida(
-                new Color(96, 200, 255), 56f));
-            Registrar("RelojDeLasDosLunasProyectil", who => Efectos.Recetas.EstelaDeBrillo(
-                new Color(230, 200, 255), 18f));
-            Registrar("AbanicoDePlumasProyectil", who => Efectos.Recetas.EstelaDeHumo(
-                new Color(210, 170, 255), 28f));
-            Registrar("PrismaDeLosSieteAngulosProyectil", who => Efectos.Recetas.EstelaDeChispas(
-                new Color(190, 160, 255), 12f));
-            Registrar("ArpaDeEstrellasProyectil", who => Efectos.Recetas.EstelaDeRayo(
-                new Color(255, 226, 170), 12f));
-
+            // v6.225 — las diez armas de estela de la v6.224 se retiraron
+            // (la carta: «puedes borrar las nuevas armas todas se ven
+            // horrible»): sus recetas también. El Metrónomo y la Flor se
+            // quedan.
             // v6.223 — el arma única: la esfera solar del Metrónomo Tardío
             // deja una estela degradada ámbar→blanca (el rastro del sol que
             // viaja dentro de su cubo de caras espaciales).

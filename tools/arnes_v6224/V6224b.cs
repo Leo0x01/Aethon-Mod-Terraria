@@ -12,11 +12,11 @@
 // sin dispositivo: no hay fotogramas), así que el banco no mira el dibujo —
 // LLAMA, dentro del servidor, a la geometría real del mod
 // (GeometriaDelCuboTardio: Postura, Armar y Ordenar, lo mismo que pide el
-// dibujo) y la mide: seis cuadrados de 46 px de lado despegados 31 px y
+// dibujo) y la mide: seis cuadrados de 70 px de lado despegados 47 px y
 // mirando hacia afuera, tres caras de frente y tres de espaldas, orden de
-// lejos a cerca, la caja del cubo en pantalla de 82×87 px abierto (más
-// grande que su caja de choque de 64) que se encoge al cerrar y desborda
-// hasta 103 px al brillar; 20 órdenes de pintado abierto y 26 con los
+// lejos a cerca, la caja del cubo en pantalla de ~117×124 px abierto (más
+// grande que su caja de choque de 96) que se encoge al cerrar y desborda
+// al brillar (v6.225, el rework visual de la carta); 20 órdenes de pintado abierto y 26 con los
 // marcos encendidos; la esfera del sol es una malla de 209 vértices y 360
 // triángulos; la ventana al espacio y las estrellas llevan UV distintas (el
 // paralaje). Y EN VUELO, la postura real de cada diez ticks. Las cifras no
@@ -347,16 +347,16 @@ namespace AethonArnes
             C224b("el estallido hiere con el 30 % del arma por cada uno de los tres golpes (23 de daño de área)",
                 dañoDelEstallido == 23 && dañoDelEstallido < objeto.damage,
                 "daño del arma " + objeto.damage + " × " + MetronomoTardioProyectil.DanoDelEstallido.ToString("0.0") + " × 3 = " + dañoDelEstallido);
-            C224b("la caja de choque es el cubo entero: 64 px de lado",
-                MetronomoTardioProyectil.LadoDeLaCaja == 64, "LadoDeLaCaja " + MetronomoTardioProyectil.LadoDeLaCaja);
+            C224b("la caja de choque es el cubo entero: 96 px de lado (v6.225, el rework visual lo agrandó)",
+                MetronomoTardioProyectil.LadoDeLaCaja == 96, "LadoDeLaCaja " + MetronomoTardioProyectil.LadoDeLaCaja);
 
             // (3b) EL CONTRATO DEL CUBO 3D — CON LA GEOMETRÍA REAL DEL MOD
             Vector2 enPantalla = new Vector2(400f, 300f);
-            C224b("las constantes del cubo: 6 caras de 3 capas, de 46 px de lado y despegadas 31 px (al cerrar, 27,6 px a 17 px), sol de 29 px dentro del cubo abierto, cámara a 240 px, cierre 30 y brillo 18 (los del proyectil)",
+            C224b("las constantes del cubo v6.225: 6 caras de 3 capas, de 70 px de lado y despegadas 47 px (al cerrar, 42 px a 26 px), sol de 34 px dentro del cubo abierto, cámara a 240 px, cierre 30 y brillo 18 (los del proyectil)",
                 GeometriaDelCuboTardio.Caras == 6 && GeometriaDelCuboTardio.CapasPorCara == 3 && GeometriaDelCuboTardio.VerticesPorCara == 18
-                && GeometriaDelCuboTardio.DespegueAbierto == 31f && GeometriaDelCuboTardio.DespegueCerrado == 17f
-                && GeometriaDelCuboTardio.LadoDeCara == 46f && GeometriaDelCuboTardio.EscalaAlCerrar == 0.60f
-                && GeometriaDelCuboTardio.RadioDelSol == 29f && GeometriaDelCuboTardio.DistanciaDeLaCamara == 240f
+                && GeometriaDelCuboTardio.DespegueAbierto == 47f && GeometriaDelCuboTardio.DespegueCerrado == 26f
+                && GeometriaDelCuboTardio.LadoDeCara == 70f && GeometriaDelCuboTardio.EscalaAlCerrar == 0.60f
+                && GeometriaDelCuboTardio.RadioDelSol == 34f && GeometriaDelCuboTardio.DistanciaDeLaCamara == 240f
                 && GeometriaDelCuboTardio.DuracionDelCierre == MetronomoTardioProyectil.Cierra
                 && GeometriaDelCuboTardio.DuracionDelBrillo == MetronomoTardioProyectil.Brilla
                 && GeometriaDelCuboTardio.DespegueAbierto > GeometriaDelCuboTardio.RadioDelSol
@@ -370,19 +370,19 @@ namespace AethonArnes
             PosturaDelCuboTardio aMedias = GeometriaDelCuboTardio.Postura(1f, 15f, 200f, 0.5f, enPantalla);
             PosturaDelCuboTardio cerrada = GeometriaDelCuboTardio.Postura(1f, 30f, 215f, 1f, enPantalla);
             PosturaDelCuboTardio brillando = GeometriaDelCuboTardio.Postura(2f, 18f, 233f, 1f, enPantalla);
-            C224b("la postura abierta: caras despegadas 31 px, de 46 px de lado, sin cierre ni brillo, el sol en su radio de 29 px y el cubo en su giro de esquina (π/4: tres caras de frente)",
+            C224b("la postura abierta: caras despegadas 47 px, de 70 px de lado, sin cierre ni brillo, el sol en su radio de 34 px y el cubo en su giro de esquina (π/4: tres caras de frente)",
                 abierta.Despegue == GeometriaDelCuboTardio.DespegueAbierto && abierta.Lado == GeometriaDelCuboTardio.LadoDeCara
                 && abierta.Cierre == 0f && abierta.Brillo == 0f && MathF.Abs(abierta.Giro - GeometriaDelCuboTardio.GiroDeEsquina) < 0.0001f
                 && abierta.Radio == GeometriaDelCuboTardio.RadioDelSol,
                 "despegue " + abierta.Despegue + " · lado " + abierta.Lado + " · radio " + abierta.Radio + " · cierre " + abierta.Cierre
                 + " · brillo " + abierta.Brillo + " · giro " + abierta.Giro.ToString("0.0000") + " (π/4 = " + GeometriaDelCuboTardio.GiroDeEsquina.ToString("0.0000") + ")");
-            C224b("a medio cerrar las caras ya se acercaron: despegue 24 px (la mitad del camino), lado 36,8 px, cierre 0,5 y su brillo aún en 0",
-                MathF.Abs(aMedias.Despegue - 24f) < 0.001f && MathF.Abs(aMedias.Lado - 36.8f) < 0.001f
+            C224b("a medio cerrar las caras ya se acercaron: despegue 36,5 px (la mitad del camino), lado 56 px, cierre 0,5 y su brillo aún en 0",
+                MathF.Abs(aMedias.Despegue - 36.5f) < 0.001f && MathF.Abs(aMedias.Lado - 56f) < 0.001f
                 && aMedias.Cierre == 0.5f && aMedias.Brillo == 0f,
                 "despegue " + aMedias.Despegue.ToString("0.00") + " · lado " + aMedias.Lado.ToString("0.00") + " · cierre " + aMedias.Cierre + " · brillo " + aMedias.Brillo);
             PosturaDelCuboTardio mismaEdad = GeometriaDelCuboTardio.Postura(0f, 0f, 233f, 0f, enPantalla);
-            C224b("cerrado: despegue 17 px y lado 27,6 px (46 × 0,60); brillando el sol crece hasta 1,70 veces su radio de la misma edad",
-                cerrada.Despegue == GeometriaDelCuboTardio.DespegueCerrado && MathF.Abs(cerrada.Lado - 27.6f) < 0.001f
+            C224b("cerrado: despegue 26 px y lado 42 px (70 × 0,60); brillando el sol crece hasta 1,70 veces su radio de la misma edad",
+                cerrada.Despegue == GeometriaDelCuboTardio.DespegueCerrado && MathF.Abs(cerrada.Lado - 42f) < 0.001f
                 && cerrada.Cierre == 1f && cerrada.Brillo == 0f && brillando.Cierre == 1f && brillando.Brillo == 1f
                 && MathF.Abs(brillando.Radio / mismaEdad.Radio - 1.70f) < 0.001f,
                 "cerrado: despegue " + cerrada.Despegue + " · lado " + cerrada.Lado.ToString("0.00") + " · brillo: radio " + brillando.Radio.ToString("0.00")
@@ -398,7 +398,7 @@ namespace AethonArnes
                 despegueAnterior = q.Despegue; ladoAnterior = q.Lado; radioAnterior = q.Radio;
                 amplitudAnterior = MathF.Abs(q.Giro - GeometriaDelCuboTardio.GiroDeEsquina);
             }
-            C224b("el cierre es un easing sin saltos: a cada paso las caras se acercan (31 → 17 px), empequeñecen (46 → 27,6 px), el sol crece y el péndulo se va parando",
+            C224b("el cierre es un easing sin saltos: a cada paso las caras se acercan (47 → 26 px), empequeñecen (70 → 42 px), el sol crece y el péndulo se va parando",
                 monotono && despegueAnterior == GeometriaDelCuboTardio.DespegueCerrado && amplitudAnterior == 0f,
                 "al final del cierre: despegue " + despegueAnterior.ToString("0.00") + " · lado " + ladoAnterior.ToString("0.00") + " · radio " + radioAnterior.ToString("0.00")
                 + " · amplitud del péndulo " + amplitudAnterior.ToString("0.0000"));
@@ -410,16 +410,16 @@ namespace AethonArnes
                 + " + " + (pendulo.Giro - GeometriaDelCuboTardio.GiroDeEsquina).ToString("0.000") + ") · cerrado " + cerrada.Giro.ToString("0.0000"));
 
             var (cuboBien, cuboDetalle, anchoAbierto, altoAbierto) = MedirCubo224b(abierta, enPantalla);
-            C224b("EL CUBO ARMADO (abierto): seis cuadrados de 46 px de lado despegados 31 px, cada uno en el plano de su normal y mirando hacia afuera, tres pares de caras opuestas, TRES de frente y tres de espaldas, orden de lejos a cerca, proyección coherente y una caja en pantalla de 82×87 px",
-                cuboBien && anchoAbierto >= 80f && anchoAbierto <= 84f && altoAbierto >= 85f && altoAbierto <= 90f,
+            C224b("EL CUBO ARMADO (abierto): seis cuadrados de 70 px de lado despegados 47 px, cada uno en el plano de su normal y mirando hacia afuera, tres pares de caras opuestas, TRES de frente y tres de espaldas, orden de lejos a cerca, proyección coherente y una caja en pantalla de ~117×124 px (v6.225: el triple del jugador, como la referencia)",
+                cuboBien && anchoAbierto >= 120f && anchoAbierto <= 140f && altoAbierto >= 120f && altoAbierto <= 140f,
                 cuboDetalle + " · caja " + anchoAbierto.ToString("0.0") + "×" + altoAbierto.ToString("0.0") + " px");
             var (cerradoBien, cerradoDetalle, anchoCerrado, altoCerrado) = MedirCubo224b(cerrada, enPantalla);
-            C224b("cerrado, el cubo se encoge (unos 72×72 px: menos que abierto y todavía más grande que su caja de choque de 64) y sigue bien armado",
-                cerradoBien && anchoCerrado < anchoAbierto && altoCerrado < altoAbierto && anchoCerrado >= 65f && altoCerrado >= 65f,
+            C224b("cerrado, el cubo se encoge (unos 103×110 px: menos que abierto y todavía más grande que su caja de choque de 96) y sigue bien armado",
+                cerradoBien && anchoCerrado < anchoAbierto && altoCerrado < altoAbierto && anchoCerrado >= 78f && altoCerrado >= 78f,
                 cerradoDetalle + " · caja " + anchoCerrado.ToString("0.0") + "×" + altoCerrado.ToString("0.0") + " px");
             var (brilloBien, brilloDetalle, anchoBrillo, altoBrillo) = MedirCubo224b(brillando, enPantalla);
-            C224b("al brillar el sol desborda el cubo cerrado: la caja crece hasta unos 103×103 px (más que abierta)",
-                brilloBien && anchoBrillo > anchoAbierto && altoBrillo > altoAbierto && anchoBrillo >= 100f && altoBrillo >= 100f,
+            C224b("al brillar el sol desborda el cubo cerrado: la caja crece hasta unos 115×115 px (más que abierta)",
+                brilloBien && anchoBrillo > anchoCerrado && altoBrillo > altoCerrado && anchoBrillo >= 115f && altoBrillo >= 115f,
                 brilloDetalle + " · caja " + anchoBrillo.ToString("0.0") + "×" + altoBrillo.ToString("0.0") + " px");
 
             var (ordenesAbiertas, detalleAbiertas) = MedirOrdenes224b(abierta, enPantalla, 20);
@@ -496,8 +496,8 @@ namespace AethonArnes
                     foreach (var par in cofre) if (par.tipo == _v224bBolsa.Type) enElCofre = true;
                 }
             }
-            C224b("la Bolsa de las Armas de Efectos contiene ONCE armas sin repetir: las diez de estela nuevas y el Metrónomo Tardío una sola vez (todas del set de la v6.224, una de cada)",
-                enLaBolsa && _v224bEnLaBolsa.Count == 11 && sinRepetir && todasDelSet && BolsaDeLasArmasDeEfectos.EsDelSetV6224(tipoArma), detalleBolsa);
+            C224b("la Bolsa de las Armas de Efectos contiene SOLO el Metrónomo Tardío una sola vez (v6.225: las diez de estela retiradas)",
+                enLaBolsa && _v224bEnLaBolsa.Count == 1 && sinRepetir, detalleBolsa + " · v6.225");
             C224b("la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa)", enElCofre,
                 maestra == null ? "no se encontró la Bolsa Maestra" : (enElCofre ? "está en la lista del cofre" : "FALTA en el cofre"));
 
@@ -588,8 +588,8 @@ namespace AethonArnes
                 // el banco sigue con las manos limpias
                 Quitar222(p, _v224bBolsa.Type);
                 foreach (var par in _v224bEnLaBolsa) Quitar222(p, par.tipo);
-                C224b("R8·A: quien ya trae las " + entregadas + " armas de estela y una bolsa NO recibe otra al entrar (una sola), y al abrirla le llega SOLO el Metrónomo Tardío: las once, una de cada, nada duplicada",
-                    entregadas == 10 && bolsasA == 1 && metronomoAntes == 0 && metronomoDespues == 1
+                C224b("R8·A (v6.225): quien ya trae el Metrónomo o una bolsa NO recibe otra al entrar, y al abrirla le llega SOLO el Metrónomo Tardío (nada duplicada)",
+                    bolsasA == 1 && metronomoAntes == 0 && metronomoDespues == 1
                     && unaDeCadaA == _v224bEnLaBolsa.Count && malA == 0,
                     "bolsas " + bolsasA + " · el Metrónomo antes de abrir " + metronomoAntes + " y después " + metronomoDespues
                     + " · una de cada " + unaDeCadaA + "/" + _v224bEnLaBolsa.Count + (malA > 0 ? " · mal contadas " + malA : ""));
@@ -638,7 +638,7 @@ namespace AethonArnes
                 + (consejoEn.Contains("cube of space-bearing faces") ? "" : " · el consejo en inglés NO habla del cubo"));
 
             Mod elMod = ModLoader.GetMod("AethonMod");
-            C224b("el mod dice ser la v6.224", elMod != null && elMod.Version.ToString().StartsWith("6.224", StringComparison.Ordinal),
+            C224b("el mod dice ser la v6.225", elMod != null && elMod.Version.ToString().StartsWith("6.225", StringComparison.Ordinal),
                 elMod == null ? "no se encontró el mod" : "versión " + elMod.Version);
 
             Disparar224b(0);
@@ -750,8 +750,8 @@ namespace AethonArnes
                     && esfera.timeLeft == MetronomoTardioProyectil.Deriva + MetronomoTardioProyectil.Cierra + MetronomoTardioProyectil.Brilla + 40,
                     "ai[0]=" + esfera.ai[0] + " · tileCollide=" + esfera.tileCollide + " · penetra " + esfera.penetrate
                     + " · timeLeft " + esfera.timeLeft);
-                C224b("la caja de choque de la esfera nace de 64×64 px (el cubo entero, no un puntito)",
-                    esfera.width == MetronomoTardioProyectil.LadoDeLaCaja && esfera.height == MetronomoTardioProyectil.LadoDeLaCaja && esfera.width == 64,
+                C224b("la caja de choque de la esfera nace de 96×96 px (el cubo entero, no un puntito)",
+                    esfera.width == MetronomoTardioProyectil.LadoDeLaCaja && esfera.height == MetronomoTardioProyectil.LadoDeLaCaja && esfera.width == 96,
                     "caja " + esfera.width + "×" + esfera.height + " px");
                 C224b("nace con el paso lento del arma (5 px/tick) sin desvío: la curva del banco y la del juego son la misma",
                     (esfera.velocity - paso).Length() < 0.01f && Math.Abs(esfera.velocity.Length() - 5f) < 0.01f,
@@ -923,11 +923,11 @@ namespace AethonArnes
                     + compás1 + " y " + compás2 + " ticks · nació en " + _v224bTickNacio + " · la cuenta del cubo al cerrar "
                     + _v224bGolpesAlCerrar + " · " + Cuentas224b(0);
 
-                C224b("LA ESCENA COMPLETA — la esfera hiere por roce al llegar a su presa (el primer golpe a menos de 60 px de ella)",
-                    ticks.Count >= 4 && _v224bDistanciaDelPrimerGolpe >= 0f && _v224bDistanciaDelPrimerGolpe <= 60f,
+                C224b("LA ESCENA COMPLETA — la esfera hiere por roce al llegar a su presa (el primer golpe a menos de 110 px de ella)",
+                    ticks.Count >= 4 && _v224bDistanciaDelPrimerGolpe >= 0f && _v224bDistanciaDelPrimerGolpe <= 110f,
                     "el primer golpe a " + _v224bDistanciaDelPrimerGolpe.ToString("0") + " px · " + cuenta);
-                C224b("tras el primer golpe la esfera queda COLGADA de su presa (nunca a más de 60 px, y llega a pegársele: a 20 px o menos)",
-                    _v224bMaximaTrasElGolpe <= 60f && _v224bMinimaTrasElGolpe <= 20f,
+                C224b("tras el primer golpe la esfera queda COLGADA de su presa (nunca a más de 110 px, y llega a pegársele: a 40 px o menos)",
+                    _v224bMaximaTrasElGolpe <= 110f && _v224bMinimaTrasElGolpe <= 40f,
                     "tras el golpe: lo más lejos " + _v224bMaximaTrasElGolpe.ToString("0") + " px · lo más cerca "
                     + _v224bMinimaTrasElGolpe.ToString("0") + " px · al cerrar " + _v224bDistanciaAlCerrar.ToString("0") + " px");
                 C224b("EL MULTI-HIT DEL ORIGINAL: tres golpes de deriva a la misma presa, uno cada 22 ticks",

@@ -62,8 +62,10 @@ namespace AethonMod.Content.Projectiles.Libreria
         public const float RitmoDelCompas = 0.055f;
         public const float VaivenDelCompas = 0.016f;
 
-        /// <summary>EL LADO DE LA CAJA: 64 px — el proyectil ya no es un puntito.</summary>
-        public const int LadoDeLaCaja = 64;
+        /// <summary>EL LADO DE LA CAJA: v6.225 — 96 px. El rework visual
+        /// agrandó el cubo (caras de 70 px, sol de 68 de diámetro): la caja
+        /// vieja de 64 lo dejaba pequeño en pantalla.</summary>
+        public const int LadoDeLaCaja = 96;
 
         /// <summary>El compás del cubo (el péndulo de sus paneles y el giro de su sol), abierto aquí para las pruebas de la casa.</summary>
         public const float RitmoDelPendulo = 0.035f;

@@ -10,96 +10,36 @@ Mods.AethonMod.DisplayName: Aethon, el Grimorio Eterno
 Items: {
 	// v6.224 — EL SET NUEVO DE ARMAS DE ESTELA: diez armas, cada una con una
 	// textura del proyecto que NINGUNA clase había usado (Weapons/Libreria).
-	VeredictoDelAlba: {
-		DisplayName: Veredicto del Alba
-		Tooltip:
-			'''
-			El anillo solar que gira alrededor de su presa mientras esta viva
-			La golpea cada vuelta y busca a la siguiente al morir
-			'''
-	}
-
-	TruenoDelEco: {
-		DisplayName: Trueno del Eco
-		Tooltip:
-			'''
-			El dardo pesado que vuela en línea recta y atraviesa hasta ocho cuerpos
-			Cada enemigo golpeado vuelve a oír el trueno: medio daño, doce ticks después
-			'''
-	}
-
-	ColumnaDelCielo: {
-		DisplayName: Columna del Cielo
-		Tooltip:
-			'''
-			Tres rayos caen del cielo sobre el punto donde apuntaste
-			Cada uno estalla al llegar al suelo
-			'''
-	}
-
-	OjosDelEspejo: {
-		DisplayName: Ojos del Espejo
-		Tooltip:
-			'''
-			El ojo que se apaga al golpear… y renace detrás del que lo recibió
-			Cuatro renacers: su reflejo no perdona
-			'''
-	}
-
-	VelaDelAlba: {
-		DisplayName: Vela del Alba
-		Tooltip:
-			'''
-			La llama que persigue a su presa con ganas
-			Vira cada vez más cerrado hasta dar con ella
-			'''
-	}
-
-	CuernoDeLaMarea: {
-		DisplayName: Cuerno de la Marea
-		Tooltip:
-			'''
-			La onda lenta que empuja a los enemigos hacia un lado
-			El arma del control: ellos van donde tú quieres
-			'''
-	}
-
-	RelojDeLasDosLunas: {
-		DisplayName: Reloj de las Dos Lunas
-		Tooltip:
-			'''
-			La pesa que cuelga y oscila en arco amplio
-			Barre el suelo de un lado al otro, una y otra vez
-			'''
-	}
-
-	AbanicoDePlumas: {
-		DisplayName: Abanico de Plumas
-		Tooltip:
-			'''
-			La pluma que marea en S mientras avanza
-			Atraviesa las filas de enemigos de lado a lado
-			'''
-	}
-
-	PrismaDeLosSieteAngulos: {
-		DisplayName: Prisma de los Siete Ángulos
-		Tooltip:
-			'''
-			La nube lenta que flota donde la sueltas
-			Todo lo que entra en su luz recibe el ángulo, una y otra vez
-			'''
-	}
-
-	ArpaDeEstrellas: {
-		DisplayName: Arpa de Estrellas
-		Tooltip:
-			'''
-			La nota que rebota en los muros como una partitura viva
-			Siete rebotes y cada uno más agudo
-			'''
-	}
-
+	// v6.225 — retirada VeredictoDelAlba (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada TruenoDelEco (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada ColumnaDelCielo (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada OjosDelEspejo (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada VelaDelAlba (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada CuernoDeLaMarea (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada RelojDeLasDosLunas (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada AbanicoDePlumas (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada PrismaDeLosSieteAngulos (la carta: «puedes borrar las nuevas armas»)
+	
+	
+	// v6.225 — retirada ArpaDeEstrellas (la carta: «puedes borrar las nuevas armas»)
+	
+	
 	MetronomoTardio: {
 		DisplayName: Metrónomo Tardío
 		Tooltip:
@@ -4479,16 +4419,6 @@ Projectiles: {
 	// messages. The en-US of this mod is NOT a translation: it is the same
 	// Spanish traveling in the fallback suitcase (see the file header) — the
 	// projectile names follow that house rule.
-	VeredictoDelAlbaProyectil.DisplayName: Veredicto del Alba
-	TruenoDelEcoProyectil.DisplayName: Trueno del Eco
-	ColumnaDelCieloProyectil.DisplayName: Columna del Cielo
-	OjosDelEspejoProyectil.DisplayName: Ojos del Espejo
-	VelaDelAlbaProyectil.DisplayName: Vela del Alba
-	CuernoDeLaMareaProyectil.DisplayName: Cuerno de la Marea
-	RelojDeLasDosLunasProyectil.DisplayName: Reloj de las Dos Lunas
-	AbanicoDePlumasProyectil.DisplayName: Abanico de Plumas
-	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma de los Siete Ángulos
-	ArpaDeEstrellasProyectil.DisplayName: Estrella del Arpa
 	// MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Agujero Rúnico Puro

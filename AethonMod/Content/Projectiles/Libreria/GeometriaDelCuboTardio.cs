@@ -162,27 +162,30 @@ namespace AethonMod.Content.Projectiles.Libreria
     {
         public const int Caras = 6;
 
-        /// <summary>Lado de cada panel abierto (px de mundo): 46 — el cubo
-        /// entero ronda los 86 px, el doble del jugador (42 px), como la
-        /// imagen de referencia.</summary>
-        public const float LadoDeCara = 46f;
+        /// <summary>Lado de cada panel abierto (px de mundo): 70 — v6.225, el
+        /// rework visual de la carta («no se ve nada, ni el cubo 3d ni el sol
+        /// en el interior ni nada, solo se ve una pequeña bola de luz»): el
+        /// cubo entero ronda los 130 px, el TRIPLE del jugador (42 px), como
+        /// la imagen de referencia (la figura ocupa el 77 % del lienzo).</summary>
+        public const float LadoDeCara = 70f;
 
-        /// <summary>Distancia del centro a cada panel abierto: medio lado (23)
-        /// más 8 de separación — huecos pequeños entre paneles, como el cubo
-        /// «explotado» de la referencia (con 54 quedaban sueltos y no se leía
-        /// como un cubo).</summary>
-        public const float DespegueAbierto = 31f;
+        /// <summary>Distancia del centro a cada panel abierto: medio lado (35)
+        /// más 12 de separación — los huecos del cubo «explotado» de la
+        /// referencia se ven a este tamaño.</summary>
+        public const float DespegueAbierto = 47f;
 
         /// <summary>Distancia del centro a cada panel al cerrar: se pegan al
         /// sol (el sol los tapa con su brillo).</summary>
-        public const float DespegueCerrado = 17f;
+        public const float DespegueCerrado = 26f;
 
         /// <summary>Los paneles encogen al cerrar.</summary>
         public const float EscalaAlCerrar = 0.60f;
 
-        /// <summary>Radio del sol (58 px de diámetro: más grande que la
-        /// ventana de cualquier panel, como en la imagen de referencia).</summary>
-        public const float RadioDelSol = 29f;
+        /// <summary>Radio del sol (68 px de diámetro): v6.225 — el sol mide
+        /// 26 % del ANCHO del cubo en la imagen de referencia (232 px de un
+        /// cubo de 768): ENORME, blanco-amarillo en el centro, naranja en el
+        /// limbo, más grande que la ventana de cualquier panel.</summary>
+        public const float RadioDelSol = 34f;
 
         /// <summary>Distancia de la cámara al centro del cubo (px).</summary>
         public const float DistanciaDeLaCamara = 240f;
@@ -192,10 +195,10 @@ namespace AethonMod.Content.Projectiles.Libreria
         public const float InclinacionDeLaCamara = 0.56f;
 
         /// <summary>Los píxeles lógicos que cubre una textura de espacio.</summary>
-        public const float LadoDelEspacio = 150f;
+        public const float LadoDelEspacio = 230f;
 
         /// <summary>Los píxeles lógicos que cubre una textura de estrellas.</summary>
-        public const float LadoDeLasEstrellas = 96f;
+        public const float LadoDeLasEstrellas = 148f;
 
         /// <summary>El ángulo de reposo del cubo: visto por la esquina, como
         /// en la referencia (dos paneles a los lados y el de arriba en rombo).</summary>
@@ -297,22 +300,27 @@ namespace AethonMod.Content.Projectiles.Libreria
             new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f), new Vector3(0f, 1f, 0f),
         };
 
-        /// <summary>Los tintes de cada panel (giran con él): el de arriba es
-        /// oro fundido, los laterales verde y coral, el resto azules y violeta
-        /// — el arcoíris de la imagen de referencia, sobre un espacio azul.</summary>
+        /// <summary>Los tintes de cada panel (giran con él): v6.225 — los
+        /// medidos en la imagen de referencia. El panel de ARRIBA es ámbar
+        /// dorado (255,191,142 medido), un lateral es VERDE (150,250,109:
+        /// el panel verde de la referencia), el trasero OSCURO (40,30,23:
+        /// el hueco oscuro), los laterales ámbar y coral, el frente ámbar
+        /// claro — sobre un espacio azul-violáceo.</summary>
         public static readonly Color[] Tintes =
         {
-            new Color(255, 214, 128), new Color(150, 236, 150), new Color(96, 116, 190),
-            new Color(255, 138, 96), new Color(255, 176, 104), new Color(150, 124, 196),
+            new Color(255, 214, 128), new Color(150, 236, 150), new Color(64, 48, 38),
+            new Color(255, 150, 96), new Color(255, 176, 104), new Color(255, 222, 150),
         };
 
-        /// <summary>Color del sol en el centro (su normal mira a la cámara).</summary>
-        public static readonly Color SolBlanco = new Color(255, 252, 240);
+        /// <summary>Color del sol en el centro (su normal mira a la cámara):
+        /// v6.225 — BLANCO puro (255,255,244 medido en la referencia: el
+        /// núcleo del sol ocupa casi un tercio del cubo).</summary>
+        public static readonly Color SolBlanco = new Color(255, 255, 248);
 
-        /// <summary>Color del sol en el anillo intermedio.</summary>
-        public static readonly Color SolAmarillo = new Color(255, 222, 96);
+        /// <summary>Color del sol en el anillo intermedio (amarillo claro).</summary>
+        public static readonly Color SolAmarillo = new Color(255, 236, 120);
 
-        /// <summary>Color del sol en el limbo.</summary>
+        /// <summary>Color del sol en el limbo (naranja).</summary>
         public static readonly Color SolNaranja = new Color(255, 150, 50);
 
         private static MallaDelSol _mallaDelSol;
@@ -554,7 +562,16 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>La ventana al espacio: el tinte del panel sobre la
         /// nebulosa; al brillar todo tiende a blanco.</summary>
         public static Color ColorDeVentana(in CaraProyectada cara, float encendido)
-            => Color.Lerp(Disminuir(cara.Tinte, LejosDe(in cara)), Color.White, 0.4f + 0.6f * encendido);
+        {
+            // v6.225 — el panel OSCURO de la referencia: el trasero no se
+            // lava con blanco (0 al no-brillar): su ventana queda casi negra
+            // (la sombra del hueco de la imagen), los frontales brillan.
+            float lava = EsOscuro(in cara) ? 0.10f : 0.4f + 0.6f * encendido;
+            return Color.Lerp(Disminuir(cara.Tinte, EsOscuro(in cara) ? 0.9f : LejosDe(in cara)), Color.White, lava);
+        }
+
+        /// <summary>v6.225 — ¿es el panel trasero (el hueco oscuro de la referencia)?</summary>
+        public static bool EsOscuro(in CaraProyectada cara) => cara.Tinte.R < 100 && cara.Tinte.G < 90;
 
         /// <summary>Las estrellas: blancas; las del panel trasero, a la mitad.</summary>
         public static Color ColorDeEstrellas(in CaraProyectada cara)
@@ -583,11 +600,16 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// naranja en el limbo → amarillo → blanco en el centro.</summary>
         public static Color ColorDelSol(float frente)
         {
+            // v6.225 — EL SOL BLANCO-AMARILLO DE LA REFERENCIA: la curva cúbica
+            // aplastaba el blanco (solo el punto exacto del centro llegaba):
+            // con frente^1,5 y el blanco desde 0,35 el disco es blanco puro al
+            // centro, amarillo en el medio y naranja SOLO en el limbo — como la
+            // imagen (el núcleo claro ocupa casi un tercio del cubo).
             float f = MathF.Max(0f, frente);
-            f = f * f * f;
-            return f < 0.5f
-                ? Mezcla(SolNaranja, SolAmarillo, f * 2f)
-                : Mezcla(SolAmarillo, SolBlanco, (f - 0.5f) * 2f);
+            f = MathF.Pow(f, 1.5f);
+            return f < 0.35f
+                ? Mezcla(SolNaranja, SolAmarillo, f / 0.35f)
+                : Mezcla(SolAmarillo, SolBlanco, (f - 0.35f) / 0.65f);
         }
 
         private static Color Mezcla(Color a, Color b, float t)
