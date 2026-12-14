@@ -1,0 +1,118 @@
+ARNÉS DE AETHON SELLADO — modo armas224 · 89 líneas
+ticks=2948 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0,0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo armas224; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.52s] BANCO TERRENO: fila 243 · pista determinista (97 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] v6.224 · ARMAS224 · AVISO — este sandbox no tiene gráficos (el SpriteBatch de FNA no se crea en servidor): no hay fotogramas; el banco mide la lógica de cada arma en servidor
+[t=0.52s] [v6.224] ARMAS224 · BIEN — el arnés puede resolver el choque de un proyectil amigo en el servidor (la puerta del dueño existe en esta versión del juego) · Projectile.Damage encontrado
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el juego cambia al español (es-ES, el único archivo en español que trae el mod) · cultura activa es-ES
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las diez armas nuevas existen en el contenido del mod (ítem + proyectil) y son sanas: mágicas, disparan SU proyectil, con daño, cadencia y maná · sanas 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — cada arma trae SU compás (daño, uso, retroceso, velocidad y maná distintos: ningún par de armas es el mismo disparo) · compases 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las diez traen los valores de la librería (40×40, estilo de disparo, reutilización automática, azules, 1 plata) · armas 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las diez tienen su receta de 10 madera (la vía de repuesto de la casa) · recetas 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las diez tienen su nombre en español dentro del juego · nombres 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las diez tienen su consejo en español (ninguna clave en crudo) · consejos 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — los diez proyectiles nuevos tienen su nombre de juego en español (ninguna clave en crudo ni nombre técnico de clase) · nombres 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el mensaje de muerte de los diez proyectiles se compone con su nombre de juego · compuestos 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el mod apunta 27 clases de proyectil con estela y ninguna queda sin resolver · registradas 27 · resueltas 27 · sin resolver 0
+[t=0,52s] [v6.224] ARMAS224 · BIEN — los diez proyectiles nuevos nacen con la máscara del catálogo de la librería (la estela que la carta pidió) · con estela 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — los diez PNG de las armas existen en el fuente y son sanos por píxeles (40×40, 21–46 % opaco, cientos de colores) · sanas 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — los diez PNG de los proyectiles existen en el fuente y son sanos por píxeles (tamaño medido, 8–65 % opaco) · sanos 10/10
+[t=0,52s] [v6.224] ARMAS224 · BIEN — ninguna textura del set nuevo repite a otra (veinte PNG, veinte firmas md5 distintas) · distintas 20/20
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las doce láminas de runa del haz existen en el fuente, son 22×26, máscaras de un solo tono y ninguna repite a otra (el pedido: al menos diez tipos) · sanas 12/12 · distintas 12/12
+[t=0,52s] [v6.224] ARMAS224 · BIEN — las 23 armas viejas ya no existen en el contenido del mod (ni sus 22 clases de proyectil) · ninguna vive
+[t=0,52s] [v6.224] ARMAS224 · BIEN — los PNG de las armas viejas siguen en el proyecto (la carta: las texturas se quedan para seguir usándolas) · PNG 23/23
+[t=0,52s] [v6.224] ARMAS224 · BIEN — la bolsa de la v6.224 trae las diez armas nuevas, cada una una sola vez · piezas 11 · las diez 10/10 · ajenas 0
+[t=0,52s] [v6.224] ARMAS224 · BIEN — la Ira del grimorio hiere con el CONO de la casa (0,20 rad de semiángulo, sin detenerse en los muros) y suelta una runa cada 9 ticks · semiángulo 0,20 · se detiene en tiles False · runas 1 · cada 9 ticks
+[t=0,52s] [v6.224] ARMAS224 · BIEN — la Ira del jefe conserva su conducto largo (6000 px, 76 % de alcance) y su semiángulo de 0,28 rad · semiángulo 0,28 · largo 6000 · alcance 0,76
+[t=0,52s] [v6.224] ARMAS224 · BIEN — la Ira del grimorio, la del arma de referencia y la del jefe son el mismo haz (nombre y paleta) · «Ira de un Ser Exterior» · «Ira de un Ser Exterior» · «Ira de un Ser Exterior» · paleta igual sí
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el haz amigo de la librería y el hostil se llaman «Ira de un Ser Exterior» · amigo «Ira de un Ser Exterior» · hostil «Ira de un Ser Exterior»
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el cono de la casa hiere a quien está delante y NO al del lado, al de atrás ni al de la esquina contraria (siete pruebas con la caja de un muñeco de 20×44) · enfrente True · lado False · atrás False · lejano en el eje True · esquina lejana False · fuera del conducto True · pegado True
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el grimorio lanza su Ira con la conducta del grimorio (la del cono) por el haz de la librería · IraSerExteriorCeremonia.cs: Nacer<HazDeEfectosProyectil>(…, new ConductaIraDelGrimorio())
+[t=0,52s] [v6.224] ARMAS224 · BIEN — el haz de la librería suelta las runas del conducto solo mientras está encendido y con runas en su perfil · HazDeEfectosProyectil.cs: if (_encendido && perfil.RunasDelConducto > 0) … SembrarRuna(RellenarTrazo())
+[t=0.52s] [v6.224] ARMAS224 · BIEN — el juego cambia al inglés y las diez armas tienen su nombre y su consejo en inglés (ninguna clave en crudo) · cultura en-US · nombres 10/10 · consejos 10/10
+[t=0.52s] [v6.224] ARMAS224 · BIEN — los diez proyectiles nuevos tienen su nombre de juego en inglés · nombres 10/10
+[t=0,53s] [v6.224] ARMAS224 · escena de «Veredicto del Alba» (arma 1/10) · muñecos 2
+[t=2,87s] [v6.224] ARMAS224 · t=140: la presa del Veredicto muere (el anillo busca a la siguiente)
+[t=5,37s] [v6.224] ARMAS224 · BIEN — el Veredicto del Alba gira alrededor de su presa y la golpea cada vuelta (mientras esta viva) · la presa 1 (gancho 1, vida 1) · marcas 6 · daños 26
+[t=5,37s] [v6.224] ARMAS224 · BIEN — cuando la presa muere, el anillo busca a la siguiente y la golpea (sin tocar a nadie antes de que la presa muera) · la siguiente 1 (gancho 1, vida 1) · marcas 146 · antes de t=140: ningún golpe
+[t=5,87s] [v6.224] ARMAS224 · BIEN — el arma «Veredicto del Alba» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 320
+[t=5,87s] [v6.224] ARMAS224 · BIEN — el arma «Veredicto del Alba» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=5,88s] [v6.224] ARMAS224 · escena de «Trueno del Eco» (arma 2/10) · muñecos 3
+[t=7,55s] [v6.224] ARMAS224 · BIEN — el Trueno del Eco atraviesa a los tres muñecos y su eco vuelve a herir doce ticks después (la mitad del daño) · el primero 2 (gancho 2, vida 2) · el segundo 2 (gancho 2, vida 2) · el tercero 2 (gancho 2, vida 2) · marcas 13,24 / 20,31 / 26,37 · daños 29,15 / 33,15 / 33,15
+[t=8,05s] [v6.224] ARMAS224 · BIEN — el arma «Trueno del Eco» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 130
+[t=8,05s] [v6.224] ARMAS224 · BIEN — el arma «Trueno del Eco» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=8,07s] [v6.224] ARMAS224 · escena de «Columna del Cielo» (arma 3/10) · muñecos 2
+[t=9,73s] [v6.224] ARMAS224 · BIEN — tres rayos caen del cielo sobre el punto donde apuntaste y estallan al llegar al suelo (el lejano no recibe nada) · nacidos 3 · nacidos en el cielo 3/3 · cayeron 3/3 · bajo el cursor 5 (gancho 5, vida 3) · el lejano 0 golpes · marcas 1,55,55,66,75 · daños 23,11,11
+[t=9,98s] [v6.224] ARMAS224 · BIEN — el arma «Columna del Cielo» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 115
+[t=9,98s] [v6.224] ARMAS224 · BIEN — el arma «Columna del Cielo» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=10,00s] [v6.224] ARMAS224 · escena de «Ojos del Espejo» (arma 4/10) · muñecos 4
+[t=12,50s] [v6.224] ARMAS224 · BIEN — el ojo se apaga al golpear y renace detrás del que lo recibió (cuatro renacers: su reflejo no perdona) · golpes por muñeco 1/2/3/3 · renacidos 3 · pistas 10
+[t=17,00s] [v6.224] ARMAS224 · BIEN — el arma «Ojos del Espejo» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 420
+[t=17,00s] [v6.224] ARMAS224 · BIEN — el arma «Ojos del Espejo» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=17,02s] [v6.224] ARMAS224 · escena de «Vela del Alba» (arma 5/10) · muñecos 1
+[t=18,85s] [v6.224] ARMAS224 · BIEN — la llama persigue a su presa con ganas y vira cada vez más cerrado hasta dar con ella · la presa 1 (gancho 1, vida 1) · marcas 37 · daños 21
+[t=20,68s] [v6.224] ARMAS224 · BIEN — el arma «Vela del Alba» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 220
+[t=20,68s] [v6.224] ARMAS224 · BIEN — el arma «Vela del Alba» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=20,70s] [v6.224] ARMAS224 · escena de «Cuerno de la Marea» (arma 6/10) · muñecos 4
+[t=22,53s] [v6.224] ARMAS224 · BIEN — la onda lenta empuja a los enemigos hacia un lado y solo a quien está delante (el arma del control: ellos van donde tú quieres) · empujado 1 1 (gancho 1, vida 1) · empujado 2 1 (gancho 1, vida 1) · el alto 0 (gancho 0, vida 0) · el de atrás 0 (gancho 0, vida 0) · empuje máximo 0,95/0,95 · el alto 0,30 · el de atrás 0,00
+[t=24,20s] [v6.224] ARMAS224 · BIEN — el arma «Cuerno de la Marea» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 210
+[t=24,20s] [v6.224] ARMAS224 · BIEN — el arma «Cuerno de la Marea» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=24,22s] [v6.224] ARMAS224 · escena de «Reloj de las Dos Lunas» (arma 7/10) · muñecos 3
+[t=27,55s] [v6.224] ARMAS224 · BIEN — la pesa cuelga del ancla y oscila en arco amplio (barre de un extremo al otro y cruza el punto bajo, una y otra vez) · la del extremo derecho 7 (gancho 7, vida 7) · la del extremo izquierdo 6 (gancho 6, vida 6) · la del paso bajo 7 (gancho 7, vida 6) · marcas 2,60,72,124,136,188,200 / 27,39,91,103,155,167 / 1,17,49,81,113,145,177 · oscilación de lado a lado
+[t=28,38s] [v6.224] ARMAS224 · BIEN — el arma «Reloj de las Dos Lunas» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 250
+[t=28,38s] [v6.224] ARMAS224 · BIEN — el arma «Reloj de las Dos Lunas» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=28,40s] [v6.224] ARMAS224 · escena de «Abanico de Plumas» (arma 8/10) · muñecos 3
+[t=29,07s] [v6.224] ARMAS224 · BIEN — la pluma marea en S mientras avanza y atraviesa las filas de enemigos de lado a lado (el borde del S no recibe nada) · la del eje 1 (gancho 1, vida 1) · la del eje lejana 1 (gancho 1, vida 1) · la del borde 0 (gancho 0, vida 0) · desvío máximo 32,1 px · marcas 14 / 28
+[t=31,23s] [v6.224] ARMAS224 · BIEN — el arma «Abanico de Plumas» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 170
+[t=31,23s] [v6.224] ARMAS224 · BIEN — el arma «Abanico de Plumas» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=31,25s] [v6.224] ARMAS224 · escena de «Prisma de los Siete Ángulos» (arma 9/10) · muñecos 2
+[t=33,00s] [v6.224] ARMAS224 · BIEN — la nube lenta flota donde la sueltas y todo lo que entra en su luz recibe el ángulo, una y otra vez (el de fuera no recibe nada) · dentro 5 (gancho 5, vida 5) · fuera 0 (gancho 0, vida 0) · marcas 20,40,60,80,100 · daños 20,20,20,20,20 · velocidad de reposo flotando
+[t=36,42s] [v6.224] ARMAS224 · BIEN — el arma «Prisma de los Siete Ángulos» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 310
+[t=36,42s] [v6.224] ARMAS224 · BIEN — el arma «Prisma de los Siete Ángulos» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=36,43s] [v6.224] ARMAS224 · escena de «Arpa de Estrellas» (arma 10/10)
+[t=38,93s] [v6.224] ARMAS224 · t=150: la segunda nota del Arpa, ya con muñeco
+[t=40,60s] [v6.224] ARMAS224 · BIEN — la nota rebota en los muros del suelo de la pista como una partitura viva (cada bote más agudo: el bote invierte la velocidad) · botes 2 en los ticks 3,152 · notas 2 · la primera viva
+[t=40,60s] [v6.224] ARMAS224 · BIEN — la segunda nota golpea al muñeco que la espera (la nota viva y la que la sigue) · la del segundo disparo 1 (gancho 1, vida 1) · marcas 155 · daños 23
+[t=43,43s] [v6.224] ARMAS224 · BIEN — el arma «Arpa de Estrellas» se apaga (ningún proyectil vivo) y vuelve a estar lista para usarse otra vez · vivos 0 · lista True · t 420
+[t=43,43s] [v6.224] ARMAS224 · BIEN — el arma «Arpa de Estrellas» no empuja a su dueño ni deja NaN en la pista · empujado False · NaN 0
+[t=43,45s] [v6.224] ARMAS224 · la Ira nace en la boca del grimorio (whoAmI 0)
+[t=44,45s] [v6.224] ARMAS224 · BIEN — la boca del haz sigue al grimorio (nace 100 px sobre su dueño y lo persigue) · boca (33593,0, 3767,0) · esperada (33592,0, 3767,0) · distancia 1,0 px
+[t=45,62s] [v6.224] ARMAS224 · BIEN — la Ira del grimorio SOLO hiere con su cono: al de enfrente y al lejano del eje, y NO al del lado, al de atrás, al de la esquina ni al de arriba (la pantalla entera no: donde apunta) · enfrente True · pegado True · lado False · atrás False · lejano True · esquina False · arriba False
+[t=46,78s] [v6.224] ARMAS224 · BIEN — la Ira hiere a quien está en su cono (el de enfrente, el pegado y el lejano del eje) y a nadie más · el de enfrente 30 (gancho 30, vida 30) · el pegado a la boca 30 (gancho 30, vida 30) · el lejano en el eje 30 (gancho 30, vida 30) · el del lado 0 (gancho 0, vida 0) · el de atrás 0 (gancho 0, vida 0) · el de la esquina contraria 0 (gancho 0, vida 0) · el de arriba 0 (gancho 0, vida 0)
+[t=47,12s] [v6.224] ARMAS224 · BIEN — el haz suelta las runas del conducto: son las láminas del abecedario (al menos diez tipos distintos), teñidas con el color de la Ira y EN el conducto · siembras 120/120 sin excepción · runas soltadas 0/120 · vivas al medir 0
+[t=49,12s] [v6.224] ARMAS224 · BIEN — la conducta gira el haz con el rumbo que le escriben (el de arriba recibe la Ira tras el giro y el de enfrente deja de recibirirla) · el de arriba 24 (gancho 24, vida 24) · el de enfrente 30 (gancho 30, vida 30) · el lejano en el eje 30 (gancho 30, vida 30) · el de arriba después del giro 24 · el de enfrente después del giro 0
+[t=49,13s] [v6.224] ARMAS224 · BIEN — el servidor sigue siendo un servidor dedicado (las runas se sembraron con la puerta abierta un instante y volvió a cerrarse)
+[t=49,13s] [v6.224] ARMAS224 · BIEN — el registro de la casa solo tiene los avisos de este banco (ningún fallo del mod durante las pruebas) · fallos del registro 0 · avisos del banco 0 · total del registro 0
+[t=49,13s] v6.224 · ARMAS224 · RESUMEN: 67 comprobaciones · BIEN 67 · MAL 0 · resultado: VERDE

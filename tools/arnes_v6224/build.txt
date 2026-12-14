@@ -1,0 +1,3 @@
+author = AethonModTeam
+version = 6.206
+modReferences = AethonMod

@@ -4476,7 +4476,9 @@ Buffs: {
 
 Projectiles: {
 	// v6.224 — THE NEW WEAPON SET'S PROJECTILES: in-game names for the death
-	// messages (es-ES had them for the old set; the new one was born without).
+	// messages. The en-US of this mod is NOT a translation: it is the same
+	// Spanish traveling in the fallback suitcase (see the file header) — the
+	// projectile names follow that house rule.
 	VeredictoDelAlbaProyectil.DisplayName: Veredicto del Alba
 	TruenoDelEcoProyectil.DisplayName: Trueno del Eco
 	ColumnaDelCieloProyectil.DisplayName: Columna del Cielo
