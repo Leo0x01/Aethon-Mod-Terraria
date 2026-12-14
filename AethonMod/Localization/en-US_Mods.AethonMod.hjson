@@ -4492,17 +4492,19 @@ Buffs: {
 
 Projectiles: {
 	// v6.224 — THE NEW WEAPON SET'S PROJECTILES: in-game names for the death
-	// messages (es-ES had them for the old set; the new one was born without).
-	VeredictoDelAlbaProyectil.DisplayName: Veredicto Del Alba Proyectil
-	TruenoDelEcoProyectil.DisplayName: Trueno Del Eco Proyectil
-	ColumnaDelCieloProyectil.DisplayName: Columna Del Cielo Proyectil
-	OjosDelEspejoProyectil.DisplayName: Ojos Del Espejo Proyectil
-	VelaDelAlbaProyectil.DisplayName: Vela Del Alba Proyectil
-	CuernoDeLaMareaProyectil.DisplayName: Cuerno De La Marea Proyectil
-	RelojDeLasDosLunasProyectil.DisplayName: Reloj De Las Dos Lunas Proyectil
-	AbanicoDePlumasProyectil.DisplayName: Abanico De Plumas Proyectil
-	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma De Los Siete Angulos Proyectil
-	ArpaDeEstrellasProyectil.DisplayName: Arpa De Estrellas Proyectil
+	// messages. The en-US of this mod is NOT a translation: it is the same
+	// Spanish traveling in the fallback suitcase (see the file header) — the
+	// projectile names follow that house rule.
+	VeredictoDelAlbaProyectil.DisplayName: Veredicto del Alba
+	TruenoDelEcoProyectil.DisplayName: Trueno del Eco
+	ColumnaDelCieloProyectil.DisplayName: Columna del Cielo
+	OjosDelEspejoProyectil.DisplayName: Ojos del Espejo
+	VelaDelAlbaProyectil.DisplayName: Vela del Alba
+	CuernoDeLaMareaProyectil.DisplayName: Cuerno de la Marea
+	RelojDeLasDosLunasProyectil.DisplayName: Reloj de las Dos Lunas
+	AbanicoDePlumasProyectil.DisplayName: Abanico de Plumas
+	PrismaDeLosSieteAngulosProyectil.DisplayName: Prisma de los Siete Ángulos
+	ArpaDeEstrellasProyectil.DisplayName: Estrella del Arpa
 	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole
