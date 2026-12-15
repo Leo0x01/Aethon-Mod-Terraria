@@ -221,7 +221,7 @@ def cmd_leer():
 
 def cmd_probar():
     frase = buscar_frase() or generar_frase()
-    prueba = 'github_pat_PRUEBA_0123456789_abcdefghijklmnopqrstuvwxyz'
+    prueba = 'pat_de_prueba_AethonAethonAethonAethon'
     armadura = cifrar(prueba, frase)
     ok = descifrar(armadura, frase) == prueba
     mal = False
