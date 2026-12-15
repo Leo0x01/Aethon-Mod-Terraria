@@ -1,0 +1,51 @@
+ARNÉS DE AETHON SELLADO — modo sonda227 · 22 líneas
+ticks=32 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo sonda227; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.52s] BANCO TERRENO: fila 262 · pista determinista (122 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.53s] v6.227 · SONDA227 · BIEN — el dispositivo de software del arnés existe (FNA3D + OpenGL llvmpipe) · listo
+[t=0.53s] texturas de la casa entregadas al servidor: 967 · fallos: 0
+[t=0.53s] v6.227 · SONDA227 · BIEN — las cinco texturas de la malla se cargan en el dispositivo de software · espacio 256×256 · marco 64 · sol 256×128 · brillo 64
+[t=0.53s] v6.227 · SONDA227 · BIEN — la escena ideal de la sonda proyecta la cara 0 DENTRO del lienzo de 384×384 (Vista·Proyección con el reparto por w) · esquinas (139.1,131.6)..(248.6,169.6) px · w=215.7 · caja del cubo 129.2×131.5 · deriva 87.5
+[t=0.53s] v6.227 · SONDA227 · SpriteBatch NO se crea: NullReferenceException: Object reference not set to an instance of an object. ← at Microsoft.Xna.Framework.Graphics.Effect.INTERNAL_parseEffectStruct(IntPtr effectData) in D:\a\tModLoader\tModLoader\FNA\src\Graphics\Effect\Effect.cs:line 891
+[t=0.53s] v6.227 · SONDA227 · BasicEffect NO se crea: NullReferenceException: Object reference not set to an instance of an object. ← at Microsoft.Xna.Framework.Graphics.Effect.INTERNAL_parseEffectStruct(IntPtr effectData) in D:\a\tModLoader\tModLoader\FNA\src\Graphics\Effect\Effect.cs:line 891
+[t=0.53s] v6.227 · SONDA227 · NO MEDIBLE — las tres piezas del dispositivo se crean en el servidor de pruebas (lote de sprites, BasicEffect, lienzo) · lote NO · efecto NO · lienzo sí · el dispositivo del arnés no tiene contexto OpenGL de verdad (FNA3D: «Call FNA3D_PrepareWindowAttributes first!») · ver tools/prueba_efecto_fna.sh
+[t=0.53s] v6.227 · SONDA227 · la línea de la sonda en el dispositivo de software: NO CONCLUYENTE: NullReferenceException: Object reference not set to an instance of an object. · en Microsoft.Xna.Framework.Graphics.Effect.INTERNAL_parseEffectStruct(IntPtr effectData)
+[t=0.53s] v6.227 · SONDA227 · NO MEDIBLE — la sonda real corre y su control de sprites pinta en el lienzo · sin lote de sprites: NO CONCLUYENTE: NullReferenceException: Object reference not set to an instance of an object. · en Microsoft.Xna.Framework.Graphics.Effect.INTERNAL_parseEffectStruct(IntPtr effectData)
+[t=0.53s] v6.227 · SONDA227 · NO MEDIBLE — las caras dejan píxeles en el lienzo por alguna de las dos variantes de dibujo (sueltas o indexadas) · sin lote de sprites: sueltas -1 · indexadas -1 px (mínimo 2000)
+[t=0.53s] v6.227 · SONDA227 · BIEN — el veredicto de la sonda queda aplicado donde la malla lo lee (MallaCiega / CarasIndexadas) · esperado: ciega=False · indexadas=False · leído: ciega=False · indexadas=False
+[t=0.53s] v6.227 · SONDA227 · BIEN — la sonda devuelve el dispositivo como estaba (sus lienzos y su viewport) · lienzos 0→0 · viewport 1280×720
+[t=0.53s] v6.227 · SONDA227 · BIEN — la sonda no dejó ningún FALLO en el registro de la casa · fallos 0→0
+[t=0.53s] v6.227 · SONDA227 · NO MEDIBLE — el lote de sprites del arnés existe (el Effect de FNA compila en el servidor de pruebas) y con él la malla, su telemetría, el forzador y el PreDraw real · sin SpriteBatch: el cubo solo se puede medir en el equipo del jugador (client.log)
+[t=0.53s] v6.227 · SONDA227 · RESUMEN: 6 comprobaciones · BIEN 6 · MAL 0 · NO MEDIBLE 4 · resultado: VERDE EN LO MEDIBLE · GPU NO MEDIBLE EN ESTE SERVIDOR (4 comprobaciones solo posibles en el equipo del jugador)

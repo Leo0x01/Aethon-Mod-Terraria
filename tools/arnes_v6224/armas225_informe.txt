@@ -1,0 +1,46 @@
+ARNÉS DE AETHON SELLADO — modo armas225 · 17 líneas
+ticks=31 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0,0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo armas225; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.52s] BANCO TERRENO: fila 227 · pista determinista (69 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] [v6.225] ARMAS225 · BIEN — las diez armas de estela de la v6.224 YA NO EXISTEN (ni ítem ni proyectil) · ninguna vive
+[t=0.52s] [v6.225] ARMAS225 · BIEN — los PNG de las diez retiradas siguen en el proyecto (la regla de la casa: las texturas se quedan para reutilizarlas) · PNG 10/10
+[t=0.52s] [v6.225] ARMAS225 · BIEN — la bolsa de los efectos trae SOLO el Metrónomo Tardío (el set de diez se retiró de su contenido) · piezas 1 · con el Metrónomo 1
+[t=0.52s] [v6.225] ARMAS225 · BIEN — LlevaElKit/EsDelSet reconoce SOLO al Metrónomo (las diez retiradas ya no cuentan) · el Metrónomo sí
+[t=0.52s] [v6.225] ARMAS225 · BIEN — las estelas registradas de la librería son 17 (las diez de las armas retiradas salieron del registro) · registradas 17 · resueltas 17
+[t=0.52s] [v6.225] ARMAS225 · BIEN — la Ira del grimorio conserva su cono (0,20 rad) y su runa cada 9 ticks (el borrado no la tocó) · semiángulo 0.20 · runas 1 · cada 9
+[t=0.52s] [v6.225] ARMAS225 · BIEN — EL METRÓNOMO SE VE: su proyectil existe, la caja mide 96 px y el sol renderiza a 68 px de diámetro (más que la ventana de cada cara) · caja 96 px · sol 34 px de radio · cara 70 px
+[t=0.52s] [v6.225] ARMAS225 · BIEN — el arma Metrónomo Tardío dispara SU proyectil (la esfera en su cubo) y conserva su compás · daño 26 · uso 22 · dispara la esfera
+[t=0,52s] [v6.225] ARMAS225 · BIEN — el Metrónomo conserva su nombre y su consejo en español (ninguna clave en crudo tras la cirugía) · «Metrónomo Tardío» · consejo sí
+[t=0,52s] v6.225 · ARMAS225 · RESUMEN: 9 comprobaciones · BIEN 9 · MAL 0 · resultado: VERDE

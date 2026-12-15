@@ -21,7 +21,12 @@ MODO=${2:-metronomo224}
 SEGUNDOS=${3:-60}
 ATAQUES=${4:-}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-ARNES=$REPO/tools/arnes_v6224
+# tModLoader nombra el .tmod por la CARPETA que compila: el arnés tiene que
+# vivir en una carpeta llamada «AethonArnes». La copia buena es la del repo
+# (tools/arnes_v6224/) y cada corrida vuelve a crear la carpeta de trabajo a
+# partir de ella, para que nunca haya dos versiones del arnés a la mano.
+bash "$REPO/tools/restaura_arnes_v6227.sh" > /dev/null || { echo "ARNÉS: no se pudo restaurar la carpeta de trabajo"; exit 2; }
+ARNES=${ARNES_CARPETA:-/home/z/my-project/arnes/AethonArnes}
 SALIDA=${ARNES_SALIDA:-/home/z/my-project/arnes/salida}
 MODS=$HOME/.local/share/Terraria/tModLoader/Mods
 WORLDS=$HOME/.local/share/Terraria/tModLoader/Worlds
@@ -99,11 +104,13 @@ echo "  informe: $(ls -l "$INFORME" 2>/dev/null | awk '{print $5" B"}') · $RESU
 echo "  cargó AethonMod $(grep -o "AethonMod v[0-9.]*\|AethonMod [0-9.]*" "$LOG" | head -1)"
 echo "  excepciones ajenas a la sonda en el servidor: $EXCEPCIONES"
 grep -E "FALLO " "$LOG" | cut -c1-150 | sed 's/^/  /'
+# El total del RESUMEN cuenta lo MEDIBLE (BIEN + MAL); las comprobaciones NO
+# MEDIBLE (las de GPU, imposibles en el servidor sin ventana) van aparte.
 VERDE=1
 [ -n "$FIN" ] || VERDE=0
 [ -n "$RESUMEN" ] || VERDE=0
 [ "${MAL:-1}" = "0" ] || VERDE=0
-[ "$(( ${BIEN:-0} + ${SIN_MEDIR:-0} ))" = "${TOTAL:-0}" ] || VERDE=0
+[ "$(( ${BIEN:-0} + ${MAL:-0} ))" = "${TOTAL:-0}" ] || VERDE=0
 echo "$RESUMEN" | grep -q "resultado: VERDE" || VERDE=0
 [ "$EXCEPCIONES" = "0" ] || VERDE=0
 if [ "$VERDE" = 1 ]; then echo "  → ARNÉS EN VERDE"; exit 0; fi
