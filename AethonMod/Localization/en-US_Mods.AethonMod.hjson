@@ -60,6 +60,17 @@ Items: {
 			'''
 	}
 
+	IcosaedroSolar: {
+		DisplayName: Solar Icosahedron
+		Tooltip:
+			'''
+			Fires a runic sun inside an icosahedron of twenty triangular windows
+			Each window mirrors the space with its own parallax, just like its sisters
+			Strikes up to three times as it drifts toward its prey
+			When the windows close, the whole thing flares and bursts
+			'''
+	}
+
 	DodecaedroSolar: {
 		DisplayName: Solar Dodecahedron
 		Tooltip:
@@ -4462,6 +4473,7 @@ Projectiles: {
 	// projectile names follow that house rule.
 	CuboSolarProyectil.DisplayName: Solar Cube Sphere
 	DodecaedroSolarProyectil.DisplayName: Solar Dodecahedron
+	IcosaedroSolarProyectil.DisplayName: Solar Icosahedron
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole
 	AuraJuicio2Ancla.DisplayName: Void Aura Anchor

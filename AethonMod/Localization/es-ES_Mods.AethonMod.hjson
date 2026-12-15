@@ -60,6 +60,17 @@ Items: {
 			'''
 	}
 
+	IcosaedroSolar: {
+		DisplayName: Icosaedro Solar
+		Tooltip:
+			'''
+			Dispara un sol rúnico dentro de un icosaedro de veinte ventanas triangulares
+			Cada ventana muestra el espacio con su propio paralaje, como sus hermanas
+			Golpea hasta tres veces mientras deriva hacia su víctima
+			Al cerrarse las ventanas, el conjunto brilla y estalla
+			'''
+	}
+
 	DodecaedroSolar: {
 		DisplayName: Dodecaedro Solar
 		Tooltip:
@@ -4445,7 +4456,9 @@ Projectiles: {
 	// Spanish traveling in the fallback suitcase (see the file header) — the
 	// projectile names follow that house rule.
 	// CuboSolarProyectil.DisplayName: Solar Cube Sphere
+	CuboSolarProyectil.DisplayName: Cubo Solar
 	DodecaedroSolarProyectil.DisplayName: Dodecaedro Solar
+	IcosaedroSolarProyectil.DisplayName: Icosaedro Solar
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Agujero Rúnico Puro
 	AuraJuicio2Ancla.DisplayName: Ancla del Aura del Vacío

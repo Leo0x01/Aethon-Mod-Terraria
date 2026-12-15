@@ -42,6 +42,8 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<CuboSolar>(), 1));    // la esfera solar en su cubo de caras espaciales
             // ── LA FORMA NUEVA DEL SOL (v6.230): doce ventanas pentagonales ──
             l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol rúnico en su dodecaedro
+            // ── LA TERCERA FIGURA (v6.231): veinte ventanas triangulares ──
+            l.Add((ModContent.ItemType<IcosaedroSolar>(), 1));    // el sol rúnico en su icosaedro
             // ── EL ARMA DE LA IRA (v6.231): la conducta del arma por fin dispara ──
             l.Add((ModContent.ItemType<IraDeUnSerExterior>(), 1)); // el conducto en la mano del portador
             return l;
@@ -76,6 +78,7 @@ namespace AethonMod.Content.Items.Bolsas
             // v6.230 — el Dodecaedro Solar se suma al kit.
             return tipo == ModContent.ItemType<CuboSolar>()
                 || tipo == ModContent.ItemType<DodecaedroSolar>()
+                || tipo == ModContent.ItemType<IcosaedroSolar>()
                 || tipo == ModContent.ItemType<IraDeUnSerExterior>();
         }
     }
