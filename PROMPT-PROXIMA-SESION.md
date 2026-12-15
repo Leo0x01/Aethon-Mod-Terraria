@@ -1,59 +1,34 @@
-# PROMPT PARA LA PRÓXIMA SESIÓN — cubo 3D del Metrónomo Tardío («solo una bolita»)
+# PROMPT PARA LA PRÓXIMA SESIÓN — Aethon, el Grimorio Eterno
 
-Cópialo TAL CUAL como primer mensaje de la nueva sesión.
+Copia este texto tal cual. Antes de empezar, lee `INFORME-CONTINUACION-v6.227.md` y `CHANGES_v6.227.md` del repositorio (https://github.com/Leo0x01/Aethon-Mod-Terraria).
 
----
+## Reglas de la casa (no cambian)
 
-Estoy haciendo un mod de Terraria (tModLoader) llamado **Aethon, el
-Grimorio Eterno**, repo GitHub `Leo0x01/Aethon-Mod-Terraria`. Clona el repo
-y lee PRIMERO el archivo **`INFORME-CONTINUACION-v6.226.md`** de la raíz:
-contiene el diagnóstico completo, las hipótesis descartadas, el plan y el
-mapa de archivos. No repitas lo que ya está hecho.
+- Compilar siempre con 0 errores y 0 avisos (`bash tools/build_v6189.sh`); auditoría de texturas con 0 fallos (`python3 tools/audita_texturas_v6209.py`); paridad de localización (`python3 scripts/paridad_localizacion_v6227.py`).
+- Bancos del arnés en VERDE antes de publicar: `bash tools/arnes_v6227.sh metronomo224 metronomo224 70` (57/57) y `bash tools/arnes_v6227.sh armas225 armas225 70` (9/9). Un cambio pequeño por compilación.
+- Publicar: rama → main solo con todo verde, tag `vX.Y`, Release de GitHub con el `.tmod` (md5 comprobado al volver a bajarlo), copia del `.tmod` en `/home/z/my-project/download/`, informe y prompt actualizados.
+- El token de GitHub entra solo por la variable de entorno `GITHUB_TOKEN` en el comando; nunca se escribe en archivos ni se repite en la respuesta.
+- El sandbox no tiene GPU: nunca afirmar cómo pinta el driver del jugador.
 
-**El problema abierto:** el arma «Metrónomo Tardío» invoca un cubo 3D
-(`RenderizadorDelCuboTardio`): el jugador con **Intel UHD 630 / D3D11**
-ve **solo una bolita de luz** (la esfera solar y sus halos), nunca las 6
-caras del cubo. En su `client.log` con la v6.226: **0 FALLO y 0 aviso** →
-la malla 3D ejecuta sin excepción y la vía 2D corregida (v6.226) nunca se
-usó. Ya descartado: paralaje de la vía 2D (curado en v6.226 y probado por
-software), alfa de las caras, clipping near/far (álgebra verificada:
-z'/w=0.5 constante; el espejo rasteriza el cubo entero con esa misma
-matriz). No hay GPU en el sandbox: **no asumas nada del driver, verifícalo
-por software o pídelo por telemetría al log**.
+## Dónde quedamos (v6.227)
 
-**Haz el plan A y B del informe, en orden:**
+La v6.227 es la versión de diagnóstico del cubo del Metrónomo Tardío: telemetría una vez por sesión (`[AethonMod] telemetria: CuboTardio/telemetria — …`), sonda del cubo al entrar al mundo (`[AethonMod] telemetria: CuboTardio/sonda — …`), caída automática al plano 2D y forzador F9 / `CuboTardioForzarVia2D`. Build final md5 `d722776a4c61d582dc55479ccc158ddf` (0/0), auditoría 0 fallos, metronomo224 57/57, armas225 9/9, banco sonda227 6 BIEN · 0 MAL · 4 NO MEDIBLE (sin GPU en el servidor).
 
-1. **Telemetría (Paso A):** en `DibujarMalla` registra UNA vez por sesión,
-   con `RegistroSistema.Aviso("CuboTardio/telemetria", …)`: nº de órdenes,
-   `Esfera`, vértices, tamaño real de cada textura, `gd.Viewport`, y las 4
-   esquinas de la cara [0] proyectadas a pantalla (`Vector4.Transform` con
-   `Vista·Proyeccion`, dividir por w). Esa línea del client.log decidirá
-   la hipótesis.
-2. **Forzador (Paso B):** añade `CuboTardioForzarVia2D` (ModConfig o tecla
-   F8) que salte directo a `DibujarPlano` (la vía 2D ya corregida). El
-   jugador podrá VER el cubo hoy, y si con la vía forzada lo ve, la culpa
-   es de la malla; si no lo ve, la culpa es de la escena compartida
-   (`Armar`/`Ordenar`).
-3. Si la telemetría/forzador señalan a la malla, aplica el **Paso D** del
-   informe (convertir las caras a indexadas como la esfera, restituir el
-   estado del dispositivo a piro tras cada lote de Terraria, o cambiar el
-   BasicEffect por la técnica del SpriteBatch). Si señalan a la escena,
-   **Paso C**: compara `Armar` con el espejo de
-   `scripts/dotnet_espejo_v6189/Program.cs` (el sandbox lo tiene en el
-   workspace del agente) — cualquier diferencia de 1 píxel cuenta.
+## Lo primero: publicar (si no se hizo ya)
 
-**Reglas de la casa (imprescindibles):** build SIEMPRE 0 errores 0
-avisos (`tools/build_v6189.sh`), auditoría de texturas 0 fallos
-(`tools/audita_texturas_v6209.py`), bancos `metronomo224` VERDE 57/57 y
-`armas225` VERDE 9/9 (recuerda actualizar la versión esperada en
-`V6224b.cs` si subes a v6.227+). Publica como siempre: commit a main +
-tag `vX.Y` + release GitHub con el `.tmod`, md5 verificado descargándolo
-del CDN, y el `.tmod` también en `download/`. Al final, actualiza la
-bitácora del `INFORME-CONTINUACION-v6.226.md` (sección 7) con el estado
-nuevo y dime exactamente qué pedirme para el próximo `client.log` (te
-enviaré el log de la versión con telemetría para cerrar el diagnóstico).
+Si el repositorio remoto no tiene el tag `v6.227`, ejecutar con un token válido:
 
-Mis datos de contexto: el jugador corre tML 2026.10.3.1, Intel UHD 630
-(D3D11, FNA3D 23.10.0), mundo 4200×1200, y el mod va por la v6.226
-(md5 `00da0c5f…`, release 482332850). Trabaja en una rama y sube a main
-solo con todo VERDE.
+```
+GITHUB_TOKEN='<token temporal>' bash tools/publica_github.sh v6.227
+```
+
+## Lo que falta
+
+1. **El `client.log` del jugador con la v6.227**: instalar `AethonMod_v6.227.tmod`, entrar a un mundo con el Metrónomo Tardío, usar el arma 10 segundos, probar F9 y mandar el `client.log`. Buscar las líneas `telemetria: CuboTardio/telemetria` y `telemetria: CuboTardio/sonda` y cualquier `aviso: RenderizadorDelCuboTardio`.
+2. **Paso C según esa evidencia**: si la sonda dice MALLA CIEGA o CARAS INDEXADAS, corregir la variante de dibujo que falla en `RenderizadorDelCuboTardio`; si dice NO CONCLUYENTE, atender la llamada que indica el `en …`; si la telemetría muestra caja vacía u órdenes 0, mirar `viewport`, `targets` y `zoom`.
+3. **El Effect en el servidor** (para que el arnés mida píxeles algún día): el dispositivo del arnés es un fantasma (`Call FNA3D_PrepareWindowAttributes first!`); con la receta de ventana de `tools/prueba_efecto_fna.sh` hay GL 4.5 real (llvmpipe) pero `new BasicEffect` aún lanza NullReferenceException dentro de `Effect..ctor`. Siguiente paso: comprobar si `Microsoft.Xna.Framework.Graphics.Effect.Resources.BasicEffect.fxb` se carga desde `FNA.dll` y, si carga, llamar a `MOJOSHADER_compileEffect` (exportado por `libFNA3D.so.0`) para leer el error real. Si se logra, cambiar `Gl.Asegurar()` a la receta de ventana y el banco `sonda227` medirá de verdad.
+4. Actualizar informe y prompt, publicar la siguiente versión y resumir en español.
+
+## Contexto del equipo del jugador
+
+Intel UHD 630, D3D11, tModLoader 2026.10.3.1, Windows. En la v6.226 el cubo se veía como «una bolita de luz» y el log no tenía errores.
