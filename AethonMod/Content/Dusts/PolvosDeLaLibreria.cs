@@ -145,15 +145,14 @@ namespace AethonMod.Content.Dusts
     }
 
     /// <summary>
-    /// PolvoChispaTardia — v6.223 — LA CHISPA TARDÍA: el reloj invertido del
-    /// Metrónomo Tardío (el arma única de la v6.223, basada en el Delayed
-    /// Tardus Metron de Asuka R♯ de Guilty Gear). Soltarla cerca del núcleo
+    /// PolvoChispaSolar — v6.223 — LA CHISPA SOLAR: la chispa del
+    /// Cubo Solar. Soltarla cerca del núcleo
     /// mientras el cubo vuela; cuando las caras se cierran, la esfera la
     /// escupe en abanico con las esquirlas del estallido.
     /// </summary>
-    public class PolvoChispaTardia : PolvoDeLaLibreria
+    public class PolvoChispaSolar : PolvoDeLaLibreria
     {
-        public override string Texture => "AethonMod/Content/Dusts/PolvoChispaTardia";
+        public override string Texture => "AethonMod/Content/Dusts/PolvoChispaSolar";
 
         public override bool Update(Dust dust)
         {

@@ -9,12 +9,12 @@ using Terraria;
 namespace AethonMod.Content.Projectiles.Libreria
 {
     /// <summary>
-    /// TexturasDelCuboTardio — v6.224 — las texturas que pinta el cubo del
-    /// Metrónomo Tardío. Las pide el proyectil una sola vez (CargarTexturas) y
+    /// TexturasDelCuboSolar — v6.224 — las texturas que pinta el cubo del
+    /// Cubo Solar. Las pide el proyectil una sola vez (CargarTexturas) y
     /// desde entonces vive aquí: pedir un recurso a cada fotograma es lo que
     /// encarece un dibujo.
     /// </summary>
-    public struct TexturasDelCuboTardio
+    public struct TexturasDelCuboSolar
     {
         /// <summary>La nebulosa que se ve por las ventanas de las caras (el fondo, con paralaje lento).</summary>
         public Texture2D Espacio;
@@ -35,7 +35,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public Texture2D Brillo;
 
         /// <summary>
-        /// La textura número «indice» de la lista de GeometriaDelCuboTardio
+        /// La textura número «indice» de la lista de GeometriaDelCuboSolar
         /// (0 espacio, 1 estrellas, 2 marco, 3 sol, 4 brillo): es el número que
         /// trae cada orden de pintado.
         /// </summary>
@@ -66,8 +66,8 @@ namespace AethonMod.Content.Projectiles.Libreria
     }
 
     /// <summary>
-    /// RenderizadorDelCuboTardio — v6.224 — LA PINTURA del cubo del Metrónomo
-    /// Tardío. La escena la calcula GeometriaDelCuboTardio (las seis caras, la
+    /// PintorDelCuboSolar — v6.224 — LA PINTURA del cubo del Cubo Solar
+    /// Tardío. La escena la calcula GeometriaDelCuboSolar (las seis caras, la
     /// esfera solar y el orden de atrás hacia delante); aquí solo se lleva al
     /// dispositivo gráfico.
     ///
@@ -85,7 +85,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     ///   misma textura (DibujarCelda). La lectura a simple vista es la misma;
     ///   solo se pierde el movimiento de profundidad.
     /// </summary>
-    public static class RenderizadorDelCuboTardio
+    public static class PintorDelCuboSolar
     {
         private static BasicEffect _efecto;
 
@@ -122,7 +122,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static bool MallaRota => _mallaRota;
 
         /// <summary>v6.227 — ¿El jugador FORZÓ la vía 2D con la tecla F9? Lo
-        /// alterna SondaDelCuboTardio.AlternarConLaTecla; no cuenta como
+        /// alterna SondaDelCuboSolar.AlternarConLaTecla; no cuenta como
         /// fallo de la malla (soltar la tecla la devuelve).</summary>
         public static bool ForzarVia2D { get; set; }
 
@@ -136,7 +136,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static bool CarasIndexadas { get; private set; }
 
         /// <summary>v6.227 — El veredicto de la sonda del cubo (lo llama
-        /// SondaDelCuboTardio.Correr al terminar de medir).</summary>
+        /// SondaDelCuboSolar.Correr al terminar de medir).</summary>
         public static void VeredictoDeLaSonda(bool mallaCiega, bool carasIndexadas)
         {
             MallaCiega = mallaCiega;
@@ -150,12 +150,12 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// </summary>
         private static void AsegurarBuffer()
         {
-            int capacidadDeVertices = GeometriaDelCuboTardio.CapacidadDeVertices;
+            int capacidadDeVertices = GeometriaDelCuboSolar.CapacidadDeVertices;
             if (_vertices == null || _vertices.Length < capacidadDeVertices || _orden == null || _indices == null)
             {
                 _vertices = new VertexPositionColorTexture[capacidadDeVertices];
-                _orden = new OrdenDePintado[GeometriaDelCuboTardio.CapacidadDeOrdenes];
-                _indices = new short[GeometriaDelCuboTardio.MallaDelSol.Indices.Length];
+                _orden = new OrdenDePintado[GeometriaDelCuboSolar.CapacidadDeOrdenes];
+                _indices = new short[GeometriaDelCuboSolar.EsferaDelSolVieja.Indices.Length];
                 _indicesSeguidos = new short[capacidadDeVertices];
                 for (int i = 0; i < capacidadDeVertices; i++)
                 {
@@ -194,7 +194,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// mundo) se pasa por la matriz del juego y se le da un margen de 8 px
         /// por los filetes.
         /// </summary>
-        public static bool FueraDePantalla(EscenaDelCuboTardio escena, Matrix matrizDelJuego, int ancho, int alto)
+        public static bool FueraDePantalla(EscenaDelCuboSolar escena, Matrix matrizDelJuego, int ancho, int alto)
         {
             Vector2 a = Vector2.Transform(escena.Minimo, matrizDelJuego);
             Vector2 b = Vector2.Transform(escena.Maximo, matrizDelJuego);
@@ -212,8 +212,8 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// Una excepción de la malla no tumba el fotograma: se registra y se
         /// sigue por el plano sin que el jugador note más que un parpadeo.
         /// </summary>
-        public static void Dibujar(in PosturaDelCuboTardio postura, EscenaDelCuboTardio escena,
-            in TexturasDelCuboTardio texturas, Vector2 centro, bool fueraDePantalla)
+        public static void Dibujar(in PosturaDelCuboSolar postura, EscenaDelCuboSolar escena,
+            in TexturasDelCuboSolar texturas, Vector2 centro, bool fueraDePantalla)
         {
             UsoLaMalla = false;
             if (fueraDePantalla) return;
@@ -221,7 +221,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             // v6.227 — LA VÍA SE ELIGUE: la malla solo se intenta si no está
             // rota, si el jugador no la forzó (F9 o la configuración) y si la
             // sonda no la dio por ciega en este equipo.
-            bool forzado = ForzarVia2D || ConfiguracionDeAethon.CuboTardioVaPorLaVia2D();
+            bool forzado = ForzarVia2D || ConfiguracionDeAethon.CuboSolarVaPorLaVia2D();
             string razon = _mallaRota ? " tras un fallo de la malla"
                 : forzado ? " (forzada por el jugador)"
                 : MallaCiega ? " (la sonda midió que la malla no pinta en este equipo)" : "";
@@ -235,7 +235,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
                 catch (Exception ex)
                 {
-                    RegistroSistema.Fallo("RenderizadorDelCuboTardio (malla 3D): se sigue por la vía 2D", ex);
+                    RegistroSistema.Fallo("PintorDelCuboSolar (malla 3D): se sigue por la vía 2D", ex);
                     _mallaRota = true;
                     razon = " tras un fallo de la malla";
                 }
@@ -248,8 +248,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (!_anunciadoPlano)
             {
                 _anunciadoPlano = true;
-                RegistroSistema.Aviso("RenderizadorDelCuboTardio: la malla 3D no se dibujó en esta sesión",
-                    "el cubo del Metrónomo Tardío se pinta por la vía 2D (SpriteBatch)" + razon);
+                RegistroSistema.Aviso("PintorDelCuboSolar: la malla 3D no se dibujó en esta sesión",
+                    "el cubo del Cubo Solar se pinta por la vía 2D (SpriteBatch)" + razon);
             }
             DibujarPlano(in postura, escena, in texturas, centro);
         }
@@ -263,7 +263,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// tarjeta. Los números van con coma decimal fija: el log se lee en
         /// cualquier idioma del juego.
         /// </summary>
-        private static void Telemetria(EscenaDelCuboTardio escena, in TexturasDelCuboTardio texturas, Vector2 centro, int ordenes)
+        private static void Telemetria(EscenaDelCuboSolar escena, in TexturasDelCuboSolar texturas, Vector2 centro, int ordenes)
         {
             GraphicsDevice gd = Main.graphics.GraphicsDevice;
             Viewport vp = gd.Viewport;
@@ -303,7 +303,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 linea.Append(" tarjeta=? (").Append(ex.GetType().Name).Append(')');
             }
-            RegistroSistema.Telemetria("CuboTardio/telemetria", linea.ToString());
+            RegistroSistema.Telemetria("CuboSolar/telemetria", linea.ToString());
         }
 
         /// <summary>El tamaño de una textura para la telemetría («?» si no está cargada).</summary>
@@ -337,7 +337,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
 
         /// <summary>
-        /// LA MALLA. GeometriaDelCuboTardio.Ordenar deja en _vertices todas las
+        /// LA MALLA. GeometriaDelCuboSolar.Ordenar deja en _vertices todas las
         /// capas (las caras de atrás, el sol y sus halos, las caras de delante)
         /// con sus colores ya resueltos y devuelve cuántas órdenes hay; aquí solo
         /// se pinta cada una con su textura y su mezcla (aditiva para el sol y
@@ -345,8 +345,8 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// el orden de atrás hacia delante ya la suple y evita el recorte de
         /// caras que se cruzan.
         /// </summary>
-        private static void DibujarMalla(in PosturaDelCuboTardio postura, EscenaDelCuboTardio escena,
-            in TexturasDelCuboTardio texturas, Vector2 centro)
+        private static void DibujarMalla(in PosturaDelCuboSolar postura, EscenaDelCuboSolar escena,
+            in TexturasDelCuboSolar texturas, Vector2 centro)
         {
             GraphicsDevice gd = Main.graphics.GraphicsDevice;
             if (gd == null || gd.IsDisposed) return;
@@ -369,8 +369,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             _efecto.View = escena.Vista;
             _efecto.Projection = escena.Proyeccion;
 
-            MallaDelSol malla = GeometriaDelCuboTardio.MallaDelSol;
-            int ordenes = GeometriaDelCuboTardio.Ordenar(in postura, escena, centro, _vertices, _orden);
+            EsferaDelSolVieja malla = GeometriaDelCuboSolar.EsferaDelSolVieja;
+            int ordenes = GeometriaDelCuboSolar.Ordenar(in postura, escena, centro, _vertices, _orden);
             Buffer.BlockCopy(malla.Indices, 0, _indices, 0, malla.Indices.Length * 2);
 
             // v6.227 — El pintado vive en PintarOrdenes (la sonda lo reutiliza
@@ -389,7 +389,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
                 catch (Exception ex)
                 {
-                    RegistroSistema.Telemetria("CuboTardio/telemetria", "NO CONCLUYENTE: " + ex.GetType().Name + ": " + ex.Message);
+                    RegistroSistema.Telemetria("CuboSolar/telemetria", "NO CONCLUYENTE: " + ex.GetType().Name + ": " + ex.Message);
                 }
             }
         }
@@ -407,7 +407,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// suple y evita el recorte de caras que se cruzan.
         /// </summary>
         internal static void PintarOrdenes(GraphicsDevice gd, BasicEffect efecto, VertexPositionColorTexture[] vertices,
-            OrdenDePintado[] orden, int ordenes, in TexturasDelCuboTardio texturas, short[] indicesDelSol,
+            OrdenDePintado[] orden, int ordenes, in TexturasDelCuboSolar texturas, short[] indicesDelSol,
             short[] indicesSeguidos, bool carasIndexadas, Func<OrdenDePintado, bool> filtro)
         {
             gd.DepthStencilState = DepthStencilState.None;
@@ -447,8 +447,8 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// disco del sol y al final las CERCANAS — hasta la v6.228 el disco
         /// iba al final, por encima del cubo entero.
         /// </summary>
-        private static void DibujarPlano(in PosturaDelCuboTardio postura, EscenaDelCuboTardio escena,
-            in TexturasDelCuboTardio texturas, Vector2 centro)
+        private static void DibujarPlano(in PosturaDelCuboSolar postura, EscenaDelCuboSolar escena,
+            in TexturasDelCuboSolar texturas, Vector2 centro)
         {
             SpriteBatch sb = Main.spriteBatch;
             Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
@@ -457,25 +457,25 @@ namespace AethonMod.Content.Projectiles.Libreria
             // LA FRONTERA DEL SOL: la misma regla que la malla (una cara está
             // detrás del sol si su centro se aleja de la cámara más que él).
             int lejanas = 0;
-            while (lejanas < GeometriaDelCuboTardio.Caras
+            while (lejanas < GeometriaDelCuboSolar.Caras
                    && escena.Caras[escena.Orden[lejanas]].Profundidad > escena.ProfundidadDelSol)
                 lejanas++;
 
             for (int i = 0; i < lejanas; i++)
                 PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
             DibujarDisco(in postura, in texturas, centro, matriz);
-            for (int i = lejanas; i < GeometriaDelCuboTardio.Caras; i++)
+            for (int i = lejanas; i < GeometriaDelCuboSolar.Caras; i++)
                 PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
         }
 
         /// <summary>Una cara de la vía 2D: sus celdas de ventana (espacio y
         /// estrellas con paralaje) y su marco encima.</summary>
         private static void PintarCaraPlana(SpriteBatch sb, in CaraProyectada cara, Matrix matriz,
-            in PosturaDelCuboTardio postura, in TexturasDelCuboTardio texturas, Vector2 centro, float encendido)
+            in PosturaDelCuboSolar postura, in TexturasDelCuboSolar texturas, Vector2 centro, float encendido)
         {
-            Color colorDeVentana = GeometriaDelCuboTardio.ColorDeVentana(in cara, encendido);
-            Color colorDeEstrellas = GeometriaDelCuboTardio.ColorDeEstrellas(in cara);
-            Color colorDeMarco = GeometriaDelCuboTardio.ColorDeMarco(in cara, encendido);
+            Color colorDeVentana = GeometriaDelCuboSolar.ColorDeVentana(in cara, encendido);
+            Color colorDeEstrellas = GeometriaDelCuboSolar.ColorDeEstrellas(in cara);
+            Color colorDeMarco = GeometriaDelCuboSolar.ColorDeMarco(in cara, encendido);
 
             for (int fila = 0; fila < Divisiones; fila++)
             {
@@ -485,23 +485,23 @@ namespace AethonMod.Content.Projectiles.Libreria
                     float s2 = (float)(fila + 1) / Divisiones;
                     float t = (float)columna / Divisiones;
                     float t2 = (float)(columna + 1) / Divisiones;
-                    Vector2 v0 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s, t);
-                    Vector2 v1 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s2, t);
-                    Vector2 v3 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s, t2);
+                    Vector2 v0 = GeometriaDelCuboSolar.PuntoDeCelda(in cara, s, t);
+                    Vector2 v1 = GeometriaDelCuboSolar.PuntoDeCelda(in cara, s2, t);
+                    Vector2 v3 = GeometriaDelCuboSolar.PuntoDeCelda(in cara, s, t2);
                     Vector2 a = Vector2.Transform(v0, matriz);
                     Vector2 b = Vector2.Transform(v1, matriz);
                     Vector2 d = Vector2.Transform(v3, matriz);
 
-                    Vector2 ua = GeometriaDelCuboTardio.UvDeVentana(v0, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
-                    Vector2 ub = GeometriaDelCuboTardio.UvDeVentana(v1, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
-                    Vector2 ud = GeometriaDelCuboTardio.UvDeVentana(v3, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
+                    Vector2 ua = GeometriaDelCuboSolar.UvDeVentana(v0, centro, postura.Deriva, GeometriaDelCuboSolar.LadoDelEspacio);
+                    Vector2 ub = GeometriaDelCuboSolar.UvDeVentana(v1, centro, postura.Deriva, GeometriaDelCuboSolar.LadoDelEspacio);
+                    Vector2 ud = GeometriaDelCuboSolar.UvDeVentana(v3, centro, postura.Deriva, GeometriaDelCuboSolar.LadoDelEspacio);
                     if (texturas.Espacio != null)
                         DibujarCelda(sb, texturas.Espacio, a, b, d, ua, ub, ud, colorDeVentana);
 
                     // El paralaje: las estrellas viajan al doble que la nebulosa.
-                    ua = GeometriaDelCuboTardio.UvDeVentana(v0, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
-                    ub = GeometriaDelCuboTardio.UvDeVentana(v1, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
-                    ud = GeometriaDelCuboTardio.UvDeVentana(v3, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
+                    ua = GeometriaDelCuboSolar.UvDeVentana(v0, centro, postura.Deriva * 1.8f, GeometriaDelCuboSolar.LadoDeLasEstrellas);
+                    ub = GeometriaDelCuboSolar.UvDeVentana(v1, centro, postura.Deriva * 1.8f, GeometriaDelCuboSolar.LadoDeLasEstrellas);
+                    ud = GeometriaDelCuboSolar.UvDeVentana(v3, centro, postura.Deriva * 1.8f, GeometriaDelCuboSolar.LadoDeLasEstrellas);
                     if (texturas.Estrellas != null)
                         DibujarCelda(sb, texturas.Estrellas, a, b, d, ua, ub, ud, colorDeEstrellas);
                 }
@@ -518,7 +518,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>El sol de la vía 2D: el disco del proyectil girado al
         /// compás (v6.229 — el PNG nuevo, blanco-azul-morado).</summary>
-        private static void DibujarDisco(in PosturaDelCuboTardio postura, in TexturasDelCuboTardio texturas,
+        private static void DibujarDisco(in PosturaDelCuboSolar postura, in TexturasDelCuboSolar texturas,
             Vector2 centro, Matrix matriz)
         {
             if (texturas.Disco == null || texturas.Disco.IsDisposed) return;

@@ -39,7 +39,7 @@ namespace AethonMod.Content.Items.Bolsas
 
 
             // ── EL ARMA ÚNICA (v6.223, REHECHA EN LA v6.224) ──
-            l.Add((ModContent.ItemType<MetronomoTardio>(), 1));    // la esfera solar en su cubo de caras espaciales
+            l.Add((ModContent.ItemType<CuboSolar>(), 1));    // la esfera solar en su cubo de caras espaciales
             // ── LA FORMA NUEVA DEL SOL (v6.230): doce ventanas pentagonales ──
             l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol dorado en su dodecaedro
             // ── EL ARMA DE LA IRA (v6.231): la conducta del arma por fin dispara ──
@@ -49,9 +49,9 @@ namespace AethonMod.Content.Items.Bolsas
 
         /// <summary>
         /// v6.225 — ¿El jugador ya lleva el kit de la versión? Devuelve
-        /// verdadero si lleva LA BOLSA o el METRÓNOMO TARDÍO (las diez
+        /// verdadero si lleva LA BOLSA o el CUBO SOLAR (las diez
         /// armas de estela se retiraron). Quien guardó la bolsa en un
-        /// cofre y solo trae el Metrónomo vuelve a recibirla al entrar al
+        /// cofre y solo trae el Cubo Solar vuelve a recibirla al entrar al
         /// mundo; como solo entrega lo que falte, nadie duplica.
         /// </summary>
         public static bool LlevaElKit(Player jugador)
@@ -67,14 +67,14 @@ namespace AethonMod.Content.Items.Bolsas
             return false;
         }
 
-        /// <summary>Las armas de la casa: el Metrónomo y el Dodecaedro Solar.</summary>
+        /// <summary>Las armas de la casa: el Cubo Solar y el Dodecaedro Solar.</summary>
         public static bool EsDelSetV6224(int tipo)
         {
             // v6.225 — las diez armas de estela de la v6.224 se retiraron (la
             // carta: «puedes borrar las nuevas armas todas se ven horrible»):
-            // el kit quedó en el Metrónomo Tardío.
+            // el kit quedó en el Cubo Solar.
             // v6.230 — el Dodecaedro Solar se suma al kit.
-            return tipo == ModContent.ItemType<MetronomoTardio>()
+            return tipo == ModContent.ItemType<CuboSolar>()
                 || tipo == ModContent.ItemType<DodecaedroSolar>()
                 || tipo == ModContent.ItemType<IraDeUnSerExterior>();
         }

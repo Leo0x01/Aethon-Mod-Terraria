@@ -418,8 +418,8 @@ namespace AethonArnes
             if (_modo == "estelas") { PrepararSinJefeV6217(); return; }
             if (_modo == "recuerdo222") { PrepararSinJefeV6217(); return; }   // v6.222: los seis haces nuevos del jefe Aethon Recuerdo (el banco crea a su propio jefe)
             if (_modo == "runas222") { PrepararSinJefeV6217(); return; }   // v6.222: la capa de runas del Recuerdo y sus tres polvos (auditoría de texturas y física de polvo)
-            if (_modo == "metronomo224") { PrepararSinJefeV6217(); return; }   // v6.224: el Metrónomo Tardío rehecho (siete texturas, el contrato del cubo 3D, fases, multi-hit, estallido y entrega)
-            if (_modo == "armas225") { PrepararSinJefeV6217(); return; }       // v6.225: el borrado de las diez armas de estela y el Metrónomo visible
+            if (_modo == "cubosolar224") { PrepararSinJefeV6217(); return; }   // v6.224: el Cubo Solar rehecho (siete texturas, el contrato del cubo 3D, fases, multi-hit, estallido y entrega)
+            if (_modo == "armas225") { PrepararSinJefeV6217(); return; }       // v6.225: el borrado de las diez armas de estela y el Cubo Solar visible
             if (_modo == "sonda227") { PrepararSinJefeV6217(); return; }       // v6.227: la sonda y la telemetría del cubo, en el dispositivo de software
             if (_modo == "dodecaedro230") { PrepararSinJefeV6217(); return; }   // v6.230: el Dodecaedro Solar (geometría, texturas, sonidos y vuelo)
             if (_modo == "estelar224") { PrepararSinJefeV6217(); return; }     // v6.224: el Andar Estelar (daño +10 % en el grimorio y uso libre desde la montura)
@@ -462,8 +462,8 @@ namespace AethonArnes
             if (_modo == "estelas") { PasoEstelas220(); return; }
             if (_modo == "recuerdo222") { PasoRecuerdo222(); return; }   // v6.222: los seis haces nuevos del jefe Aethon Recuerdo
             if (_modo == "runas222") { PasoRunas222(); return; }   // v6.222: la capa de runas del Recuerdo y sus tres polvos
-            if (_modo == "metronomo224") { PasoMetronomo224b(); return; }   // v6.224: el Metrónomo Tardío rehecho (cubrimiento del cubo 3D)
-            if (_modo == "armas225") { PasoArmas225(); return; }           // v6.225: el borrado de las diez armas de estela y el Metrónomo visible
+            if (_modo == "cubosolar224") { PasoCubosolar224b(); return; }   // v6.224: el Cubo Solar rehecho (cubrimiento del cubo 3D)
+            if (_modo == "armas225") { PasoArmas225(); return; }           // v6.225: el borrado de las diez armas de estela y el Cubo Solar visible
             if (_modo == "sonda227") { PasoSonda227(); return; }           // v6.227: la sonda y la telemetría del cubo, en el dispositivo de software
             if (_modo == "dodecaedro230") { PasoDodecaedro230(); return; }     // v6.230: el Dodecaedro Solar
             if (_modo == "estelar224") { PasoEstelar224c(); return; }       // v6.224: el Andar Estelar

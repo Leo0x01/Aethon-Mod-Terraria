@@ -58,7 +58,7 @@ namespace AethonMod.Content.Weapons.Suspiro
     /// inarmónicos. Puertas: QC del archivo + timbre (tono fijo, brillo que
     /// cae ≥ 12 dB, ninguna línea no armónica sostenida) + anti-fatiga (16
     /// disparos a la cadencia real: monotonía 100 %, centroide 338 Hz).
-    /// PitchVariance 0,03: la variación mínima que quita el «metrónomo» sin
+    /// PitchVariance 0,03: la variación mínima que quita el «cubo solar» sin
     /// desafinar; MaxInstances 3: la lección de la v6.152 (sin saturar).
     /// </summary>
     public class SuspiroDelCristal : ModItem

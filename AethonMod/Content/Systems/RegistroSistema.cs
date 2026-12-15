@@ -45,9 +45,9 @@ namespace AethonMod.Content.Systems
         private static readonly Dictionary<string, int> _cuentaPorFirma = new();
         private static readonly Dictionary<string, bool> _anunciado = new();
 
-        /// <summary>v6.227 — LA TELEMETRÍA del cubo del Metrónomo Tardío: la
-        /// última línea medida de cada asunto («CuboTardio/telemetria»,
-        /// «CuboTardio/sonda», «CuboTardio/F9»). No es un fallo ni un aviso:
+        /// <summary>v6.227 — LA TELEMETRÍA del cubo del Cubo Solar: la
+        /// última línea medida de cada asunto («CuboSolar/telemetria»,
+        /// «CuboSolar/sonda», «CuboSolar/F9»). No es un fallo ni un aviso:
         /// es lo que el equipo dibujó de verdad, para leerlo en el
         /// client.log cuando el jugador solo ve una bolita de luz.</summary>
         private static readonly Dictionary<string, string> _telemetria = new Dictionary<string, string>();

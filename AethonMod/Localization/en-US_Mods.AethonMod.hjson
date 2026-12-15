@@ -40,13 +40,13 @@ Items: {
 	// v6.225 — retirada ArpaDeEstrellas (la carta: «puedes borrar las nuevas armas»)
 	
 	
-	MetronomoTardio: {
-		DisplayName: Tardy Metronome
+	CuboSolar: {
+		DisplayName: Solar Cube
 		Tooltip:
 			'''
 			Fires a solar sphere inside a cube of space-bearing faces that open up
 			Each face mirrors the space with its own parallax
-			Strikes up to three times with the original's late beat
+			Strikes up to three times with the pulse of the sun
 			When the faces close, the cube flares and bursts
 			'''
 	}
@@ -99,7 +99,7 @@ Items: {
 			The weapons of the effects library as of v6.224: the ten new trail weapons
 			(Dawn Verdict, Echo Thunder, Pillar of the Sky, Eyes of the Mirror, Candle of Dawn,
 			Horn of the Tide, Clock of the Two Moons, Fan of Feathers, Prism of the Seven Angles,
-			Harp of Stars) and the Tardy Metronome, rebuilt as a 3D cube of six panels
+			Harp of Stars) and the Solar Cube, rebuilt as a 3D cube of six panels
 			Right click to receive the ones you are missing
 			'''
 		Entregado: The Bag of the Effect Weapons arrives in your inventory: open it to receive the weapons you are missing.
@@ -3287,9 +3287,9 @@ Configs: {
 			Tooltip: Turn it on to wear the Eternal Form's visual pantheon (the two lights, the dorsal ring, the ember, the glint and its light). Turn it off to hide all the theater: the stats and the void aura remain yours. The accessory's eye toggle (hide accessory) also hides it.
 		}
 
-		CuboTardioForzarVia2D: {
-			Label: Tardy Metronome cube without the 3D mesh
-			Tooltip: Turn it on to paint the Tardy Metronome cube with the game's SpriteBatch instead of the 3D mesh (the same scene through the spare road). It is the by-hand comparison for the computer where the cube refuses to show up; the F9 key toggles it in mid-game. If the cube probe measures that the mesh paints nothing on this computer, this road is taken on its own.
+		CuboSolarForzarVia2D: {
+			Label: Solar Cube cube without the 3D mesh
+			Tooltip: Turn it on to paint the Solar Cube cube with the game's SpriteBatch instead of the 3D mesh (the same scene through the spare road). It is the by-hand comparison for the computer where the cube refuses to show up; the F9 key toggles it in mid-game. If the cube probe measures that the mesh paints nothing on this computer, this road is taken on its own.
 		}
 	}
 }
@@ -4460,7 +4460,7 @@ Projectiles: {
 	// messages. The en-US of this mod is NOT a translation: it is the same
 	// Spanish traveling in the fallback suitcase (see the file header) — the
 	// projectile names follow that house rule.
-	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
+	CuboSolarProyectil.DisplayName: Solar Cube Sphere
 	DodecaedroSolarProyectil.DisplayName: Solar Dodecahedron
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole
@@ -4670,9 +4670,9 @@ Projectiles: {
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
 }
 
-CuboTardio: {
-	Via2DOn: ✦ Tardy Metronome cube: 3D MESH OFF (2D road forced). Press F9 to go back.
-	Via2DOff: ✦ Tardy Metronome cube: 3D mesh restored (unless the probe found it blind on this computer).
+CuboSolar: {
+	Via2DOn: ✦ Solar Cube cube: 3D MESH OFF (2D road forced). Press F9 to go back.
+	Via2DOff: ✦ Solar Cube cube: 3D mesh restored (unless the probe found it blind on this computer).
 }
 
 Registro: {

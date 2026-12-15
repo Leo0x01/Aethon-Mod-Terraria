@@ -5,11 +5,11 @@ using Microsoft.Xna.Framework.Graphics;
 namespace AethonMod.Content.Projectiles.Libreria
 {
     /// <summary>
-    /// PosturaDelCuboTardio — v6.224 — TODO lo que cambia de un fotograma a
-    /// otro en el cubo del Metrónomo Tardío (lo llena el proyectil según su
+    /// PosturaDelCuboSolar — v6.224 — TODO lo que cambia de un fotograma a
+    /// otro en el cubo del Cubo Solar (lo llena el proyectil según su
     /// fase). Las unidades son píxeles de mundo y radianes.
     /// </summary>
-    public struct PosturaDelCuboTardio
+    public struct PosturaDelCuboSolar
     {
         /// <summary>Giro alrededor del eje vertical: el compás del péndulo.</summary>
         public float Giro;
@@ -63,10 +63,10 @@ namespace AethonMod.Content.Projectiles.Libreria
 
     /// <summary>La escena de un fotograma: matrices, caras ordenadas de lejos a
     /// cerca y los ejes de la cámara (los carteles del sol miran a la cámara).</summary>
-    public sealed class EscenaDelCuboTardio
+    public sealed class EscenaDelCuboSolar
     {
-        public readonly CaraProyectada[] Caras = new CaraProyectada[GeometriaDelCuboTardio.Caras];
-        public readonly int[] Orden = new int[GeometriaDelCuboTardio.Caras];
+        public readonly CaraProyectada[] Caras = new CaraProyectada[GeometriaDelCuboSolar.Caras];
+        public readonly int[] Orden = new int[GeometriaDelCuboSolar.Caras];
         public Matrix Vista;
         public Matrix Proyeccion;
         public Vector3 Ojo;
@@ -78,11 +78,11 @@ namespace AethonMod.Content.Projectiles.Libreria
     }
 
     /// <summary>
-    /// MallaDelSol — la esfera de verdad del sol: (anillos+1)·(segmentos+1)
+    /// EsferaDelSolVieja — la esfera de verdad del sol: (anillos+1)·(segmentos+1)
     /// vértices sobre la esfera unidad, con su normal (el mismo punto), sus UV
     /// (repetición horizontal sin costura) y los índices de los triángulos.
     /// </summary>
-    public sealed class MallaDelSol
+    public sealed class EsferaDelSolVieja
     {
         public readonly Vector3[] Normales;
         public readonly Vector2[] Uvs;
@@ -92,7 +92,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public int Anillos;
         public int Segmentos;
 
-        internal MallaDelSol(Vector3[] normales, Vector2[] uvs, short[] indices, int anillos, int segmentos)
+        internal EsferaDelSolVieja(Vector3[] normales, Vector2[] uvs, short[] indices, int anillos, int segmentos)
         {
             Normales = normales;
             Uvs = uvs;
@@ -126,7 +126,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     }
 
     /// <summary>
-    /// GeometriaDelCuboTardio — v6.224 — LA GEOMETRÍA del cubo del Metrónomo
+    /// GeometriaDelCuboSolar — v6.224 — LA GEOMETRÍA del cubo del Cubo Solar
     /// Tardío: números, matrices y la lista de vértices; NADA de GPU ni de
     /// Terraria. Por eso el espejo offline (scripts/dotnet_espejo_cubo3d_v6224)
     /// compila ESTE MISMO archivo contra el FNA.dll real del tModLoader y
@@ -158,7 +158,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// y de Vulkan/OpenGL [−1,1]; no hay prueba de profundidad, así que no
     /// hace falta profundidad: el orden de pintado lo da la CPU).
     /// </summary>
-    public static class GeometriaDelCuboTardio
+    public static class GeometriaDelCuboSolar
     {
         public const int Caras = 6;
 
@@ -211,7 +211,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public const int DuracionDelBrillo = 18;
 
-        /// <summary>El péndulo del metrónomo: giro del cubo 45° ± 26°.</summary>
+        /// <summary>El péndulo del cubo solar: giro del cubo 45° ± 26°.</summary>
         public const float RitmoDelPendulo = 0.035f;
 
         public const float VaivenDelPendulo = 0.454f;
@@ -231,12 +231,12 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// 1 cierre, 2 brillo; «reloj» los ticks de la fase; «edad» los ticks
         /// totales; «cierreDeAi» el avance del cierre (ai[2]).
         /// </summary>
-        public static PosturaDelCuboTardio Postura(float fase, float reloj, float edad, float cierreDeAi, Vector2 centroMundo)
+        public static PosturaDelCuboSolar Postura(float fase, float reloj, float edad, float cierreDeAi, Vector2 centroMundo)
         {
             float cierre = fase == 1f ? MathHelper.Clamp(cierreDeAi, 0f, 1f) : (fase >= 2f ? 1f : 0f);
             float brillo = fase == 2f ? MathHelper.Clamp(reloj / DuracionDelBrillo, 0f, 1f) : (fase >= 3f ? 1f : 0f);
             float latido = 1f + MathF.Sin(edad * 0.22f) * 0.05f;
-            PosturaDelCuboTardio p = default;
+            PosturaDelCuboSolar p = default;
             p.Giro = GiroDeEsquina + MathF.Sin(edad * RitmoDelPendulo) * VaivenDelPendulo * (1f - cierre);
             p.Cabeceo = MathF.Sin(edad * 0.021f) * 0.09f;
             p.Alabeo = MathF.Sin(edad * 0.017f + 1.3f) * 0.06f;
@@ -325,11 +325,11 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Color del sol en el limbo (morado).</summary>
         public static readonly Color SolMorado = new Color(165, 95, 235);
 
-        private static MallaDelSol _mallaDelSol;
+        private static EsferaDelSolVieja _mallaDelSol;
 
         /// <summary>La malla del sol (18 segmentos × 10 anillos = 209 vértices;
         /// los 40 triángulos de los polos salen degenerados y no pintan nada).</summary>
-        public static MallaDelSol MallaDelSol => _mallaDelSol ??= CrearMallaDelSol(18, 10);
+        public static EsferaDelSolVieja EsferaDelSolVieja => _mallaDelSol ??= CrearEsferaDelSolVieja(18, 10);
 
         /// <summary>El color con sus canales rebajados a «f» y la alfa intacta
         /// (oscurecer sin volver translúcido: los paneles son opacos).</summary>
@@ -340,7 +340,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static Color ConAlfa(Color c, float alfa)
             => new Color(c.R, c.G, c.B, (byte)(MathHelper.Clamp(alfa, 0f, 1f) * 255f + 0.5f));
 
-        public static MallaDelSol CrearMallaDelSol(int segmentos, int anillos)
+        public static EsferaDelSolVieja CrearEsferaDelSolVieja(int segmentos, int anillos)
         {
             int columnas = segmentos + 1;
             int filas = anillos + 1;
@@ -378,7 +378,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     indices[k++] = d;
                 }
             }
-            return new MallaDelSol(normales, uvs, indices, anillos, segmentos);
+            return new EsferaDelSolVieja(normales, uvs, indices, anillos, segmentos);
         }
 
         /// <summary>Proyecta un punto del modelo a píxeles lógicos y devuelve
@@ -391,7 +391,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         }
 
         /// <summary>El giro del modelo de una postura (alabeo, cabeceo y giro).</summary>
-        public static Matrix GiroDe(in PosturaDelCuboTardio p)
+        public static Matrix GiroDe(in PosturaDelCuboSolar p)
             => Matrix.CreateFromYawPitchRoll(p.Giro, p.Cabeceo, p.Alabeo);
 
         /// <summary>
@@ -401,8 +401,8 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// «matrizDelJuego» es Main.GameViewMatrix.TransformationMatrix;
         /// «ancho» y «alto» los del dispositivo (GraphicsDevice.Viewport).
         /// </summary>
-        public static void Armar(in PosturaDelCuboTardio p, Vector2 centro, Matrix matrizDelJuego,
-            int ancho, int alto, EscenaDelCuboTardio escena)
+        public static void Armar(in PosturaDelCuboSolar p, Vector2 centro, Matrix matrizDelJuego,
+            int ancho, int alto, EscenaDelCuboSolar escena)
         {
             float seno = MathF.Sin(InclinacionDeLaCamara);
             float coseno = MathF.Cos(InclinacionDeLaCamara);
@@ -591,7 +591,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static float LejosDe(in CaraProyectada cara) => cara.Frontal ? 1f : 0.5f;
 
         /// <summary>El resplandor de los marcos al cerrar y al brillar (0 … 1).</summary>
-        public static float EncendidoDeMarco(in PosturaDelCuboTardio p)
+        public static float EncendidoDeMarco(in PosturaDelCuboSolar p)
             => MathHelper.Clamp(p.Cierre * 0.4f + p.Brillo * (0.45f + 0.35f * MathF.Sin(p.GiroDelSol * 9f)), 0f, 1f);
 
         /// <summary>El marco encendido: el tinte del panel hacia blanco, con
@@ -617,7 +617,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             => new Color((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t), (byte)(a.A + (b.A - a.A) * t));
 
         /// <summary>El factor de los halos: crecen al cerrar y al brillar.</summary>
-        public static float ResplandorDelSol(in PosturaDelCuboTardio p)
+        public static float ResplandorDelSol(in PosturaDelCuboSolar p)
             => 1f + p.Cierre * 0.5f + p.Brillo * 1.3f;
 
         // ------------------------------------------------------------------
@@ -626,7 +626,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>Vértices que necesita la lista: caras × capas, la esfera y los halos.</summary>
         public static int CapacidadDeVertices
-            => DesdeDelSol + MallaDelSol.Vertices + Halos * 6;
+            => DesdeDelSol + EsferaDelSolVieja.Vertices + Halos * 6;
 
         /// <summary>Órdenes de pintado que puede devolver «Ordenar»: caras ×
         /// capas, el fuego de cada cara, la esfera y los halos.</summary>
@@ -649,7 +649,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         ///    resplandor arde por encima de todo (el cierre «quema» las caras).
         /// Devuelve cuántas órdenes escribió.
         /// </summary>
-        public static int Ordenar(in PosturaDelCuboTardio p, EscenaDelCuboTardio escena, Vector2 centro,
+        public static int Ordenar(in PosturaDelCuboSolar p, EscenaDelCuboSolar escena, Vector2 centro,
             VertexPositionColorTexture[] vertices, OrdenDePintado[] orden)
         {
             Vector2 deriva = p.Deriva;
@@ -691,7 +691,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
             }
 
-            int delSol = EscribirSol(in p, escena.Ojo, MallaDelSol, vertices, DesdeDelSol);
+            int delSol = EscribirSol(in p, escena.Ojo, EsferaDelSolVieja, vertices, DesdeDelSol);
             orden[ordenes++] = new OrdenDePintado(TexturaSol, false, DesdeDelSol, delSol, true);
 
             for (int k = lejanas; k < Caras; k++)
@@ -722,7 +722,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Escribe la esfera del sol (los vértices de su malla, con la
         /// posición = normal·radio y el color por normal). Devuelve cuántos
         /// vértices escribió; los índices son los de la malla.</summary>
-        public static int EscribirSol(in PosturaDelCuboTardio p, Vector3 ojo, MallaDelSol malla,
+        public static int EscribirSol(in PosturaDelCuboSolar p, Vector3 ojo, EsferaDelSolVieja malla,
             VertexPositionColorTexture[] destino, int desde)
         {
             Vector3 alOjo = Vector3.Normalize(ojo);
@@ -739,7 +739,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>Tres halos aditivos: uno lejano morado, uno medio azul y
         /// uno corto blanco (el núcleo ardiente).</summary>
-        public static void EscribirHalos(in PosturaDelCuboTardio p, EscenaDelCuboTardio escena,
+        public static void EscribirHalos(in PosturaDelCuboSolar p, EscenaDelCuboSolar escena,
             VertexPositionColorTexture[] destino, int desde)
         {
             float radio = p.Radio * ResplandorDelSol(in p);

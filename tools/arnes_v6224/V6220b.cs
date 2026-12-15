@@ -162,7 +162,7 @@ namespace AethonArnes
         private static void NacerProyectiles220()
         {
             string[] clases = SistemaDeEstelas.ClasesRegistradas();
-            // v6.224 — 27 clases: las 14 de siempre + las 10 armas de estela nuevas + el Metrónomo Tardío
+            // v6.224 — 27 clases: las 14 de siempre + las 10 armas de estela nuevas + el Cubo Solar
             // + las dos de la flor del recuerdo (las 16 clases viejas de las armas borradas ya no están).
             C220("el mod apunta 27 clases de proyectil con su estela", clases.Length == 27 && SistemaDeEstelas.Registradas == 27,
                 clases.Length + " clases: " + string.Join(", ", clases));

@@ -188,7 +188,7 @@ namespace AethonMod.Content.VFX
             float latido = 0.75f + 0.25f * MathF.Sin(compas * MathHelper.TwoPi);
             LibreriaDeLumen.Bloom(Main.spriteBatch, ancla, 22f * latido, DirectorColor,
                 0.45f * latido, 2);
-            // EL ANILLO del compás (pequeño, girando — el metrónomo).
+            // EL ANILLO del compás (pequeño, girando — el cubo solar).
             Quad(Ring, ancla, VFXCore.RingQuadSize(15f * latido),
                 time * 1.4f, Tint(DirectorColor, 0.35f * latido));
         }

@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""gen_sonidos_metronomo_v6229.py — LOS CINCO SONIDOS DEL METRÓNOMO TARDÍO.
+"""gen_sonidos_cubo_v6229.py — LOS CINCO SONIDOS DEL CUBO SOLAR (renombrado en la v6.231).
 
-LA CARTA (v6.229): «intenta mejorar el proyectil usando tantos recursos
+LA CARTA ORIGINAL (v6.229, sobre el arma de entonces): «intenta mejorar el proyectil usando tantos recursos
 como puedas y crea efectos de sonido para el proyectil». Hasta la v6.228
 el arma sonaba con el Item122 de vanilla (el rayo de siempre) en sus
 cuatro momentos; ahora cada momento tiene su sonido DE LA CASA,
 sintetizado aquí con numpy y guardado como .wav PCM de 16 bits a 44 100 Hz
 (mono, como los de vanilla):
 
-  · MetronomoTardio_Uso      — el tictac del reloj que lanza el cubo, con
+  · CuboSolar_Uso      — el tictac del reloj que lanza el cubo, con
                                su campana (el uso del arma).
-  · MetronomoTardio_Golpe    — la campanita de cristal del golpe de roce.
-  · MetronomoTardio_Cierre   — las caras cerrándose: chasquidos metálicos
+  · CuboSolar_Golpe    — la campanita de cristal del golpe de roce.
+  · CuboSolar_Cierre   — las caras cerrándose: chasquidos metálicos
                                que aceleran y el pestillo al final.
-  · MetronomoTardio_Enciende — el sol encendién­dose: un grave que crece y
+  · CuboSolar_Enciende — el sol encendién­dose: un grave que crece y
                                un barrido de luz hacia arriba.
-  · MetronomoTardio_Estalla  — el estallido: el trueno grave, el bofetón
+  · CuboSolar_Estalla  — el estallido: el trueno grave, el bofetón
                                de aire y la lluvia de campanitas de las
                                runas apagándose.
 
@@ -109,7 +109,7 @@ def uso():
     mezclar_en(x, 0.05, campana)
     # el aire del lanzamiento
     aire = pasa_bajos(ruido(len(x)), 0.12) * envolvente(t(a), 0.01, 0.18) * 0.25
-    escribir("MetronomoTardio_Uso", cola(x + aire, 0.03))
+    escribir("CuboSolar_Uso", cola(x + aire, 0.03))
 
 
 # ── EL GOLPE: la campanita de cristal del roce ─────────────────────────────
@@ -120,7 +120,7 @@ def golpe():
          + 0.6 * seno(2637, tramo) * envolvente(tramo, 0.002, 0.11)
          + 0.3 * seno(3520, tramo) * envolvente(tramo, 0.001, 0.06))
     chasquido = ruido(len(x)) * envolvente(tramo, 0.0005, 0.004) * 0.5
-    escribir("MetronomoTardio_Golpe", cola(x + chasquido, 0.03))
+    escribir("CuboSolar_Golpe", cola(x + chasquido, 0.03))
 
 
 # ── EL CIERRE: chasquidos que aceleran y el pestillo ───────────────────────
@@ -139,7 +139,7 @@ def cierre():
     tramo = t(a - 0.44)
     pestillo = seno(140, tramo) * envolvente(tramo, 0.002, 0.07)
     mezclar_en(x, 0.44, pestillo)
-    escribir("MetronomoTardio_Cierre", cola(x + correr, 0.03))
+    escribir("CuboSolar_Cierre", cola(x + correr, 0.03))
 
 
 # ── EL ENCENDIDO: el grave que crece y la luz hacia arriba ─────────────────
@@ -154,7 +154,7 @@ def enciende():
     apertura = tramo / a
     aire = (pasa_bajos(n, 0.04) * (1 - apertura) + pasa_bajos(n, 0.3) * apertura)
     aire *= envolvente(tramo, 0.45, 0.3) * 0.5
-    escribir("MetronomoTardio_Enciende", cola(hinchazon * 0.8 + luz * 0.5 + aire, 0.05))
+    escribir("CuboSolar_Enciende", cola(hinchazon * 0.8 + luz * 0.5 + aire, 0.05))
 
 
 # ── EL ESTALLIDO: trueno, bofetón y la lluvia de runas ─────────────────────
@@ -175,7 +175,7 @@ def estalla():
         frec = rng.uniform(1800, 3600)
         nota = seno(frec, tramo2) * envolvente(tramo2, 0.002, 0.22)
         mezclar_en(lluvia, momento, nota)
-    escribir("MetronomoTardio_Estalla",
+    escribir("CuboSolar_Estalla",
              cola(trueno * 0.95 + golpe * 0.85 + lluvia * 0.3, 0.05))
 
 

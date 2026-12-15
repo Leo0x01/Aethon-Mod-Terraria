@@ -11,7 +11,7 @@
 //   armas222 — sin jefe. (1) Lo estático: la referencia (la Ira de un Ser
 //              Exterior del arma, del grimorio y del jefe), los textos de
 //              muerte YA COMPUESTOS por el juego en español y en inglés, las
-//              recetas, la bolsa de 34 (las 33 de la v6.222 más el Metrónomo
+//              recetas, la bolsa de 34 (las 33 de la v6.222 más el Cubo Solar
 //              Tardío de la v6.223) y las 30 estelas. (2) La entrega real
 //              al entrar al mundo. (3) La bolsa al abrirse. (4) Las 26 armas
 //              una a una: nacen por el Shoot de su propio ítem y corren su IA

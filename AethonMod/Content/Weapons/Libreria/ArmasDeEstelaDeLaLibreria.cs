@@ -22,7 +22,7 @@ namespace AethonMod.Content.Weapons.Libreria
     /// v6.224 — LA BOLSA SE RENOVÓ (la carta: «las nuevas armas se ven
     /// horribles borralas todas […] y crea un nuevo set de armas»): las
     /// veintisiete armas de la v6.221–v6.223 se retiraron; esta base
-    /// queda porque el METRÓNOMO TARDÍO (rehacho en esta versión) y el set
+    /// queda porque el CUBO SOLAR (rehacho en esta versión) y el set
     /// NUEVO de armas de estela cuelgan de ella.
     /// </summary>
     public abstract class ArmaDeEstelaDeLaLibreria : ModItem
@@ -78,11 +78,10 @@ namespace AethonMod.Content.Weapons.Libreria
     }
 
     /// <summary>
-    /// MetronomoTardio — v6.223, REHECHO en la v6.224 — EL METRÓNOMO
-    /// TARDÍO: el arma única basada en el Delayed Tardus Metron de Asuka
-    /// R♯ (R. Kreutz) de Guilty Gear Strive. La varita-reloj dispara la
-    /// ESFERA SOLAR grande (casi del doble del jugador) dentro de su cubo
-    /// de SEIS CARAS ESPACIALES despegadas y abiertas; al herir a alguien
+    /// CuboSolar — v6.223, rehecho en la v6.224 y renombrado en la
+    /// v6.231 — EL CUBO SOLAR: la varita dispara el SOL grande (casi del
+    /// doble del jugador) dentro de su cubo de SEIS CARAS ESPACIALES
+    /// despegadas y abiertas; al herir a alguien
     /// la esfera queda colgada de su presa y la golpea hasta tres veces
     /// (una cada 22 ticks), luego las caras se cierran sobre la esfera, el
     /// conjunto BRILLA y ESTALLA en área sobre ella.
@@ -90,18 +89,18 @@ namespace AethonMod.Content.Weapons.Libreria
     /// La regla R8 de la casa: toda arma nueva llega al jugador (la bolsa
     /// de los efectos y el regalo al entrar al mundo).
     /// </summary>
-    public class MetronomoTardio : ArmaDeEstelaDeLaLibreria
+    public class CuboSolar : ArmaDeEstelaDeLaLibreria
     {
-        protected override int TipoDeProyectil => ModContent.ProjectileType<MetronomoTardioProyectil>();
+        protected override int TipoDeProyectil => ModContent.ProjectileType<CuboSolarProyectil>();
         protected override int Daño => 26;
-        protected override int Uso => 22;               // el compás del metrónomo
+        protected override int Uso => 22;               // el compás del cubo solar
         protected override float Retroceso => 2.5f;
         protected override float Velocidad => 5f;       // LENTA: la deriva del original
         protected override int Mana => 8;
         /// <summary>v6.229 — el sonido de la casa (lo sintetizó
-        /// tools/gen_sonidos_metronomo_v6229.py): el tictac del reloj que
-        /// lanza el cubo, con su campana.</summary>
-        protected override SoundStyle Sonido => new SoundStyle("AethonMod/Content/Sounds/MetronomoTardio_Uso", SoundType.Sound)
+        /// tools/gen_sonidos_cubo_v6229.py): el tictac que lanza el cubo,
+        /// con su campana.</summary>
+        protected override SoundStyle Sonido => new SoundStyle("AethonMod/Content/Sounds/CuboSolar_Uso", SoundType.Sound)
         {
             Pitch = 0.1f,
             MaxInstances = 1,

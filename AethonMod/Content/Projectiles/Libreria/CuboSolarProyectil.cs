@@ -14,23 +14,20 @@ using AethonMod.Content.VFX;
 namespace AethonMod.Content.Projectiles.Libreria
 {
     /// <summary>
-    /// MetronomoTardioProyectil — v6.223, rehecho a fondo en la v6.224 — EL
-    /// METRÓNOMO TARDÍO (el Delayed Tardus Metron de Asuka R. Kreutz de Guilty
-    /// Gear Strive: el sol BLANCO-AZUL-MORADO (v6.229, la carta: «que sea uno
-    /// blanco, azul, morado»), con su pulso y su luz, encerrado en un CUBO de
-    /// seis caras separadas que enseñan el espacio; las caras se cierran, el
-    /// sol se enciende y estalla).
+    /// CuboSolarProyectil — v6.223, rehecho a fondo en la v6.224 y
+    /// renombrado en la v6.231 — EL CUBO SOLAR: el sol BLANCO-AZUL-MORADO
+    /// (v6.229, la carta: «que sea uno blanco, azul, morado»), con su pulso
+    /// y su luz, encerrado en un CUBO de seis caras separadas que enseñan el
+    /// espacio; las caras se cierran, el sol se enciende y estalla.
     ///
-    /// v6.224 — LA LETRA: «el ataque metronomo tardio esta mal no se parece en
-    /// nada a lo que se supone que deberia ser ademas el proyectil es muy
-    /// pequeño, y ademas tampoco forma un cubo». El cubo viejo era un abanico de
-    /// hexágonos planos de 30 px. EL CUBO NUEVO ES DE VERDAD, EN 3D:
-    /// · GeometriaDelCuboTardio hace la matemática: seis caras cuadradas de
+    /// v6.224 — EL CUBO ES DE VERDAD, EN 3D (la carta pidió un cubo de
+    /// verdad, no un abanico de hexágonos planos):
+    /// · GeometriaDelCuboSolar hace la matemática: seis caras cuadradas de
     ///   46 px de lado (el cubo entero ≈ 170 px, CUATRO veces el jugador) en
     ///   las seis direcciones de un cubo, miradas por una cámara inclinada a
     ///   240 px con perspectiva real: se acercan y crecen, se alejan y
     ///   empequeñecen, y giran siguiendo el compás.
-    /// · RenderizadorDelCuboTardio lo pinta: con una malla de vértices (las
+    /// · PintorDelCuboSolar lo pinta: con una malla de vértices (las
     ///   caras y la ESFERA solar indexada, con su superficie girando) a través
     ///   de un BasicEffect; si el equipo la rechaza, la misma escena por
     ///   SpriteBatch.
@@ -47,7 +44,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// paralaje). La vía del daño sigue siendo el golpe manual de la casa (SP
     /// y servidor); el conducto vanilla queda apagado (CanHitNPC false).
     /// </summary>
-    public class MetronomoTardioProyectil : ProyectilDeLaLibreria
+    public class CuboSolarProyectil : ProyectilDeLaLibreria
     {
         public const int Deriva = 145;
         public const int Cierra = 30;
@@ -97,8 +94,8 @@ namespace AethonMod.Content.Projectiles.Libreria
         private float _edad;
         private readonly Dictionary<int, int> _enfriamiento = new Dictionary<int, int>();
 
-        private static EscenaDelCuboTardio _escena;
-        private static TexturasDelCuboTardio _texturas;
+        private static EscenaDelCuboSolar _escena;
+        private static TexturasDelCuboSolar _texturas;
         private static int _intentosDeCarga;
 
         public int Golpes => _golpes;
@@ -108,7 +105,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>v6.227 — ¿Ya se pueden pintar las texturas del cubo? Las
         /// cinco de la malla 3D y, además, el disco de la vía 2D. Lo consulta
-        /// SondaDelCuboTardio para no medir antes de que haya algo que medir.</summary>
+        /// SondaDelCuboSolar para no medir antes de que haya algo que medir.</summary>
         public static bool TexturasListas()
         {
             return _texturas.Completas() && _texturas.Disco != null;
@@ -116,7 +113,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>v6.227 — Las texturas del cubo tal como las carga el
         /// proyectil (la sonda las pinta en un lienzo aparte).</summary>
-        public static TexturasDelCuboTardio TexturasDelCubo()
+        public static TexturasDelCuboSolar TexturasDelCubo()
         {
             return _texturas;
         }
@@ -184,7 +181,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     Projectile.ai[0] = 2f;
                     Projectile.ai[1] = 0f;
-                    Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Enciende", -0.1f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(SonidoDe("CuboSolar_Enciende", -0.1f), Projectile.Center);
                 }
                 return;
             }
@@ -213,9 +210,9 @@ namespace AethonMod.Content.Projectiles.Libreria
         }
 
         /// <summary>La postura del cubo este fotograma, según la fase y el reloj (la llena la geometría).</summary>
-        public PosturaDelCuboTardio PosturaActual()
+        public PosturaDelCuboSolar PosturaActual()
         {
-            return GeometriaDelCuboTardio.Postura(Projectile.ai[0], Projectile.ai[1], _edad, Projectile.ai[2], Projectile.Center);
+            return GeometriaDelCuboSolar.Postura(Projectile.ai[0], Projectile.ai[1], _edad, Projectile.ai[2], Projectile.Center);
         }
 
         private NPC PresaViva()
@@ -268,7 +265,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             _presa = blanco.whoAmI;
             Projectile.velocity *= 0.35f;
             Runas(6, 1.2f);
-            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Golpe", 0.15f), Projectile.Center);
+            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("CuboSolar_Golpe", 0.15f), Projectile.Center);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
             if (_golpes >= GolpesMaximos) Cerrar();
         }
@@ -285,7 +282,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.ai[0] = 1f;
             Projectile.ai[1] = 0f;
             Projectile.ai[2] = 0f;
-            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Cierre", 0.1f), Projectile.Center);
+            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("CuboSolar_Cierre", 0.1f), Projectile.Center);
         }
 
         /// <summary>
@@ -297,7 +294,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         private void Estallar()
         {
             LibreriaDeImpactos.GolpeDeCine(Projectile.Center, 1f, ticksCongelar: 4);
-            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Estalla", -0.15f), Projectile.Center);
+            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("CuboSolar_Estalla", -0.15f), Projectile.Center);
             if (!Main.dedServ)
             {
                 for (int i = 0; i < 26; i++)
@@ -377,11 +374,11 @@ namespace AethonMod.Content.Projectiles.Libreria
                 _intentosDeCarga++;
                 try
                 {
-                    _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioTardio",
+                    _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras",
                         AssetRequestMode.ImmediateLoad).Value;
-                    _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasTardias",
+                    _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras",
                         AssetRequestMode.ImmediateLoad).Value;
-                    _texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoTardio",
+                    _texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar",
                         AssetRequestMode.ImmediateLoad).Value;
                     _texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia",
                         AssetRequestMode.ImmediateLoad).Value;
@@ -390,7 +387,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     // Sin ImmediateLoad este fallo era mudo (quedaba el marcador de 1x1);
                     // ahora se ve y no tira el juego: el cubo no se dibuja.
-                    RegistroSistema.Fallo("MetronomoTardioProyectil: no se pudieron cargar las texturas del cubo", ex);
+                    RegistroSistema.Fallo("CuboSolarProyectil: no se pudieron cargar las texturas del cubo", ex);
                     _texturas = default;
                     return;
                 }
@@ -399,8 +396,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
         }
 
-        /// <summary>v6.229 — el sonido del metrónomo por su nombre: los .wav
-        /// de la casa (los sintetizó tools/gen_sonidos_metronomo_v6229.py).
+        /// <summary>v6.229 — el sonido del cubo solar por su nombre: los .wav
+        /// de la casa (los sintetizó tools/gen_sonidos_cubo_v6229.py).
         /// Una instancia a la vez: si hay varios cubos, el compás no ensucia.</summary>
         private static Terraria.Audio.SoundStyle SonidoDe(string nombre, float tono = 0f)
             => new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/" + nombre, Terraria.Audio.SoundType.Sound)
@@ -412,7 +409,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.dedServ) return false;
-            PosturaDelCuboTardio p = PosturaActual();
+            PosturaDelCuboSolar p = PosturaActual();
             Vector2 pantalla = Projectile.Center - Main.screenPosition;
             GraphicsDevice gd = Main.graphics.GraphicsDevice;
 
@@ -420,27 +417,27 @@ namespace AethonMod.Content.Projectiles.Libreria
             if (gd != null && !gd.IsDisposed && Projectile.ai[0] != 3f)
             {
                 CargarTexturas();
-                if (_escena == null) _escena = new EscenaDelCuboTardio();
+                if (_escena == null) _escena = new EscenaDelCuboSolar();
                 Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
                 int ancho = gd.Viewport.Width;
-                GeometriaDelCuboTardio.Armar(in p, pantalla, matriz, ancho, gd.Viewport.Height, _escena);
+                GeometriaDelCuboSolar.Armar(in p, pantalla, matriz, ancho, gd.Viewport.Height, _escena);
 
                 // La malla se pinta fuera del lote de sprites de Terraria (con su propio efecto):
                 // se cierra el lote, se pinta el cubo y se reabre el lote tal como estaba.
                 VFXCore.CerrarLoteSiAbierto();
-                TexturasDelCuboTardio texturas = _texturas;
-                RenderizadorDelCuboTardio.Dibujar(in p, _escena, in texturas, pantalla,
-                    RenderizadorDelCuboTardio.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
+                TexturasDelCuboSolar texturas = _texturas;
+                PintorDelCuboSolar.Dibujar(in p, _escena, in texturas, pantalla,
+                    PintorDelCuboSolar.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
                 VFXCore.ReabrirLoteVanilla();
 
                 // Por la malla el sol ya lleva sus halos; por la vía 2D se añade el resplandor a mano.
-                if (!RenderizadorDelCuboTardio.UsoLaMalla && texturas.Brillo != null && !texturas.Brillo.IsDisposed)
+                if (!PintorDelCuboSolar.UsoLaMalla && texturas.Brillo != null && !texturas.Brillo.IsDisposed)
                 {
                     Texture2D brillo = texturas.Brillo;
                     float lado = p.Radio * (4.6f + p.Cierre * 2f + p.Brillo * 4f);
                     VFXCore.AbrirAdditive();
                     Main.spriteBatch.Draw(brillo, pantalla, null,
-                        VFXCore.TintAlfa(GeometriaDelCuboTardio.SolMorado, 0.5f + p.Brillo * 0.4f), 0f,
+                        VFXCore.TintAlfa(GeometriaDelCuboSolar.SolMorado, 0.5f + p.Brillo * 0.4f), 0f,
                         new Vector2(brillo.Width, brillo.Height) * 0.5f,
                         lado / brillo.Width, SpriteEffects.None, 0f);
                     VFXCore.RestaurarLoteVanilla();
@@ -459,7 +456,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             float radio = MathHelper.Lerp(24f, RadioDelEstallido, avance);
             float resto = 1f - t;
             VFXCore.AbrirAdditive();
-            VFXCore.RingQuad(pantalla, radio, 0f, VFXCore.TintAlfa(GeometriaDelCuboTardio.SolBlanco, resto * 0.9f));
+            VFXCore.RingQuad(pantalla, radio, 0f, VFXCore.TintAlfa(GeometriaDelCuboSolar.SolBlanco, resto * 0.9f));
             VFXCore.RingQuad(pantalla, radio * 0.8f, 0.35f, VFXCore.TintAlfa(Tinte, resto * 0.6f));
             Texture2D brillo = VFXCore.SoftGlow;
             if (brillo != null && !brillo.IsDisposed)

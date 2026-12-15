@@ -1,4 +1,4 @@
-// V6224b.cs — v6.224 — EL BANCO DEL METRÓNOMO TARDÍO: EL CUBO 3D REHECHO.
+// V6224b.cs — v6.224 — EL BANCO DEL CUBO SOLAR: EL CUBO 3D REHECHO.
 // La carta de la v6.224: «el ataque metronomo tardio esta mal no se parece en
 // nada a lo que se supone que deberia ser ademas el proyectil es muy pequeño,
 // y ademas tampoco forma un cubo», y a continuación: «hay un mod para
@@ -11,7 +11,7 @@
 // EL CUBO SE COMPRUEBA DE VERDAD. Este sandbox no tiene tarjeta gráfica (FNA
 // sin dispositivo: no hay fotogramas), así que el banco no mira el dibujo —
 // LLAMA, dentro del servidor, a la geometría real del mod
-// (GeometriaDelCuboTardio: Postura, Armar y Ordenar, lo mismo que pide el
+// (GeometriaDelCuboSolar: Postura, Armar y Ordenar, lo mismo que pide el
 // dibujo) y la mide: seis cuadrados de 105 px de lado despegados 70,5 px y
 // mirando hacia afuera, tres caras de frente y tres de espaldas, orden de
 // lejos a cerca, la caja del cubo en pantalla de ~176×186 px abierto (más
@@ -44,8 +44,8 @@
 //   · el contrato del proyectil (145/30/18/160/22/3), la puerta vanilla
 //     cerrada y EsHerible campo por campo;
 //   · LA BOLSA y la regla R8 (34 armas; «lleva el kit» es la bolsa o el
-//     Metrónomo; quien solo trae las 33 viejas recibe la bolsa al entrar y,
-//     al abrirla, SOLO el Metrónomo: nada duplicado);
+//     Cubo Solar; quien solo trae las 33 viejas recibe la bolsa al entrar y,
+//     al abrirla, SOLO el Cubo Solar: nada duplicado);
 //   · el polvo, la estela, la localización es-ES/en-US y la versión;
 //   · el Registro de la casa no anota NI UN FALLO durante el banco.
 //
@@ -58,7 +58,7 @@
 //   · el contrato del proyectil (145/30/18/160/22/3), la puerta vanilla
 //     cerrada y EsHerible campo por campo;
 //   · EL CONTRATO DEL CUBO 3D (arriba), también con la postura real de vuelo;
-//   · LA BOLSA DE 11 (las diez armas de estela nuevas + el Metrónomo) y la
+//   · LA BOLSA DE 11 (las diez armas de estela nuevas + el Cubo Solar) y la
 //     regla R8 con el gancho real: nadie recibe dos;
 //   · el polvo, la estela, la localización es-ES/en-US y la versión;
 //   · el Registro de la casa no anota NI UN FALLO durante el banco.
@@ -126,7 +126,7 @@ namespace AethonArnes
         private static void C224b(string que, bool bien, string detalle = "")
         {
             if (bien) _v224bBien++; else _v224bMal++;
-            string linea = "[v6.224] METRONOMO224 · " + (bien ? "BIEN" : "MAL") + " — " + que
+            string linea = "[v6.224] CUBOSOLAR224 · " + (bien ? "BIEN" : "MAL") + " — " + que
                 + (string.IsNullOrEmpty(detalle) ? "" : " · " + detalle);
             Registrar(linea);
         }
@@ -146,7 +146,7 @@ namespace AethonArnes
                 _v224bGolpesEn[k].Add(_tick);
                 bool regenera = Main.GameUpdateCount % 60f == 0f;   // el muñeco recupera vida justo cada 60 ticks
                 if (regenera) _v224bEnRegeneración[k]++;
-                Registrar("[v6.224] METRONOMO224 · golpe " + _v224bPorGancho[k] + " a " + Muñecos224b[k]
+                Registrar("[v6.224] CUBOSOLAR224 · golpe " + _v224bPorGancho[k] + " a " + Muñecos224b[k]
                     + " en el tick " + _tick + " de la escena " + _v224bEscena + (regenera ? " (cae en el tick de regeneración)" : ""));
                 break;
             }
@@ -164,7 +164,7 @@ namespace AethonArnes
             _v224bPasoEn = _tick + 1;
         }
 
-        internal static void PasoMetronomo224b()
+        internal static void PasoCubosolar224b()
         {
             if (_v224bCerrado) return;
             try
@@ -177,7 +177,7 @@ namespace AethonArnes
             }
             catch (Exception ex)
             {
-                C224b("el banco del metrónomo corre sin caerse (paso " + _v224bPaso + ", escena " + _v224bEscena + ")", false,
+                C224b("el banco del cubo solar corre sin caerse (paso " + _v224bPaso + ", escena " + _v224bEscena + ")", false,
                     ex.GetType().Name + ": " + ex.Message);
                 Cerrar224b();
             }
@@ -274,7 +274,7 @@ namespace AethonArnes
                 if (n != null && n.active && !n.friendly && !n.townNPC && _v224bMuñecos[0] != i && _v224bMuñecos[1] != i && _v224bMuñecos[2] != i)
                 { n.active = false; retirados++; }
             }
-            if (retirados > 0) Registrar("[v6.224] METRONOMO224 · " + retirados + " enemigos naturales que ya andaban se retiran de la pista");
+            if (retirados > 0) Registrar("[v6.224] CUBOSOLAR224 · " + retirados + " enemigos naturales que ya andaban se retiran de la pista");
             Player p = Main.player[0];
             p.active = true;
             p.dead = false;
@@ -287,13 +287,13 @@ namespace AethonArnes
             string content = _raizMod + "/Content/";
             (string ruta, string nombre, Auditora224b auditora)[] hojas =
             {
-                ("Projectiles/Libreria/MetronomoTardioProyectil", "el núcleo solar", Nucleo224b),
+                ("Projectiles/Libreria/CuboSolarProyectil", "el núcleo solar", Nucleo224b),
                 ("Projectiles/Libreria/SuperficieSolarTardia", "la superficie del sol", Superficie224b),
-                ("Projectiles/Libreria/EspacioTardio", "el espacio de las caras", Espacio224b),
-                ("Projectiles/Libreria/EstrellasTardias", "las estrellas", Estrellas224b),
-                ("Projectiles/Libreria/MarcoTardio", "el marco", Marco224b),
-                ("Weapons/Libreria/MetronomoTardio", "el arma", Mascara224b(40, 10, 25)),
-                ("Dusts/PolvoChispaTardia", "el polvo", Mascara224b(28, 15, 35)),
+                ("Projectiles/Libreria/EspacioDeLasFiguras", "el espacio de las caras", Espacio224b),
+                ("Projectiles/Libreria/EstrellasDeLasFiguras", "las estrellas", Estrellas224b),
+                ("Projectiles/Libreria/MarcoDelCuboSolar", "el marco", Marco224b),
+                ("Weapons/Libreria/CuboSolar", "el arma", Mascara224b(40, 10, 25)),
+                ("Dusts/PolvoChispaSolar", "el polvo", Mascara224b(28, 15, 35)),
             };
             int sanas = 0;
             string detalle = "";
@@ -310,8 +310,8 @@ namespace AethonArnes
             // efectos de sonido para el proyectil»): cada uno existe, es un
             // WAV de verdad (la cabecera RIFF) y trae más de medio segundo
             // — o más de uno y medio, el estallido.
-            string[] sonidos = { "MetronomoTardio_Uso", "MetronomoTardio_Golpe", "MetronomoTardio_Cierre",
-                "MetronomoTardio_Enciende", "MetronomoTardio_Estalla" };
+            string[] sonidos = { "CuboSolar_Uso", "CuboSolar_Golpe", "CuboSolar_Cierre",
+                "CuboSolar_Enciende", "CuboSolar_Estalla" };
             int sanos = 0;
             string detalleSonidos = "";
             foreach (string nombre in sonidos)
@@ -325,7 +325,7 @@ namespace AethonArnes
                 }
                 catch (Exception ex) { detalleSonidos += nombre + " " + ex.GetType().Name + "; "; }
             }
-            C224b("los cinco sonidos del metrónomo existen (uso, golpe, cierre, encendido y estallido, los .wav de la casa sintetizados por tools/gen_sonidos_metronomo_v6229.py)",
+            C224b("los cinco sonidos del cubo solar existen (uso, golpe, cierre, encendido y estallido, los .wav de la casa sintetizados por tools/gen_sonidos_metronomo_v6229.py)",
                 sanos == sonidos.Length, sanos + "/5 · " + (detalleSonidos == "" ? "los cinco" : detalleSonidos));
 
             // (2) LAS CAPAS DE LA CARA Y DEL SOL, POR SU RUTA EN EL FUENTE
@@ -334,11 +334,11 @@ namespace AethonArnes
             string capas = "";
             try
             {
-                string fuente = System.IO.File.ReadAllText(content + "Projectiles/Libreria/MetronomoTardioProyectil.cs");
+                string fuente = System.IO.File.ReadAllText(content + "Projectiles/Libreria/CuboSolarProyectil.cs");
                 cincoTexturas = fuente.Contains("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia")
-                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/EspacioTardio")
-                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/EstrellasTardias")
-                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/MarcoTardio")
+                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras")
+                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras")
+                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar")
                     && fuente.Contains("TextureAssets.Projectile[Projectile.type]");
                 capas = cincoTexturas
                     ? "cada cara pide su ventana al espacio, sus estrellas y su marco por su propia ruta; el sol pide su superficie; el núcleo es el disco del proyectil"
@@ -354,19 +354,19 @@ namespace AethonArnes
             bool cuatroRunas = false;
             try
             {
-                string fuente = System.IO.File.ReadAllText(content + "Projectiles/Libreria/MetronomoTardioProyectil.cs");
+                string fuente = System.IO.File.ReadAllText(content + "Projectiles/Libreria/CuboSolarProyectil.cs");
                 cuatroRunas = fuente.Contains("PolvoRunaMenor>") && fuente.Contains("PolvoRunaCirculo>")
                     && fuente.Contains("PolvoRunaDoble>") && fuente.Contains("PolvoChispaRunica>");
             }
             catch (Exception) { }
-            C224b("el rastro del cubo son CUATRO runas de la casa (menor, círculo, doble y chispa rúnica), no la chispa tardía del v6.223",
+            C224b("el rastro del cubo son CUATRO runas de la casa (menor, círculo, doble y chispa rúnica), no la chispa solar del v6.223",
                 cuatroRunas, cuatroRunas ? "la espiral, la que late, la que cae y la que vuela" : "falta alguna runa en el fuente");
 
             // (3) EL ARMA Y EL CONTRATO DEL CUBO
-            int tipoArma = ModContent.ItemType<MetronomoTardio>();
-            int tipoProyectil = ModContent.ProjectileType<MetronomoTardioProyectil>();
+            int tipoArma = ModContent.ItemType<CuboSolar>();
+            int tipoProyectil = ModContent.ProjectileType<CuboSolarProyectil>();
             Item objeto = new Item(tipoArma);
-            C224b("el item MetronomoTardio dispara al proyectil MetronomoTardioProyectil y lo despacio lento (5 px por tick)",
+            C224b("el item CuboSolar dispara al proyectil CuboSolarProyectil y lo despacio lento (5 px por tick)",
                 objeto.shoot == tipoProyectil && objeto.shootSpeed > 0f && objeto.shootSpeed <= 6f,
                 "shoot " + objeto.shoot + " (= " + tipoProyectil + ") · velocidad " + objeto.shootSpeed.ToString("0.0") + " px/t");
             C224b("el compás del arma: uso 22, maná 8, daño 26, mágica y Roja Clara (el arma única de la versión)",
@@ -374,52 +374,52 @@ namespace AethonArnes
                 && objeto.DamageType == DamageClass.Magic && objeto.rare == ItemRarityID.LightRed,
                 "uso " + objeto.useTime + " · maná " + objeto.mana + " · daño " + objeto.damage + " · rareza " + objeto.rare);
             C224b("el contrato del cubo: deriva 145 · cierre 30 · brillo 18 · radio 240 (creció con el cubo, v6.229) · golpea cada 22 · hasta 3",
-                MetronomoTardioProyectil.Deriva == 145 && MetronomoTardioProyectil.Cierra == 30 && MetronomoTardioProyectil.Brilla == 18
-                && MetronomoTardioProyectil.RadioDelEstallido == 240 && MetronomoTardioProyectil.CadaCuantoGolpea == 22
-                && MetronomoTardioProyectil.GolpesMaximos == 3,
-                MetronomoTardioProyectil.Deriva + " · " + MetronomoTardioProyectil.Cierra + " · " + MetronomoTardioProyectil.Brilla + " · "
-                + MetronomoTardioProyectil.RadioDelEstallido + " · " + MetronomoTardioProyectil.CadaCuantoGolpea + " · "
-                + MetronomoTardioProyectil.GolpesMaximos);
-            int dañoDelEstallido = Math.Max(1, (int)(objeto.damage * MetronomoTardioProyectil.DanoDelEstallido * 3f));
+                CuboSolarProyectil.Deriva == 145 && CuboSolarProyectil.Cierra == 30 && CuboSolarProyectil.Brilla == 18
+                && CuboSolarProyectil.RadioDelEstallido == 240 && CuboSolarProyectil.CadaCuantoGolpea == 22
+                && CuboSolarProyectil.GolpesMaximos == 3,
+                CuboSolarProyectil.Deriva + " · " + CuboSolarProyectil.Cierra + " · " + CuboSolarProyectil.Brilla + " · "
+                + CuboSolarProyectil.RadioDelEstallido + " · " + CuboSolarProyectil.CadaCuantoGolpea + " · "
+                + CuboSolarProyectil.GolpesMaximos);
+            int dañoDelEstallido = Math.Max(1, (int)(objeto.damage * CuboSolarProyectil.DanoDelEstallido * 3f));
             C224b("el estallido hiere con el 30 % del arma por cada uno de los tres golpes (23 de daño de área)",
                 dañoDelEstallido == 23 && dañoDelEstallido < objeto.damage,
-                "daño del arma " + objeto.damage + " × " + MetronomoTardioProyectil.DanoDelEstallido.ToString("0.0") + " × 3 = " + dañoDelEstallido);
+                "daño del arma " + objeto.damage + " × " + CuboSolarProyectil.DanoDelEstallido.ToString("0.0") + " × 3 = " + dañoDelEstallido);
             C224b("la caja de choque es el cubo entero: 144 px de lado (v6.229, el cubo creció un 50 % con la carta)",
-                MetronomoTardioProyectil.LadoDeLaCaja == 144, "LadoDeLaCaja " + MetronomoTardioProyectil.LadoDeLaCaja);
+                CuboSolarProyectil.LadoDeLaCaja == 144, "LadoDeLaCaja " + CuboSolarProyectil.LadoDeLaCaja);
 
             // (3b) EL CONTRATO DEL CUBO 3D — CON LA GEOMETRÍA REAL DEL MOD
             Vector2 enPantalla = new Vector2(400f, 300f);
             C224b("las constantes del cubo v6.229 (×1,5 con la carta): 6 caras de 3 capas, de 105 px de lado y despegadas 70,5 px (al cerrar, 63 px a 39 px), sol de 51 px dentro del cubo abierto, cámara a 360 px, cierre 30 y brillo 18 (los del proyectil)",
-                GeometriaDelCuboTardio.Caras == 6 && GeometriaDelCuboTardio.CapasPorCara == 3 && GeometriaDelCuboTardio.VerticesPorCara == 18
-                && GeometriaDelCuboTardio.DespegueAbierto == 70.5f && GeometriaDelCuboTardio.DespegueCerrado == 39f
-                && GeometriaDelCuboTardio.LadoDeCara == 105f && GeometriaDelCuboTardio.EscalaAlCerrar == 0.60f
-                && GeometriaDelCuboTardio.RadioDelSol == 51f && GeometriaDelCuboTardio.DistanciaDeLaCamara == 360f
-                && GeometriaDelCuboTardio.DuracionDelCierre == MetronomoTardioProyectil.Cierra
-                && GeometriaDelCuboTardio.DuracionDelBrillo == MetronomoTardioProyectil.Brilla
-                && GeometriaDelCuboTardio.DespegueAbierto > GeometriaDelCuboTardio.RadioDelSol
-                && GeometriaDelCuboTardio.RadioDelSol > GeometriaDelCuboTardio.DespegueCerrado,
-                "caras " + GeometriaDelCuboTardio.Caras + " · capas " + GeometriaDelCuboTardio.CapasPorCara + " · despegue " + GeometriaDelCuboTardio.DespegueAbierto
-                + " → " + GeometriaDelCuboTardio.DespegueCerrado + " · lado " + GeometriaDelCuboTardio.LadoDeCara + " × " + GeometriaDelCuboTardio.EscalaAlCerrar.ToString("0.00")
-                + " · sol " + GeometriaDelCuboTardio.RadioDelSol + " · cámara " + GeometriaDelCuboTardio.DistanciaDeLaCamara + " · cierre "
-                + GeometriaDelCuboTardio.DuracionDelCierre + " · brillo " + GeometriaDelCuboTardio.DuracionDelBrillo);
+                GeometriaDelCuboSolar.Caras == 6 && GeometriaDelCuboSolar.CapasPorCara == 3 && GeometriaDelCuboSolar.VerticesPorCara == 18
+                && GeometriaDelCuboSolar.DespegueAbierto == 70.5f && GeometriaDelCuboSolar.DespegueCerrado == 39f
+                && GeometriaDelCuboSolar.LadoDeCara == 105f && GeometriaDelCuboSolar.EscalaAlCerrar == 0.60f
+                && GeometriaDelCuboSolar.RadioDelSol == 51f && GeometriaDelCuboSolar.DistanciaDeLaCamara == 360f
+                && GeometriaDelCuboSolar.DuracionDelCierre == CuboSolarProyectil.Cierra
+                && GeometriaDelCuboSolar.DuracionDelBrillo == CuboSolarProyectil.Brilla
+                && GeometriaDelCuboSolar.DespegueAbierto > GeometriaDelCuboSolar.RadioDelSol
+                && GeometriaDelCuboSolar.RadioDelSol > GeometriaDelCuboSolar.DespegueCerrado,
+                "caras " + GeometriaDelCuboSolar.Caras + " · capas " + GeometriaDelCuboSolar.CapasPorCara + " · despegue " + GeometriaDelCuboSolar.DespegueAbierto
+                + " → " + GeometriaDelCuboSolar.DespegueCerrado + " · lado " + GeometriaDelCuboSolar.LadoDeCara + " × " + GeometriaDelCuboSolar.EscalaAlCerrar.ToString("0.00")
+                + " · sol " + GeometriaDelCuboSolar.RadioDelSol + " · cámara " + GeometriaDelCuboSolar.DistanciaDeLaCamara + " · cierre "
+                + GeometriaDelCuboSolar.DuracionDelCierre + " · brillo " + GeometriaDelCuboSolar.DuracionDelBrillo);
 
-            PosturaDelCuboTardio abierta = GeometriaDelCuboTardio.Postura(0f, 0f, 0f, 0f, enPantalla);
-            PosturaDelCuboTardio aMedias = GeometriaDelCuboTardio.Postura(1f, 15f, 200f, 0.5f, enPantalla);
-            PosturaDelCuboTardio cerrada = GeometriaDelCuboTardio.Postura(1f, 30f, 215f, 1f, enPantalla);
-            PosturaDelCuboTardio brillando = GeometriaDelCuboTardio.Postura(2f, 18f, 233f, 1f, enPantalla);
+            PosturaDelCuboSolar abierta = GeometriaDelCuboSolar.Postura(0f, 0f, 0f, 0f, enPantalla);
+            PosturaDelCuboSolar aMedias = GeometriaDelCuboSolar.Postura(1f, 15f, 200f, 0.5f, enPantalla);
+            PosturaDelCuboSolar cerrada = GeometriaDelCuboSolar.Postura(1f, 30f, 215f, 1f, enPantalla);
+            PosturaDelCuboSolar brillando = GeometriaDelCuboSolar.Postura(2f, 18f, 233f, 1f, enPantalla);
             C224b("la postura abierta: caras despegadas 70,5 px, de 105 px de lado, sin cierre ni brillo, el sol en su radio de 51 px y el cubo en su giro de esquina (π/4: tres caras de frente)",
-                abierta.Despegue == GeometriaDelCuboTardio.DespegueAbierto && abierta.Lado == GeometriaDelCuboTardio.LadoDeCara
-                && abierta.Cierre == 0f && abierta.Brillo == 0f && MathF.Abs(abierta.Giro - GeometriaDelCuboTardio.GiroDeEsquina) < 0.0001f
-                && abierta.Radio == GeometriaDelCuboTardio.RadioDelSol,
+                abierta.Despegue == GeometriaDelCuboSolar.DespegueAbierto && abierta.Lado == GeometriaDelCuboSolar.LadoDeCara
+                && abierta.Cierre == 0f && abierta.Brillo == 0f && MathF.Abs(abierta.Giro - GeometriaDelCuboSolar.GiroDeEsquina) < 0.0001f
+                && abierta.Radio == GeometriaDelCuboSolar.RadioDelSol,
                 "despegue " + abierta.Despegue + " · lado " + abierta.Lado + " · radio " + abierta.Radio + " · cierre " + abierta.Cierre
-                + " · brillo " + abierta.Brillo + " · giro " + abierta.Giro.ToString("0.0000") + " (π/4 = " + GeometriaDelCuboTardio.GiroDeEsquina.ToString("0.0000") + ")");
+                + " · brillo " + abierta.Brillo + " · giro " + abierta.Giro.ToString("0.0000") + " (π/4 = " + GeometriaDelCuboSolar.GiroDeEsquina.ToString("0.0000") + ")");
             C224b("a medio cerrar las caras ya se acercaron: despegue 54,75 px (la mitad del camino), lado 84 px, cierre 0,5 y su brillo aún en 0",
                 MathF.Abs(aMedias.Despegue - 54.75f) < 0.001f && MathF.Abs(aMedias.Lado - 84f) < 0.001f
                 && aMedias.Cierre == 0.5f && aMedias.Brillo == 0f,
                 "despegue " + aMedias.Despegue.ToString("0.00") + " · lado " + aMedias.Lado.ToString("0.00") + " · cierre " + aMedias.Cierre + " · brillo " + aMedias.Brillo);
-            PosturaDelCuboTardio mismaEdad = GeometriaDelCuboTardio.Postura(0f, 0f, 233f, 0f, enPantalla);
+            PosturaDelCuboSolar mismaEdad = GeometriaDelCuboSolar.Postura(0f, 0f, 233f, 0f, enPantalla);
             C224b("cerrado: despegue 39 px y lado 63 px (105 × 0,60); brillando el sol crece hasta 1,70 veces su radio de la misma edad",
-                cerrada.Despegue == GeometriaDelCuboTardio.DespegueCerrado && MathF.Abs(cerrada.Lado - 63f) < 0.001f
+                cerrada.Despegue == GeometriaDelCuboSolar.DespegueCerrado && MathF.Abs(cerrada.Lado - 63f) < 0.001f
                 && cerrada.Cierre == 1f && cerrada.Brillo == 0f && brillando.Cierre == 1f && brillando.Brillo == 1f
                 && MathF.Abs(brillando.Radio / mismaEdad.Radio - 1.70f) < 0.001f,
                 "cerrado: despegue " + cerrada.Despegue + " · lado " + cerrada.Lado.ToString("0.00") + " · brillo: radio " + brillando.Radio.ToString("0.00")
@@ -429,22 +429,22 @@ namespace AethonArnes
             float despegueAnterior = 999f, ladoAnterior = 999f, radioAnterior = 0f, amplitudAnterior = 999f;
             for (int paso = 0; paso <= 20; paso++)
             {
-                PosturaDelCuboTardio q = GeometriaDelCuboTardio.Postura(1f, paso * 1.5f, 200f, paso / 20f, enPantalla);
+                PosturaDelCuboSolar q = GeometriaDelCuboSolar.Postura(1f, paso * 1.5f, 200f, paso / 20f, enPantalla);
                 if (q.Despegue > despegueAnterior + 0.0001f || q.Lado > ladoAnterior + 0.0001f || q.Radio < radioAnterior - 0.0001f
-                    || MathF.Abs(q.Giro - GeometriaDelCuboTardio.GiroDeEsquina) > amplitudAnterior + 0.0001f) monotono = false;
+                    || MathF.Abs(q.Giro - GeometriaDelCuboSolar.GiroDeEsquina) > amplitudAnterior + 0.0001f) monotono = false;
                 despegueAnterior = q.Despegue; ladoAnterior = q.Lado; radioAnterior = q.Radio;
-                amplitudAnterior = MathF.Abs(q.Giro - GeometriaDelCuboTardio.GiroDeEsquina);
+                amplitudAnterior = MathF.Abs(q.Giro - GeometriaDelCuboSolar.GiroDeEsquina);
             }
             C224b("el cierre es un easing sin saltos: a cada paso las caras se acercan (70,5 → 39 px), empequeñecen (105 → 63 px), el sol crece y el péndulo se va parando",
-                monotono && despegueAnterior == GeometriaDelCuboTardio.DespegueCerrado && amplitudAnterior == 0f,
+                monotono && despegueAnterior == GeometriaDelCuboSolar.DespegueCerrado && amplitudAnterior == 0f,
                 "al final del cierre: despegue " + despegueAnterior.ToString("0.00") + " · lado " + ladoAnterior.ToString("0.00") + " · radio " + radioAnterior.ToString("0.00")
                 + " · amplitud del péndulo " + amplitudAnterior.ToString("0.0000"));
-            PosturaDelCuboTardio pendulo = GeometriaDelCuboTardio.Postura(0f, 20f, 20f, 0f, enPantalla);
+            PosturaDelCuboSolar pendulo = GeometriaDelCuboSolar.Postura(0f, 20f, 20f, 0f, enPantalla);
             C224b("el péndulo del original: abierto, el cubo oscila alrededor de su giro de esquina (π/4 ± 0,454 rad) y cerrado se queda quieto en la esquina exacta",
-                pendulo.Giro - GeometriaDelCuboTardio.GiroDeEsquina > 0.2f && pendulo.Giro - GeometriaDelCuboTardio.GiroDeEsquina < 0.3f
-                && cerrada.Giro == GeometriaDelCuboTardio.GiroDeEsquina && brillando.Giro == GeometriaDelCuboTardio.GiroDeEsquina,
-                "a los 20 ticks de deriva el giro es " + pendulo.Giro.ToString("0.000") + " (esquina " + GeometriaDelCuboTardio.GiroDeEsquina.ToString("0.000")
-                + " + " + (pendulo.Giro - GeometriaDelCuboTardio.GiroDeEsquina).ToString("0.000") + ") · cerrado " + cerrada.Giro.ToString("0.0000"));
+                pendulo.Giro - GeometriaDelCuboSolar.GiroDeEsquina > 0.2f && pendulo.Giro - GeometriaDelCuboSolar.GiroDeEsquina < 0.3f
+                && cerrada.Giro == GeometriaDelCuboSolar.GiroDeEsquina && brillando.Giro == GeometriaDelCuboSolar.GiroDeEsquina,
+                "a los 20 ticks de deriva el giro es " + pendulo.Giro.ToString("0.000") + " (esquina " + GeometriaDelCuboSolar.GiroDeEsquina.ToString("0.000")
+                + " + " + (pendulo.Giro - GeometriaDelCuboSolar.GiroDeEsquina).ToString("0.000") + ") · cerrado " + cerrada.Giro.ToString("0.0000"));
 
             var (cuboBien, cuboDetalle, anchoAbierto, altoAbierto) = MedirCubo224b(abierta, enPantalla);
             C224b("EL CUBO ARMADO (abierto): seis cuadrados de 105 px de lado despegados 70,5 px, cada uno en el plano de su normal y mirando hacia afuera, tres pares de caras opuestas, TRES de frente y tres de espaldas, orden de lejos a cerca, proyección coherente y una caja en pantalla de ~176×186 px (v6.229: creció un 50 % con la carta)",
@@ -469,39 +469,39 @@ namespace AethonArnes
             C224b("brillando: el sol se pinta DENTRO del cubo — después de las caras LEJANAS y antes de las CERCANAS, con sus 209 vértices de malla — y los halos van al final ardiendo por encima (v6.229, la carta)",
                 ordenesBrillo, detalleBrillo);
 
-            MallaDelSol malla = GeometriaDelCuboTardio.MallaDelSol;
+            EsferaDelSolVieja malla = GeometriaDelCuboSolar.EsferaDelSolVieja;
             bool indicesSanos = true;
             foreach (short indice in malla.Indices) if (indice < 0 || indice >= malla.Vertices) indicesSanos = false;
-            MallaDelSol chica = GeometriaDelCuboTardio.CrearMallaDelSol(8, 4);
+            EsferaDelSolVieja chica = GeometriaDelCuboSolar.CrearEsferaDelSolVieja(8, 4);
             C224b("la malla del sol: una esfera de 209 vértices (18 segmentos × 10 anillos) y 360 triángulos con índices dentro de la malla; el generador da lo que le piden (8 × 4 → 45 y 64) y la lista de vértices reparte 108 + 209 + 18",
                 malla.Vertices == 209 && malla.Triangulos == 360 && malla.Indices.Length == 1080 && malla.Segmentos == 18 && malla.Anillos == 10
                 && indicesSanos && chica.Vertices == 45 && chica.Triangulos == 64
-                && GeometriaDelCuboTardio.CapacidadDeVertices == GeometriaDelCuboTardio.DesdeDelSol + malla.Vertices + GeometriaDelCuboTardio.Halos * 6,
+                && GeometriaDelCuboSolar.CapacidadDeVertices == GeometriaDelCuboSolar.DesdeDelSol + malla.Vertices + GeometriaDelCuboSolar.Halos * 6,
                 malla.Vertices + " vértices · " + malla.Triangulos + " triángulos · " + malla.Indices.Length + " índices · índices sanos " + indicesSanos
-                + " · pequeña " + chica.Vertices + "/" + chica.Triangulos + " · capacidad " + GeometriaDelCuboTardio.CapacidadDeVertices + " de "
-                + (GeometriaDelCuboTardio.DesdeDelSol + malla.Vertices + GeometriaDelCuboTardio.Halos * 6));
+                + " · pequeña " + chica.Vertices + "/" + chica.Triangulos + " · capacidad " + GeometriaDelCuboSolar.CapacidadDeVertices + " de "
+                + (GeometriaDelCuboSolar.DesdeDelSol + malla.Vertices + GeometriaDelCuboSolar.Halos * 6));
 
             // (4) EsHerible, campo por campo, sobre un muñeco de verdad
             int idxSonda = Muñeco224b(_centro + new Vector2(0f, -140f));
             NPC sonda = idxSonda >= 0 ? Main.npc[idxSonda] : null;
-            bool herible = sonda != null && MetronomoTardioProyectil.EsHerible(sonda);
+            bool herible = sonda != null && CuboSolarProyectil.EsHerible(sonda);
             bool inmortal = false, aSalvo = false, amistoso = false, noPersiguible = false;
             if (sonda != null)
             {
                 bool chaseable = sonda.chaseable, immortal = sonda.immortal, dontTakeDamage = sonda.dontTakeDamage, friendly = sonda.friendly;
-                sonda.immortal = true; inmortal = !MetronomoTardioProyectil.EsHerible(sonda); sonda.immortal = immortal;
-                sonda.dontTakeDamage = true; aSalvo = !MetronomoTardioProyectil.EsHerible(sonda); sonda.dontTakeDamage = dontTakeDamage;
-                sonda.friendly = true; amistoso = !MetronomoTardioProyectil.EsHerible(sonda); sonda.friendly = friendly;
-                sonda.chaseable = false; noPersiguible = !MetronomoTardioProyectil.EsHerible(sonda); sonda.chaseable = chaseable;
+                sonda.immortal = true; inmortal = !CuboSolarProyectil.EsHerible(sonda); sonda.immortal = immortal;
+                sonda.dontTakeDamage = true; aSalvo = !CuboSolarProyectil.EsHerible(sonda); sonda.dontTakeDamage = dontTakeDamage;
+                sonda.friendly = true; amistoso = !CuboSolarProyectil.EsHerible(sonda); sonda.friendly = friendly;
+                sonda.chaseable = false; noPersiguible = !CuboSolarProyectil.EsHerible(sonda); sonda.chaseable = chaseable;
             }
-            bool nula = !MetronomoTardioProyectil.EsHerible(null);
+            bool nula = !CuboSolarProyectil.EsHerible(null);
             if (sonda != null) sonda.active = false;   // la sonda se despide: no estorba
             C224b("EsHerible acepta al muñeco negro de la casa y rechaza a quien es inmortal, está a salvo, es amistoso, no persiguible o nulo",
                 herible && inmortal && aSalvo && amistoso && noPersiguible && nula,
                 "muñeco " + herible + " · rechaza inmortal " + inmortal + " · a salvo " + aSalvo + " · amistoso " + amistoso
                 + " · no persiguible " + noPersiguible + " · nulo " + nula);
 
-            // (5) LA BOLSA DE 11: las diez armas de estela nuevas + el Metrónomo
+            // (5) LA BOLSA DE 11: las diez armas de estela nuevas + el Cubo Solar
             //     (por reflexión sobre Contenido, que es protected)
             MethodInfo contenido = typeof(BolsaCategoria).GetMethod("Contenido", BindingFlags.NonPublic | BindingFlags.Instance);
             ModItem maestra = null;
@@ -525,7 +525,7 @@ namespace AethonArnes
                 }
                 enLaBolsa = delArma == 1;
                 todasDelSet = delSet == _v224bEnLaBolsa.Count;
-                detalleBolsa = "dentro " + _v224bEnLaBolsa.Count + " · el Metrónomo " + delArma + " vez/veces · del set de la v6.224 " + delSet
+                detalleBolsa = "dentro " + _v224bEnLaBolsa.Count + " · el Cubo Solar " + delArma + " vez/veces · del set de la v6.224 " + delSet
                     + " · repetidas " + (_v224bEnLaBolsa.Count - vistas.Count);
                 if (maestra != null)
                 {
@@ -565,7 +565,7 @@ namespace AethonArnes
                 // (7) LA REGLA R8 DE LA CASA CON EL GANCHO REAL (las tres puertas)
                 //     A — quien ya trae las diez armas de estela y guardó una
                 //         bolsa no recibe OTRA al entrar; y al abrirla solo le
-                //         llega lo que le falta: el Metrónomo. Nada duplicado.
+                //         llega lo que le falta: el Cubo Solar. Nada duplicado.
                 //     B — quien ya lleva UNA de las once no recibe bolsa.
                 //     C — quien no lleva nada recibe UNA bolsa; al abrirla le
                 //         llegan las once, una de cada; y al volver a entrar (ya
@@ -625,12 +625,12 @@ namespace AethonArnes
                 // el banco sigue con las manos limpias
                 Quitar222(p, _v224bBolsa.Type);
                 foreach (var par in _v224bEnLaBolsa) Quitar222(p, par.tipo);
-                C224b("R8·A (v6.225): quien ya trae el Metrónomo o una bolsa NO recibe otra al entrar, y al abrirla le llega SOLO el Metrónomo Tardío (nada duplicada)",
+                C224b("R8·A (v6.225): quien ya trae el Cubo Solar o una bolsa NO recibe otra al entrar, y al abrirla le llega SOLO el Cubo Solar (nada duplicada)",
                     bolsasA == 1 && metronomoAntes == 0 && metronomoDespues == 1
                     && unaDeCadaA == _v224bEnLaBolsa.Count && malA == 0,
-                    "bolsas " + bolsasA + " · el Metrónomo antes de abrir " + metronomoAntes + " y después " + metronomoDespues
+                    "bolsas " + bolsasA + " · el Cubo Solar antes de abrir " + metronomoAntes + " y después " + metronomoDespues
                     + " · una de cada " + unaDeCadaA + "/" + _v224bEnLaBolsa.Count + (malA > 0 ? " · mal contadas " + malA : ""));
-                C224b("R8·B: quien ya lleva UNA de las once (el Metrónomo) no recibe bolsa al entrar",
+                C224b("R8·B: quien ya lleva UNA de las once (el Cubo Solar) no recibe bolsa al entrar",
                     bolsasB == 0, "bolsas " + bolsasB);
                 C224b("R8·C: quien no lleva nada recibe UNA bolsa al entrar; al abrirla le llegan las once, una de cada; y al volver a entrar no recibe otra",
                     bolsasC == 1 && unaDeCadaC == _v224bEnLaBolsa.Count && malC == 0 && bolsasC2 == 1,
@@ -645,8 +645,8 @@ namespace AethonArnes
             try
             {
                 string fuente = System.IO.File.ReadAllText(content + "Dusts/PolvosDeLaLibreria.cs");
-                polvoBien = fuente.Contains("class PolvoChispaTardia : PolvoDeLaLibreria")
-                    && fuente.Contains("Texture => \"AethonMod/Content/Dusts/PolvoChispaTardia\"");
+                polvoBien = fuente.Contains("class PolvoChispaSolar : PolvoDeLaLibreria")
+                    && fuente.Contains("Texture => \"AethonMod/Content/Dusts/PolvoChispaSolar\"");
                 polvoDetalle = polvoBien ? "hereda de la tubería (vía fuente)" : "la clase no hereda o no apunta a la textura";
             }
             catch (Exception ex) { polvoDetalle = ex.GetType().Name; }
@@ -657,20 +657,20 @@ namespace AethonArnes
                 estela ? SistemaDeEstelas.Resueltas + "/" + SistemaDeEstelas.Registradas + " clases resueltas" : "SIN estela");
 
             // (9) LOS TEXTOS en los dos idiomas del mod
-            string clave = "Mods.AethonMod.Items.MetronomoTardio.";
+            string clave = "Mods.AethonMod.Items.CuboSolar.";
             bool espanol = CambiarIdioma222(GameCulture.CultureName.Spanish);
             string nombreEs = Language.GetTextValue(clave + "DisplayName"), consejoEs = Language.GetTextValue(clave + "Tooltip");
             bool ingles = CambiarIdioma222(GameCulture.CultureName.English);
             string nombreEn = Language.GetTextValue(clave + "DisplayName"), consejoEn = Language.GetTextValue(clave + "Tooltip");
             string bolsaEn = Language.GetTextValue("Mods.AethonMod.Items.BolsaDeLasArmasDeEfectos.Tooltip");
             CambiarIdioma222(GameCulture.CultureName.Spanish);   // el resto del banco corre en español (la base del mod)
-            bool textos = espanol && ingles && nombreEs == "Metrónomo Tardío" && nombreEn == "Tardy Metronome"
+            bool textos = espanol && ingles && nombreEs == "Cubo Solar" && nombreEn == "Solar Cube"
                 && consejoEs.Contains("cubo de caras espaciadas") && consejoEn.Contains("cube of space-bearing faces")
                 && consejoEs.Contains("tres veces") && consejoEn.Contains("three times")
-                && bolsaEn.Contains("Tardy Metronome");
-            C224b("el arma tiene nombre y consejo en español (es-ES) y en inglés (en-US), el consejo habla del cubo de caras espaciadas y de sus tres golpes, y la bolsa anuncia al Metrónomo en inglés",
+                && bolsaEn.Contains("Solar Cube");
+            C224b("el arma tiene nombre y consejo en español (es-ES) y en inglés (en-US), el consejo habla del cubo de caras espaciadas y de sus tres golpes, y la bolsa anuncia al Cubo Solar en inglés",
                 textos, "es «" + nombreEs + "» · en «" + nombreEn + "» · la bolsa en inglés "
-                + (bolsaEn.Contains("Tardy Metronome") ? "lo nombra" : "NO lo nombra")
+                + (bolsaEn.Contains("Solar Cube") ? "lo nombra" : "NO lo nombra")
                 + (consejoEs.Contains("cubo de caras espaciadas") ? "" : " · el consejo en español NO habla del cubo")
                 + (consejoEn.Contains("cube of space-bearing faces") ? "" : " · el consejo en inglés NO habla del cubo"));
 
@@ -709,8 +709,8 @@ namespace AethonArnes
             p.dead = false;
             p.Center = _centro;
             p.velocity = Vector2.Zero;
-            int tipoProyectil = ModContent.ProjectileType<MetronomoTardioProyectil>();
-            Item objeto = new Item(ModContent.ItemType<MetronomoTardio>());
+            int tipoProyectil = ModContent.ProjectileType<CuboSolarProyectil>();
+            Item objeto = new Item(ModContent.ItemType<CuboSolar>());
             // el rumbo: arriba a la derecha (la curva sube, los muñecos quedan en
             // el cielo); la escena sin presa va hacia el otro lado para no cruzarse
             // con los muñecos de la primera
@@ -762,7 +762,7 @@ namespace AethonArnes
                 // y el lejano de la primera escena se quedan de testigos)
                 if (_v224bMuñecos[0] >= 0 && _v224bMuñecos[0] < Main.maxNPCs && Main.npc[_v224bMuñecos[0]] != null)
                     Main.npc[_v224bMuñecos[0]].active = false;
-                Vector2 sitio = _v224bNace + MetronomoTardioProyectil.DerivaEn(40, _v224bPasoDeNacimiento);
+                Vector2 sitio = _v224bNace + CuboSolarProyectil.DerivaEn(40, _v224bPasoDeNacimiento);
                 _v224bMuñecos[0] = Muñeco224b(sitio);
                 _v224bSitio[0] = sitio;
             }
@@ -798,11 +798,11 @@ namespace AethonArnes
                         : "sin muñeco de práctica");
                 C224b("la esfera nace en fase deriva (ai[0]=0), atraviesa muros y no muere antes de su propio cierre (penetra −1, timeLeft 233)",
                     esfera.ai[0] == 0f && !esfera.tileCollide && esfera.penetrate == -1
-                    && esfera.timeLeft == MetronomoTardioProyectil.Deriva + MetronomoTardioProyectil.Cierra + MetronomoTardioProyectil.Brilla + 40,
+                    && esfera.timeLeft == CuboSolarProyectil.Deriva + CuboSolarProyectil.Cierra + CuboSolarProyectil.Brilla + 40,
                     "ai[0]=" + esfera.ai[0] + " · tileCollide=" + esfera.tileCollide + " · penetra " + esfera.penetrate
                     + " · timeLeft " + esfera.timeLeft);
                 C224b("la caja de choque de la esfera nace de 144×144 px (el cubo entero, no un puntito)",
-                    esfera.width == MetronomoTardioProyectil.LadoDeLaCaja && esfera.height == MetronomoTardioProyectil.LadoDeLaCaja && esfera.width == 144,
+                    esfera.width == CuboSolarProyectil.LadoDeLaCaja && esfera.height == CuboSolarProyectil.LadoDeLaCaja && esfera.width == 144,
                     "caja " + esfera.width + "×" + esfera.height + " px");
                 C224b("nace con el paso lento del arma (5 px/tick) sin desvío: la curva del banco y la del juego son la misma",
                     (esfera.velocity - paso).Length() < 0.01f && Math.Abs(esfera.velocity.Length() - 5f) < 0.01f,
@@ -832,7 +832,7 @@ namespace AethonArnes
                 return;
             }
             int edad = _tick - _v224bTickNacio;
-            if (edad > MetronomoTardioProyectil.Deriva + MetronomoTardioProyectil.Cierra + MetronomoTardioProyectil.Brilla + 60)
+            if (edad > CuboSolarProyectil.Deriva + CuboSolarProyectil.Cierra + CuboSolarProyectil.Brilla + 60)
             {
                 C224b("la esfera estalla a tiempo (a más tardar 145 + 30 + 18 ticks de vuelo) — escena " + _v224bEscena,
                     false, "viva en el tick " + edad + " de su vuelo · fase ai[0]=" + esfera.ai[0]);
@@ -846,7 +846,7 @@ namespace AethonArnes
             // estados del proyectil (ai[0] = fase, ai[1] = reloj, ai[2] = cierre)
             float fase = esfera.ai[0];
             int reloj = (int)esfera.ai[1];
-            var modulo = esfera.ModProjectile as MetronomoTardioProyectil;
+            var modulo = esfera.ModProjectile as CuboSolarProyectil;
             if (fase == 0f) _v224bRelojAntes = reloj;
             if (fase == 1f || fase == 2f)
             {
@@ -884,7 +884,7 @@ namespace AethonArnes
             // la escena sin presa mide su curva: el centro contra DerivaEn tick a tick
             if (_v224bEscena == 1 && fase == 0f && reloj >= 1)
             {
-                float desvio = (esfera.Center - _v224bNace - MetronomoTardioProyectil.DerivaEn(reloj, _v224bPasoDeNacimiento)).Length();
+                float desvio = (esfera.Center - _v224bNace - CuboSolarProyectil.DerivaEn(reloj, _v224bPasoDeNacimiento)).Length();
                 _v224bMaximoDesvio = Math.Max(_v224bMaximoDesvio, desvio);
                 _v224bMuestrasDeCurva++;
             }
@@ -897,13 +897,13 @@ namespace AethonArnes
                     Main.npc[_v224bMuñecos[0]].active = false;
                     _v224bPresaMuerta = true;
                     _v224bTickDeLaMuerte = _tick;
-                    Registrar("[v6.224] METRONOMO224 · la presa muere tras el primer golpe (tick " + _tick
+                    Registrar("[v6.224] CUBOSOLAR224 · la presa muere tras el primer golpe (tick " + _tick
                         + ", edad " + edad + "): a ver si la esfera la suelta");
                 }
                 else if (_v224bPresaMuerta && !_v224bSoltada && modulo != null && modulo.Presa == -1)
                 {
                     _v224bSoltada = true;
-                    Registrar("[v6.224] METRONOMO224 · la esfera soltó a su presa muerta " + (_tick - _v224bTickDeLaMuerte)
+                    Registrar("[v6.224] CUBOSOLAR224 · la esfera soltó a su presa muerta " + (_tick - _v224bTickDeLaMuerte)
                         + " ticks después (Presa = −1) y retoma la deriva");
                 }
             }
@@ -915,7 +915,7 @@ namespace AethonArnes
             {
                 try
                 {
-                    PosturaDelCuboTardio postura = modulo.PosturaActual();
+                    PosturaDelCuboSolar postura = modulo.PosturaActual();
                     _v224bPosturasMuestreadas++;
                     if (fase <= 2f && _v224bFasesVistas.Add((int)fase))
                     {
@@ -925,12 +925,12 @@ namespace AethonArnes
                             _v224bCubosSanos++;
                             _v224bCajaMinima = Math.Min(_v224bCajaMinima, Math.Min(anchoEnVuelo, altoEnVuelo));
                         }
-                        else Registrar("[v6.224] METRONOMO224 · el cubo en vuelo (fase " + fase + ", edad " + edad + "): " + quePaso);
+                        else Registrar("[v6.224] CUBOSOLAR224 · el cubo en vuelo (fase " + fase + ", edad " + edad + "): " + quePaso);
                     }
                     float[] cifras = { postura.Giro, postura.Cabeceo, postura.Alabeo, postura.Despegue, postura.Lado, postura.Radio, postura.Cierre,
                         postura.Brillo, postura.GiroDelSol, postura.Deriva.X, postura.Deriva.Y };
                     foreach (float f in cifras) if (float.IsNaN(f) || float.IsInfinity(f)) _v224bPosturaRota = true;
-                    float pegado = Math.Abs(postura.Despegue - MathHelper.Lerp(GeometriaDelCuboTardio.DespegueAbierto, GeometriaDelCuboTardio.DespegueCerrado, postura.Cierre));
+                    float pegado = Math.Abs(postura.Despegue - MathHelper.Lerp(GeometriaDelCuboSolar.DespegueAbierto, GeometriaDelCuboSolar.DespegueCerrado, postura.Cierre));
                     _v224bPeorPostura = Math.Max(_v224bPeorPostura, pegado);
                     if (fase == 0f) _v224bRadioAbiertoMaximo = Math.Max(_v224bRadioAbiertoMaximo, postura.Radio);
                     if (fase == 2f) _v224bRadioAlBrillar = Math.Max(_v224bRadioAlBrillar, postura.Radio);
@@ -959,8 +959,8 @@ namespace AethonArnes
             int duracionDelBrillo = _v224bEnEstallido >= 0 && _v224bEnBrillo >= 0 ? _v224bEnEstallido - _v224bEnBrillo
                 : (_v224bEnBrillo >= 0 ? _v224bEnMuerte - _v224bEnBrillo : -1);
             bool fases = _v224bEnCierre >= 0 && _v224bEnBrillo >= 0;
-            bool duracionesBien = duracionDelCierre >= MetronomoTardioProyectil.Cierra && duracionDelCierre <= MetronomoTardioProyectil.Cierra + 1
-                && duracionDelBrillo >= MetronomoTardioProyectil.Brilla && duracionDelBrillo <= MetronomoTardioProyectil.Brilla + 1;
+            bool duracionesBien = duracionDelCierre >= CuboSolarProyectil.Cierra && duracionDelCierre <= CuboSolarProyectil.Cierra + 1
+                && duracionDelBrillo >= CuboSolarProyectil.Brilla && duracionDelBrillo <= CuboSolarProyectil.Brilla + 1;
             string duraciones = "cierre " + duracionDelCierre + " ticks (30) · brillo " + duracionDelBrillo + " ticks (18) · ai[2] máximo "
                 + _v224bCierreMaximo.ToString("0.00") + (_v224bCierreMonotono ? " · easing sin retrocesos" : " · EL EASING RETROCEDE");
 
@@ -982,8 +982,8 @@ namespace AethonArnes
                     "tras el golpe: lo más lejos " + _v224bMaximaTrasElGolpe.ToString("0") + " px · lo más cerca "
                     + _v224bMinimaTrasElGolpe.ToString("0") + " px · al cerrar " + _v224bDistanciaAlCerrar.ToString("0") + " px");
                 C224b("EL MULTI-HIT DEL ORIGINAL: tres golpes de deriva a la misma presa, uno cada 22 ticks",
-                    ticks.Count >= 3 && compás1 >= MetronomoTardioProyectil.CadaCuantoGolpea - 1 && compás1 <= MetronomoTardioProyectil.CadaCuantoGolpea + 1
-                    && compás2 >= MetronomoTardioProyectil.CadaCuantoGolpea - 1 && compás2 <= MetronomoTardioProyectil.CadaCuantoGolpea + 1,
+                    ticks.Count >= 3 && compás1 >= CuboSolarProyectil.CadaCuantoGolpea - 1 && compás1 <= CuboSolarProyectil.CadaCuantoGolpea + 1
+                    && compás2 >= CuboSolarProyectil.CadaCuantoGolpea - 1 && compás2 <= CuboSolarProyectil.CadaCuantoGolpea + 1,
                     "medidos " + compás1 + " y " + compás2 + " ticks (22)");
                 // LA CUENTA DE LOS TICKS: el reloj del arnés (_tick) avanza en
                 // PostUpdateWorld, AL FINAL de cada actualización del mundo.
@@ -996,13 +996,13 @@ namespace AethonArnes
                 int edadDelTercerGolpe = ticks.Count > 2 ? ticks[2] + 1 - _v224bTickNacio : -1;
                 C224b("el TERCER golpe dispara el cierre (el mismo tick, mucho antes de los 145): el cubo va colgado de su presa y su cuenta dice 3",
                     ticks.Count >= 3 && _v224bEnCierre == ticks[2] + 1 && _v224bEdadAlCerrar == edadDelTercerGolpe
-                    && _v224bEdadAlCerrar < MetronomoTardioProyectil.Deriva && _v224bGolpesAlCerrar == 3 && _v224bPresaAlCerrar == _v224bMuñecos[0],
+                    && _v224bEdadAlCerrar < CuboSolarProyectil.Deriva && _v224bGolpesAlCerrar == 3 && _v224bPresaAlCerrar == _v224bMuñecos[0],
                     "cerró en la muestra " + _v224bEnCierre + " (la inmediata a la del tercer golpe, en " + (ticks.Count > 2 ? ticks[2] : -1) + ") con "
                     + _v224bEdadAlCerrar + " ticks de vuelo (el reloj del golpe " + edadDelTercerGolpe + ") · Golpes " + _v224bGolpesAlCerrar
                     + " · Presa " + _v224bPresaAlCerrar + " (casilla " + _v224bMuñecos[0] + ")");
                 C224b("el estallido hiere UNA vez más a la presa (3 de deriva + 1 de área = 4, tras el cierre y el brillo) y nunca más",
-                    ticks.Count == 4 && hastaElEstallido >= MetronomoTardioProyectil.Cierra + MetronomoTardioProyectil.Brilla - 1
-                    && hastaElEstallido <= MetronomoTardioProyectil.Cierra + MetronomoTardioProyectil.Brilla + 2,
+                    ticks.Count == 4 && hastaElEstallido >= CuboSolarProyectil.Cierra + CuboSolarProyectil.Brilla - 1
+                    && hastaElEstallido <= CuboSolarProyectil.Cierra + CuboSolarProyectil.Brilla + 2,
                     "del tercer golpe al estallido " + hastaElEstallido + " ticks (48) · golpes en total " + ticks.Count + " (4)");
                 C224b("el estallido alcanza al vecino (a 150 px: dentro de los 240) y lo hiere una sola vez",
                     _v224bPorGancho[1] == 1 && _v224bPorBamboleo[1] == 1, Cuentas224b(1));
@@ -1040,10 +1040,10 @@ namespace AethonArnes
             if (_v224bEscena == 1)
             {
                 C224b("SIN PRESA la esfera deriva sobre su curva determinista (DerivaEn: desvío máximo de 2 px o menos, medido tick a tick)",
-                    _v224bMuestrasDeCurva >= MetronomoTardioProyectil.Deriva - 10 && _v224bMaximoDesvio <= 2f,
+                    _v224bMuestrasDeCurva >= CuboSolarProyectil.Deriva - 10 && _v224bMaximoDesvio <= 2f,
                     _v224bMuestrasDeCurva + " muestras · desvío máximo " + _v224bMaximoDesvio.ToString("0.000") + " px");
                 C224b("sin presa la esfera cierra sola a los 145 ticks de deriva (sin un solo golpe)",
-                    _v224bEdadAlCerrar >= MetronomoTardioProyectil.Deriva && _v224bEdadAlCerrar <= MetronomoTardioProyectil.Deriva + 1
+                    _v224bEdadAlCerrar >= CuboSolarProyectil.Deriva && _v224bEdadAlCerrar <= CuboSolarProyectil.Deriva + 1
                     && _v224bGolpesAlCerrar == 0 && _v224bPresaAlCerrar == -1,
                     "cerró con " + _v224bEdadAlCerrar + " ticks de vuelo · Golpes " + _v224bGolpesAlCerrar + " · Presa " + _v224bPresaAlCerrar);
                 C224b("su cierre (30) y su brillo (18) terminan en el estallido, y el estallido no hiere a nadie",
@@ -1068,7 +1068,7 @@ namespace AethonArnes
                 _v224bPresaMuerta && _v224bSoltada && _v224bPorGancho[0] == 1 && _v224bPorVida[0] <= 1,
                 "presa muerta " + _v224bPresaMuerta + " · soltada " + _v224bSoltada + " · " + Cuentas224b(0));
             C224b("sin los tres golpes, cierra sola a los 145 ticks (no se queda colgada de un fantasma); su deriva pasa de largo y su estallido no hiere a nadie (el testigo, a 420 px, fuera del radio nuevo de 240)",
-                _v224bEdadAlCerrar >= MetronomoTardioProyectil.Deriva && _v224bEdadAlCerrar <= MetronomoTardioProyectil.Deriva + 1
+                _v224bEdadAlCerrar >= CuboSolarProyectil.Deriva && _v224bEdadAlCerrar <= CuboSolarProyectil.Deriva + 1
                 && _v224bGolpesAlCerrar == 1 && _v224bPresaAlCerrar == -1
                 && fases && duracionesBien && _v224bCierreMaximo >= 0.99f && _v224bCierreMonotono && vecinosIntactos,
                 "cerró con " + _v224bEdadAlCerrar + " ticks de vuelo · Golpes " + _v224bGolpesAlCerrar + " · Presa " + _v224bPresaAlCerrar
@@ -1086,7 +1086,7 @@ namespace AethonArnes
             _v224bWho = -1;
             QuitarMuñecos224b();   // los muñecos del banco se retiran al cerrar
             SinSpawns224b = false;   // los nacimientos naturales vuelven
-            Registrar("v6.224 · METRONOMO224 · RESUMEN: " + (_v224bBien + _v224bMal) + " comprobaciones · BIEN "
+            Registrar("v6.224 · CUBOSOLAR224 · RESUMEN: " + (_v224bBien + _v224bMal) + " comprobaciones · BIEN "
                 + _v224bBien + " · MAL " + _v224bMal + " · resultado: " + (_v224bMal == 0 ? "VERDE" : "ROJO"));
             // el informe de siempre (NaN, violaciones del lote, el registro de
             // la casa) y la salida: el lanzador del arnés espera el ARNES_FIN
@@ -1352,16 +1352,16 @@ namespace AethonArnes
         /// que el centro); el orden de lejos a cerca y sin repetir; cada
         /// esquina proyectada igual que la vista de la escena. Devuelve la
         /// caja en pantalla (el rectángulo Minimo..Maximo de la escena).</summary>
-        private static (bool bien, string detalle, float ancho, float alto) MedirCubo224b(in PosturaDelCuboTardio p, Vector2 centro)
+        private static (bool bien, string detalle, float ancho, float alto) MedirCubo224b(in PosturaDelCuboSolar p, Vector2 centro)
         {
-            var escena = new EscenaDelCuboTardio();
-            GeometriaDelCuboTardio.Armar(in p, centro, Matrix.Identity, 800, 600, escena);
+            var escena = new EscenaDelCuboSolar();
+            GeometriaDelCuboSolar.Armar(in p, centro, Matrix.Identity, 800, 600, escena);
             bool bien = true;
             string porque = "";
             void Mal(string q) { bien = false; porque += q + "; "; }
             int caras = escena.Caras.Length, frontales = 0, pares = 0;
             float masLejanaDeFrente = float.MinValue, masCercanaDeEspaldas = float.MaxValue;
-            if (caras != GeometriaDelCuboTardio.Caras) Mal("hay " + caras + " caras, no " + GeometriaDelCuboTardio.Caras);
+            if (caras != GeometriaDelCuboSolar.Caras) Mal("hay " + caras + " caras, no " + GeometriaDelCuboSolar.Caras);
             for (int i = 0; i < caras; i++)
             {
                 CaraProyectada c = escena.Caras[i];
@@ -1378,7 +1378,7 @@ namespace AethonArnes
                 if (MathF.Abs(Vector3.Dot(e1, c.Normal)) > 0.01f * lado || MathF.Abs(Vector3.Dot(e3, c.Normal)) > 0.01f * lado) Mal("la cara " + i + " no queda en el plano de su normal");
                 if (Vector3.Distance(c.Centro, c.Normal * p.Despegue) > 0.01f) Mal("la cara " + i + " no está despegada " + p.Despegue + " px a lo largo de su normal");
                 if (Vector3.Distance(c.Centro, (c.Esquina0 + c.Esquina2) * 0.5f) > 0.01f) Mal("la cara " + i + " no está centrada en su eje");
-                if (Vector3.Distance(c.Normal, Vector3.TransformNormal(GeometriaDelCuboTardio.Normales[i], GeometriaDelCuboTardio.GiroDe(in p))) > 0.001f)
+                if (Vector3.Distance(c.Normal, Vector3.TransformNormal(GeometriaDelCuboSolar.Normales[i], GeometriaDelCuboSolar.GiroDe(in p))) > 0.001f)
                     Mal("la normal de la cara " + i + " no es la del cubo girado");
                 if (c.Frontal != (c.Profundidad < escena.ProfundidadDelSol))
                     Mal("la cara " + i + " dice estar de frente " + c.Frontal + " pero su profundidad es " + c.Profundidad.ToString("0.0"));
@@ -1389,7 +1389,7 @@ namespace AethonArnes
                 for (int k = 0; k < 4; k++)
                 {
                     Vector3 v = Vector3.Transform(esquinas[k], escena.Vista);
-                    Vector2 esperada = centro + new Vector2(GeometriaDelCuboTardio.DistanciaDeLaCamara * v.X / -v.Z, -GeometriaDelCuboTardio.DistanciaDeLaCamara * v.Y / -v.Z);
+                    Vector2 esperada = centro + new Vector2(GeometriaDelCuboSolar.DistanciaDeLaCamara * v.X / -v.Z, -GeometriaDelCuboSolar.DistanciaDeLaCamara * v.Y / -v.Z);
                     if (float.IsNaN(pantalla[k].X) || float.IsNaN(pantalla[k].Y) || Vector2.Distance(esperada, pantalla[k]) > 0.01f)
                         Mal("la esquina " + k + " de la cara " + i + " no está bien proyectada");
                 }
@@ -1416,9 +1416,9 @@ namespace AethonArnes
                 }
             }
             else Mal("el orden no trae las seis caras distintas");
-            if (MathF.Abs(escena.ProfundidadDelSol - GeometriaDelCuboTardio.DistanciaDeLaCamara) > 0.001f) Mal("el sol no queda a la distancia de la cámara");
-            float inclinacion = GeometriaDelCuboTardio.InclinacionDeLaCamara;
-            Vector3 ojoEsperado = new Vector3(0f, -MathF.Sin(inclinacion), MathF.Cos(inclinacion)) * GeometriaDelCuboTardio.DistanciaDeLaCamara;
+            if (MathF.Abs(escena.ProfundidadDelSol - GeometriaDelCuboSolar.DistanciaDeLaCamara) > 0.001f) Mal("el sol no queda a la distancia de la cámara");
+            float inclinacion = GeometriaDelCuboSolar.InclinacionDeLaCamara;
+            Vector3 ojoEsperado = new Vector3(0f, -MathF.Sin(inclinacion), MathF.Cos(inclinacion)) * GeometriaDelCuboSolar.DistanciaDeLaCamara;
             if (!Finita224b(escena.Ojo) || Vector3.Distance(escena.Ojo, ojoEsperado) > 0.01f) Mal("el ojo de la cámara no está donde debe");
             if (!Finita224b(escena.Derecha) || !Finita224b(escena.Arriba) || MathF.Abs(Vector3.Dot(escena.Derecha, escena.Arriba)) > 0.001f) Mal("los ejes de la cámara no son perpendiculares");
             float ancho = escena.Maximo.X - escena.Minimo.X, alto = escena.Maximo.Y - escena.Minimo.Y;
@@ -1439,13 +1439,13 @@ namespace AethonArnes
         /// con ambos signos en x y z, pintada después de las caras); y la de
         /// los halos (tres carteles que miran a la cámara, aditivos, cada vez
         /// más vivos). Devuelve si dio «esperadas» órdenes y todo cuadró.</summary>
-        private static (bool bien, string detalle) MedirOrdenes224b(in PosturaDelCuboTardio p, Vector2 centro, int esperadas)
+        private static (bool bien, string detalle) MedirOrdenes224b(in PosturaDelCuboSolar p, Vector2 centro, int esperadas)
         {
-            var escena = new EscenaDelCuboTardio();
-            GeometriaDelCuboTardio.Armar(in p, centro, Matrix.Identity, 800, 600, escena);
-            var vertices = new VertexPositionColorTexture[GeometriaDelCuboTardio.CapacidadDeVertices];
-            var orden = new OrdenDePintado[GeometriaDelCuboTardio.CapacidadDeOrdenes];
-            int cuantas = GeometriaDelCuboTardio.Ordenar(in p, escena, centro, vertices, orden);
+            var escena = new EscenaDelCuboSolar();
+            GeometriaDelCuboSolar.Armar(in p, centro, Matrix.Identity, 800, 600, escena);
+            var vertices = new VertexPositionColorTexture[GeometriaDelCuboSolar.CapacidadDeVertices];
+            var orden = new OrdenDePintado[GeometriaDelCuboSolar.CapacidadDeOrdenes];
+            int cuantas = GeometriaDelCuboSolar.Ordenar(in p, escena, centro, vertices, orden);
             bool bien = true;
             string porque = "";
             void Mal(string q) { bien = false; porque += q + "; "; }
@@ -1467,19 +1467,19 @@ namespace AethonArnes
             // su fuego si toca, EL SOL, las caras CERCANAS con su fuego, y
             // LOS HALOS al final ardiendo por encima de todo.
             int lejanas = 0;
-            while (lejanas < GeometriaDelCuboTardio.Caras
+            while (lejanas < GeometriaDelCuboSolar.Caras
                    && escena.Caras[escena.Orden[lejanas]].Profundidad > escena.ProfundidadDelSol)
                 lejanas++;
             bool conFuego = esperadas == 26;
             int solPos = lejanas * 3 + (conFuego ? lejanas : 0);
             if (lejanas != 3) Mal("el sol queda con " + lejanas + " caras detrás (deben ser 3 de 6)");
-            PosturaDelCuboTardio postura = p;   // la copia que pueden leer las funciones locales;
+            PosturaDelCuboSolar postura = p;   // la copia que pueden leer las funciones locales;
 
             void RevisarCapa(int k, int caraEnOrden, int capa)
             {
                 if (k >= seguras) return;
                 OrdenDePintado o = orden[k];
-                int desde = caraEnOrden * GeometriaDelCuboTardio.VerticesPorCara + capa * 6;
+                int desde = caraEnOrden * GeometriaDelCuboSolar.VerticesPorCara + capa * 6;
                 if (o.Textura != capa || o.Aditivo || o.Esfera || o.Desde != desde || o.Vertices != 6)
                 { Mal("la capa " + capa + " de la cara " + caraEnOrden + " no está como debe (textura " + o.Textura + ", aditivo " + o.Aditivo + ", desde " + o.Desde + ", vértices " + o.Vertices + ")"); return; }
                 if (desde + 6 > vertices.Length) return;
@@ -1496,8 +1496,8 @@ namespace AethonArnes
                 }
                 else
                 {
-                    Vector2 uv = GeometriaDelCuboTardio.UvDeVentana(c.Pantalla0, centro, postura.Deriva * (capa == 1 ? 1.8f : 1f),
-                        capa == 1 ? GeometriaDelCuboTardio.LadoDeLasEstrellas : GeometriaDelCuboTardio.LadoDelEspacio);
+                    Vector2 uv = GeometriaDelCuboSolar.UvDeVentana(c.Pantalla0, centro, postura.Deriva * (capa == 1 ? 1.8f : 1f),
+                        capa == 1 ? GeometriaDelCuboSolar.LadoDeLasEstrellas : GeometriaDelCuboSolar.LadoDelEspacio);
                     if (Vector2.Distance(vertices[desde].TextureCoordinate, uv) > 0.0001f) Mal("la capa " + capa + " no usa la UV por posición en pantalla");
                 }
             }
@@ -1506,8 +1506,8 @@ namespace AethonArnes
             {
                 if (k >= seguras) return 0;
                 OrdenDePintado o = orden[k];
-                int desde = caraEnOrden * GeometriaDelCuboTardio.VerticesPorCara + 12;
-                if (o.Textura != GeometriaDelCuboTardio.TexturaMarco || !o.Aditivo || o.Esfera || o.Desde != desde || o.Vertices != 6)
+                int desde = caraEnOrden * GeometriaDelCuboSolar.VerticesPorCara + 12;
+                if (o.Textura != GeometriaDelCuboSolar.TexturaMarco || !o.Aditivo || o.Esfera || o.Desde != desde || o.Vertices != 6)
                     Mal("el fuego del marco " + caraEnOrden + " no está como debe (textura " + o.Textura + ", aditivo " + o.Aditivo + ", desde " + o.Desde + ")");
                 return o.Desde == desde && o.Vertices == 6 && desde + 6 <= vertices.Length && vertices[desde].Color.A > 0 ? 1 : 0;
             }
@@ -1521,26 +1521,26 @@ namespace AethonArnes
                 for (int f = 0; f < lejanas; f++)
                     encendidos += RevisarFuego(kOrden++, f);
             kOrden = solPos + 1;
-            for (int f = lejanas; f < GeometriaDelCuboTardio.Caras; f++)
+            for (int f = lejanas; f < GeometriaDelCuboSolar.Caras; f++)
                 for (int capa = 0; capa < 3; capa++)
                     RevisarCapa(kOrden++, f, capa);
             if (conFuego)
-                for (int f = lejanas; f < GeometriaDelCuboTardio.Caras; f++)
+                for (int f = lejanas; f < GeometriaDelCuboSolar.Caras; f++)
                     encendidos += RevisarFuego(kOrden++, f);
             if (conFuego && encendidos != 6) Mal("los marcos encendidos se pintan invisibles: " + encendidos + "/6 con alfa");
-            Vector2 uvEspacio = GeometriaDelCuboTardio.UvDeVentana(escena.Caras[0].Pantalla0, centro, p.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
-            Vector2 uvEstrellas = GeometriaDelCuboTardio.UvDeVentana(escena.Caras[0].Pantalla0, centro, p.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
+            Vector2 uvEspacio = GeometriaDelCuboSolar.UvDeVentana(escena.Caras[0].Pantalla0, centro, p.Deriva, GeometriaDelCuboSolar.LadoDelEspacio);
+            Vector2 uvEstrellas = GeometriaDelCuboSolar.UvDeVentana(escena.Caras[0].Pantalla0, centro, p.Deriva * 1.8f, GeometriaDelCuboSolar.LadoDeLasEstrellas);
             if (Vector2.Distance(uvEspacio, uvEstrellas) < 0.01f) Mal("la ventana y las estrellas comparten UV: no habría paralaje");
             if (seguras >= 2)
             {
                 OrdenDePintado sol = orden[Math.Min(solPos, seguras - 1)], halos = orden[seguras - 1];
-                MallaDelSol malla = GeometriaDelCuboTardio.MallaDelSol;
-                int delSol = GeometriaDelCuboTardio.DesdeDelSol, hastaElSol = delSol + malla.Vertices;
-                if (sol.Textura != GeometriaDelCuboTardio.TexturaSol || sol.Aditivo || !sol.Esfera || sol.Desde != delSol || sol.Vertices != malla.Vertices)
+                EsferaDelSolVieja malla = GeometriaDelCuboSolar.EsferaDelSolVieja;
+                int delSol = GeometriaDelCuboSolar.DesdeDelSol, hastaElSol = delSol + malla.Vertices;
+                if (sol.Textura != GeometriaDelCuboSolar.TexturaSol || sol.Aditivo || !sol.Esfera || sol.Desde != delSol || sol.Vertices != malla.Vertices)
                     Mal("la orden del sol no está como debe (textura " + sol.Textura + ", desde " + sol.Desde + ", vértices " + sol.Vertices + ")");
-                if (halos.Textura != GeometriaDelCuboTardio.TexturaBrillo || !halos.Aditivo || halos.Esfera || halos.Vertices != GeometriaDelCuboTardio.Halos * 6 || halos.Desde != hastaElSol)
+                if (halos.Textura != GeometriaDelCuboSolar.TexturaBrillo || !halos.Aditivo || halos.Esfera || halos.Vertices != GeometriaDelCuboSolar.Halos * 6 || halos.Desde != hastaElSol)
                     Mal("la orden de los halos no está como debe (textura " + halos.Textura + ", aditivo " + halos.Aditivo + ", desde " + halos.Desde + ", vértices " + halos.Vertices + ")");
-                if (hastaElSol + GeometriaDelCuboTardio.Halos * 6 == vertices.Length) { if (usados != vertices.Length) Mal("se usan " + usados + " de " + vertices.Length + " vértices preparados"); }
+                if (hastaElSol + GeometriaDelCuboSolar.Halos * 6 == vertices.Length) { if (usados != vertices.Length) Mal("se usan " + usados + " de " + vertices.Length + " vértices preparados"); }
                 if (sol.Desde == delSol && hastaElSol <= vertices.Length)
                 {
                     int fuera = 0, oscuros = 0;
@@ -1563,13 +1563,13 @@ namespace AethonArnes
                     if (minimoY > -p.Radio * 0.95f || maximoY < p.Radio * 0.95f || !xMas || !xMenos || !zMas || !zMenos) Mal("la esfera del sol no cubre de polo a polo y los cuatro lados");
                     if (oscuros != 0) Mal(oscuros + " vértices del sol quedan sin color");
                 }
-                if (halos.Desde == hastaElSol && hastaElSol + GeometriaDelCuboTardio.Halos * 6 <= vertices.Length)
+                if (halos.Desde == hastaElSol && hastaElSol + GeometriaDelCuboSolar.Halos * 6 <= vertices.Length)
                 {
                     float[] tamanos = { 4.6f, 2.3f, 1.15f };
                     int alfaAnterior = -1;
-                    for (int hlo = 0; hlo < GeometriaDelCuboTardio.Halos; hlo++)
+                    for (int hlo = 0; hlo < GeometriaDelCuboSolar.Halos; hlo++)
                     {
-                        Vector3 esperada = -(escena.Derecha + escena.Arriba) * (p.Radio * GeometriaDelCuboTardio.ResplandorDelSol(in p) * tamanos[hlo]);
+                        Vector3 esperada = -(escena.Derecha + escena.Arriba) * (p.Radio * GeometriaDelCuboSolar.ResplandorDelSol(in p) * tamanos[hlo]);
                         if (Vector3.Distance(vertices[hastaElSol + hlo * 6].Position, esperada) > 0.01f) Mal("el halo " + hlo + " no es un cartel que mire a la cámara");
                         int alfa = vertices[hastaElSol + hlo * 6].Color.A;
                         if (alfa <= alfaAnterior) Mal("los halos no van del más tenue al más vivo");
@@ -1581,14 +1581,14 @@ namespace AethonArnes
             return (bien, porque == ""
                 ? cuantas + " órdenes · 3 caras LEJANAS × 3 capas · el sol DENTRO (tras las lejanas, antes de las cercanas)"
                   + (esperadas == 26 ? " · 6 de marco encendido (3 lejanas antes del sol, 3 cercanas después)" : "")
-                  + " · los halos al final (" + GeometriaDelCuboTardio.Halos * 6 + " vértices)"
+                  + " · los halos al final (" + GeometriaDelCuboSolar.Halos * 6 + " vértices)"
                   + " · vértices preparados " + vertices.Length + ", usados " + usados
                 : porque);
         }
 
     }
 
-    /// <summary>El ojo del banco del metrónomo: GlobalNPC.HitEffect — la
+    /// <summary>El ojo del banco del cubo solar: GlobalNPC.HitEffect — la
     /// puerta por la que pasa TODO golpe a un NPC (el manual también). Y el
     /// portero: mientras corre el banco, ningún enemigo natural nace.</summary>
     public class GolpesDelArnes6224b : GlobalNPC

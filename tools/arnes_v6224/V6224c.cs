@@ -10,7 +10,7 @@
 //   · EL FACTOR: FactorEstelar vale 1 desmontado y 1,1 montado en el
 //     destello (y con el buff de Andar Estelar, y con la Presencia);
 //     DañoEstelar multiplica y nunca baja de 1;
-//   · EL GOLPE MANUAL: el Metrónomo Tardío (un proyectil de la librería;
+//   · EL GOLPE MANUAL: el Cubo Solar (un proyectil de la librería;
 //     la Vela del Alba se retiró con las diez armas de la v6.224) hiere
 //     con Golpear por reflexión — 26 sin montura y 28 montado (26 × 1,1);
 //   · LA LÍNEA DE DAÑO DEL GRIMORIO: LineaDeDano(1,1) lleva el número de
@@ -183,7 +183,7 @@ namespace AethonArnes
                             if (it.GetType().Name == "GrimorioEterno") { g = it; break; }
                         var pg = new Item(g.Type);
                         grimorio = pg.ModItem.CanUseItem(p);
-                        ModContent.TryFind<ModItem>("AethonMod/MetronomoTardio", out ModItem v);
+                        ModContent.TryFind<ModItem>("AethonMod/CuboSolar", out ModItem v);
                         var pv = new Item(v.Type);
                         vela = pv.ModItem.CanUseItem(p);
                         var pm = new Item(ItemID.WoodenSword);
@@ -195,14 +195,14 @@ namespace AethonArnes
                     }
                     catch (Exception ex) { Registrar("[v6.224] ESTELAR224 · la prueba de CanUseItem falló: " + ex.GetType().Name); }
                     C224c("montado, el grimorio del eterno se puede usar (la cerradura de la v6.216 murió)", grimorio, "CanUseItem " + grimorio);
-                    C224c("montado, el arma del set se puede usar (la montura ya no bloquea nada; el set es el Metrónomo desde la v6.224)", vela, "CanUseItem del Metrónomo " + vela);
+                    C224c("montado, el arma del set se puede usar (la montura ya no bloquea nada; el set es el Cubo Solar desde la v6.224)", vela, "CanUseItem del Cubo Solar " + vela);
                     C224c("montado, las cosas de vanilla se pueden usar (como cualquier montura del juego)", madera, "CanUseItem de la espada de madera " + madera);
                 }
                 if (t == 60)
                 {
-                    // EL GOLPE MANUAL: el Metrónomo hiere por Golpear — 28 montado (26 × 1,1)
+                    // EL GOLPE MANUAL: el Cubo Solar hiere por Golpear — 28 montado (26 × 1,1)
                     int daño = GolpeVela224c(p);
-                    C224c("el golpe manual de un proyectil de la librería lleva el +10 % del jinete (el Metrónomo hiere con 26 × 1,1)",
+                    C224c("el golpe manual de un proyectil de la librería lleva el +10 % del jinete (el Cubo Solar hiere con 26 × 1,1)",
                         daño == 28, "daño medido " + daño + " (esperado 28)");
                     _v224cPaso++;
                     _v224cPasoEn = _tick + 1;
@@ -211,7 +211,7 @@ namespace AethonArnes
             }
         }
 
-        // El golpe del Metrónomo contra un muñeco (Golpear por reflexión,
+        // El golpe del Cubo Solar contra un muñeco (Golpear por reflexión,
         // con el dueño en su sitio para el factor de Andar Estelar; la Vela
         // del Alba se retiró con las diez armas de la v6.224).
         private static int GolpeVela224c(Player p)
@@ -219,8 +219,8 @@ namespace AethonArnes
             int daño = 0;
             try
             {
-                ModContent.TryFind<ModProjectile>("AethonMod/MetronomoTardioProyectil", out ModProjectile mp);
-                if (mp == null) { C224c("el proyectil del Metrónomo existe", false, "TryFind falló"); return -1; }
+                ModContent.TryFind<ModProjectile>("AethonMod/CuboSolarProyectil", out ModProjectile mp);
+                if (mp == null) { C224c("el proyectil del Cubo Solar existe", false, "TryFind falló"); return -1; }
                 int idx = NPC.NewNPC(p.GetSource_FromThis(), (int)p.MountedCenter.X + 200, (int)p.MountedCenter.Y,
                     ModContent.NPCType<global::AethonMod.Content.NPCs.MunecoNegroNPC>());
                 NPC n = idx >= 0 && idx < Main.maxNPCs ? Main.npc[idx] : null;

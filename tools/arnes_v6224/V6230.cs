@@ -1,9 +1,9 @@
 // V6230.cs — v6.230 — EL BANCO DEL DODECAEDRO SOLAR.
 //
-// LA LETRA: «crea una nueva versión del metrónomo, pero ahora en vez de ser
+// LA LETRA: «crea una nueva versión del cubo solar, pero ahora en vez de ser
 // un cubo será un Dodecaedro y el arma se llamara Dodecaedro Solar, en la
 // creación del Dodecaedro no deben de haber rastros o referencias del
-// metrónomo, ya sea comentario entre otras».
+// cubo solar, ya sea comentario entre otras».
 //
 // Un modo, de servidor (este sandbox no tiene gráficos: no hay fotogramas):
 //   dodecaedro230 — sin jefe:
@@ -301,7 +301,7 @@ namespace AethonArnes
                 "Projectiles/Libreria/GeometriaDelDodecaedro.cs", "Projectiles/Libreria/PintorDelDodecaedro.cs",
                 "Projectiles/Libreria/DodecaedroSolarProyectil.cs", "Weapons/Libreria/DodecaedroSolar.cs",
             };
-            string[] palabras = { "metronomo", "metrónomo", "metronome", "tardío", "tardio", "tardía", "tardia", "tardy" };
+            string[] palabras = { "metronomo", "cubo solar", "solar cube", "tardío", "tardio", "tardía", "tardia", "tardy" };
             int limpios = 0;
             string suciedad = "";
             foreach (string archivo in archivosLimpios)
@@ -339,7 +339,7 @@ namespace AethonArnes
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
             C230("la bolsa de los efectos trae las DOS armas de la casa (el cubo de seis caras y el dodecaedro de doce ventanas), cada una una vez",
                 piezas == 2 && conDodecaedro == 1, detalleBolsa + " · el kit reconoce a las dos: "
-                + (BolsaDeLasArmasDeEfectos.EsDelSetV6224(tipoArma) && BolsaDeLasArmasDeEfectos.EsDelSetV6224(ModContent.ItemType<MetronomoTardio>()) ? "sí" : "NO"));
+                + (BolsaDeLasArmasDeEfectos.EsDelSetV6224(tipoArma) && BolsaDeLasArmasDeEfectos.EsDelSetV6224(ModContent.ItemType<CuboSolar>()) ? "sí" : "NO"));
             string es = File.ReadAllText(_raizMod + "/Localization/es-ES_Mods.AethonMod.hjson");
             string en = File.ReadAllText(_raizMod + "/Localization/en-US_Mods.AethonMod.hjson");
             C230("los dos idiomas saben su nombre (Dodecaedro Solar / Solar Dodecahedron) y el del proyectil",

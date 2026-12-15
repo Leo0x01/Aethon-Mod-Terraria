@@ -23,7 +23,7 @@
 //     el dispositivo con sus lienzos y su viewport de antes;
 //   · el instrumento del arnés sirve: un sprite opaco de 64×64 deja 4096 px
 //     leídos del búffer;
-//   · LA MALLA PINTA: RenderizadorDelCuboTardio.Dibujar deja píxeles en el
+//   · LA MALLA PINTA: PintorDelCuboSolar.Dibujar deja píxeles en el
 //     centro de la pantalla y UsoLaMalla es verdad;
 //   · la telemetría de la malla dice órdenes, esquinas y caja (sin
 //     «NO CONCLUYENTE»);
@@ -45,7 +45,7 @@ namespace AethonArnes
 {
     public partial class ArnesSistema
     {
-        private const int Lado227 = 384;   // el lado del lienzo de la sonda (SondaDelCuboTardio.Lado)
+        private const int Lado227 = 384;   // el lado del lienzo de la sonda (SondaDelCuboSolar.Lado)
         private static int _v227Bien, _v227Mal, _v227Paso, _v227NoMedible;
         // Una comprobación que NO se puede hacer en este servidor se registra así: no cuenta como BIEN ni como MAL.
         private static void NM227(string que, string detalle)
@@ -89,7 +89,7 @@ namespace AethonArnes
             BancoTerreno(false);
             PrepararArma224(Main.player[0]);
             _v227Proyectil = Projectile.NewProjectile(new EntitySource_WorldEvent(), Main.player[0].Center, Vector2.Zero,
-                ModContent.ProjectileType<MetronomoTardioProyectil>(), 0, 0f, Main.myPlayer);
+                ModContent.ProjectileType<CuboSolarProyectil>(), 0, 0f, Main.myPlayer);
         }
 
         private static void Medir227()
@@ -100,15 +100,15 @@ namespace AethonArnes
 
             // ── LAS TEXTURAS: el mismo reparto de siempre, y las cinco de la malla ──
             if (!_texturasListas) CargarTexturas();
-            TexturasDelCuboTardio texturas = MetronomoTardioProyectil.TexturasDelCubo();
+            TexturasDelCuboSolar texturas = CuboSolarProyectil.TexturasDelCubo();
             try
             {
                 if (!texturas.Completas())
                 {
                     // el proyectil solo las pide en su PreDraw: aquí se le entregan las mismas
-                    texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioTardio").Value;
-                    texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasTardias").Value;
-                    texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoTardio").Value;
+                    texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras").Value;
+                    texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras").Value;
+                    texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar").Value;
                     texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia").Value;
                     texturas.Brillo = VFXCore.SoftGlow;
                 }
@@ -122,10 +122,10 @@ namespace AethonArnes
             if (!completas) return;   // sin texturas no hay nada que medir: los puntos siguientes quedan sin correr
 
             // ── 1. LA GEOMETRÍA IDEAL DE LA SONDA, por CPU ──
-            PosturaDelCuboTardio postura = GeometriaDelCuboTardio.Postura(0f, 0f, 0f, 0f, new Vector2(2100f * 16f, 600f * 16f));
-            EscenaDelCuboTardio escenaIdeal = new EscenaDelCuboTardio();
+            PosturaDelCuboSolar postura = GeometriaDelCuboSolar.Postura(0f, 0f, 0f, 0f, new Vector2(2100f * 16f, 600f * 16f));
+            EscenaDelCuboSolar escenaIdeal = new EscenaDelCuboSolar();
             Vector2 centroIdeal = new Vector2(Lado227 * 0.5f, Lado227 * 0.5f);
-            GeometriaDelCuboTardio.Armar(in postura, centroIdeal, Matrix.Identity, Lado227, Lado227, escenaIdeal);
+            GeometriaDelCuboSolar.Armar(in postura, centroIdeal, Matrix.Identity, Lado227, Lado227, escenaIdeal);
             Matrix vistaProyeccion = escenaIdeal.Vista * escenaIdeal.Proyeccion;
             CaraProyectada cara0 = escenaIdeal.Caras[0];
             Vector4 c0 = Proyectar227(cara0.Esquina0, vistaProyeccion), c1 = Proyectar227(cara0.Esquina1, vistaProyeccion),
@@ -160,8 +160,8 @@ namespace AethonArnes
             Viewport viewportAntes = gd.Viewport;
             int lienzosAntes = gd.GetRenderTargets().Length;
             int fallosAntes = RegistroSistema.TotalFallos;
-            SondaDelCuboTardio.Correr(gd, in texturas);
-            string linea = SondaDelCuboTardio.Linea ?? "";
+            SondaDelCuboSolar.Correr(gd, in texturas);
+            string linea = SondaDelCuboSolar.Linea ?? "";
             int control = Valor227(linea, "control"), carasSueltas = Valor227(linea, "carasSueltas"),
                 carasIndexadas = Valor227(linea, "carasIndexadas"), sol = Valor227(linea, "sol"), halos = Valor227(linea, "halos");
             Registrar("v6.227 · SONDA227 · la línea de la sonda en el dispositivo de software: " + linea);
@@ -182,9 +182,9 @@ namespace AethonArnes
             bool sueltasSanas = carasSueltas >= 2000, indexadasSanas = carasIndexadas >= 2000;
             bool ciegaEsperada = control >= 1000 && !sueltasSanas && !indexadasSanas, indexadasEsperadas = !sueltasSanas && indexadasSanas;
             C227("el veredicto de la sonda queda aplicado donde la malla lo lee (MallaCiega / CarasIndexadas)",
-                RenderizadorDelCuboTardio.MallaCiega == ciegaEsperada && RenderizadorDelCuboTardio.CarasIndexadas == indexadasEsperadas,
+                PintorDelCuboSolar.MallaCiega == ciegaEsperada && PintorDelCuboSolar.CarasIndexadas == indexadasEsperadas,
                 "esperado: ciega=" + ciegaEsperada + " · indexadas=" + indexadasEsperadas + " · leído: ciega="
-                + RenderizadorDelCuboTardio.MallaCiega + " · indexadas=" + RenderizadorDelCuboTardio.CarasIndexadas);
+                + PintorDelCuboSolar.MallaCiega + " · indexadas=" + PintorDelCuboSolar.CarasIndexadas);
             C227("la sonda devuelve el dispositivo como estaba (sus lienzos y su viewport)",
                 gd.GetRenderTargets().Length == lienzosAntes && gd.Viewport.Width == viewportAntes.Width && gd.Viewport.Height == viewportAntes.Height,
                 "lienzos " + lienzosAntes + "→" + gd.GetRenderTargets().Length + " · viewport " + gd.Viewport.Width + "×" + gd.Viewport.Height);
@@ -240,17 +240,17 @@ namespace AethonArnes
                     instrumento >= 4060 && instrumento <= 4132, instrumento + " px");
 
                 // ── 5. LA MALLA REAL ──
-                PosturaDelCuboTardio p = GeometriaDelCuboTardio.Postura(0f, 30f, 30f, 0f, new Vector2(2100f * 16f, 600f * 16f));
-                EscenaDelCuboTardio escena = new EscenaDelCuboTardio();
-                GeometriaDelCuboTardio.Armar(in p, centro, matriz, gd.Viewport.Width, gd.Viewport.Height, escena);
+                PosturaDelCuboSolar p = GeometriaDelCuboSolar.Postura(0f, 30f, 30f, 0f, new Vector2(2100f * 16f, 600f * 16f));
+                EscenaDelCuboSolar escena = new EscenaDelCuboSolar();
+                GeometriaDelCuboSolar.Armar(in p, centro, matriz, gd.Viewport.Width, gd.Viewport.Height, escena);
                 int fallosAntesMalla = RegistroSistema.TotalFallos;
                 int malla = Pintar227(lote, in p, escena, in texturas, centro, out bool usoMalla);
                 C227("LA MALLA PINTA en el dispositivo de software: Dibujar sale por la malla y deja píxeles en el centro de la pantalla",
                     usoMalla && malla >= 2000, malla + " px pintados de " + (Gl.Ancho * Gl.Alto) + " · UsoLaMalla=" + usoMalla
-                    + (RenderizadorDelCuboTardio.MallaCiega ? " (la sonda la dio por ciega)" : ""));
+                    + (PintorDelCuboSolar.MallaCiega ? " (la sonda la dio por ciega)" : ""));
 
                 // ── 6. LA TELEMETRÍA ──
-                string telemetria = RegistroSistema.UltimaTelemetria("CuboTardio/telemetria");
+                string telemetria = RegistroSistema.UltimaTelemetria("CuboSolar/telemetria");
                 Registrar("v6.227 · SONDA227 · la línea de telemetría de la malla: " + telemetria);
                 C227("la telemetría de la malla dice órdenes, texturas, viewport, esquinas de la cara 0 y caja (sin «NO CONCLUYENTE»)",
                     telemetria.Contains("ordenes=") && telemetria.Contains("texturas=") && telemetria.Contains("viewport=")
@@ -263,9 +263,9 @@ namespace AethonArnes
                     "fallos " + fallosAntesMalla + "→" + RegistroSistema.TotalFallos);
 
                 // ── 7. EL FORZADOR DE LA VÍA 2D ──
-                RenderizadorDelCuboTardio.ForzarVia2D = true;
+                PintorDelCuboSolar.ForzarVia2D = true;
                 int plano = Pintar227(lote, in p, escena, in texturas, centro, out bool usoMallaForzada);
-                RenderizadorDelCuboTardio.ForzarVia2D = false;
+                PintorDelCuboSolar.ForzarVia2D = false;
                 C227("el forzador de la vía 2D cambia el camino: sin la malla, el plano de sprites pinta el cubo",
                     !usoMallaForzada && plano >= 2000, plano + " px por la vía 2D · UsoLaMalla=" + usoMallaForzada);
 
@@ -283,7 +283,7 @@ namespace AethonArnes
                     pr.ModProjectile.PreDraw(ref luz);
                     if (VFXCore.LoteAbierto) lote.End();
                     real = ContarPintados227(gd);
-                    usoMallaReal = RenderizadorDelCuboTardio.UsoLaMalla;
+                    usoMallaReal = PintorDelCuboSolar.UsoLaMalla;
                     estado = real + " px · UsoLaMalla=" + usoMallaReal + " · fase " + pr.ai[0];
                 }
                 C227("el PreDraw REAL del proyectil pinta el cubo por la malla (el protocolo del juego: lote abierto, cierre, malla, reapertura)",
@@ -293,7 +293,7 @@ namespace AethonArnes
             {
                 // el contrato del arnés: el servidor vuelve a ser servidor
                 try { if (VFXCore.LoteAbierto) lote.End(); } catch { }
-                RenderizadorDelCuboTardio.ForzarVia2D = false;
+                PintorDelCuboSolar.ForzarVia2D = false;
                 Main.spriteBatch = loteViejo;
                 Main.graphics = grafViejo;
                 Main.netMode = netViejo;
@@ -329,8 +329,8 @@ namespace AethonArnes
 
         /// <summary>El protocolo del proyectil real alrededor de la malla: lote del mundo abierto,
         /// CerrarLoteSiAbierto, Dibujar, ReabrirLoteVanilla, y el End final. Devuelve los píxeles pintados.</summary>
-        private static int Pintar227(SpriteBatch lote, in PosturaDelCuboTardio p, EscenaDelCuboTardio escena,
-            in TexturasDelCuboTardio texturas, Vector2 centro, out bool usoMalla)
+        private static int Pintar227(SpriteBatch lote, in PosturaDelCuboSolar p, EscenaDelCuboSolar escena,
+            in TexturasDelCuboSolar texturas, Vector2 centro, out bool usoMalla)
         {
             GraphicsDevice gd = Gl.Dispositivo;
             gd.Clear(Fondo227);
@@ -340,15 +340,15 @@ namespace AethonArnes
             try
             {
                 VFXCore.CerrarLoteSiAbierto();
-                RenderizadorDelCuboTardio.Dibujar(in p, escena, in texturas, centro,
-                    RenderizadorDelCuboTardio.FueraDePantalla(escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
+                PintorDelCuboSolar.Dibujar(in p, escena, in texturas, centro,
+                    PintorDelCuboSolar.FueraDePantalla(escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
                 VFXCore.ReabrirLoteVanilla();
             }
             finally
             {
                 try { if (VFXCore.LoteAbierto) lote.End(); } catch { }
             }
-            usoMalla = RenderizadorDelCuboTardio.UsoLaMalla;
+            usoMalla = PintorDelCuboSolar.UsoLaMalla;
             return ContarPintados227(gd);
         }
 
@@ -365,7 +365,7 @@ namespace AethonArnes
             return pintados;
         }
 
-        /// <summary>Lo mismo que RenderizadorDelCuboTardio.Esquina: la esquina en píxeles del
+        /// <summary>Lo mismo que PintorDelCuboSolar.Esquina: la esquina en píxeles del
         /// lienzo (X, Y) y su w (Z), con el reparto por w.</summary>
         private static Vector4 Proyectar227(Vector3 esquina, Matrix vistaProyeccion)
         {

@@ -200,12 +200,12 @@ namespace AethonMod.Content.VFX
 
             // v6.225 — las diez armas de estela de la v6.224 se retiraron
             // (la carta: «puedes borrar las nuevas armas todas se ven
-            // horrible»): sus recetas también. El Metrónomo y la Flor se
+            // horrible»): sus recetas también. El Cubo Solar y la Flor se
             // quedan.
-            // v6.223 — el arma única: la esfera solar del Metrónomo Tardío
+            // v6.223 — el arma única: la esfera solar del Cubo Solar
             // deja una estela degradada ámbar→blanca (el rastro del sol que
             // viaja dentro de su cubo de caras espaciales).
-            Registrar("MetronomoTardioProyectil", who => Efectos.Recetas.EstelaDegradada(
+            Registrar("CuboSolarProyectil", who => Efectos.Recetas.EstelaDegradada(
                 new Color(255, 170, 60), new Color(255, 244, 200), 24f));
 
             // v6.224 — LA FLOR DEL RECUERDO CON LA LIBRERÍA (la letra:
@@ -344,8 +344,8 @@ namespace AethonMod.Content.VFX
             _pintadas = 0;
             EstelaPintada.Descargar();
             Efectos.Mascaras.Descargar();
-            // El cubo 3D del Metrónomo Tardío guarda un BasicEffect (un shader del dispositivo): hay que devolverlo al descargar.
-            global::AethonMod.Content.Projectiles.Libreria.RenderizadorDelCuboTardio.Descargar();
+            // El cubo 3D del Cubo Solar guarda un BasicEffect (un shader del dispositivo): hay que devolverlo al descargar.
+            global::AethonMod.Content.Projectiles.Libreria.PintorDelCuboSolar.Descargar();
             // El dodecaedro 3D del Dodecaedro Solar guarda otro: lo mismo.
             global::AethonMod.Content.Projectiles.Libreria.PintorDelDodecaedro.Descargar();
         }

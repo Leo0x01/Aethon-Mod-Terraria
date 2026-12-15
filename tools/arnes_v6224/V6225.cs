@@ -1,5 +1,5 @@
 // V6225.cs — v6.225 — EL BANCO DEL BORRADO Y DEL METRÓNOMO VISIBLE.
-// (El banco metronomo224 de V6224b.cs sigue siendo el testigo del cubo.)
+// (El banco cubosolar224 de V6224b.cs sigue siendo el testigo del cubo.)
 //
 // LA LETRA: «puedes borrar las nuevas armas todas se ven horrible» y
 // «en cuanto a metronomo tardio […] no se ve nada, ni el cubo 3d ni el sol
@@ -11,13 +11,13 @@
 //     proyectil) ni en español ni en inglés;
 //   · sus DIEZ PNG de arma siguen en el proyecto (la regla de la casa) y
 //     ninguna clase los usa;
-//   · la bolsa trae SOLO el Metrónomo (una pieza) y LlevaElKit mira solo
-//     al Metrónomo;
+//   · la bolsa trae SOLO el Cubo Solar (una pieza) y LlevaElKit mira solo
+//     al Cubo Solar;
 //   · las estelas registradas de la librería son 17 (las diez retiradas);
 //   · la IRA hiere con la SILUETA ENTERA del conducto y suelta sus runas
 //     en las tres conductas (grimorio, arma y jefe; el jefe conserva su
 //     cono) — la carta de la v6.229;
-//   · EL METRÓNOMO TARDÍO se ve: la caja del proyectil de 144 px, el sol
+//   · EL CUBO SOLAR se ve: la caja del proyectil de 144 px, el sol
 //     con radio de 51 px (más grande que la ventana de cada cara) y el
 //     cubo con las caras a 105 px de lado, despegadas 70,5 px — los números
 //     del rework visual de la v6.229 (×1,5 con la carta).
@@ -111,19 +111,19 @@ namespace AethonArnes
                 {
                     var dentro = (List<(int tipo, int pila)>)contenido.Invoke(bolsa, null);
                     piezas = dentro.Count;
-                    int metro = ModContent.TryFind<ModItem>("AethonMod/MetronomoTardio", out ModItem m) ? m.Type : -1;
+                    int metro = ModContent.TryFind<ModItem>("AethonMod/CuboSolar", out ModItem m) ? m.Type : -1;
                     conMetro = dentro.FindAll(par => par.tipo == metro).Count;
                     int dodeca = ModContent.TryFind<ModItem>("AethonMod/DodecaedroSolar", out ModItem d) ? d.Type : -1;
                     conDodeca = dentro.FindAll(par => par.tipo == dodeca).Count;
-                    detalleBolsa = "piezas " + piezas + " · con el Metrónomo " + conMetro + " · con el Dodecaedro " + conDodeca;
+                    detalleBolsa = "piezas " + piezas + " · con el Cubo Solar " + conMetro + " · con el Dodecaedro " + conDodeca;
                 }
             }
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
-            C225("la bolsa de los efectos trae las DOS armas de la casa (el Metrónomo y el Dodecaedro Solar, v6.230)",
+            C225("la bolsa de los efectos trae las DOS armas de la casa (el Cubo Solar y el Dodecaedro Solar, v6.230)",
                 piezas == 2 && conMetro == 1 && conDodeca == 1, detalleBolsa);
 
-            // ── 4. EL KIT: LlevaElKit es solo el Metrónomo ──
-            Item metroItem = new Item(); metroItem.SetDefaults(ModContent.ItemType<MetronomoTardio>());
+            // ── 4. EL KIT: LlevaElKit es solo el Cubo Solar ──
+            Item metroItem = new Item(); metroItem.SetDefaults(ModContent.ItemType<CuboSolar>());
             Item prueba = new Item();
             try
             {
@@ -135,11 +135,11 @@ namespace AethonArnes
                 foreach (string a in Retiradas225)
                     if (ModContent.TryFind<ModItem>("AethonMod/" + a, out ModItem _)) { }
                 // las retiradas no existen: no hace falta probarlas por tipo
-                C225("LlevaElKit/EsDelSet reconoce a las DOS armas (el Metrónomo y el Dodecaedro Solar; las diez retiradas ya no cuentan)",
+                C225("LlevaElKit/EsDelSet reconoce a las DOS armas (el Cubo Solar y el Dodecaedro Solar; las diez retiradas ya no cuentan)",
                     soloMetro && elDodeca,
-                    (soloMetro ? "el Metrónomo sí" : "el Metrónomo NO") + " · " + (elDodeca ? "el Dodecaedro sí" : "el Dodecaedro NO"));
+                    (soloMetro ? "el Cubo Solar sí" : "el Cubo Solar NO") + " · " + (elDodeca ? "el Dodecaedro sí" : "el Dodecaedro NO"));
             }
-            catch (Exception ex) { C225("LlevaElKit/EsDelSet reconoce SOLO al Metrónomo", false, ex.GetType().Name); }
+            catch (Exception ex) { C225("LlevaElKit/EsDelSet reconoce SOLO al Cubo Solar", false, ex.GetType().Name); }
 
             // ── 5. LAS ESTELAS REGISTRADAS: 17 ──
             C225("las estelas registradas de la librería son 17 (las diez de las armas retiradas salieron del registro)",
@@ -172,24 +172,24 @@ namespace AethonArnes
 
             // ── 7. EL METRÓNOMO SE VE: los números del rework ──
             C225("EL METRÓNOMO SE VE: su proyectil existe, la caja mide 144 px y el sol renderiza a 102 px de diámetro (más que la ventana de cada cara)",
-                ModContent.TryFind<ModProjectile>("AethonMod/MetronomoTardioProyectil", out ModProjectile mt)
-                    && mt.Projectile.width == 144 && Math.Abs(GeometriaDelCuboTardio.RadioDelSol - 51f) < 0.01f
-                    && Math.Abs(GeometriaDelCuboTardio.LadoDeCara - 105f) < 0.01f,
-                "caja " + (ModContent.TryFind<ModProjectile>("AethonMod/MetronomoTardioProyectil", out ModProjectile m2) ? m2.Projectile.width : 0)
-                    + " px · sol " + GeometriaDelCuboTardio.RadioDelSol.ToString("0") + " px de radio · cara " + GeometriaDelCuboTardio.LadoDeCara.ToString("0") + " px");
+                ModContent.TryFind<ModProjectile>("AethonMod/CuboSolarProyectil", out ModProjectile mt)
+                    && mt.Projectile.width == 144 && Math.Abs(GeometriaDelCuboSolar.RadioDelSol - 51f) < 0.01f
+                    && Math.Abs(GeometriaDelCuboSolar.LadoDeCara - 105f) < 0.01f,
+                "caja " + (ModContent.TryFind<ModProjectile>("AethonMod/CuboSolarProyectil", out ModProjectile m2) ? m2.Projectile.width : 0)
+                    + " px · sol " + GeometriaDelCuboSolar.RadioDelSol.ToString("0") + " px de radio · cara " + GeometriaDelCuboSolar.LadoDeCara.ToString("0") + " px");
 
             // ── 8. EL ARMA DISPARA SU PROYECTIL ──
-            Item arma = new Item(); arma.SetDefaults(ModContent.ItemType<MetronomoTardio>());
-            C225("el arma Metrónomo Tardío dispara SU proyectil (la esfera en su cubo) y conserva su compás",
-                arma.shoot == ModContent.ProjectileType<MetronomoTardioProyectil>() && arma.damage > 0 && arma.useTime > 0,
-                "daño " + arma.damage + " · uso " + arma.useTime + " · dispara " + (arma.shoot == ModContent.ProjectileType<MetronomoTardioProyectil>() ? "la esfera" : "otra cosa"));
+            Item arma = new Item(); arma.SetDefaults(ModContent.ItemType<CuboSolar>());
+            C225("el arma Cubo Solar dispara SU proyectil (la esfera en su cubo) y conserva su compás",
+                arma.shoot == ModContent.ProjectileType<CuboSolarProyectil>() && arma.damage > 0 && arma.useTime > 0,
+                "daño " + arma.damage + " · uso " + arma.useTime + " · dispara " + (arma.shoot == ModContent.ProjectileType<CuboSolarProyectil>() ? "la esfera" : "otra cosa"));
 
             // ── 9. EL NOMBRE Y EL CONSEJO ──
             bool espanol = CambiarIdioma222(GameCulture.CultureName.Spanish);
-            string nombre = Language.GetTextValue("Mods.AethonMod.Items.MetronomoTardio.DisplayName");
-            string consejo = PrimerConsejo224("MetronomoTardio", out bool existe);
-            C225("el Metrónomo conserva su nombre y su consejo en español (ninguna clave en crudo tras la cirugía)",
-                espanol && nombre == "Metrónomo Tardío" && existe && consejo.Contains("esfera solar"),
+            string nombre = Language.GetTextValue("Mods.AethonMod.Items.CuboSolar.DisplayName");
+            string consejo = PrimerConsejo224("CuboSolar", out bool existe);
+            C225("el Cubo Solar conserva su nombre y su consejo en español (ninguna clave en crudo tras la cirugía)",
+                espanol && nombre == "Cubo Solar" && existe && consejo.Contains("esfera solar"),
                 "«" + nombre + "» · consejo " + (existe ? "sí" : "no"));
 
             Cerrar225();

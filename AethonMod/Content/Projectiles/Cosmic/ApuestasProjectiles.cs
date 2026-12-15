@@ -51,7 +51,7 @@ namespace AethonMod.Content.Projectiles.Cosmic
     public class AureolaMetronomoPulsar : ModProjectile
     {
         // === EL COMPÁS ===
-        public const int Periodo = 30;         // ticks por tic del metrónomo
+        public const int Periodo = 30;         // ticks por tic del cubo solar
         public const int VentanaPerfecta = 3;  // ±3 ticks = PERFECT
         public const int VentanaBuena = 6;     // ±6 ticks = GOOD
         public const int ComboParaFaro = 8;    // 8 aciertos → el faro

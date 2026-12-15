@@ -12,7 +12,7 @@ using Terraria.ModLoader;
 namespace AethonMod.Content.Systems
 {
     /// <summary>
-    /// SondaDelCuboTardio — v6.227 — LA SONDA del cubo del Metrónomo Tardío:
+    /// SondaDelCuboSolar — v6.227 — LA SONDA del cubo del Cubo Solar:
     /// el mod mide su propia pantalla. La carta seguía abierta («sigo viendo
     /// solo la bolita») y el registro de la v6.226 salió limpio (0 FALLO,
     /// 0 aviso): la malla corría sin excepción y aun así el jugador no la
@@ -32,13 +32,13 @@ namespace AethonMod.Content.Systems
     ///    por la vía 2D; si solo pintan los indexados, la malla los usa.
     ///
     /// El veredicto y las cuentas van al client.log con el prefijo
-    /// «[AethonMod] telemetria: CuboTardio/sonda».
+    /// «[AethonMod] telemetria: CuboSolar/sonda».
     ///
     /// LA TECLA F9 (sin mayúsculas) fuerza la vía 2D a mano — la comparación
     /// que el jugador puede hacer en plena partida. Shift+F9 es del juego
     /// (enciende y apaga la iluminación): aquí no se toca.
     /// </summary>
-    public class SondaDelCuboTardio : ModSystem
+    public class SondaDelCuboSolar : ModSystem
     {
         /// <summary>El lado del lienzo donde se mide (384×384 px).</summary>
         private const int Lado = 384;
@@ -57,11 +57,11 @@ namespace AethonMod.Content.Systems
         /// <summary>La última línea de la sonda (el arnés la lee para saber qué midió el equipo).</summary>
         public static string Linea { get; private set; } = "";
 
-        private static readonly Func<OrdenDePintado, bool> SoloVentana = o => !o.Esfera && o.Textura == GeometriaDelCuboTardio.TexturaEspacio;
-        private static readonly Func<OrdenDePintado, bool> SoloMarco = o => !o.Esfera && o.Textura == GeometriaDelCuboTardio.TexturaMarco;
-        private static readonly Func<OrdenDePintado, bool> SoloCaras = o => !o.Esfera && o.Textura != GeometriaDelCuboTardio.TexturaBrillo;
+        private static readonly Func<OrdenDePintado, bool> SoloVentana = o => !o.Esfera && o.Textura == GeometriaDelCuboSolar.TexturaEspacio;
+        private static readonly Func<OrdenDePintado, bool> SoloMarco = o => !o.Esfera && o.Textura == GeometriaDelCuboSolar.TexturaMarco;
+        private static readonly Func<OrdenDePintado, bool> SoloCaras = o => !o.Esfera && o.Textura != GeometriaDelCuboSolar.TexturaBrillo;
         private static readonly Func<OrdenDePintado, bool> SoloSol = o => o.Esfera;
-        private static readonly Func<OrdenDePintado, bool> SoloHalos = o => !o.Esfera && o.Textura == GeometriaDelCuboTardio.TexturaBrillo;
+        private static readonly Func<OrdenDePintado, bool> SoloHalos = o => !o.Esfera && o.Textura == GeometriaDelCuboSolar.TexturaBrillo;
 
         /// <summary>¿La sonda ya corrió en esta sesión?</summary>
         public static bool Hecha => _hecha;
@@ -77,11 +77,11 @@ namespace AethonMod.Content.Systems
         {
             if (Main.dedServ || Main.gameMenu) return;
             AlternarConLaTecla();
-            if (_hecha || !MetronomoTardioProyectil.TexturasListas()) return;
+            if (_hecha || !CuboSolarProyectil.TexturasListas()) return;
             GraphicsDevice gd = Main.graphics == null ? null : Main.graphics.GraphicsDevice;
             if (gd == null || gd.IsDisposed) return;
             _hecha = true;
-            Correr(gd, MetronomoTardioProyectil.TexturasDelCubo());
+            Correr(gd, CuboSolarProyectil.TexturasDelCubo());
         }
 
         /// <summary>La tecla F9 (sin mayúsculas) alterna la vía 2D del cubo: un aviso en el chat y una línea de telemetría.</summary>
@@ -92,13 +92,13 @@ namespace AethonMod.Content.Systems
                 && !Main.keyState.IsKeyDown(Keys.RightShift);
             if (tecla && !_teclaAntes)
             {
-                bool forzado = !RenderizadorDelCuboTardio.ForzarVia2D;
-                RenderizadorDelCuboTardio.ForzarVia2D = forzado;
+                bool forzado = !PintorDelCuboSolar.ForzarVia2D;
+                PintorDelCuboSolar.ForzarVia2D = forzado;
                 Main.NewText(Language.GetTextValue(forzado
-                        ? "Mods.AethonMod.CuboTardio.Via2DOn"
-                        : "Mods.AethonMod.CuboTardio.Via2DOff"),
+                        ? "Mods.AethonMod.CuboSolar.Via2DOn"
+                        : "Mods.AethonMod.CuboSolar.Via2DOff"),
                     new Color(255, 200, 120));
-                RegistroSistema.Telemetria("CuboTardio/F9", forzado
+                RegistroSistema.Telemetria("CuboSolar/F9", forzado
                     ? "el jugador FORZÓ la vía 2D (el cubo se pinta por SpriteBatch)"
                     : "el jugador soltó la vía 2D (vuelve la malla 3D si la sonda no la dio por ciega)");
             }
@@ -111,7 +111,7 @@ namespace AethonMod.Content.Systems
         /// la pantalla del jugador) y el dispositivo queda como estaba:
         /// lienzos, viewport y el efecto se devuelven en el finally.
         /// </summary>
-        public static void Correr(GraphicsDevice gd, in TexturasDelCuboTardio texturas)
+        public static void Correr(GraphicsDevice gd, in TexturasDelCuboSolar texturas)
         {
             Viewport viewportAntes = gd.Viewport;
             RenderTargetBinding[] lienzosAntes = gd.GetRenderTargets();
@@ -121,21 +121,21 @@ namespace AethonMod.Content.Systems
             {
                 if (!texturas.Completas())
                 {
-                    RegistroSistema.Telemetria("CuboTardio/sonda", "NO CONCLUYENTE: faltan texturas del cubo");
+                    RegistroSistema.Telemetria("CuboSolar/sonda", "NO CONCLUYENTE: faltan texturas del cubo");
                     return;
                 }
                 // La escena de la sonda: el cubo en reposo, centrado en el
                 // lienzo, con una deriva de paralaje real (un punto lejano
                 // del mundo) para que la ventana muestre nebulosa.
-                PosturaDelCuboTardio postura = GeometriaDelCuboTardio.Postura(0f, 0f, 0f, 0f, new Vector2(33600f, 9600f));
-                EscenaDelCuboTardio escena = new EscenaDelCuboTardio();
+                PosturaDelCuboSolar postura = GeometriaDelCuboSolar.Postura(0f, 0f, 0f, 0f, new Vector2(33600f, 9600f));
+                EscenaDelCuboSolar escena = new EscenaDelCuboSolar();
                 Vector2 centro = new Vector2(192f, 192f);
-                GeometriaDelCuboTardio.Armar(in postura, centro, Matrix.Identity, Lado, Lado, escena);
-                VertexPositionColorTexture[] vertices = new VertexPositionColorTexture[GeometriaDelCuboTardio.CapacidadDeVertices];
-                OrdenDePintado[] orden = new OrdenDePintado[GeometriaDelCuboTardio.CapacidadDeOrdenes];
-                int ordenes = GeometriaDelCuboTardio.Ordenar(in postura, escena, centro, vertices, orden);
-                short[] indicesDelSol = new short[GeometriaDelCuboTardio.MallaDelSol.Indices.Length];
-                Buffer.BlockCopy(GeometriaDelCuboTardio.MallaDelSol.Indices, 0, indicesDelSol, 0, indicesDelSol.Length * 2);
+                GeometriaDelCuboSolar.Armar(in postura, centro, Matrix.Identity, Lado, Lado, escena);
+                VertexPositionColorTexture[] vertices = new VertexPositionColorTexture[GeometriaDelCuboSolar.CapacidadDeVertices];
+                OrdenDePintado[] orden = new OrdenDePintado[GeometriaDelCuboSolar.CapacidadDeOrdenes];
+                int ordenes = GeometriaDelCuboSolar.Ordenar(in postura, escena, centro, vertices, orden);
+                short[] indicesDelSol = new short[GeometriaDelCuboSolar.EsferaDelSolVieja.Indices.Length];
+                Buffer.BlockCopy(GeometriaDelCuboSolar.EsferaDelSolVieja.Indices, 0, indicesDelSol, 0, indicesDelSol.Length * 2);
                 short[] indicesSeguidos = new short[vertices.Length];
                 for (int i = 0; i < indicesSeguidos.Length; i++)
                 {
@@ -200,7 +200,7 @@ namespace AethonMod.Content.Systems
                 bool indexadasSanas = carasIndexadas >= MinimoDeCaras;
                 bool mallaCiega = concluyente && !sueltasSanas && !indexadasSanas;
                 bool usarIndexadas = !sueltasSanas && indexadasSanas;
-                RenderizadorDelCuboTardio.VeredictoDeLaSonda(mallaCiega, usarIndexadas);
+                PintorDelCuboSolar.VeredictoDeLaSonda(mallaCiega, usarIndexadas);
 
                 StringBuilder linea = new StringBuilder(480);
                 linea.Append("control=").Append(control).Append(" ventana=").Append(ventana)
@@ -240,12 +240,12 @@ namespace AethonMod.Content.Systems
                     linea.Append("MALLA SANA: las caras pintan en este equipo").Append(sol > 0 ? "" : " (el sol no dejó píxeles)");
                 }
                 Linea = linea.ToString();
-                RegistroSistema.Telemetria("CuboTardio/sonda", Linea);
+                RegistroSistema.Telemetria("CuboSolar/sonda", Linea);
             }
             catch (Exception ex)
             {
                 Linea = "NO CONCLUYENTE: " + ex.GetType().Name + ": " + ex.Message + Donde(ex);
-                RegistroSistema.Telemetria("CuboTardio/sonda", Linea);
+                RegistroSistema.Telemetria("CuboSolar/sonda", Linea);
             }
             finally
             {
@@ -297,11 +297,11 @@ namespace AethonMod.Content.Systems
 
         /// <summary>Pinta solo las órdenes que pasa el filtro y devuelve cuántos píxeles del lienzo quedaron pintados.</summary>
         private static int Medir(GraphicsDevice gd, RenderTarget2D lienzo, Color[] pixeles, BasicEffect efecto,
-            VertexPositionColorTexture[] vertices, OrdenDePintado[] orden, int ordenes, in TexturasDelCuboTardio texturas,
+            VertexPositionColorTexture[] vertices, OrdenDePintado[] orden, int ordenes, in TexturasDelCuboSolar texturas,
             short[] indicesDelSol, short[] indicesSeguidos, bool carasIndexadas, Func<OrdenDePintado, bool> filtro)
         {
             gd.Clear(new Color(0, 0, 0, 0));
-            RenderizadorDelCuboTardio.PintarOrdenes(gd, efecto, vertices, orden, ordenes, in texturas,
+            PintorDelCuboSolar.PintarOrdenes(gd, efecto, vertices, orden, ordenes, in texturas,
                 indicesDelSol, indicesSeguidos, carasIndexadas, filtro);
             lienzo.GetData(pixeles);
             int pintados = 0;
