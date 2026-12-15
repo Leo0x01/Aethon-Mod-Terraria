@@ -96,6 +96,21 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         protected override Color Tinte => new Color(255, 196, 96);
 
+        /// <summary>v6.227 — ¿Ya se pueden pintar las texturas del cubo? Las
+        /// cinco de la malla 3D y, además, el disco de la vía 2D. Lo consulta
+        /// SondaDelCuboTardio para no medir antes de que haya algo que medir.</summary>
+        public static bool TexturasListas()
+        {
+            return _texturas.Completas() && _texturas.Disco != null;
+        }
+
+        /// <summary>v6.227 — Las texturas del cubo tal como las carga el
+        /// proyectil (la sonda las pinta en un lienzo aparte).</summary>
+        public static TexturasDelCuboTardio TexturasDelCubo()
+        {
+            return _texturas;
+        }
+
         /// <summary>La deriva del paralaje: dónde ha viajado el proyectil tras «tick» compases. La consulta también el arma para la vista previa.</summary>
         public static Vector2 DerivaEn(int tick, Vector2 paso)
         {

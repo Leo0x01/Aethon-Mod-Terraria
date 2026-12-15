@@ -3250,6 +3250,11 @@ Configs: {
 			Label: Mostrar la Forma Eterna
 			Tooltip: Enciéndelo para vestir el panteón visual de la Forma Eterna (las dos luces, el anillo dorsal, la brasa, el brillo y su luz). Apágalo para ocultar todo el teatro: los stats y el aura del vacío siguen siendo tuyos. El ojo del accesorio (ocultar accesorio) también la esconde.
 		}
+
+		CuboTardioForzarVia2D: {
+			Label: Cubo del Metrónomo Tardío sin la malla 3D
+			Tooltip: Enciéndelo para que el cubo del Metrónomo Tardío se pinte por el SpriteBatch del juego, sin la malla 3D (la misma escena por el camino de repuesto). Es la comparación a mano para el equipo donde el cubo no se deja ver; la tecla F9 lo alterna en plena partida. Si la sonda del cubo mide que la malla no pinta en este equipo, esta vía se toma sola.
+		}
 	}
 }
 
@@ -4626,6 +4631,11 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Flor que Florece
 	PetaloCortanteProyectil.DisplayName: Pétalo Cortante
 	FaroDePlasmaProyectil.DisplayName: Faro de Plasma
+}
+
+CuboTardio: {
+	Via2DOn: ✦ Cubo del Metrónomo Tardío: MALLA 3D APAGADA (vía 2D forzada). Pulsa F9 para volver.
+	Via2DOff: ✦ Cubo del Metrónomo Tardío: malla 3D restablecida (si la sonda no la dio por ciega en este equipo).
 }
 
 Registro: {

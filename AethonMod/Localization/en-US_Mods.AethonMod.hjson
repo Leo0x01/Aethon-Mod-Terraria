@@ -3266,6 +3266,11 @@ Configs: {
 			Label: Show the Eternal Form
 			Tooltip: Turn it on to wear the Eternal Form's visual pantheon (the two lights, the dorsal ring, the ember, the glint and its light). Turn it off to hide all the theater: the stats and the void aura remain yours. The accessory's eye toggle (hide accessory) also hides it.
 		}
+
+		CuboTardioForzarVia2D: {
+			Label: Tardy Metronome cube without the 3D mesh
+			Tooltip: Turn it on to paint the Tardy Metronome cube with the game's SpriteBatch instead of the 3D mesh (the same scene through the spare road). It is the by-hand comparison for the computer where the cube refuses to show up; the F9 key toggles it in mid-game. If the cube probe measures that the mesh paints nothing on this computer, this road is taken on its own.
+		}
 	}
 }
 
@@ -4642,6 +4647,11 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Blooming Flower
 	PetaloCortanteProyectil.DisplayName: Cutting Petal
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
+}
+
+CuboTardio: {
+	Via2DOn: ✦ Tardy Metronome cube: 3D MESH OFF (2D road forced). Press F9 to go back.
+	Via2DOff: ✦ Tardy Metronome cube: 3D mesh restored (unless the probe found it blind on this computer).
 }
 
 Registro: {

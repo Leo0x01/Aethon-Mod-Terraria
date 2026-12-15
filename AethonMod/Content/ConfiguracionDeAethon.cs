@@ -88,6 +88,14 @@ namespace AethonMod.Content
         [DefaultValue(true)]
         public bool MostrarFormaEterna = true;
 
+        /// <summary>v6.227 — ¿El cubo del Metrónomo Tardío se pinta SIN la
+        /// malla 3D? Encendido: el cubo sale por el SpriteBatch del juego (la
+        /// vía 2D de repuesto, la misma escena por otro camino). Es la
+        /// comparación a mano para el equipo donde el cubo no se deja ver; la
+        /// tecla F9 lo alterna en plena partida sin tocar el menú.</summary>
+        [DefaultValue(false)]
+        public bool CuboTardioForzarVia2D;
+
         /// <summary>¿La Forma Eterna se viste AHORA? (la opción del menú
         /// leída por el ítem y el escaneo — el punto único de la
         /// verdad).</summary>
@@ -99,6 +107,21 @@ namespace AethonMod.Content
                 return cfg == null || cfg.MostrarFormaEterna;
             }
             catch { return true; }
+        }
+
+        /// <summary>v6.227 — ¿El jugador pidió la vía 2D para el cubo del
+        /// Metrónomo Tardío en el menú de configuración? Si la configuración
+        /// no se puede leer, la malla 3D manda.</summary>
+        public static bool CuboTardioVaPorLaVia2D()
+        {
+            try
+            {
+                return ModContent.GetInstance<ConfiguracionDeAethon>()?.CuboTardioForzarVia2D ?? false;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

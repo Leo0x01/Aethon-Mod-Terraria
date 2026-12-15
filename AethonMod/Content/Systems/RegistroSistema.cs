@@ -44,6 +44,13 @@ namespace AethonMod.Content.Systems
         // === EL ESTADO DE LA SESIÓN (estático: vive con el proceso) ===
         private static readonly Dictionary<string, int> _cuentaPorFirma = new();
         private static readonly Dictionary<string, bool> _anunciado = new();
+
+        /// <summary>v6.227 — LA TELEMETRÍA del cubo del Metrónomo Tardío: la
+        /// última línea medida de cada asunto («CuboTardio/telemetria»,
+        /// «CuboTardio/sonda», «CuboTardio/F9»). No es un fallo ni un aviso:
+        /// es lo que el equipo dibujó de verdad, para leerlo en el
+        /// client.log cuando el jugador solo ve una bolita de luz.</summary>
+        private static readonly Dictionary<string, string> _telemetria = new Dictionary<string, string>();
         private static int _totalFallos;
         private static int _totalAvisos;
 
@@ -122,6 +129,42 @@ namespace AethonMod.Content.Systems
             catch { }
         }
 
+        /// <summary>v6.227 — LA TELEMETRÍA: una medición de la casa (no un
+        /// fallo, no un aviso). Se guarda la última de cada asunto y se
+        /// escribe UNA línea en el log oficial, con el prefijo
+        /// «[AethonMod] telemetria:» para que baste buscar esa palabra en el
+        /// client.log. Va con nivel Error a propósito: es el único nivel que
+        /// el log del cliente guarda siempre.</summary>
+        public static void Telemetria(string contexto, string detalle)
+        {
+            try
+            {
+                string asunto = contexto ?? "?";
+                _telemetria[asunto] = detalle ?? "";
+                Terraria.ModLoader.Logging.PublicLogger.Error("[AethonMod] telemetria: " + asunto + " — " + detalle);
+            }
+            catch
+            {
+            }
+        }
+
+        /// <summary>v6.227 — La última medición guardada de un asunto ("" si
+        /// no hay ninguna). La lee el arnés para comprobar lo que medió el
+        /// equipo sin tener que rebuscar en el log.</summary>
+        public static string UltimaTelemetria(string asunto)
+        {
+            try
+            {
+                if (asunto != null && _telemetria.TryGetValue(asunto, out string linea))
+                    return linea;
+                return "";
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
         // ================================================================
         //  EL RESUMEN — la cara visible del loop (el F8 y el cierre del
         //  mundo lo imprimen: la sesión NO termina en silencio nunca más).
@@ -174,6 +217,9 @@ namespace AethonMod.Content.Systems
                     foreach (string p in Peores())
                         Terraria.ModLoader.Logging.PublicLogger.Error("[AethonMod]   " + p);
                 }
+                // v6.227 — la telemetría es del mundo que se cierra: la que
+                // venga se medirá en el próximo.
+                _telemetria.Clear();
             }
             catch { }
         }

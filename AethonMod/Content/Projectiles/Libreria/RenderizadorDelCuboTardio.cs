@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Text;
 using AethonMod.Content.Systems;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -93,6 +95,11 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         private static short[] _indices;
 
+        /// <summary>v6.227 — 0, 1, 2, 3…: el índice seguido con el que las
+        /// caras se pintan como triángulos INDEXADOS (el segundo camino que
+        /// prueba la sonda cuando los triángulos sueltos no dejan píxeles).</summary>
+        private static short[] _indicesSeguidos;
+
         private static bool _mallaRota;
 
         /// <summary>¿Ya se avisó (una vez por sesión) que el cubo va por la vía 2D? (v6.226)</summary>
@@ -100,6 +107,9 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>En cuántas celdas se parte cada lado de una cara en la vía 2D (2×2 por cara).</summary>
         private const int Divisiones = 2;
+
+        /// <summary>v6.227 — ¿Ya se escribió la línea de telemetría de la malla? Una sola vez por sesión.</summary>
+        private static bool _telemetriaDada;
 
         /// <summary>
         /// ¿El último dibujo salió por la malla 3D? Lo consulta el proyectil:
@@ -110,6 +120,28 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>¿Ya se abandonó la malla 3D en esta sesión?</summary>
         public static bool MallaRota => _mallaRota;
+
+        /// <summary>v6.227 — ¿El jugador FORZÓ la vía 2D con la tecla F9? Lo
+        /// alterna SondaDelCuboTardio.AlternarConLaTecla; no cuenta como
+        /// fallo de la malla (soltar la tecla la devuelve).</summary>
+        public static bool ForzarVia2D { get; set; }
+
+        /// <summary>v6.227 — ¿La sonda midió que la malla no pinta NADA en
+        /// este equipo (ni con triángulos sueltos ni indexados)? Entonces la
+        /// malla no se intenta: el cubo nace ya por la vía 2D, sin esperas.</summary>
+        public static bool MallaCiega { get; private set; }
+
+        /// <summary>v6.227 — ¿La sonda midió que solo pintan los triángulos
+        /// INDEXADOS? La malla toma ese camino para las caras.</summary>
+        public static bool CarasIndexadas { get; private set; }
+
+        /// <summary>v6.227 — El veredicto de la sonda del cubo (lo llama
+        /// SondaDelCuboTardio.Correr al terminar de medir).</summary>
+        public static void VeredictoDeLaSonda(bool mallaCiega, bool carasIndexadas)
+        {
+            MallaCiega = mallaCiega;
+            CarasIndexadas = carasIndexadas;
+        }
 
         /// <summary>
         /// Los búferes se piden una vez y se reutilizan fotograma a fotograma
@@ -124,6 +156,11 @@ namespace AethonMod.Content.Projectiles.Libreria
                 _vertices = new VertexPositionColorTexture[capacidadDeVertices];
                 _orden = new OrdenDePintado[GeometriaDelCuboTardio.CapacidadDeOrdenes];
                 _indices = new short[GeometriaDelCuboTardio.MallaDelSol.Indices.Length];
+                _indicesSeguidos = new short[capacidadDeVertices];
+                for (int i = 0; i < capacidadDeVertices; i++)
+                {
+                    _indicesSeguidos[i] = (short)i;
+                }
             }
         }
 
@@ -142,8 +179,13 @@ namespace AethonMod.Content.Projectiles.Libreria
             _vertices = null;
             _orden = null;
             _indices = null;
+            _indicesSeguidos = null;
             _mallaRota = false;
             _anunciadoPlano = false;
+            ForzarVia2D = false;
+            MallaCiega = false;
+            CarasIndexadas = false;
+            _telemetriaDada = false;
         }
 
         /// <summary>
@@ -176,7 +218,14 @@ namespace AethonMod.Content.Projectiles.Libreria
             UsoLaMalla = false;
             if (fueraDePantalla) return;
             AsegurarBuffer();
-            if (!_mallaRota)
+            // v6.227 — LA VÍA SE ELIGUE: la malla solo se intenta si no está
+            // rota, si el jugador no la forzó (F9 o la configuración) y si la
+            // sonda no la dio por ciega en este equipo.
+            bool forzado = ForzarVia2D || ConfiguracionDeAethon.CuboTardioVaPorLaVia2D();
+            string razon = _mallaRota ? " tras un fallo de la malla"
+                : forzado ? " (forzada por el jugador)"
+                : MallaCiega ? " (la sonda midió que la malla no pinta en este equipo)" : "";
+            if (!_mallaRota && !forzado && !MallaCiega)
             {
                 try
                 {
@@ -188,6 +237,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     RegistroSistema.Fallo("RenderizadorDelCuboTardio (malla 3D): se sigue por la vía 2D", ex);
                     _mallaRota = true;
+                    razon = " tras un fallo de la malla";
                 }
             }
             // v6.226 — EL AVISO DE LA VÍA: si la malla no se usó y no se
@@ -199,10 +249,86 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 _anunciadoPlano = true;
                 RegistroSistema.Aviso("RenderizadorDelCuboTardio: la malla 3D no se dibujó en esta sesión",
-                    "el cubo del Metrónomo Tardío se pinta por la vía 2D (SpriteBatch)" +
-                    (_mallaRota ? " tras un fallo de la malla" : ""));
+                    "el cubo del Metrónomo Tardío se pinta por la vía 2D (SpriteBatch)" + razon);
             }
             DibujarPlano(in postura, escena, in texturas, centro);
+        }
+
+        /// <summary>
+        /// v6.227 — LA TELEMETRÍA DE LA MALLA (una línea, una vez por sesión):
+        /// qué se mandó pintar y dónde quedó en pantalla. Si el jugador ve
+        /// solo una bolita, aquí se lee si la orden salió (órdenes y
+        /// texturas), si el cubo caía dentro del encuadre (las cuatro
+        /// esquinas de la primera cara y la caja en pantalla) y con qué
+        /// tarjeta. Los números van con coma decimal fija: el log se lee en
+        /// cualquier idioma del juego.
+        /// </summary>
+        private static void Telemetria(EscenaDelCuboTardio escena, in TexturasDelCuboTardio texturas, Vector2 centro, int ordenes)
+        {
+            GraphicsDevice gd = Main.graphics.GraphicsDevice;
+            Viewport vp = gd.Viewport;
+            Matrix vistaProyeccion = escena.Vista * escena.Proyeccion;
+            CaraProyectada cara = escena.Caras[0];
+            StringBuilder linea = new StringBuilder(640);
+            linea.Append("ordenes=").Append(ordenes).Append(" texturas=")
+                .Append(Dimension(texturas.Espacio))
+                .Append('/').Append(Dimension(texturas.Estrellas))
+                .Append('/').Append(Dimension(texturas.Marco))
+                .Append('/').Append(Dimension(texturas.Sol))
+                .Append('/').Append(Dimension(texturas.Brillo))
+                .Append(" viewport=").Append(vp.Width).Append('x').Append(vp.Height)
+                .Append(" buffer=")
+                .Append(gd.PresentationParameters.BackBufferWidth)
+                .Append('x')
+                .Append(gd.PresentationParameters.BackBufferHeight)
+                .Append(" uso=").Append(gd.PresentationParameters.RenderTargetUsage)
+                .Append(" targets=").Append(gd.GetRenderTargets().Length)
+                .Append(" zoom=").Append(Main.GameViewMatrix.Zoom.X.ToString("0.00", CultureInfo.InvariantCulture))
+                .Append(" centro=").Append(Numero(centro.X)).Append(',').Append(Numero(centro.Y))
+                .Append(" cara0=");
+            Esquina(linea, cara.Esquina0, vistaProyeccion, vp);
+            Esquina(linea, cara.Esquina1, vistaProyeccion, vp);
+            Esquina(linea, cara.Esquina2, vistaProyeccion, vp);
+            Esquina(linea, cara.Esquina3, vistaProyeccion, vp);
+            Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
+            Vector2 minimo = Vector2.Transform(escena.Minimo, matriz);
+            Vector2 maximo = Vector2.Transform(escena.Maximo, matriz);
+            linea.Append(" caja=").Append(Numero(minimo.X)).Append(',').Append(Numero(minimo.Y))
+                .Append("..").Append(Numero(maximo.X)).Append(',').Append(Numero(maximo.Y));
+            try
+            {
+                linea.Append(" tarjeta=").Append(gd.Adapter == null ? "?" : gd.Adapter.Description);
+            }
+            catch (Exception ex)
+            {
+                linea.Append(" tarjeta=? (").Append(ex.GetType().Name).Append(')');
+            }
+            RegistroSistema.Telemetria("CuboTardio/telemetria", linea.ToString());
+        }
+
+        /// <summary>El tamaño de una textura para la telemetría («?» si no está cargada).</summary>
+        private static string Dimension(Texture2D textura)
+        {
+            return textura != null ? textura.Width + "x" + textura.Height : "?";
+        }
+
+        /// <summary>Un número para la telemetría: un decimal, siempre con punto.</summary>
+        private static string Numero(float f)
+        {
+            return f.ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Una esquina de la cara en la telemetría: (x, y, w) — su
+        /// lugar en pantalla tras la cámara y la w del recorte (si w no es
+        /// positiva, el vértice cae detrás de la cámara y no se pinta).</summary>
+        private static void Esquina(StringBuilder linea, Vector3 esquina, Matrix vistaProyeccion, Viewport vp)
+        {
+            Vector4 clip = Vector4.Transform(new Vector4(esquina, 1f), vistaProyeccion);
+            float w = clip.W == 0f ? 1f : clip.W;
+            float x = (clip.X / w + 1f) * 0.5f * vp.Width;
+            float y = (1f - clip.Y / w) * 0.5f * vp.Height;
+            linea.Append('(').Append(Numero(x)).Append(',').Append(Numero(y))
+                .Append(",w=").Append(Numero(clip.W)).Append(") ");
         }
 
 
@@ -239,27 +365,66 @@ namespace AethonMod.Content.Projectiles.Libreria
             _efecto.View = escena.Vista;
             _efecto.Projection = escena.Proyeccion;
 
-            gd.DepthStencilState = DepthStencilState.None;
-            gd.RasterizerState = RasterizerState.CullNone;
-            gd.SamplerStates[0] = SamplerState.LinearWrap;
-
             MallaDelSol malla = GeometriaDelCuboTardio.MallaDelSol;
             int ordenes = GeometriaDelCuboTardio.Ordenar(in postura, escena, centro, _vertices, _orden);
             Buffer.BlockCopy(malla.Indices, 0, _indices, 0, malla.Indices.Length * 2);
 
+            // v6.227 — El pintado vive en PintarOrdenes (la sonda lo reutiliza
+            // para medir la malla en un lienzo aparte).
+            PintarOrdenes(gd, _efecto, _vertices, _orden, ordenes, in texturas, _indices, _indicesSeguidos,
+                CarasIndexadas, null);
+
+            // v6.227 — LA TELEMETRÍA: una sola vez por sesión, después de
+            // mandar las órdenes (si ella misma falla, se deja dicho).
+            if (_telemetriaDada) return;
+            _telemetriaDada = true;
+            try
+            {
+                Telemetria(escena, in texturas, centro, ordenes);
+            }
+            catch (Exception ex)
+            {
+                RegistroSistema.Telemetria("CuboTardio/telemetria", "NO CONCLUYENTE: " + ex.GetType().Name + ": " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// v6.227 — LAS ÓRDENES DE PINTADO, sueltas de la malla: recorre la
+        /// lista y pinta cada orden con su textura y su mezcla (aditiva para
+        /// el sol y sus halos, alfa normal para las caras). El sol siempre va
+        /// por índices; las caras, por triángulos sueltos o —si «carasIndexadas»—
+        /// por el índice seguido (0, 1, 2, 3…): los dos caminos que la sonda
+        /// pone a prueba. «filtro» deja pintar solo algunas órdenes (la sonda
+        /// mide la ventana, el marco, las caras, el sol y los halos por
+        /// separado); en la malla de verdad vale null.
+        /// Sin prueba de profundidad: el orden de atrás hacia delante ya la
+        /// suple y evita el recorte de caras que se cruzan.
+        /// </summary>
+        internal static void PintarOrdenes(GraphicsDevice gd, BasicEffect efecto, VertexPositionColorTexture[] vertices,
+            OrdenDePintado[] orden, int ordenes, in TexturasDelCuboTardio texturas, short[] indicesDelSol,
+            short[] indicesSeguidos, bool carasIndexadas, Func<OrdenDePintado, bool> filtro)
+        {
+            gd.DepthStencilState = DepthStencilState.None;
+            gd.RasterizerState = RasterizerState.CullNone;
+            gd.SamplerStates[0] = SamplerState.LinearWrap;
+            int triangulosDelSol = indicesDelSol.Length / 3;
             for (int i = 0; i < ordenes; i++)
             {
-                OrdenDePintado o = _orden[i];
+                OrdenDePintado o = orden[i];
+                if (filtro != null && !filtro(o)) continue;
                 gd.BlendState = o.Aditivo ? BlendState.Additive : BlendState.NonPremultiplied;
-                _efecto.Texture = texturas.Texture(o.Textura);
-                foreach (EffectPass pass in _efecto.CurrentTechnique.Passes)
+                efecto.Texture = texturas.Texture(o.Textura);
+                foreach (EffectPass pass in efecto.CurrentTechnique.Passes)
                 {
                     pass.Apply();
                     if (o.Esfera)
-                        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _vertices, o.Desde, o.Vertices,
-                            _indices, 0, malla.Triangulos);
+                        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, vertices, o.Desde, o.Vertices,
+                            indicesDelSol, 0, triangulosDelSol);
+                    else if (carasIndexadas)
+                        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, vertices, o.Desde, o.Vertices,
+                            indicesSeguidos, 0, o.Vertices / 3);
                     else
-                        gd.DrawUserPrimitives(PrimitiveType.TriangleList, _vertices, o.Desde, o.Vertices / 3);
+                        gd.DrawUserPrimitives(PrimitiveType.TriangleList, vertices, o.Desde, o.Vertices / 3);
                 }
             }
         }
