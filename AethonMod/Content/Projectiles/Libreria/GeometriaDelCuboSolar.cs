@@ -73,39 +73,20 @@ namespace AethonMod.Content.Projectiles.Libreria
         public Vector3 Derecha;
         public Vector3 Arriba;
         public float ProfundidadDelSol;
+
+        /// <summary>v6.231 — cuántas órdenes de la lista pintan las caras
+        /// LEJANAS: el sol rúnico (2D) se pinta justo después de ellas y
+        /// antes de las cercanas — el límite lo escribe «Ordenar».</summary>
+        public int LimiteDeLejos;
         public Vector2 Minimo;
         public Vector2 Maximo;
     }
 
     /// <summary>
-    /// EsferaDelSolVieja — la esfera de verdad del sol: (anillos+1)·(segmentos+1)
-    /// vértices sobre la esfera unidad, con su normal (el mismo punto), sus UV
-    /// (repetición horizontal sin costura) y los índices de los triángulos.
-    /// </summary>
-    public sealed class EsferaDelSolVieja
-    {
-        public readonly Vector3[] Normales;
-        public readonly Vector2[] Uvs;
-        public readonly short[] Indices;
-        public int Vertices => Normales.Length;
-        public int Triangulos => Indices.Length / 3;
-        public int Anillos;
-        public int Segmentos;
-
-        internal EsferaDelSolVieja(Vector3[] normales, Vector2[] uvs, short[] indices, int anillos, int segmentos)
-        {
-            Normales = normales;
-            Uvs = uvs;
-            Indices = indices;
-            Anillos = anillos;
-            Segmentos = segmentos;
-        }
-    }
-
-    /// <summary>
     /// OrdenDePintado — una orden de dibujo tal y como la recibe la GPU:
     /// qué textura, con qué mezcla, desde qué vértice y cuántos (triángulos
-    /// sueltos; la esfera lleva los índices de su malla).
+    /// sueltos). El sol rúnico ya no es una orden: se pinta entre las dos
+    /// tandas de caras, por el SpriteBatch del sol del mod.
     /// </summary>
     public struct OrdenDePintado
     {
@@ -113,21 +94,19 @@ namespace AethonMod.Content.Projectiles.Libreria
         public bool Aditivo;
         public int Desde;
         public int Vertices;
-        public bool Esfera;
 
-        public OrdenDePintado(int textura, bool aditivo, int desde, int vertices, bool esfera = false)
+        public OrdenDePintado(int textura, bool aditivo, int desde, int vertices)
         {
             Textura = textura;
             Aditivo = aditivo;
             Desde = desde;
             Vertices = vertices;
-            Esfera = esfera;
         }
     }
 
     /// <summary>
-    /// GeometriaDelCuboSolar — v6.224 — LA GEOMETRÍA del cubo del Cubo Solar
-    /// Tardío: números, matrices y la lista de vértices; NADA de GPU ni de
+    /// GeometriaDelCuboSolar — v6.224 — LA GEOMETRÍA del cubo del Cubo Solar:
+    /// números, matrices y la lista de vértices; NADA de GPU ni de
     /// Terraria. Por eso el espejo offline (scripts/dotnet_espejo_cubo3d_v6224)
     /// compila ESTE MISMO archivo contra el FNA.dll real del tModLoader y
     /// rasteriza por software EXACTAMENTE los vértices, colores y órdenes que
@@ -225,24 +204,41 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>
         /// LA POSTURA de un fotograma según la fase del proyectil (la misma
-        /// fórmula en el juego y en el espejo): el péndulo se para al cerrar
-        /// (la amplitud del giro baja con el cierre, sin saltos), el sol late
-        /// con la edad y crece al cerrar y al brillar. «fase»: 0 deriva,
-        /// 1 cierre, 2 brillo; «reloj» los ticks de la fase; «edad» los ticks
-        /// totales; «cierreDeAi» el avance del cierre (ai[2]).
+        /// fórmula en el juego y en el espejo). v6.231, LA CARTA NUEVA: al
+        /// CERRARSE el cubo «el sol del centro debe hacerse más pequeño»
+        /// (antes se hinchaba); las caras comienzan a brillar; y en el
+        /// ESTALLIDO «se abren de repente explotando junto con el sol central
+        /// creciendo aun más pero nunca sobrepasando las caras» — el cubo se
+        /// ABRE de golpe (6 ticks) y el sol crece hasta ROZARLAS POR DENTRO.
+        /// «fase»: 0 deriva, 1 cierre, 2 brillo, 3 estallido; «reloj» los
+        /// ticks de la fase; «edad» los ticks totales; «cierreDeAi» el avance
+        /// del cierre (ai[2]).
         /// </summary>
         public static PosturaDelCuboSolar Postura(float fase, float reloj, float edad, float cierreDeAi, Vector2 centroMundo)
         {
             float cierre = fase == 1f ? MathHelper.Clamp(cierreDeAi, 0f, 1f) : (fase >= 2f ? 1f : 0f);
             float brillo = fase == 2f ? MathHelper.Clamp(reloj / DuracionDelBrillo, 0f, 1f) : (fase >= 3f ? 1f : 0f);
+            // LA APERTURA DEL ESTALLIDO: de golpe (6 ticks) y de par en par.
+            float apertura = fase == 3f ? MathHelper.Clamp(reloj / 6f, 0f, 1f) : 0f;
             float latido = 1f + MathF.Sin(edad * 0.22f) * 0.05f;
             PosturaDelCuboSolar p = default;
             p.Giro = GiroDeEsquina + MathF.Sin(edad * RitmoDelPendulo) * VaivenDelPendulo * (1f - cierre);
             p.Cabeceo = MathF.Sin(edad * 0.021f) * 0.09f;
             p.Alabeo = MathF.Sin(edad * 0.017f + 1.3f) * 0.06f;
-            p.Despegue = MathHelper.Lerp(DespegueAbierto, DespegueCerrado, cierre);
-            p.Lado = MathHelper.Lerp(LadoDeCara, LadoDeCara * EscalaAlCerrar, cierre);
-            p.Radio = RadioDelSol * latido * (1f + cierre * 0.25f + brillo * 0.45f);
+            p.Despegue = apertura > 0f
+                ? MathHelper.Lerp(DespegueCerrado, DespegueAbierto, apertura)
+                : MathHelper.Lerp(DespegueAbierto, DespegueCerrado, cierre);
+            p.Lado = apertura > 0f
+                ? MathHelper.Lerp(LadoDeCara * EscalaAlCerrar, LadoDeCara, apertura)
+                : MathHelper.Lerp(LadoDeCara, LadoDeCara * EscalaAlCerrar, cierre);
+            // EL SOL: late en la deriva, SE ENCOGE al cerrarse (la carta) y en
+            // el estallido CRECE hasta rozar las caras por dentro — jamás las
+            // sobrepasa (el radio toca el 96 % del despegue y ahí se para).
+            float solEncogido = RadioDelSol * 0.45f * latido;
+            float solDelEstallido = MathF.Min(p.Despegue * 0.96f, RadioDelSol * 1.9f);
+            p.Radio = apertura > 0f
+                ? MathHelper.Lerp(solEncogido, solDelEstallido, apertura)
+                : RadioDelSol * latido * (1f - 0.55f * cierre);
             p.Cierre = cierre;
             p.Brillo = brillo;
             p.GiroDelSol = edad * GiroDelSolPorTick;
@@ -256,11 +252,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Vértices de las capas de una cara.</summary>
         public const int VerticesPorCara = CapasPorCara * 6;
 
-        /// <summary>El primer vértice de la esfera del sol.</summary>
-        public const int DesdeDelSol = Caras * VerticesPorCara;
-
         /// <summary>Los halos aditivos del sol (6 vértices cada uno).</summary>
-        public const int Halos = 3;
 
         /// <summary>Textura 0: la nebulosa del espacio.</summary>
         public const int TexturaEspacio = 0;
@@ -271,14 +263,9 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Textura 2: el marco de los paneles.</summary>
         public const int TexturaMarco = 2;
 
-        /// <summary>Textura 3: la superficie del sol.</summary>
-        public const int TexturaSol = 3;
-
-        /// <summary>Textura 4: el brillo radial (los halos).</summary>
-        public const int TexturaBrillo = 4;
-
-        /// <summary>Cuántas texturas maneja la lista de órdenes.</summary>
-        public const int Texturas = 5;
+        /// <summary>Cuántas texturas maneja la lista de órdenes (el sol
+        /// rúnico del mod no va por la malla: viaja por su propio pintor).</summary>
+        public const int Texturas = 3;
 
         /// <summary>Las seis normales de reposo (índices 0..5): arriba (−y),
         /// derecha, abajo, izquierda, frente (+z) y atrás.</summary>
@@ -325,12 +312,6 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Color del sol en el limbo (morado).</summary>
         public static readonly Color SolMorado = new Color(165, 95, 235);
 
-        private static EsferaDelSolVieja _mallaDelSol;
-
-        /// <summary>La malla del sol (18 segmentos × 10 anillos = 209 vértices;
-        /// los 40 triángulos de los polos salen degenerados y no pintan nada).</summary>
-        public static EsferaDelSolVieja EsferaDelSolVieja => _mallaDelSol ??= CrearEsferaDelSolVieja(18, 10);
-
         /// <summary>El color con sus canales rebajados a «f» y la alfa intacta
         /// (oscurecer sin volver translúcido: los paneles son opacos).</summary>
         public static Color Disminuir(Color c, float f)
@@ -339,47 +320,6 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>El color con otra alfa.</summary>
         public static Color ConAlfa(Color c, float alfa)
             => new Color(c.R, c.G, c.B, (byte)(MathHelper.Clamp(alfa, 0f, 1f) * 255f + 0.5f));
-
-        public static EsferaDelSolVieja CrearEsferaDelSolVieja(int segmentos, int anillos)
-        {
-            int columnas = segmentos + 1;
-            int filas = anillos + 1;
-            Vector3[] normales = new Vector3[filas * columnas];
-            Vector2[] uvs = new Vector2[filas * columnas];
-            for (int r = 0; r < filas; r++)
-            {
-                float polar = MathF.PI * r / anillos;
-                float seno = MathF.Sin(polar);
-                for (int s = 0; s < columnas; s++)
-                {
-                    float azimut = MathHelper.TwoPi * s / segmentos;
-                    int i = r * columnas + s;
-                    normales[i] = new Vector3(seno * MathF.Cos(azimut), MathF.Cos(polar), seno * MathF.Sin(azimut));
-                    // dos repeticiones horizontales: la textura es periódica en u
-                    uvs[i] = new Vector2(2f * s / segmentos, (float)r / anillos);
-                }
-            }
-
-            short[] indices = new short[anillos * segmentos * 6];
-            int k = 0;
-            for (int r = 0; r < anillos; r++)
-            {
-                for (int s = 0; s < segmentos; s++)
-                {
-                    short a = (short)(r * columnas + s);
-                    short b = (short)(a + 1);
-                    short c = (short)(a + columnas);
-                    short d = (short)(c + 1);
-                    indices[k++] = a;
-                    indices[k++] = c;
-                    indices[k++] = b;
-                    indices[k++] = b;
-                    indices[k++] = c;
-                    indices[k++] = d;
-                }
-            }
-            return new EsferaDelSolVieja(normales, uvs, indices, anillos, segmentos);
-        }
 
         /// <summary>Proyecta un punto del modelo a píxeles lógicos y devuelve
         /// su profundidad (distancia a lo largo del eje de la cámara).</summary>
@@ -599,38 +539,17 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static Color ColorDeFuego(in CaraProyectada cara, float encendido, float resplandor)
             => ConAlfa(Color.Lerp(cara.Tinte, Color.White, encendido), resplandor);
 
-        /// <summary>El color del sol según cuánto mira su normal a la cámara:
-        /// morado en el limbo → azul → blanco en el centro.</summary>
-        public static Color ColorDelSol(float frente)
-        {
-            // v6.229 — EL SOL BLANCO-AZUL-MORADO de la carta: con frente^1,5 y
-            // el blanco desde 0,35 el disco es blanco puro al centro, azul en
-            // el medio y morado SOLO en el limbo.
-            float f = MathF.Max(0f, frente);
-            f = MathF.Pow(f, 1.5f);
-            return f < 0.35f
-                ? Mezcla(SolMorado, SolAzul, f / 0.35f)
-                : Mezcla(SolAzul, SolBlanco, (f - 0.35f) / 0.65f);
-        }
-
-        private static Color Mezcla(Color a, Color b, float t)
-            => new Color((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t), (byte)(a.A + (b.A - a.A) * t));
-
-        /// <summary>El factor de los halos: crecen al cerrar y al brillar.</summary>
-        public static float ResplandorDelSol(in PosturaDelCuboSolar p)
-            => 1f + p.Cierre * 0.5f + p.Brillo * 1.3f;
-
         // ------------------------------------------------------------------
         //  LA LISTA DE VÉRTICES Y EL ORDEN DE PINTADO
         // ------------------------------------------------------------------
 
-        /// <summary>Vértices que necesita la lista: caras × capas, la esfera y los halos.</summary>
-        public static int CapacidadDeVertices
-            => DesdeDelSol + EsferaDelSolVieja.Vertices + Halos * 6;
+        /// <summary>Vértices que necesita la lista: solo las caras y sus capas.</summary>
+        public const int CapacidadDeVertices = Caras * VerticesPorCara;
 
         /// <summary>Órdenes de pintado que puede devolver «Ordenar»: caras ×
-        /// capas, el fuego de cada cara, la esfera y los halos.</summary>
-        public const int CapacidadDeOrdenes = Caras * CapasPorCara + Caras + 2;
+        /// capas y el fuego de cada cara (el sol rúnico y sus dos anillos
+        /// van por el pintor, fuera de esta lista).</summary>
+        public const int CapacidadDeOrdenes = Caras * CapasPorCara + Caras;
 
         /// <summary>
         /// LLENA el buffer de vértices y devuelve, en «orden», las órdenes de
@@ -640,14 +559,14 @@ namespace AethonMod.Content.Projectiles.Libreria
         ///    marco (mezcla alfa);
         /// 2) si el cierre o el brillo encienden los marcos, la pasada de fuego
         ///    aditiva de esas caras lejanas;
-        /// 3) la esfera del sol — v6.229, LA CARTA: «el sol debe estar dentro
-        ///    del cubo, detrás de las caras que están frente al jugador y
-        ///    delante de las que están detrás del sol» (hasta la v6.228 se
-        ///    pintaba al final, SOBRE todas las caras);
-        /// 4) las caras CERCANAS de lejos a cerca, con su fuego si toca;
-        /// 5) tres halos aditivos que miran a la cámara, AL FINAL: el
-        ///    resplandor arde por encima de todo (el cierre «quema» las caras).
-        /// Devuelve cuántas órdenes escribió.
+        /// 3) EL SOL RÚNICO DEL MOD va FUERA de esta lista: el pintor lo
+        ///    dibuja (2D, con su propio cuerpo de plasma) justo después de
+        ///    las lejanas y antes de las cercanas — sigue viviendo DENTRO
+        ///    del cubo (v6.229), y sus DOS ANILLOS RÚNICOS arden por fuera
+        ///    de la geometría al final (v6.231, la carta);
+        /// 4) las caras CERCANAS de lejos a cerca, con su fuego si toca.
+        /// «escena.LimiteDeLejos» queda dicho para el pintor. Devuelve
+        /// cuántas órdenes escribió.
         /// </summary>
         public static int Ordenar(in PosturaDelCuboSolar p, EscenaDelCuboSolar escena, Vector2 centro,
             VertexPositionColorTexture[] vertices, OrdenDePintado[] orden)
@@ -691,8 +610,9 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
             }
 
-            int delSol = EscribirSol(in p, escena.Ojo, EsferaDelSolVieja, vertices, DesdeDelSol);
-            orden[ordenes++] = new OrdenDePintado(TexturaSol, false, DesdeDelSol, delSol, true);
+            // EL SOL SE PINTA AQUÍ (entre las dos tandas): el límite queda
+            // dicho al pintor, que intercala el sol rúnico del mod.
+            escena.LimiteDeLejos = ordenes;
 
             for (int k = lejanas; k < Caras; k++)
             {
@@ -712,51 +632,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     orden[ordenes++] = new OrdenDePintado(TexturaMarco, true, desde, 6);
                 }
             }
-
-            int desdeHalo = DesdeDelSol + delSol;
-            EscribirHalos(in p, escena, vertices, desdeHalo);
-            orden[ordenes++] = new OrdenDePintado(TexturaBrillo, true, desdeHalo, Halos * 6);
             return ordenes;
-        }
-
-        /// <summary>Escribe la esfera del sol (los vértices de su malla, con la
-        /// posición = normal·radio y el color por normal). Devuelve cuántos
-        /// vértices escribió; los índices son los de la malla.</summary>
-        public static int EscribirSol(in PosturaDelCuboSolar p, Vector3 ojo, EsferaDelSolVieja malla,
-            VertexPositionColorTexture[] destino, int desde)
-        {
-            Vector3 alOjo = Vector3.Normalize(ojo);
-            float coseno = MathF.Cos(p.GiroDelSol);
-            float seno = MathF.Sin(p.GiroDelSol);
-            for (int i = 0; i < malla.Normales.Length; i++)
-            {
-                Vector3 n0 = malla.Normales[i];
-                Vector3 n = new Vector3(n0.X * coseno - n0.Z * seno, n0.Y, n0.X * seno + n0.Z * coseno);
-                destino[desde + i] = new VertexPositionColorTexture(n * p.Radio, ColorDelSol(Vector3.Dot(n, alOjo)), malla.Uvs[i]);
-            }
-            return malla.Normales.Length;
-        }
-
-        /// <summary>Tres halos aditivos: uno lejano morado, uno medio azul y
-        /// uno corto blanco (el núcleo ardiente).</summary>
-        public static void EscribirHalos(in PosturaDelCuboSolar p, EscenaDelCuboSolar escena,
-            VertexPositionColorTexture[] destino, int desde)
-        {
-            float radio = p.Radio * ResplandorDelSol(in p);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 4.6f, ConAlfa(SolMorado, 0.18f), destino, desde);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 2.3f, ConAlfa(SolAzul, 0.55f), destino, desde + 6);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 1.15f, ConAlfa(SolBlanco, 0.8f), destino, desde + 12);
-        }
-
-        /// <summary>Un cartel que mira a la cámara (para los halos): esquinas
-        /// = centro ± derecha·radio ± arriba·radio, UV completas.</summary>
-        public static void EscribirCartel(Vector3 centro, Vector3 derecha, Vector3 arriba, float radio, Color color,
-            VertexPositionColorTexture[] destino, int desde)
-        {
-            Vector3 d = derecha * radio;
-            Vector3 a = arriba * radio;
-            EscribirCuadrilatero(centro - d - a, centro + d - a, centro + d + a, centro - d + a,
-                Vector2.Zero, new Vector2(1f, 0f), Vector2.One, new Vector2(0f, 1f), color, destino, desde);
         }
 
         /// <summary>El punto de una celda de una cara en pantalla (bilineal

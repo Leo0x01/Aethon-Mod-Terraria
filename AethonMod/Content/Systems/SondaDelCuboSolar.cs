@@ -57,11 +57,11 @@ namespace AethonMod.Content.Systems
         /// <summary>La última línea de la sonda (el arnés la lee para saber qué midió el equipo).</summary>
         public static string Linea { get; private set; } = "";
 
-        private static readonly Func<OrdenDePintado, bool> SoloVentana = o => !o.Esfera && o.Textura == GeometriaDelCuboSolar.TexturaEspacio;
-        private static readonly Func<OrdenDePintado, bool> SoloMarco = o => !o.Esfera && o.Textura == GeometriaDelCuboSolar.TexturaMarco;
-        private static readonly Func<OrdenDePintado, bool> SoloCaras = o => !o.Esfera && o.Textura != GeometriaDelCuboSolar.TexturaBrillo;
-        private static readonly Func<OrdenDePintado, bool> SoloSol = o => o.Esfera;
-        private static readonly Func<OrdenDePintado, bool> SoloHalos = o => !o.Esfera && o.Textura == GeometriaDelCuboSolar.TexturaBrillo;
+        // v6.231 — el sol rúnico y sus anillos ya no viajan por la malla: la
+        // sonda mide las VENTANAS y los MARCOS de las caras.
+        private static readonly Func<OrdenDePintado, bool> SoloVentana = o => o.Textura == GeometriaDelCuboSolar.TexturaEspacio;
+        private static readonly Func<OrdenDePintado, bool> SoloMarco = o => o.Textura == GeometriaDelCuboSolar.TexturaMarco;
+        private static readonly Func<OrdenDePintado, bool> SoloTodo = _ => true;
 
         /// <summary>¿La sonda ya corrió en esta sesión?</summary>
         public static bool Hecha => _hecha;
@@ -134,8 +134,6 @@ namespace AethonMod.Content.Systems
                 VertexPositionColorTexture[] vertices = new VertexPositionColorTexture[GeometriaDelCuboSolar.CapacidadDeVertices];
                 OrdenDePintado[] orden = new OrdenDePintado[GeometriaDelCuboSolar.CapacidadDeOrdenes];
                 int ordenes = GeometriaDelCuboSolar.Ordenar(in postura, escena, centro, vertices, orden);
-                short[] indicesDelSol = new short[GeometriaDelCuboSolar.EsferaDelSolVieja.Indices.Length];
-                Buffer.BlockCopy(GeometriaDelCuboSolar.EsferaDelSolVieja.Indices, 0, indicesDelSol, 0, indicesDelSol.Length * 2);
                 short[] indicesSeguidos = new short[vertices.Length];
                 for (int i = 0; i < indicesSeguidos.Length; i++)
                 {
@@ -181,18 +179,14 @@ namespace AethonMod.Content.Systems
                 int control = Contar(lienzo, pixeles);
 
                 // LAS MEDICIONES, por partes y por los dos caminos de las caras.
-                int ventana = Medir(gd, lienzo, pixeles, efecto, vertices, orden, ordenes, in texturas,
-                    indicesDelSol, indicesSeguidos, false, SoloVentana);
-                int marco = Medir(gd, lienzo, pixeles, efecto, vertices, orden, ordenes, in texturas,
-                    indicesDelSol, indicesSeguidos, false, SoloMarco);
-                int carasSueltas = Medir(gd, lienzo, pixeles, efecto, vertices, orden, ordenes, in texturas,
-                    indicesDelSol, indicesSeguidos, false, SoloCaras);
-                int carasIndexadas = Medir(gd, lienzo, pixeles, efecto, vertices, orden, ordenes, in texturas,
-                    indicesDelSol, indicesSeguidos, true, SoloCaras);
-                int sol = Medir(gd, lienzo, pixeles, efecto, vertices, orden, ordenes, in texturas,
-                    indicesDelSol, indicesSeguidos, false, SoloSol);
-                int halos = Medir(gd, lienzo, pixeles, efecto, vertices, orden, ordenes, in texturas,
-                    indicesDelSol, indicesSeguidos, false, SoloHalos);
+                int ventana = Medir(gd, lienzo, pixeles, efecto, vertices, orden, 0, ordenes, in texturas,
+                    indicesSeguidos, false, SoloVentana);
+                int marco = Medir(gd, lienzo, pixeles, efecto, vertices, orden, 0, ordenes, in texturas,
+                    indicesSeguidos, false, SoloMarco);
+                int carasSueltas = Medir(gd, lienzo, pixeles, efecto, vertices, orden, 0, ordenes, in texturas,
+                    indicesSeguidos, false, SoloTodo);
+                int carasIndexadas = Medir(gd, lienzo, pixeles, efecto, vertices, orden, 0, ordenes, in texturas,
+                    indicesSeguidos, true, SoloTodo);
 
                 // EL VEREDICTO.
                 bool concluyente = control >= MinimoDeControl;
@@ -207,8 +201,6 @@ namespace AethonMod.Content.Systems
                     .Append(" marco=").Append(marco)
                     .Append(" carasSueltas=").Append(carasSueltas)
                     .Append(" carasIndexadas=").Append(carasIndexadas)
-                    .Append(" sol=").Append(sol)
-                    .Append(" halos=").Append(halos)
                     .Append(" de ").Append(Lado * Lado)
                     .Append(" px · ordenes=").Append(ordenes)
                     .Append(" deriva=")
@@ -237,7 +229,7 @@ namespace AethonMod.Content.Systems
                 }
                 else
                 {
-                    linea.Append("MALLA SANA: las caras pintan en este equipo").Append(sol > 0 ? "" : " (el sol no dejó píxeles)");
+                    linea.Append("MALLA SANA: las caras pintan en este equipo");
                 }
                 Linea = linea.ToString();
                 RegistroSistema.Telemetria("CuboSolar/sonda", Linea);
@@ -297,12 +289,12 @@ namespace AethonMod.Content.Systems
 
         /// <summary>Pinta solo las órdenes que pasa el filtro y devuelve cuántos píxeles del lienzo quedaron pintados.</summary>
         private static int Medir(GraphicsDevice gd, RenderTarget2D lienzo, Color[] pixeles, BasicEffect efecto,
-            VertexPositionColorTexture[] vertices, OrdenDePintado[] orden, int ordenes, in TexturasDelCuboSolar texturas,
-            short[] indicesDelSol, short[] indicesSeguidos, bool carasIndexadas, Func<OrdenDePintado, bool> filtro)
+            VertexPositionColorTexture[] vertices, OrdenDePintado[] orden, int desde, int hasta, in TexturasDelCuboSolar texturas,
+            short[] indicesSeguidos, bool carasIndexadas, Func<OrdenDePintado, bool> filtro)
         {
             gd.Clear(new Color(0, 0, 0, 0));
-            PintorDelCuboSolar.PintarOrdenes(gd, efecto, vertices, orden, ordenes, in texturas,
-                indicesDelSol, indicesSeguidos, carasIndexadas, filtro);
+            PintorDelCuboSolar.PintarOrdenes(gd, efecto, vertices, orden, desde, hasta, in texturas,
+                indicesSeguidos, carasIndexadas, filtro);
             lienzo.GetData(pixeles);
             int pintados = 0;
             for (int i = 0; i < pixeles.Length; i++)

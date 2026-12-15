@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Text;
 using AethonMod.Content.Systems;
+using AethonMod.Content.VFX;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -25,19 +26,11 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>El filete que encuadra cada cara.</summary>
         public Texture2D Marco;
 
-        /// <summary>La superficie solar propia, mapeada sobre la esfera 3D.</summary>
-        public Texture2D Sol;
-
-        /// <summary>El sol de la vía 2D: el PNG del propio proyectil.</summary>
-        public Texture2D Disco;
-
-        /// <summary>El resplandor blando de la casa (VFXCore.SoftGlow).</summary>
-        public Texture2D Brillo;
-
         /// <summary>
         /// La textura número «indice» de la lista de GeometriaDelCuboSolar
-        /// (0 espacio, 1 estrellas, 2 marco, 3 sol, 4 brillo): es el número que
-        /// trae cada orden de pintado.
+        /// (0 espacio, 1 estrellas, 2 marco): es el número que trae cada
+        /// orden de pintado. El sol rúnico y sus dos anillos NO van por la
+        /// malla: los pinta el mod, con su propio cuerpo de plasma.
         /// </summary>
         public Texture2D Texture(int indice)
         {
@@ -45,23 +38,19 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 0 => Espacio,
                 1 => Estrellas,
-                2 => Marco,
-                3 => Sol,
-                _ => Brillo,
+                _ => Marco,
             };
         }
 
         /// <summary>
-        /// ¿Están cargadas y vivas las cinco texturas que la malla 3D necesita?
-        /// El disco no entra aquí: la vía 2D lo pinta solo si lo hay. Si no se
+        /// ¿Están cargadas y vivas las tres texturas de la malla 3D? Si no se
         /// cumplen, la malla no arranca (DibujarMalla lo exige) y no hay
         /// dibujos a medias con un hueco.
         /// </summary>
         public bool Completas()
         {
-            return Espacio != null && Estrellas != null && Marco != null && Sol != null && Brillo != null
-                && !Espacio.IsDisposed && !Estrellas.IsDisposed && !Marco.IsDisposed && !Sol.IsDisposed
-                && !Brillo.IsDisposed;
+            return Espacio != null && Estrellas != null && Marco != null
+                && !Espacio.IsDisposed && !Estrellas.IsDisposed && !Marco.IsDisposed;
         }
     }
 
@@ -92,8 +81,6 @@ namespace AethonMod.Content.Projectiles.Libreria
         private static VertexPositionColorTexture[] _vertices;
 
         private static OrdenDePintado[] _orden;
-
-        private static short[] _indices;
 
         /// <summary>v6.227 — 0, 1, 2, 3…: el índice seguido con el que las
         /// caras se pintan como triángulos INDEXADOS (el segundo camino que
@@ -151,11 +138,10 @@ namespace AethonMod.Content.Projectiles.Libreria
         private static void AsegurarBuffer()
         {
             int capacidadDeVertices = GeometriaDelCuboSolar.CapacidadDeVertices;
-            if (_vertices == null || _vertices.Length < capacidadDeVertices || _orden == null || _indices == null)
+            if (_vertices == null || _vertices.Length < capacidadDeVertices || _orden == null)
             {
                 _vertices = new VertexPositionColorTexture[capacidadDeVertices];
                 _orden = new OrdenDePintado[GeometriaDelCuboSolar.CapacidadDeOrdenes];
-                _indices = new short[GeometriaDelCuboSolar.EsferaDelSolVieja.Indices.Length];
                 _indicesSeguidos = new short[capacidadDeVertices];
                 for (int i = 0; i < capacidadDeVertices; i++)
                 {
@@ -178,7 +164,6 @@ namespace AethonMod.Content.Projectiles.Libreria
             _efecto = null;
             _vertices = null;
             _orden = null;
-            _indices = null;
             _indicesSeguidos = null;
             _mallaRota = false;
             _anunciadoPlano = false;
@@ -213,7 +198,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// sigue por el plano sin que el jugador note más que un parpadeo.
         /// </summary>
         public static void Dibujar(in PosturaDelCuboSolar postura, EscenaDelCuboSolar escena,
-            in TexturasDelCuboSolar texturas, Vector2 centro, bool fueraDePantalla)
+            in TexturasDelCuboSolar texturas, Vector2 centro, bool fueraDePantalla, int semilla)
         {
             UsoLaMalla = false;
             if (fueraDePantalla) return;
@@ -229,7 +214,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 try
                 {
-                    DibujarMalla(in postura, escena, in texturas, centro);
+                    DibujarMalla(in postura, escena, in texturas, centro, semilla);
                     UsoLaMalla = true;
                     return;
                 }
@@ -251,7 +236,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 RegistroSistema.Aviso("PintorDelCuboSolar: la malla 3D no se dibujó en esta sesión",
                     "el cubo del Cubo Solar se pinta por la vía 2D (SpriteBatch)" + razon);
             }
-            DibujarPlano(in postura, escena, in texturas, centro);
+            DibujarPlano(in postura, escena, in texturas, centro, semilla);
         }
 
         /// <summary>
@@ -274,8 +259,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 .Append(Dimension(texturas.Espacio))
                 .Append('/').Append(Dimension(texturas.Estrellas))
                 .Append('/').Append(Dimension(texturas.Marco))
-                .Append('/').Append(Dimension(texturas.Sol))
-                .Append('/').Append(Dimension(texturas.Brillo))
+                .Append(" sol=runico")
                 .Append(" viewport=").Append(vp.Width).Append('x').Append(vp.Height)
                 .Append(" buffer=")
                 .Append(gd.PresentationParameters.BackBufferWidth)
@@ -337,16 +321,20 @@ namespace AethonMod.Content.Projectiles.Libreria
 
 
         /// <summary>
-        /// LA MALLA. GeometriaDelCuboSolar.Ordenar deja en _vertices todas las
-        /// capas (las caras de atrás, el sol y sus halos, las caras de delante)
-        /// con sus colores ya resueltos y devuelve cuántas órdenes hay; aquí solo
-        /// se pinta cada una con su textura y su mezcla (aditiva para el sol y
-        /// sus halos, alfa normal para las caras). Sin prueba de profundidad:
-        /// el orden de atrás hacia delante ya la suple y evita el recorte de
-        /// caras que se cruzan.
+        /// LA MALLA, EN DOS TANDAS — v6.231, LA CARTA: «debes usar un sol
+        /// rúnico de los que tiene el mod […] el anillo rúnico del sol debe
+        /// ir fuera de la geometría, teniendo ambos 2 anillos rúnicos
+        /// solares». GeometriaDelCuboSolar.Ordenar llena _vertices con las
+        /// caras y dice en escena.LimiteDeLejos dónde acaban las LEJANAS;
+        /// aquí se pinta la tanda de las lejanas, DESPUÉS el sol rúnico del
+        /// mod (2D, su cuerpo de plasma con la paleta de la casa) y al final
+        /// la tanda de las cercanas — el sol sigue viviendo DENTRO del cubo,
+        /// detrás de las caras que miran al jugador. Los DOS ANILLOS RÚNICOS
+        /// arden POR FUERA, al final de todo. Sin prueba de profundidad: el
+        /// orden de atrás hacia delante ya la suple.
         /// </summary>
         private static void DibujarMalla(in PosturaDelCuboSolar postura, EscenaDelCuboSolar escena,
-            in TexturasDelCuboSolar texturas, Vector2 centro)
+            in TexturasDelCuboSolar texturas, Vector2 centro, int semilla)
         {
             GraphicsDevice gd = Main.graphics.GraphicsDevice;
             if (gd == null || gd.IsDisposed) return;
@@ -369,14 +357,20 @@ namespace AethonMod.Content.Projectiles.Libreria
             _efecto.View = escena.Vista;
             _efecto.Projection = escena.Proyeccion;
 
-            EsferaDelSolVieja malla = GeometriaDelCuboSolar.EsferaDelSolVieja;
             int ordenes = GeometriaDelCuboSolar.Ordenar(in postura, escena, centro, _vertices, _orden);
-            Buffer.BlockCopy(malla.Indices, 0, _indices, 0, malla.Indices.Length * 2);
+            int limite = escena.LimiteDeLejos;
 
             // v6.227 — El pintado vive en PintarOrdenes (la sonda lo reutiliza
             // para medir la malla en un lienzo aparte).
-            PintarOrdenes(gd, _efecto, _vertices, _orden, ordenes, in texturas, _indices, _indicesSeguidos,
-                CarasIndexadas, null);
+            PintarOrdenes(gd, _efecto, _vertices, _orden, 0, limite, in texturas, _indicesSeguidos, CarasIndexadas, null);
+
+            // EL SOL RÚNICO DEL MOD — entre las dos tandas, DENTRO del cubo.
+            DibujarSolRunico(in postura, centro);
+
+            PintarOrdenes(gd, _efecto, _vertices, _orden, limite, ordenes, in texturas, _indicesSeguidos, CarasIndexadas, null);
+
+            // LOS DOS ANILLOS RÚNICOS SOLARES — POR FUERA de la geometría.
+            DibujarAnillosRunicos(in postura, semilla);
 
             // v6.227 — LA TELEMETRÍA: una sola vez por sesión, después de
             // mandar las órdenes (si ella misma falla, se deja dicho).
@@ -395,26 +389,24 @@ namespace AethonMod.Content.Projectiles.Libreria
         }
 
         /// <summary>
-        /// v6.227 — LAS ÓRDENES DE PINTADO, sueltas de la malla: recorre la
-        /// lista y pinta cada orden con su textura y su mezcla (aditiva para
-        /// el sol y sus halos, alfa normal para las caras). El sol siempre va
-        /// por índices; las caras, por triángulos sueltos o —si «carasIndexadas»—
-        /// por el índice seguido (0, 1, 2, 3…): los dos caminos que la sonda
-        /// pone a prueba. «filtro» deja pintar solo algunas órdenes (la sonda
-        /// mide la ventana, el marco, las caras, el sol y los halos por
-        /// separado); en la malla de verdad vale null.
-        /// Sin prueba de profundidad: el orden de atrás hacia delante ya la
-        /// suple y evita el recorte de caras que se cruzan.
+        /// v6.227 → v6.231 — LAS ÓRDENES DE PINTADO, sueltas de la malla:
+        /// pinta las órdenes del rango [desde, hasta) con su textura y su
+        /// mezcla (aditiva para el fuego de las caras, alfa normal para las
+        /// ventanas). Las caras van por triángulos sueltos o —si
+        /// «carasIndexadas»— por el índice seguido (0, 1, 2, 3…): los dos
+        /// caminos que la sonda pone a prueba. «filtro» deja pintar solo
+        /// algunas órdenes (la sonda mide la ventana y el marco por
+        /// separado); en la malla de verdad vale null. Sin prueba de
+        /// profundidad: el orden de atrás hacia delante ya la suple.
         /// </summary>
         internal static void PintarOrdenes(GraphicsDevice gd, BasicEffect efecto, VertexPositionColorTexture[] vertices,
-            OrdenDePintado[] orden, int ordenes, in TexturasDelCuboSolar texturas, short[] indicesDelSol,
+            OrdenDePintado[] orden, int desde, int hasta, in TexturasDelCuboSolar texturas,
             short[] indicesSeguidos, bool carasIndexadas, Func<OrdenDePintado, bool> filtro)
         {
             gd.DepthStencilState = DepthStencilState.None;
             gd.RasterizerState = RasterizerState.CullNone;
             gd.SamplerStates[0] = SamplerState.LinearWrap;
-            int triangulosDelSol = indicesDelSol.Length / 3;
-            for (int i = 0; i < ordenes; i++)
+            for (int i = desde; i < hasta; i++)
             {
                 OrdenDePintado o = orden[i];
                 if (filtro != null && !filtro(o)) continue;
@@ -423,10 +415,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 foreach (EffectPass pass in efecto.CurrentTechnique.Passes)
                 {
                     pass.Apply();
-                    if (o.Esfera)
-                        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, vertices, o.Desde, o.Vertices,
-                            indicesDelSol, 0, triangulosDelSol);
-                    else if (carasIndexadas)
+                    if (carasIndexadas)
                         gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, vertices, o.Desde, o.Vertices,
                             indicesSeguidos, 0, o.Vertices / 3);
                     else
@@ -440,15 +429,13 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// hacia delante, se parte en Divisiones×Divisiones celdas: cada celda es
         /// un cuadrilátero de la misma ventana (espacio y luego estrellas, con
         /// sus coordenadas de paralaje) y encima va el marco de la cara entera.
-        /// v6.229 — EL SOL DENTRO DEL CUBO (la carta: «el sol debe estar
-        /// dentro del cubo, detrás de las caras que están frente al jugador y
-        /// delante de las que están detrás del sol»): primero se pintan las
-        /// caras LEJANAS (las que quedan más atrás que el sol), después el
-        /// disco del sol y al final las CERCANAS — hasta la v6.228 el disco
-        /// iba al final, por encima del cubo entero.
+        /// v6.229 — EL SOL DENTRO DEL CUBO: primero se pintan las caras
+        /// LEJANAS, después el sol y al final las CERCANAS.
+        /// v6.231 — el sol es EL RÚNICO DEL MOD (la carta) y sus DOS ANILLOS
+        /// RÚNICOS arden al final, POR FUERA de la geometría.
         /// </summary>
         private static void DibujarPlano(in PosturaDelCuboSolar postura, EscenaDelCuboSolar escena,
-            in TexturasDelCuboSolar texturas, Vector2 centro)
+            in TexturasDelCuboSolar texturas, Vector2 centro, int semilla)
         {
             SpriteBatch sb = Main.spriteBatch;
             Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
@@ -463,9 +450,10 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             for (int i = 0; i < lejanas; i++)
                 PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
-            DibujarDisco(in postura, in texturas, centro, matriz);
+            DibujarSolRunico(in postura, centro);
             for (int i = lejanas; i < GeometriaDelCuboSolar.Caras; i++)
                 PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
+            DibujarAnillosRunicos(in postura, semilla);
         }
 
         /// <summary>Una cara de la vía 2D: sus celdas de ventana (espacio y
@@ -516,21 +504,64 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
         }
 
-        /// <summary>El sol de la vía 2D: el disco del proyectil girado al
-        /// compás (v6.229 — el PNG nuevo, blanco-azul-morado).</summary>
-        private static void DibujarDisco(in PosturaDelCuboSolar postura, in TexturasDelCuboSolar texturas,
-            Vector2 centro, Matrix matriz)
+        /// <summary>
+        /// EL SOL RÚNICO DEL MOD (v6.231, la carta: «en ambos casos usas una
+        /// esfera en 3d para representar el sol, eso está mal, debes usar un
+        /// sol rúnico de los que tiene el mod»): el cuerpo de plasma de la
+        /// familia de los soles rúnicos — su disco dendrítico girando y su
+        /// resplandor profundo — vestido con LA PALETA DE LA CASA (blanco al
+        /// centro, azul en el medio, morado en el limbo, la de siempre). Sin
+        /// el aura ancha del sol grande: aquí nada debe sobresalir de las
+        /// caras; el resplandor íntimo (menos de dos radios) se queda dentro.
+        /// La pintan por igual la vía de la malla (entre las dos tandas) y la
+        /// vía 2D.
+        /// </summary>
+        private static void DibujarSolRunico(in PosturaDelCuboSolar postura, Vector2 centro)
         {
-            if (texturas.Disco == null || texturas.Disco.IsDisposed) return;
-            Vector2 sitio = Vector2.Transform(centro, matriz);
-            float escala = postura.Radio * 2f / texturas.Disco.Width;
-            SpriteBatch sb = Main.spriteBatch;
-            sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp,
-                DepthStencilState.None, RasterizerState.CullNone);
-            sb.Draw(texturas.Disco, sitio, null, Color.White, postura.GiroDelSol,
-                new Vector2(texturas.Disco.Width, texturas.Disco.Height) * 0.5f,
-                escala * (1f + postura.Brillo * 0.3f), SpriteEffects.None, 0f);
-            sb.End();
+            if (postura.Radio < 1f) return;
+            try
+            {
+                RenderizadorDeSolRunico.DrawSunBody(centro, postura.Radio, postura.GiroDelSol,
+                    Main.GlobalTimeWrappedHourly,
+                    GeometriaDelCuboSolar.SolBlanco, GeometriaDelCuboSolar.SolAzul, GeometriaDelCuboSolar.SolMorado,
+                    new Color(190, 215, 255), new Color(150, 100, 235), new Color(200, 220, 255),
+                    spinMul: 0.9f, alphaMul: 1f, conAura: false, conBackglow: true);
+            }
+            catch (Exception ex)
+            {
+                RegistroSistema.Fallo("PintorDelCuboSolar: el sol rúnico no se pintó", ex);
+            }
+        }
+
+        /// <summary>
+        /// LOS DOS ANILLOS RÚNICOS SOLARES (v6.231, la carta: «el anillo
+        /// rúnico del sol debe ir fuera de la geometría del cubo y del
+        /// dodecaedro, teniendo ambos 2 anillos rúnicos solares»): el sistema
+        /// de anillos del mod — DOS anillos de glifos, cada uno en su propio
+        /// plano orbital y con GIRO ALTERNO — abrazando la figura POR FUERA:
+        /// el primero calza con el alcance de las caras y el segundo queda
+        /// aún más afuera. Siguen al cubo también cuando se cierra (se ciñen
+        /// con él) y en el estallido respiran con la apertura.
+        /// </summary>
+        private static void DibujarAnillosRunicos(in PosturaDelCuboSolar postura, int semilla)
+        {
+            // el alcance de las caras: la distancia del centro al borde de un
+            // panel; los anillos se calzan con él (RingA(0) = 1,62·base)
+            float alcance = postura.Despegue + postura.Lado * 0.5f;
+            float baseDeAnillos = alcance / LibreriaDeSigilos.RingA(0);
+            Vector2 centroMundo = postura.Deriva * GeometriaDelCuboSolar.RecorridoDeLaDeriva;
+            try
+            {
+                VFXCore.Begin();
+                RenderizadorDeSolRunico.EmitRingSystem(centroMundo, baseDeAnillos,
+                    Main.GlobalTimeWrappedHourly, semilla, 2, 0f, 0f, 1f);
+                VFXCore.FlushAdditive(null, false);
+            }
+            catch (Exception ex)
+            {
+                VFXCore.CerrarLoteSiAbierto();
+                RegistroSistema.Fallo("PintorDelCuboSolar: los anillos rúnicos no se pintaron", ex);
+            }
         }
 
         /// <summary>

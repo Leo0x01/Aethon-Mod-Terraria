@@ -95,6 +95,14 @@ namespace AethonMod.Content.Projectiles.Libreria
         private readonly Dictionary<int, int> _enfriamiento = new Dictionary<int, int>();
 
         private static EscenaDelCuboSolar _escena;
+        /// <summary>LA TEXTURA DE CARGA (el patrón de la casa): el cubo es
+        /// 100 % procedimental (su PreDraw devuelve false: NUNCA dibuja esta
+        /// textura) pero tML EXIGE una textura resuelta por cada proyectil al
+        /// cargar — sin este override el mod entero muere en el cliente con
+        /// «Recurso esperado no encontrado» (la lección v6.60.1).</summary>
+        public override string Texture =>
+            "AethonMod/Content/Effects/Procedural/ResplandorSuave";
+
         private static TexturasDelCuboSolar _texturas;
         private static int _intentosDeCarga;
 
@@ -108,7 +116,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// SondaDelCuboSolar para no medir antes de que haya algo que medir.</summary>
         public static bool TexturasListas()
         {
-            return _texturas.Completas() && _texturas.Disco != null;
+            return _texturas.Completas();
         }
 
         /// <summary>v6.227 — Las texturas del cubo tal como las carga el
@@ -365,8 +373,9 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// </summary>
         private void CargarTexturas()
         {
-            // Completas() mira las cinco texturas de la malla; el disco va aparte.
-            if (!_texturas.Completas() || _texturas.Disco == null || _texturas.Disco.IsDisposed)
+            // v6.231 — Completas() mira las TRES texturas de la malla: el sol
+            // rúnico del mod y sus dos anillos no viajan por aquí.
+            if (!_texturas.Completas())
             {
                 // Tres intentos por sesión: si falta un archivo, que no lo
                 // intente (ni lo escriba en el registro) en cada fotograma.
@@ -380,8 +389,6 @@ namespace AethonMod.Content.Projectiles.Libreria
                         AssetRequestMode.ImmediateLoad).Value;
                     _texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar",
                         AssetRequestMode.ImmediateLoad).Value;
-                    _texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia",
-                        AssetRequestMode.ImmediateLoad).Value;
                 }
                 catch (Exception ex)
                 {
@@ -389,10 +396,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     // ahora se ve y no tira el juego: el cubo no se dibuja.
                     RegistroSistema.Fallo("CuboSolarProyectil: no se pudieron cargar las texturas del cubo", ex);
                     _texturas = default;
-                    return;
                 }
-                _texturas.Disco = TextureAssets.Projectile[Projectile.type].Value;
-                _texturas.Brillo = VFXCore.SoftGlow;
             }
         }
 
@@ -424,24 +428,13 @@ namespace AethonMod.Content.Projectiles.Libreria
 
                 // La malla se pinta fuera del lote de sprites de Terraria (con su propio efecto):
                 // se cierra el lote, se pinta el cubo y se reabre el lote tal como estaba.
+                // La semilla de los anillos rúnicos es propia de ESTE disparo.
                 VFXCore.CerrarLoteSiAbierto();
                 TexturasDelCuboSolar texturas = _texturas;
                 PintorDelCuboSolar.Dibujar(in p, _escena, in texturas, pantalla,
-                    PintorDelCuboSolar.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
+                    PintorDelCuboSolar.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height),
+                    Projectile.whoAmI * 17 + 3);
                 VFXCore.ReabrirLoteVanilla();
-
-                // Por la malla el sol ya lleva sus halos; por la vía 2D se añade el resplandor a mano.
-                if (!PintorDelCuboSolar.UsoLaMalla && texturas.Brillo != null && !texturas.Brillo.IsDisposed)
-                {
-                    Texture2D brillo = texturas.Brillo;
-                    float lado = p.Radio * (4.6f + p.Cierre * 2f + p.Brillo * 4f);
-                    VFXCore.AbrirAdditive();
-                    Main.spriteBatch.Draw(brillo, pantalla, null,
-                        VFXCore.TintAlfa(GeometriaDelCuboSolar.SolMorado, 0.5f + p.Brillo * 0.4f), 0f,
-                        new Vector2(brillo.Width, brillo.Height) * 0.5f,
-                        lado / brillo.Width, SpriteEffects.None, 0f);
-                    VFXCore.RestaurarLoteVanilla();
-                }
             }
             DibujarOnda(pantalla);
             return false;
