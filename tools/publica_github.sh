@@ -129,7 +129,10 @@ CODIGO=$(curl -sS -o "$TMP/asset.json" -w '%{http_code}' -X POST -H "$AUT" -H "C
 AID=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['id'])" "$TMP/asset.json")
 
 # ── 5) la prueba: volver a bajarlo de GitHub y comparar ─────────────
-MD5_BAJADO=$(curl -sSL -o "$TMP/bajado.tmod" -H "$AUT" -H "Accept: application/octet-stream" "$API/releases/assets/$AID" | md5sum "$TMP/bajado.tmod" | cut -d' ' -f1)
+# (dos órdenes separadas: en una tubería las dos mitades arrancan a la vez y
+# md5sum leería antes de que curl creara el archivo)
+curl -sS -L -o "$TMP/bajado.tmod" -H "$AUT" -H "Accept: application/octet-stream" "$API/releases/assets/$AID"
+MD5_BAJADO=$(md5sum "$TMP/bajado.tmod" | cut -d' ' -f1)
 TAMANO_BAJADO=$(stat -c %s "$TMP/bajado.tmod")
 if [ "$MD5_BAJADO" != "$MD5" ] || [ "$TAMANO_BAJADO" != "$TAMANO" ]; then
   echo "[publica] el archivo bajado de GitHub NO coincide: local $MD5 ($TAMANO B) · GitHub $MD5_BAJADO ($TAMANO_BAJADO B)"; exit 1
