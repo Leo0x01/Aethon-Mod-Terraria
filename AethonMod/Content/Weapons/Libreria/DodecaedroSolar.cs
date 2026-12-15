@@ -8,7 +8,7 @@ namespace AethonMod.Content.Weapons.Libreria
 {
     /// <summary>
     /// DodecaedroSolar — v6.230 — EL DODECAEDRO SOLAR: la varita dorada que
-    /// dispara el sol blanco-oro-ámbar dentro de su dodecaedro de DOCE
+    /// dispara el sol rúnico de la casa dentro de su dodecaedro de DOCE
     /// VENTANAS PENTAGONALES despegadas y abiertas, cada una mirando a un
     /// espacio cálido con su propio paralaje; al herir a alguien el conjunto
     /// queda colgado de su víctima y la golpea hasta tres veces (una cada 22

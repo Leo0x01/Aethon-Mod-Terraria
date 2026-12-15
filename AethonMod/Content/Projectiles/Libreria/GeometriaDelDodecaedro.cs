@@ -73,38 +73,20 @@ namespace AethonMod.Content.Projectiles.Libreria
         public Vector3 Derecha;
         public Vector3 Arriba;
         public float ProfundidadDelSol;
+
+        /// <summary>v6.231 — cuántas órdenes pintan las ventanas LEJANAS:
+        /// el sol rúnico (2D) se pinta justo después de ellas y antes de las
+        /// cercanas — el límite lo escribe «Ordenar».</summary>
+        public int LimiteDeLejos;
         public Vector2 Minimo;
         public Vector2 Maximo;
     }
 
     /// <summary>
-    /// EsferaSolar — el sol de verdad: (anillos+1)·(segmentos+1) vértices
-    /// sobre la esfera unidad, con sus UV (repetición horizontal sin costura)
-    /// y los índices de sus triángulos.
-    /// </summary>
-    public sealed class EsferaSolar
-    {
-        public readonly Vector3[] Normales;
-        public readonly Vector2[] Uvs;
-        public readonly short[] Indices;
-        public int Vertices => Normales.Length;
-        public int Triangulos => Indices.Length / 3;
-        public int Anillos;
-        public int Segmentos;
-
-        internal EsferaSolar(Vector3[] normales, Vector2[] uvs, short[] indices, int anillos, int segmentos)
-        {
-            Normales = normales;
-            Uvs = uvs;
-            Indices = indices;
-            Anillos = anillos;
-            Segmentos = segmentos;
-        }
-    }
-
-    /// <summary>
     /// OrdenDodecaedro — una orden de pintado de la malla del dodecaedro:
-    /// qué textura, con qué mezcla y qué vértices del buffer.
+    /// qué textura, con qué mezcla y qué vértices del buffer. El sol rúnico
+    /// y sus dos anillos ya no son órdenes: los pinta el mod, entre las dos
+    /// tandas de ventanas y por fuera.
     /// </summary>
     public struct OrdenDodecaedro
     {
@@ -113,16 +95,12 @@ namespace AethonMod.Content.Projectiles.Libreria
         public int Desde;
         public int Vertices;
 
-        /// <summary>¿Es la esfera del sol? (se pinta con sus índices).</summary>
-        public bool Esfera;
-
-        public OrdenDodecaedro(int textura, bool aditivo, int desde, int vertices, bool esfera = false)
+        public OrdenDodecaedro(int textura, bool aditivo, int desde, int vertices)
         {
             Textura = textura;
             Aditivo = aditivo;
             Desde = desde;
             Vertices = vertices;
-            Esfera = esfera;
         }
     }
 
@@ -170,12 +148,6 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>Vértices de las tres capas de una ventana.</summary>
         public const int VerticesPorCara = CapasPorCara * VerticesPorCapa;
-
-        /// <summary>El primer vértice de la esfera del sol.</summary>
-        public const int DesdeDelSol = Caras * VerticesPorCara;
-
-        /// <summary>Los halos aditivos del sol (6 vértices cada uno).</summary>
-        public const int Halos = 3;
 
         /// <summary>Radio del pentágono de cada ventana abierta (px de mundo):
         /// con doce ventanas de 52, el conjunto abierto ronda los 200 px de
@@ -238,9 +210,10 @@ namespace AethonMod.Content.Projectiles.Libreria
         public const int TexturaEspacio = 0;
         public const int TexturaEstrellas = 1;
         public const int TexturaArista = 2;
-        public const int TexturaSol = 3;
-        public const int TexturaBrillo = 4;
-        public const int Texturas = 5;
+
+        /// <summary>Cuántas texturas maneja la lista de órdenes (el sol
+        /// rúnico del mod y sus dos anillos no van por la malla).</summary>
+        public const int Texturas = 3;
 
         /// <summary>La fracción de la textura de la arista que ocupa el radio
         /// del pentágono dibujado (56 px de radio en una hoja de 128).</summary>
@@ -248,11 +221,6 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>El número áureo.</summary>
         private const float Fi = 1.6180339887f;
-
-        private static EsferaSolar _esfera;
-
-        /// <summary>La esfera del sol (18 segmentos × 10 anillos = 209 vértices).</summary>
-        public static EsferaSolar Esfera => _esfera ??= CrearEsferaSolar(18, 10);
 
         /// <summary>
         /// LAS DOCE DIRECCIONES DE LAS CARAS — los vértices de un icosaedro en
@@ -272,28 +240,29 @@ namespace AethonMod.Content.Projectiles.Libreria
         };
 
         /// <summary>
-        /// LOS TINTES DE LAS DOCE VENTANAS: la frontal es blanco cálido (el
-        /// sol la baña), su opuesta es BRONCE PROFUNDO (el hueco en sombra),
-        /// y las diez restantes van del oro al coral.
+        /// v6.231 — LOS TINTES DE LAS DOCE VENTANAS, LA FAMILIA DEL CUBO (la
+        /// carta: «las 3 figuras deben usar los mismos colores y patrones»):
+        /// la frontal clara, su opuesta el hueco oscuro y las diez restantes
+        /// el oro, el verde y el coral del cubo de la casa.
         /// </summary>
         public static readonly Color[] Tintes =
         {
-            new Color(255, 250, 224), new Color(70, 52, 34),
-            new Color(255, 214, 128), new Color(255, 188, 96),
-            new Color(255, 226, 150), new Color(255, 146, 80),
-            new Color(255, 236, 170), new Color(255, 160, 90),
-            new Color(255, 204, 118), new Color(255, 176, 104),
-            new Color(255, 240, 190), new Color(255, 166, 98),
+            new Color(255, 222, 150), new Color(64, 48, 38),
+            new Color(255, 214, 128), new Color(255, 176, 104),
+            new Color(150, 236, 150), new Color(255, 150, 96),
+            new Color(255, 236, 170), new Color(255, 188, 120),
+            new Color(255, 204, 118), new Color(255, 160, 110),
+            new Color(255, 226, 160), new Color(255, 170, 100),
         };
 
-        /// <summary>El sol en el centro: BLANCO cálido puro.</summary>
-        public static readonly Color SolBlanco = new Color(255, 252, 244);
+        /// <summary>El sol rúnico en el centro: BLANCO puro.</summary>
+        public static readonly Color SolBlanco = new Color(255, 255, 255);
 
-        /// <summary>El sol en el anillo intermedio: ORO.</summary>
-        public static readonly Color SolOro = new Color(255, 218, 130);
+        /// <summary>El sol rúnico en el anillo intermedio: AZUL claro.</summary>
+        public static readonly Color SolAzul = new Color(150, 190, 255);
 
-        /// <summary>El sol en el limbo: ÁMBAR.</summary>
-        public static readonly Color SolAmbar = new Color(255, 166, 64);
+        /// <summary>El sol rúnico en el limbo: MORADO.</summary>
+        public static readonly Color SolMorado = new Color(165, 95, 235);
 
         /// <summary>LOS VEINTE VÉRTICES del dodecaedro, normalizados a la
         /// circunferencia unidad: los ocho de las esquinas y los doce de los
@@ -398,38 +367,43 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static Color ConAlfa(Color c, float alfa)
             => new Color(c.R, c.G, c.B, (byte)(MathHelper.Clamp(alfa, 0f, 1f) * 255f + 0.5f));
 
-        /// <summary>El color del sol según cuánto mira su normal a la cámara:
-        /// ámbar en el limbo → oro → blanco en el centro.</summary>
-        public static Color ColorDelSol(float frente)
-        {
-            float f = MathF.Pow(MathF.Max(0f, frente), 1.5f);
-            return f < 0.35f
-                ? Mezcla(SolAmbar, SolOro, f / 0.35f)
-                : Mezcla(SolOro, SolBlanco, (f - 0.35f) / 0.65f);
-        }
-
-        private static Color Mezcla(Color a, Color b, float t)
-            => new Color((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t), (byte)(a.A + (b.A - a.A) * t));
-
         /// <summary>
         /// LA POSTURA de un fotograma según la fase del proyectil (la misma
-        /// fórmula en el juego y en el banco): el vaivén se para al cerrar, el
-        /// sol late con la edad y crece al cerrar y al brillar. «fase»: 0
-        /// deriva, 1 cierre, 2 brillo, 3 estallido; «reloj» los ticks de la
-        /// fase; «edad» los ticks totales; «cierreDeAi» el avance del cierre.
+        /// fórmula en el juego y en el banco). v6.231, LA CARTA NUEVA: al
+        /// CERRARSE el conjunto «el sol del centro debe hacerse más pequeño»
+        /// (antes se hinchaba); las ventanas comienzan a brillar; y en el
+        /// ESTALLIDO «se abren de repente explotando junto con el sol central
+        /// creciendo aun más pero nunca sobrepasando las caras» — el
+        /// dodecaedro se ABRE de golpe (6 ticks) y el sol crece hasta ROZAR
+        /// las ventanas POR DENTRO. «fase»: 0 deriva, 1 cierre, 2 brillo,
+        /// 3 estallido; «reloj» los ticks de la fase; «edad» los ticks
+        /// totales; «cierreDeAi» el avance del cierre.
         /// </summary>
         public static PosturaDelDodecaedro Postura(float fase, float reloj, float edad, float cierreDeAi, Vector2 centroMundo)
         {
             float cierre = fase == 1f ? MathHelper.Clamp(cierreDeAi, 0f, 1f) : (fase >= 2f ? 1f : 0f);
             float brillo = fase == 2f ? MathHelper.Clamp(reloj / DuracionDelBrillo, 0f, 1f) : (fase >= 3f ? 1f : 0f);
+            // LA APERTURA DEL ESTALLIDO: de golpe (6 ticks) y de par en par.
+            float apertura = fase == 3f ? MathHelper.Clamp(reloj / 6f, 0f, 1f) : 0f;
             float pulso = 1f + MathF.Sin(edad * 0.22f) * 0.05f;
             PosturaDelDodecaedro p = default;
             p.Giro = GiroDeReposo + MathF.Sin(edad * 0.031f) * 0.38f * (1f - cierre);
             p.Cabeceo = MathF.Sin(edad * 0.019f + 0.7f) * 0.08f;
             p.Alabeo = MathF.Sin(edad * 0.013f + 2.1f) * 0.05f;
-            p.Despegue = MathHelper.Lerp(DespegueAbierto, DespegueCerrado, cierre);
-            p.RadioPentagono = MathHelper.Lerp(RadioPentagonal, RadioPentagonal * EscalaAlCerrar, cierre);
-            p.Radio = RadioDelSol * pulso * (1f + cierre * 0.25f + brillo * 0.45f);
+            p.Despegue = apertura > 0f
+                ? MathHelper.Lerp(DespegueCerrado, DespegueAbierto, apertura)
+                : MathHelper.Lerp(DespegueAbierto, DespegueCerrado, cierre);
+            p.RadioPentagono = apertura > 0f
+                ? MathHelper.Lerp(RadioPentagonal * EscalaAlCerrar, RadioPentagonal, apertura)
+                : MathHelper.Lerp(RadioPentagonal, RadioPentagonal * EscalaAlCerrar, cierre);
+            // EL SOL: late en la deriva, SE ENCOGE al cerrarse (la carta) y en
+            // el estallido CRECE hasta rozar las ventanas por dentro — jamás
+            // las sobrepasa (el radio se para en el 96 % del despegue).
+            float solEncogido = RadioDelSol * 0.45f * pulso;
+            float solDelEstallido = MathF.Min(p.Despegue * 0.96f, RadioDelSol * 1.9f);
+            p.Radio = apertura > 0f
+                ? MathHelper.Lerp(solEncogido, solDelEstallido, apertura)
+                : RadioDelSol * pulso * (1f - 0.55f * cierre);
             p.Cierre = cierre;
             p.Brillo = brillo;
             p.GiroDelSol = edad * GiroDelSolPorTick;
@@ -663,19 +637,16 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static Color ColorDeBrasa(in CaraPentagonal cara, float encendido, float resplandor)
             => ConAlfa(Color.Lerp(cara.Tinte, Color.White, encendido), resplandor);
 
-        /// <summary>El factor de los halos: crecen al cerrar y al brillar.</summary>
-        public static float ResplandorDelSol(in PosturaDelDodecaedro p)
-            => 1f + p.Cierre * 0.5f + p.Brillo * 1.3f;
 
         // ── LA LISTA DE VÉRTICES Y EL ORDEN DE PINTADO ──────────────────────
 
-        /// <summary>Vértices que necesita la lista: ventanas × capas, la esfera y los halos.</summary>
-        public static int CapacidadDeVertices
-            => DesdeDelSol + Esfera.Vertices + Halos * 6;
+        /// <summary>Vértices que necesita la lista: solo las ventanas y sus capas.</summary>
+        public const int CapacidadDeVertices = Caras * VerticesPorCara;
 
-        /// <summary>Órdenes que puede devolver «Ordenar»: ventanas × capas,
-        /// la brasa de cada ventana, la esfera y los halos.</summary>
-        public const int CapacidadDeOrdenes = Caras * CapasPorCara + Caras + 2;
+        /// <summary>Órdenes que puede devolver «Ordenar»: ventanas × capas y
+        /// la brasa de cada ventana (el sol rúnico y sus dos anillos van por
+        /// el pintor, fuera de esta lista).</summary>
+        public const int CapacidadDeOrdenes = Caras * CapasPorCara + Caras;
 
         /// <summary>
         /// LLENA el buffer de vértices y devuelve, en «orden», las órdenes de
@@ -685,12 +656,14 @@ namespace AethonMod.Content.Projectiles.Libreria
         ///    su arista (mezcla alfa);
         /// 2) si el cierre o el brillo encienden las aristas, su pasada de
         ///    brasa aditiva;
-        /// 3) LA ESFERA DEL SOL — el sol vive DENTRO del dodecaedro: detrás
-        ///    de las ventanas que están frente al jugador y delante de las que
-        ///    están detrás;
-        /// 4) las ventanas CERCANAS de lejos a cerca, con su brasa si toca;
-        /// 5) tres halos aditivos al final: el resplandor arde por encima.
-        /// Devuelve cuántas órdenes escribió.
+        /// 3) EL SOL RÚNICO DEL MOD va FUERA de esta lista: el pintor lo
+        ///    dibuja (2D, su cuerpo de plasma) justo después de las lejanas
+        ///    y antes de las cercanas — sigue viviendo DENTRO del
+        ///    dodecaedro — y sus DOS ANILLOS RÚNICOS arden por fuera de la
+        ///    geometría al final (v6.231, la carta);
+        /// 4) las ventanas CERCANAS de lejos a cerca, con su brasa si toca.
+        ///    «escena.LimiteDeLejos» queda dicho para el pintor. Devuelve
+        ///    cuántas órdenes escribió.
         /// </summary>
         public static int Ordenar(in PosturaDelDodecaedro p, EscenaDelDodecaedro escena, Vector2 centro,
             VertexPositionColorTexture[] vertices, OrdenDodecaedro[] orden)
@@ -733,8 +706,9 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
             }
 
-            int delSol = EscribirSol(in p, escena.Ojo, Esfera, vertices, DesdeDelSol);
-            orden[ordenes++] = new OrdenDodecaedro(TexturaSol, false, DesdeDelSol, delSol, true);
+            // EL SOL RÚNICO SE PINTA AQUÍ (entre las dos tandas): el límite
+            // queda dicho al pintor, que intercala el sol del mod.
+            escena.LimiteDeLejos = ordenes;
 
             for (int k = lejanas; k < Caras; k++)
             {
@@ -755,96 +729,8 @@ namespace AethonMod.Content.Projectiles.Libreria
                 }
             }
 
-            int desdeHalo = DesdeDelSol + delSol;
-            EscribirHalos(in p, escena, vertices, desdeHalo);
-            orden[ordenes++] = new OrdenDodecaedro(TexturaBrillo, true, desdeHalo, Halos * 6);
             return ordenes;
         }
 
-        /// <summary>Escribe la esfera del sol (posición = normal·radio y el
-        /// color por normal, con su giro). Devuelve cuántos vértices escribió.</summary>
-        public static int EscribirSol(in PosturaDelDodecaedro p, Vector3 ojo, EsferaSolar esfera,
-            VertexPositionColorTexture[] destino, int desde)
-        {
-            Vector3 alOjo = Vector3.Normalize(ojo);
-            float coseno = MathF.Cos(p.GiroDelSol);
-            float seno = MathF.Sin(p.GiroDelSol);
-            for (int i = 0; i < esfera.Normales.Length; i++)
-            {
-                Vector3 n0 = esfera.Normales[i];
-                Vector3 n = new Vector3(n0.X * coseno - n0.Z * seno, n0.Y, n0.X * seno + n0.Z * coseno);
-                destino[desde + i] = new VertexPositionColorTexture(n * p.Radio, ColorDelSol(Vector3.Dot(n, alOjo)), esfera.Uvs[i]);
-            }
-            return esfera.Normales.Length;
-        }
-
-        /// <summary>Tres halos aditivos: uno lejano ámbar, uno medio oro y
-        /// uno corto blanco-oro (el corazón ardiente).</summary>
-        public static void EscribirHalos(in PosturaDelDodecaedro p, EscenaDelDodecaedro escena,
-            VertexPositionColorTexture[] destino, int desde)
-        {
-            float radio = p.Radio * ResplandorDelSol(in p);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 4.6f, ConAlfa(SolAmbar, 0.18f), destino, desde);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 2.3f, ConAlfa(SolOro, 0.55f), destino, desde + 6);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 1.15f, ConAlfa(SolBlanco, 0.8f), destino, desde + 12);
-        }
-
-        /// <summary>Un cartel que mira a la cámara (para los halos): esquinas
-        /// = centro ± derecha·radio ± arriba·radio, UV completas.</summary>
-        public static void EscribirCartel(Vector3 centro, Vector3 derecha, Vector3 arriba, float radio, Color color,
-            VertexPositionColorTexture[] destino, int desde)
-        {
-            Vector3 d = derecha * radio;
-            Vector3 a = arriba * radio;
-            destino[desde] = new VertexPositionColorTexture(centro - d - a, color, Vector2.Zero);
-            destino[desde + 1] = new VertexPositionColorTexture(centro + d + a, color, Vector2.One);
-            destino[desde + 2] = new VertexPositionColorTexture(centro + d - a, color, new Vector2(1f, 0f));
-            destino[desde + 3] = new VertexPositionColorTexture(centro - d - a, color, Vector2.Zero);
-            destino[desde + 4] = new VertexPositionColorTexture(centro - d + a, color, new Vector2(0f, 1f));
-            destino[desde + 5] = new VertexPositionColorTexture(centro + d + a, color, Vector2.One);
-        }
-
-        /// <summary>La esfera del sol de verdad: (anillos+1)·(segmentos+1)
-        /// vértices sobre la esfera unidad con sus UV e índices.</summary>
-        public static EsferaSolar CrearEsferaSolar(int segmentos, int anillos)
-        {
-            int columnas = segmentos + 1;
-            int filas = anillos + 1;
-            Vector3[] normales = new Vector3[filas * columnas];
-            Vector2[] uvs = new Vector2[filas * columnas];
-            for (int r = 0; r < filas; r++)
-            {
-                float polar = MathF.PI * r / anillos;
-                float seno = MathF.Sin(polar);
-                for (int s = 0; s < columnas; s++)
-                {
-                    float azimut = MathHelper.TwoPi * s / segmentos;
-                    int i = r * columnas + s;
-                    normales[i] = new Vector3(seno * MathF.Cos(azimut), MathF.Cos(polar), seno * MathF.Sin(azimut));
-                    // dos repeticiones horizontales: la textura es periódica en u
-                    uvs[i] = new Vector2(2f * s / segmentos, (float)r / anillos);
-                }
-            }
-
-            short[] indices = new short[anillos * segmentos * 6];
-            int k = 0;
-            for (int r = 0; r < anillos; r++)
-            {
-                for (int s = 0; s < segmentos; s++)
-                {
-                    short a = (short)(r * columnas + s);
-                    short b = (short)(a + 1);
-                    short c = (short)(a + columnas);
-                    short d = (short)(c + 1);
-                    indices[k++] = a;
-                    indices[k++] = c;
-                    indices[k++] = b;
-                    indices[k++] = b;
-                    indices[k++] = c;
-                    indices[k++] = d;
-                }
-            }
-            return new EsferaSolar(normales, uvs, indices, anillos, segmentos);
-        }
     }
 }

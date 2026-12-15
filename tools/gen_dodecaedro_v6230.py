@@ -168,7 +168,7 @@ def gen_arista():
                 a = 45
             else:
                 a = 0
-            fila.append((255, 248, 228, a))
+            fila.append((255, 255, 255, a))
         px.append(fila)
     escribir_png(f"{PROYECTILES}/AristaDodecaedro.png", px, lado, lado)
 
@@ -365,11 +365,10 @@ def muestras():
 
 
 if __name__ == "__main__":
-    gen_espacio()
-    gen_estrellas()
+    # v6.231 — el espacio y las estrellas son LOS MISMOS del cubo (copias con
+    # nombres compartidos) y el sol rúnico del mod jubó al disco y a la
+    # superficie: aquí solo viven las texturas PROPIAS del dodecaedro.
     gen_arista()
-    gen_superficie()
-    gen_disco()
     gen_icono()
     gen_pixel()
-    muestras()
+    print("[gen] el espacio y las estrellas: las copias compartidas del cubo")

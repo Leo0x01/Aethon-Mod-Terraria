@@ -55,11 +55,20 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public const float VaivenDelRumbo = 0.014f;
 
-        /// <summary>LOS COLORES DEL SOL DORADO, para las brasas del rastro y del estallido.</summary>
+        /// <summary>v6.231 — LOS COLORES DEL SOL RÚNICO (la carta: las tres
+        /// figuras usan los mismos colores), para las brasas del rastro y del
+        /// estallido: blanco, azul claro y morado.</summary>
         private static readonly Color[] BrasasDelSol = new Color[]
         {
-            new Color(255, 252, 244), new Color(255, 218, 130), new Color(255, 166, 64), new Color(255, 236, 180),
+            new Color(255, 255, 255), new Color(180, 205, 255), new Color(150, 120, 235), new Color(224, 232, 255),
         };
+
+        /// <summary>LA TEXTURA DE CARGA (el patrón de la casa): el
+        /// dodecaedro es 100 % procedimental (su PreDraw devuelve false:
+        /// NUNCA dibuja esta textura) pero tML EXIGE una textura resuelta
+        /// por cada proyectil al cargar.</summary>
+        public override string Texture =>
+            "AethonMod/Content/Effects/Procedural/ResplandorSuave";
 
         private static TexturasDelDodecaedro _texturas;
         private static EscenaDelDodecaedro _escena;
@@ -70,7 +79,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         private readonly Dictionary<int, int> _espera = new Dictionary<int, int>();
         private int _victima = -1;
 
-        protected override Color Tinte => new Color(255, 214, 140);
+        protected override Color Tinte => new Color(178, 198, 255);
 
         /// <summary>v6.230 — el sonido del dodecaedro por su nombre: los .wav
         /// de la casa (los sintetizó tools/gen_sonidos_dodecaedro_v6230.py).
@@ -318,22 +327,13 @@ namespace AethonMod.Content.Projectiles.Libreria
                 // La malla se pinta fuera del lote de sprites de Terraria (con
                 // su propio efecto): se cierra el lote, se pinta el dodecaedro
                 // y se reabre el lote tal como estaba.
+                // La semilla de los anillos rúnicos es propia de ESTE disparo.
                 VFXCore.CerrarLoteSiAbierto();
                 TexturasDelDodecaedro texturas = _texturas;
                 PintorDelDodecaedro.Dibujar(in p, _escena, in texturas, pantalla,
-                    PintorDelDodecaedro.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
+                    PintorDelDodecaedro.FueraDePantalla(_escena, matriz, gd.Viewport.Width, gd.Viewport.Height),
+                    Projectile.whoAmI * 17 + 3);
                 VFXCore.ReabrirLoteVanilla();
-
-                // Por la malla el sol ya lleva sus halos; por la vía 2D se añade el resplandor a mano.
-                if (!PintorDelDodecaedro.UsoLaMalla && texturas.Brillo != null && !texturas.Brillo.IsDisposed)
-                {
-                    Texture2D brillo = texturas.Brillo;
-                    float lado = p.Radio * (4.6f + p.Cierre * 2f + p.Brillo * 4f);
-                    VFXCore.AbrirAdditive();
-                    Main.spriteBatch.Draw(brillo, pantalla, null, VFXCore.TintAlfa(GeometriaDelDodecaedro.SolAmbar, 0.5f + p.Brillo * 0.4f), 0f,
-                        new Vector2(brillo.Width, brillo.Height) * 0.5f, lado / brillo.Width, SpriteEffects.None, 0f);
-                    VFXCore.RestaurarLoteVanilla();
-                }
             }
 
             DibujarOnda(pantalla);
@@ -342,8 +342,11 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         private void CargarTexturas()
         {
-            // Completas() mira las cinco texturas de la malla; el disco y el píxel van aparte.
-            if (!_texturas.Completas() || _texturas.Disco == null || _texturas.Disco.IsDisposed || _texturas.Pixel == null)
+            // v6.231 — Completas() mira las TRES texturas de la malla; el
+            // píxel va aparte. El espacio y las estrellas son LOS MISMOS del
+            // cubo (la carta: «las 3 figuras deben usar los mismos colores y
+            // patrones»).
+            if (!_texturas.Completas() || _texturas.Pixel == null)
             {
                 // Tres intentos por sesión: si falta un archivo, que no lo
                 // intente (ni lo escriba en el registro) en cada fotograma.
@@ -351,13 +354,11 @@ namespace AethonMod.Content.Projectiles.Libreria
                 _intentosDeCarga++;
                 try
                 {
-                    _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioDodecaedro",
+                    _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras",
                         AssetRequestMode.ImmediateLoad).Value;
-                    _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasDodecaedro",
+                    _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras",
                         AssetRequestMode.ImmediateLoad).Value;
                     _texturas.Arista = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/AristaDodecaedro",
-                        AssetRequestMode.ImmediateLoad).Value;
-                    _texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieDodecaedro",
                         AssetRequestMode.ImmediateLoad).Value;
                     _texturas.Pixel = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/PixelDorado",
                         AssetRequestMode.ImmediateLoad).Value;
@@ -368,10 +369,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     // de 1x1); ahora se ve y no tira el juego.
                     RegistroSistema.Fallo("DodecaedroSolarProyectil: no se pudieron cargar las texturas del dodecaedro", ex);
                     _texturas = default;
-                    return;
                 }
-                _texturas.Disco = TextureAssets.Projectile[Projectile.type].Value;
-                _texturas.Brillo = VFXCore.SoftGlow;
             }
         }
 

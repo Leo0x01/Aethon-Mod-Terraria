@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Text;
 using AethonMod.Content.Systems;
+using AethonMod.Content.VFX;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -24,21 +25,13 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>El filete pentagonal que encuadra cada ventana.</summary>
         public Texture2D Arista;
 
-        /// <summary>La superficie solar, mapeada sobre la esfera.</summary>
-        public Texture2D Sol;
-
-        /// <summary>El sol de la vía 2D: el PNG del propio proyectil.</summary>
-        public Texture2D Disco;
-
-        /// <summary>El resplandor blando de la casa (VFXCore.SoftGlow).</summary>
-        public Texture2D Brillo;
-
         /// <summary>El píxel plano de la casa para las líneas de 1 px de la vía 2D.</summary>
         public Texture2D Pixel;
 
         /// <summary>
         /// La textura número «indice» de la lista de órdenes (0 espacio,
-        /// 1 estrellas, 2 arista, 3 sol, 4 brillo).
+        /// 1 estrellas, 2 arista). El sol rúnico del mod y sus dos anillos
+        /// no van por la malla: los pinta el mod.
         /// </summary>
         public Texture2D Texture(int indice)
         {
@@ -46,18 +39,15 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 0 => Espacio,
                 1 => Estrellas,
-                2 => Arista,
-                3 => Sol,
-                _ => Brillo,
+                _ => Arista,
             };
         }
 
-        /// <summary>¿Están cargadas y vivas las cinco texturas de la malla?</summary>
+        /// <summary>¿Están cargadas y vivas las texturas de la malla y su píxel?</summary>
         public bool Completas()
         {
-            return Espacio != null && Estrellas != null && Arista != null && Sol != null && Brillo != null
-                && !Espacio.IsDisposed && !Estrellas.IsDisposed && !Arista.IsDisposed && !Sol.IsDisposed
-                && !Brillo.IsDisposed;
+            return Espacio != null && Estrellas != null && Arista != null
+                && !Espacio.IsDisposed && !Estrellas.IsDisposed && !Arista.IsDisposed;
         }
     }
 
@@ -82,7 +72,6 @@ namespace AethonMod.Content.Projectiles.Libreria
         private static BasicEffect _efecto;
         private static VertexPositionColorTexture[] _vertices;
         private static OrdenDodecaedro[] _orden;
-        private static short[] _indices;
         private static bool _mallaRota;
         private static bool _anunciadoElPlano;
         private static bool _telemetriaDada;
@@ -99,7 +88,6 @@ namespace AethonMod.Content.Projectiles.Libreria
             _efecto = null;
             _vertices = null;
             _orden = null;
-            _indices = null;
             _mallaRota = false;
             _anunciadoElPlano = false;
             _telemetriaDada = false;
@@ -108,11 +96,10 @@ namespace AethonMod.Content.Projectiles.Libreria
         private static void AsegurarBuffer()
         {
             int capacidadDeVertices = GeometriaDelDodecaedro.CapacidadDeVertices;
-            if (_vertices == null || _vertices.Length < capacidadDeVertices || _orden == null || _indices == null)
+            if (_vertices == null || _vertices.Length < capacidadDeVertices || _orden == null)
             {
                 _vertices = new VertexPositionColorTexture[capacidadDeVertices];
                 _orden = new OrdenDodecaedro[GeometriaDelDodecaedro.CapacidadDeOrdenes];
-                _indices = new short[GeometriaDelDodecaedro.Esfera.Indices.Length];
             }
         }
 
@@ -138,7 +125,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// registra y se sigue por el plano.
         /// </summary>
         public static void Dibujar(in PosturaDelDodecaedro postura, EscenaDelDodecaedro escena,
-            in TexturasDelDodecaedro texturas, Vector2 centro, bool fueraDePantalla)
+            in TexturasDelDodecaedro texturas, Vector2 centro, bool fueraDePantalla, int semilla)
         {
             UsoLaMalla = false;
             if (fueraDePantalla) return;
@@ -147,7 +134,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 try
                 {
-                    DibujarMalla(in postura, escena, in texturas, centro);
+                    DibujarMalla(in postura, escena, in texturas, centro, semilla);
                     UsoLaMalla = true;
                     return;
                 }
@@ -163,7 +150,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 RegistroSistema.Aviso("PintorDelDodecaedro: la malla 3D no se dibujó en esta sesión",
                     "el Dodecaedro Solar se pinta por la vía 2D (SpriteBatch)");
             }
-            DibujarPlano(in postura, escena, in texturas, centro);
+            DibujarPlano(in postura, escena, in texturas, centro, semilla);
         }
 
         /// <summary>
@@ -174,7 +161,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// de profundidad: el orden de atrás hacia delante ya la suple.
         /// </summary>
         private static void DibujarMalla(in PosturaDelDodecaedro postura, EscenaDelDodecaedro escena,
-            in TexturasDelDodecaedro texturas, Vector2 centro)
+            in TexturasDelDodecaedro texturas, Vector2 centro, int semilla)
         {
             GraphicsDevice gd = Main.graphics.GraphicsDevice;
             if (gd == null || gd.IsDisposed) return;
@@ -196,29 +183,19 @@ namespace AethonMod.Content.Projectiles.Libreria
             _efecto.View = escena.Vista;
             _efecto.Projection = escena.Proyeccion;
 
-            EsferaSolar esfera = GeometriaDelDodecaedro.Esfera;
             int ordenes = GeometriaDelDodecaedro.Ordenar(in postura, escena, centro, _vertices, _orden);
-            Buffer.BlockCopy(esfera.Indices, 0, _indices, 0, esfera.Indices.Length * 2);
+            int limite = escena.LimiteDeLejos;
 
-            gd.DepthStencilState = DepthStencilState.None;
-            gd.RasterizerState = RasterizerState.CullNone;
-            gd.SamplerStates[0] = SamplerState.LinearWrap;
-            int triangulosDelSol = _indices.Length / 3;
-            for (int i = 0; i < ordenes; i++)
-            {
-                OrdenDodecaedro o = _orden[i];
-                gd.BlendState = o.Aditivo ? BlendState.Additive : BlendState.NonPremultiplied;
-                _efecto.Texture = texturas.Texture(o.Textura);
-                foreach (EffectPass pass in _efecto.CurrentTechnique.Passes)
-                {
-                    pass.Apply();
-                    if (o.Esfera)
-                        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _vertices, o.Desde, o.Vertices,
-                            _indices, 0, triangulosDelSol);
-                    else
-                        gd.DrawUserPrimitives(PrimitiveType.TriangleList, _vertices, o.Desde, o.Vertices / 3);
-                }
-            }
+            // v6.231 — LA MALLA EN DOS TANDAS (la carta: «debes usar un sol
+            // rúnico de los que tiene el mod […] el anillo rúnico del sol debe
+            // ir fuera de la geometría […] teniendo ambos 2 anillos rúnicos
+            // solares»): primero las ventanas LEJANAS, DESPUÉS el sol rúnico
+            // del mod (2D, entre las dos tandas — vive DENTRO) y al final las
+            // CERCANAS. Los DOS ANILLOS RÚNICOS arden POR FUERA, al final.
+            DibujarTanda(gd, 0, limite, in texturas);
+            DibujarSolRunico(in postura, centro);
+            DibujarTanda(gd, limite, ordenes, in texturas);
+            DibujarAnillosRunicos(in postura, semilla);
 
             // LA TELEMETRÍA: una sola vez por sesión, después de mandar las
             // órdenes (si ella misma falla, se deja dicho).
@@ -253,8 +230,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 .Append(Dimension(texturas.Espacio))
                 .Append('/').Append(Dimension(texturas.Estrellas))
                 .Append('/').Append(Dimension(texturas.Arista))
-                .Append('/').Append(Dimension(texturas.Sol))
-                .Append('/').Append(Dimension(texturas.Brillo))
+                .Append(" sol=runico")
                 .Append(" viewport=").Append(vp.Width).Append('x').Append(vp.Height)
                 .Append(" zoom=").Append(Main.GameViewMatrix.Zoom.X.ToString("0.00", CultureInfo.InvariantCulture))
                 .Append(" centro=").Append(Numero(centro.X)).Append(',').Append(Numero(centro.Y))
@@ -306,7 +282,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// el disco del sol y al final las CERCANAS.
         /// </summary>
         private static void DibujarPlano(in PosturaDelDodecaedro postura, EscenaDelDodecaedro escena,
-            in TexturasDelDodecaedro texturas, Vector2 centro)
+            in TexturasDelDodecaedro texturas, Vector2 centro, int semilla)
         {
             SpriteBatch sb = Main.spriteBatch;
             Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
@@ -318,9 +294,10 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             for (int i = 0; i < lejanas; i++)
                 PintarVentanaPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro);
-            DibujarDisco(in postura, in texturas, centro, matriz);
+            DibujarSolRunico(in postura, centro);
             for (int i = lejanas; i < GeometriaDelDodecaedro.Caras; i++)
                 PintarVentanaPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro);
+            DibujarAnillosRunicos(in postura, semilla);
         }
 
         /// <summary>Una ventana de la vía 2D: sus celdas de espacio y
@@ -431,20 +408,82 @@ namespace AethonMod.Content.Projectiles.Libreria
             sb.End();
         }
 
-        /// <summary>El sol de la vía 2D: el disco del proyectil girando.</summary>
-        private static void DibujarDisco(in PosturaDelDodecaedro postura, in TexturasDelDodecaedro texturas,
-            Vector2 centro, Matrix matriz)
+        /// <summary>Una tanda de órdenes de la malla (las lejanas o las
+        /// cercanas): cada orden con su textura y su mezcla (aditiva para la
+        /// brasa, alfa normal para las ventanas), en triángulos sueltos.</summary>
+        private static void DibujarTanda(GraphicsDevice gd, int desde, int hasta, in TexturasDelDodecaedro texturas)
         {
-            if (texturas.Disco == null || texturas.Disco.IsDisposed) return;
-            Vector2 sitio = Vector2.Transform(centro, matriz);
-            float escala = postura.Radio * 2f / texturas.Disco.Width;
-            SpriteBatch sb = Main.spriteBatch;
-            sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp,
-                DepthStencilState.None, RasterizerState.CullNone);
-            sb.Draw(texturas.Disco, sitio, null, Color.White, postura.GiroDelSol,
-                new Vector2(texturas.Disco.Width, texturas.Disco.Height) * 0.5f,
-                escala * (1f + postura.Brillo * 0.3f), SpriteEffects.None, 0f);
-            sb.End();
+            gd.DepthStencilState = DepthStencilState.None;
+            gd.RasterizerState = RasterizerState.CullNone;
+            gd.SamplerStates[0] = SamplerState.LinearWrap;
+            for (int i = desde; i < hasta; i++)
+            {
+                OrdenDodecaedro o = _orden[i];
+                gd.BlendState = o.Aditivo ? BlendState.Additive : BlendState.NonPremultiplied;
+                _efecto.Texture = texturas.Texture(o.Textura);
+                foreach (EffectPass pass in _efecto.CurrentTechnique.Passes)
+                {
+                    pass.Apply();
+                    gd.DrawUserPrimitives(PrimitiveType.TriangleList, _vertices, o.Desde, o.Vertices / 3);
+                }
+            }
+        }
+
+        /// <summary>
+        /// EL SOL RÚNICO DEL MOD (v6.231, la carta: «en ambos casos usas una
+        /// esfera en 3d para representar el sol, eso está mal, debes usar un
+        /// sol rúnico de los que tiene el mod»): el cuerpo de plasma de la
+        /// familia de los soles rúnicos — su disco dendrítico girando y su
+        /// resplandor íntimo — vestido con LA PALETA DE LA CASA (blanco al
+        /// centro, azul en el medio, morado en el limbo, la del cubo y su
+        /// familia). Sin el aura ancha: nada debe sobresalir de las ventanas.
+        /// Lo pintan por igual la vía de la malla (entre las dos tandas) y la
+        /// vía 2D.
+        /// </summary>
+        private static void DibujarSolRunico(in PosturaDelDodecaedro postura, Vector2 centro)
+        {
+            if (postura.Radio < 1f) return;
+            try
+            {
+                RenderizadorDeSolRunico.DrawSunBody(centro, postura.Radio, postura.GiroDelSol,
+                    Main.GlobalTimeWrappedHourly,
+                    GeometriaDelDodecaedro.SolBlanco, GeometriaDelDodecaedro.SolAzul, GeometriaDelDodecaedro.SolMorado,
+                    new Color(190, 215, 255), new Color(150, 100, 235), new Color(200, 220, 255),
+                    spinMul: 0.9f, alphaMul: 1f, conAura: false, conBackglow: true);
+            }
+            catch (Exception ex)
+            {
+                RegistroSistema.Fallo("PintorDelDodecaedro: el sol rúnico no se pintó", ex);
+            }
+        }
+
+        /// <summary>
+        /// LOS DOS ANILLOS RÚNICOS SOLARES (v6.231, la carta: «el anillo
+        /// rúnico del sol debe ir fuera de la geometría del cubo y del
+        /// dodecaedro, teniendo ambos 2 anillos rúnicos solares»): el sistema
+        /// de anillos del mod — DOS anillos de glifos, cada uno en su propio
+        /// plano orbital y con GIRO ALTERNO — abrazando la figura POR FUERA:
+        /// el primero calza con el alcance de las ventanas y el segundo queda
+        /// aún más afuera. Siguen al conjunto cuando se cierra y respiran con
+        /// la apertura del estallido.
+        /// </summary>
+        private static void DibujarAnillosRunicos(in PosturaDelDodecaedro postura, int semilla)
+        {
+            float alcance = postura.Despegue + postura.RadioPentagono;
+            float baseDeAnillos = alcance / LibreriaDeSigilos.RingA(0);
+            Vector2 centroMundo = postura.Deriva * GeometriaDelDodecaedro.RecorridoDeLaDeriva;
+            try
+            {
+                VFXCore.Begin();
+                RenderizadorDeSolRunico.EmitRingSystem(centroMundo, baseDeAnillos,
+                    Main.GlobalTimeWrappedHourly, semilla, 2, 0f, 0f, 1f);
+                VFXCore.FlushAdditive(null, false);
+            }
+            catch (Exception ex)
+            {
+                VFXCore.CerrarLoteSiAbierto();
+                RegistroSistema.Fallo("PintorDelDodecaedro: los anillos rúnicos no se pintaron", ex);
+            }
         }
     }
 }

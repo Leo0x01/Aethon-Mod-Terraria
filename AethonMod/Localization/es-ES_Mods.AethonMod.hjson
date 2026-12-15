@@ -64,8 +64,8 @@ Items: {
 		DisplayName: Dodecaedro Solar
 		Tooltip:
 			'''
-			Dispara un sol dorado dentro de un dodecaedro de doce ventanas pentagonales
-			Cada ventana muestra un espacio cálido con su propio paralaje
+			Dispara un sol rúnico dentro de un dodecaedro de doce ventanas pentagonales
+			Cada ventana muestra el espacio con su propio paralaje, como el cubo
 			Golpea hasta tres veces mientras deriva hacia su víctima
 			Al cerrarse las ventanas, el conjunto brilla y estalla
 			'''

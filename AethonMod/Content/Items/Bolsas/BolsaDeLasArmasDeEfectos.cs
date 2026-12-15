@@ -41,7 +41,7 @@ namespace AethonMod.Content.Items.Bolsas
             // ── EL ARMA ÚNICA (v6.223, REHECHA EN LA v6.224) ──
             l.Add((ModContent.ItemType<CuboSolar>(), 1));    // la esfera solar en su cubo de caras espaciales
             // ── LA FORMA NUEVA DEL SOL (v6.230): doce ventanas pentagonales ──
-            l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol dorado en su dodecaedro
+            l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol rúnico en su dodecaedro
             // ── EL ARMA DE LA IRA (v6.231): la conducta del arma por fin dispara ──
             l.Add((ModContent.ItemType<IraDeUnSerExterior>(), 1)); // el conducto en la mano del portador
             return l;

@@ -64,8 +64,8 @@ Items: {
 		DisplayName: Solar Dodecahedron
 		Tooltip:
 			'''
-			Fires a golden sun inside a dodecahedron of twelve pentagonal windows
-			Each window mirrors a warm space with its own parallax
+			Fires a runic sun inside a dodecahedron of twelve pentagonal windows
+			Each window mirrors the space with its own parallax, just like the cube
 			Strikes up to three times as it drifts toward its prey
 			When the windows close, the whole thing flares and bursts
 			'''
