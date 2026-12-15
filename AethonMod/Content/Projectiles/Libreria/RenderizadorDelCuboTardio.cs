@@ -309,7 +309,11 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>El tamaño de una textura para la telemetría («?» si no está cargada).</summary>
         private static string Dimension(Texture2D textura)
         {
-            return textura != null ? textura.Width + "x" + textura.Height : "?";
+            if (textura != null)
+            {
+                return textura.Width + "x" + textura.Height;
+            }
+            return "?";
         }
 
         /// <summary>Un número para la telemetría: un decimal, siempre con punto.</summary>
@@ -376,15 +380,17 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             // v6.227 — LA TELEMETRÍA: una sola vez por sesión, después de
             // mandar las órdenes (si ella misma falla, se deja dicho).
-            if (_telemetriaDada) return;
-            _telemetriaDada = true;
-            try
+            if (!_telemetriaDada)
             {
-                Telemetria(escena, in texturas, centro, ordenes);
-            }
-            catch (Exception ex)
-            {
-                RegistroSistema.Telemetria("CuboTardio/telemetria", "NO CONCLUYENTE: " + ex.GetType().Name + ": " + ex.Message);
+                _telemetriaDada = true;
+                try
+                {
+                    Telemetria(escena, in texturas, centro, ordenes);
+                }
+                catch (Exception ex)
+                {
+                    RegistroSistema.Telemetria("CuboTardio/telemetria", "NO CONCLUYENTE: " + ex.GetType().Name + ": " + ex.Message);
+                }
             }
         }
 

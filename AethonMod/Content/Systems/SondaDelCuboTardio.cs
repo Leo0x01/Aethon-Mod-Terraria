@@ -54,14 +54,14 @@ namespace AethonMod.Content.Systems
         /// <summary>¿La tecla F9 estaba pulsada en la actualización anterior? (para que un apretón cuente una vez).</summary>
         private static bool _teclaAntes;
 
+        /// <summary>La última línea de la sonda (el arnés la lee para saber qué midió el equipo).</summary>
+        public static string Linea { get; private set; } = "";
+
         private static readonly Func<OrdenDePintado, bool> SoloVentana = o => !o.Esfera && o.Textura == GeometriaDelCuboTardio.TexturaEspacio;
         private static readonly Func<OrdenDePintado, bool> SoloMarco = o => !o.Esfera && o.Textura == GeometriaDelCuboTardio.TexturaMarco;
         private static readonly Func<OrdenDePintado, bool> SoloCaras = o => !o.Esfera && o.Textura != GeometriaDelCuboTardio.TexturaBrillo;
         private static readonly Func<OrdenDePintado, bool> SoloSol = o => o.Esfera;
         private static readonly Func<OrdenDePintado, bool> SoloHalos = o => !o.Esfera && o.Textura == GeometriaDelCuboTardio.TexturaBrillo;
-
-        /// <summary>La última línea de la sonda (el arnés la lee para saber qué midió el equipo).</summary>
-        public static string Linea { get; private set; } = "";
 
         /// <summary>¿La sonda ya corrió en esta sesión?</summary>
         public static bool Hecha => _hecha;
@@ -81,8 +81,7 @@ namespace AethonMod.Content.Systems
             GraphicsDevice gd = Main.graphics == null ? null : Main.graphics.GraphicsDevice;
             if (gd == null || gd.IsDisposed) return;
             _hecha = true;
-            TexturasDelCuboTardio texturas = MetronomoTardioProyectil.TexturasDelCubo();
-            Correr(gd, in texturas);
+            Correr(gd, MetronomoTardioProyectil.TexturasDelCubo());
         }
 
         /// <summary>La tecla F9 (sin mayúsculas) alterna la vía 2D del cubo: un aviso en el chat y una línea de telemetría.</summary>
@@ -93,7 +92,8 @@ namespace AethonMod.Content.Systems
                 && !Main.keyState.IsKeyDown(Keys.RightShift);
             if (tecla && !_teclaAntes)
             {
-                bool forzado = RenderizadorDelCuboTardio.ForzarVia2D = !RenderizadorDelCuboTardio.ForzarVia2D;
+                bool forzado = !RenderizadorDelCuboTardio.ForzarVia2D;
+                RenderizadorDelCuboTardio.ForzarVia2D = forzado;
                 Main.NewText(Language.GetTextValue(forzado
                         ? "Mods.AethonMod.CuboTardio.Via2DOn"
                         : "Mods.AethonMod.CuboTardio.Via2DOff"),
@@ -250,8 +250,8 @@ namespace AethonMod.Content.Systems
             finally
             {
                 try { gd.SetRenderTargets(lienzosAntes); } catch { }
-                try { if (efecto != null) efecto.Dispose(); } catch { }
-                try { if (lienzo != null) lienzo.Dispose(); } catch { }
+                try { efecto?.Dispose(); } catch { }
+                try { lienzo?.Dispose(); } catch { }
                 try { gd.Viewport = viewportAntes; } catch { }
             }
         }
@@ -303,7 +303,16 @@ namespace AethonMod.Content.Systems
             gd.Clear(new Color(0, 0, 0, 0));
             RenderizadorDelCuboTardio.PintarOrdenes(gd, efecto, vertices, orden, ordenes, in texturas,
                 indicesDelSol, indicesSeguidos, carasIndexadas, filtro);
-            return Contar(lienzo, pixeles);
+            lienzo.GetData(pixeles);
+            int pintados = 0;
+            for (int i = 0; i < pixeles.Length; i++)
+            {
+                if (pixeles[i].PackedValue != 0)
+                {
+                    pintados++;
+                }
+            }
+            return pintados;
         }
 
         /// <summary>Cuántos píxeles del lienzo no son transparentes.</summary>

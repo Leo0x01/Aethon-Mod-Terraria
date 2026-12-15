@@ -155,9 +155,8 @@ namespace AethonMod.Content.Systems
         {
             try
             {
-                if (asunto != null && _telemetria.TryGetValue(asunto, out string linea))
-                    return linea;
-                return "";
+                string linea;
+                return (asunto != null && _telemetria.TryGetValue(asunto, out linea)) ? linea : "";
             }
             catch
             {

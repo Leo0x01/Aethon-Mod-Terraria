@@ -116,7 +116,8 @@ namespace AethonMod.Content
         {
             try
             {
-                return ModContent.GetInstance<ConfiguracionDeAethon>()?.CuboTardioForzarVia2D ?? false;
+                var cfg = ModContent.GetInstance<ConfiguracionDeAethon>();
+                return cfg != null && cfg.CuboTardioForzarVia2D;
             }
             catch
             {
