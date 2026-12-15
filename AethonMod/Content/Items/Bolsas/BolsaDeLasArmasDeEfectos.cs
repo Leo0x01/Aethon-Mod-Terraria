@@ -31,7 +31,7 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "La Bolsa de las Armas de Efectos";
         protected override string NombreCorto => "Bolsa de los Efectos";
         protected override Color ColorFiesta => new(150, 170, 255);
-        protected override string Nota => "El Metrónomo Tardío: la esfera solar dentro de su cubo de caras espaciales (v6.225, el set de diez armas retirado)";
+        protected override string Nota => "El Metrónomo Tardío y el Dodecaedro Solar: los soles encerrados en sus caras espaciales (v6.230)";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -40,6 +40,8 @@ namespace AethonMod.Content.Items.Bolsas
 
             // ── EL ARMA ÚNICA (v6.223, REHECHA EN LA v6.224) ──
             l.Add((ModContent.ItemType<MetronomoTardio>(), 1));    // la esfera solar en su cubo de caras espaciales
+            // ── LA FORMA NUEVA DEL SOL (v6.230): doce ventanas pentagonales ──
+            l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol dorado en su dodecaedro
             return l;
         }
 
@@ -63,13 +65,15 @@ namespace AethonMod.Content.Items.Bolsas
             return false;
         }
 
-        /// <summary>Las armas de la v6.224: el set nuevo y el Metrónomo.</summary>
+        /// <summary>Las armas de la casa: el Metrónomo y el Dodecaedro Solar.</summary>
         public static bool EsDelSetV6224(int tipo)
         {
             // v6.225 — las diez armas de estela de la v6.224 se retiraron (la
             // carta: «puedes borrar las nuevas armas todas se ven horrible»):
-            // el kit de la bolsa es SOLO el Metrónomo Tardío.
-            return tipo == ModContent.ItemType<MetronomoTardio>();
+            // el kit quedó en el Metrónomo Tardío.
+            // v6.230 — el Dodecaedro Solar se suma al kit.
+            return tipo == ModContent.ItemType<MetronomoTardio>()
+                || tipo == ModContent.ItemType<DodecaedroSolar>();
         }
     }
 }

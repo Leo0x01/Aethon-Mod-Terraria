@@ -51,6 +51,17 @@ Items: {
 			'''
 	}
 
+	DodecaedroSolar: {
+		DisplayName: Solar Dodecahedron
+		Tooltip:
+			'''
+			Fires a golden sun inside a dodecahedron of twelve pentagonal windows
+			Each window mirrors a warm space with its own parallax
+			Strikes up to three times as it drifts toward its prey
+			When the windows close, the whole thing flares and bursts
+			'''
+	}
+
 	// v6.224 — THE NEW SET (old block removed with its weapons)
 	CicloEstelarProyectil.DisplayName: Cycle Star
 	EstrellaMuertaProyectil.DisplayName: Dead Star Dart
@@ -4441,6 +4452,7 @@ Projectiles: {
 	// Spanish traveling in the fallback suitcase (see the file header) — the
 	// projectile names follow that house rule.
 	MetronomoTardioProyectil.DisplayName: Tardy Metronome Sphere
+	DodecaedroSolarProyectil.DisplayName: Solar Dodecahedron
 	// v6.222 — FIN DE LOS PROYECTILES DE LAS ARMAS DE LA LIBRERÍA COMBINADA
 	AgujeroRunicoPuroProyectil.DisplayName: Pure Runic Black Hole
 	AuraJuicio2Ancla.DisplayName: Void Aura Anchor

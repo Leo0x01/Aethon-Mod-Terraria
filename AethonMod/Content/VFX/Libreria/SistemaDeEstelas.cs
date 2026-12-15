@@ -346,6 +346,8 @@ namespace AethonMod.Content.VFX
             Efectos.Mascaras.Descargar();
             // El cubo 3D del Metrónomo Tardío guarda un BasicEffect (un shader del dispositivo): hay que devolverlo al descargar.
             global::AethonMod.Content.Projectiles.Libreria.RenderizadorDelCuboTardio.Descargar();
+            // El dodecaedro 3D del Dodecaedro Solar guarda otro: lo mismo.
+            global::AethonMod.Content.Projectiles.Libreria.PintorDelDodecaedro.Descargar();
         }
     }
 }
