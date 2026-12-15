@@ -413,8 +413,10 @@ namespace AethonMod.Content.VFX
                 _preparado = false;
                 if (tiempo >= carga - 20f) Preparar(trazo);
 
-                float encendido = Utils.GetLerpValue(MathF.Min(50f, carga), carga, tiempo, true)
-                    * Utils.GetLerpValue(carga + laser + 50f, carga + laser + 20f, tiempo, true);
+                float encendido = carga <= 1f
+                    ? Utils.GetLerpValue(carga + laser + 50f, carga + laser + 20f, tiempo, true)
+                    : Utils.GetLerpValue(MathF.Min(50f, carga), carga, tiempo, true)
+                      * Utils.GetLerpValue(carga + laser + 50f, carga + laser + 20f, tiempo, true);
                 Vector2 boca = trazo.Boca - Main.screenPosition;
                 bool disparando = tiempo >= carga && tiempo < carga + laser;
 
@@ -448,7 +450,17 @@ namespace AethonMod.Content.VFX
 
                 // (3) LA CORONA RÚNICA Y LOS AROS
                 {
-                    float numP = MathF.Pow(MathHelper.Clamp(encendido, 0f, 1f), 0.8f);
+                    // v6.231 — EL CÍRCULO PERMANECE (la carta: «en el momento
+                    // de cargar el ataque los círculos runicos de agujeros se
+                    // van cerrando, pero al atacar esto se abre y eso está
+                    // mal […] deben permanecer como estaban al cerrarse»): el
+                    // radio de la corona mide SOLO el cierre de la carga —
+                    // quien nace ya disparando nace CERRADO (su carga fue la
+                    // ceremonia) y quien cargó no se reabre ni al morir (la
+                    // despedida apaga la alfa, no reabre el círculo).
+                    float cierreDeCorona = carga <= 1f ? 1f
+                        : Utils.GetLerpValue(MathF.Min(50f, carga), carga, tiempo, true);
+                    float numP = MathF.Pow(MathHelper.Clamp(cierreDeCorona, 0f, 1f), 0.8f);
                     float respira = 1f + 0.04f * MathF.Sin(Main.GlobalTimeWrappedHourly * 5.1f);
                     float rCorona = MathHelper.Lerp(70f, 26f, numP) * respira;
                     if (perfil.Corona)

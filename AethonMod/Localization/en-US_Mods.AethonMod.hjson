@@ -51,6 +51,15 @@ Items: {
 			'''
 	}
 
+	IraDeUnSerExterior: {
+		DisplayName: Wrath of an Outer Being
+		Tooltip:
+			'''
+			Hold the Wrath in your hand: the rune circle closes (2 s) and the whole conduit fires, chasing your cursor
+			One living conduit at a time — an Outer Being's wrath does not repeat itself
+			'''
+	}
+
 	DodecaedroSolar: {
 		DisplayName: Solar Dodecahedron
 		Tooltip:

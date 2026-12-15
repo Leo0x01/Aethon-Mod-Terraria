@@ -51,6 +51,15 @@ Items: {
 			'''
 	}
 
+	IraDeUnSerExterior: {
+		DisplayName: Ira de un Ser Exterior
+		Tooltip:
+			'''
+			Sujeta la Ira en la mano: el círculo rúnico se cierra (2 s) y el conducto entero dispara siguiendo tu cursor
+			Un solo conducto a la vez — la ira de un Ser Exterior no se repite
+			'''
+	}
+
 	DodecaedroSolar: {
 		DisplayName: Dodecaedro Solar
 		Tooltip:

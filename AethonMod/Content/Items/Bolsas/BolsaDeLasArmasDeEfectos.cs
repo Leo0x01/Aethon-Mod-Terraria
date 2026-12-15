@@ -31,7 +31,7 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "La Bolsa de las Armas de Efectos";
         protected override string NombreCorto => "Bolsa de los Efectos";
         protected override Color ColorFiesta => new(150, 170, 255);
-        protected override string Nota => "El Metrónomo Tardío y el Dodecaedro Solar: los soles encerrados en sus caras espaciales (v6.230)";
+        protected override string Nota => "Los soles encerrados en sus figuras y la Ira de un Ser Exterior en la mano (v6.231)";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -42,6 +42,8 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<MetronomoTardio>(), 1));    // la esfera solar en su cubo de caras espaciales
             // ── LA FORMA NUEVA DEL SOL (v6.230): doce ventanas pentagonales ──
             l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol dorado en su dodecaedro
+            // ── EL ARMA DE LA IRA (v6.231): la conducta del arma por fin dispara ──
+            l.Add((ModContent.ItemType<IraDeUnSerExterior>(), 1)); // el conducto en la mano del portador
             return l;
         }
 
@@ -73,7 +75,8 @@ namespace AethonMod.Content.Items.Bolsas
             // el kit quedó en el Metrónomo Tardío.
             // v6.230 — el Dodecaedro Solar se suma al kit.
             return tipo == ModContent.ItemType<MetronomoTardio>()
-                || tipo == ModContent.ItemType<DodecaedroSolar>();
+                || tipo == ModContent.ItemType<DodecaedroSolar>()
+                || tipo == ModContent.ItemType<IraDeUnSerExterior>();
         }
     }
 }
