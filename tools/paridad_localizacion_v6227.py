@@ -4,18 +4,34 @@
 # mismas claves, ninguna vacía, y cada clave que el código pide por su nombre
 # literal («Mods.AethonMod.Algo.Clave») debe existir en los dos idiomas.
 #
-#   python3 tools/paridad_localizacion_v6227.py [es-ES de referencia] [en-US de referencia]
+#   python3 tools/paridad_localizacion_v6227.py
 #
-# Los dos archivos opcionales son los de la versión ANTERIOR (por ejemplo los
-# extraídos de su .tmod): las claves que ya estaban en un solo idioma entonces
-# se toleran (son nombres propios que viajan en la maleta del fallback); las
-# que aparecen ahora por primera vez son un FALLO.
+# La ÚNICA asimetría tolerada es la lista MALETA de abajo: nombres de
+# proyectiles que el código ya da en español y que es-ES deja comentados a
+# propósito (la «maleta del fallback», ver la cabecera del es-ES), mientras
+# en-US sí los traduce. Cualquier otra clave presente en un solo idioma es un
+# FALLO; si una versión nueva añade otro nombre de esa clase, hay que añadirlo
+# a la lista a sabiendas.
 #
 # Sale con 0 si no hay fallos y con 1 si hay alguno.
 import glob
 import os
 import re
 import sys
+
+MALETA = {
+    "Items.BoaEclipseProyectil.DisplayName",
+    "Items.CicloEstelarProyectil.DisplayName",
+    "Items.EclipsePrimordialProyectil.DisplayName",
+    "Items.EstrellaMuertaProyectil.DisplayName",
+    "Items.LluviaDeMeteorosProyectil.DisplayName",
+    "Items.MareaGravitatoriaProyectil.DisplayName",
+    "Items.MedusaNebularProyectil.DisplayName",
+    "Items.OjoDivinoProyectil.DisplayName",
+    "Items.PenduloDeJuicioProyectil.DisplayName",
+    "Items.SinfoniaPrimordialProyectil.DisplayName",
+    "Projectiles.MetronomoTardioProyectil.DisplayName",
+}
 
 # El analizador vive fuera del repositorio (pip --target); si no está, se
 # avisa en vez de adivinar la estructura con expresiones regulares.
@@ -73,10 +89,6 @@ def claves_del_codigo():
 def main():
     fallos = 0
     actuales = {i: claves_de(ruta(i)) for i in IDIOMAS}
-    referencia = {}
-    if len(sys.argv) >= 3:
-        for idioma, archivo in zip(IDIOMAS, sys.argv[1:3]):
-            referencia[idioma] = set(claves_de(archivo))
     print("claves: " + " · ".join(f"{i} {len(actuales[i])}" for i in IDIOMAS))
 
     solo_es = sorted(set(actuales["es-ES"]) - set(actuales["en-US"]))
@@ -85,8 +97,8 @@ def main():
         print(f"FALLO: la clave existe solo en es-ES: {clave}")
         fallos += 1
     for clave in solo_en:
-        if referencia and clave in referencia["en-US"] and clave not in referencia.get("es-ES", set()):
-            print(f"tolerada (ya venía de la versión de referencia): solo en en-US: {clave}")
+        if clave in MALETA:
+            print(f"tolerada (nombre propio de la maleta del fallback): solo en en-US: {clave}")
         else:
             print(f"FALLO: la clave existe solo en en-US: {clave}")
             fallos += 1
