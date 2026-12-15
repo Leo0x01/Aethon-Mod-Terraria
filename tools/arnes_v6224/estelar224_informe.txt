@@ -33,7 +33,7 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] BANCO TERRENO: fila 211 · pista determinista (251 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13¡fallo! +14¡fallo! +15¡fallo!
+[t=0.52s] BANCO TERRENO: fila 311 · pista determinista (67 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
 [t=0.52s] [v6.224] ESTELAR224 · BIEN — la cerradura de armas de la montura ya no existe (ni el ModPlayer ni la montura declaran CanUseItem: montado se puede usar cualquier cosa) · JugadorAndarEstelar.CanUseItem ya no existe · MonturaAndarEstelar.CanUseItem ya no existe
 [t=0.52s] [v6.224] ESTELAR224 · BIEN — el factor de Andar Estelar vale 1 para quien ni anda ni está presentado ni va montado · factor 1.00
 [t=0.52s] [v6.224] ESTELAR224 · BIEN — DañoEstelar multiplica el daño que le dan y nunca baja de 1 · DañoEstelar(p, 26) = 26 · DañoEstelar(p, 1) = 1

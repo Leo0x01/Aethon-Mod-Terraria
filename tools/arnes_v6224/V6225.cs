@@ -99,8 +99,8 @@ namespace AethonArnes
             C225("los PNG de las diez retiradas siguen en el proyecto (la regla de la casa: las texturas se quedan para reutilizarlas)",
                 pngs == Retiradas225.Length, "PNG " + pngs + "/10" + (sinPng.Length > 0 ? " · faltan " + sinPng : ""));
 
-            // ── 3. LA BOLSA: SOLO EL METRÓNOMO ──
-            int piezas = -1, conMetro = 0; string detalleBolsa = "no se encontró la bolsa";
+            // ── 3. LA BOLSA: LAS DOS ARMAS DE LA CASA ──
+            int piezas = -1, conMetro = 0, conDodeca = 0; string detalleBolsa = "no se encontró la bolsa";
             try
             {
                 MethodInfo contenido = typeof(BolsaCategoria).GetMethod("Contenido", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -113,11 +113,14 @@ namespace AethonArnes
                     piezas = dentro.Count;
                     int metro = ModContent.TryFind<ModItem>("AethonMod/MetronomoTardio", out ModItem m) ? m.Type : -1;
                     conMetro = dentro.FindAll(par => par.tipo == metro).Count;
-                    detalleBolsa = "piezas " + piezas + " · con el Metrónomo " + conMetro;
+                    int dodeca = ModContent.TryFind<ModItem>("AethonMod/DodecaedroSolar", out ModItem d) ? d.Type : -1;
+                    conDodeca = dentro.FindAll(par => par.tipo == dodeca).Count;
+                    detalleBolsa = "piezas " + piezas + " · con el Metrónomo " + conMetro + " · con el Dodecaedro " + conDodeca;
                 }
             }
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
-            C225("la bolsa de los efectos trae SOLO el Metrónomo Tardío (el set de diez se retiró de su contenido)", piezas == 1 && conMetro == 1, detalleBolsa);
+            C225("la bolsa de los efectos trae las DOS armas de la casa (el Metrónomo y el Dodecaedro Solar, v6.230)",
+                piezas == 2 && conMetro == 1 && conDodeca == 1, detalleBolsa);
 
             // ── 4. EL KIT: LlevaElKit es solo el Metrónomo ──
             Item metroItem = new Item(); metroItem.SetDefaults(ModContent.ItemType<MetronomoTardio>());
@@ -126,12 +129,15 @@ namespace AethonArnes
             {
                 var m = typeof(BolsaDeLasArmasDeEfectos).GetMethod("EsDelSetV6224", BindingFlags.Public | BindingFlags.Static);
                 bool soloMetro = (bool)m.Invoke(null, new object[] { metroItem.type });
+                bool elDodeca = ModContent.TryFind<ModItem>("AethonMod/DodecaedroSolar", out ModItem dod)
+                    && (bool)m.Invoke(null, new object[] { dod.Type });
                 bool unaRetirada = false;
                 foreach (string a in Retiradas225)
                     if (ModContent.TryFind<ModItem>("AethonMod/" + a, out ModItem _)) { }
                 // las retiradas no existen: no hace falta probarlas por tipo
-                C225("LlevaElKit/EsDelSet reconoce SOLO al Metrónomo (las diez retiradas ya no cuentan)", soloMetro,
-                    soloMetro ? "el Metrónomo sí" : "el Metrónomo NO");
+                C225("LlevaElKit/EsDelSet reconoce a las DOS armas (el Metrónomo y el Dodecaedro Solar; las diez retiradas ya no cuentan)",
+                    soloMetro && elDodeca,
+                    (soloMetro ? "el Metrónomo sí" : "el Metrónomo NO") + " · " + (elDodeca ? "el Dodecaedro sí" : "el Dodecaedro NO"));
             }
             catch (Exception ex) { C225("LlevaElKit/EsDelSet reconoce SOLO al Metrónomo", false, ex.GetType().Name); }
 

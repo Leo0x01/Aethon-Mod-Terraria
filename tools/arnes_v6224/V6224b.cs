@@ -533,8 +533,8 @@ namespace AethonArnes
                     foreach (var par in cofre) if (par.tipo == _v224bBolsa.Type) enElCofre = true;
                 }
             }
-            C224b("la Bolsa de las Armas de Efectos contiene SOLO el Metrónomo Tardío una sola vez (v6.225: las diez de estela retiradas)",
-                enLaBolsa && _v224bEnLaBolsa.Count == 1 && sinRepetir, detalleBolsa + " · v6.225");
+            C224b("la Bolsa de las Armas de Efectos contiene las dos armas de la casa, cada una una sola vez (v6.230: el Dodecaedro Solar se suma)",
+                enLaBolsa && _v224bEnLaBolsa.Count == 2 && sinRepetir && todasDelSet, detalleBolsa + " · v6.230");
             C224b("la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa)", enElCofre,
                 maestra == null ? "no se encontró la Bolsa Maestra" : (enElCofre ? "está en la lista del cofre" : "FALTA en el cofre"));
 
@@ -675,7 +675,7 @@ namespace AethonArnes
                 + (consejoEn.Contains("cube of space-bearing faces") ? "" : " · el consejo en inglés NO habla del cubo"));
 
             Mod elMod = ModLoader.GetMod("AethonMod");
-            C224b("el mod dice ser la v6.229", elMod != null && elMod.Version.ToString().StartsWith("6.229", StringComparison.Ordinal),
+            C224b("el mod dice ser la v6.230", elMod != null && elMod.Version.ToString().StartsWith("6.230", StringComparison.Ordinal),
                 elMod == null ? "no se encontró el mod" : "versión " + elMod.Version);
 
             Disparar224b(0);

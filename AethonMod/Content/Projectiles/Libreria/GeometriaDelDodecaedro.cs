@@ -140,10 +140,9 @@ namespace AethonMod.Content.Projectiles.Libreria
     ///
     /// EL MODELO (la tubería de píxeles de la casa): x a la derecha, y hacia
     /// abajo (como la pantalla), z hacia el jugador. La cámara mira desde
-    /// arriba y de frente con LA INCLINACIÓN ÁUREA: el eje de la cámara
-    /// coincide exactamente con la dirección de la primera ventana, así en
-    /// reposo una ventana mira de frente al jugador con su corona de cinco
-    /// alrededor. Una unidad de modelo es un píxel en el plano del centro
+    /// arriba y de frente (32°); la ventana frontal queda a 26,57° de su eje
+    /// (coseno 2/√5), con su corona de cinco alrededor. Una unidad de modelo
+    /// es un píxel en el plano del centro
     /// (la cámara está a la distancia de cámara y el divisor es esa misma
     /// distancia); la matriz del juego entra después, así el dodecaedro se ve
     /// igual a cualquier zoom y en su sitio junto a los sprites.
@@ -208,9 +207,10 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>Distancia de la cámara al centro (px).</summary>
         public const float DistanciaDeLaCamara = 380f;
 
-        /// <summary>LA INCLINACIÓN ÁUREA: el seno de este ángulo es 1/√(1+φ²)
-        /// — el eje de la cámara coincide con la dirección de la primera
-        /// ventana, que en reposo mira de frente al jugador.</summary>
+        /// <summary>LA INCLINACIÓN DE LA CASA (32°): la cámara mira desde
+        /// arriba y de frente; la ventana frontal queda a 26,57° de su eje
+        /// (coseno 2/√5, el número áureo del sólido) — la que más de cara
+        /// se ve, con su corona de cinco alrededor.</summary>
         public const float InclinacionDeLaCamara = 0.55264f;
 
         /// <summary>Los píxeles lógicos que cubre una textura de espacio.</summary>
@@ -255,18 +255,20 @@ namespace AethonMod.Content.Projectiles.Libreria
         public static EsferaSolar Esfera => _esfera ??= CrearEsferaSolar(18, 10);
 
         /// <summary>
-        /// LAS DOCE DIRECCIONES DE LAS CARAS (los vértices del icosaedro),
-        /// en pares opuestos; la primera mira arriba y al frente: con la
-        /// inclinación áurea de la cámara, es la ventana frontal del reposo.
+        /// LAS DOCE DIRECCIONES DE LAS CARAS — los vértices de un icosaedro en
+        /// el convenio (0, ±φ, ±1) y sus permutaciones cíclicas, en pares
+        /// opuestos; la primera mira arriba y al frente: con la cámara de la
+        /// casa queda a 26,57° del eje (coseno 2/√5) — la ventana que más de
+        /// cara se ve.
         /// </summary>
         public static readonly Vector3[] Direcciones =
         {
-            Normal(0f, -1f, Fi),  Normal(0f, 1f, -Fi),
-            Normal(0f, 1f, Fi),   Normal(0f, -1f, -Fi),
-            Normal(1f, Fi, 0f),   Normal(-1f, -Fi, 0f),
-            Normal(-1f, Fi, 0f),  Normal(1f, -Fi, 0f),
-            Normal(Fi, 0f, 1f),   Normal(-Fi, 0f, -1f),
-            Normal(-Fi, 0f, 1f),  Normal(Fi, 0f, -1f),
+            Normal(0f, -Fi, 1f),  Normal(0f, Fi, -1f),
+            Normal(0f, Fi, 1f),   Normal(0f, -Fi, -1f),
+            Normal(Fi, 1f, 0f),   Normal(-Fi, -1f, 0f),
+            Normal(-Fi, 1f, 0f),  Normal(Fi, -1f, 0f),
+            Normal(1f, 0f, Fi),   Normal(-1f, 0f, -Fi),
+            Normal(-1f, 0f, Fi),  Normal(1f, 0f, -Fi),
         };
 
         /// <summary>
@@ -316,6 +318,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 Vector3 n = Direcciones[i];
                 // los cinco vértices de esta cara: los que más miran a su dirección
                 int[] elegidos = new int[EsquinasDeLaCara];
+                for (int s = 0; s < EsquinasDeLaCara; s++) elegidos[s] = -1;
                 for (int s = 0; s < EsquinasDeLaCara; s++)
                 {
                     int mejor = -1;
