@@ -190,6 +190,30 @@ def fin_de_bloque(texto, i):
     return n - 1
 
 
+def fin_de_llamada(texto, apertura):
+    """El índice del ')' que cierra la llamada cuyo '(' está en la posición
+    `apertura` (el texto ya viene sin comentarios)."""
+    prof = 0
+    n = len(texto)
+    while apertura < n:
+        c = texto[apertura]
+        if c == '(':
+            prof += 1
+        elif c == ')':
+            prof -= 1
+            if prof == 0:
+                return apertura
+        apertura += 1
+    return n - 1
+
+
+# v6.228 — el modo diferido de ModContent.Request: AsyncLoad, o su número (2)
+# escrito con una conversión.
+DIFERIDO = re.compile(r'AssetRequestMode\.AsyncLoad\b'
+                      r'|\(\s*(?:ReLogic\.Content\.)?AssetRequestMode\s*\)\s*2\b')
+PEDIDO = re.compile(r'\bRequest\s*<[^>]+>\s*\(')
+
+
 CLASE = re.compile(r'\b(' + MODIFICADORES + r'class)\s+(\w+)([^{;]*)\{')
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
@@ -505,7 +529,7 @@ def main(argv):
         open(os.path.join(carpeta, f), encoding='utf-8-sig', errors='replace').read())
         for carpeta, _, ficheros in os.walk(RAIZ) if os.sep + 'obj' not in carpeta and os.sep + 'bin' not in carpeta
         for f in sorted(ficheros) if f.endswith('.cs')}
-    pedidos, prefijos = 0, []
+    pedidos, prefijos, diferidos = 0, [], []
     for archivo, texto in sorted(textos.items()):
         for m in LITERAL.finditer(texto):
             s = m.group(1)
@@ -528,6 +552,22 @@ def main(argv):
             pedidos += 1
             if not nombres.existe('Content/Sounds/' + m.group(1)):
                 fallos.append(f'{archivo}: el sonido Content/Sounds/{m.group(1)} no existe')
+        # v6.228 — una petición EN DIFERIDO no puede leerse con .Value en la
+        # misma sentencia: Asset<T>.Value entrega, hasta que termina la carga
+        # de segundo plano, el marcador TRANSPARENTE de 1x1 (ReLogic.Content).
+        # El cubo del Metrónomo Tardío guardó ese marcador toda la sesión
+        # (telemetría «texturas=1x1/1x1/1x1/1x1») y solo se veía el resplandor.
+        # Vale ImmediateLoad, o guardar el Asset y mirar IsLoaded antes de .Value.
+        for m in PEDIDO.finditer(texto):
+            cierre = fin_de_llamada(texto, m.end() - 1)
+            fin = texto.find(';', cierre)
+            resto = texto[cierre + 1:fin if fin >= 0 else len(texto)]
+            if DIFERIDO.search(texto[m.start():cierre]) and '.Value' in resto:
+                diferidos.append(f'{archivo}:{texto.count(chr(10), 0, m.start()) + 1}')
+    for d in diferidos:
+        fallos.append(f'{d}: petición en diferido (AsyncLoad) leída con .Value en la misma sentencia: '
+                      f'se queda guardado el marcador transparente de 1x1; use ImmediateLoad, '
+                      f'o guarde el Asset y mire IsLoaded antes de leer .Value')
 
     # ── 3) el artefacto: ninguna imagen pasa del tope de lado ─────────
     lado_max, gigantes, mb = 0, [], 0
@@ -558,6 +598,7 @@ def main(argv):
           f'y playerYOffsets de largo ≥ totalFrames')
     print(f'  pedidos a mano (texturas, sonidos, música, shaders): {pedidos} '
           f'· de ellos por prefijo + variable: {len(prefijos)}')
+    print(f'  · pedidos en diferido (AsyncLoad) leídos con .Value en la misma sentencia (v6.228): {len(diferidos)}')
     if nombres.info_tmod:
         print(f'  imágenes del .tmod: {mb:.1f} MB descomprimidas · lado máximo {lado_max} px '
               f'(tope {TOPE_LADO}) · gigantes: {len(gigantes)}')

@@ -8,6 +8,7 @@ using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.Dusts;
+using AethonMod.Content.Systems;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Projectiles.Libreria
@@ -90,6 +91,7 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         private static EscenaDelCuboTardio _escena;
         private static TexturasDelCuboTardio _texturas;
+        private static int _intentosDeCarga;
 
         public int Golpes => _golpes;
         public int Presa => _presa;
@@ -329,21 +331,41 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// Las texturas del cubo se piden una vez por sesión de juego (y otra si
         /// el juego recargó los recursos y las viejas quedaron descartadas).
         /// El disco es el PNG del proyectil; el resplandor es el de la casa.
-        /// Se piden en modo asíncono (el modo por omisión de Request): el juego
-        /// las carga en segundo plano y el primer .Value espera a que estén.
+        /// Se piden en modo ImmediateLoad: el Request espera a que la textura
+        /// esté cargada antes de devolverla. NO sirve AsyncLoad aquí: con ese
+        /// modo .Value entrega, hasta que la carga de segundo plano termina,
+        /// el marcador TRANSPARENTE de 1x1 de ReLogic.Content&lt;T&gt;.Value, y
+        /// el cubo se quedaba sin caras (solo se veía el resplandor). Así
+        /// pasó en la v6.226 y en la v6.227: «texturas=1x1/1x1/1x1/1x1».
         /// </summary>
         private void CargarTexturas()
         {
-            if (_texturas.Brillo == null || _texturas.Brillo.IsDisposed || _texturas.Sol == null || _texturas.Sol.IsDisposed)
+            // Completas() mira las cinco texturas de la malla; el disco va aparte.
+            if (!_texturas.Completas() || _texturas.Disco == null || _texturas.Disco.IsDisposed)
             {
-                _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioTardio",
-                    AssetRequestMode.AsyncLoad).Value;
-                _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasTardias",
-                    AssetRequestMode.AsyncLoad).Value;
-                _texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoTardio",
-                    AssetRequestMode.AsyncLoad).Value;
-                _texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia",
-                    AssetRequestMode.AsyncLoad).Value;
+                // Tres intentos por sesión: si falta un archivo, que no lo
+                // intente (ni lo escriba en el registro) en cada fotograma.
+                if (_intentosDeCarga >= 3) return;
+                _intentosDeCarga++;
+                try
+                {
+                    _texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioTardio",
+                        AssetRequestMode.ImmediateLoad).Value;
+                    _texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasTardias",
+                        AssetRequestMode.ImmediateLoad).Value;
+                    _texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoTardio",
+                        AssetRequestMode.ImmediateLoad).Value;
+                    _texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia",
+                        AssetRequestMode.ImmediateLoad).Value;
+                }
+                catch (Exception ex)
+                {
+                    // Sin ImmediateLoad este fallo era mudo (quedaba el marcador de 1x1);
+                    // ahora se ve y no tira el juego: el cubo no se dibuja.
+                    RegistroSistema.Fallo("MetronomoTardioProyectil: no se pudieron cargar las texturas del cubo", ex);
+                    _texturas = default;
+                    return;
+                }
                 _texturas.Disco = TextureAssets.Projectile[Projectile.type].Value;
                 _texturas.Brillo = VFXCore.SoftGlow;
             }

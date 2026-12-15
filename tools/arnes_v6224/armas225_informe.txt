@@ -33,7 +33,7 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] BANCO TERRENO: fila 227 · pista determinista (69 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] BANCO TERRENO: fila 216 · pista determinista (348 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
 [t=0.52s] [v6.225] ARMAS225 · BIEN — las diez armas de estela de la v6.224 YA NO EXISTEN (ni ítem ni proyectil) · ninguna vive
 [t=0.52s] [v6.225] ARMAS225 · BIEN — los PNG de las diez retiradas siguen en el proyecto (la regla de la casa: las texturas se quedan para reutilizarlas) · PNG 10/10
 [t=0.52s] [v6.225] ARMAS225 · BIEN — la bolsa de los efectos trae SOLO el Metrónomo Tardío (el set de diez se retiró de su contenido) · piezas 1 · con el Metrónomo 1

@@ -33,7 +33,7 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] BANCO TERRENO: fila 262 · pista determinista (122 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] BANCO TERRENO: fila 281 · pista determinista (121 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
 [t=0.53s] v6.227 · SONDA227 · BIEN — el dispositivo de software del arnés existe (FNA3D + OpenGL llvmpipe) · listo
 [t=0.53s] texturas de la casa entregadas al servidor: 967 · fallos: 0
 [t=0.53s] v6.227 · SONDA227 · BIEN — las cinco texturas de la malla se cargan en el dispositivo de software · espacio 256×256 · marco 64 · sol 256×128 · brillo 64

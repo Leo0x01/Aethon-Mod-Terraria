@@ -63,7 +63,7 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.52s] [v6.224] METRONOMO224 · BIEN — el polvo ChispaTardia está registrado (hereda de la tubería de la casa) · hereda de la tubería (vía fuente)
 [t=0.52s] [v6.224] METRONOMO224 · BIEN — la esfera deja estela degradada ámbar→blanca (una de las clases del registro de estelas, todas resueltas) · 17/17 clases resueltas
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — el arma tiene nombre y consejo en español (es-ES) y en inglés (en-US), el consejo habla del cubo de caras espaciadas y de sus tres golpes, y la bolsa anuncia al Metrónomo en inglés · es «Metrónomo Tardío» · en «Tardy Metronome» · la bolsa en inglés lo nombra
-[t=0,52s] [v6.224] METRONOMO224 · BIEN — el mod dice ser la v6.227 · versión 6.227
+[t=0,52s] [v6.224] METRONOMO224 · BIEN — el mod dice ser la v6.228 · versión 6.228
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 0 · nacidos 1 · casilla 0
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — la presa quedó sobre la curva de deriva (donde el cubo pasa en su tick 40), con un vecino a 90 px y un lejano a 260 px · presa en (185, -69 px del disparo · casillas 2/3/4
 [t=0,52s] [v6.224] METRONOMO224 · BIEN — la esfera nace en fase deriva (ai[0]=0), atraviesa muros y no muere antes de su propio cierre (penetra −1, timeLeft 233) · ai[0]=0 · tileCollide=False · penetra -1 · timeLeft 233

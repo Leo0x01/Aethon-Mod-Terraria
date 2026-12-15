@@ -13,3 +13,4 @@ El Grimorio del Eterno que cargas no es un arma: es Aethon, una entidad primigen
 - Economía de Fragmentos de Resonancia y 60+ armas cósmicas.
 - Localización ES (es-ES nativo) + EN parcial (en-US: en inglés el arsenal nuevo, sus proyectiles, sus estados y los textos recientes; el resto aún refleja el español).
 v6.227: el cubo del Metronomo Tardio escribe una linea de telemetria en client.log (buscar [AethonMod] telemetria), prueba su propia pantalla al entrar al mundo y cae sola al plano 2D si no puede; F9 cambia entre cubo 3D y plano 2D (config: CuboTardioForzarVia2D).
+v6.228: el cubo del Metronomo Tardio por fin enseña sus caras. Antes sus cuatro texturas se pidian en diferido y el juego les entregaba un marcador transparente de 1x1 (solo se veia el resplandor: la bolita de luz); ahora se piden esperando a que esten cargadas, tanto en el cubo 3D como en el plano 2D.
