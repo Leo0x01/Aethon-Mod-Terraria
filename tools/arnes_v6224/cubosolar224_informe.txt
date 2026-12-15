@@ -1,0 +1,104 @@
+ARNÉS DE AETHON SELLADO — modo cubosolar224 · 75 líneas
+ticks=695 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0,0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo cubosolar224; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — las siete texturas del cubo existen y son sanas por píxeles (núcleo 128, sol 256×128, espacio y estrellas 256×256, marco 128, arma 40 y polvo 28 px de lado) · 5/7 · las siete
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — los cinco sonidos del cubo solar existen (uso, golpe, cierre, encendido y estallido, los .wav de la casa sintetizados por tools/gen_sonidos_metronomo_v6229.py) · 5/5 · los cinco
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — cada cara del cubo son TRES capas (ventana al espacio, estrellas y marco), cada una pedida por su ruta; el sol rúnico es del mod (v6.231) única de la v6.223 ya no existe · cada cara pide su ventana al espacio, sus estrellas y su marco por su propia ruta; el sol es el rúnico del mod · sin CaraEspacialTardia.png
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el rastro del cubo son CUATRO runas de la casa (menor, círculo, doble y chispa rúnica), no la chispa solar del v6.223 · la espiral, la que late, la que cae y la que vuela
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el item CuboSolar dispara al proyectil CuboSolarProyectil y lo despacio lento (5 px por tick) · shoot 1191 (= 1191) · velocidad 5.0 px/t
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el compás del arma: uso 22, maná 8, daño 26, mágica y Roja Clara (el arma única de la versión) · uso 22 · maná 8 · daño 26 · rareza 4
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el contrato del cubo: deriva 145 · cierre 30 · brillo 18 · radio 240 (creció con el cubo, v6.229) · golpea cada 22 · hasta 3 · 145 · 30 · 18 · 240 · 22 · 3
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el estallido hiere con el 30 % del arma por cada uno de los tres golpes (23 de daño de área) · daño del arma 26 × 0.3 × 3 = 23
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — la caja de choque es el cubo entero: 144 px de lado (v6.229, el cubo creció un 50 % con la carta) · LadoDeLaCaja 144
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — las constantes del cubo v6.229 (×1,5 con la carta): 6 caras de 3 capas, de 105 px de lado y despegadas 70,5 px (al cerrar, 63 px a 39 px), sol de 51 px dentro del cubo abierto, cámara a 360 px, cierre 30 y brillo 18 (los del proyectil) · caras 6 · capas 3 · despegue 70.5 → 39 · lado 105 × 0.60 · sol 51 · cámara 360 · cierre 30 · brillo 18
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — la postura abierta: caras despegadas 70,5 px, de 105 px de lado, sin cierre ni brillo, el sol en su radio de 51 px y el cubo en su giro de esquina (π/4: tres caras de frente) · despegue 70.5 · lado 105 · radio 51 · cierre 0 · brillo 0 · giro 0.7854 (π/4 = 0.7854)
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — a medio cerrar las caras ya se acercaron: despegue 54,75 px (la mitad del camino), lado 84 px, cierre 0,5 y su brillo aún en 0 · despegue 54.75 · lado 84.00 · cierre 0.5 · brillo 0
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — cerrado: despegue 39 px y lado 63 px (105 × 0,60); brillando el sol SE ENCOGE hasta el 45 % de su radio de la misma edad (v6.231, la carta) · cerrado: despegue 39 · lado 63.00 · brillo: radio 23.91 contra 53.14 (×0.450)
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — EL ESTALLIDO SE ABRE DE GOLPE: a los 6 ticks de la onda el despegue vuelve a 70,5, el lado a 105 y el sol crece hasta el 96 % del despegue — nunca sobrepasa las caras · estallido: despegue 70.50 · lado 105.00 · radio 67.68 contra las caras a 70.50
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el cierre es un easing sin saltos: a cada paso las caras se acercan (70,5 → 39 px), empequeñecen (105 → 63 px), el sol SE ENCOGE (v6.231) y el péndulo se va parando · al final del cierre: despegue 39.00 · lado 63.00 · radio 22.97 · amplitud del péndulo 0.0000
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el péndulo del original: abierto, el cubo oscila alrededor de su giro de esquina (π/4 ± 0,454 rad) y cerrado se queda quieto en la esquina exacta · a los 20 ticks de deriva el giro es 1.078 (esquina 0.785 + 0.292) · cerrado 0.7854
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — EL CUBO ARMADO (abierto): seis cuadrados de 105 px de lado despegados 70,5 px, cada uno en el plano de su normal y mirando hacia afuera, tres pares de caras opuestas, TRES de frente y tres de espaldas, orden de lejos a cerca, proyección coherente y una caja en pantalla de ~176×186 px (v6.229: creció un 50 % con la carta) · caras de 105.0 px a 70.5 px · de frente 3 (hasta 325.1 px de la cámara), de espaldas 3 (desde 394.9) · pares opuestos 3 · caja 193.7×197.3 px
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — cerrado, el cubo se encoge (unos 106×117 px: menos que abierto y todavía más grande que el jugador) y sigue bien armado · caras de 63.0 px a 39.0 px · de frente 3 (hasta 338.6 px de la cámara), de espaldas 3 (desde 381.4) · pares opuestos 3 · caja 106.7×116.4 px
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — al brillar la caja se queda cerrada (el sol pequeño adentro; son las CARAS las que arden) y el brillo enciende los marcos · caras de 63.0 px a 39.0 px · de frente 3 (hasta 338.6 px de la cámara), de espaldas 3 (desde 381.4) · pares opuestos 3 · caja 106.6×116.3 px · encendido 0.53
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — las órdenes de pintado del cubo abierto: 6 caras × 3 capas (ventana al espacio, estrellas y marco, de lejos a cerca) = 18, con la ventana y las estrellas en UV distintas (el paralaje) · 18 órdenes · 3 caras LEJANAS × 3 capas · el límite del sol rúnico en 9 (el sol del mod se pinta ahí, DENTRO) · vértices preparados 108, usados 108
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — al cerrar se enciende el marco: 6 órdenes aditivas más, una por cara (24 en total), pintadas con alfa · 24 órdenes · 3 caras LEJANAS × 3 capas · el límite del sol rúnico en 12 (el sol del mod se pinta ahí, DENTRO) · 6 de marco encendido (3 lejanas antes del límite, 3 cercanas después) · vértices preparados 108, usados 108
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — brillando: el límite de las caras LEJANAS queda dicho en la escena (el sol rúnico del mod se pinta entre las dos tandas — DENTRO del cubo, v6.231 la carta) y las brasas arden por encima · 24 órdenes · 3 caras LEJANAS × 3 capas · el límite del sol rúnico en 12 (el sol del mod se pinta ahí, DENTRO) · 6 de marco encendido (3 lejanas antes del límite, 3 cercanas después) · vértices preparados 108, usados 108
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — la lista de vértices del cubo lleva SOLO las caras (6 × 18 = 108) y las órdenes llegan a 24 con el fuego: el sol rúnico y sus dos anillos van por el pintor, fuera de la malla (v6.231, la carta) · capacidad 108 vértices · 24 órdenes · el sol es el rúnico del mod
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — EsHerible acepta al muñeco negro de la casa y rechaza a quien es inmortal, está a salvo, es amistoso, no persiguible o nulo · muñeco True · rechaza inmortal True · a salvo True · amistoso True · no persiguible True · nulo True
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — la Bolsa de las Armas de Efectos contiene las cuatro armas de la casa, cada una una sola vez (v6.231: el Icosaedro Solar y la Ira se suman) · dentro 4 · el Cubo Solar 1 vez/veces · del set de la v6.224 4 · repetidas 0 · v6.231
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa) · está en la lista del cofre
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — «lleva el kit» quien trae la bolsa o CUALQUIERA de las once armas de la v6.224; un manojo de madera no · sin nada True · con la bolsa True · con alguna de las once 4/4 · con madera False
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — R8·A (v6.225): quien ya trae el Cubo Solar o una bolsa NO recibe otra al entrar, y al abrirla le llega SOLO el Cubo Solar (nada duplicada) · bolsas 1 · el Cubo Solar antes de abrir 0 y después 1 · una de cada 4/4
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — R8·B: quien ya lleva UNA de las once (el Cubo Solar) no recibe bolsa al entrar · bolsas 0
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — R8·C: quien no lleva nada recibe UNA bolsa al entrar; al abrirla le llegan las once, una de cada; y al volver a entrar no recibe otra · bolsas al entrar 1 · una de cada 4/4 · bolsas al volver a entrar 1
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — el polvo ChispaTardia está registrado (hereda de la tubería de la casa) · hereda de la tubería (vía fuente)
+[t=0.52s] [v6.224] CUBOSOLAR224 · BIEN — la esfera deja estela degradada ámbar→blanca (una de las clases del registro de estelas, todas resueltas) · 17/17 clases resueltas
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — el arma tiene nombre y consejo en español (es-ES) y en inglés (en-US), el consejo habla del cubo de caras espaciadas y de sus tres golpes, y la bolsa anuncia al Cubo Solar en inglés · es «Cubo Solar» · en «Solar Cube» · la bolsa en inglés lo nombra
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — el mod dice ser la v6.230 · versión 6.230
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 0 · nacidos 1 · casilla 0
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — la presa quedó sobre la curva de deriva (donde el cubo pasa en su tick 40), con un vecino a 150 px y un lejano a 260 px · presa en (185, -69 px del disparo · casillas 2/3/4
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — la esfera nace en fase deriva (ai[0]=0), atraviesa muros y no muere antes de su propio cierre (penetra −1, timeLeft 233) · ai[0]=0 · tileCollide=False · penetra -1 · timeLeft 233
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — la caja de choque de la esfera nace de 144×144 px (el cubo entero, no un puntito) · caja 144×144 px
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — nace con el paso lento del arma (5 px/tick) sin desvío: la curva del banco y la del juego son la misma · paso (4,26, -2,61) · rápido 5,00 px/t
+[t=0,52s] [v6.224] CUBOSOLAR224 · BIEN — LA PUERTA VANILLA CERRADA: CanHitNPC dice que no a la presa (el daño pasa solo por el golpe manual, con su compás y su tope) · ProjectileLoader.CanHitNPC(presa) = False
+[t=0,85s] [v6.224] CUBOSOLAR224 · golpe 1 a la presa en el tick 51 de la escena 0
+[t=1,22s] [v6.224] CUBOSOLAR224 · golpe 2 a la presa en el tick 73 de la escena 0
+[t=1,58s] [v6.224] CUBOSOLAR224 · golpe 3 a la presa en el tick 95 de la escena 0
+[t=2,38s] [v6.224] CUBOSOLAR224 · golpe 4 a la presa en el tick 143 de la escena 0
+[t=2,38s] [v6.224] CUBOSOLAR224 · golpe 1 a el vecino en el tick 143 de la escena 0
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — LA ESCENA COMPLETA — la esfera hiere por roce al llegar a su presa (el primer golpe a menos de 110 px de ella) · el primer golpe a 98 px · golpes a la presa 4 en los ticks [51, 73, 95, 143] · compases 22 y 22 ticks · nació en 31 · la cuenta del cubo al cerrar 3 · gancho 4 · bamboleo 4 · vida 4
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — tras el primer golpe la esfera queda COLGADA de su presa (nunca a más de 110 px, y llega a pegársele: a 40 px o menos) · tras el golpe: lo más lejos 94 px · lo más cerca 4 px · al cerrar 5 px
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — EL MULTI-HIT DEL ORIGINAL: tres golpes de deriva a la misma presa, uno cada 22 ticks · medidos 22 y 22 ticks (22)
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — el TERCER golpe dispara el cierre (el mismo tick, mucho antes de los 145): el cubo va colgado de su presa y su cuenta dice 3 · cerró en la muestra 96 (la inmediata a la del tercer golpe, en 95) con 65 ticks de vuelo (el reloj del golpe 65) · Golpes 3 · Presa 2 (casilla 2)
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — el estallido hiere UNA vez más a la presa (3 de deriva + 1 de área = 4, tras el cierre y el brillo) y nunca más · del tercer golpe al estallido 48 ticks (48) · golpes en total 4 (4)
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — el estallido alcanza al vecino (a 150 px: dentro de los 240) y lo hiere una sola vez · gancho 1 · bamboleo 1 · vida 1
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — el estallido respeta su radio: el muñeco lejano (a 260 px) no recibe nada · gancho 0 · bamboleo 0 · vida 0
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — el cubo estalla SOBRE su presa, suspendido en el aire (a 40 px o menos; en el brillo no se mueve) · al morir 5 px de su presa · velocidad máxima en el brillo 0,003 px/t
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — las tres cuentas del banco dicen lo mismo (el gancho HitEffect, el bamboleo del muñeco y la vida que pierde) · gancho 4 · bamboleo 4 · vida 4 · vecino: gancho 1 · bamboleo 1 · vida 1 · lejano: gancho 0 · bamboleo 0 · vida 0
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — las fases en orden: cierre (30 ticks, el easing llega a 1) → brillo (18 ticks) → estallido · cierre 30 ticks (30) · brillo 18 ticks (18) · ai[2] máximo 1,00 · easing sin retrocesos
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — EL CUBO EN VUELO: la postura real de cada diez ticks está sana (sin NaN ni infinitos), el despegue de las caras sigue su cierre sin saltos, se ven las tres fases (deriva, cierre y brillo) y el cubo armado con la postura REAL de cada fase es un cubo sano · 12 posturas muestreadas · fases vistas [0, 1, 2] · cubos de vuelo sanos 3/3 · peor ajuste del despegue 0,0000 px · caja mínima en vuelo 105,3 px
+[t=3,32s] [v6.224] CUBOSOLAR224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 1 · nacidos 1 · casilla 0
+[t=7,45s] [v6.224] CUBOSOLAR224 · BIEN — SIN PRESA la esfera deriva sobre su curva determinista (DerivaEn: desvío máximo de 2 px o menos, medido tick a tick) · 144 muestras · desvío máximo 0,020 px
+[t=7,45s] [v6.224] CUBOSOLAR224 · BIEN — sin presa la esfera cierra sola a los 145 ticks de deriva (sin un solo golpe) · cerró con 145 ticks de vuelo · Golpes 0 · Presa -1
+[t=7,45s] [v6.224] CUBOSOLAR224 · BIEN — su cierre (30) y su brillo (18) terminan en el estallido, y el estallido no hiere a nadie · cierre 30 ticks (30) · brillo 18 ticks (18) · ai[2] máximo 1,00 · easing sin retrocesos · presa: gancho 0 · bamboleo 0 · vida 0 · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
+[t=7,45s] [v6.224] CUBOSOLAR224 · BIEN — en vuelo (145 de deriva + 30 de cierre + 18 de brillo) la postura se mantiene sana y el sol crece al brillar (hasta 1,70 veces su radio y algo más con el latido) · 20 posturas muestreadas · fases vistas [0, 1, 2] · cubos de vuelo sanos 3/3 · radio abierto máximo 53,43 · radio al brillar 24,04
+[t=7,45s] [v6.224] CUBOSOLAR224 · BIEN — el uso real del arma nace UNA esfera (el Shoot del ítem, la puerta del dueño) — escena 2 · nacidos 1 · casilla 0
+[t=7,78s] [v6.224] CUBOSOLAR224 · golpe 1 a la presa en el tick 467 de la escena 2
+[t=7,80s] [v6.224] CUBOSOLAR224 · la presa muere tras el primer golpe (tick 468, edad 21): a ver si la esfera la suelta
+[t=7,82s] [v6.224] CUBOSOLAR224 · la esfera soltó a su presa muerta 1 ticks después (Presa = −1) y retoma la deriva
+[t=11,58s] [v6.224] CUBOSOLAR224 · BIEN — si la presa muere tras el primer golpe, la esfera la SUELTA (Presa = −1) y retoma su deriva · presa muerta True · soltada True · gancho 1 · bamboleo 1 · vida 1
+[t=11,58s] [v6.224] CUBOSOLAR224 · BIEN — sin los tres golpes, cierra sola a los 145 ticks (no se queda colgada de un fantasma); su deriva pasa de largo y su estallido no hiere a nadie (el testigo, a 420 px, fuera del radio nuevo de 240) · cerró con 145 ticks de vuelo · Golpes 1 · Presa -1 · cierre 30 ticks (30) · brillo 18 ticks (18) · ai[2] máximo 1,00 · easing sin retrocesos · vecino: gancho 0 · bamboleo 0 · vida 0 · lejano: gancho 0 · bamboleo 0 · vida 0
+[t=11,58s] [v6.224] CUBOSOLAR224 · BIEN — el Registro de la casa no anota ni un fallo durante el banco · 0 fallos nuevos
+[t=11,58s] v6.224 · CUBOSOLAR224 · RESUMEN: 60 comprobaciones · BIEN 60 · MAL 0 · resultado: VERDE

@@ -222,8 +222,9 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         /// <summary>
         /// LAS VEINTE DIRECCIONES DE LAS CARAS — los vértices de un
-        /// dodecaedro (el dual): las ocho esquinas (±1, ±1, ±1) y los doce
-        /// de los tres rectángulos áureos, en pares opuestos.
+        /// propio icosaedro: las ocho esquinas (±1, ±1, ±1) y las doce del
+        /// dual con los papeles de φ INTERCAMBIADOS ((0, ±φ, ±1/φ) y sus
+        /// cíclicas), en pares opuestos.
         /// </summary>
         public static readonly Vector3[] Direcciones =
         {
@@ -231,12 +232,12 @@ namespace AethonMod.Content.Projectiles.Libreria
             Normal(1f, 1f, -1f),   Normal(-1f, -1f, 1f),
             Normal(1f, -1f, 1f),   Normal(-1f, 1f, -1f),
             Normal(1f, -1f, -1f),  Normal(-1f, 1f, 1f),
-            Normal(0f, 1f / Fi, Fi),  Normal(0f, -1f / Fi, -Fi),
-            Normal(0f, 1f / Fi, -Fi), Normal(0f, -1f / Fi, Fi),
-            Normal(1f / Fi, Fi, 0f),  Normal(-1f / Fi, -Fi, 0f),
-            Normal(1f / Fi, -Fi, 0f), Normal(-1f / Fi, Fi, 0f),
-            Normal(Fi, 0f, 1f / Fi),  Normal(-Fi, 0f, -1f / Fi),
-            Normal(Fi, 0f, -1f / Fi), Normal(-Fi, 0f, 1f / Fi),
+            Normal(0f, Fi, 1f / Fi),  Normal(0f, -Fi, -1f / Fi),
+            Normal(0f, Fi, -1f / Fi), Normal(0f, -Fi, 1f / Fi),
+            Normal(Fi, 1f / Fi, 0f),  Normal(-Fi, -1f / Fi, 0f),
+            Normal(Fi, -1f / Fi, 0f), Normal(-Fi, 1f / Fi, 0f),
+            Normal(1f / Fi, 0f, Fi),  Normal(-1f / Fi, 0f, -Fi),
+            Normal(1f / Fi, 0f, -Fi), Normal(-1f / Fi, 0f, Fi),
         };
 
         /// <summary>

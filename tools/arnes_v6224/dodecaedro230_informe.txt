@@ -33,20 +33,20 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — el item DodecaedroSolar dispara al proyectil DodecaedroSolarProyectil y va despacio (5 px/t) · shoot 1191 (= 1191) · velocidad 5.0 px/t
+[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — el item DodecaedroSolar dispara al proyectil DodecaedroSolarProyectil y va despacio (5 px/t) · shoot 1192 (= 1192) · velocidad 5.0 px/t
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — el pulso del arma: uso 20, maná 10, daño 30, mágica y Rosa (la forma nueva del sol) · uso 20 · maná 10 · daño 30 · rareza 5
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — el contrato del dodecaedro: deriva 145 · cierre 30 · brillo 18 · onda 14 · radio 240 · golpea cada 22 · hasta 3 · caja 144 · roce 20 · 145 · 30 · 18 · 14 · 240 · 22 · 3 · caja 144 · roce 20
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — el mod dice ser la v6.230 · versión 6.230
-[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — LAS DOCE VENTANAS: 12 caras de 5 esquinas en abanico de 3 triángulos, 3 capas de 9 vértices; la esfera del sol de 209 vértices y 360 triángulos · caras 12 · vértices 551 · esfera 209/360
+[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — LAS DOCE VENTANAS: 12 caras de 5 esquinas en abanico de 3 triángulos, 3 capas de 9 vértices = 324 (el sol rúnico del mod y sus dos anillos van por el pintor, fuera de la malla) · caras 12 · vértices 324 · el sol es el rúnico del mod
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — las doce direcciones son los vértices del icosaedro: cada cara tiene CINCO vecinas a 63,4° y una opuesta · vecinas bien 12/12 · opuestas bien 12/12
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — CADA VENTANA es un PENTÁGONO REGULAR: cinco radios iguales y cinco lados iguales · las doce
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — EL SÓLIDO CIERRA: con las ventanas en su inradio (φ²/2·radio) cada esquina la comparten TRES ventanas y hay VEINTE puntos distintos · clusters 20 (deben ser 20)
-[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — LAS ÓRDENES: 38 abierto (12 ventanas × 3 capas + el sol + los halos) y 50 brillando (con las brasas de las aristas) · abiertas 38 (38) · brillando 50 (50)
-[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — EL SOL VIVE DENTRO: se pinta tras las 6 ventanas lejanas y antes de las cercanas; los halos, al final · el sol en la orden 18 · capas antes 18 · tras él 18
-[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — las siete texturas del dodecaedro existen y son sanas por píxeles (nebulosa cálida 256, estrellas 256, arista 128, superficie 256×128, disco 128, icono 40 y píxel 2) · 7/7 · 
+[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — LAS ÓRDENES: 36 abiertas (12 ventanas × 3 capas) y 48 brillando (con las brasas de las aristas); el sol rúnico del mod se intercala por el límite de la escena · abiertas 36 (36) · brillando 48 (48) · límite 24
+[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — EL SOL RÚNICO VIVE DENTRO: el límite de las ventanas lejanas queda dicho en la escena (6 lejanas × 3 capas) — el pintor intercala el sol del mod ahí · el límite en la orden 18 de 36 (6 lejanas)
+[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — las cinco texturas del dodecaedro existen y son sanas por píxeles (el espacio y las estrellas COMPARTIDOS con el cubo, la arista pentagonal blanca, el icono y el píxel) · 5/5 · 
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — los cinco sonidos del dodecaedro existen (uso, golpe, cierre, encendido y estallido, los .wav de la casa) · 5/5 · los cinco
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — LA CARTA AL PIE DE LA LETRA: los cuatro archivos del dodecaedro NO tienen ni un rastro del arma anterior (ni su nombre, ni su reloj, ni su forma vieja) · 4/4 · limpios
-[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — la bolsa de los efectos trae las DOS armas de la casa (el cubo de seis caras y el dodecaedro de doce ventanas), cada una una vez · piezas 2 · con el Dodecaedro 1 · el kit reconoce a las dos: sí
+[t=0.52s] [v6.230] DODECAEDRO230 · BIEN — la bolsa de los efectos trae las CUATRO armas de la casa (el cubo, el dodecaedro, el icosaedro y la Ira), cada una una vez · piezas 4 · con el Dodecaedro 1 · con el Icosaedro 1 · con la Ira 1 · el kit reconoce a las cuatro: sí
 [t=0.52s] [v6.230] DODECAEDRO230 · BIEN — los dos idiomas saben su nombre (Dodecaedro Solar / Solar Dodecahedron) y el del proyectil · es sí · en sí
 [t=0.52s] [v6.230] DODECAEDRO230 · la presa pedido en (195, 31) del disparo · quedó en (195, 31)
 [t=0.52s] [v6.230] DODECAEDRO230 · el vecino pedido en (195, -118) del disparo · quedó en (195, -118)

@@ -100,7 +100,7 @@ namespace AethonArnes
                 pngs == Retiradas225.Length, "PNG " + pngs + "/10" + (sinPng.Length > 0 ? " · faltan " + sinPng : ""));
 
             // ── 3. LA BOLSA: LAS DOS ARMAS DE LA CASA ──
-            int piezas = -1, conMetro = 0, conDodeca = 0; string detalleBolsa = "no se encontró la bolsa";
+            int piezas = -1, conMetro = 0, conDodeca = 0, conIcosa = 0, conIra = 0; string detalleBolsa = "no se encontró la bolsa";
             try
             {
                 MethodInfo contenido = typeof(BolsaCategoria).GetMethod("Contenido", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -115,12 +115,17 @@ namespace AethonArnes
                     conMetro = dentro.FindAll(par => par.tipo == metro).Count;
                     int dodeca = ModContent.TryFind<ModItem>("AethonMod/DodecaedroSolar", out ModItem d) ? d.Type : -1;
                     conDodeca = dentro.FindAll(par => par.tipo == dodeca).Count;
-                    detalleBolsa = "piezas " + piezas + " · con el Cubo Solar " + conMetro + " · con el Dodecaedro " + conDodeca;
+                    int icosa = ModContent.TryFind<ModItem>("AethonMod/IcosaedroSolar", out ModItem i2) ? i2.Type : -1;
+                    conIcosa = dentro.FindAll(par => par.tipo == icosa).Count;
+                    int ira = ModContent.TryFind<ModItem>("AethonMod/IraDeUnSerExterior", out ModItem i3) ? i3.Type : -1;
+                    conIra = dentro.FindAll(par => par.tipo == ira).Count;
+                    detalleBolsa = "piezas " + piezas + " · con el Cubo Solar " + conMetro + " · con el Dodecaedro " + conDodeca
+                        + " · con el Icosaedro " + conIcosa + " · con la Ira " + conIra;
                 }
             }
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
-            C225("la bolsa de los efectos trae las DOS armas de la casa (el Cubo Solar y el Dodecaedro Solar, v6.230)",
-                piezas == 2 && conMetro == 1 && conDodeca == 1, detalleBolsa);
+            C225("la bolsa de los efectos trae las CUATRO armas de la casa (el Cubo Solar, el Dodecaedro Solar, el Icosaedro Solar y la Ira de un Ser Exterior, v6.231)",
+                piezas == 4 && conMetro == 1 && conDodeca == 1 && conIcosa == 1 && conIra == 1, detalleBolsa);
 
             // ── 4. EL KIT: LlevaElKit es solo el Cubo Solar ──
             Item metroItem = new Item(); metroItem.SetDefaults(ModContent.ItemType<CuboSolar>());

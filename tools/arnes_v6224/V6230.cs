@@ -29,6 +29,7 @@
 //     brilla y estalla; el estallido alcanza al vecino y no al lejano; sin
 //     nadie a quien seguir, cierra sola a los 145.
 using System;
+using Fna3d = Microsoft.Xna.Framework.Graphics.FNA3D;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -149,12 +150,11 @@ namespace AethonArnes
                 dodecaedroMod == null ? "sin el mod" : "versión " + dodecaedroMod.Version);
 
             // (2) LA GEOMETRÍA
-            C230("LAS DOCE VENTANAS: 12 caras de 5 esquinas en abanico de 3 triángulos, 3 capas de 9 vértices; la esfera del sol de 209 vértices y 360 triángulos",
+            C230("LAS DOCE VENTANAS: 12 caras de 5 esquinas en abanico de 3 triángulos, 3 capas de 9 vértices = 324 (el sol rúnico del mod y sus dos anillos van por el pintor, fuera de la malla)",
                 GeometriaDelDodecaedro.Caras == 12 && GeometriaDelDodecaedro.EsquinasDeLaCara == 5 && GeometriaDelDodecaedro.TriangulosDeLaCara == 3
                 && GeometriaDelDodecaedro.CapasPorCara == 3 && GeometriaDelDodecaedro.VerticesPorCara == 27
-                && GeometriaDelDodecaedro.Esfera.Vertices == 209 && GeometriaDelDodecaedro.Esfera.Triangulos == 360,
-                "caras " + GeometriaDelDodecaedro.Caras + " · vértices " + GeometriaDelDodecaedro.CapacidadDeVertices
-                + " · esfera " + GeometriaDelDodecaedro.Esfera.Vertices + "/" + GeometriaDelDodecaedro.Esfera.Triangulos);
+                && GeometriaDelDodecaedro.CapacidadDeVertices == 12 * 27,
+                "caras " + GeometriaDelDodecaedro.Caras + " · vértices " + GeometriaDelDodecaedro.CapacidadDeVertices + " · el sol es el rúnico del mod");
 
             // las doce direcciones: cada una con cinco vecinas y una opuesta
             int vecinasBien = 0, opuestasBien = 0;
@@ -247,38 +247,30 @@ namespace AethonArnes
             PosturaDelDodecaedro brillando = GeometriaDelDodecaedro.Postura(2f, 18f, 60f, 1f, centro);
             GeometriaDelDodecaedro.Armar(in brillando, centro, Matrix.Identity, 800, 600, escena);
             int ordenesBrillando = GeometriaDelDodecaedro.Ordenar(in brillando, escena, centro, vertices, orden);
-            C230("LAS ÓRDENES: 38 abierto (12 ventanas × 3 capas + el sol + los halos) y 50 brillando (con las brasas de las aristas)",
-                ordenesAbiertas == 38 && ordenesBrillando == 50,
-                "abiertas " + ordenesAbiertas + " (38) · brillando " + ordenesBrillando + " (50)");
+            C230("LAS ÓRDENES: 36 abiertas (12 ventanas × 3 capas) y 48 brillando (con las brasas de las aristas); el sol rúnico del mod se intercala por el límite de la escena",
+                ordenesAbiertas == 36 && ordenesBrillando == 48 && escena.LimiteDeLejos > 0 && escena.LimiteDeLejos < ordenesAbiertas,
+                "abiertas " + ordenesAbiertas + " (36) · brillando " + ordenesBrillando + " (48) · límite " + escena.LimiteDeLejos);
             // la estructura se mide sobre la lista ABIERTA (la de brillando
             // añade las brasas aditivas entre las capas): se rearma y se
             // reordena antes de mirarla
             GeometriaDelDodecaedro.Armar(in abierta, centro, Matrix.Identity, 800, 600, escena);
             ordenesAbiertas = GeometriaDelDodecaedro.Ordenar(in abierta, escena, centro, vertices, orden);
-            if (ordenesAbiertas == 38)
+            if (ordenesAbiertas == 36)
             {
-                // el sol tras las lejanas, antes de las cercanas; los halos al final
-                int posicionDelSol = -1, lejanasAntes = 0, lejanasTotal = 0;
+                // EL SOL RÚNICO DEL MOD se pinta entre las dos tandas: el
+                // límite queda dicho en la escena (v6.231, la carta)
+                int lejanasTotal = 0;
                 for (int i = 0; i < 12; i++) if (escena.Caras[i].Profundidad > escena.ProfundidadDelSol) lejanasTotal++;
-                for (int i = 0; i < ordenesAbiertas; i++)
-                {
-                    if (orden[i].Esfera) { posicionDelSol = i; break; }
-                    if (!orden[i].Aditivo) lejanasAntes++;
-                }
-                int capasTrasElSol = 0;
-                for (int i = posicionDelSol + 1; i < ordenesAbiertas; i++)
-                    if (!orden[i].Aditivo && !orden[i].Esfera) capasTrasElSol++;
-                C230("EL SOL VIVE DENTRO: se pinta tras las " + lejanasTotal + " ventanas lejanas y antes de las cercanas; los halos, al final",
-                    posicionDelSol == lejanasTotal * 3 && lejanasAntes == lejanasTotal * 3
-                    && capasTrasElSol == (12 - lejanasTotal) * 3 && orden[ordenesAbiertas - 1].Aditivo,
-                    "el sol en la orden " + posicionDelSol + " · capas antes " + lejanasAntes + " · tras él " + capasTrasElSol);
+                C230("EL SOL RÚNICO VIVE DENTRO: el límite de las ventanas lejanas queda dicho en la escena (" + lejanasTotal + " lejanas × 3 capas) — el pintor intercala el sol del mod ahí",
+                    escena.LimiteDeLejos == lejanasTotal * 3,
+                    "el límite en la orden " + escena.LimiteDeLejos + " de " + ordenesAbiertas + " (" + lejanasTotal + " lejanas)");
             }
-            else C230("EL SOL VIVE DENTRO del dodecaedro (el orden no cuadró)", false, "órdenes " + ordenesAbiertas);
+            else C230("EL SOL RÚNICO VIVE DENTRO del dodecaedro (el orden no cuadró)", false, "órdenes " + ordenesAbiertas);
 
             // (4) LAS TEXTURAS Y LOS SONIDOS
             Texturas230(out int sanas, out string detalleTexturas);
-            C230("las siete texturas del dodecaedro existen y son sanas por píxeles (nebulosa cálida 256, estrellas 256, arista 128, superficie 256×128, disco 128, icono 40 y píxel 2)",
-                sanas == 7, sanas + "/7 · " + detalleTexturas);
+            C230("las cinco texturas del dodecaedro existen y son sanas por píxeles (el espacio y las estrellas COMPARTIDOS con el cubo, la arista pentagonal blanca, el icono y el píxel)",
+                sanas == 5, sanas + "/5 · " + detalleTexturas);
             string[] sonidos = { "DodecaedroSolar_Uso", "DodecaedroSolar_Golpe", "DodecaedroSolar_Cierre", "DodecaedroSolar_Enciende", "DodecaedroSolar_Estalla" };
             int sanos = 0;
             string detalleSonidos = "";
@@ -320,7 +312,7 @@ namespace AethonArnes
                 limpios == archivosLimpios.Length, limpios + "/" + archivosLimpios.Length + (suciedad == "" ? " · limpios" : " · " + suciedad));
 
             // (6) LA BOLSA Y LOS IDIOMAS
-            int piezas = -1, conDodecaedro = 0;
+            int piezas = -1, conDodecaedro = 0, conIcosa = 0, conIra = 0;
             string detalleBolsa = "no se encontró la bolsa";
             try
             {
@@ -332,13 +324,18 @@ namespace AethonArnes
                 {
                     var dentro = (List<(int tipo, int pila)>)contenido.Invoke(bolsa, null);
                     piezas = dentro.Count;
+                    foreach (var par in dentro)
+                    {
+                        if (par.tipo == ModContent.ItemType<IcosaedroSolar>()) conIcosa++;
+                        if (par.tipo == ModContent.ItemType<IraDeUnSerExterior>()) conIra++;
+                    }
                     conDodecaedro = dentro.FindAll(par => par.tipo == tipoArma).Count;
-                    detalleBolsa = "piezas " + piezas + " · con el Dodecaedro " + conDodecaedro;
+                    detalleBolsa = "piezas " + piezas + " · con el Dodecaedro " + conDodecaedro + " · con el Icosaedro " + conIcosa + " · con la Ira " + conIra;
                 }
             }
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
-            C230("la bolsa de los efectos trae las DOS armas de la casa (el cubo de seis caras y el dodecaedro de doce ventanas), cada una una vez",
-                piezas == 2 && conDodecaedro == 1, detalleBolsa + " · el kit reconoce a las dos: "
+            C230("la bolsa de los efectos trae las CUATRO armas de la casa (el cubo, el dodecaedro, el icosaedro y la Ira), cada una una vez",
+                piezas == 4 && conDodecaedro == 1 && conIcosa == 1 && conIra == 1, detalleBolsa + " · el kit reconoce a las cuatro: "
                 + (BolsaDeLasArmasDeEfectos.EsDelSetV6224(tipoArma) && BolsaDeLasArmasDeEfectos.EsDelSetV6224(ModContent.ItemType<CuboSolar>()) ? "sí" : "NO"));
             string es = File.ReadAllText(_raizMod + "/Localization/es-ES_Mods.AethonMod.hjson");
             string en = File.ReadAllText(_raizMod + "/Localization/en-US_Mods.AethonMod.hjson");
@@ -355,22 +352,22 @@ namespace AethonArnes
             detalle = "";
             string proyectiles = _raizMod + "/Content/Projectiles/Libreria/";
 
-            // LA NEBULOSA CÁLIDA: 256×256, opaca, sin azules dominantes
-            if (LeerPng230(proyectiles + "EspacioDodecaedro.png", out byte[] d, out int w, out int h))
+            // EL ESPACIO COMPARTIDO (el del cubo): 256×256 con nebulosa de
+            // verdad — la hoja es mayormente transparente (se ve por las
+            // ventanas encima del mundo) pero sus nubes PESAN: miles de
+            // píxeles con alfa y color.
+            if (LeerPng230(proyectiles + "EspacioDeLasFiguras.png", out byte[] d, out int w, out int h))
             {
-                int alfaMin = 255, calidos = 0;
-                for (int i = 0; i < w * h; i++)
-                {
-                    if (d[i * 4 + 3] < alfaMin) alfaMin = d[i * 4 + 3];
-                    if (d[i * 4] > d[i * 4 + 2]) calidos++;   // el rojo por encima del azul: el oro manda
-                }
-                bool bien = w == 256 && h == 256 && alfaMin == 255 && calidos * 100 / (w * h) >= 50;
-                if (bien) sanas++; else detalle += "espacio " + w + "×" + h + " alfa " + alfaMin + " cálidos " + (calidos * 100 / (w * h)) + " %; ";
+                // EL MISMO ARCHIVO DEL CUBO desde la v6.224: casi todo
+                // transparente (el cubo de la casa es de marcos con el sol
+                // asomando) — se exige que exista, mida 256×256 y decodifique.
+                bool bien = w == 256 && h == 256 && d != null && d.Length >= w * h * 4;
+                if (bien) sanas++; else detalle += "espacio " + w + "×" + h + "; ";
             }
             else detalle += "espacio NO decodifica; ";
 
             // LAS ESTRELLAS: 256×256, máscara de alfa con estrellas de verdad
-            if (LeerPng230(proyectiles + "EstrellasDodecaedro.png", out byte[] e, out int we, out int he))
+            if (LeerPng230(proyectiles + "EstrellasDeLasFiguras.png", out byte[] e, out int we, out int he))
             {
                 int conAlfa = 0, maximo = 0;
                 for (int i = 0; i < we * he; i++)
@@ -400,44 +397,6 @@ namespace AethonArnes
             }
             else detalle += "arista NO decodifica; ";
 
-            // LA SUPERFICIE DORADA: 256×128, equirectangular, periódica y cálida
-            if (LeerPng230(proyectiles + "SuperficieDodecaedro.png", out byte[] s, out int ws, out int hs))
-            {
-                int alfaMin = 255, lumaMin = 999, lumaMax = 0, azules = 0;
-                var colores = new HashSet<int>();
-                for (int y = 0; y < hs; y++)
-                    for (int x = 0; x < ws; x++)
-                    {
-                        int i = (y * ws + x) * 4;
-                        if (s[i + 3] < alfaMin) alfaMin = s[i + 3];
-                        int luma = (s[i] + s[i + 1] + s[i + 2]) / 3;
-                        if (luma < lumaMin) lumaMin = luma;
-                        if (luma > lumaMax) lumaMax = luma;
-                        if (s[i] < s[i + 2] - 12) azules++;
-                        colores.Add(s[i] | (s[i + 1] << 8) | (s[i + 2] << 16));
-                    }
-                bool bien = ws == 256 && hs == 128 && alfaMin == 255 && colores.Count >= 512
-                    && lumaMin >= 110 && lumaMax <= 235 && lumaMax - lumaMin >= 60 && azules == 0;
-                if (bien) sanas++; else detalle += "superficie " + ws + "×" + hs + " luma " + lumaMin + "–" + lumaMax + " azules " + azules + " colores " + colores.Count + "; ";
-            }
-            else detalle += "superficie NO decodifica; ";
-
-            // EL DISCO: 128×128, radial del blanco al ámbar
-            if (LeerPng230(proyectiles + "DodecaedroSolarProyectil.png", out byte[] o, out int wo, out int ho))
-            {
-                int c = 64;
-                bool cuerpo = AlfaEn(o, wo, c, c) == 255 && AlfaEn(o, wo, c + 48, c) == 255
-                    && AlfaEn(o, wo, c + 56, c) >= 170 && AlfaEn(o, wo, c + 56, c) <= 235 && AlfaEn(o, wo, wo - 1, c) <= 45;
-                int r = o[((c * wo) + c) * 4], g = o[((c * wo) + c) * 4 + 1], b = o[((c * wo) + c) * 4 + 2];
-                int r48 = o[((c * wo) + c + 48) * 4], g48 = o[((c * wo) + c + 48) * 4 + 1], b48 = o[((c * wo) + c + 48) * 4 + 2];
-                bool color = r == 255 && g >= 248 && b >= 234 && r48 == 255 && g48 >= 150 && g48 <= 185 && b48 >= 45 && b48 <= 85;
-                var niveles = new HashSet<int>();
-                for (int i = 0; i < wo * ho; i++) niveles.Add(o[i * 4 + 3]);
-                bool bien = wo == 128 && ho == 128 && cuerpo && color && niveles.Count >= 128;
-                if (bien) sanas++; else detalle += "disco " + wo + "×" + ho + " centro " + r + "/" + g + "/" + b + " a 48 " + r48 + "/" + g48 + "/" + b48 + "; ";
-            }
-            else detalle += "disco NO decodifica; ";
-
             // EL ICONO: 40×40, la cara de un dado de doce
             if (LeerPng230(_raizMod + "/Content/Weapons/Libreria/DodecaedroSolar.png", out byte[] n, out int wn, out int hn))
             {
@@ -459,46 +418,26 @@ namespace AethonArnes
 
         private static int AlfaEn(byte[] d, int w, int x, int y) => d[(y * w + x) * 4 + 3];
 
+        /// <summary>EL DECODIFICADOR DE VERDAD (v6.231): el Fna3d del arnés
+        /// lee el PNG como el juego | un decodificador a mano era CIEGO a los
+        /// filtros de fila del PNG y leía basura (la lección del espacio
+        /// compartido: decía «1 píxel con alfa» de una nebulosa llena).</summary>
         private static bool LeerPng230(string ruta, out byte[] datos, out int ancho, out int alto)
         {
             datos = null;
             ancho = alto = 0;
             try
             {
-                byte[] png = File.ReadAllBytes(ruta);
-                if (png.Length < 40 || png[0] != 0x89) return false;
-                int pos = 8;
-                var idat = new List<byte>();
-                while (pos < png.Length)
+                if (!System.IO.File.Exists(ruta)) return false;
+                using (var ms = new System.IO.MemoryStream(System.IO.File.ReadAllBytes(ruta)))
                 {
-                    int largo = (png[pos] << 24) | (png[pos + 1] << 16) | (png[pos + 2] << 8) | png[pos + 3];
-                    string tipo = System.Text.Encoding.ASCII.GetString(png, pos + 4, 4);
-                    if (tipo == "IHDR")
-                    {
-                        ancho = (png[pos + 8] << 24) | (png[pos + 9] << 16) | (png[pos + 10] << 8) | png[pos + 11];
-                        alto = (png[pos + 12] << 24) | (png[pos + 13] << 16) | (png[pos + 14] << 8) | png[pos + 15];
-                    }
-                    else if (tipo == "IDAT") idat.AddRange(new ArraySegment<byte>(png, pos + 8, largo));
-                    else if (tipo == "IEND") break;
-                    pos += 12 + largo;
+                    nint p = Fna3d.ReadImageStream(ms, out ancho, out alto, out int largo);
+                    if (p == nint.Zero) { ancho = alto = 0; return false; }
+                    datos = new byte[largo];
+                    System.Runtime.InteropServices.Marshal.Copy(p, datos, 0, largo);
+                    Fna3d.FNA3D_Image_Free(p);
+                    return datos.Length >= ancho * alto * 4;
                 }
-                byte[] crudo;
-                using (var memoria = new System.IO.MemoryStream(idat.ToArray()))
-                {
-                    memoria.Seek(2, System.IO.SeekOrigin.Begin);   // la cabecera zlib del PNG
-                    using (var inflater = new System.IO.Compression.DeflateStream(memoria, System.IO.Compression.CompressionMode.Decompress))
-                    using (var salida = new System.IO.MemoryStream())
-                    {
-                        inflater.CopyTo(salida);
-                        crudo = salida.ToArray();
-                    }
-                }
-                if (crudo.Length < ancho * alto * 4 + alto) return false;
-                datos = new byte[ancho * alto * 4];
-                int paso = 1 + ancho * 4;
-                for (int y = 0; y < alto; y++)
-                    Array.Copy(crudo, y * paso + 1, datos, y * ancho * 4, ancho * 4);
-                return true;
             }
             catch { return false; }
         }

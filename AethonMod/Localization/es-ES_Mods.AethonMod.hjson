@@ -4455,7 +4455,6 @@ Projectiles: {
 	// messages. The en-US of this mod is NOT a translation: it is the same
 	// Spanish traveling in the fallback suitcase (see the file header) — the
 	// projectile names follow that house rule.
-	// CuboSolarProyectil.DisplayName: Solar Cube Sphere
 	CuboSolarProyectil.DisplayName: Cubo Solar
 	DodecaedroSolarProyectil.DisplayName: Dodecaedro Solar
 	IcosaedroSolarProyectil.DisplayName: Icosaedro Solar

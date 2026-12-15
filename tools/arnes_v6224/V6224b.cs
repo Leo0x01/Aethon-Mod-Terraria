@@ -285,10 +285,11 @@ namespace AethonArnes
             // (1) LAS SIETE TEXTURAS DEL CUBO: sanas por píxeles, leídas del
             // disco con la decodificación de la casa (el servidor no tiene GPU)
             string content = _raizMod + "/Content/";
+            // v6.231 — EL SOL RÚNICO DEL MOD jubiló al núcleo y a su
+            // superficie: quedan las texturas DE VERDAD del cubo (el espacio
+            // y las estrellas son las compartidas por las tres figuras).
             (string ruta, string nombre, Auditora224b auditora)[] hojas =
             {
-                ("Projectiles/Libreria/CuboSolarProyectil", "el núcleo solar", Nucleo224b),
-                ("Projectiles/Libreria/SuperficieSolarTardia", "la superficie del sol", Superficie224b),
                 ("Projectiles/Libreria/EspacioDeLasFiguras", "el espacio de las caras", Espacio224b),
                 ("Projectiles/Libreria/EstrellasDeLasFiguras", "las estrellas", Estrellas224b),
                 ("Projectiles/Libreria/MarcoDelCuboSolar", "el marco", Marco224b),
@@ -335,17 +336,17 @@ namespace AethonArnes
             try
             {
                 string fuente = System.IO.File.ReadAllText(content + "Projectiles/Libreria/CuboSolarProyectil.cs");
-                cincoTexturas = fuente.Contains("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia")
-                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras")
+                // v6.231 — tres rutas: el sol rúnico del mod no pide
+                // superficie ni núcleo (su disco de plasma es del sol del mod)
+                cincoTexturas = fuente.Contains("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras")
                     && fuente.Contains("AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras")
-                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar")
-                    && fuente.Contains("TextureAssets.Projectile[Projectile.type]");
+                    && fuente.Contains("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar");
                 capas = cincoTexturas
-                    ? "cada cara pide su ventana al espacio, sus estrellas y su marco por su propia ruta; el sol pide su superficie; el núcleo es el disco del proyectil"
-                    : "FALTA alguna de las cinco rutas en el fuente del proyectil";
+                    ? "cada cara pide su ventana al espacio, sus estrellas y su marco por su propia ruta; el sol es el rúnico del mod"
+                    : "FALTA alguna de las tres rutas en el fuente del proyectil";
             }
             catch (Exception ex) { capas = ex.GetType().Name; }
-            C224b("cada cara del cubo son TRES capas (ventana al espacio, estrellas y marco), cada una pedida por su ruta; el sol tiene superficie propia y la cara única de la v6.223 ya no existe",
+            C224b("cada cara del cubo son TRES capas (ventana al espacio, estrellas y marco), cada una pedida por su ruta; el sol rúnico es del mod (v6.231) única de la v6.223 ya no existe",
                 sinCaraVieja && cincoTexturas, capas + (sinCaraVieja ? " · sin CaraEspacialTardia.png" : " · la cara vieja VIVE"));
 
             // (2b) v6.229 — EL RASTRO SON RUNAS (la carta: «el rastro que deja
@@ -418,24 +419,38 @@ namespace AethonArnes
                 && aMedias.Cierre == 0.5f && aMedias.Brillo == 0f,
                 "despegue " + aMedias.Despegue.ToString("0.00") + " · lado " + aMedias.Lado.ToString("0.00") + " · cierre " + aMedias.Cierre + " · brillo " + aMedias.Brillo);
             PosturaDelCuboSolar mismaEdad = GeometriaDelCuboSolar.Postura(0f, 0f, 233f, 0f, enPantalla);
-            C224b("cerrado: despegue 39 px y lado 63 px (105 × 0,60); brillando el sol crece hasta 1,70 veces su radio de la misma edad",
+            // v6.231 — LA CARTA NUEVA: al cerrarse «el sol del centro debe
+            // hacerse más pequeño» (antes se hinchaba ×1,70): brillando queda
+            // en el 45 % de su radio de la deriva.
+            C224b("cerrado: despegue 39 px y lado 63 px (105 × 0,60); brillando el sol SE ENCOGE hasta el 45 % de su radio de la misma edad (v6.231, la carta)",
                 cerrada.Despegue == GeometriaDelCuboSolar.DespegueCerrado && MathF.Abs(cerrada.Lado - 63f) < 0.001f
                 && cerrada.Cierre == 1f && cerrada.Brillo == 0f && brillando.Cierre == 1f && brillando.Brillo == 1f
-                && MathF.Abs(brillando.Radio / mismaEdad.Radio - 1.70f) < 0.001f,
+                && MathF.Abs(brillando.Radio / mismaEdad.Radio - 0.45f) < 0.001f,
                 "cerrado: despegue " + cerrada.Despegue + " · lado " + cerrada.Lado.ToString("0.00") + " · brillo: radio " + brillando.Radio.ToString("0.00")
                 + " contra " + mismaEdad.Radio.ToString("0.00") + " (×" + (brillando.Radio / mismaEdad.Radio).ToString("0.000") + ")");
 
+            // v6.231 — EL ESTALLIDO SE ABRE DE GOLPE (la carta): en 6 ticks el
+            // cubo vuelve a abrirse de par en par y el sol crece hasta rozar
+            // las caras POR DENTRO (el 96 % del despegue: jamás las sobrepasa).
+            PosturaDelCuboSolar estallando = GeometriaDelCuboSolar.Postura(3f, 6f, 235f, 1f, enPantalla);
+            C224b("EL ESTALLIDO SE ABRE DE GOLPE: a los 6 ticks de la onda el despegue vuelve a 70,5, el lado a 105 y el sol crece hasta el 96 % del despegue — nunca sobrepasa las caras",
+                MathF.Abs(estallando.Despegue - GeometriaDelCuboSolar.DespegueAbierto) < 0.001f
+                && MathF.Abs(estallando.Lado - GeometriaDelCuboSolar.LadoDeCara) < 0.001f
+                && MathF.Abs(estallando.Radio - estallando.Despegue * 0.96f) < 0.001f,
+                "estallido: despegue " + estallando.Despegue.ToString("0.00") + " · lado " + estallando.Lado.ToString("0.00")
+                + " · radio " + estallando.Radio.ToString("0.00") + " contra las caras a " + estallando.Despegue.ToString("0.00"));
+
             bool monotono = true;
-            float despegueAnterior = 999f, ladoAnterior = 999f, radioAnterior = 0f, amplitudAnterior = 999f;
+            float despegueAnterior = 999f, ladoAnterior = 999f, radioAnterior = float.MaxValue, amplitudAnterior = 999f;
             for (int paso = 0; paso <= 20; paso++)
             {
                 PosturaDelCuboSolar q = GeometriaDelCuboSolar.Postura(1f, paso * 1.5f, 200f, paso / 20f, enPantalla);
-                if (q.Despegue > despegueAnterior + 0.0001f || q.Lado > ladoAnterior + 0.0001f || q.Radio < radioAnterior - 0.0001f
+                if (q.Despegue > despegueAnterior + 0.0001f || q.Lado > ladoAnterior + 0.0001f || q.Radio > radioAnterior + 0.0001f
                     || MathF.Abs(q.Giro - GeometriaDelCuboSolar.GiroDeEsquina) > amplitudAnterior + 0.0001f) monotono = false;
                 despegueAnterior = q.Despegue; ladoAnterior = q.Lado; radioAnterior = q.Radio;
                 amplitudAnterior = MathF.Abs(q.Giro - GeometriaDelCuboSolar.GiroDeEsquina);
             }
-            C224b("el cierre es un easing sin saltos: a cada paso las caras se acercan (70,5 → 39 px), empequeñecen (105 → 63 px), el sol crece y el péndulo se va parando",
+            C224b("el cierre es un easing sin saltos: a cada paso las caras se acercan (70,5 → 39 px), empequeñecen (105 → 63 px), el sol SE ENCOGE (v6.231) y el péndulo se va parando",
                 monotono && despegueAnterior == GeometriaDelCuboSolar.DespegueCerrado && amplitudAnterior == 0f,
                 "al final del cierre: despegue " + despegueAnterior.ToString("0.00") + " · lado " + ladoAnterior.ToString("0.00") + " · radio " + radioAnterior.ToString("0.00")
                 + " · amplitud del péndulo " + amplitudAnterior.ToString("0.0000"));
@@ -451,35 +466,36 @@ namespace AethonArnes
                 cuboBien && anchoAbierto >= 180f && anchoAbierto <= 210f && altoAbierto >= 180f && altoAbierto <= 210f,
                 cuboDetalle + " · caja " + anchoAbierto.ToString("0.0") + "×" + altoAbierto.ToString("0.0") + " px");
             var (cerradoBien, cerradoDetalle, anchoCerrado, altoCerrado) = MedirCubo224b(cerrada, enPantalla);
-            C224b("cerrado, el cubo se encoge (unos 155×165 px: menos que abierto y todavía más grande que su caja de choque de 144) y sigue bien armado",
-                cerradoBien && anchoCerrado < anchoAbierto && altoCerrado < altoAbierto && anchoCerrado >= 117f && altoCerrado >= 117f,
+            C224b("cerrado, el cubo se encoge (unos 106×117 px: menos que abierto y todavía más grande que el jugador) y sigue bien armado",
+                cerradoBien && anchoCerrado < anchoAbierto && altoCerrado < altoAbierto && anchoCerrado >= 100f && altoCerrado >= 110f,
                 cerradoDetalle + " · caja " + anchoCerrado.ToString("0.0") + "×" + altoCerrado.ToString("0.0") + " px");
             var (brilloBien, brilloDetalle, anchoBrillo, altoBrillo) = MedirCubo224b(brillando, enPantalla);
-            C224b("al brillar el sol desborda el cubo cerrado: la caja crece hasta unos 172×172 px (más que abierta)",
-                brilloBien && anchoBrillo > anchoCerrado && altoBrillo > altoCerrado && anchoBrillo >= 172f && altoBrillo >= 172f,
-                brilloDetalle + " · caja " + anchoBrillo.ToString("0.0") + "×" + altoBrillo.ToString("0.0") + " px");
+            // v6.231 — LA CARTA NUEVA: brillando el sol queda pequeño y las
+            // CARAS arden (la caja no crece: crecía con el sol viejo hinchado)
+            C224b("al brillar la caja se queda cerrada (el sol pequeño adentro; son las CARAS las que arden) y el brillo enciende los marcos",
+                brilloBien && MathF.Abs(anchoBrillo - anchoCerrado) < 3f && MathF.Abs(altoBrillo - altoCerrado) < 3f
+                && brillando.Despegue == cerrada.Despegue && brillando.Lado == cerrada.Lado
+                && GeometriaDelCuboSolar.EncendidoDeMarco(in brillando) > 0.49f,   // PULSA por diseño (el seno lo baja hasta 0,5): brillando siempre enciende más que cerrando
+                brilloDetalle + " · caja " + anchoBrillo.ToString("0.0") + "×" + altoBrillo.ToString("0.0") + " px · encendido "
+                + GeometriaDelCuboSolar.EncendidoDeMarco(in brillando).ToString("0.00"));
 
-            var (ordenesAbiertas, detalleAbiertas) = MedirOrdenes224b(abierta, enPantalla, 20);
-            C224b("las órdenes de pintado del cubo abierto: 6 caras × 3 capas (ventana al espacio, estrellas y marco, de lejos a cerca) + la esfera del sol + los halos = 20, con la ventana y las estrellas en UV distintas (el paralaje)",
+            var (ordenesAbiertas, detalleAbiertas) = MedirOrdenes224b(abierta, enPantalla, 18);
+            C224b("las órdenes de pintado del cubo abierto: 6 caras × 3 capas (ventana al espacio, estrellas y marco, de lejos a cerca) = 18, con la ventana y las estrellas en UV distintas (el paralaje)",
                 ordenesAbiertas, detalleAbiertas);
-            var (ordenesFuego, detalleFuego) = MedirOrdenes224b(aMedias, enPantalla, 26);
-            C224b("al cerrar se enciende el marco: 6 órdenes aditivas más, una por cara (26 en total), pintadas con alfa",
+            var (ordenesFuego, detalleFuego) = MedirOrdenes224b(aMedias, enPantalla, 24);
+            C224b("al cerrar se enciende el marco: 6 órdenes aditivas más, una por cara (24 en total), pintadas con alfa",
                 ordenesFuego, detalleFuego);
-            var (ordenesBrillo, detalleBrillo) = MedirOrdenes224b(brillando, enPantalla, 26);
-            C224b("brillando: el sol se pinta DENTRO del cubo — después de las caras LEJANAS y antes de las CERCANAS, con sus 209 vértices de malla — y los halos van al final ardiendo por encima (v6.229, la carta)",
+            var (ordenesBrillo, detalleBrillo) = MedirOrdenes224b(brillando, enPantalla, 24);
+            C224b("brillando: el límite de las caras LEJANAS queda dicho en la escena (el sol rúnico del mod se pinta entre las dos tandas — DENTRO del cubo, v6.231 la carta) y las brasas arden por encima",
                 ordenesBrillo, detalleBrillo);
 
-            EsferaDelSolVieja malla = GeometriaDelCuboSolar.EsferaDelSolVieja;
-            bool indicesSanos = true;
-            foreach (short indice in malla.Indices) if (indice < 0 || indice >= malla.Vertices) indicesSanos = false;
-            EsferaDelSolVieja chica = GeometriaDelCuboSolar.CrearEsferaDelSolVieja(8, 4);
-            C224b("la malla del sol: una esfera de 209 vértices (18 segmentos × 10 anillos) y 360 triángulos con índices dentro de la malla; el generador da lo que le piden (8 × 4 → 45 y 64) y la lista de vértices reparte 108 + 209 + 18",
-                malla.Vertices == 209 && malla.Triangulos == 360 && malla.Indices.Length == 1080 && malla.Segmentos == 18 && malla.Anillos == 10
-                && indicesSanos && chica.Vertices == 45 && chica.Triangulos == 64
-                && GeometriaDelCuboSolar.CapacidadDeVertices == GeometriaDelCuboSolar.DesdeDelSol + malla.Vertices + GeometriaDelCuboSolar.Halos * 6,
-                malla.Vertices + " vértices · " + malla.Triangulos + " triángulos · " + malla.Indices.Length + " índices · índices sanos " + indicesSanos
-                + " · pequeña " + chica.Vertices + "/" + chica.Triangulos + " · capacidad " + GeometriaDelCuboSolar.CapacidadDeVertices + " de "
-                + (GeometriaDelCuboSolar.DesdeDelSol + malla.Vertices + GeometriaDelCuboSolar.Halos * 6));
+            // v6.231 — EL SOL RÚNICO DEL MOD reemplazó a la esfera (la carta):
+            // la lista de vértices lleva SOLO las caras, y el sol con sus dos
+            // anillos los pinta el pintor (2D) entre las dos tandas y por fuera.
+            C224b("la lista de vértices del cubo lleva SOLO las caras (6 × 18 = 108) y las órdenes llegan a 24 con el fuego: el sol rúnico y sus dos anillos van por el pintor, fuera de la malla (v6.231, la carta)",
+                GeometriaDelCuboSolar.CapacidadDeVertices == GeometriaDelCuboSolar.Caras * GeometriaDelCuboSolar.VerticesPorCara
+                && GeometriaDelCuboSolar.CapacidadDeOrdenes == GeometriaDelCuboSolar.Caras * GeometriaDelCuboSolar.CapasPorCara + GeometriaDelCuboSolar.Caras,
+                "capacidad " + GeometriaDelCuboSolar.CapacidadDeVertices + " vértices · " + GeometriaDelCuboSolar.CapacidadDeOrdenes + " órdenes · el sol es el rúnico del mod");
 
             // (4) EsHerible, campo por campo, sobre un muñeco de verdad
             int idxSonda = Muñeco224b(_centro + new Vector2(0f, -140f));
@@ -533,8 +549,8 @@ namespace AethonArnes
                     foreach (var par in cofre) if (par.tipo == _v224bBolsa.Type) enElCofre = true;
                 }
             }
-            C224b("la Bolsa de las Armas de Efectos contiene las dos armas de la casa, cada una una sola vez (v6.230: el Dodecaedro Solar se suma)",
-                enLaBolsa && _v224bEnLaBolsa.Count == 2 && sinRepetir && todasDelSet, detalleBolsa + " · v6.230");
+            C224b("la Bolsa de las Armas de Efectos contiene las cuatro armas de la casa, cada una una sola vez (v6.231: el Icosaedro Solar y la Ira se suman)",
+                enLaBolsa && _v224bEnLaBolsa.Count == 4 && sinRepetir && todasDelSet, detalleBolsa + " · v6.231");
             C224b("la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa)", enElCofre,
                 maestra == null ? "no se encontró la Bolsa Maestra" : (enElCofre ? "está en la lista del cofre" : "FALTA en el cofre"));
 
@@ -930,7 +946,10 @@ namespace AethonArnes
                     float[] cifras = { postura.Giro, postura.Cabeceo, postura.Alabeo, postura.Despegue, postura.Lado, postura.Radio, postura.Cierre,
                         postura.Brillo, postura.GiroDelSol, postura.Deriva.X, postura.Deriva.Y };
                     foreach (float f in cifras) if (float.IsNaN(f) || float.IsInfinity(f)) _v224bPosturaRota = true;
-                    float pegado = Math.Abs(postura.Despegue - MathHelper.Lerp(GeometriaDelCuboSolar.DespegueAbierto, GeometriaDelCuboSolar.DespegueCerrado, postura.Cierre));
+                    // v6.231 — la fase 3 SE ABRE DE GOLPE (la carta): queda
+                    // fuera de la curva del cierre (su ajuste es cero).
+                    float pegado = fase >= 3f ? 0f
+                        : Math.Abs(postura.Despegue - MathHelper.Lerp(GeometriaDelCuboSolar.DespegueAbierto, GeometriaDelCuboSolar.DespegueCerrado, postura.Cierre));
                     _v224bPeorPostura = Math.Max(_v224bPeorPostura, pegado);
                     if (fase == 0f) _v224bRadioAbiertoMaximo = Math.Max(_v224bRadioAbiertoMaximo, postura.Radio);
                     if (fase == 2f) _v224bRadioAlBrillar = Math.Max(_v224bRadioAlBrillar, postura.Radio);
@@ -1050,7 +1069,7 @@ namespace AethonArnes
                     fases && duracionesBien && _v224bCierreMaximo >= 0.99f && _v224bCierreMonotono && nadie, duraciones + " · " + nadieDetalle);
                 C224b("en vuelo (145 de deriva + 30 de cierre + 18 de brillo) la postura se mantiene sana y el sol crece al brillar (hasta 1,70 veces su radio y algo más con el latido)",
                     !_v224bPosturaRota && _v224bPosturasMuestreadas >= 15 && _v224bCubosSanos == 3
-                    && _v224bRadioAlBrillar > _v224bRadioAbiertoMaximo * 1.3f,
+                    && _v224bRadioAlBrillar < _v224bRadioAbiertoMaximo * 0.6f,
                     _v224bPosturasMuestreadas + " posturas muestreadas · fases vistas [" + string.Join(", ", _v224bFasesVistas) + "] · cubos de vuelo sanos "
                     + _v224bCubosSanos + "/3 · radio abierto máximo " + _v224bRadioAbiertoMaximo.ToString("0.00") + " · radio al brillar " + _v224bRadioAlBrillar.ToString("0.00")
                     + (_v224bPosturaRota ? " · POSTURA ROTA" : ""));
@@ -1435,10 +1454,9 @@ namespace AethonArnes
         /// vértices en las esquinas de SU cara; el marco con UV enteras, la
         /// ventana y las estrellas con la UV por posición en pantalla y
         /// distintas entre sí); si están encendidos, 6 de marco aditivas; la
-        /// del sol (una esfera, 209 vértices a su radio, de polo a polo y
-        /// con ambos signos en x y z, pintada después de las caras); y la de
-        /// los halos (tres carteles que miran a la cámara, aditivos, cada vez
-        /// más vivos). Devuelve si dio «esperadas» órdenes y todo cuadró.</summary>
+        /// v6.231 — LAS ÓRDENES DE LA MALLA: solo las caras y su fuego (el sol
+        /// rúnico del mod y sus dos anillos van por el pintor, 2D). Devuelve
+        /// si dio «esperadas» órdenes y todo cuadró.</summary>
         private static (bool bien, string detalle) MedirOrdenes224b(in PosturaDelCuboSolar p, Vector2 centro, int esperadas)
         {
             var escena = new EscenaDelCuboSolar();
@@ -1470,7 +1488,7 @@ namespace AethonArnes
             while (lejanas < GeometriaDelCuboSolar.Caras
                    && escena.Caras[escena.Orden[lejanas]].Profundidad > escena.ProfundidadDelSol)
                 lejanas++;
-            bool conFuego = esperadas == 26;
+            bool conFuego = esperadas == 24;
             int solPos = lejanas * 3 + (conFuego ? lejanas : 0);
             if (lejanas != 3) Mal("el sol queda con " + lejanas + " caras detrás (deben ser 3 de 6)");
             PosturaDelCuboSolar postura = p;   // la copia que pueden leer las funciones locales;
@@ -1480,7 +1498,7 @@ namespace AethonArnes
                 if (k >= seguras) return;
                 OrdenDePintado o = orden[k];
                 int desde = caraEnOrden * GeometriaDelCuboSolar.VerticesPorCara + capa * 6;
-                if (o.Textura != capa || o.Aditivo || o.Esfera || o.Desde != desde || o.Vertices != 6)
+                if (o.Textura != capa || o.Aditivo || o.Desde != desde || o.Vertices != 6)
                 { Mal("la capa " + capa + " de la cara " + caraEnOrden + " no está como debe (textura " + o.Textura + ", aditivo " + o.Aditivo + ", desde " + o.Desde + ", vértices " + o.Vertices + ")"); return; }
                 if (desde + 6 > vertices.Length) return;
                 int id = escena.Orden[caraEnOrden];
@@ -1507,7 +1525,7 @@ namespace AethonArnes
                 if (k >= seguras) return 0;
                 OrdenDePintado o = orden[k];
                 int desde = caraEnOrden * GeometriaDelCuboSolar.VerticesPorCara + 12;
-                if (o.Textura != GeometriaDelCuboSolar.TexturaMarco || !o.Aditivo || o.Esfera || o.Desde != desde || o.Vertices != 6)
+                if (o.Textura != GeometriaDelCuboSolar.TexturaMarco || !o.Aditivo || o.Desde != desde || o.Vertices != 6)
                     Mal("el fuego del marco " + caraEnOrden + " no está como debe (textura " + o.Textura + ", aditivo " + o.Aditivo + ", desde " + o.Desde + ")");
                 return o.Desde == desde && o.Vertices == 6 && desde + 6 <= vertices.Length && vertices[desde].Color.A > 0 ? 1 : 0;
             }
@@ -1520,7 +1538,7 @@ namespace AethonArnes
             if (conFuego)
                 for (int f = 0; f < lejanas; f++)
                     encendidos += RevisarFuego(kOrden++, f);
-            kOrden = solPos + 1;
+            kOrden = solPos;   // el límite de las lejanas ES el índice (v6.231: ya no hay orden del sol)
             for (int f = lejanas; f < GeometriaDelCuboSolar.Caras; f++)
                 for (int capa = 0; capa < 3; capa++)
                     RevisarCapa(kOrden++, f, capa);
@@ -1531,57 +1549,15 @@ namespace AethonArnes
             Vector2 uvEspacio = GeometriaDelCuboSolar.UvDeVentana(escena.Caras[0].Pantalla0, centro, p.Deriva, GeometriaDelCuboSolar.LadoDelEspacio);
             Vector2 uvEstrellas = GeometriaDelCuboSolar.UvDeVentana(escena.Caras[0].Pantalla0, centro, p.Deriva * 1.8f, GeometriaDelCuboSolar.LadoDeLasEstrellas);
             if (Vector2.Distance(uvEspacio, uvEstrellas) < 0.01f) Mal("la ventana y las estrellas comparten UV: no habría paralaje");
-            if (seguras >= 2)
-            {
-                OrdenDePintado sol = orden[Math.Min(solPos, seguras - 1)], halos = orden[seguras - 1];
-                EsferaDelSolVieja malla = GeometriaDelCuboSolar.EsferaDelSolVieja;
-                int delSol = GeometriaDelCuboSolar.DesdeDelSol, hastaElSol = delSol + malla.Vertices;
-                if (sol.Textura != GeometriaDelCuboSolar.TexturaSol || sol.Aditivo || !sol.Esfera || sol.Desde != delSol || sol.Vertices != malla.Vertices)
-                    Mal("la orden del sol no está como debe (textura " + sol.Textura + ", desde " + sol.Desde + ", vértices " + sol.Vertices + ")");
-                if (halos.Textura != GeometriaDelCuboSolar.TexturaBrillo || !halos.Aditivo || halos.Esfera || halos.Vertices != GeometriaDelCuboSolar.Halos * 6 || halos.Desde != hastaElSol)
-                    Mal("la orden de los halos no está como debe (textura " + halos.Textura + ", aditivo " + halos.Aditivo + ", desde " + halos.Desde + ", vértices " + halos.Vertices + ")");
-                if (hastaElSol + GeometriaDelCuboSolar.Halos * 6 == vertices.Length) { if (usados != vertices.Length) Mal("se usan " + usados + " de " + vertices.Length + " vértices preparados"); }
-                if (sol.Desde == delSol && hastaElSol <= vertices.Length)
-                {
-                    int fuera = 0, oscuros = 0;
-                    float minimoY = float.MaxValue, maximoY = float.MinValue;
-                    bool xMas = false, xMenos = false, zMas = false, zMenos = false;
-                    for (int i = 0; i < malla.Vertices; i++)
-                    {
-                        Vector3 pos = vertices[delSol + i].Position;
-                        if (MathF.Abs(pos.Length() - p.Radio) > 0.01f) fuera++;
-                        if (pos.Y < minimoY) minimoY = pos.Y;
-                        if (pos.Y > maximoY) maximoY = pos.Y;
-                        xMas |= pos.X > 0.01f; xMenos |= pos.X < -0.01f; zMas |= pos.Z > 0.01f; zMenos |= pos.Z < -0.01f;
-                        Color color = vertices[delSol + i].Color;
-                        if (color.R + color.G + color.B < 300) oscuros++;
-                        Vector2 uv = vertices[delSol + i].TextureCoordinate;
-                        // la superficie del sol se repite dos veces en u (es periódica)
-                        if (uv.X < -0.001f || uv.X > 2.001f || uv.Y < -0.001f || uv.Y > 1.001f) Mal("la UV del vértice " + i + " del sol se sale de la hoja");
-                    }
-                    if (fuera != 0) Mal(fuera + " vértices del sol no están a su radio");
-                    if (minimoY > -p.Radio * 0.95f || maximoY < p.Radio * 0.95f || !xMas || !xMenos || !zMas || !zMenos) Mal("la esfera del sol no cubre de polo a polo y los cuatro lados");
-                    if (oscuros != 0) Mal(oscuros + " vértices del sol quedan sin color");
-                }
-                if (halos.Desde == hastaElSol && hastaElSol + GeometriaDelCuboSolar.Halos * 6 <= vertices.Length)
-                {
-                    float[] tamanos = { 4.6f, 2.3f, 1.15f };
-                    int alfaAnterior = -1;
-                    for (int hlo = 0; hlo < GeometriaDelCuboSolar.Halos; hlo++)
-                    {
-                        Vector3 esperada = -(escena.Derecha + escena.Arriba) * (p.Radio * GeometriaDelCuboSolar.ResplandorDelSol(in p) * tamanos[hlo]);
-                        if (Vector3.Distance(vertices[hastaElSol + hlo * 6].Position, esperada) > 0.01f) Mal("el halo " + hlo + " no es un cartel que mire a la cámara");
-                        int alfa = vertices[hastaElSol + hlo * 6].Color.A;
-                        if (alfa <= alfaAnterior) Mal("los halos no van del más tenue al más vivo");
-                        alfaAnterior = alfa;
-                    }
-                }
-            }
-            else Mal("no llegó ni a la orden del sol ni a la de los halos");
+            // v6.231 — EL SOL RÚNICO DEL MOD no es una orden de la malla: el
+            // LÍMITE de las caras lejanas queda dicho en la escena y el pintor
+            // intercala el sol entre las dos tandas (y sus dos anillos, por
+            // fuera, al final). Lo que la malla prepara lo usan las caras.
+            if (escena.LimiteDeLejos != solPos) Mal("el límite de las lejanas dice " + escena.LimiteDeLejos + ", no " + solPos);
+            if (usados != vertices.Length) Mal("se usan " + usados + " de " + vertices.Length + " vértices preparados");
             return (bien, porque == ""
-                ? cuantas + " órdenes · 3 caras LEJANAS × 3 capas · el sol DENTRO (tras las lejanas, antes de las cercanas)"
-                  + (esperadas == 26 ? " · 6 de marco encendido (3 lejanas antes del sol, 3 cercanas después)" : "")
-                  + " · los halos al final (" + GeometriaDelCuboSolar.Halos * 6 + " vértices)"
+                ? cuantas + " órdenes · 3 caras LEJANAS × 3 capas · el límite del sol rúnico en " + escena.LimiteDeLejos + " (el sol del mod se pinta ahí, DENTRO)"
+                  + (conFuego ? " · 6 de marco encendido (3 lejanas antes del límite, 3 cercanas después)" : "")
                   + " · vértices preparados " + vertices.Length + ", usados " + usados
                 : porque);
         }

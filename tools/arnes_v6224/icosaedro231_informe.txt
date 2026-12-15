@@ -1,0 +1,56 @@
+ARNÉS DE AETHON SELLADO — modo icosaedro231 · 27 líneas
+ticks=364 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo icosaedro231; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — el item IcosaedroSolar dispara al proyectil IcosaedroSolarProyectil y va despacio (5 px/t) · shoot 1195 (= 1195) · velocidad 5.0 px/t
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — el pulso del arma: uso 20, maná 10, daño 34, mágica y Rosa (la tercera hermana) · uso 20 · maná 10 · daño 34
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — el contrato del icosaedro: deriva 145 · cierre 30 · brillo 18 · onda 14 · radio 240 · golpea cada 22 · hasta 3 · caja 144 · roce 20 · 145 · 30 · 18 · 14 · 240 · 22 · caja 144
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — LAS VEINTE VENTANAS: 20 caras de 3 esquinas en un triángulo, 3 capas de 3 vértices = 180; el sol rúnico y sus anillos van por el pintor · caras 20 · vértices 180
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — CADA VENTANA es un TRIÁNGULO EQUILÁTERO (tres lados iguales y tres radios iguales) · las veinte
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — EL SÓLIDO CIERRA: con las ventanas en su inradio cada esquina la comparten CINCO ventanas y hay DOCE puntos distintos · clusters 12 (deben ser 12)
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — LA SECUENCIA DE LA CARTA: al cerrarse el sol SE ENCOGE (brillando queda en el 45 % de su radio en la deriva) y las ventanas arden · radio al brillar 23.44 contra 52.10 (×0.450)
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — EL ESTALLIDO SE ABRE DE GOLPE: a los 6 ticks de la onda el despegue vuelve a 78, el triángulo a 46 y el sol crece hasta el 96 % del despegue — nunca sobrepasa las ventanas · despegue 78.00 · radio 74.88 contra las ventanas a 78.00
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — LAS ÓRDENES: 60 abiertas (20 ventanas × 3 capas) y 80 brillando (con las brasas); el límite de las lejanas queda dicho en la escena (capas + brasas de cada lejana: el sol rúnico se pinta ahí, DENTRO) · abiertas 60 (60) · brillando 80 (80) · lejanas 10 · límite 40
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — las cuatro texturas del icosaedro existen y son sanas (la arista triangular blanca de 1 px, el icono del dado de veinte, el espacio compartido y el píxel) · 4/4 · sanas
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — los cinco sonidos del icosaedro existen (uso, golpe, cierre, encendido y estallido, los .wav de la casa) · 5/5
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — la bolsa de los efectos trae las CUATRO armas de la casa (el cubo, el dodecaedro, el icosaedro y la Ira), cada una una vez · piezas 4 · con el Icosaedro 1 · el kit: lo reconoce
+[t=0.52s] [v6.231] ICOSAEDRO231 · BIEN — la escena de la caza: la presa sobre la curva de deriva (tick 40), con un vecino a 150 px y un lejano a 420 · presa a (195, 31) del disparo
+[t=2.62s] [v6.231] ICOSAEDRO231 · BIEN — LA CAZA: el icosaedro hiere por roce al llegar a su presa (el primer golpe a menos de 115 px) · golpes 4 · el primero a 105 px
+[t=2.62s] [v6.231] ICOSAEDRO231 · BIEN — EL MULTI-GOLPE: tres golpes de deriva a la misma presa (uno cada 22) y el cuarto es el de área del estallido · en los ticks [19, 41, 63, 111]
+[t=2.62s] [v6.231] ICOSAEDRO231 · BIEN — el TERCER golpe dispara el cierre (30 ticks) y el brillo (18), y luego ESTALLA · cerró en 64 · estalló en 112
+[t=2.62s] [v6.231] ICOSAEDRO231 · BIEN — el estallido alcanza al vecino (a 150 px, dentro de los 240) y no al lejano (a 420) · vecino 1 · lejano 0
+[t=2.62s] [v6.231] ICOSAEDRO231 · BIEN — las cuentas dicen lo mismo: cinco golpes en total (tres de deriva y uno de área a la presa, y uno de área al vecino) · presa 4 · vecino 1 · lejano 0 · total 5
+[t=2.62s] [v6.231] ICOSAEDRO231 · BIEN — la escena de la deriva sola: nadie a quien seguir · sin presas
+[t=6.07s] [v6.231] ICOSAEDRO231 · BIEN — SIN PRESA, cierra sola a los 145 ticks de deriva y su estallido no hiere a nadie · cerró con 145 ticks de vuelo · estalló en 193 · golpes a los testigos 0
+[t=6.07s] v6.231 · ICOSAEDRO231 · RESUMEN: 20 comprobaciones · BIEN 20 · MAL 0 · resultado: VERDE

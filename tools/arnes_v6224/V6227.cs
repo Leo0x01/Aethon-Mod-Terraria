@@ -109,16 +109,14 @@ namespace AethonArnes
                     texturas.Espacio = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras").Value;
                     texturas.Estrellas = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras").Value;
                     texturas.Marco = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/MarcoDelCuboSolar").Value;
-                    texturas.Sol = ModContent.Request<Texture2D>("AethonMod/Content/Projectiles/Libreria/SuperficieSolarTardia").Value;
-                    texturas.Brillo = VFXCore.SoftGlow;
                 }
             }
-            catch (Exception ex) { C227("las cinco texturas de la malla se cargan en el dispositivo de software", false, ex.GetType().Name + ": " + ex.Message); }
+            catch (Exception ex) { C227("las tres texturas de la malla se cargan en el dispositivo de software", false, ex.GetType().Name + ": " + ex.Message); }
             bool completas = false;
             try { completas = texturas.Completas(); } catch { }
-            C227("las cinco texturas de la malla se cargan en el dispositivo de software", completas,
-                completas ? "espacio " + texturas.Espacio.Width + "×" + texturas.Espacio.Height + " · marco " + texturas.Marco.Width
-                    + " · sol " + texturas.Sol.Width + "×" + texturas.Sol.Height + " · brillo " + texturas.Brillo.Width : "falta alguna");
+            C227("las tres texturas de la malla se cargan en el dispositivo de software", completas,
+                completas ? "espacio " + texturas.Espacio.Width + "×" + texturas.Espacio.Height
+                    + " · estrellas " + texturas.Estrellas.Width + " · marco " + texturas.Marco.Width + " · el sol es el rúnico del mod" : "falta alguna");
             if (!completas) return;   // sin texturas no hay nada que medir: los puntos siguientes quedan sin correr
 
             // ── 1. LA GEOMETRÍA IDEAL DE LA SONDA, por CPU ──
@@ -341,7 +339,7 @@ namespace AethonArnes
             {
                 VFXCore.CerrarLoteSiAbierto();
                 PintorDelCuboSolar.Dibujar(in p, escena, in texturas, centro,
-                    PintorDelCuboSolar.FueraDePantalla(escena, matriz, gd.Viewport.Width, gd.Viewport.Height));
+                    PintorDelCuboSolar.FueraDePantalla(escena, matriz, gd.Viewport.Width, gd.Viewport.Height), 17 * 3 + 5);
                 VFXCore.ReabrirLoteVanilla();
             }
             finally

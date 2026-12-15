@@ -33,7 +33,7 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] BANCO TERRENO: fila 311 · pista determinista (67 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] BANCO TERRENO: fila 297 · pista determinista (49 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12¡fallo! +13r +14¡fallo! +15¡fallo!
 [t=0.52s] [v6.224] ESTELAR224 · BIEN — la cerradura de armas de la montura ya no existe (ni el ModPlayer ni la montura declaran CanUseItem: montado se puede usar cualquier cosa) · JugadorAndarEstelar.CanUseItem ya no existe · MonturaAndarEstelar.CanUseItem ya no existe
 [t=0.52s] [v6.224] ESTELAR224 · BIEN — el factor de Andar Estelar vale 1 para quien ni anda ni está presentado ni va montado · factor 1.00
 [t=0.52s] [v6.224] ESTELAR224 · BIEN — DañoEstelar multiplica el daño que le dan y nunca baja de 1 · DañoEstelar(p, 26) = 26 · DañoEstelar(p, 1) = 1
@@ -42,9 +42,9 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.55s] [v6.224] ESTELAR224 · BIEN — montado en el destello, el factor de Andar Estelar vale 1,1 · montado True · factor 1.10
 [t=0.87s] [v6.224] ESTELAR224 · BIEN — el buff de Andar Estelar vive mientras el jinete no se apee (el destello repone su reloj) · buff True · mount.Active True
 [t=1.20s] [v6.224] ESTELAR224 · BIEN — montado, el grimorio del eterno se puede usar (la cerradura de la v6.216 murió) · CanUseItem True
-[t=1.20s] [v6.224] ESTELAR224 · BIEN — montado, el arma del set se puede usar (la montura ya no bloquea nada; el set es el Metrónomo desde la v6.224) · CanUseItem del Metrónomo True
+[t=1.20s] [v6.224] ESTELAR224 · BIEN — montado, el arma del set se puede usar (la montura ya no bloquea nada; el set es el Cubo Solar desde la v6.224) · CanUseItem del Cubo Solar True
 [t=1.20s] [v6.224] ESTELAR224 · BIEN — montado, las cosas de vanilla se pueden usar (como cualquier montura del juego) · CanUseItem de la espada de madera True
-[t=1.53s] [v6.224] ESTELAR224 · BIEN — el golpe manual de un proyectil de la librería lleva el +10 % del jinete (el Metrónomo hiere con 26 × 1,1) · daño medido 28 (esperado 28)
+[t=1.53s] [v6.224] ESTELAR224 · BIEN — el golpe manual de un proyectil de la librería lleva el +10 % del jinete (el Cubo Solar hiere con 26 × 1,1) · daño medido 28 (esperado 28)
 [t=1.72s] [v6.224] ESTELAR224 · BIEN — apeado del destello, el factor vuelve a 1 (el +10 % es del jinete, no del arma) · montado False · factor 1.00
 [t=1.73s] [v6.224] ESTELAR224 · BIEN — el registro de la casa solo tiene los avisos de este banco (ningún fallo del mod durante las pruebas) · fallos del registro 0 · avisos del banco 0
 [t=1.73s] v6.224 · ESTELAR224 · RESUMEN: 12 comprobaciones · BIEN 12 · MAL 0 · resultado: VERDE
