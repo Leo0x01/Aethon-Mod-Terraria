@@ -35,27 +35,20 @@ namespace AethonMod.Content.VFX
             // v6.224 — LAS RUNAS DEL HAZ (la carta: «me parece buena idea que
             // el ataque ira de un ser exterior del grimorio tenga pequeñas
             // partículas de polvo en su haz, pero que este polvo sean
-            // diferentes runas muy pequeñas»): una runa cada 9 ticks mientras
-            // el conjuro dispara — las doce láminas del abecedario, teñidas
-            // con la paleta de la Ira del tramo donde nazcan.
-            Perfil.RunasDelConducto = 1;
-            Perfil.CadaCuantoRuna = 9;
-            // v6.224 — EL CONO DEL GRIMORIO (la letra: «el daño está
-            // distribuido en toda la pantalla en vez de centrarse solo en
-            // el ataque […] dirijo el ataque hacia una dirección y hace
-            // daño incluso a los enemigos de la otra dirección»). Hasta la
-            // v6.223 este haz hería con la SILUETA COMPLETA del conducto:
-            // la envolvente del plasma mide 1494 px de semiancho a 1000 px
-            // de la boca y 2631 px a 3000 px (recalculado con AnchoDe y el
-            // perfil de la Ira), así que herir «hacia allá» mataba también
-            // al enemigo del lado contrario de la pantalla. El RC2 de
-            // siempre (y el haz del jefe desde la v6.222) hiere con el CONO
-            // de la casa: 0,20 rad de semiángulo, la media apertura del Rayo
-            // Concentrado 2 original. El conducto SE DIBUJA entero — es un
-            // conjuro que llena la pantalla — pero SOLO hiere donde el
-            // jugador apunta: la carga se lee, el cono se esquiva en
-            // perpendicular.
-            Perfil.SemianguloDeColision = 0.20f;
+            // diferentes runas muy pequeñas»): mientras el conjuro dispara
+            // caen runas diminutas del abecedario (las doce láminas de la
+            // casa), teñidas con la paleta de la Ira del tramo donde nazcan.
+            // v6.229 — más densas (2 cada 6 ticks, era 1 cada 9): la carta
+            // pidió un RASTRO que se lea, no una runa perdida.
+            Perfil.RunasDelConducto = 2;
+            Perfil.CadaCuantoRuna = 6;
+            // v6.229 — LA SILUETA ENTERA (la carta: «su rango de ataque está
+            // dentro del haz, pero no ocupa todo el haz solo el centro»). La
+            // v6.224 estrechó este haz al cono de 0,20 rad porque la
+            // silueta completa hería «en toda la pantalla»; la carta de hoy
+            // pide lo contrario y vuelve a la silueta: hiere todo el cuerpo
+            // de plasma que se ve (GrosorDeColision 1), no solo el eje.
+            Perfil.SemianguloDeColision = 0f;
             Carga = 0f;
             Laser = 800f;
             BrumaDelCirculo = true;
@@ -115,13 +108,16 @@ namespace AethonMod.Content.VFX
         public ConductaIraDelArma()
         {
             Perfil = PerfilDeHaz.Ira();
-            // v6.224 — EL CONO DEL ARMA DE REFERENCIA: la letra («esto
-            // pasa tanto en el grimorio del eterno como en sus armas»)
-            // trae el mismo arreglo que el grimorio: el haz del arma hería
-            // con la silueta completa del conducto (miles de píxeles de
-            // semiancho) y ahora hiere con el cono estrecho de la casa
-            // (0,20 rad), como el RC2 y el haz del jefe.
-            Perfil.SemianguloDeColision = 0.20f;
+            // v6.229 — LA SILUETA ENTERA y LAS RUNAS (la carta: «su rango de
+            // ataque está dentro del haz, pero no ocupa todo el haz solo el
+            // centro […] el haz de ira de un ser exterior debería dejar un
+            // rastro de partículas»): como el grimorio, hiere con todo el
+            // cuerpo de plasma que se ve (el cono de 0,20 rad de la v6.224
+            // hería solo el eje) y suelta sus runas diminutas por el
+            // conducto.
+            Perfil.SemianguloDeColision = 0f;
+            Perfil.RunasDelConducto = 2;
+            Perfil.CadaCuantoRuna = 6;
             Carga = 120f;
             Laser = 600f;
         }
@@ -206,6 +202,10 @@ namespace AethonMod.Content.VFX
             // siempre pero HIERE con el cono de 0,28 rad de la v6.221 — la
             // carga se lee, el cono se esquiva EN PERPENDICULAR.
             Perfil.SemianguloDeColision = 0.28f;
+            // v6.229 — las runas también en el haz del jefe: el mismo
+            // rastro del abecedario, con la paleta de la Ira.
+            Perfil.RunasDelConducto = 2;
+            Perfil.CadaCuantoRuna = 9;
             Perfil.BajaLaMusica = false;
             Perfil.SacudidaSostenida = 6.5f;
             Perfil.SacudidaDeEncendido = 9f;

@@ -14,12 +14,13 @@
 //   · la bolsa trae SOLO el Metrónomo (una pieza) y LlevaElKit mira solo
 //     al Metrónomo;
 //   · las estelas registradas de la librería son 17 (las diez retiradas);
-//   · la IRA del grimorio conserva su cono y sus runas (no-regresión del
-//     borrado: la Ira no era una de «las nuevas armas»);
-//   · EL METRÓNOMO TARDÍO se ve: la caja del proyectil de 64 px, el sol
-//     con radio de 34 px (más grande que la ventana de cada cara) y el
-//     cubo con las caras a 70 px de lado, despegadas 47 px — los números
-//     del rework visual de la v6.225.
+//   · la IRA hiere con la SILUETA ENTERA del conducto y suelta sus runas
+//     en las tres conductas (grimorio, arma y jefe; el jefe conserva su
+//     cono) — la carta de la v6.229;
+//   · EL METRÓNOMO TARDÍO se ve: la caja del proyectil de 144 px, el sol
+//     con radio de 51 px (más grande que la ventana de cada cara) y el
+//     cubo con las caras a 105 px de lado, despegadas 70,5 px — los números
+//     del rework visual de la v6.229 (×1,5 con la carta).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -142,17 +143,32 @@ namespace AethonArnes
                 if (ModContent.TryFind<ModProjectile>("AethonMod/" + a + "Proyectil", out ModProjectile _)) { }
 
             // ── 6. LA IRA SIN REGRESIÓN (no era una de las nuevas) ──
+            // v6.229 — LA CARTA: «su rango de ataque está dentro del haz,
+            // pero no ocupa todo el haz solo el centro […] el haz debería
+            // dejar un rastro de partículas»: el cono de 0,20 rad de la
+            // v6.224 se retiró y las tres Iras (grimorio, arma y jefe)
+            // sueltan sus runas; el arma y el grimorio hieren con la
+            // SILUETA ENTERA del conducto, y el jefe conserva su cono.
             PerfilDeHaz pG = new ConductaIraDelGrimorio().Perfil;
-            C225("la Ira del grimorio conserva su cono (0,20 rad) y su runa cada 9 ticks (el borrado no la tocó)",
-                Math.Abs(pG.SemianguloDeColision - 0.20f) < 0.0001f && !pG.SeDetieneEnTiles
-                && pG.RunasDelConducto == 1 && pG.CadaCuantoRuna == 9,
-                "semiángulo " + pG.SemianguloDeColision.ToString("0.00") + " · runas " + pG.RunasDelConducto + " · cada " + pG.CadaCuantoRuna);
+            C225("la Ira del grimorio hiere con la SILUETA ENTERA del conducto (sin cono) y suelta 2 runas cada 6 ticks",
+                pG.SemianguloDeColision == 0f && !pG.SeDetieneEnTiles
+                && pG.RunasDelConducto == 2 && pG.CadaCuantoRuna == 6,
+                "semiángulo " + pG.SemianguloDeColision.ToString("0.00") + " · grosor " + pG.GrosorDeColision.ToString("0.00")
+                + " · runas " + pG.RunasDelConducto + " · cada " + pG.CadaCuantoRuna);
+            PerfilDeHaz pA = new ConductaIraDelArma().Perfil;
+            C225("la Ira del ARMA igual que el grimorio: silueta entera y su rastro de runas",
+                pA.SemianguloDeColision == 0f && pA.RunasDelConducto == 2 && pA.CadaCuantoRuna == 6,
+                "semiángulo " + pA.SemianguloDeColision.ToString("0.00") + " · runas " + pA.RunasDelConducto);
+            PerfilDeHaz pJ = new ConductaIraDelJefe().Perfil;
+            C225("la Ira del JEFE conserva su cono (0,28 rad, que se esquiva en perpendicular) y estrena sus runas",
+                Math.Abs(pJ.SemianguloDeColision - 0.28f) < 0.0001f && pJ.RunasDelConducto == 2 && pJ.CadaCuantoRuna == 9,
+                "semiángulo " + pJ.SemianguloDeColision.ToString("0.00") + " · runas " + pJ.RunasDelConducto);
 
             // ── 7. EL METRÓNOMO SE VE: los números del rework ──
-            C225("EL METRÓNOMO SE VE: su proyectil existe, la caja mide 96 px y el sol renderiza a 68 px de diámetro (más que la ventana de cada cara)",
+            C225("EL METRÓNOMO SE VE: su proyectil existe, la caja mide 144 px y el sol renderiza a 102 px de diámetro (más que la ventana de cada cara)",
                 ModContent.TryFind<ModProjectile>("AethonMod/MetronomoTardioProyectil", out ModProjectile mt)
-                    && mt.Projectile.width == 96 && Math.Abs(GeometriaDelCuboTardio.RadioDelSol - 34f) < 0.01f
-                    && Math.Abs(GeometriaDelCuboTardio.LadoDeCara - 70f) < 0.01f,
+                    && mt.Projectile.width == 144 && Math.Abs(GeometriaDelCuboTardio.RadioDelSol - 51f) < 0.01f
+                    && Math.Abs(GeometriaDelCuboTardio.LadoDeCara - 105f) < 0.01f,
                 "caja " + (ModContent.TryFind<ModProjectile>("AethonMod/MetronomoTardioProyectil", out ModProjectile m2) ? m2.Projectile.width : 0)
                     + " px · sol " + GeometriaDelCuboTardio.RadioDelSol.ToString("0") + " px de radio · cara " + GeometriaDelCuboTardio.LadoDeCara.ToString("0") + " px");
 

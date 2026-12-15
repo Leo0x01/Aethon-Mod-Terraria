@@ -326,6 +326,7 @@ namespace AethonMod.Content.VFX
                     float distancia = Vector2.Distance(centro, a + tramo * u);
                     float semi = AnchoDe(trazo.Perfil, (i + u * paso) / (float)Puntos,
                         trazo.Tiempo, trazo.TamañoReal, trazo.Carga + trazo.Laser)
+                        * MathF.Max(trazo.Perfil.GrosorDeColision, 0.05f)
                         * MathF.Max(crece, 0.02f);
                     if (distancia <= semi + radio) return true;
                 }

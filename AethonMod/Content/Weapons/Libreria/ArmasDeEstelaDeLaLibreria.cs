@@ -98,7 +98,14 @@ namespace AethonMod.Content.Weapons.Libreria
         protected override float Retroceso => 2.5f;
         protected override float Velocidad => 5f;       // LENTA: la deriva del original
         protected override int Mana => 8;
-        protected override SoundStyle Sonido => SoundID.Item122.WithPitchOffset(-0.25f);
+        /// <summary>v6.229 — el sonido de la casa (lo sintetizó
+        /// tools/gen_sonidos_metronomo_v6229.py): el tictac del reloj que
+        /// lanza el cubo, con su campana.</summary>
+        protected override SoundStyle Sonido => new SoundStyle("AethonMod/Content/Sounds/MetronomoTardio_Uso", SoundType.Sound)
+        {
+            Pitch = 0.1f,
+            MaxInstances = 1,
+        };
 
         public override void SetDefaults()
         {

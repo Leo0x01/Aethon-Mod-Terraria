@@ -16,9 +16,10 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// <summary>
     /// MetronomoTardioProyectil — v6.223, rehecho a fondo en la v6.224 — EL
     /// METRÓNOMO TARDÍO (el Delayed Tardus Metron de Asuka R. Kreutz de Guilty
-    /// Gear Strive: el sol blanco que se vuelve amarillo y naranja, con su
-    /// pulso y su luz, encerrado en un CUBO de seis caras separadas que
-    /// enseñan el espacio; las caras se cierran, el sol se enciende y estalla).
+    /// Gear Strive: el sol BLANCO-AZUL-MORADO (v6.229, la carta: «que sea uno
+    /// blanco, azul, morado»), con su pulso y su luz, encerrado en un CUBO de
+    /// seis caras separadas que enseñan el espacio; las caras se cierran, el
+    /// sol se enciende y estalla).
     ///
     /// v6.224 — LA LETRA: «el ataque metronomo tardio esta mal no se parece en
     /// nada a lo que se supone que deberia ser ademas el proyectil es muy
@@ -41,7 +42,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     ///
     /// FASES (ai[0]): 0 LA DERIVA (145 t; hasta 3 golpes, uno cada 22 t) ·
     /// 1 EL CIERRE (30 t) · 2 EL BRILLO (18 t) · 3 EL ESTALLIDO (onda de 14 t
-    /// y daño en área de 160 px). ai[1] es el reloj de la fase, ai[2] el
+    /// y daño en área de 240 px). ai[1] es el reloj de la fase, ai[2] el
     /// avance del cierre y ai[3] la edad total (alimenta la deriva del
     /// paralaje). La vía del daño sigue siendo el golpe manual de la casa (SP
     /// y servidor); el conducto vanilla queda apagado (CanHitNPC false).
@@ -52,31 +53,38 @@ namespace AethonMod.Content.Projectiles.Libreria
         public const int Cierra = 30;
         public const int Brilla = 18;
         public const int Onda = 14;
-        public const int RadioDelEstallido = 160;
+
+        /// <summary>v6.229 — la carta: «el proyectil es muy pequeño,
+        /// deberías hacerlo al menos un 50 % más grande». El radio del
+        /// estallido creció con el cubo (era 160): la onda vuelve a medir más
+        /// que el cubo cerrado.</summary>
+        public const int RadioDelEstallido = 240;
         public const float DanoDelEstallido = 0.3f;
         public const int CadaCuantoGolpea = 22;
         public const int GolpesMaximos = 3;
 
-        /// <summary>El roce alcanza 12 px más allá de la caja del proyectil (las caras sobresalen de la caja).</summary>
-        public const float MargenDeRoce = 12f;
+        /// <summary>El roce alcanza 18 px más allá de la caja del proyectil (las caras sobresalen de la caja: el cubo creció un 50 % en la v6.229 y el margen con él).</summary>
+        public const float MargenDeRoce = 18f;
 
         public const float RitmoDelCompas = 0.055f;
         public const float VaivenDelCompas = 0.016f;
 
-        /// <summary>EL LADO DE LA CAJA: v6.225 — 96 px. El rework visual
-        /// agrandó el cubo (caras de 70 px, sol de 68 de diámetro): la caja
-        /// vieja de 64 lo dejaba pequeño en pantalla.</summary>
-        public const int LadoDeLaCaja = 96;
+        /// <summary>EL LADO DE LA CAJA: v6.229 — 144 px (era 96): el cubo
+        /// creció un 50 % con sus caras (las caras pasan de 70 a 105 px y el
+        /// sol de 68 a 102 de diámetro) y su caja de choque con él.</summary>
+        public const int LadoDeLaCaja = 144;
 
         /// <summary>El compás del cubo (el péndulo de sus paneles y el giro de su sol), abierto aquí para las pruebas de la casa.</summary>
         public const float RitmoDelPendulo = 0.035f;
         public const float VaivenDelPendulo = 0.454f;
         public const float GiroDelSol = 0.05f;
 
-        /// <summary>Los colores del sol: naranja, amarillo y blanco. Las chispas y el estallido los mezclan.</summary>
-        private static readonly Color[] ChispasDelSol = new Color[]
+        /// <summary>v6.229 — LOS COLORES DEL SOL BLANCO-AZUL-MORADO (la
+        /// carta: «que sea uno blanco, azul, morado»). Las runas del rastro y
+        /// el estallido los mezclan.</summary>
+        private static readonly Color[] RunasDelSol = new Color[]
         {
-            new Color(255, 150, 50), new Color(255, 222, 96), new Color(255, 252, 240),
+            new Color(255, 255, 255), new Color(170, 205, 255), new Color(190, 130, 255), new Color(150, 190, 255),
         };
 
         private int _golpes;
@@ -96,7 +104,7 @@ namespace AethonMod.Content.Projectiles.Libreria
         public int Golpes => _golpes;
         public int Presa => _presa;
 
-        protected override Color Tinte => new Color(255, 196, 96);
+        protected override Color Tinte => new Color(185, 175, 255);
 
         /// <summary>v6.227 — ¿Ya se pueden pintar las texturas del cubo? Las
         /// cinco de la malla 3D y, además, el disco de la vía 2D. Lo consulta
@@ -160,7 +168,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 Projectile.velocity *= 0.9f;
                 Iluminar(0.8f + reloj / Brilla * 0.8f);
-                if (Main.rand.NextBool(3)) Chispas(1, 1.6f);
+                if (Main.rand.NextBool(3)) Runas(1, 1.6f);
                 if (reloj >= Brilla) Estallar();
                 return;
             }
@@ -176,7 +184,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     Projectile.ai[0] = 2f;
                     Projectile.ai[1] = 0f;
-                    Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.4f), Projectile.Center);
+                    Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Enciende", -0.1f), Projectile.Center);
                 }
                 return;
             }
@@ -199,7 +207,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 Projectile.rotation += compas;
             }
             Iluminar(0.55f);
-            if (Main.rand.NextBool(6)) Chispas(1, 0.7f);
+            if (Main.rand.NextBool(6)) Runas(1, 0.7f);
             HerirPorRoce(presa);
             if (reloj >= Deriva) Cerrar();
         }
@@ -259,14 +267,15 @@ namespace AethonMod.Content.Projectiles.Libreria
             _enfriamiento[blanco.whoAmI] = ahora;
             _presa = blanco.whoAmI;
             Projectile.velocity *= 0.35f;
-            Chispas(6, 1.2f);
+            Runas(6, 1.2f);
+            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Golpe", 0.15f), Projectile.Center);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
             if (_golpes >= GolpesMaximos) Cerrar();
         }
 
         public override void OnKill(int timeLeft)
         {
-            Chispas(10, 1f);
+            Runas(10, 1f);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.25f, Tinte);
         }
 
@@ -276,26 +285,30 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.ai[0] = 1f;
             Projectile.ai[1] = 0f;
             Projectile.ai[2] = 0f;
-            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(0.2f), Projectile.Center);
+            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Cierre", 0.1f), Projectile.Center);
         }
 
         /// <summary>
-        /// EL ESTALLIDO: golpe de cine, rugido grave, 26 ráfagas de chispas del
-        /// sol y daño en área (el 30 % del daño, por tres) a todo enemigo en
-        /// 160 px. Después pasa a la fase 3: ya no hace daño ni se mueve, y
-        /// solo queda la onda mientras se apaga.
+        /// EL ESTALLIDO: golpe de cine, campana grave del sol, 26 ráfagas de
+        /// runas, tres anillos de onda y daño en área (el 30 % del daño, por
+        /// tres) a todo enemigo en 240 px. Después pasa a la fase 3: ya no
+        /// hace daño ni se mueve, y solo queda la onda mientras se apaga.
         /// </summary>
         private void Estallar()
         {
             LibreriaDeImpactos.GolpeDeCine(Projectile.Center, 1f, ticksCongelar: 4);
-            Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.7f), Projectile.Center);
+            Terraria.Audio.SoundEngine.PlaySound(SonidoDe("MetronomoTardio_Estalla", -0.15f), Projectile.Center);
             if (!Main.dedServ)
             {
                 for (int i = 0; i < 26; i++)
                 {
                     Vector2 rumbo = Main.rand.NextVector2Circular(3.2f, 3.2f);
-                    Chispas(1, 1.8f, rumbo);
+                    Runas(1, 1.8f, rumbo);
                 }
+                // v6.229 — los anillos de onda de la casa abren el estallido.
+                for (int a = 0; a < 3; a++)
+                    PolvoDeLaLibreria.Soltar<PolvoAnilloDeOnda>(Projectile.Center, Vector2.Zero,
+                        RunasDelSol[a % RunasDelSol.Length], 0.5f + a * 0.45f);
             }
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
@@ -315,15 +328,30 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.timeLeft = 15;
         }
 
-        private void Chispas(int cantidad, float fuerza, Vector2? rumboFijo = null)
+        /// <summary>
+        /// EL RASTRO DEL CUBO — v6.229, la carta: «el rastro que deja de polvo
+        /// está mal, debería usar runas como polvo, al menos 3 diferentes».
+        /// Cuatro glifos de la casa, cada uno con su gesto: la runa menor
+        /// (deriva en espiral), la del círculo (late), la doble (cae
+        /// meciéndose) y la chispa rúnica (vuela recta), teñidos con el
+        /// blanco-azul-morado del sol nuevo.
+        /// </summary>
+        private void Runas(int cantidad, float fuerza, Vector2? rumboFijo = null)
         {
             if (Main.dedServ) return;
             for (int i = 0; i < cantidad; i++)
             {
                 Vector2 v = rumboFijo ?? Main.rand.NextVector2Circular(1.4f, 1.4f);
-                PolvoDeLaLibreria.Soltar<PolvoChispaTardia>(
-                    Projectile.Center + Main.rand.NextVector2Circular(18f, 18f),
-                    v * fuerza, ChispasDelSol[Main.rand.Next(ChispasDelSol.Length)], Main.rand.NextFloat(0.5f, 0.9f));
+                Vector2 pos = Projectile.Center + Main.rand.NextVector2Circular(26f, 26f);
+                Color color = RunasDelSol[Main.rand.Next(RunasDelSol.Length)];
+                float escala = Main.rand.NextFloat(0.6f, 1.1f);
+                switch (Main.rand.Next(4))
+                {
+                    case 0: PolvoDeLaLibreria.Soltar<PolvoRunaMenor>(pos, v * fuerza, color, escala); break;
+                    case 1: PolvoDeLaLibreria.Soltar<PolvoRunaCirculo>(pos, v * fuerza, color, escala); break;
+                    case 2: PolvoDeLaLibreria.Soltar<PolvoRunaDoble>(pos, v * fuerza, color, escala); break;
+                    default: PolvoDeLaLibreria.Soltar<PolvoChispaRunica>(pos, v * fuerza, color, escala); break;
+                }
             }
         }
 
@@ -371,6 +399,16 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
         }
 
+        /// <summary>v6.229 — el sonido del metrónomo por su nombre: los .wav
+        /// de la casa (los sintetizó tools/gen_sonidos_metronomo_v6229.py).
+        /// Una instancia a la vez: si hay varios cubos, el compás no ensucia.</summary>
+        private static Terraria.Audio.SoundStyle SonidoDe(string nombre, float tono = 0f)
+            => new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/" + nombre, Terraria.Audio.SoundType.Sound)
+            {
+                Pitch = tono,
+                MaxInstances = 1,
+            };
+
         public override bool PreDraw(ref Color lightColor)
         {
             if (Main.dedServ) return false;
@@ -402,7 +440,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                     float lado = p.Radio * (4.6f + p.Cierre * 2f + p.Brillo * 4f);
                     VFXCore.AbrirAdditive();
                     Main.spriteBatch.Draw(brillo, pantalla, null,
-                        VFXCore.TintAlfa(GeometriaDelCuboTardio.SolNaranja, 0.5f + p.Brillo * 0.4f), 0f,
+                        VFXCore.TintAlfa(GeometriaDelCuboTardio.SolMorado, 0.5f + p.Brillo * 0.4f), 0f,
                         new Vector2(brillo.Width, brillo.Height) * 0.5f,
                         lado / brillo.Width, SpriteEffects.None, 0f);
                     VFXCore.RestaurarLoteVanilla();

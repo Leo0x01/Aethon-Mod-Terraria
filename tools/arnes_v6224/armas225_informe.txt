@@ -1,4 +1,4 @@
-ARNÉS DE AETHON SELLADO — modo armas225 · 17 líneas
+ARNÉS DE AETHON SELLADO — modo armas225 · 19 líneas
 ticks=31 · fase final=1 · fotos=0
 NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
 PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
@@ -33,14 +33,16 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] BANCO TERRENO: fila 216 · pista determinista (348 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] BANCO TERRENO: fila 235 · pista determinista (96 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
 [t=0.52s] [v6.225] ARMAS225 · BIEN — las diez armas de estela de la v6.224 YA NO EXISTEN (ni ítem ni proyectil) · ninguna vive
 [t=0.52s] [v6.225] ARMAS225 · BIEN — los PNG de las diez retiradas siguen en el proyecto (la regla de la casa: las texturas se quedan para reutilizarlas) · PNG 10/10
 [t=0.52s] [v6.225] ARMAS225 · BIEN — la bolsa de los efectos trae SOLO el Metrónomo Tardío (el set de diez se retiró de su contenido) · piezas 1 · con el Metrónomo 1
 [t=0.52s] [v6.225] ARMAS225 · BIEN — LlevaElKit/EsDelSet reconoce SOLO al Metrónomo (las diez retiradas ya no cuentan) · el Metrónomo sí
 [t=0.52s] [v6.225] ARMAS225 · BIEN — las estelas registradas de la librería son 17 (las diez de las armas retiradas salieron del registro) · registradas 17 · resueltas 17
-[t=0.52s] [v6.225] ARMAS225 · BIEN — la Ira del grimorio conserva su cono (0,20 rad) y su runa cada 9 ticks (el borrado no la tocó) · semiángulo 0.20 · runas 1 · cada 9
-[t=0.52s] [v6.225] ARMAS225 · BIEN — EL METRÓNOMO SE VE: su proyectil existe, la caja mide 96 px y el sol renderiza a 68 px de diámetro (más que la ventana de cada cara) · caja 96 px · sol 34 px de radio · cara 70 px
+[t=0.52s] [v6.225] ARMAS225 · BIEN — la Ira del grimorio hiere con la SILUETA ENTERA del conducto (sin cono) y suelta 2 runas cada 6 ticks · semiángulo 0.00 · grosor 1.00 · runas 2 · cada 6
+[t=0.52s] [v6.225] ARMAS225 · BIEN — la Ira del ARMA igual que el grimorio: silueta entera y su rastro de runas · semiángulo 0.00 · runas 2
+[t=0.52s] [v6.225] ARMAS225 · BIEN — la Ira del JEFE conserva su cono (0,28 rad, que se esquiva en perpendicular) y estrena sus runas · semiángulo 0.28 · runas 2
+[t=0.52s] [v6.225] ARMAS225 · BIEN — EL METRÓNOMO SE VE: su proyectil existe, la caja mide 144 px y el sol renderiza a 102 px de diámetro (más que la ventana de cada cara) · caja 144 px · sol 51 px de radio · cara 105 px
 [t=0.52s] [v6.225] ARMAS225 · BIEN — el arma Metrónomo Tardío dispara SU proyectil (la esfera en su cubo) y conserva su compás · daño 26 · uso 22 · dispara la esfera
 [t=0,52s] [v6.225] ARMAS225 · BIEN — el Metrónomo conserva su nombre y su consejo en español (ninguna clave en crudo tras la cirugía) · «Metrónomo Tardío» · consejo sí
-[t=0,52s] v6.225 · ARMAS225 · RESUMEN: 9 comprobaciones · BIEN 9 · MAL 0 · resultado: VERDE
+[t=0,52s] v6.225 · ARMAS225 · RESUMEN: 11 comprobaciones · BIEN 11 · MAL 0 · resultado: VERDE

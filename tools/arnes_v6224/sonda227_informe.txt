@@ -33,11 +33,11 @@ registro de la casa: FALLOS=0 · AVISOS=0
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
 [t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
-[t=0.52s] BANCO TERRENO: fila 281 · pista determinista (121 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] BANCO TERRENO: fila 299 · pista determinista (316 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
 [t=0.53s] v6.227 · SONDA227 · BIEN — el dispositivo de software del arnés existe (FNA3D + OpenGL llvmpipe) · listo
 [t=0.53s] texturas de la casa entregadas al servidor: 967 · fallos: 0
-[t=0.53s] v6.227 · SONDA227 · BIEN — las cinco texturas de la malla se cargan en el dispositivo de software · espacio 256×256 · marco 64 · sol 256×128 · brillo 64
-[t=0.53s] v6.227 · SONDA227 · BIEN — la escena ideal de la sonda proyecta la cara 0 DENTRO del lienzo de 384×384 (Vista·Proyección con el reparto por w) · esquinas (139.1,131.6)..(248.6,169.6) px · w=215.7 · caja del cubo 129.2×131.5 · deriva 87.5
+[t=0.53s] v6.227 · SONDA227 · BIEN — las cinco texturas de la malla se cargan en el dispositivo de software · espacio 256×256 · marco 128 · sol 256×128 · brillo 64
+[t=0.53s] v6.227 · SONDA227 · BIEN — la escena ideal de la sonda proyecta la cara 0 DENTRO del lienzo de 384×384 (Vista·Proyección con el reparto por w) · esquinas (112.7,101.4)..(276.9,158.4) px · w=323.5 · caja del cubo 193.7×197.3 · deriva 87.5
 [t=0.53s] v6.227 · SONDA227 · SpriteBatch NO se crea: NullReferenceException: Object reference not set to an instance of an object. ← at Microsoft.Xna.Framework.Graphics.Effect.INTERNAL_parseEffectStruct(IntPtr effectData) in D:\a\tModLoader\tModLoader\FNA\src\Graphics\Effect\Effect.cs:line 891
 [t=0.53s] v6.227 · SONDA227 · BasicEffect NO se crea: NullReferenceException: Object reference not set to an instance of an object. ← at Microsoft.Xna.Framework.Graphics.Effect.INTERNAL_parseEffectStruct(IntPtr effectData) in D:\a\tModLoader\tModLoader\FNA\src\Graphics\Effect\Effect.cs:line 891
 [t=0.53s] v6.227 · SONDA227 · NO MEDIBLE — las tres piezas del dispositivo se crean en el servidor de pruebas (lote de sprites, BasicEffect, lienzo) · lote NO · efecto NO · lienzo sí · el dispositivo del arnés no tiene contexto OpenGL de verdad (FNA3D: «Call FNA3D_PrepareWindowAttributes first!») · ver tools/prueba_efecto_fna.sh

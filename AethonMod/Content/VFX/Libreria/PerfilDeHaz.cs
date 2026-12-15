@@ -114,6 +114,14 @@ namespace AethonMod.Content.VFX
         /// el haz del jefe vuelve a medir lo que siempre midió.</summary>
         public float SemianguloDeColision = 0f;
 
+        /// <summary>v6.229 — EL ANCHO DE LA SILUETA QUE HIERE (solo cuando no
+        /// hay cono): cuántas veces el cuerpo del conducto. 1 = el cuerpo de
+        /// plasma que se ve (la carta de la v6.229: «su rango de ataque está
+        /// dentro del haz, pero no ocupa todo el haz, solo el centro» — el
+        /// cono de 0,20 rad de la v6.224 hería solo el eje). 2,5 cubriría
+        /// hasta el resplandor; los jefes no lo usan (van con cono).</summary>
+        public float GrosorDeColision = 1f;
+
         /// <summary>Los ticks que tarda el conducto en abrirse del todo y en
         /// cerrarse (60 = la Ira, que «late» al encenderse; 10 = un latigazo
         /// seco). El golpe empieza al tercio de la apertura.</summary>

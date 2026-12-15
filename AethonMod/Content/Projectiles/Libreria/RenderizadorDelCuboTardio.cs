@@ -440,7 +440,12 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// hacia delante, se parte en Divisiones×Divisiones celdas: cada celda es
         /// un cuadrilátero de la misma ventana (espacio y luego estrellas, con
         /// sus coordenadas de paralaje) y encima va el marco de la cara entera.
-        /// El sol es el disco del proyectil girado al compás.
+        /// v6.229 — EL SOL DENTRO DEL CUBO (la carta: «el sol debe estar
+        /// dentro del cubo, detrás de las caras que están frente al jugador y
+        /// delante de las que están detrás del sol»): primero se pintan las
+        /// caras LEJANAS (las que quedan más atrás que el sol), después el
+        /// disco del sol y al final las CERCANAS — hasta la v6.228 el disco
+        /// iba al final, por encima del cubo entero.
         /// </summary>
         private static void DibujarPlano(in PosturaDelCuboTardio postura, EscenaDelCuboTardio escena,
             in TexturasDelCuboTardio texturas, Vector2 centro)
@@ -449,63 +454,83 @@ namespace AethonMod.Content.Projectiles.Libreria
             Matrix matriz = Main.GameViewMatrix.TransformationMatrix;
             float encendido = MathHelper.Clamp(postura.Brillo, 0f, 1f);
 
-            for (int i = 0; i < GeometriaDelCuboTardio.Caras; i++)
+            // LA FRONTERA DEL SOL: la misma regla que la malla (una cara está
+            // detrás del sol si su centro se aleja de la cámara más que él).
+            int lejanas = 0;
+            while (lejanas < GeometriaDelCuboTardio.Caras
+                   && escena.Caras[escena.Orden[lejanas]].Profundidad > escena.ProfundidadDelSol)
+                lejanas++;
+
+            for (int i = 0; i < lejanas; i++)
+                PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
+            DibujarDisco(in postura, in texturas, centro, matriz);
+            for (int i = lejanas; i < GeometriaDelCuboTardio.Caras; i++)
+                PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
+        }
+
+        /// <summary>Una cara de la vía 2D: sus celdas de ventana (espacio y
+        /// estrellas con paralaje) y su marco encima.</summary>
+        private static void PintarCaraPlana(SpriteBatch sb, in CaraProyectada cara, Matrix matriz,
+            in PosturaDelCuboTardio postura, in TexturasDelCuboTardio texturas, Vector2 centro, float encendido)
+        {
+            Color colorDeVentana = GeometriaDelCuboTardio.ColorDeVentana(in cara, encendido);
+            Color colorDeEstrellas = GeometriaDelCuboTardio.ColorDeEstrellas(in cara);
+            Color colorDeMarco = GeometriaDelCuboTardio.ColorDeMarco(in cara, encendido);
+
+            for (int fila = 0; fila < Divisiones; fila++)
             {
-                CaraProyectada cara = escena.Caras[escena.Orden[i]];
-                Color colorDeVentana = GeometriaDelCuboTardio.ColorDeVentana(in cara, encendido);
-                Color colorDeEstrellas = GeometriaDelCuboTardio.ColorDeEstrellas(in cara);
-                Color colorDeMarco = GeometriaDelCuboTardio.ColorDeMarco(in cara, encendido);
-
-                for (int fila = 0; fila < Divisiones; fila++)
+                for (int columna = 0; columna < Divisiones; columna++)
                 {
-                    for (int columna = 0; columna < Divisiones; columna++)
-                    {
-                        float s = (float)fila / Divisiones;
-                        float s2 = (float)(fila + 1) / Divisiones;
-                        float t = (float)columna / Divisiones;
-                        float t2 = (float)(columna + 1) / Divisiones;
-                        Vector2 v0 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s, t);
-                        Vector2 v1 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s2, t);
-                        Vector2 v3 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s, t2);
-                        Vector2 a = Vector2.Transform(v0, matriz);
-                        Vector2 b = Vector2.Transform(v1, matriz);
-                        Vector2 d = Vector2.Transform(v3, matriz);
+                    float s = (float)fila / Divisiones;
+                    float s2 = (float)(fila + 1) / Divisiones;
+                    float t = (float)columna / Divisiones;
+                    float t2 = (float)(columna + 1) / Divisiones;
+                    Vector2 v0 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s, t);
+                    Vector2 v1 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s2, t);
+                    Vector2 v3 = GeometriaDelCuboTardio.PuntoDeCelda(in cara, s, t2);
+                    Vector2 a = Vector2.Transform(v0, matriz);
+                    Vector2 b = Vector2.Transform(v1, matriz);
+                    Vector2 d = Vector2.Transform(v3, matriz);
 
-                        Vector2 ua = GeometriaDelCuboTardio.UvDeVentana(v0, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
-                        Vector2 ub = GeometriaDelCuboTardio.UvDeVentana(v1, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
-                        Vector2 ud = GeometriaDelCuboTardio.UvDeVentana(v3, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
-                        if (texturas.Espacio != null)
-                            DibujarCelda(sb, texturas.Espacio, a, b, d, ua, ub, ud, colorDeVentana);
+                    Vector2 ua = GeometriaDelCuboTardio.UvDeVentana(v0, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
+                    Vector2 ub = GeometriaDelCuboTardio.UvDeVentana(v1, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
+                    Vector2 ud = GeometriaDelCuboTardio.UvDeVentana(v3, centro, postura.Deriva, GeometriaDelCuboTardio.LadoDelEspacio);
+                    if (texturas.Espacio != null)
+                        DibujarCelda(sb, texturas.Espacio, a, b, d, ua, ub, ud, colorDeVentana);
 
-                        // El paralaje: las estrellas viajan al doble que la nebulosa.
-                        ua = GeometriaDelCuboTardio.UvDeVentana(v0, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
-                        ub = GeometriaDelCuboTardio.UvDeVentana(v1, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
-                        ud = GeometriaDelCuboTardio.UvDeVentana(v3, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
-                        if (texturas.Estrellas != null)
-                            DibujarCelda(sb, texturas.Estrellas, a, b, d, ua, ub, ud, colorDeEstrellas);
-                    }
-                }
-
-                if (texturas.Marco != null)
-                {
-                    Vector2 a = Vector2.Transform(cara.Pantalla0, matriz);
-                    Vector2 b = Vector2.Transform(cara.Pantalla1, matriz);
-                    Vector2 d = Vector2.Transform(cara.Pantalla3, matriz);
-                    DibujarCelda(sb, texturas.Marco, a, b, d, Vector2.Zero, Vector2.UnitX, Vector2.UnitY, colorDeMarco);
+                    // El paralaje: las estrellas viajan al doble que la nebulosa.
+                    ua = GeometriaDelCuboTardio.UvDeVentana(v0, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
+                    ub = GeometriaDelCuboTardio.UvDeVentana(v1, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
+                    ud = GeometriaDelCuboTardio.UvDeVentana(v3, centro, postura.Deriva * 1.8f, GeometriaDelCuboTardio.LadoDeLasEstrellas);
+                    if (texturas.Estrellas != null)
+                        DibujarCelda(sb, texturas.Estrellas, a, b, d, ua, ub, ud, colorDeEstrellas);
                 }
             }
 
-            if (texturas.Disco != null && !texturas.Disco.IsDisposed)
+            if (texturas.Marco != null)
             {
-                Vector2 sitio = Vector2.Transform(centro, matriz);
-                float escala = postura.Radio * 2f / texturas.Disco.Width;
-                sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp,
-                    DepthStencilState.None, RasterizerState.CullNone);
-                sb.Draw(texturas.Disco, sitio, null, Color.White, postura.GiroDelSol,
-                    new Vector2(texturas.Disco.Width, texturas.Disco.Height) * 0.5f,
-                    escala * (1f + postura.Brillo * 0.3f), SpriteEffects.None, 0f);
-                sb.End();
+                Vector2 a = Vector2.Transform(cara.Pantalla0, matriz);
+                Vector2 b = Vector2.Transform(cara.Pantalla1, matriz);
+                Vector2 d = Vector2.Transform(cara.Pantalla3, matriz);
+                DibujarCelda(sb, texturas.Marco, a, b, d, Vector2.Zero, Vector2.UnitX, Vector2.UnitY, colorDeMarco);
             }
+        }
+
+        /// <summary>El sol de la vía 2D: el disco del proyectil girado al
+        /// compás (v6.229 — el PNG nuevo, blanco-azul-morado).</summary>
+        private static void DibujarDisco(in PosturaDelCuboTardio postura, in TexturasDelCuboTardio texturas,
+            Vector2 centro, Matrix matriz)
+        {
+            if (texturas.Disco == null || texturas.Disco.IsDisposed) return;
+            Vector2 sitio = Vector2.Transform(centro, matriz);
+            float escala = postura.Radio * 2f / texturas.Disco.Width;
+            SpriteBatch sb = Main.spriteBatch;
+            sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp,
+                DepthStencilState.None, RasterizerState.CullNone);
+            sb.Draw(texturas.Disco, sitio, null, Color.White, postura.GiroDelSol,
+                new Vector2(texturas.Disco.Width, texturas.Disco.Height) * 0.5f,
+                escala * (1f + postura.Brillo * 0.3f), SpriteEffects.None, 0f);
+            sb.End();
         }
 
         /// <summary>

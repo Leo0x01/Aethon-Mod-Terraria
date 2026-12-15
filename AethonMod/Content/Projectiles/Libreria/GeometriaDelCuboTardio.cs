@@ -140,7 +140,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// traslación(0,0039)·giros·T(−t)·Escala(zoom), t = tamaño/2 − tamaño/2/zoom).
     /// Aquí el cubo y el sol se proyectan a esos MISMOS píxeles lógicos (una
     /// unidad de modelo = un píxel en el plano del centro: la cámara está a
-    /// 240 px y el divisor es 240) y la matriz del juego entra después, así el
+    /// 360 px y el divisor es 360) y la matriz del juego entra después, así el
     /// cubo se ve igual a cualquier zoom y en su sitio junto a los sprites.
     ///
     /// EL ESPACIO DEL MODELO: x a la derecha, y hacia abajo (como la pantalla),
@@ -151,7 +151,7 @@ namespace AethonMod.Content.Projectiles.Libreria
     ///
     /// LA CADENA (convención de vectores renglón, v·M): modelo → vista →
     /// proyección propia → pantalla lógica → matriz del juego → ventana.
-    /// La proyección propia es homogénea: x' = x·240 + cx·w (w = −z de
+    /// La proyección propia es homogénea: x' = x·360 + cx·w (w = −z de
     /// vista); así el zoom y la sacudida del juego entran ANTES de dividir y
     /// el resultado es el de un sprite en la misma posición.
     /// El z' se fija a 0,5·w (dentro del rango de recorte de Direct3D [0,1]
@@ -162,33 +162,35 @@ namespace AethonMod.Content.Projectiles.Libreria
     {
         public const int Caras = 6;
 
-        /// <summary>Lado de cada panel abierto (px de mundo): 70 — v6.225, el
-        /// rework visual de la carta («no se ve nada, ni el cubo 3d ni el sol
-        /// en el interior ni nada, solo se ve una pequeña bola de luz»): el
-        /// cubo entero ronda los 130 px, el TRIPLE del jugador (42 px), como
-        /// la imagen de referencia (la figura ocupa el 77 % del lienzo).</summary>
-        public const float LadoDeCara = 70f;
+        /// <summary>Lado de cada panel abierto (px de mundo): 105 — v6.229,
+        /// la carta pidió el cubo «al menos un 50 % más grande» (era 70 en la
+        /// v6.225): el cubo entero ronda los 200 px, CINCO veces el jugador
+        /// (42 px).</summary>
+        public const float LadoDeCara = 105f;
 
-        /// <summary>Distancia del centro a cada panel abierto: medio lado (35)
-        /// más 12 de separación — los huecos del cubo «explotado» de la
-        /// referencia se ven a este tamaño.</summary>
-        public const float DespegueAbierto = 47f;
+        /// <summary>Distancia del centro a cada panel abierto: medio lado
+        /// (52,5) más 18 de separación — los huecos del cubo «explotado» de
+        /// la referencia se ven a este tamaño.</summary>
+        public const float DespegueAbierto = 70.5f;
 
         /// <summary>Distancia del centro a cada panel al cerrar: se pegan al
         /// sol (el sol los tapa con su brillo).</summary>
-        public const float DespegueCerrado = 26f;
+        public const float DespegueCerrado = 39f;
 
         /// <summary>Los paneles encogen al cerrar.</summary>
         public const float EscalaAlCerrar = 0.60f;
 
-        /// <summary>Radio del sol (68 px de diámetro): v6.225 — el sol mide
-        /// 26 % del ANCHO del cubo en la imagen de referencia (232 px de un
-        /// cubo de 768): ENORME, blanco-amarillo en el centro, naranja en el
-        /// limbo, más grande que la ventana de cualquier panel.</summary>
-        public const float RadioDelSol = 34f;
+        /// <summary>Radio del sol (102 px de diámetro): v6.229 — el cubo
+        /// entero creció un 50 % y el sol con él (era 34): blanco al centro,
+        /// azul en el medio y MORADO en el limbo (la carta: «que sea uno
+        /// blanco, azul, morado»), más grande que la ventana de cualquier
+        /// panel.</summary>
+        public const float RadioDelSol = 51f;
 
-        /// <summary>Distancia de la cámara al centro del cubo (px).</summary>
-        public const float DistanciaDeLaCamara = 240f;
+        /// <summary>Distancia de la cámara al centro del cubo (px): creció
+        /// con el cubo (era 240) para que la perspectiva se vea igual, solo
+        /// que más grande.</summary>
+        public const float DistanciaDeLaCamara = 360f;
 
         /// <summary>Inclinación de la cámara (32°): mira desde arriba y de
         /// frente — el aspecto isométrico de la referencia.</summary>
@@ -313,15 +315,15 @@ namespace AethonMod.Content.Projectiles.Libreria
         };
 
         /// <summary>Color del sol en el centro (su normal mira a la cámara):
-        /// v6.225 — BLANCO puro (255,255,244 medido en la referencia: el
-        /// núcleo del sol ocupa casi un tercio del cubo).</summary>
-        public static readonly Color SolBlanco = new Color(255, 255, 248);
+        /// v6.229 — BLANCO puro (la carta: «que sea uno blanco, azul,
+        /// morado»).</summary>
+        public static readonly Color SolBlanco = new Color(255, 255, 255);
 
-        /// <summary>Color del sol en el anillo intermedio (amarillo claro).</summary>
-        public static readonly Color SolAmarillo = new Color(255, 236, 120);
+        /// <summary>Color del sol en el anillo intermedio (azul claro).</summary>
+        public static readonly Color SolAzul = new Color(150, 190, 255);
 
-        /// <summary>Color del sol en el limbo (naranja).</summary>
-        public static readonly Color SolNaranja = new Color(255, 150, 50);
+        /// <summary>Color del sol en el limbo (morado).</summary>
+        public static readonly Color SolMorado = new Color(165, 95, 235);
 
         private static MallaDelSol _mallaDelSol;
 
@@ -491,7 +493,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             escena.Minimo = new Vector2(minimoX, minimoY);
             escena.Maximo = new Vector2(maximoX, maximoY);
 
-            // orden de lejos a cerca (el sol se pinta después, sobre todas)
+            // orden de lejos a cerca (el sol se intercala: las caras más
+            // lejanas que él van detrás y las cercanas delante)
             int[] orden = escena.Orden;
             for (int i = 0; i < Caras; i++)
             {
@@ -597,19 +600,17 @@ namespace AethonMod.Content.Projectiles.Libreria
             => ConAlfa(Color.Lerp(cara.Tinte, Color.White, encendido), resplandor);
 
         /// <summary>El color del sol según cuánto mira su normal a la cámara:
-        /// naranja en el limbo → amarillo → blanco en el centro.</summary>
+        /// morado en el limbo → azul → blanco en el centro.</summary>
         public static Color ColorDelSol(float frente)
         {
-            // v6.225 — EL SOL BLANCO-AMARILLO DE LA REFERENCIA: la curva cúbica
-            // aplastaba el blanco (solo el punto exacto del centro llegaba):
-            // con frente^1,5 y el blanco desde 0,35 el disco es blanco puro al
-            // centro, amarillo en el medio y naranja SOLO en el limbo — como la
-            // imagen (el núcleo claro ocupa casi un tercio del cubo).
+            // v6.229 — EL SOL BLANCO-AZUL-MORADO de la carta: con frente^1,5 y
+            // el blanco desde 0,35 el disco es blanco puro al centro, azul en
+            // el medio y morado SOLO en el limbo.
             float f = MathF.Max(0f, frente);
             f = MathF.Pow(f, 1.5f);
             return f < 0.35f
-                ? Mezcla(SolNaranja, SolAmarillo, f / 0.35f)
-                : Mezcla(SolAmarillo, SolBlanco, (f - 0.35f) / 0.65f);
+                ? Mezcla(SolMorado, SolAzul, f / 0.35f)
+                : Mezcla(SolAzul, SolBlanco, (f - 0.35f) / 0.65f);
         }
 
         private static Color Mezcla(Color a, Color b, float t)
@@ -634,12 +635,18 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// <summary>
         /// LLENA el buffer de vértices y devuelve, en «orden», las órdenes de
         /// pintado — exactamente las que ejecuta el juego:
-        /// 1) las seis caras de lejos a cerca, cada una con su ventana al
-        ///    espacio, sus estrellas y su marco (mezcla alfa);
-        /// 2) si el cierre o el brillo encienden los marcos, otra pasada de
-        ///    los marcos aditiva;
-        /// 3) la esfera del sol, sobre las caras (como en la referencia);
-        /// 4) tres halos aditivos que miran a la cámara.
+        /// 1) las caras LEJANAS de lejos a cerca (las que están más atrás que
+        ///    el sol), cada una con su ventana al espacio, sus estrellas y su
+        ///    marco (mezcla alfa);
+        /// 2) si el cierre o el brillo encienden los marcos, la pasada de fuego
+        ///    aditiva de esas caras lejanas;
+        /// 3) la esfera del sol — v6.229, LA CARTA: «el sol debe estar dentro
+        ///    del cubo, detrás de las caras que están frente al jugador y
+        ///    delante de las que están detrás del sol» (hasta la v6.228 se
+        ///    pintaba al final, SOBRE todas las caras);
+        /// 4) las caras CERCANAS de lejos a cerca, con su fuego si toca;
+        /// 5) tres halos aditivos que miran a la cámara, AL FINAL: el
+        ///    resplandor arde por encima de todo (el cierre «quema» las caras).
         /// Devuelve cuántas órdenes escribió.
         /// </summary>
         public static int Ordenar(in PosturaDelCuboTardio p, EscenaDelCuboTardio escena, Vector2 centro,
@@ -655,6 +662,18 @@ namespace AethonMod.Content.Projectiles.Libreria
                 EscribirCapaDeCara(in cara, centro, deriva, LadoDelEspacio, ColorDeVentana(in cara, encendido), false, vertices, desde);
                 EscribirCapaDeCara(in cara, centro, deriva * 1.8f, LadoDeLasEstrellas, ColorDeEstrellas(in cara), false, vertices, desde + 6);
                 EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeMarco(in cara, encendido), true, vertices, desde + 12);
+            }
+
+            // LA FRONTERA DEL SOL: las caras más lejanas que el centro del
+            // cubo van DETRÁS del sol; las demás, DELANTE (una cara está
+            // detrás si su centro se aleja de la cámara más que el sol).
+            int lejanas = 0;
+            while (lejanas < Caras && escena.Caras[escena.Orden[lejanas]].Profundidad > escena.ProfundidadDelSol)
+                lejanas++;
+
+            for (int k = 0; k < lejanas; k++)
+            {
+                int desde = k * VerticesPorCara;
                 orden[ordenes++] = new OrdenDePintado(TexturaEspacio, false, desde, 6);
                 orden[ordenes++] = new OrdenDePintado(TexturaEstrellas, false, desde + 6, 6);
                 orden[ordenes++] = new OrdenDePintado(TexturaMarco, false, desde + 12, 6);
@@ -663,7 +682,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             float resplandor = EncendidoDeMarco(in p);
             if (resplandor > 0.01f)
             {
-                for (int k = 0; k < Caras; k++)
+                for (int k = 0; k < lejanas; k++)
                 {
                     int desde = k * VerticesPorCara + 12;
                     CaraProyectada cara = escena.Caras[escena.Orden[k]];
@@ -674,6 +693,25 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             int delSol = EscribirSol(in p, escena.Ojo, MallaDelSol, vertices, DesdeDelSol);
             orden[ordenes++] = new OrdenDePintado(TexturaSol, false, DesdeDelSol, delSol, true);
+
+            for (int k = lejanas; k < Caras; k++)
+            {
+                int desde = k * VerticesPorCara;
+                orden[ordenes++] = new OrdenDePintado(TexturaEspacio, false, desde, 6);
+                orden[ordenes++] = new OrdenDePintado(TexturaEstrellas, false, desde + 6, 6);
+                orden[ordenes++] = new OrdenDePintado(TexturaMarco, false, desde + 12, 6);
+            }
+
+            if (resplandor > 0.01f)
+            {
+                for (int k = lejanas; k < Caras; k++)
+                {
+                    int desde = k * VerticesPorCara + 12;
+                    CaraProyectada cara = escena.Caras[escena.Orden[k]];
+                    EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeFuego(in cara, encendido, resplandor), true, vertices, desde);
+                    orden[ordenes++] = new OrdenDePintado(TexturaMarco, true, desde, 6);
+                }
+            }
 
             int desdeHalo = DesdeDelSol + delSol;
             EscribirHalos(in p, escena, vertices, desdeHalo);
@@ -699,14 +737,14 @@ namespace AethonMod.Content.Projectiles.Libreria
             return malla.Normales.Length;
         }
 
-        /// <summary>Tres halos aditivos: uno lejano naranja, uno medio
-        /// amarillo y uno corto blanco (el núcleo ardiente).</summary>
+        /// <summary>Tres halos aditivos: uno lejano morado, uno medio azul y
+        /// uno corto blanco (el núcleo ardiente).</summary>
         public static void EscribirHalos(in PosturaDelCuboTardio p, EscenaDelCuboTardio escena,
             VertexPositionColorTexture[] destino, int desde)
         {
             float radio = p.Radio * ResplandorDelSol(in p);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 4.6f, ConAlfa(SolNaranja, 0.18f), destino, desde);
-            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 2.3f, ConAlfa(SolAmarillo, 0.55f), destino, desde + 6);
+            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 4.6f, ConAlfa(SolMorado, 0.18f), destino, desde);
+            EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 2.3f, ConAlfa(SolAzul, 0.55f), destino, desde + 6);
             EscribirCartel(Vector3.Zero, escena.Derecha, escena.Arriba, radio * 1.15f, ConAlfa(SolBlanco, 0.8f), destino, desde + 12);
         }
 
