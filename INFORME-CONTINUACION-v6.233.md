@@ -66,3 +66,30 @@ Excepciones ajenas a la sonda: 0 en todos los bancos verdes.
 **Regla para la próxima sesión:** después de cada tramo, `bash /home/z/my-project/scripts/copia_seguridad_v6233.sh <etiqueta>` (guarda las fuentes fuera del clon, en `/home/z/my-project/.work/copia_v6233/`), y publicar en cuanto el arnés esté en verde.
 
 **Pendiente de esta versión:** el informe del punto 10 (qué hace divertidos a los mods populares e ideas para Aethon) no se terminó; las notas de las fuentes abiertas quedaron en `/home/z/my-project/download/notas_mods_populares_v6233.md` para escribirlo.
+
+## EL SEGUNDO TURNO — 16 de diciembre de 2026, tarde
+
+El sandbox se recicló otra vez entre turnos y el clon volvió a perderse, pero esta vez no se perdió nada: el código de la v6.233 ya estaba en GitHub (rama `wip/v6.233`, `main` y la etiqueta en el commit `2dc97731`). El clon se rehízo desde GitHub y el entorno de compilación se restauró con `tools/restaura_entorno_v6227.sh` y `tools/restaura_arnes_v6227.sh`.
+
+**La Release ya está publicada:** https://github.com/Leo0x01/Aethon-Mod-Terrario/releases/tag/v6.233 — la publicación de la mañana había quedado en BORRADOR (por eso la orden de esa sesión no la confirmó); se publicó con `scripts/termina_release_v6233.sh`, con el `.tmod` de 40.264.352 B (md5 `aead71599e1c206cafb551179185f03e`, la compilación verificada) y las notas de la versión.
+
+**El arnés sobre esa misma compilación, ahora completo:** ocho bancos en VERDE y sin excepciones ajenas a la sonda —
+
+| Banco | Resultado |
+| --- | --- |
+| `figuras233` | 44 · 44 · 0 · VERDE |
+| `cubosolar224` | 60 · 60 · 0 · VERDE |
+| `estelas` | 98 · 98 · 0 · VERDE (expectativas corregidas: el registro tiene 17 clases desde que la v6.225 retiró las diez armas de estela, no las 27 de la v6.220) |
+| `dodecaedro230` | 23 · 23 · 0 · VERDE |
+| `icosaedro231` | 20 · 20 · 0 · VERDE |
+| `armas225` | 11 · 11 · 0 · VERDE (expectativas corregidas: 17 estelas registradas y resueltas; el consejo nuevo de la carta) |
+| `runas222` | 7 · 7 · 0 · VERDE |
+| `estelar224` | 12 · 12 · 0 · VERDE |
+
+Las correcciones de expectativas viven en `scripts/arnes_v6233_viejos.py` y ya están en el repositorio (`tools/arnes_v6224/V6220b.cs` y `V6225.cs`): el icono del Cubo Solar medido como lo que es desde la v6.232 (un cubo de tres caras de colores), la bolsa con TRES armas (el arma de la Ira murió en la v6.232), el rastro como sistema de estelas, el texto de la carta, y el número de versión.
+
+**Los modos auxiliares del arnés** (`vidadios`, `vacio`, `densidad`, `dibujo`, `red`, `recuerdo222`, `guardado`, `mbanco`, `banco`) terminan en rojo sin resumen cuando se lanzan sin su montaje propio (jefe o ataques forzados); nunca formaron parte del conjunto verde de la casa y quedan sin verificar en esta versión. Sus registros están en `/home/z/my-project/.work/arnes_v6233_<modo>.log`.
+
+**El punto 10 está entregado:** el informe «Los mods populares de Terraria — qué los hace divertidos y qué puede aprender Aethon» (`Informe-Mods-Populares-y-Aethon-v6233.docx`, con su copia en PDF) está en `download/` y también en el repositorio. Analiza Calamity, Thorium, Fargo's Souls y Terraria Overhaul con siete fuentes abiertas y citadas, y propone siete ideas por prioridad; la verificación del documento (14 páginas, capítulos 1 a 9 completos, cuatro tablas, sin páginas en blanco ni restos de plantilla) está en `scripts/revisa_pdf_informe_v6233.py`.
+
+**Regla de la casa, reforzada por el usuario:** cada pieza que termina se publica en GitHub en ese momento (`GITHUB_TOKEN="$(cat /home/z/my-project/.github_token)" bash tools/publica_github.sh <vers> notas_<vers>.md`, o empuje directo para los cambios de documentos); el token vive solo en `/home/z/my-project/.github_token` y no se imprime nunca.
