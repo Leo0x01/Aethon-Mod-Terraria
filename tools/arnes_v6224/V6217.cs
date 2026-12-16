@@ -808,6 +808,18 @@ namespace AethonArnes
                     if (_vacioDirecta[i] || _vacioMarcado[i] > 0 || _vacioRed[i]) FalloSonda(S217, "el aura del vacío afectó a " + nombres[i]);
                 }
                 Registrar("v6.217 · VACÍO · el testigo: ticks ardiendo=" + _vacioTestigoArde + " · con lifeRegen negativo=" + _vacioTestigoRegen + " · vida mínima=" + (_vacioTestigoVidaMin == int.MaxValue ? -1 : _vacioTestigoVidaMin) + " · el ancla del aura viva " + _vacioAnclaTicks + " t de " + _vacioTicks + " · recorridos de su IA=" + _vacioRecorridos + " · errores=" + _vacioError + " " + _vacioErrorTexto);
+                // v6.233 — la convención del guion: el RESUMEN con el veredicto.
+                // Cuatro figuras (inmune, AddBuff rechazado, sin marca del aura y
+                // la quemadura forzada se borró) más el testigo (tiene que arder).
+                int bien217 = 0, mal217 = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    bool ok = _vacioInmune[i] && !_vacioDirecta[i] && _vacioMarcado[i] == 0 && !_vacioRed[i];
+                    if (ok) bien217++; else mal217++;
+                }
+                if (_vacioTestigoArde > 0) bien217++; else mal217++;
+                Registrar("v6.217 · VACIO · RESUMEN: " + (bien217 + mal217) + " comprobaciones · BIEN " + bien217
+                    + " · MAL " + mal217 + " · resultado: " + (mal217 == 0 ? "VERDE" : "ROJO"));
                 if (_vacioTestigoArde < 30 || _vacioTestigoRegen < 30) FalloSonda(S217, "el testigo no ardió: el banco no ejerció el aura (" + _vacioErrorTexto + ")");
                 if (_vacioRecorridos == 0) FalloSonda(S217, "el ancla del aura no llegó a vivir");
             }

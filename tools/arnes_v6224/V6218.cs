@@ -30,10 +30,12 @@ namespace AethonArnes
     {
         private const string S218 = "SONDA de la v6.218";
         private static bool _g218Cerrado, _r218Cerrado;
+        private static int _v218Bien, _v218Mal;
         private static int _cabecera218 = -1, _cola218;
 
         private static void Comprobar218(string banco, string que, bool bien, string detalle)
         {
+            if (bien) _v218Bien++; else _v218Mal++;
             Registrar("v6.218 · " + banco + " · " + (bien ? "BIEN" : "MAL") + " — " + que
                 + (string.IsNullOrEmpty(detalle) ? "" : " · " + detalle));
             if (!bien) FalloSonda(S218, que + (string.IsNullOrEmpty(detalle) ? "" : " (" + detalle + ")"));
@@ -41,6 +43,9 @@ namespace AethonArnes
 
         private static void Cerrar218(string banco)
         {
+            // v6.233 — la convención del guion: el RESUMEN con el veredicto
+            Registrar("v6.218 · " + banco + " · RESUMEN: " + (_v218Bien + _v218Mal) + " comprobaciones · BIEN " + _v218Bien
+                + " · MAL " + _v218Mal + " · resultado: " + (_v218Mal == 0 ? "VERDE" : "ROJO"));
             try { Informe(null); }
             catch (Exception ex)
             {

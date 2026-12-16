@@ -133,19 +133,24 @@ namespace AethonArnes
             bool hacesVida = TipoDeLaCasa221("HacesVida") != null;
             C222r("HacesVida sigue en el mod (el Tajo del Vacío la usa)", hacesVida, "");
 
-            // LAS CONDUCTAS están registradas y su número es > 12 (después
-            // de las armas de la librería).
+            // v6.233 — LAS CONDUCTAS están registradas AL FINAL del catálogo:
+            // detrás de las de arriba, que desde la v6.232 son las dos Iras
+            // (la del grimorio y la del jefe); el «> 12» de la v6.222 era el
+            // tamaño del catálogo de entonces, que las cartas posteriores
+            // vaciaron (v6.224: las quince armas; v6.232: el arma de la Ira).
             string[] conductasNuevas = { "ConductaIraConcentradaDelRecuerdo", "ConductaIraDelSueno",
                 "ConductaIraDeLaRueda", "ConductaIraDeLaRejilla", "ConductaIraDelFaro" };
+            Type tipoJefe = TipoDeLaCasa221("ConductaIraDelJefe");
+            int topeViejo = tipoJefe == null ? 1 : global::AethonMod.Content.VFX.Efectos.Conducto.NumeroDe(tipoJefe);
             int mal = 0; string nums = "";
             foreach (string nombre in conductasNuevas)
             {
                 Type tipo = TipoDeLaCasa221(nombre);
                 int numero = tipo == null ? -1 : global::AethonMod.Content.VFX.Efectos.Conducto.NumeroDe(tipo);
-                if (numero < 13) mal++;
+                if (numero <= topeViejo) mal++;
                 nums += nombre + "=" + numero + " ";
             }
-            C222r("las cinco conductas del Recuerdo están registradas AL FINAL del catálogo (número > 12: el orden de arriba no se toca)",
+            C222r("las cinco conductas del Recuerdo están registradas AL FINAL del catálogo (detrás de las dos Iras que quedan desde la v6.232: el orden de arriba no se toca)",
                 mal == 0, nums.TrimEnd());
 
             // EL VEREDICTO ESTÁ CABLEADO: el estado 23 debe estar en el

@@ -31,9 +31,11 @@ namespace AethonArnes
     {
         private const string S219 = "SONDA de la v6.219";
         private static bool _v219Cerrado;
+        private static int _v219Bien, _v219Mal;
 
         private static void Comprobar219(string que, bool bien, string detalle)
         {
+            if (bien) _v219Bien++; else _v219Mal++;
             Registrar("v6.219 · VIDADIOS · " + (bien ? "BIEN" : "MAL") + " — " + que
                 + (string.IsNullOrEmpty(detalle) ? "" : " · " + detalle));
             if (!bien) FalloSonda(S219, que + (string.IsNullOrEmpty(detalle) ? "" : " (" + detalle + ")"));
@@ -47,6 +49,9 @@ namespace AethonArnes
             // esperaba 10 minutos y mataba al servidor. Las tres mediciones sí eran
             // buenas; solo faltaba cerrar.
             _v219Cerrado = true;
+            // v6.233 — la convención del guion: el RESUMEN con el veredicto
+            Registrar("v6.219 · VIDADIOS · RESUMEN: " + (_v219Bien + _v219Mal) + " comprobaciones · BIEN " + _v219Bien
+                + " · MAL " + _v219Mal + " · resultado: " + (_v219Mal == 0 ? "VERDE" : "ROJO"));
             try { Informe(null); }
             catch (Exception ex)
             {

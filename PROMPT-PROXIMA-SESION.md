@@ -8,6 +8,6 @@ Trabaja en el repositorio `Aethon-Mod-Terraria`, rama `wip/v6.233`, con la misma
 
 1. Ver en el juego lo que el arnés no puede ver: los anillos a media profundidad, las estelas en cinco capas, el brillo por cara y el estallido del trío, y el lazo de `RayoConcentradoLoop.ogg` al disparar la Ira.
 2. Las siete ideas del informe del punto 10, por su orden: el modo del jefe que cambia el patrón con el despertar, las resonancias del trío, el panel del muñeco, la lectura del golpe, la telegrafía, el libro que habla menos y mejor, y la compatibilidad (ModCall + opciones de intensidad).
-3. Si se quiere, los modos auxiliares del arnés (`vidadios`, `vacio`, `densidad`, `dibujo`, `red`, `recuerdo222`, `guardado`, `mbanco`, `banco`) con su montaje propio (jefe o ataques forzados); sus registros de este turno están en `.work/arnes_v6233_<modo>.log`.
+3. Si se quiere, los cuatro modos con veredicto humano (`banco`, `mbanco`, `dibujo`, `densidad`): convertirlos a la convención RESUMEN o correrlos con su montaje propio (densidad necesita jefe y más segundos). El resto ya está en verde con su RESUMEN.
 
-Lo que YA está hecho y no hay que repetir: los nueve puntos de código de la carta, la Release v6.233 publicada con su `.tmod`, los ocho bancos en verde y el informe del punto 10.
+Lo que YA está hecho y no hay que repetir: los nueve puntos de código de la carta, la Release v6.233 publicada con su `.tmod`, los DOCE bancos en verde (incluidos los auxiliares `guardado`, `vidadios`, `red`, `vacio` y `recuerdo222`) y el informe del punto 10.

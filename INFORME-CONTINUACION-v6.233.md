@@ -93,3 +93,27 @@ Las correcciones de expectativas viven en `scripts/arnes_v6233_viejos.py` y ya e
 **El punto 10 está entregado:** el informe «Los mods populares de Terraria — qué los hace divertidos y qué puede aprender Aethon» (`Informe-Mods-Populares-y-Aethon-v6233.docx`, con su copia en PDF) está en `download/` y también en el repositorio. Analiza Calamity, Thorium, Fargo's Souls y Terraria Overhaul con siete fuentes abiertas y citadas, y propone siete ideas por prioridad; la verificación del documento (14 páginas, capítulos 1 a 9 completos, cuatro tablas, sin páginas en blanco ni restos de plantilla) está en `scripts/revisa_pdf_informe_v6233.py`.
 
 **Regla de la casa, reforzada por el usuario:** cada pieza que termina se publica en GitHub en ese momento (`GITHUB_TOKEN="$(cat /home/z/my-project/.github_token)" bash tools/publica_github.sh <vers> notas_<vers>.md`, o empuje directo para los cambios de documentos); el token vive solo en `/home/z/my-project/.github_token` y no se imprime nunca.
+
+## EL TERCER TURNO — los modos auxiliares del arnés
+
+Los nueve modos auxiliares que quedaban sin verificar ya tienen su sitio. El diagnóstico: los bancos de la vieja escuela (v6.217–219) funcionaban —sus comprobaciones estaban BIEN— pero escribían su veredicto para lectura humana, y el guion de la v6.227 exige la línea «RESUMEN: N comprobaciones · BIEN X · MAL Y · resultado: VERDE», así que los marcaba en rojo aunque todo estuviera bien. El parche `scripts/arnes_v6233_convencion.py` les enseña la convención (contadores en `Comprobar218/219` y el RESUMEN en su cierre) sin tocar el mod, y a `recuerdo222` le corrige una expectativa desfasada.
+
+**Ahora en VERDE, con su RESUMEN:**
+
+| Banco | Resultado | Qué comprueba |
+| --- | --- | --- |
+| `guardado` | 17 · 17 · 0 · VERDE | lo guardado vuelve íntegro (v6.218) |
+| `red` | 11 · 11 · 0 · VERDE | lo escrito por el cable es lo leído (v6.218) |
+| `vidadios` | 3 · 3 · 0 · VERDE | el incremento del grimorio en la vida del dios (v6.219) |
+| `vacio` | 5 · 5 · 0 · VERDE | las figuras ajenas no arden en el campo del vacío y el testigo sí (v6.217) |
+| `recuerdo222` | 23 · 23 · 0 · VERDE | las seis conductas del Recuerdo (v6.222) |
+
+**El fallo de verdad que encontró `recuerdo222` (y su corrección):** su expectativa decía que las cinco conductas del Recuerdo deben tener «número > 12» en el catálogo de conductas. Eso era cierto en la v6.222, cuando el catálogo tenía más de doce entradas; pero las cartas posteriores lo vaciaron (la v6.224 retiró las quince armas «borralas todas» y la v6.232 el arma de la Ira) y hoy el catálogo son siete entradas: las dos Iras que quedan (la del grimorio y la del jefe, números 0 y 1) y las cinco del Recuerdo (números 2–6). La regla de la carta de fondo —ir al final, detrás de las de arriba— se sigue cumpliendo; el número absoluto era un artefacto del tamaño de entonces. La comprobación ahora mide lo que la regla dice de verdad: que las cinco del Recuerdo tienen número mayor que la Ira del jefe.
+
+**Los que quedan con veredicto humano (sin convención, documentados):**
+- `banco` — la montura estelar con sus 19 fases de controles (v6.217): sus mediciones están en el informe, pero sus veredictos son por lectura; convertirlo exigiría contar sus 19 fases.
+- `mbanco` — la montura en el hueco de red multijugador (v6.217): igual que el anterior.
+- `dibujo` — la sonda de dibujo de la montura (v6.214): en un servidor sin GPU la mayoría de sus comprobaciones son NO MEDIBLES por diseño.
+- `densidad` — el cono del jefe (v6.221): necesita su montaje propio (jefe activo y rondas de medición con más segundos); con 60 s y sin ataque forzado se queda a medias.
+
+Con esto, los bancos en VERDE del arnés de la casa sobre la compilación v6.233 son doce: `figuras233` 44, `cubosolar224` 60, `estelas` 98, `dodecaedro230` 23, `icosaedro231` 20, `armas225` 11, `runas222` 7, `estelar224` 12, `guardado` 17, `vidadios` 3, `red` 11 y `vacio` 5 — todos sin excepciones ajenas a la sonda. Los registros están en `/home/z/my-project/.work/arnes_v6233_<modo>_hoy.log` y los informes en `/home/z/my-project/arnes/salida/`.
