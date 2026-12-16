@@ -9,7 +9,7 @@ using Terraria.ModLoader.IO;
 using Terraria.UI;
 using Corrupto = global::AethonMod.Content.Globals.CorruptoGlobalItem;
 using Submundo = global::AethonMod.Content.Systems.SubmundoGrimorio;
-using TrioArma = global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno;
+using TrioArma = global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio;
 
 namespace AethonMod.Content.UI
 {
@@ -768,6 +768,14 @@ namespace AethonMod.Content.UI
         /// ocupada, la vieja vuelve al inventario (jamás se pierde).</summary>
         private static void MeterEnLaRanura(Player yo, TrioArma trio, int ranura, Item arma, bool delCursor)
         {
+            // v6.232 — LAS PUERTAS DEL DESPERTAR: la ranura que aún no abrió no recibe nada.
+            if (ranura < 0 || ranura >= TrioArma.RanurasDesbloqueadas(yo))
+            {
+                Decir("TrioBloqueada", ChatApagado, ranura + 1,
+                    TrioArma.DespertarDeLaRanura[Math.Max(0, Math.Min(2, ranura))]);
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
+                return;
+            }
             Item vieja = (trio.Ranuras != null && ranura >= 0 && ranura < trio.Ranuras.Length)
                 ? trio.Ranuras[ranura] : null;
             bool habiaVieja = vieja != null && !vieja.IsAir;

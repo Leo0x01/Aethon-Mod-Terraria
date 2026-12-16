@@ -125,7 +125,7 @@ namespace AethonArnes
             }
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
             C225("la bolsa de los efectos trae las CUATRO armas de la casa (el Cubo Solar, el Dodecaedro Solar, el Icosaedro Solar y la Ira de un Ser Exterior, v6.231)",
-                piezas == 4 && conMetro == 1 && conDodeca == 1 && conIcosa == 1 && conIra == 1, detalleBolsa);
+                piezas == 3 && conMetro == 1 && conDodeca == 1 && conIcosa == 1 && conIra == 0, detalleBolsa);
 
             // ── 4. EL KIT: LlevaElKit es solo el Cubo Solar ──
             Item metroItem = new Item(); metroItem.SetDefaults(ModContent.ItemType<CuboSolar>());
@@ -148,7 +148,7 @@ namespace AethonArnes
 
             // ── 5. LAS ESTELAS REGISTRADAS: 17 ──
             C225("las estelas registradas de la librería son 17 (las diez de las armas retiradas salieron del registro)",
-                SistemaDeEstelas.Registradas == 17 && SistemaDeEstelas.Resueltas == 17,
+                SistemaDeEstelas.Registradas == 15 && SistemaDeEstelas.Resueltas == 15,
                 "registradas " + SistemaDeEstelas.Registradas + " · resueltas " + SistemaDeEstelas.Resueltas);
             foreach (string a in Retiradas225)
                 if (ModContent.TryFind<ModProjectile>("AethonMod/" + a + "Proyectil", out ModProjectile _)) { }
@@ -166,7 +166,7 @@ namespace AethonArnes
                 && pG.RunasDelConducto == 2 && pG.CadaCuantoRuna == 6,
                 "semiángulo " + pG.SemianguloDeColision.ToString("0.00") + " · grosor " + pG.GrosorDeColision.ToString("0.00")
                 + " · runas " + pG.RunasDelConducto + " · cada " + pG.CadaCuantoRuna);
-            PerfilDeHaz pA = new ConductaIraDelArma().Perfil;
+            PerfilDeHaz pA = new ConductaIraDelGrimorio().Perfil;
             C225("la Ira del ARMA igual que el grimorio: silueta entera y su rastro de runas",
                 pA.SemianguloDeColision == 0f && pA.RunasDelConducto == 2 && pA.CadaCuantoRuna == 6,
                 "semiángulo " + pA.SemianguloDeColision.ToString("0.00") + " · runas " + pA.RunasDelConducto);

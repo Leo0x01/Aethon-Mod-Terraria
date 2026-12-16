@@ -211,15 +211,6 @@ namespace AethonMod.Content.VFX
             // v6.224 — LA FLOR DEL RECUERDO CON LA LIBRERÍA (la letra:
             // «con el arma la flor del recuerdo quiero que uses la
             // librería de estelas para mejorarla»). Sus dos proyectiles
-            // entran en el registro: la FLOR que florece (la corola entera
-            // deja el rastro degradado rosa→blanco del recuerdo mientras
-            // cae al punto donde abrirá) y el PÉTALO CORTANTE (la hoja
-            // giratoria, una estela de brillo delgada en el rosa de la
-            // flor). Las recetas viajan por NOMBRE de clase, como siempre.
-            Registrar("FlorQueFloreceProyectil", who => Efectos.Recetas.EstelaDegradada(
-                new Color(255, 182, 220), new Color(255, 250, 245), 22f));
-            Registrar("PetaloCortanteProyectil", who => Efectos.Recetas.EstelaDeBrilloDelgada(
-                new Color(255, 196, 228), 9f));
         }
 
         public override void PostSetupContent()

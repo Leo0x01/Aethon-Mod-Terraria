@@ -178,6 +178,14 @@ namespace AethonMod.Content.VFX
         /// común: la runa se LEE, no llena el haz).</summary>
         public int CadaCuantoRuna = 9;
 
+        /// <summary>v6.232 — EL POLVO DE LA IRA (la carta: «a el ataque ira de
+        /// un ser exterior del grimorio y los jefes dale tambien el polvo
+        /// PolvoBrasaDeHaz.png y PolvoEstrellaVacio.png, y ambos polvos
+        /// pequeños»): mientras el conducto dispara suelta, cada 3 ticks, una
+        /// brasa pequeña y una estrellita del vacío (más pequeñas que el
+        /// polvo común). Lo usa la Ira de los jefes.</summary>
+        public bool PolvoDeLaIra = false;
+
         /// <summary>La bruma que nace en el círculo y cae a la boca.</summary>
         public bool BrumaDeBoca = false;
 

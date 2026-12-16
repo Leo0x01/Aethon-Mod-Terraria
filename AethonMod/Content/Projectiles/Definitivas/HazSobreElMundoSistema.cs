@@ -74,6 +74,10 @@ namespace AethonMod.Content.Projectiles.Definitivas
         private static readonly List<HazDeLaLibreria> _haces = new List<HazDeLaLibreria>(4);
         private static readonly List<CeremoniaDeLaIraDelSerExteriorProyectil> _rituales =
             new List<CeremoniaDeLaIraDelSerExteriorProyectil>(2);
+        /// <summary>v6.232 — los haces de la Ira del grimorio (el proyectil
+        /// propio restaurado de la v6.188: no son de la librería).</summary>
+        private static readonly List<HazDeLaIraDeUnSerExteriorProyectil> _iras =
+            new List<HazDeLaIraDeUnSerExteriorProyectil>(2);
 
         public override void OnModLoad()
         {
@@ -104,11 +108,14 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // === EL ESCANEO (cero-GC: los pozos se reusan) ===
             _rituales.Clear();
             _haces.Clear();
+            _iras.Clear();
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
                 if (p == null || !p.active) continue;
-                if (p.ModProjectile is HazDeLaLibreria haz)
+                if (p.ModProjectile is HazDeLaIraDeUnSerExteriorProyectil ira)
+                    _iras.Add(ira);
+                else if (p.ModProjectile is HazDeLaLibreria haz)
                     _haces.Add(haz);
                 else if (p.type == _tipoCeremonia &&
                     p.ModProjectile is CeremoniaDeLaIraDelSerExteriorProyectil ritual)
@@ -117,7 +124,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // El frame SIN ataque no toca el spriteBatch NI UNA vez (la
             // lección v6.90: la capa de la vanilla ya dejó su lote abierto
             // — se devuelve tal cual y su End() lo cierra limpio).
-            if (_haces.Count == 0 && _rituales.Count == 0) return true;
+            if (_haces.Count == 0 && _rituales.Count == 0 && _iras.Count == 0) return true;
 
             // === EL BAILE DEL LOTE ===
             try
@@ -148,6 +155,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     for (int i = 0; i < _haces.Count; i++)
                     {
                         try { _haces[i].DibujarElConjuro(); }
+                        catch { VFXCore.CerrarLoteSiAbierto(); }
+                    }
+                    for (int i = 0; i < _iras.Count; i++)
+                    {
+                        try { _iras[i].DibujarAtaque(); }
                         catch { VFXCore.CerrarLoteSiAbierto(); }
                     }
                 }

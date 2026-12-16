@@ -25,8 +25,8 @@ namespace AethonMod.Content.Projectiles.Libreria
     /// conjunto BRILLA y ESTALLA en área sobre ella.
     ///
     /// FASES (ai[0]): 0 LA DERIVA (145 t; hasta 3 golpes, uno cada 22 t) ·
-    /// 1 EL CIERRE (30 t) · 2 EL BRILLO (18 t) · 3 EL ESTALLIDO (onda de 14 t
-    /// y daño en área de 240 px). ai[1] es el reloj de la fase, ai[2] el
+    /// 1 EL CIERRE (30 t) · 2 EL BRILLO (18 t) · 3 EL ESTALLIDO (la bruma de
+    /// 54 t con su onda de 14 t y daño en área de 240 px). ai[1] es el reloj de la fase, ai[2] el
     /// avance del cierre y la edad total va en un campo propio. La vía del
     /// daño es el golpe manual de la casa (SP y servidor); el conducto
     /// vanilla queda apagado (CanHitNPC false).
@@ -125,11 +125,14 @@ namespace AethonMod.Content.Projectiles.Libreria
             float reloj = ++Projectile.ai[1];
             _edad += 1f;                       // LA EDAD: total de ticks, para el paralaje
 
-            if (Projectile.ai[0] == 3f)              // FASE 3 — LA ONDA DEL ESTALLIDO: se apaga y muere
+            if (Projectile.ai[0] == 3f)              // FASE 3 — EL ESTALLIDO: la bruma se abre, chisporrotea y se disuelve
             {
                 Projectile.velocity *= 0.8f;
-                Iluminar(1.6f * (1f - reloj / 15f));
-                if (reloj >= LaOnda) Projectile.Kill();
+                Iluminar(1.6f * (1f - reloj / EstallidoDeLaFigura.VidaDeLaBruma));
+                if (!Main.dedServ && reloj < EstallidoDeLaFigura.VidaDeLaBruma * 0.6f && reloj % 4f == 0f)
+                    EstallidoDeLaFigura.SoltarChispa(Projectile.Center, RadioDelEstallido,
+                        EstallidoDeLaFigura.Apertura(reloj), BrasasDelSol);
+                if (reloj >= EstallidoDeLaFigura.VidaDeLaBruma) Projectile.Kill();
                 return;
             }
 
@@ -245,27 +248,18 @@ namespace AethonMod.Content.Projectiles.Libreria
         }
 
         /// <summary>
-        /// EL ESTALLIDO: golpe de cine, el trueno del icosaedro, 26 ráfagas
-        /// de brasas, tres anillos de onda y daño en área (el 30 % del daño,
-        /// por tres) a todo enemigo en 240 px. Después pasa a la fase 3: ya
-        /// no hace daño ni se mueve, y solo queda la onda mientras se apaga.
+        /// EL ESTALLIDO: golpe de cine, el trueno del icosaedro, la ráfaga
+        /// de los dos polvos pequeños y daño en área (el 30 % del daño, por
+        /// tres) a todo enemigo en 240 px. Después pasa a la fase 3: ya no
+        /// hace daño ni se mueve, y solo queda la bruma mientras se disuelve.
         /// </summary>
         private void Estallar()
         {
             LibreriaDeImpactos.GolpeDeCine(Projectile.Center, 1f, ticksCongelar: 4);
             Terraria.Audio.SoundEngine.PlaySound(SonidoDe("IcosaedroSolar_Estalla", -0.15f), Projectile.Center);
-            if (!Main.dedServ)
-            {
-                for (int i = 0; i < 26; i++)
-                {
-                    Vector2 rumbo = Main.rand.NextVector2Circular(3.2f, 3.2f);
-                    Brasas(1, 1.8f, rumbo);
-                }
-                // los anillos de onda de la casa abren el estallido
-                for (int a = 0; a < 3; a++)
-                    PolvoDeLaLibreria.Soltar<PolvoAnilloDeOnda>(Projectile.Center, Vector2.Zero,
-                        BrasasDelSol[a % BrasasDelSol.Length], 0.5f + a * 0.45f);
-            }
+            // v6.232 — EL POLVO DEL ESTALLIDO son los dos pequeños de la carta
+            // (la brasa y la estrellita del vacío): la ráfaga vive en la librería.
+            EstallidoDeLaFigura.SoltarPolvo(Projectile.Center, BrasasDelSol);
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 int dano = Math.Max(1, (int)(Projectile.damage * PorCientoDeDano * 3f));
@@ -281,7 +275,7 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.ai[1] = 0f;
             Projectile.velocity = Vector2.Zero;
             Projectile.damage = 0;
-            Projectile.timeLeft = 15;
+            Projectile.timeLeft = EstallidoDeLaFigura.VidaDeLaBruma + 1;
         }
 
         /// <summary>
@@ -369,24 +363,14 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
         }
 
-        /// <summary>LA ONDA DEL ESTALLIDO: dos aros y un resplandor que se abren y se apagan.</summary>
+        /// <summary>EL ESTALLIDO (v6.232): bruma de verdad como la de la
+        /// gigante roja (EstallidoDeLaFigura: nube madre, círculo exterior,
+        /// círculo interior morado, aliento, fogonazo y onda de choque) — sin
+        /// anillos ni resplandores de textura.</summary>
         private void DibujarOnda(Vector2 pantalla)
         {
             if (Projectile.ai[0] != 3f) return;
-            float t = MathHelper.Clamp(Projectile.ai[1] / LaOnda, 0f, 1f);
-            float avance = 1f - (1f - t) * (1f - t);           // sale rápido, frena al final
-            float radio = MathHelper.Lerp(24f, RadioDelEstallido, avance);
-            float resto = 1f - t;
-            VFXCore.AbrirAdditive();
-            VFXCore.RingQuad(pantalla, radio, 0f, VFXCore.TintAlfa(GeometriaDelIcosaedro.SolBlanco, resto * 0.9f));
-            VFXCore.RingQuad(pantalla, radio * 0.8f, 0.35f, VFXCore.TintAlfa(Tinte, resto * 0.6f));
-            Texture2D brillo = VFXCore.SoftGlow;
-            if (brillo != null && !brillo.IsDisposed)
-            {
-                Main.spriteBatch.Draw(brillo, pantalla, null, VFXCore.TintAlfa(Tinte, resto * 0.9f), 0f,
-                    new Vector2(brillo.Width, brillo.Height) * 0.5f, radio * 3f / brillo.Width, SpriteEffects.None, 0f);
-            }
-            VFXCore.RestaurarLoteVanilla();
+            EstallidoDeLaFigura.Dibujar(pantalla, (int)Projectile.ai[1], RadioDelEstallido, Projectile.whoAmI * 17 + 3);
         }
     }
 }

@@ -327,7 +327,7 @@ namespace AethonArnes
                     foreach (var par in dentro)
                     {
                         if (par.tipo == ModContent.ItemType<IcosaedroSolar>()) conIcosa++;
-                        if (par.tipo == ModContent.ItemType<IraDeUnSerExterior>()) conIra++;
+                        if (par.tipo == (ModContent.TryFind<ModItem>("AethonMod/IraDeUnSerExterior", out ModItem iraV6232) ? iraV6232.Type : -1)) conIra++;
                     }
                     conDodecaedro = dentro.FindAll(par => par.tipo == tipoArma).Count;
                     detalleBolsa = "piezas " + piezas + " · con el Dodecaedro " + conDodecaedro + " · con el Icosaedro " + conIcosa + " · con la Ira " + conIra;
@@ -335,7 +335,7 @@ namespace AethonArnes
             }
             catch (Exception ex) { detalleBolsa = "la lectura falló: " + ex.GetType().Name; }
             C230("la bolsa de los efectos trae las CUATRO armas de la casa (el cubo, el dodecaedro, el icosaedro y la Ira), cada una una vez",
-                piezas == 4 && conDodecaedro == 1 && conIcosa == 1 && conIra == 1, detalleBolsa + " · el kit reconoce a las cuatro: "
+                piezas == 3 && conDodecaedro == 1 && conIcosa == 1 && conIra == 0, detalleBolsa + " · el kit reconoce a las cuatro: "
                 + (BolsaDeLasArmasDeEfectos.EsDelSetV6224(tipoArma) && BolsaDeLasArmasDeEfectos.EsDelSetV6224(ModContent.ItemType<CuboSolar>()) ? "sí" : "NO"));
             string es = File.ReadAllText(_raizMod + "/Localization/es-ES_Mods.AethonMod.hjson");
             string en = File.ReadAllText(_raizMod + "/Localization/en-US_Mods.AethonMod.hjson");

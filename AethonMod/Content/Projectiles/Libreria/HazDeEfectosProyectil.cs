@@ -233,6 +233,10 @@ namespace AethonMod.Content.Projectiles.Libreria
                     for (int r = 0; r < perfil.RunasDelConducto; r++)
                         Efectos.Conducto.SembrarRuna(RellenarTrazo());
                 }
+                // v6.232 — EL POLVO DE LA IRA de los jefes: la brasa pequeña
+                // y la estrellita del vacío, cada 3 ticks mientras dispara.
+                if (_encendido && perfil.PolvoDeLaIra && tiempo % 3f == 0f)
+                    PolvosDeLaIra.Sembrar(RellenarTrazo());
                 if (tiempo == fin + 20f)
                 {
                     // EL ÚLTIMO SUSPIRO: el haz se apaga con su golpe de aire.

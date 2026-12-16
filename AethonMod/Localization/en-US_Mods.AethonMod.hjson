@@ -47,18 +47,10 @@ Items: {
 			Fires a solar sphere inside a cube of space-bearing faces that open up
 			Each face mirrors the space with its own parallax
 			Strikes up to three times with the pulse of the sun
-			When the faces close, the cube flares and bursts
-			'''
+		When the faces close, the cube flares and bursts
+		'''
 	}
 
-	IraDeUnSerExterior: {
-		DisplayName: Wrath of an Outer Being
-		Tooltip:
-			'''
-			Hold the Wrath in your hand: the rune circle closes (2 s) and the whole conduit fires, chasing your cursor
-			One living conduit at a time — an Outer Being's wrath does not repeat itself
-			'''
-	}
 
 	IcosaedroSolar: {
 		DisplayName: Solar Icosahedron
@@ -2203,11 +2195,6 @@ Items: {
 			'''
 	}
 
-	FlorDelRecuerdo: {
-		DisplayName: The Flower of Memory
-		Tooltip: A flower that blooms where you aim — six petals spiral open and burst into blades. The video's animation, made weapon.
-		Entregado: The Flower of Memory blooms in your inventory.
-	}
 
 	AndarEstelar: {
 		DisplayName: Stellar Stride
@@ -2330,15 +2317,6 @@ Items: {
 	}
 
 	// v6.159 — the weapon of three weapons.
-	TrioDelEterno: {
-		DisplayName: The Eternal Trio
-		Tooltip:
-			'''
-			The fused one's stand: holds up to THREE weapons and fires THEIR
-			projectiles, one per turn. Right-click with a weapon in hand to
-			insert it; right-click with an empty hand to extract the last one.
-			'''
-	}
 
 	TrioVacio: The stand is empty — insert magic weapons at the altar.
 	TrioMarcadasTip: Fires {0}/3 slots — mark them with left-click on the altar slot
@@ -2346,18 +2324,18 @@ Items: {
 	TrioNoArma: That is not a magic weapon — the stand only holds MAGIC weapons.
 	TrioLleno: The stand already holds three weapons — extract one at the altar.
 	TrioInsertada: Weapon seated in slot {0}.
-	TrioRequiereConsagrada: That weapon is not consecrated — consecrate it at the offering altar first to place it in the trio.
+	TrioRequiereConsagrada: That weapon is not consecrated — consecrate it first at the offering altar to set it in the grimoire's atril.
 	TrioSinConsagradas: No weapons available — only consecrated magic weapons.
 	TrioTodoDevuelto: "{0} weapons returned to your inventory."
 	TrioExtraida: Weapon returned to your inventory from slot {0}.
 	BandejaVacia: You carry nothing to consecrate.
-	TrioComo: The book's altar consecrates the weapons · the Trio fires whatever is chosen there.
+	TrioComo: The book's altar consecrates the weapons · the grimoire's atril fires what you choose there.
 	TrioLibre: (free)
 	TrioRanura: Slot {0}: {1}
 	TrioModoUna: The trio will fire ONLY weapon {0}.
 	TrioModoUnaTip: Fires: only weapon {0} (chosen at the book's altar)
 	TrioSinProyectil: “{0}” fires no projectiles: from the stand it leaves as an ink ember with its damage.
-	TrioNoDispara: ✦ “{0}” could not fire from the stand — the trio threw its ember.
+	TrioNoDispara: ✦ '{0}' could not fire from the atril — the book threw its ember for it.
 	TrioAlbedrio0: Original
 	TrioAlbedrio1: Prey
 	TrioAlbedrio2: Cursor
@@ -3041,6 +3019,9 @@ Caida: {
 // voice as it wakes.
 Despertar: {
 	Subida: ✦ El Grimorio DESPIERTA un poco más: nivel de despertar {0}.
+	Atril1: ✦ The grimoire opens its FIRST weapon atril: go to the OFFERING ALTAR and set a consecrated MAGIC weapon in its slot.
+	Atril2: ✦ The grimoire opens its SECOND weapon slot: return to the OFFERING ALTAR and set another consecrated magic weapon.
+	Atril3: ✦ The grimoire opens its THIRD weapon slot: return to the OFFERING ALTAR and set the last consecrated magic weapon.
 	Voz1: Mmm… otra página que se escribe sola.
 	Voz2: Siento los anillos, portador. TODOS los anillos.
 	Voz3: Cada despertar me recuerda lo que era antes.
@@ -4225,11 +4206,11 @@ Altar: {
 	SlotVacio: ofrenda
 	// v6.161 — THE TRIO'S FUSION TABLE (the letter: a section to fuse
 	// and unfuse the Trio Eterno weapon)
-	TrioTitulo: THE GRIMOIRE'S ARSENAL — THE ETERNAL TRIO
+	TrioTitulo: THE GRIMOIRE'S ARSENAL — THE ATRIL OF THE BOOK
 	SelectorTitulo: THE OFFERING — CHOOSE
 	SelectorTrioTitulo: THE ARSENAL — CHOOSE A WEAPON
 	DevueltaAlSuelo: Your inventory is full: the weapon dropped at your feet.
-	TrioSinTrio: You are not carrying the Eternal Trio — bring it to the altar to fuse its three weapons.
+	TrioSinTrio: You are not carrying the Grimorio del Eterno — the weapon atril lives in the book: bring it to the altar.
 	TrioMarca: The "3" box: fire ALL THREE at once ({0}) — chosen HERE, at the altar.
 	EtiquetaArma: LA OFRENDA — un arma, un material o esencias (no herramienta)
 	FiltroArma: Not consecrated, no tools/accessories. ESSENCES YES: the Eternal devours them
@@ -4310,6 +4291,8 @@ Altar: {
 	TrioAlbedrioTitulo: THE WILL — the intelligence of each projectile
 	TrioAlbedrioPista: Choose per slot: Original (exactly as its weapon fires) · Prey (chases the enemy) · Cursor (flies to your pointer and orbits). The check mark shows the live one.
 	TrioRanuraEtiqueta: Slot {0}
+	TrioCerrada: Despertar {0}
+	TrioBloqueada: ✦ Slot {0} is still closed — it opens upon reaching despertar {1}.
 	OfrendaPrestada: On loan: it stays in your inventory — it leaves ONLY when you press CONSECRATE and returns to its place already sealed.
 	OfrendaElegida: ✦ “{0}” is the offering: it stays in your inventory until you press CONSECRATE.
 	OfrendaSoltada: ✦ “{0}” is no longer the offering — nothing moved in your inventory.
@@ -4600,8 +4583,8 @@ Projectiles: {
 	LaUltimaPalabraProyectil.DisplayName: The Last Word
 	HazDeEfectosProyectil.DisplayName: Wrath of an Outer Being
 	HazHostilDeEfectosProyectil.DisplayName: Wrath of an Outer Being
+	HazDeLaIraDeUnSerExteriorProyectil.DisplayName: Wrath of an Outer Being
 	PalabraCortadaProyectil.DisplayName: Severed Word
-	PortalTrioProyectil.DisplayName: Trio Trigger
 	TrioRescoldoProyectil.DisplayName: Trio Ember
 	FaroDelEclipseHaz.DisplayName: Eclipse Beacon Beam
 	AtaqueDeFusionProyectil.DisplayName: Teeth of the Memory

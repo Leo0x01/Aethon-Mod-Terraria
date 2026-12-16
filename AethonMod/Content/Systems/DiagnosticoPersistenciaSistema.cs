@@ -59,89 +59,57 @@ namespace AethonMod.Content.Systems
 
         private static void ProbarElTrio()
         {
-            // ── 1. EL TRÍO ARMADO: dos vanilla + el arma de la casa ──
-            int tipoTrio = ModContent.ItemType
-                <global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno>();
-            var trio = new Item();
-            trio.SetDefaults(tipoTrio);
-            var tríoMod = trio.ModItem as global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno;
-            if (tríoMod == null) { Decir("TRIO-FALLO: el ModItem no nació"); return; }
-
+            // v6.232 — el Trío ya no es un arma: su atril vive en el alma del
+            // Grimorio del Eterno (AtrilDelGrimorio). El ciclo es el de siempre
+            // (guardar → DISCO → cargar) y el veredicto por ranura.
+            var atril = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio();
             var espada = new Item();
             espada.SetDefaults(ItemID.AmethystStaff);               // vanilla mágica
             var arco = new Item();
             arco.SetDefaults(ItemID.DiamondStaff);                    // vanilla mágica
             var aguja = new Item();
-            aguja.SetDefaults(ModContent.ItemType
-                <global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno>()); // mod: cualquiera de la casa
-            // el trío no puede contenerse a sí mismo: tercera ranura con el cetro de la casa
             aguja.SetDefaults(ItemID.WandofSparking);
-
-            // EL SELLO de la casa sobre una (CorruptoGlobalItem.Corrompido)
             try
             {
                 espada.GetGlobalItem<global::AethonMod.Content.Globals.CorruptoGlobalItem>().Corrompido = true;
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("DiagnosticoPersistencia", exRegistro); }
+            atril.Ranuras[0] = (Item)espada.Clone();
+            atril.Ranuras[1] = (Item)arco.Clone();
+            atril.Ranuras[2] = (Item)aguja.Clone();
+            atril.Inteligencia[1] = 2;        // albedrío: al cursor
+            atril.PonerSeleccion(0, true);
+            atril.PonerSeleccion(1, true);
+            atril.PonerSeleccion(2, false);   // una apagada: el disco debe guardarla así
 
-            tríoMod.Ranuras[0] = (Item)espada.Clone();
-            tríoMod.Ranuras[1] = (Item)arco.Clone();
-            tríoMod.Ranuras[2] = (Item)aguja.Clone();
-            tríoMod.Inteligencia[1] = 2;      // albedrío: al cursor
-            tríoMod.PonerSeleccion(0, true);    // v6.182 — la selección del disparo
-            tríoMod.PonerSeleccion(1, true);
-            tríoMod.PonerSeleccion(2, false);   // una apagada: el disco debe guardarla así
-
-            // ── 2. EL CICLO DE REINICIO: SaveData → DISCO → LoadData ──
             var tagTrio = new TagCompound();
-            tríoMod.SaveData(tagTrio);
+            atril.Guardar(tagTrio);
             string ruta = Path.Combine(Main.SavePath, "DiagnosticoTrio.tag");
             TagIO.ToFile(tagTrio, ruta, true);
             var tagLeido = TagIO.FromFile(ruta, true);
-            // v6.180 — R19/R20: el borrado del disco de prueba tampoco es mudo
             try { File.Delete(ruta); }
             catch (System.Exception exBorrado)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DiagnosticoPersistencia", exBorrado); }
 
-            var renacido = new Item();
-            renacido.SetDefaults(tipoTrio);
-            var renacidoMod = renacido.ModItem as global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno;
-            if (renacidoMod == null) { Decir("TRIO-FALLO: el renacido no nació"); return; }
-            renacidoMod.LoadData(tagLeido);
-
-            // ── 3. EL VEREDICTO ──
+            var renacido = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio();
+            renacido.Cargar(tagLeido);
             for (int i = 0; i < 3; i++)
             {
-                Item r = renacidoMod.Ranuras != null && i < renacidoMod.Ranuras.Length
-                    ? renacidoMod.Ranuras[i] : null;
+                Item r = renacido.Ranuras[i];
                 bool viva = r != null && !r.IsAir;
                 Decir($"TRIO-RANURA-{i}: {(viva ? $"VIVA type={r.type} ({r.Name})" : "VACIA — EL BUG DEL USUARIO")}");
             }
-            Decir("TRIO-MODO: " + (renacidoMod.Seleccionada(0) && renacidoMod.Seleccionada(1) &&
-                !renacidoMod.Seleccionada(2) ? "SELECCIÓN VIVA (correcto)" : "SELECCIÓN PERDIDA — el bug del usuario"));
-            Decir("TRIO-ALBEDRIO-1: " + (renacidoMod.Inteligencia != null && renacidoMod.Inteligencia.Length > 1 ? renacidoMod.Inteligencia[1].ToString() : "?"));
-
-            // EL SELLO de la ranura 0 (exigido por PuedeEntrar)
+            Decir("TRIO-MODO: " + (renacido.Seleccionada(0) && renacido.Seleccionada(1) &&
+                !renacido.Seleccionada(2) ? "SELECCIÓN VIVA (correcto)" : "SELECCIÓN PERDIDA — el bug del usuario"));
+            Decir("TRIO-ALBEDRIO-1: " + renacido.Inteligencia[1]);
             bool sello = false;
             try
             {
-                sello = renacidoMod.Ranuras[0].GetGlobalItem
+                sello = renacido.Ranuras[0].GetGlobalItem
                     <global::AethonMod.Content.Globals.CorruptoGlobalItem>().Corrompido;
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("DiagnosticoPersistencia", exRegistro); }
             Decir("TRIO-SELLO-RANURA-0: " + (sello ? "VIVO (correcto)" : "PERDIDO — PuedeEntrar lo rechazaría"));
-
-            // ── 4. EL CICLO COMPLETO POR EL .PLR DE VERDAD: ItemIO entero ──
-            var tagPlr = ItemIO.Save(tríoMod.Item);           // lo que SaveInventory escribe
-            var deDisco = ItemIO.Load(tagPlr);                  // lo que LoadInventory lee
-            var modPlr = deDisco.ModItem as global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno;
-            if (modPlr == null) { Decir("TRIO-PLR-FALLO: el ItemIO.Load no renació"); return; }
-            for (int i = 0; i < 3; i++)
-            {
-                Item r = modPlr.Ranuras != null && i < modPlr.Ranuras.Length ? modPlr.Ranuras[i] : null;
-                bool viva = r != null && !r.IsAir;
-                Decir($"TRIO-PLR-RANURA-{i}: {(viva ? $"VIVA type={r.type} ({r.Name})" : "VACIA — EL BUG DEL USUARIO")}");
-            }
         }
 
         private static void ProbarLaPuerta()

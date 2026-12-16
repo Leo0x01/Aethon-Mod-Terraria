@@ -590,6 +590,11 @@ namespace AethonMod.Content.Weapons
         /// tick.</summary>
         public override void UpdateInventory(Player player)
         {
+            // v6.232 — EL ATRIL: al abrirse una ranura (despertar 40/80/120) el libro
+            //     habla UNA vez y manda al altar a asentar un arma mágica.
+            try { global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.Del(player)?.AvisarDesbloqueos(player, Item); }
+            catch (System.Exception exAtril)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exAtril); }
             base.UpdateInventory(player);   // EL RELOJ DEL HAMBRE de la familia — INTACTO
             try
             {
@@ -1079,6 +1084,15 @@ namespace AethonMod.Content.Weapons
                 return false;
             }
             _lastFireFrame = currentFrame;
+            // v6.232 — EL ATRIL DEL GRIMORIO: el clic izquierdo dispara ADEMÁS
+            //     las ranuras marcadas (la mecánica del Trío, intacta).
+            try
+            {
+                if (global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.RanurasDesbloqueadas(player) > 0)
+                    global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.Del(player)?.Disparar(player);
+            }
+            catch (System.Exception exAtril)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exAtril); }
 
             // el dueño está cazando ÉL: el reloj del ausente se reinicia
             // (la caza solitaria es del ausente — la letra del Nervioso)

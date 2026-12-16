@@ -31,7 +31,7 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "La Bolsa de las Armas de Efectos";
         protected override string NombreCorto => "Bolsa de los Efectos";
         protected override Color ColorFiesta => new(150, 170, 255);
-        protected override string Nota => "Los soles encerrados en sus figuras y la Ira de un Ser Exterior en la mano (v6.231)";
+        protected override string Nota => "Los soles encerrados en sus figuras (v6.232)";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -44,8 +44,9 @@ namespace AethonMod.Content.Items.Bolsas
             l.Add((ModContent.ItemType<DodecaedroSolar>(), 1));    // el sol rúnico en su dodecaedro
             // ── LA TERCERA FIGURA (v6.231): veinte ventanas triangulares ──
             l.Add((ModContent.ItemType<IcosaedroSolar>(), 1));    // el sol rúnico en su icosaedro
-            // ── EL ARMA DE LA IRA (v6.231): la conducta del arma por fin dispara ──
-            l.Add((ModContent.ItemType<IraDeUnSerExterior>(), 1)); // el conducto en la mano del portador
+            // v6.232 — EL ARMA DE LA IRA SE RETIRÓ (la carta: «borra el arma de
+            // ira de un ser exterior, dejemos ese ataque solo para el grimorio
+            // y los jefes»).
             return l;
         }
 
@@ -78,8 +79,7 @@ namespace AethonMod.Content.Items.Bolsas
             // v6.230 — el Dodecaedro Solar se suma al kit.
             return tipo == ModContent.ItemType<CuboSolar>()
                 || tipo == ModContent.ItemType<DodecaedroSolar>()
-                || tipo == ModContent.ItemType<IcosaedroSolar>()
-                || tipo == ModContent.ItemType<IraDeUnSerExterior>();
+                || tipo == ModContent.ItemType<IcosaedroSolar>();
         }
     }
 }

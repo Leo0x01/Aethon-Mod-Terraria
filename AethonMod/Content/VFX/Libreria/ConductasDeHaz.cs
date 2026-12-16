@@ -12,10 +12,12 @@ namespace AethonMod.Content.VFX
     /// ConductaIraDelGrimorio — v6.222 — LA IRA DE UN SER EXTERIOR DEL
     /// GRIMORIO DEL ETERNO, dentro de la librería única.
     ///
-    /// Es EL ataque de referencia del mod: el que invoca el grimorio del
-    /// eterno y, a partir de esta versión, el que dispara también el jefe
-    /// Aethon Sellado (con <see cref="ConductaIraDelJefe"/>). Su conducta es
-    /// la de siempre, intacta:
+    /// v6.232 — DESDE ESTA VERSIÓN EL GRIMORIO YA NO LA USA: su Ira volvió a
+    /// ser el haz propio de la v6.188
+    /// (<see cref="HazDeLaIraDeUnSerExteriorProyectil"/>, con la colisión
+    /// medida en el punto del eje de cada enemigo). La conducta QUEDA como
+    /// la conducta por defecto del motor (el respaldo de
+    /// <see cref="HazDeLaLibreria"/> cuando un haz nace sin la suya), intacta:
     ///
     ///   · NACE DISPARANDO (carga 0, láser de 800 ticks): la carga la pone el
     ///     ritual del grimorio antes de llamarla.
@@ -93,74 +95,6 @@ namespace AethonMod.Content.VFX
     }
 
     /// <summary>
-    /// ConductaIraDelArma — v6.222 — LA IRA DE UN SER EXTERIOR COMO ARMA DE
-    /// REFERENCIA.
-    ///
-    /// La letra: «usa el ataque Ira de un Ser Exterior y crea una nueva arma
-    /// con ese nombre para que sea usado siempre como referencia de ataque de
-    /// haz del jefe y del grimorio del eterno». Es la misma luz, la misma
-    /// pila de capas y la misma corona que la del grimorio, con la conducta
-    /// de un arma de la mano: carga dos segundos delante del jugador
-    /// (implosión de soles rúnicos), dispara diez y muere con su dueño.
-    /// </summary>
-    public class ConductaIraDelArma : ConductaDeHaz
-    {
-        public ConductaIraDelArma()
-        {
-            Perfil = PerfilDeHaz.Ira();
-            // v6.229 — LA SILUETA ENTERA y LAS RUNAS (la carta: «su rango de
-            // ataque está dentro del haz, pero no ocupa todo el haz solo el
-            // centro […] el haz de ira de un ser exterior debería dejar un
-            // rastro de partículas»): como el grimorio, hiere con todo el
-            // cuerpo de plasma que se ve (el cono de 0,20 rad de la v6.224
-            // hería solo el eje) y suelta sus runas diminutas por el
-            // conducto.
-            Perfil.SemianguloDeColision = 0f;
-            Perfil.RunasDelConducto = 2;
-            Perfil.CadaCuantoRuna = 6;
-            Carga = 120f;
-            Laser = 600f;
-        }
-
-        public override bool SigueVivo
-        {
-            get
-            {
-                Player dueno = Dueño;
-                return dueno != null && dueno.active && !dueno.dead;
-            }
-        }
-
-        public override void CadaTick()
-        {
-            Player dueno = Dueño;
-            if (dueno == null) return;
-
-            // EL ARMA EN LA MANO: el dueño mira hacia donde apunta el haz y
-            // sujeta el libro; el retroceso lo empuja hacia atrás, suave.
-            Vector2 dir = Rumbo.ToRotationVector2();
-            dueno.direction = dir.X >= 0f ? 1 : -1;
-            dueno.itemLocation = dueno.MountedCenter;
-            Boca = dueno.MountedCenter + new Vector2(13f * dueno.direction, -20f);
-            dueno.velocity += dir * -0.1f;
-            dueno.velocity *= 0.98f;
-
-            // EL RUMBO ES EL CURSOR (la regla de la Ira: sin vaivén).
-            if (Main.netMode != NetmodeID.Server && Main.myPlayer == Proyectil.owner)
-            {
-                Vector2 alCursor = Main.MouseWorld - Boca;
-                if (alCursor.LengthSquared() > 100f)
-                {
-                    float objetivo = alCursor.ToRotation();
-                    Rumbo = Rumbo.AngleLerp(objetivo, 0.55f);
-                    if (Math.Abs(MathHelper.WrapAngle(objetivo - Rumbo)) < 0.02f)
-                        Rumbo = objetivo;
-                }
-            }
-        }
-    }
-
-    /// <summary>
     /// ConductaIraDelJefe — v6.222 — LA IRA DE UN SER EXTERIOR DEL JEFE
     /// AETHON SELLADO.
     ///
@@ -206,6 +140,10 @@ namespace AethonMod.Content.VFX
             // rastro del abecedario, con la paleta de la Ira.
             Perfil.RunasDelConducto = 2;
             Perfil.CadaCuantoRuna = 9;
+            // v6.232 — EL POLVO DE LA IRA (la carta: «a el ataque ira de un
+            // ser exterior del grimorio y los jefes dale tambien el polvo
+            // PolvoBrasaDeHaz.png y PolvoEstrellaVacio.png»).
+            Perfil.PolvoDeLaIra = true;
             Perfil.BajaLaMusica = false;
             Perfil.SacudidaSostenida = 6.5f;
             Perfil.SacudidaDeEncendido = 9f;

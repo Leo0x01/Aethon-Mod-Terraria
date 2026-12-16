@@ -47,18 +47,10 @@ Items: {
 			Dispara una esfera solar dentro de un cubo de caras espaciadas que se abren
 			Cada cara muestra el espacio con su propio paralaje
 			Golpea hasta tres veces con el pulso del sol
-			Al cerrarse las caras, el cubo brilla y estalla
-			'''
+		Al cerrarse las caras, el cubo brilla y estalla
+		'''
 	}
 
-	IraDeUnSerExterior: {
-		DisplayName: Ira de un Ser Exterior
-		Tooltip:
-			'''
-			Sujeta la Ira en la mano: el círculo rúnico se cierra (2 s) y el conducto entero dispara siguiendo tu cursor
-			Un solo conducto a la vez — la ira de un Ser Exterior no se repite
-			'''
-	}
 
 	IcosaedroSolar: {
 		DisplayName: Icosaedro Solar
@@ -2185,11 +2177,6 @@ Items: {
 			'''
 	}
 
-	FlorDelRecuerdo: {
-		DisplayName: La Flor del Recuerdo
-		Tooltip: Una flor que florece donde apuntas — seis pétalos que se abren girando y estallan en cuchillas. La animación del video, hecha arma.
-		Entregado: La Flor del Recuerdo florece en tu inventario.
-	}
 
 	AndarEstelar: {
 		DisplayName: Andar Estelar
@@ -2314,15 +2301,6 @@ Items: {
 	}
 
 	// v6.159 — the weapon of three weapons.
-	TrioDelEterno: {
-		DisplayName: El Trío del Eterno
-		Tooltip:
-			'''
-			El atril del fusionado: sostiene hasta TRES armas y dispara SUS
-			proyectiles, una por turno. Clic derecho con un arma en la mano para
-			insertarla; clic derecho con la mano vacía para extraer la última.
-			'''
-	}
 
 	TrioVacio: El atril está vacío — insértale armas mágicas desde el altar.
 	TrioMarcadasTip: Disparan {0}/3 ranuras — se marcan con clic izquierdo en la ranura del altar
@@ -2330,18 +2308,18 @@ Items: {
 	TrioNoArma: Eso no es un arma mágica — el atril solo sostiene armas MÁGICAS.
 	TrioLleno: El atril ya sostiene tres armas — extrae una en el altar.
 	TrioInsertada: Arma asentada en la ranura {0}.
-	TrioRequiereConsagrada: Esa arma no está consagrada — conságala primero en el altar de la ofrenda para poder colocarla en el trío.
+	TrioRequiereConsagrada: Esa arma no está consagrada — conságala primero en el altar de la ofrenda para poder asentarla en el atril del grimorio.
 	TrioSinConsagradas: No hay armas disponibles — solo armas mágicas consagradas.
 	TrioTodoDevuelto: "{0} armas devueltas al inventario."
 	TrioExtraida: Arma devuelta al inventario desde la ranura {0}.
 	BandejaVacia: No llevas nada que consagrar.
-	TrioComo: El altar del libro consagra las armas · el Trío dispara lo elegido allí.
+	TrioComo: El altar del libro consagra las armas · el atril del grimorio dispara lo elegido allí.
 	TrioLibre: (libre)
 	TrioRanura: Ranura {0}: {1}
 	TrioModoUna: El trío disparará SOLO el arma {0}.
 	TrioModoUnaTip: Dispara: solo el arma {0} (se elige en el altar del libro)
 	TrioSinProyectil: «{0}» no dispara proyectiles: desde el atril sale como brasa de tinta con su daño.
-	TrioNoDispara: ✦ «{0}» no logró disparar desde el atril — el trío lanzó su brasa.
+	TrioNoDispara: ✦ «{0}» no logró disparar desde el atril — el libro lanzó su brasa.
 	TrioAlbedrio0: Original
 	TrioAlbedrio1: Presa
 	TrioAlbedrio2: Cursor
@@ -3025,6 +3003,9 @@ Caida: {
 // voice as it wakes.
 Despertar: {
 	Subida: ✦ El Grimorio DESPIERTA un poco más: nivel de despertar {0}.
+	Atril1: ✦ El grimorio abre su PRIMER atril de armas: ve al ALTAR DE OFRENDAS y asienta en su ranura un arma MÁGICA consagrada.
+	Atril2: ✦ El grimorio abre su SEGUNDA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta otra arma mágica consagrada.
+	Atril3: ✦ El grimorio abre su TERCERA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta la última arma mágica consagrada.
 	Voz1: Mmm… otra página que se escribe sola.
 	Voz2: Siento los anillos, portador. TODOS los anillos.
 	Voz3: Cada despertar me recuerda lo que era antes.
@@ -4209,11 +4190,11 @@ Altar: {
 	SlotVacio: ofrenda
 	// v6.161 — THE TRIO'S FUSION TABLE (the letter: a section to fuse
 	// and unfuse the Trio Eterno weapon)
-	TrioTitulo: EL ARSENAL DEL GRIMORIO — EL TRÍO DEL ETERNO
+	TrioTitulo: EL ARSENAL DEL GRIMORIO — EL ATRIL DEL LIBRO
 	SelectorTitulo: LA OFRENDA — ELIGE
 	SelectorTrioTitulo: ELIGE UN ARMA
 	DevueltaAlSuelo: Tu inventario está lleno: el arma cayó a tus pies.
-	TrioSinTrio: No llevas el Trío del Eterno — tráelo al altar para fusionar sus tres armas.
+	TrioSinTrio: No llevas el Grimorio del Eterno — el atril de armas vive en el libro: tráelo al altar.
 	TrioMarca: Casilla «3»: disparar LAS TRES a la vez ({0}) — se elige AQUÍ, en el altar.
 	EtiquetaArma: LA OFRENDA — un arma, un material o esencias (no herramienta)
 	FiltroArma: No consagradas, no herramientas. Las ESENCIAS SÍ: el Eterno las devora
@@ -4294,6 +4275,8 @@ Altar: {
 	TrioAlbedrioTitulo: EL ALBEDRÍO — la inteligencia de cada proyectil
 	TrioAlbedrioPista: Elige por ranura: Original (tal como dispara su arma) · Presa (persigue al enemigo) · Cursor (vuela a tu puntero y orbita). La palomita marca el que está vivo.
 	TrioRanuraEtiqueta: Ranura {0}
+	TrioCerrada: Despertar {0}
+	TrioBloqueada: ✦ La ranura {0} aún está cerrada — abre sus puertas al llegar al despertar {1}.
 	OfrendaPrestada: Prestada: sigue en tu inventario — sale de ahí SOLO al pulsar CONSAGRAR y vuelve a su sitio ya sellada.
 	OfrendaElegida: ✦ «{0}» es la ofrenda: sigue en tu inventario hasta pulsar CONSAGRAR.
 	OfrendaSoltada: ✦ «{0}» deja de ser la ofrenda — nada se movió de tu inventario.
@@ -4584,8 +4567,8 @@ Projectiles: {
 	LaUltimaPalabraProyectil.DisplayName: La Última Palabra
 	HazDeEfectosProyectil.DisplayName: Ira de un Ser Exterior
 	HazHostilDeEfectosProyectil.DisplayName: Ira de un Ser Exterior
+	HazDeLaIraDeUnSerExteriorProyectil.DisplayName: Ira de un Ser Exterior
 	PalabraCortadaProyectil.DisplayName: Palabra Cortada
-	PortalTrioProyectil.DisplayName: Gatillo del Trío
 	TrioRescoldoProyectil.DisplayName: Rescoldo del Trío
 	FaroDelEclipseHaz.DisplayName: Haz del Faro del Eclipse
 	AtaqueDeFusionProyectil.DisplayName: Dientes del Recuerdo

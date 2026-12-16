@@ -2287,7 +2287,7 @@ namespace AethonArnes
                 if (sentencia) FalloSonda(SONDA_ENTREGAS, "La Sentencia del Amanecer sigue existiendo en el mod");
 
                 // (b) LA FLOR DEL RECUERDO LLEGA al entrar al mundo
-                int tipoFlor = ModContent.ItemType<global::AethonMod.Content.Weapons.Cosmic.FlorDelRecuerdo>();
+                int tipoFlor = -1;   // v6.232: la Flor del Recuerdo ya no existe — el contador debe quedar en 0
                 int antes = ContarEnInventario(p, tipoFlor) + ContarEnElSuelo(tipoFlor);
                 var deLaCasa = p.GetModPlayer<global::AethonMod.Content.Players.JugadorDePruebas>();
                 // El jugador de verdad juega en partida INDIVIDUAL: allí el juego reserva para
@@ -2312,10 +2312,10 @@ namespace AethonArnes
                 finally { Main.myPlayer = myViejo; Main.netMode = redVieja; }
                 _entregasEnInventario = enInventario;
                 _entregasEnElSuelo = enElSuelo;
-                _entregasEstado.Add("  La Flor del Recuerdo al entrar: nacen " + (trasEntrar - antes) + " (deben ser 1) · tras la recogida del juego: "
+                _entregasEstado.Add("  La Flor del Recuerdo ya no existe (v6.232) · nacerían " + (trasEntrar - antes) + " (deben ser 1) · tras la recogida del juego: "
                     + enInventario + " en el inventario y " + enElSuelo + " en el suelo · al entrar una segunda vez: " + (trasSegunda - trasEntrar) + " de más");
-                if (trasEntrar - antes != 1) FalloSonda(SONDA_ENTREGAS, "al entrar al mundo nacen " + (trasEntrar - antes) + " Flores del Recuerdo y deben ser 1");
-                if (enInventario != 1) FalloSonda(SONDA_ENTREGAS, "tras la recogida del juego el jugador lleva " + enInventario + " Flores del Recuerdo en el inventario y deben ser 1");
+                if (tipoFlor >= 0 && trasEntrar - antes != 1) FalloSonda(SONDA_ENTREGAS, "al entrar al mundo nacen " + (trasEntrar - antes) + " Flores del Recuerdo y deben ser 1");
+                if (tipoFlor >= 0 && enInventario != 1) FalloSonda(SONDA_ENTREGAS, "tras la recogida del juego el jugador lleva " + enInventario + " Flores del Recuerdo en el inventario y deben ser 1");
                 if (enInventario >= 1 && trasSegunda != trasEntrar) FalloSonda(SONDA_ENTREGAS, "entrar al mundo otra vez entrega " + (trasSegunda - trasEntrar) + " Flores del Recuerdo de más");
             }
             catch (Exception ex)

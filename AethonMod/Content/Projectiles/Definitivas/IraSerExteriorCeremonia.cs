@@ -192,14 +192,14 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // escaneo de arriba la encuentra PRIMERO).
             if (_ritualCache == null)
             {
-                // v6.222 — el haz de la Ira es el de la librería única, con
-                // la conducta del grimorio.
+                // v6.232 — el haz de la Ira del grimorio es otra vez el de la
+                // v6.188 (su proyectil propio: la colisión se mide en el punto
+                // del eje de cada enemigo y el daño se reparte como siempre).
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile p = Main.projectile[i];
                     if (p == null || !p.active || p.owner != ownerWhoAmI) continue;
-                    if (p.ModProjectile is HazDeEfectosProyectil haz
-                        && haz.Conducta is ConductaIraDelGrimorio)
+                    if (p.ModProjectile is HazDeLaIraDeUnSerExteriorProyectil)
                     {
                         _ritualCache = p;
                         break;
@@ -410,16 +410,24 @@ namespace AethonMod.Content.Projectiles.Definitivas
 
             int dano = Math.Max(1, (int)Dano);
 
-            // EL HAZ — v6.222: LA IRA DE UN SER EXTERIOR de la librería única
-            // (Efectos.Conducto), naciendo YA DISPARANDO (carga 0): el
-            // estallido de soles MURIÓ con la letra nueva (v6.60.2: nada de
-            // estrellitas en el disparo) — la transición ceremonia→conducto
-            // se lee con LA IGNICIÓN del segundo tick (el hitstop y el
-            // temblor: MOVIMIENTO, no luz).
-            Projectile haz = HazDeEfectosProyectil.Nacer<HazDeEfectosProyectil>(
-                Projectile.GetSource_FromAI(), Projectile.Center, rumbo.ToRotation(),
-                dano, 4f, Projectile.owner, new ConductaIraDelGrimorio());
+            // EL HAZ — v6.232: LA IRA DE UN SER EXTERIOR, restaurada de la
+            // v6.188 (su proyectil propio). Nace YA DISPARANDO (reloj = 300:
+            // la ceremonia FUE la carga) y apuntando al cursor; el estallido
+            // de soles murió con la v6.60.2 (nada de estrellitas en el
+            // disparo) — la transición ceremonia→conducto se lee con LA
+            // IGNICIÓN del segundo tick (el hitstop y el temblor).
+            Projectile haz = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(),
+                Projectile.Center, Vector2.Zero,
+                ModContent.ProjectileType<HazDeLaIraDeUnSerExteriorProyectil>(),
+                dano, 4f, Projectile.owner, HazDeLaIraDeUnSerExteriorProyectil.ChargeTime * 1f, 0f, 0f);
 
+            HazDeLaIraDeUnSerExteriorProyectil ira = haz.ModProjectile as HazDeLaIraDeUnSerExteriorProyectil;
+            if (ira != null)
+            {
+                ira.CentroDeLaIra = Projectile.Center;
+                ira.RumboAlCursor = rumbo.ToRotation();
+            }
+            haz.rotation = rumbo.ToRotation();
             haz.DamageType = DamageClass.Magic;   // «se considera ataque magico»
             haz.netUpdate = true;
 

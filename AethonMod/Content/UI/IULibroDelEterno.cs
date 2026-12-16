@@ -1472,7 +1472,7 @@ namespace AethonMod.Content.UI
             if (!IUAltarDeOfrendas.Abierta) return 0f;
 
             Titulo(sb, At("TrioTitulo"), pag, cy, out cy);
-            var trio = global::AethonMod.Content.Weapons.Investigaciones.TrioDelEterno.Del(Main.LocalPlayer);
+            var trio = global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.Del(Main.LocalPlayer);
             if (trio == null)
             {
                 Linea(At("TrioSinTrio"), cy, 1.1f, TintaApagado);
@@ -1501,6 +1501,7 @@ namespace AethonMod.Content.UI
             {
                 Rectangle s = new Rectangle(pag.X + pag.Width / 2 - 99 + i * 66, (int)cy, 62, 62);
                 GeoTrio[i] = s;
+                bool ranuraCerrada = i >= global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.RanurasDesbloqueadas(Main.LocalPlayer);   // v6.232 — la puerta del despertar
                 bool hov = s.Contains(Main.mouseX, Main.mouseY);
                 Item ra = trio.Ranuras != null && i < trio.Ranuras.Length ? trio.Ranuras[i] : null;
                 bool llena = ra != null && !ra.IsAir;
@@ -1510,7 +1511,7 @@ namespace AethonMod.Content.UI
                 sb.Draw(TextureAssets.MagicPixel.Value, s,
                     activa ? TintaVioleta * 0.30f : llena ? PapelSombra * 1.25f : PapelSombra * 0.9f);
                 LibroMarco.Marco(sb, s,
-                    activa ? TintaVioleta : hov ? TintaVioleta : llena ? TintaOro : TintaOro * 0.4f);
+                    ranuraCerrada ? TintaApagado * 0.35f : activa ? TintaVioleta : hov ? TintaVioleta : llena ? TintaOro : TintaOro * 0.4f);
                 if (llena)
                 {
                     try
@@ -1525,10 +1526,18 @@ namespace AethonMod.Content.UI
                     { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LibroTrioIcono", exIcono); }
                 }
                 // la ranura VACÍA queda MUDA: ni número ni nombre
+                // v6.232 — la ranura CERRADA dice el despertar que la abre
+                if (ranuraCerrada)
+                {
+                    string aviso = Language.GetTextValue(A + "TrioCerrada",
+                        global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.DespertarDeLaRanura[i]);
+                    LibroLineas.Texto(sb, aviso, s.Center.ToVector2(), TintaApagado,
+                        LibroLineas.EscalaQueCabe(aviso, 0.9f, 54f), 0.5f, 0.5f);
+                }
 
                 // EL GESTO: izquierdo en la LLENA = SELECCIÓN · en la
                 // VACÍA o con arma al cursor = elegir/dejar · derecho = devolver
-                if (hov && !selectorVivo)
+                if (hov && !ranuraCerrada && !selectorVivo)
                 {
                     if (clicDerNuevo) IUAltarDeOfrendas.DesequiparRanura(i);
                     else if (clicNuevo)

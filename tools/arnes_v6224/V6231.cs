@@ -298,7 +298,7 @@ namespace AethonArnes
             }
             catch (Exception ex) { piezas = -1; }
             C231("la bolsa de los efectos trae las CUATRO armas de la casa (el cubo, el dodecaedro, el icosaedro y la Ira), cada una una vez",
-                piezas == 4 && conIcosa == 1,
+                piezas == 3 && conIcosa == 1,
                 "piezas " + piezas + " · con el Icosaedro " + conIcosa + " · el kit: "
                 + (BolsaDeLasArmasDeEfectos.EsDelSetV6224(tipoArma) ? "lo reconoce" : "NO"));
         }

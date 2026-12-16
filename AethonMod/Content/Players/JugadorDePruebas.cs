@@ -161,27 +161,6 @@ namespace AethonMod.Content.Players
             // ==============================================================
             try
             {
-                int tipoFlor = ModContent.ItemType
-                    <global::AethonMod.Content.Weapons.Cosmic.FlorDelRecuerdo>();
-                bool llevaFlor = false;
-                for (int k = 0; k < 58; k++)
-                {
-                    Item it = Player.inventory[k];
-                    if (it != null && !it.IsAir && it.type == tipoFlor) { llevaFlor = true; break; }
-                }
-                if (!llevaFlor)
-                {
-                    Player.QuickSpawnItem(Player.GetSource_FromThis(), tipoFlor, 1);
-                    if (Player.whoAmI == Main.myPlayer && !Main.dedServ)
-                        Main.NewText(Terraria.Localization.Language.GetTextValue(
-                                "Mods.AethonMod.Items.FlorDelRecuerdo.Entregado"),
-                            new Microsoft.Xna.Framework.Color(255, 150, 196));
-                }
-            }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JugadorDePruebas", exRegistro); }
-
-            try
-            {
                 int tipoAndar = ModContent.ItemType
                     <global::AethonMod.Content.Mounts.AndarEstelar>();
                 bool llevaAndar = false;

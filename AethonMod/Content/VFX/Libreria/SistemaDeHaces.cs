@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
+using AethonMod.Content.Projectiles.Definitivas;
 using AethonMod.Content.Projectiles.Libreria;
 
 namespace AethonMod.Content.VFX
@@ -25,17 +26,19 @@ namespace AethonMod.Content.VFX
         public override void OnModLoad()
         {
             // ── LA IRA DE UN SER EXTERIOR ───────────────────────────────────
+            // v6.232 — el arma de la Ira se retiró (la carta: «borra el arma
+            // de ira de un ser exterior, dejemos ese ataque solo para el
+            // grimorio y los jefes») con su conducta. La del grimorio queda
+            // como la conducta por defecto del motor (el grimorio dispara hoy
+            // su haz propio, el de la v6.188); la del jefe, intacta.
             Efectos.Conducto.Registrar(new ConductaIraDelGrimorio());
-            Efectos.Conducto.Registrar(new ConductaIraDelArma());
             Efectos.Conducto.Registrar(new ConductaIraDelJefe());
 
             // v6.224 — LAS CONDUCTAS DE LAS ARMAS VIEJAS SE RETIRARON CON
             // ELLAS (la carta: «las nuevas armas se ven horribles borralas
             // todas»): las quince de la librería combinada y las tres
-            // versiones de la Ira murieron con sus armas; la de la Ira del
-            // ARMA DE REFERENCIA queda (la usa ConductaIraDelGrimorio como
-            // respaldo y el grimorio al crear el haz). El catálogo es
-            // corto otra vez: tres conductas de la Ira y las del Recuerdo.
+            // versiones de la Ira murieron con sus armas. El catálogo es
+            // corto otra vez: dos conductas de la Ira y las del Recuerdo.
 
             // ── EL JEFE AETHON RECUERDO TAMBIÉN DISPARA LA IRA (v6.222) ────
             // La carta: «el tambien debe usar la Ira de un ser exterior». Sus
@@ -76,7 +79,15 @@ namespace AethonMod.Content.VFX
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p == null || !p.active || p.ModProjectile is not HazDeLaLibreria haz) continue;
+                if (p == null || !p.active) continue;
+                // v6.232 — la Ira del grimorio es su proyectil propio (el de
+                // la v6.188): baja la música con la misma envolvente de siempre.
+                if (p.ModProjectile is HazDeLaIraDeUnSerExteriorProyectil ira)
+                {
+                    if (ira.EnvolventeDeMusica > mayor) mayor = ira.EnvolventeDeMusica;
+                    continue;
+                }
+                if (p.ModProjectile is not HazDeLaLibreria haz) continue;
                 if (haz.BajaLaMusica && haz.EnvolventeDeMusica > mayor)
                     mayor = haz.EnvolventeDeMusica;
             }

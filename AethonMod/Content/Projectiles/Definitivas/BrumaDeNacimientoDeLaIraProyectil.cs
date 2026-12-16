@@ -50,7 +50,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
             _edad++;
             int idx = (int)Projectile.localAI[0];
             Projectile haz = idx >= 0 && idx < Main.maxProjectiles ? Main.projectile[idx] : null;
-            bool vivo = haz != null && haz.active && haz.ModProjectile is HazDeLaLibreria;
+            // v6.232 — el haz de la Ira del grimorio es su proyectil propio
+            // (el de la v6.188); los demás haces siguen siendo de la librería.
+            bool vivo = haz != null && haz.active
+                && (haz.ModProjectile is HazDeLaLibreria
+                    || haz.ModProjectile is HazDeLaIraDeUnSerExteriorProyectil);
             if (vivo)
             {
                 Projectile.Center = haz.Center;   // el centro del círculo de los minions

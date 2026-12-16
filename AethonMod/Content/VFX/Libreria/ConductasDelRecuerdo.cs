@@ -66,6 +66,11 @@ namespace AethonMod.Content.VFX
             // arde — la letra que cae girando de la palabra que hiere.
             Perfil.Polvo = ModContent.DustType<global::AethonMod.Content.Dusts.PolvoRunaMenor>();
             Perfil.CadaCuantoPolvo = 2;
+            // v6.232 — EL POLVO DE LA IRA (la carta: «a el ataque ira de un
+            // ser exterior del grimorio y los jefes dale tambien el polvo
+            // PolvoBrasaDeHaz.png y PolvoEstrellaVacio.png»): sus cinco haces
+            // sueltan también la brasa pequeña y la estrellita del vacío.
+            Perfil.PolvoDeLaIra = true;
         }
     }
 

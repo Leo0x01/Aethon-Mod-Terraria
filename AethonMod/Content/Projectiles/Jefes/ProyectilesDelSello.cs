@@ -188,20 +188,21 @@ namespace AethonMod.Content.Projectiles.Jefes
             int bloqueFilo = COLUMNAS_ABECEDARIO * CELDA_ANCHO;
             Vector2 origen = new Vector2(CELDA_ANCHO * 0.5f, CELDA_ALTO * 0.5f);
             Vector2 tamano = new Vector2(alOrden, alOrden);
-            // v6.210 — LA RUNA BRILLA MÁS QUE EL ENTORNO (la carta: «mejora
-            // los efectos visuales de las runas, ya que pueden confundirse
-            // un poco con el entorno, debes hacerlas mas brillantes»): el
-            // filo SUBE del 55 % al 72 %, el cuerpo del 45 % al 60 % y se
-            // añade EL CUERPO FANTASMA — la misma celda repintada un 55 %
-            // más grande al 26 % de alfa: el trazo gana VOLUMEN luminoso
-            // sin perder la nitidez del filo (un alfa plano mayor habría
-            // quemado el glifo a blanco).
+            // v6.232 — LAS RUNAS NÍTIDAS Y FINAS DE LA PRIMERA VERSIÓN (la
+            // carta: «parece que la textura AbecedarioRunas.png está dañada ya
+            // que las runas se ven muy gordas y algunas no se ven, solo son
+            // una mancha, copia la primera versión que se hizo en commits
+            // pasados donde estaban runas nítidas y finas»). La lámina NUNCA
+            // cambió (una sola versión desde la v6.203, md5 ea18a262759d): lo
+            // que las engordó fue el pintado de la v6.210 — el CUERPO
+            // FANTASMA (la misma celda repintada un 55 % más grande) y los
+            // alfas subidos al 60 % y al 72 %, que fundían los trazos
+            // vecinos en una mancha. Vuelven los DOS quads de la v6.203:
+            // cuerpo al 45 % y filo al 55 %, al tamaño justo del glifo.
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x, y, CELDA_ANCHO, CELDA_ALTO),
-                LibreriaDeOrbitas.Tint(cuerpo, 0.26f * alfa), giro, origen, tamano * 1.55f, SpriteEffects.None, 0f);
-            Main.spriteBatch.Draw(lamina, pos, new Rectangle(x, y, CELDA_ANCHO, CELDA_ALTO),
-                LibreriaDeOrbitas.Tint(cuerpo, 0.60f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
+                LibreriaDeOrbitas.Tint(cuerpo, 0.45f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(lamina, pos, new Rectangle(x + bloqueFilo, y, CELDA_ANCHO, CELDA_ALTO),
-                LibreriaDeOrbitas.Tint(punta, 0.72f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
+                LibreriaDeOrbitas.Tint(punta, 0.55f * alfa), giro, origen, tamano, SpriteEffects.None, 0f);
             return true;
         }
 
