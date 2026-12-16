@@ -1240,6 +1240,7 @@ namespace AethonMod.Content.UI
         internal static readonly Rectangle[] GeoTrio = new Rectangle[3];
         internal static Rectangle GeoDesequiparTodo;
         internal static readonly Rectangle[,] GeoAlbedrio = new Rectangle[3, 3];
+        internal static readonly Rectangle[] GeoLibro = new Rectangle[2];   // v6.233 — la inteligencia del ataque del libro
 
         private const string A = "Mods.AethonMod.Altar.";
         private static string At(string c) => Language.GetTextValue(A + c);
@@ -1468,11 +1469,12 @@ namespace AethonMod.Content.UI
             float Linea(string t, float y, float esc, Color c)
                 => LibroLineas.Linea(sb, t ?? "", pag.X + 18f, y, maxAncho, esc, c, rec, pag);
             for (int i = 0; i < 3; i++) { GeoTrio[i] = Rectangle.Empty; for (int j = 0; j < 3; j++) GeoAlbedrio[i, j] = Rectangle.Empty; }
+            for (int j = 0; j < 2; j++) GeoLibro[j] = Rectangle.Empty;
             GeoDesequiparTodo = Rectangle.Empty;
             if (!IUAltarDeOfrendas.Abierta) return 0f;
 
             Titulo(sb, At("TrioTitulo"), pag, cy, out cy);
-            var trio = global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.Del(Main.LocalPlayer);
+            var trio = global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.Del(Main.LocalPlayer);
             if (trio == null)
             {
                 Linea(At("TrioSinTrio"), cy, 1.1f, TintaApagado);
@@ -1501,7 +1503,7 @@ namespace AethonMod.Content.UI
             {
                 Rectangle s = new Rectangle(pag.X + pag.Width / 2 - 99 + i * 66, (int)cy, 62, 62);
                 GeoTrio[i] = s;
-                bool ranuraCerrada = i >= global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.RanurasDesbloqueadas(Main.LocalPlayer);   // v6.232 — la puerta del despertar
+                bool ranuraCerrada = i >= global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.RanurasDesbloqueadas(Main.LocalPlayer);   // v6.232 — la puerta del despertar
                 bool hov = s.Contains(Main.mouseX, Main.mouseY);
                 Item ra = trio.Ranuras != null && i < trio.Ranuras.Length ? trio.Ranuras[i] : null;
                 bool llena = ra != null && !ra.IsAir;
@@ -1530,7 +1532,7 @@ namespace AethonMod.Content.UI
                 if (ranuraCerrada)
                 {
                     string aviso = Language.GetTextValue(A + "TrioCerrada",
-                        global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.DespertarDeLaRanura[i]);
+                        global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.DespertarDeLaRanura[i]);
                     LibroLineas.Texto(sb, aviso, s.Center.ToVector2(), TintaApagado,
                         LibroLineas.EscalaQueCabe(aviso, 0.9f, 54f), 0.5f, 0.5f);
                 }
@@ -1619,6 +1621,49 @@ namespace AethonMod.Content.UI
                         IUAltarDeOfrendas.ClicEnAlbedrio(i, j);
                 }
                 cy += 32f;
+            }
+
+            // ================================================================
+            //  v6.233 — LA INTELIGENCIA DEL ATAQUE PROPIO DEL LIBRO (la
+            //  carta: «en la misma sección del arsenal del grimorio debería
+            //  de tener una opción para modificar la inteligencia del ataque
+            //  original del grimorio y que solo se desbloquee a nivel 120
+            //  del despertar; tendrá solo dos opciones, una será la original
+            //  y la otra será seguir al cursor»): DOS casillas bajo el
+            //  albedrío. Cerrada, dice el despertar que la abre.
+            // ================================================================
+            if (Cabe(cy, 92f, rec))
+            {
+                bool abierta = global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio
+                    .InteligenciaDelLibroAbierta(Main.LocalPlayer);
+                cy += 4f;
+                Titulo(sb, At("TrioLibroTitulo"), pag, cy, out cy, 1.0f);
+                if (!abierta)
+                    cy = Linea(Language.GetTextValue(A + "TrioLibroCerrada",
+                        global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.DespertarDeLaInteligencia),
+                        cy, 1.0f, TintaApagado);
+                else
+                {
+                    cy = Linea(At("TrioLibroPista"), cy, 1.0f, TintaApagado);
+                    float xCasilla = pag.X + 18f + anchoEtiqueta + 14f;
+                    for (int j = 0; j < 2; j++)
+                    {
+                        Rectangle casilla = new Rectangle((int)(xCasilla + j * 118f), (int)cy + 4, 18, 18);
+                        GeoLibro[j] = casilla;
+                        bool viva = trio.InteligenciaDelLibro == j;
+                        bool hovC = casilla.Contains(Main.mouseX, Main.mouseY);
+                        sb.Draw(TextureAssets.MagicPixel.Value, casilla,
+                            viva ? TintaVioleta * 0.85f : PapelSombra * 0.7f);
+                        LibroMarco.Marco(sb, casilla, viva || hovC ? TintaVioleta : TintaApagado * 0.7f);
+                        string txt = Language.GetTextValue(A + (j == 0 ? "TrioLibroOriginal" : "TrioLibroCursor"));
+                        float escT = LibroLineas.EscalaQueCabe(txt, 1.05f, 88f);
+                        LibroLineas.Texto(sb, txt, new Vector2(casilla.Right + 6f, casilla.Center.Y),
+                            viva ? TintaVioleta : Tinta, escT, 0f, 0.5f);
+                        if (hovC && (clicNuevo || clicDerNuevo) && !selectorVivo)
+                            IUAltarDeOfrendas.ClicEnInteligenciaDelLibro(j);
+                    }
+                    cy += 32f;
+                }
             }
 
             // ── EL SELECTOR DEL TRÍO: PEGADO A LA RANURA CLICADA ──

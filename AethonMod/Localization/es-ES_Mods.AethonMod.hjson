@@ -44,22 +44,17 @@ Items: {
 		DisplayName: Cubo Solar
 		Tooltip:
 			'''
-			Dispara una esfera solar dentro de un cubo de caras espaciadas que se abren
-			Cada cara muestra el espacio con su propio paralaje
-			Golpea hasta tres veces con el pulso del sol
-		Al cerrarse las caras, el cubo brilla y estalla
-		'''
+			Una estrella encerrada con el poder de una entidad desconocida.
+			Colócalo en el Arsenal del Grimorio desde el altar
+			'''
 	}
-
 
 	IcosaedroSolar: {
 		DisplayName: Icosaedro Solar
 		Tooltip:
 			'''
-			Dispara un sol rúnico dentro de un icosaedro de veinte ventanas triangulares
-			Cada ventana muestra el espacio con su propio paralaje, como sus hermanas
-			Golpea hasta tres veces mientras deriva hacia su víctima
-			Al cerrarse las ventanas, el conjunto brilla y estalla
+			Una estrella encerrada con el poder de una entidad desconocida.
+			Colócalo en el Arsenal del Grimorio desde el altar
 			'''
 	}
 
@@ -67,10 +62,8 @@ Items: {
 		DisplayName: Dodecaedro Solar
 		Tooltip:
 			'''
-			Dispara un sol rúnico dentro de un dodecaedro de doce ventanas pentagonales
-			Cada ventana muestra el espacio con su propio paralaje, como el cubo
-			Golpea hasta tres veces mientras deriva hacia su víctima
-			Al cerrarse las ventanas, el conjunto brilla y estalla
+			Una estrella encerrada con el poder de una entidad desconocida.
+			Colócalo en el Arsenal del Grimorio desde el altar
 			'''
 	}
 
@@ -2177,7 +2170,6 @@ Items: {
 			'''
 	}
 
-
 	AndarEstelar: {
 		DisplayName: Andar Estelar
 		Tooltip: Cuando se llega a este nivel dejas de ser lo que eras antes y te conviertes en algo mas, perdiendo lo que te hacia humano ¿Que eres ahora?
@@ -2301,25 +2293,25 @@ Items: {
 	}
 
 	// v6.159 — the weapon of three weapons.
-
-	TrioVacio: El atril está vacío — insértale armas mágicas desde el altar.
+	
+	TrioVacio: El Arsenal del Grimorio está vacío — asíéntale armas mágicas desde el altar.
 	TrioMarcadasTip: Disparan {0}/3 ranuras — se marcan con clic izquierdo en la ranura del altar
 	TrioSinMarca: ✦ Ninguna ranura marcada — clic izquierdo en una ranura LLENA del altar para encender su arma
-	TrioNoArma: Eso no es un arma mágica — el atril solo sostiene armas MÁGICAS.
-	TrioLleno: El atril ya sostiene tres armas — extrae una en el altar.
+	TrioNoArma: Eso no es un arma mágica — el Arsenal del Grimorio solo sostiene armas MÁGICAS.
+	TrioLleno: El Arsenal del Grimorio ya sostiene tres armas — extrae una en el altar.
 	TrioInsertada: Arma asentada en la ranura {0}.
-	TrioRequiereConsagrada: Esa arma no está consagrada — conságala primero en el altar de la ofrenda para poder asentarla en el atril del grimorio.
-	TrioSinConsagradas: No hay armas disponibles — solo armas mágicas consagradas.
+	TrioRequiereConsagrada: Esa arma no está consagrada — conságala primero en el altar de la ofrenda para poder asentarla en el Arsenal del Grimorio.
+	TrioSinConsagradas: No hay armas disponibles — solo armas mágicas consagradas o las tres figuras solares.
 	TrioTodoDevuelto: "{0} armas devueltas al inventario."
 	TrioExtraida: Arma devuelta al inventario desde la ranura {0}.
 	BandejaVacia: No llevas nada que consagrar.
-	TrioComo: El altar del libro consagra las armas · el atril del grimorio dispara lo elegido allí.
+	TrioComo: El altar del libro consagra las armas · el Arsenal del Grimorio dispara lo elegido allí.
 	TrioLibre: (libre)
 	TrioRanura: Ranura {0}: {1}
 	TrioModoUna: El trío disparará SOLO el arma {0}.
 	TrioModoUnaTip: Dispara: solo el arma {0} (se elige en el altar del libro)
-	TrioSinProyectil: «{0}» no dispara proyectiles: desde el atril sale como brasa de tinta con su daño.
-	TrioNoDispara: ✦ «{0}» no logró disparar desde el atril — el libro lanzó su brasa.
+	TrioSinProyectil: «{0}» no dispara proyectiles: desde el Arsenal del Grimorio sale como brasa de tinta con su daño.
+	TrioNoDispara: ✦ «{0}» no logró disparar desde el Arsenal del Grimorio — el libro lanzó su brasa.
 	TrioAlbedrio0: Original
 	TrioAlbedrio1: Presa
 	TrioAlbedrio2: Cursor
@@ -3003,9 +2995,9 @@ Caida: {
 // voice as it wakes.
 Despertar: {
 	Subida: ✦ El Grimorio DESPIERTA un poco más: nivel de despertar {0}.
-	Atril1: ✦ El grimorio abre su PRIMER atril de armas: ve al ALTAR DE OFRENDAS y asienta en su ranura un arma MÁGICA consagrada.
-	Atril2: ✦ El grimorio abre su SEGUNDA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta otra arma mágica consagrada.
-	Atril3: ✦ El grimorio abre su TERCERA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta la última arma mágica consagrada.
+	Arsenal1: ✦ El grimorio abre su PRIMERA ranura de armas: ve al ALTAR DE OFRENDAS y asienta en su ranura un arma MÁGICA consagrada.
+	Arsenal2: ✦ El grimorio abre su SEGUNDA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta otra arma mágica consagrada.
+	Arsenal3: ✦ El grimorio abre su TERCERA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta la última arma mágica consagrada.
 	Voz1: Mmm… otra página que se escribe sola.
 	Voz2: Siento los anillos, portador. TODOS los anillos.
 	Voz3: Cada despertar me recuerda lo que era antes.
@@ -4190,11 +4182,11 @@ Altar: {
 	SlotVacio: ofrenda
 	// v6.161 — THE TRIO'S FUSION TABLE (the letter: a section to fuse
 	// and unfuse the Trio Eterno weapon)
-	TrioTitulo: EL ARSENAL DEL GRIMORIO — EL ATRIL DEL LIBRO
+	TrioTitulo: EL ARSENAL DEL GRIMORIO
 	SelectorTitulo: LA OFRENDA — ELIGE
 	SelectorTrioTitulo: ELIGE UN ARMA
 	DevueltaAlSuelo: Tu inventario está lleno: el arma cayó a tus pies.
-	TrioSinTrio: No llevas el Grimorio del Eterno — el atril de armas vive en el libro: tráelo al altar.
+	TrioSinTrio: No llevas el Grimorio del Eterno — el Arsenal del Grimorio vive en el libro: tráelo al altar.
 	TrioMarca: Casilla «3»: disparar LAS TRES a la vez ({0}) — se elige AQUÍ, en el altar.
 	EtiquetaArma: LA OFRENDA — un arma, un material o esencias (no herramienta)
 	FiltroArma: No consagradas, no herramientas. Las ESENCIAS SÍ: el Eterno las devora
@@ -4277,6 +4269,12 @@ Altar: {
 	TrioRanuraEtiqueta: Ranura {0}
 	TrioCerrada: Despertar {0}
 	TrioBloqueada: ✦ La ranura {0} aún está cerrada — abre sus puertas al llegar al despertar {1}.
+	TrioLibroTitulo: EL ATAQUE DEL GRIMORIO — su inteligencia
+	TrioLibroPista: Elige cómo vuela la estrella del libro · Original (tal como nace) · Seguir al cursor (vuela a tu puntero y lo orbita).
+	TrioLibroCerrada: Se abre al llegar al despertar {0}.
+	TrioLibroOriginal: Original
+	TrioLibroCursor: Seguir al cursor
+	TrioLibroCambiada: ✦ El ataque del grimorio ahora obedece «{0}».
 	OfrendaPrestada: Prestada: sigue en tu inventario — sale de ahí SOLO al pulsar CONSAGRAR y vuelve a su sitio ya sellada.
 	OfrendaElegida: ✦ «{0}» es la ofrenda: sigue en tu inventario hasta pulsar CONSAGRAR.
 	OfrendaSoltada: ✦ «{0}» deja de ser la ofrenda — nada se movió de tu inventario.

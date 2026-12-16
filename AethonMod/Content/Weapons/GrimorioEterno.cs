@@ -590,11 +590,11 @@ namespace AethonMod.Content.Weapons
         /// tick.</summary>
         public override void UpdateInventory(Player player)
         {
-            // v6.232 — EL ATRIL: al abrirse una ranura (despertar 40/80/120) el libro
+            // v6.232 — EL ARSENAL DEL GRIMORIO: al abrirse una ranura (despertar 40/80/120) el libro
             //     habla UNA vez y manda al altar a asentar un arma mágica.
-            try { global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.Del(player)?.AvisarDesbloqueos(player, Item); }
-            catch (System.Exception exAtril)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exAtril); }
+            try { global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.Del(player)?.AvisarDesbloqueos(player, Item); }
+            catch (System.Exception exArsenal)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArsenalDelGrimorio", exArsenal); }
             base.UpdateInventory(player);   // EL RELOJ DEL HAMBRE de la familia — INTACTO
             try
             {
@@ -1084,15 +1084,15 @@ namespace AethonMod.Content.Weapons
                 return false;
             }
             _lastFireFrame = currentFrame;
-            // v6.232 — EL ATRIL DEL GRIMORIO: el clic izquierdo dispara ADEMÁS
+            // v6.232 — EL ARSENAL DEL GRIMORIO: el clic izquierdo dispara ADEMÁS
             //     las ranuras marcadas (la mecánica del Trío, intacta).
             try
             {
-                if (global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.RanurasDesbloqueadas(player) > 0)
-                    global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio.Del(player)?.Disparar(player);
+                if (global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.RanurasDesbloqueadas(player) > 0)
+                    global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.Del(player)?.Disparar(player);
             }
-            catch (System.Exception exAtril)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exAtril); }
+            catch (System.Exception exArsenal)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArsenalDelGrimorio", exArsenal); }
 
             // el dueño está cazando ÉL: el reloj del ausente se reinicia
             // (la caza solitaria es del ausente — la letra del Nervioso)
@@ -1219,8 +1219,28 @@ namespace AethonMod.Content.Weapons
             //     proyectil»): el nivel de despertar viaja en ai[0] y la
             //     semilla en ai[1] (el paquete 27 los lleva: cada pantalla
             //     viste lo mismo) ===
-            Projectile.NewProjectile(source, pos, rumbo, tipoEstrella, damage, knockback,
-                player.whoAmI, despertarBasico, Main.rand.Next(1, 999999), 0f);
+            // v6.233 — LA INTELIGENCIA DEL ATAQUE PROPIO (la carta: «una
+            //     opción para modificar la inteligencia del ataque original
+            //     del grimorio […] solo dos opciones, una será la original y
+            //     la otra será seguir al cursor»): con «Seguir al cursor» la
+            //     estrella nace bajo la captura del albedrío en modo CURSOR
+            //     (vuela al puntero y lo orbita); en «Original» nada la toca.
+            bool alCursor = global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.AtaqueDelLibroAlCursor(player);
+            if (alCursor)
+            {
+                global::AethonMod.Content.Projectiles.Grimorio.TrioGuiado.Capturando = true;
+                global::AethonMod.Content.Projectiles.Grimorio.TrioGuiado.ModoCaptura = 2;
+                global::AethonMod.Content.Projectiles.Grimorio.TrioGuiado.Nacidos = 0;
+            }
+            try
+            {
+                Projectile.NewProjectile(source, pos, rumbo, tipoEstrella, damage, knockback,
+                    player.whoAmI, despertarBasico, Main.rand.Next(1, 999999), 0f);
+            }
+            finally
+            {
+                if (alCursor) global::AethonMod.Content.Projectiles.Grimorio.TrioGuiado.Capturando = false;
+            }
             // (v6.191 — el básico YA NO alimenta el contador de la Gigante:
             //  la letra nueva lo cuenta en SOLES NACIDOS de la implosión —
             //  magnetar, enana blanca y estrella muerta, +1 cada uno — lo

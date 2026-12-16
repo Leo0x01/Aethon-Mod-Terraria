@@ -271,13 +271,28 @@ namespace AethonMod.Content.Projectiles.Definitivas
             }
         }
 
-        /// <summary>EL LAZO DE SIEMPRE (el «HandleSound» de la v6.188, sin
-        /// cambiar una coma): suena mientras el conductor vive; el volumen
-        /// sigue al tamaño y el tono cae cuando el haz se apaga.</summary>
+        /// <summary>EL LAZO DE SIEMPRE (el «HandleSound» de la v6.188): suena
+        /// mientras el conductor vive y el tono cae cuando el haz se apaga.
+        ///
+        /// LA LETRA (v6.233): «analiza por qué no se escucha el
+        /// RayoConcentradoLoop.ogg en el momento de disparar». LA CAUSA
+        /// (medida sobre el código, no supuesta): el volumen seguía al
+        /// tamaño del conducto — 1,3 · lerp(0 → 0,05, _tamañoReal) — y el
+        /// haz nace con _tamañoReal = 0. En el tick de la ignición el lazo
+        /// sonaba a volumen 0,00 y tardaba unos 14 ticks (0,23 s) en llegar
+        /// al 100 %: justo cuando suena el disparo, el lazo es un susurro.
+        /// En la v6.188 este proyectil vivía la carga entera (300 ticks)
+        /// antes de disparar y el tamaño ya venía de antes; aquí no. El
+        /// motor no limita nada (MaxInstances = 0 es «sin tope» y el lazo
+        /// solo muere con su proyectil). El tono sigue cayendo cuando el
+        /// haz se apaga.
+        ///
+        /// v6.233: el lazo entra A PLENA VOZ con la ignición (en dos ticks),
+        /// sin esperar al crecimiento del conducto.</summary>
         private void SonidoDelLazo()
         {
             if (Main.dedServ) return;
-            float volumen = 1.3f * Utils.GetLerpValue(0f, 0.05f, _tamañoReal, true);
+            float volumen = 1.3f * Utils.GetLerpValue(ChargeTime, ChargeTime + 2f, Time, true);
             float tono = MathHelper.Lerp(-0.22f, -0.7f,
                 1f - Utils.GetLerpValue(ChargeTime + LaserDuration + 60, ChargeTime + LaserDuration, Time, true));
             _lazo ??= new SonidoEnLoop(
@@ -286,11 +301,27 @@ namespace AethonMod.Content.Projectiles.Definitivas
             _lazo.PlaySound(() => Projectile.Center, () => volumen, () => tono);
         }
 
-        /// <summary>LA COLISIÓN DE LA v6.188 — LA SILUETA DEL HAZ: cada enemigo
-        /// se mide en SU punto del eje del conducto (la distancia perpendicular
-        /// contra el ancho real del haz en ese punto: la MISMA función que
-        /// dibuja las siete capas). El que está a los lados de la boca o más
-        /// allá de la punta no recibe nada: si lo ves, te pega.</summary>
+        /// <summary>LA SILUETA DEL HAZ COMO GEOMETRÍA PURA (la prueba del arnés
+        /// la llama sin proyectil): un punto hiere si va DELANTE de la boca y
+        /// no más allá de la punta, en un tramo donde la cola aún se ve, y su
+        /// distancia al eje no pasa del BORDE VISIBLE del haz —
+        /// <see cref="KBordeDelHaz"/> por el semiancho del conducto en su
+        /// punto. Sin holguras: el daño no sale del haz.</summary>
+        internal static bool ElPuntoEstaEnElHaz(float aLoLargo, float perp, float largo,
+            float semianchoDelConducto, float cola)
+        {
+            if (aLoLargo < 0f || aLoLargo > largo) return false;
+            if (cola < ColaMinima) return false;
+            return perp <= KBordeDelHaz * semianchoDelConducto;
+        }
+
+        /// <summary>LA COLISIÓN: cada enemigo se mide en el CENTRO de su caja,
+        /// contra la silueta del haz en ese punto — el semiancho con que se
+        /// DIBUJO el conducto (la misma función), cortado en el borde visible.
+        /// La v6.188 y la v6.232 sumaban el radio de la caja del enemigo como
+        /// holgura y volvían a multiplicar el ancho por el crecimiento: el
+        /// daño se regaba fuera del haz y al empezar no llegaba a su borde
+        /// (la carta de la v6.233: «no puede salir del haz»).</summary>
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             if (Time > ChargeTime + 20 && Time < ChargeTime + LaserDuration + 10)
@@ -300,15 +331,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
                     Utils.GetLerpValue(ChargeTime + LaserDuration + 60, ChargeTime + LaserDuration, Time, true), 3f);
                 float largo = LargoCono * (0.5f + grow * 0.5f);
                 Vector2 dir = Projectile.rotation.ToRotationVector2();
-                Vector2 c = targetHitbox.Center();
-                Vector2 v = c - Projectile.Center;
-                float radioH = MathF.Max(targetHitbox.Width, targetHitbox.Height) * 0.5f;
+                Vector2 v = targetHitbox.Center() - Projectile.Center;
                 float aLoLargo = v.X * dir.X + v.Y * dir.Y;
-                if (aLoLargo < -radioH || aLoLargo > largo + radioH) return false;
                 float p = MathHelper.Clamp(aLoLargo / MathF.Max(largo, 1f), 0f, 1f);
-                float semiancho = AnchoDelConducto(p) * MathF.Max(grow, 0.02f);
                 float perp = MathF.Abs(v.X * -dir.Y + v.Y * dir.X);
-                return perp <= semiancho + radioH;
+                return ElPuntoEstaEnElHaz(aLoLargo, perp, largo, AnchoDelConducto(p), ColaSuave(p));
             }
             return false;
         }

@@ -192,9 +192,11 @@ namespace AethonMod.Content.Projectiles.Libreria
             int limite = escena.LimiteDeLejos;
 
             DibujarTanda(gd, 0, limite, in texturas);
+            // v6.233 — la ESPALDA de los anillos, DETRÁS de la figura.
+            DibujarAnillosRunicos(in postura, semilla, false);
             DibujarSolRunico(in postura, centro);
             DibujarTanda(gd, limite, ordenes, in texturas);
-            DibujarAnillosRunicos(in postura, semilla);
+            DibujarAnillosRunicos(in postura, semilla, true);   // v6.233 — el FRENTE, delante de todo
 
             // LA TELEMETRÍA: una sola vez por sesión, después de mandar las
             // órdenes (si ella misma falla, se deja dicho).
@@ -270,7 +272,11 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// conjunto cuando se cierra y respiran con la apertura del
         /// estallido.
         /// </summary>
-        private static void DibujarAnillosRunicos(in PosturaDelIcosaedro postura, int semilla)
+        // v6.233 — LOS ANILLOS A MITADES: «frente» = false pinta la ESPALDA de
+        // cada órbita (antes de la tanda lejana) y «frente» = true el FRENTE
+        // (después de la cercana): una parte del anillo queda encima de la
+        // figura y la otra detrás — se ve en 3D.
+        private static void DibujarAnillosRunicos(in PosturaDelIcosaedro postura, int semilla, bool frente)
         {
             float alcance = postura.Despegue + postura.RadioTriangulo;
             float baseDeAnillos = alcance / LibreriaDeSigilos.RingA(0);
@@ -278,8 +284,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             try
             {
                 VFXCore.Begin();
-                RenderizadorDeSolRunico.EmitRingSystem(centroMundo, baseDeAnillos,
-                    Main.GlobalTimeWrappedHourly, semilla, 2, 0f, 0f, 1f);
+                RenderizadorDeSolRunico.EmitRingSystemHalf(centroMundo, baseDeAnillos,
+                    Main.GlobalTimeWrappedHourly, semilla, 2, 0f, 0f, 1f, frente);
                 VFXCore.FlushAdditive(null, false);
             }
             catch (Exception ex)
@@ -369,10 +375,12 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             for (int i = 0; i < lejanas; i++)
                 PintarVentanaPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro);
+            // v6.233 — la ESPALDA de los anillos, DETRÁS de la figura.
+            DibujarAnillosRunicos(in postura, semilla, false);
             DibujarSolRunico(in postura, centro);
             for (int i = lejanas; i < GeometriaDelIcosaedro.Caras; i++)
                 PintarVentanaPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro);
-            DibujarAnillosRunicos(in postura, semilla);
+            DibujarAnillosRunicos(in postura, semilla, true);   // v6.233 — el FRENTE, delante de todo
         }
 
         /// <summary>Una ventana de la vía 2D: sus celdas de espacio y
@@ -381,9 +389,9 @@ namespace AethonMod.Content.Projectiles.Libreria
             in PosturaDelIcosaedro postura, in TexturasDelIcosaedro texturas, Vector2 centro)
         {
             float encendido = MathHelper.Clamp(postura.Brillo, 0f, 1f);
-            Color colorDeVentana = GeometriaDelIcosaedro.ColorDeVentana(in cara, encendido);
+            Color colorDeVentana = GeometriaDelIcosaedro.ColorDeVentana(in cara, GeometriaDelIcosaedro.EncendidoDe(in cara, in postura, encendido));
             Color colorDeEstrellas = GeometriaDelIcosaedro.ColorDeEstrellas(in cara);
-            Color colorDeArista = GeometriaDelIcosaedro.ColorDeArista(in cara, encendido);
+            Color colorDeArista = GeometriaDelIcosaedro.ColorDeArista(in cara, GeometriaDelIcosaedro.EncendidoDe(in cara, in postura, encendido));
             float resplandor = GeometriaDelIcosaedro.EncendidoDeArista(in postura);
 
             Vector2[] p = {
@@ -418,7 +426,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 sb.End();
                 if (resplandor > 0.01f)
                 {
-                    Color brasa = GeometriaDelIcosaedro.ColorDeBrasa(in cara, encendido, resplandor);
+                    Color brasa = GeometriaDelIcosaedro.ColorDeBrasa(in cara, GeometriaDelIcosaedro.EncendidoDe(in cara, in postura, encendido), GeometriaDelIcosaedro.ResplandorDe(in cara, in postura, resplandor));
                     sb.Begin(SpriteSortMode.Deferred, BlendState.Additive);
                     for (int k = 0; k < GeometriaDelIcosaedro.EsquinasDeLaCara; k++)
                         Linea(sb, texturas.Pixel, p[k], p[(k + 1) % GeometriaDelIcosaedro.EsquinasDeLaCara], brasa);

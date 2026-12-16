@@ -168,6 +168,8 @@ namespace AethonMod.Content.Projectiles.Cosmic
             // registra como "Excepción silenciosa" — 27 stacks únicos en el
             // client.log del usuario, todas capturadas: ruido de diagnóstico).
             VFXCore.CerrarLoteSiAbierto();
+            // v6.233 — la ESPALDA de los anillos rúnicos, DETRÁS del sol.
+            global::AethonMod.Content.Globals.AnillosSolaresHijosGlobalProjectile.DibujarArosDetras(Projectile);
 
             try
             {

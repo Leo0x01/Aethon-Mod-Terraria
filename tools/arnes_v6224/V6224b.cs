@@ -282,8 +282,10 @@ namespace AethonArnes
             p.Center = _centro;
             p.velocity = Vector2.Zero;
 
-            // (1) LAS SIETE TEXTURAS DEL CUBO: sanas por píxeles, leídas del
-            // disco con la decodificación de la casa (el servidor no tiene GPU)
+            // (1) LAS CINCO TEXTURAS DEL CUBO: sanas por píxeles, leídas del
+            // disco con la decodificación de la casa (el servidor no tiene GPU).
+            // v6.233 — el arma se mide con Icono224b: desde la v6.232 es un
+            // cubo de tres caras de colores planos, no una silueta blanca.
             string content = _raizMod + "/Content/";
             // v6.231 — EL SOL RÚNICO DEL MOD jubiló al núcleo y a su
             // superficie: quedan las texturas DE VERDAD del cubo (el espacio
@@ -293,7 +295,7 @@ namespace AethonArnes
                 ("Projectiles/Libreria/EspacioDeLasFiguras", "el espacio de las caras", Espacio224b),
                 ("Projectiles/Libreria/EstrellasDeLasFiguras", "las estrellas", Estrellas224b),
                 ("Projectiles/Libreria/MarcoDelCuboSolar", "el marco", Marco224b),
-                ("Weapons/Libreria/CuboSolar", "el arma", Mascara224b(40, 10, 25)),
+                ("Weapons/Libreria/CuboSolar", "el arma", Icono224b),
                 ("Dusts/PolvoChispaSolar", "el polvo", Mascara224b(28, 15, 35)),
             };
             int sanas = 0;
@@ -304,8 +306,8 @@ namespace AethonArnes
                 if (auditora(datos, w, h, out string porQué)) sanas++;
                 else detalle += nombre + " " + porQué + "; ";
             }
-            C224b("las siete texturas del cubo existen y son sanas por píxeles (núcleo 128, sol 256×128, espacio y estrellas 256×256, marco 128, arma 40 y polvo 28 px de lado)",
-                sanas == hojas.Length, sanas + "/7 · " + (detalle == "" ? "las siete" : detalle));
+            C224b("las cinco texturas del cubo existen y son sanas por píxeles (espacio y estrellas 256×256, marco 128, el arma 40 —un cubo de tres caras de colores desde la v6.232— y el polvo 28 px de lado)",
+                sanas == hojas.Length, sanas + "/" + hojas.Length + " · " + (detalle == "" ? "las cinco" : detalle));
 
             // (1b) v6.229 — LOS CINCO SONIDOS DE LA CASA (la carta: «crea
             // efectos de sonido para el proyectil»): cada uno existe, es un
@@ -349,19 +351,26 @@ namespace AethonArnes
             C224b("cada cara del cubo son TRES capas (ventana al espacio, estrellas y marco), cada una pedida por su ruta; el sol rúnico es del mod (v6.231) única de la v6.223 ya no existe",
                 sinCaraVieja && cincoTexturas, capas + (sinCaraVieja ? " · sin CaraEspacialTardia.png" : " · la cara vieja VIVE"));
 
-            // (2b) v6.229 — EL RASTRO SON RUNAS (la carta: «el rastro que deja
-            // de polvo está mal, debería usar runas como polvo, al menos 3
-            // diferentes»): el fuente suelta CUATRO glifos de la casa.
-            bool cuatroRunas = false;
+            // (2b) v6.233 — EL RASTRO ES EL SISTEMA DE ESTELAS (la carta:
+            // «quita todas esas partículas que usan y en su lugar usa el
+            // sistema de estelas»): el fuente del cubo no suelta ningún
+            // polvo (ni la chispa solar ni las cuatro runas de la v6.229),
+            // la esfera está en el registro de estelas del mod y su estela
+            // tiene las cinco capas de la casa.
+            bool sinPolvo = false;
             try
             {
                 string fuente = System.IO.File.ReadAllText(content + "Projectiles/Libreria/CuboSolarProyectil.cs");
-                cuatroRunas = fuente.Contains("PolvoRunaMenor>") && fuente.Contains("PolvoRunaCirculo>")
-                    && fuente.Contains("PolvoRunaDoble>") && fuente.Contains("PolvoChispaRunica>");
+                sinPolvo = !fuente.Contains("NewDust") && !fuente.Contains("PolvoRuna") && !fuente.Contains("PolvoChispa");
             }
             catch (Exception) { }
-            C224b("el rastro del cubo son CUATRO runas de la casa (menor, círculo, doble y chispa rúnica), no la chispa solar del v6.223",
-                cuatroRunas, cuatroRunas ? "la espiral, la que late, la que cae y la que vuela" : "falta alguna runa en el fuente");
+            int tipoDelCubo = ModContent.ProjectileType<CuboSolarProyectil>();
+            PinturaDeCinta[] capasDelCubo = SistemaDeEstelas.CapasDe(tipoDelCubo);
+            bool cincoCapas = SistemaDeEstelas.TieneEstela(tipoDelCubo) && capasDelCubo != null && capasDelCubo.Length == 5;
+            C224b("el rastro del cubo es el SISTEMA DE ESTELAS del mod con sus cinco capas, sin ningún polvo (la carta de la v6.233; las cuatro runas de la v6.229 y la chispa solar de la v6.223 ya no se sueltan)",
+                sinPolvo && cincoCapas,
+                (sinPolvo ? "el fuente no suelta polvo" : "el fuente AÚN suelta polvo") + " · "
+                + (cincoCapas ? "cinco capas en el registro" : "el registro dice " + (capasDelCubo == null ? "sin capas" : capasDelCubo.Length.ToString()) + " capas"));
 
             // (3) EL ARMA Y EL CONTRATO DEL CUBO
             int tipoArma = ModContent.ItemType<CuboSolar>();
@@ -549,8 +558,8 @@ namespace AethonArnes
                     foreach (var par in cofre) if (par.tipo == _v224bBolsa.Type) enElCofre = true;
                 }
             }
-            C224b("la Bolsa de las Armas de Efectos contiene las cuatro armas de la casa, cada una una sola vez (v6.231: el Icosaedro Solar y la Ira se suman)",
-                enLaBolsa && _v224bEnLaBolsa.Count == 4 && sinRepetir && todasDelSet, detalleBolsa + " · v6.231");
+            C224b("la Bolsa de las Armas de Efectos contiene las TRES armas de la casa (el Cubo, el Dodecaedro y el Icosaedro Solar), cada una una sola vez (el arma de la Ira murió en la v6.232)",
+                enLaBolsa && _v224bEnLaBolsa.Count == 3 && sinRepetir && todasDelSet, detalleBolsa + " · v6.233");
             C224b("la bolsa viaja dentro de la Bolsa Maestra (el cofre de la casa)", enElCofre,
                 maestra == null ? "no se encontró la Bolsa Maestra" : (enElCofre ? "está en la lista del cofre" : "FALTA en el cofre"));
 
@@ -668,7 +677,7 @@ namespace AethonArnes
             catch (Exception ex) { polvoDetalle = ex.GetType().Name; }
             C224b("el polvo ChispaTardia está registrado (hereda de la tubería de la casa)", polvoBien, polvoDetalle);
             bool estela = SistemaDeEstelas.TieneEstela(tipoProyectil);
-            C224b("la esfera deja estela degradada ámbar→blanca (una de las clases del registro de estelas, todas resueltas)",
+            C224b("la esfera deja la estela del sistema de estelas del mod, en las cinco capas morado→azul→blanco (todas las clases del registro resueltas)",
                 estela && SistemaDeEstelas.Resueltas == SistemaDeEstelas.Registradas,
                 estela ? SistemaDeEstelas.Resueltas + "/" + SistemaDeEstelas.Registradas + " clases resueltas" : "SIN estela");
 
@@ -680,18 +689,23 @@ namespace AethonArnes
             string nombreEn = Language.GetTextValue(clave + "DisplayName"), consejoEn = Language.GetTextValue(clave + "Tooltip");
             string bolsaEn = Language.GetTextValue("Mods.AethonMod.Items.BolsaDeLasArmasDeEfectos.Tooltip");
             CambiarIdioma222(GameCulture.CultureName.Spanish);   // el resto del banco corre en español (la base del mod)
+            // v6.233 — la carta fija el consejo de las tres figuras: «Una
+            // estrella encerrada con el poder de una entidad desconocida.»
+            // y la línea que manda al Arsenal del Grimorio; nada más.
+            bool consejoCasaEs = consejoEs.Contains("Una estrella encerrada con el poder de una entidad desconocida")
+                && consejoEs.Contains("en el Arsenal del Grimorio desde el altar") && !consejoEs.Contains("caras espaciadas");
+            bool consejoCasaEn = consejoEn.Contains("A star enclosed with the power of an unknown entity")
+                && consejoEn.Contains("in the Grimoire's Arsenal from the altar") && !consejoEn.Contains("space-bearing faces");
             bool textos = espanol && ingles && nombreEs == "Cubo Solar" && nombreEn == "Solar Cube"
-                && consejoEs.Contains("cubo de caras espaciadas") && consejoEn.Contains("cube of space-bearing faces")
-                && consejoEs.Contains("tres veces") && consejoEn.Contains("three times")
-                && bolsaEn.Contains("Solar Cube");
-            C224b("el arma tiene nombre y consejo en español (es-ES) y en inglés (en-US), el consejo habla del cubo de caras espaciadas y de sus tres golpes, y la bolsa anuncia al Cubo Solar en inglés",
+                && consejoCasaEs && consejoCasaEn && bolsaEn.Contains("Solar Cube");
+            C224b("el arma tiene nombre y consejo en español (es-ES) y en inglés (en-US): el texto de la carta de la v6.233 (la estrella encerrada y el Arsenal del Grimorio desde el altar), y la bolsa anuncia al Cubo Solar en inglés",
                 textos, "es «" + nombreEs + "» · en «" + nombreEn + "» · la bolsa en inglés "
                 + (bolsaEn.Contains("Solar Cube") ? "lo nombra" : "NO lo nombra")
-                + (consejoEs.Contains("cubo de caras espaciadas") ? "" : " · el consejo en español NO habla del cubo")
-                + (consejoEn.Contains("cube of space-bearing faces") ? "" : " · el consejo en inglés NO habla del cubo"));
+                + (consejoCasaEs ? "" : " · el consejo en español NO es el de la carta")
+                + (consejoCasaEn ? "" : " · el consejo en inglés NO es el de la carta"));
 
             Mod elMod = ModLoader.GetMod("AethonMod");
-            C224b("el mod dice ser la v6.230", elMod != null && elMod.Version.ToString().StartsWith("6.230", StringComparison.Ordinal),
+            C224b("el mod dice ser la v6.233", elMod != null && elMod.Version.ToString().StartsWith("6.233", StringComparison.Ordinal),
                 elMod == null ? "no se encontró el mod" : "versión " + elMod.Version);
 
             Disparar224b(0);
@@ -1339,6 +1353,35 @@ namespace AethonArnes
 
         /// <summary>Una MÁSCARA blanca de la casa (el arma y el polvo): su
         /// lado, el borde en alfa 0, algo de dibujo dentro y nada de color.</summary>
+        /// <summary>v6.233 — EL ICONO DE LA CASA: desde la v6.232 el Cubo
+        /// Solar se dibuja como un cubo de tres caras de colores planos (ya
+        /// no es una silueta blanca con degradado): 40×40, sin tocar el
+        /// borde, entre el 15 y el 30 % de píxeles opacos, con píxeles de
+        /// color y a lo sumo cuatro colores opacos.</summary>
+        private static bool Icono224b(byte[] d, int w, int h, out string porQué)
+        {
+            porQué = "";
+            if (d == null || w != 40 || h != 40) { porQué = d == null ? "NO DECODIFICA" : "mide " + w + "×" + h; return false; }
+            int opacas = 0, deColor = 0, borde = Borde224b(d, w, h, 1);
+            var niveles = new HashSet<int>();
+            var colores = new HashSet<int>();
+            for (int i = 0; i < w * h; i++)
+            {
+                int a = d[i * 4 + 3];
+                niveles.Add(a);
+                if (a > 128)
+                {
+                    opacas++;
+                    colores.Add(d[i * 4] << 16 | d[i * 4 + 1] << 8 | d[i * 4 + 2]);
+                }
+                if (a > 0 && (d[i * 4] != 255 || d[i * 4 + 1] != 255 || d[i * 4 + 2] != 255)) deColor++;
+            }
+            int porCiento = opacas * 100 / (w * h);
+            bool bien = borde == 0 && porCiento >= 15 && porCiento <= 30 && deColor > 0 && colores.Count >= 1 && colores.Count <= 4;
+            porQué = "40×40 · opaca " + porCiento + " % · borde " + borde + " · de color " + deColor + " · niveles " + niveles.Count + " · colores " + colores.Count;
+            return bien;
+        }
+
         private static Auditora224b Mascara224b(int lado, int minimo, int maximo)
             => (byte[] d, int w, int h, out string porQué) =>
             {

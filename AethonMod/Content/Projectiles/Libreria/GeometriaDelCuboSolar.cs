@@ -530,6 +530,54 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// 0,5 al que da a la espalda (el panel oscuro de la referencia).</summary>
         public static float LejosDe(in CaraProyectada cara) => cara.Frontal ? 1f : 0.5f;
 
+        /// <summary>v6.233 — EL EJE DE LA OLA: las caras se encienden en el
+        /// orden en que sus normales se alinean con este eje fijo (la primera
+        /// es la que mira al lado opuesto). Un eje fijo da a cada cara un
+        /// turno estable mientras la figura gira.</summary>
+        private static readonly Vector3 EjeDeLaOla = new Vector3(0.55f, 0.5f, 0.67f);
+
+        /// <summary>
+        /// v6.233 — EL ENCENDIDO PROPIO DE CADA CARA (0 … 1). La carta: «cada
+        /// cara de las 3 geometrías deben brillar». Es una OLA:
+        /// · mientras la figura SE CIERRA, las caras empiezan a arder tibias,
+        ///   una tras otra;
+        /// · en la fase del BRILLO, la ola vuelve a recorrerlas con fuerza:
+        ///   cada cara destella al llegarle su turno y se queda encendida;
+        /// · al final de la fase TODAS saltan a blanco (el aviso del estallido).
+        /// Con el brillo a 1 (el instante del estallido) todas valen 1.
+        /// </summary>
+        public static float EncendidoDeCara(Vector3 normal, in PosturaDelCuboSolar p)
+        {
+            if (p.Brillo <= 0f && p.Cierre <= 0f) return 0f;
+            float turno = (Vector3.Dot(normal, EjeDeLaOla) + 1f) * 0.5f;      // 0 … 1
+            // la primera pasada, tibia, mientras se cierra
+            float tibia = 0f;
+            if (p.Cierre > 0f && p.Brillo < 1f)
+            {
+                float paso = MathHelper.Clamp(p.Cierre * 1.3f - turno, 0f, 1f);
+                tibia = 0.42f * paso * paso;
+            }
+            if (p.Brillo <= 0f) return tibia;
+            float desde = p.Brillo - turno * 0.66f;                           // su turno llega al 66 % de la fase
+            float fija = MathHelper.Clamp(desde / 0.14f, 0f, 1f) * 0.72f;     // se queda encendida
+            float destello = MathF.Exp(-desde * desde / 0.0072f) * 0.6f;      // el fogonazo de su turno
+            float blanco = MathHelper.Clamp((p.Brillo - 0.72f) / 0.28f, 0f, 1f);
+            return MathHelper.Clamp(Math.Max(Math.Max(tibia, fija + destello), blanco), 0f, 1f);
+        }
+
+        /// <summary>El encendido con que se pinta una cara: el común de la
+        /// postura o el suyo propio, el mayor.</summary>
+        public static float EncendidoDe(in CaraProyectada cara, in PosturaDelCuboSolar p, float comun)
+            => Math.Max(comun, EncendidoDeCara(cara.Normal, in p));
+
+        /// <summary>El resplandor de la brasa de una cara: el común más lo que
+        /// la ola añade a esa cara.</summary>
+        public static float ResplandorDe(in CaraProyectada cara, in PosturaDelCuboSolar p, float comun)
+        {
+            float propio = EncendidoDeCara(cara.Normal, in p) - MathHelper.Clamp(p.Brillo, 0f, 1f);
+            return propio <= 0f ? comun : MathHelper.Clamp(comun + propio * 0.55f, 0f, 1f);
+        }
+
         /// <summary>El resplandor de los marcos al cerrar y al brillar (0 … 1).</summary>
         public static float EncendidoDeMarco(in PosturaDelCuboSolar p)
             => MathHelper.Clamp(p.Cierre * 0.4f + p.Brillo * (0.45f + 0.35f * MathF.Sin(p.GiroDelSol * 9f)), 0f, 1f);
@@ -578,9 +626,9 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 int desde = k * VerticesPorCara;
                 CaraProyectada cara = escena.Caras[escena.Orden[k]];
-                EscribirCapaDeCara(in cara, centro, deriva, LadoDelEspacio, ColorDeVentana(in cara, encendido), false, vertices, desde);
+                EscribirCapaDeCara(in cara, centro, deriva, LadoDelEspacio, ColorDeVentana(in cara, EncendidoDe(in cara, in p, encendido)), false, vertices, desde);
                 EscribirCapaDeCara(in cara, centro, deriva * 1.8f, LadoDeLasEstrellas, ColorDeEstrellas(in cara), false, vertices, desde + 6);
-                EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeMarco(in cara, encendido), true, vertices, desde + 12);
+                EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeMarco(in cara, EncendidoDe(in cara, in p, encendido)), true, vertices, desde + 12);
             }
 
             // LA FRONTERA DEL SOL: las caras más lejanas que el centro del
@@ -605,7 +653,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     int desde = k * VerticesPorCara + 12;
                     CaraProyectada cara = escena.Caras[escena.Orden[k]];
-                    EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeFuego(in cara, encendido, resplandor), true, vertices, desde);
+                    EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeFuego(in cara, EncendidoDe(in cara, in p, encendido), ResplandorDe(in cara, in p, resplandor)), true, vertices, desde);
                     orden[ordenes++] = new OrdenDePintado(TexturaMarco, true, desde, 6);
                 }
             }
@@ -628,7 +676,7 @@ namespace AethonMod.Content.Projectiles.Libreria
                 {
                     int desde = k * VerticesPorCara + 12;
                     CaraProyectada cara = escena.Caras[escena.Orden[k]];
-                    EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeFuego(in cara, encendido, resplandor), true, vertices, desde);
+                    EscribirCapaDeCara(in cara, centro, deriva, 0f, ColorDeFuego(in cara, EncendidoDe(in cara, in p, encendido), ResplandorDe(in cara, in p, resplandor)), true, vertices, desde);
                     orden[ordenes++] = new OrdenDePintado(TexturaMarco, true, desde, 6);
                 }
             }

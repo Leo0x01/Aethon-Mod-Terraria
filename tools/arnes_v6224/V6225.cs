@@ -148,7 +148,7 @@ namespace AethonArnes
 
             // ── 5. LAS ESTELAS REGISTRADAS: 17 ──
             C225("las estelas registradas de la librería son 17 (las diez de las armas retiradas salieron del registro)",
-                SistemaDeEstelas.Registradas == 15 && SistemaDeEstelas.Resueltas == 15,
+                SistemaDeEstelas.Registradas == 17 && SistemaDeEstelas.Resueltas == 17,
                 "registradas " + SistemaDeEstelas.Registradas + " · resueltas " + SistemaDeEstelas.Resueltas);
             foreach (string a in Retiradas225)
                 if (ModContent.TryFind<ModProjectile>("AethonMod/" + a + "Proyectil", out ModProjectile _)) { }
@@ -194,7 +194,8 @@ namespace AethonArnes
             string nombre = Language.GetTextValue("Mods.AethonMod.Items.CuboSolar.DisplayName");
             string consejo = PrimerConsejo224("CuboSolar", out bool existe);
             C225("el Cubo Solar conserva su nombre y su consejo en español (ninguna clave en crudo tras la cirugía)",
-                espanol && nombre == "Cubo Solar" && existe && consejo.Contains("esfera solar"),
+                espanol && nombre == "Cubo Solar" && existe
+                && consejo.Contains("Una estrella encerrada con el poder de una entidad desconocida"),
                 "«" + nombre + "» · consejo " + (existe ? "sí" : "no"));
 
             Cerrar225();

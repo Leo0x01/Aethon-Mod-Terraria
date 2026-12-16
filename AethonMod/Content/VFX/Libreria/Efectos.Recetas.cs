@@ -103,6 +103,23 @@ namespace AethonMod.Content.VFX
             }
 
             /// <summary>
+            /// v6.233 — LA ESTELA DE RAMPAS: la misma idea con cualquier máscara del
+            /// catálogo y todos los valores a la mano. «rampa» son los colores a lo
+            /// largo (la primera parada en la cola, la última en la punta) e
+            /// «intensidad» sube o baja la luz de toda la capa sin tocar sus colores.
+            /// </summary>
+            public static PinturaDeCinta EstelaDeRampa(Color[] rampa, string mascara, float ancho,
+                float repeticiones = 1f, float desplazamiento = 0f, FundidoEstela fundido = FundidoEstela.Lineal,
+                float intensidad = 1f, bool enrollar = false)
+            {
+                PinturaDeCinta p = DeMascara(mascara, Color.White, ancho, Tratamiento.Normal, repeticiones,
+                    desplazamiento, fundido, enrollar);
+                p.Degradado = rampa;
+                p.Intensidad = intensidad;
+                return p;
+            }
+
+            /// <summary>
             /// El haz de plasma: cinco capas sumadas (el resplandor ancho, la línea
             /// rugosa, las llamas, el brillo de fondo y el núcleo), cada una con su
             /// velocidad. «color» tiñe las capas intermedias.

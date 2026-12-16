@@ -59,10 +59,10 @@ namespace AethonMod.Content.Systems
 
         private static void ProbarElTrio()
         {
-            // v6.232 — el Trío ya no es un arma: su atril vive en el alma del
-            // Grimorio del Eterno (AtrilDelGrimorio). El ciclo es el de siempre
+            // v6.232 — el Trío ya no es un arma: su arsenal vive en el alma del
+            // Grimorio del Eterno (ArsenalDelGrimorio). El ciclo es el de siempre
             // (guardar → DISCO → cargar) y el veredicto por ranura.
-            var atril = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio();
+            var arsenal = new global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio();
             var espada = new Item();
             espada.SetDefaults(ItemID.AmethystStaff);               // vanilla mágica
             var arco = new Item();
@@ -74,16 +74,16 @@ namespace AethonMod.Content.Systems
                 espada.GetGlobalItem<global::AethonMod.Content.Globals.CorruptoGlobalItem>().Corrompido = true;
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("DiagnosticoPersistencia", exRegistro); }
-            atril.Ranuras[0] = (Item)espada.Clone();
-            atril.Ranuras[1] = (Item)arco.Clone();
-            atril.Ranuras[2] = (Item)aguja.Clone();
-            atril.Inteligencia[1] = 2;        // albedrío: al cursor
-            atril.PonerSeleccion(0, true);
-            atril.PonerSeleccion(1, true);
-            atril.PonerSeleccion(2, false);   // una apagada: el disco debe guardarla así
+            arsenal.Ranuras[0] = (Item)espada.Clone();
+            arsenal.Ranuras[1] = (Item)arco.Clone();
+            arsenal.Ranuras[2] = (Item)aguja.Clone();
+            arsenal.Inteligencia[1] = 2;        // albedrío: al cursor
+            arsenal.PonerSeleccion(0, true);
+            arsenal.PonerSeleccion(1, true);
+            arsenal.PonerSeleccion(2, false);   // una apagada: el disco debe guardarla así
 
             var tagTrio = new TagCompound();
-            atril.Guardar(tagTrio);
+            arsenal.Guardar(tagTrio);
             string ruta = Path.Combine(Main.SavePath, "DiagnosticoTrio.tag");
             TagIO.ToFile(tagTrio, ruta, true);
             var tagLeido = TagIO.FromFile(ruta, true);
@@ -91,7 +91,7 @@ namespace AethonMod.Content.Systems
             catch (System.Exception exBorrado)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("DiagnosticoPersistencia", exBorrado); }
 
-            var renacido = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio();
+            var renacido = new global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio();
             renacido.Cargar(tagLeido);
             for (int i = 0; i < 3; i++)
             {

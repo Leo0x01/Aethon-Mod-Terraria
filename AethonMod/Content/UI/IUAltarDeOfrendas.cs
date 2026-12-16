@@ -9,7 +9,7 @@ using Terraria.ModLoader.IO;
 using Terraria.UI;
 using Corrupto = global::AethonMod.Content.Globals.CorruptoGlobalItem;
 using Submundo = global::AethonMod.Content.Systems.SubmundoGrimorio;
-using TrioArma = global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio;
+using TrioArma = global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio;
 
 namespace AethonMod.Content.UI
 {
@@ -150,7 +150,9 @@ namespace AethonMod.Content.UI
         {
             if (it == null || it.IsAir) return false;
             if (!paraTrío) return EsOfrendaConsagrible(it);
-            return Consagrado(it) && TrioArma.EsArmaValida(it);
+            // v6.233 — LAS TRES FIGURAS DE LA CASA entran en las ranuras sin
+            // consagrar (la carta: «ese será el objetivo real de su creación»).
+            return (Consagrado(it) || TrioArma.EsArmaDelArsenal(it)) && TrioArma.EsArmaValida(it);
         }
 
         /// <summary>LA COSECHA del inventario: las REFERENCIAS VIVAS de los
@@ -957,6 +959,28 @@ namespace AethonMod.Content.UI
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
                 DecirItem("TrioAlbedrioCambiada", ChatVioleta, ranura + 1,
                     Language.GetTextValue("Mods.AethonMod.Items.TrioAlbedrio" + nuevo));
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("IUAltarDeOfrendas", exRegistro); }
+        }
+
+        /// <summary>v6.233 — LA INTELIGENCIA DEL ATAQUE PROPIO DEL LIBRO (la
+        /// carta: «solo dos opciones, una será la original y la otra será
+        /// seguir al cursor»; se abre al despertar 120). Tocar la que ya
+        /// está viva la devuelve a Original.</summary>
+        public static void ClicEnInteligenciaDelLibro(int modo)
+        {
+            try
+            {
+                Player yo = Main.LocalPlayer;
+                if (yo == null || !yo.active || !_abierta || modo < 0 || modo > 1) return;
+                if (!TrioArma.InteligenciaDelLibroAbierta(yo)) return;   // la puerta del despertar 120
+                TrioArma trio = TrioArma.Del(yo);
+                if (trio == null) return;
+                int nuevo = (modo != 0 && trio.InteligenciaDelLibro == modo) ? 0 : modo;
+                trio.InteligenciaDelLibro = nuevo;
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
+                Decir("TrioLibroCambiada", ChatVioleta,
+                    Language.GetTextValue("Mods.AethonMod.Altar.TrioLibro" + (nuevo == 0 ? "Original" : "Cursor")));
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("IUAltarDeOfrendas", exRegistro); }
         }

@@ -365,12 +365,14 @@ namespace AethonMod.Content.Projectiles.Libreria
             PintarOrdenes(gd, _efecto, _vertices, _orden, 0, limite, in texturas, _indicesSeguidos, CarasIndexadas, null);
 
             // EL SOL RÚNICO DEL MOD — entre las dos tandas, DENTRO del cubo.
+            // v6.233 — la ESPALDA de los anillos, DETRÁS de la figura.
+            DibujarAnillosRunicos(in postura, semilla, false);
             DibujarSolRunico(in postura, centro);
 
             PintarOrdenes(gd, _efecto, _vertices, _orden, limite, ordenes, in texturas, _indicesSeguidos, CarasIndexadas, null);
 
             // LOS DOS ANILLOS RÚNICOS SOLARES — POR FUERA de la geometría.
-            DibujarAnillosRunicos(in postura, semilla);
+            DibujarAnillosRunicos(in postura, semilla, true);   // v6.233 — el FRENTE, delante de todo
 
             // v6.227 — LA TELEMETRÍA: una sola vez por sesión, después de
             // mandar las órdenes (si ella misma falla, se deja dicho).
@@ -450,10 +452,12 @@ namespace AethonMod.Content.Projectiles.Libreria
 
             for (int i = 0; i < lejanas; i++)
                 PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
+            // v6.233 — la ESPALDA de los anillos, DETRÁS de la figura.
+            DibujarAnillosRunicos(in postura, semilla, false);
             DibujarSolRunico(in postura, centro);
             for (int i = lejanas; i < GeometriaDelCuboSolar.Caras; i++)
                 PintarCaraPlana(sb, escena.Caras[escena.Orden[i]], matriz, in postura, in texturas, centro, encendido);
-            DibujarAnillosRunicos(in postura, semilla);
+            DibujarAnillosRunicos(in postura, semilla, true);   // v6.233 — el FRENTE, delante de todo
         }
 
         /// <summary>Una cara de la vía 2D: sus celdas de ventana (espacio y
@@ -461,9 +465,9 @@ namespace AethonMod.Content.Projectiles.Libreria
         private static void PintarCaraPlana(SpriteBatch sb, in CaraProyectada cara, Matrix matriz,
             in PosturaDelCuboSolar postura, in TexturasDelCuboSolar texturas, Vector2 centro, float encendido)
         {
-            Color colorDeVentana = GeometriaDelCuboSolar.ColorDeVentana(in cara, encendido);
+            Color colorDeVentana = GeometriaDelCuboSolar.ColorDeVentana(in cara, GeometriaDelCuboSolar.EncendidoDe(in cara, in postura, encendido));
             Color colorDeEstrellas = GeometriaDelCuboSolar.ColorDeEstrellas(in cara);
-            Color colorDeMarco = GeometriaDelCuboSolar.ColorDeMarco(in cara, encendido);
+            Color colorDeMarco = GeometriaDelCuboSolar.ColorDeMarco(in cara, GeometriaDelCuboSolar.EncendidoDe(in cara, in postura, encendido));
 
             for (int fila = 0; fila < Divisiones; fila++)
             {
@@ -543,7 +547,11 @@ namespace AethonMod.Content.Projectiles.Libreria
         /// aún más afuera. Siguen al cubo también cuando se cierra (se ciñen
         /// con él) y en el estallido respiran con la apertura.
         /// </summary>
-        private static void DibujarAnillosRunicos(in PosturaDelCuboSolar postura, int semilla)
+        // v6.233 — LOS ANILLOS A MITADES: «frente» = false pinta la ESPALDA de
+        // cada órbita (antes de la tanda lejana) y «frente» = true el FRENTE
+        // (después de la cercana): una parte del anillo queda encima de la
+        // figura y la otra detrás — se ve en 3D.
+        private static void DibujarAnillosRunicos(in PosturaDelCuboSolar postura, int semilla, bool frente)
         {
             // el alcance de las caras: la distancia del centro al borde de un
             // panel; los anillos se calzan con él (RingA(0) = 1,62·base)
@@ -553,8 +561,8 @@ namespace AethonMod.Content.Projectiles.Libreria
             try
             {
                 VFXCore.Begin();
-                RenderizadorDeSolRunico.EmitRingSystem(centroMundo, baseDeAnillos,
-                    Main.GlobalTimeWrappedHourly, semilla, 2, 0f, 0f, 1f);
+                RenderizadorDeSolRunico.EmitRingSystemHalf(centroMundo, baseDeAnillos,
+                    Main.GlobalTimeWrappedHourly, semilla, 2, 0f, 0f, 1f, frente);
                 VFXCore.FlushAdditive(null, false);
             }
             catch (Exception ex)

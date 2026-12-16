@@ -7,7 +7,6 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using AethonMod.Content.Dusts;
 using AethonMod.Content.Systems;
 using AethonMod.Content.VFX;
 
@@ -54,14 +53,6 @@ namespace AethonMod.Content.Projectiles.Libreria
         public const float RitmoDelRumbo = 0.048f;
 
         public const float VaivenDelRumbo = 0.014f;
-
-        /// <summary>v6.231 — LOS COLORES DEL SOL RÚNICO (la carta: las tres
-        /// figuras usan los mismos colores), para las brasas del rastro y del
-        /// estallido: blanco, azul claro y morado.</summary>
-        private static readonly Color[] BrasasDelSol = new Color[]
-        {
-            new Color(255, 255, 255), new Color(180, 205, 255), new Color(150, 120, 235), new Color(224, 232, 255),
-        };
 
         /// <summary>LA TEXTURA DE CARGA (el patrón de la casa): el
         /// dodecaedro es 100 % procedimental (su PreDraw devuelve false:
@@ -128,13 +119,10 @@ namespace AethonMod.Content.Projectiles.Libreria
             float reloj = ++Projectile.ai[1];
             _edad += 1f;                       // LA EDAD: total de ticks, para el paralaje
 
-            if (Projectile.ai[0] == 3f)              // FASE 3 — EL ESTALLIDO: la bruma se abre, chisporrotea y se disuelve
+            if (Projectile.ai[0] == 3f)              // FASE 3 — EL ESTALLIDO: las caras vuelan, la bruma se abre y se disuelve
             {
                 Projectile.velocity *= 0.8f;
                 Iluminar(1.6f * (1f - reloj / EstallidoDeLaFigura.VidaDeLaBruma));
-                if (!Main.dedServ && reloj < EstallidoDeLaFigura.VidaDeLaBruma * 0.6f && reloj % 4f == 0f)
-                    EstallidoDeLaFigura.SoltarChispa(Projectile.Center, RadioDelEstallido,
-                        EstallidoDeLaFigura.Apertura(reloj), BrasasDelSol);
                 if (reloj >= EstallidoDeLaFigura.VidaDeLaBruma) Projectile.Kill();
                 return;
             }
@@ -143,7 +131,6 @@ namespace AethonMod.Content.Projectiles.Libreria
             {
                 Projectile.velocity *= 0.9f;
                 Iluminar(0.8f + reloj / Brilla * 0.8f);
-                if (Main.rand.NextBool(3)) Brasas(1, 1.6f);
                 if (reloj >= Brilla) Estallar();
                 return;
             }
@@ -182,7 +169,6 @@ namespace AethonMod.Content.Projectiles.Libreria
                 Projectile.rotation += vaiven;
             }
             Iluminar(0.55f);
-            if (Main.rand.NextBool(6)) Brasas(1, 0.7f);
             HerirPorRoce(victima);
             if (reloj >= LaDeriva) Cerrar();
         }
@@ -229,7 +215,6 @@ namespace AethonMod.Content.Projectiles.Libreria
             _espera[blanco.whoAmI] = ahora;
             _victima = blanco.whoAmI;
             Projectile.velocity *= 0.35f;
-            Brasas(6, 1.2f);
             Terraria.Audio.SoundEngine.PlaySound(SonidoDe("DodecaedroSolar_Golpe", 0.15f), Projectile.Center);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.3f, Tinte);
             if (_impactos >= GolpesMaximos) Cerrar();
@@ -237,7 +222,6 @@ namespace AethonMod.Content.Projectiles.Libreria
 
         public override void OnKill(int timeLeft)
         {
-            Brasas(10, 1f);
             LibreriaDeImpactos.Golpe(Projectile.Center, 0.25f, Tinte);
         }
 
@@ -251,8 +235,8 @@ namespace AethonMod.Content.Projectiles.Libreria
         }
 
         /// <summary>
-        /// EL ESTALLIDO: golpe de cine, el bombo del sol, la ráfaga de los
-        /// dos polvos pequeños y daño en área (el 30 % del daño, por tres) a
+        /// EL ESTALLIDO: golpe de cine, el bombo del sol, las caras hechas
+        /// fragmentos y chispas de luz, y daño en área (el 30 % del daño, por tres) a
         /// todo enemigo en 240 px. Después pasa a la fase 3: ya no hace daño
         /// ni se mueve, y solo queda la bruma mientras se disuelve.
         /// </summary>
@@ -260,9 +244,6 @@ namespace AethonMod.Content.Projectiles.Libreria
         {
             LibreriaDeImpactos.GolpeDeCine(Projectile.Center, 1f, ticksCongelar: 4);
             Terraria.Audio.SoundEngine.PlaySound(SonidoDe("DodecaedroSolar_Estalla", -0.15f), Projectile.Center);
-            // v6.232 — EL POLVO DEL ESTALLIDO son los dos pequeños de la carta
-            // (la brasa y la estrellita del vacío): la ráfaga vive en la librería.
-            EstallidoDeLaFigura.SoltarPolvo(Projectile.Center, BrasasDelSol);
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 int dano = Math.Max(1, (int)(Projectile.damage * PorCientoDeDano * 3f));
@@ -279,22 +260,6 @@ namespace AethonMod.Content.Projectiles.Libreria
             Projectile.velocity = Vector2.Zero;
             Projectile.damage = 0;
             Projectile.timeLeft = EstallidoDeLaFigura.VidaDeLaBruma + 1;
-        }
-
-        /// <summary>
-        /// EL RASTRO — las brasas del sol: chispas doradas de cuatro puntas
-        /// que se quedan en el aire donde el dodecaedro pasa.
-        /// </summary>
-        private void Brasas(int cantidad, float fuerza, Vector2? rumboFijo = null)
-        {
-            if (Main.dedServ) return;
-            for (int i = 0; i < cantidad; i++)
-            {
-                Vector2 v = rumboFijo ?? Main.rand.NextVector2Circular(1.4f, 1.4f);
-                Vector2 pos = Projectile.Center + Main.rand.NextVector2Circular(26f, 26f);
-                Color color = BrasasDelSol[Main.rand.Next(BrasasDelSol.Length)];
-                PolvoDeLaLibreria.Soltar<PolvoBrasaDeHaz>(pos, v * fuerza, color, Main.rand.NextFloat(0.6f, 1.1f));
-            }
         }
 
         /// <summary>La postura del dodecaedro este fotograma, según la fase y el reloj.</summary>
@@ -330,6 +295,9 @@ namespace AethonMod.Content.Projectiles.Libreria
                 VFXCore.ReabrirLoteVanilla();
             }
 
+            // v6.233 — en la fase 3 las caras de la figura cerrada salen volando:
+            // el estallido las pinta como fragmentos.
+            CarasDelEstallido(pantalla, gd);
             DibujarOnda(pantalla);
             return false;
         }
@@ -367,14 +335,48 @@ namespace AethonMod.Content.Projectiles.Libreria
             }
         }
 
-        /// <summary>EL ESTALLIDO (v6.232): bruma de verdad como la de la
-        /// gigante roja (EstallidoDeLaFigura: nube madre, círculo exterior,
+        /// <summary>v6.233 — LAS CARAS DEL ESTALLIDO: los polígonos de la
+        /// figura CERRADA (la postura del instante en que estalla), en píxeles
+        /// de pantalla. El estallido las hace volar como fragmentos.</summary>
+        private Vector2[][] _carasDelEstallido;
+
+        /// <summary>Arma la figura cerrada en su sitio y copia sus caras para el
+        /// estallido (solo en la fase 3).</summary>
+        private void CarasDelEstallido(Vector2 pantalla, GraphicsDevice gd)
+        {
+            if (gd == null || gd.IsDisposed) { _carasDelEstallido = null; return; }
+            PosturaDelDodecaedro p = GeometriaDelDodecaedro.Postura(2f, GeometriaDelDodecaedro.DuracionDelBrillo,
+                _edad, 1f, Projectile.Center);
+            if (_escena == null) _escena = new EscenaDelDodecaedro();
+            GeometriaDelDodecaedro.Armar(in p, pantalla, Main.GameViewMatrix.TransformationMatrix,
+                gd.Viewport.Width, gd.Viewport.Height, _escena);
+            if (_carasDelEstallido == null || _carasDelEstallido.Length != GeometriaDelDodecaedro.Caras)
+            {
+                _carasDelEstallido = new Vector2[GeometriaDelDodecaedro.Caras][];
+                for (int i = 0; i < _carasDelEstallido.Length; i++)
+                    _carasDelEstallido[i] = new Vector2[5];
+            }
+            for (int i = 0; i < _carasDelEstallido.Length; i++)
+            {
+                CaraPentagonal cara = _escena.Caras[i];
+                Vector2[] v = _carasDelEstallido[i];
+                v[0] = cara.Pantalla0;
+                v[1] = cara.Pantalla1;
+                v[2] = cara.Pantalla2;
+                v[3] = cara.Pantalla3;
+                v[4] = cara.Pantalla4;
+            }
+        }
+
+        /// <summary>EL ESTALLIDO (v6.233): la gran explosión de la casa sobre la
+        /// bruma de la gigante roja (EstallidoDeLaFigura: nube madre, círculo exterior,
         /// círculo interior morado, aliento, fogonazo y onda de choque) — sin
         /// anillos ni resplandores de textura.</summary>
         private void DibujarOnda(Vector2 pantalla)
         {
             if (Projectile.ai[0] != 3f) return;
-            EstallidoDeLaFigura.Dibujar(pantalla, (int)Projectile.ai[1], RadioDelEstallido, Projectile.whoAmI * 17 + 3);
+            EstallidoDeLaFigura.Dibujar(pantalla, (int)Projectile.ai[1], RadioDelEstallido, Projectile.whoAmI * 17 + 3,
+                _carasDelEstallido);
         }
     }
 }

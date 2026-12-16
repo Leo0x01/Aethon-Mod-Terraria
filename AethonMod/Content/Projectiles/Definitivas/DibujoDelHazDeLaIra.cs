@@ -439,6 +439,19 @@ namespace AethonMod.Content.Projectiles.Definitivas
             return color * _tamañoReal * ColaSuave(progreso);
         }
 
+        /// <summary>v6.233 — EL BORDE VISIBLE DEL HAZ, como fracción del semiancho
+        /// del conducto. Medido sobre la rampa real (RampaDeResplandor) y el
+        /// shader: el cuerpo de plasma acaba a 0,556 · W, la falda a 0,58 · W
+        /// y a 0,60 · W la luz compuesta cae al 13 % del pico; más allá solo
+        /// queda el halo tenue de la bruma. El daño llega hasta aquí y no más.
+        /// <see cref="HazDeLaIraDeUnSerExteriorProyectil.ElPuntoEstaEnElHaz"/>
+        /// mide con la misma función.</summary>
+        internal const float KBordeDelHaz = 0.60f;
+
+        /// <summary>LA COLA MÍNIMA: más afilada que esto la cola del conducto ya
+        /// no se ve (un punto ahí no recibe daño).</summary>
+        private const float ColaMinima = 0.05f;
+
         /// <summary>LA COLA QUE SE DISUELVE: el último 22 % del conducto se
         /// difumina hasta perderse (pleno hasta el 78 %, nada en la punta).</summary>
         private static float ColaSuave(float p)

@@ -44,11 +44,11 @@ namespace AethonMod.Content.Globals
         /// «siempre empieza desde nivel 0»).</summary>
         public int NivelDespertar = 0;
 
-        /// <summary>v6.232 — EL ATRIL DEL GRIMORIO (la mecánica del Trío
+        /// <summary>v6.232 — EL ARSENAL DEL GRIMORIO (la mecánica del Trío
         /// del Eterno, transferida al libro): las tres ranuras de armas, su
         /// marca de disparo y su albedrío. Viaja con el alma (clon, disco y
         /// red) y abre sus ranuras al despertar 40, 80 y 120.</summary>
-        public global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio Atril = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio();
+        public global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio Arsenal = new global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio();
 
         /// <summary>v6.189 — LA CUARENTENA DE LAS SOMBRAS DEL DESPERTAR que le
         /// queda a ESTE libro, en TICKS (0 = el disparador armado). La letra:
@@ -244,7 +244,7 @@ namespace AethonMod.Content.Globals
             AlmaEternoGlobalItem copia = (AlmaEternoGlobalItem)base.Clone(from, to);
             copia.BancoItems = new Dictionary<int, long>(BancoItems);
             copia.BancoItemsCobrado = new Dictionary<int, long>(BancoItemsCobrado);
-            copia.Atril = Atril != null ? Atril.Clonar() : new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio();   // v6.232 — el atril se fotocopia
+            copia.Arsenal = Arsenal != null ? Arsenal.Clonar() : new global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio();   // v6.232 — el Arsenal del Grimorio se fotocopia
             return copia;
         }
 
@@ -941,7 +941,7 @@ namespace AethonMod.Content.Globals
                         listaC.Add(new TagCompound { ["t"] = kv.Key, ["n"] = kv.Value });
                     tag["bancoItemsCobrado"] = listaC;
                 }
-                Atril?.Guardar(tag);                            // v6.232 — el atril viaja con el libro
+                Arsenal?.Guardar(tag);                            // v6.232 — el Arsenal del Grimorio viaja con el libro
                 if (AnillosAvisoVivido) tag["almaAnillosAviso"] = true;   // v6.218 — se leía pero nunca se guardaba
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AlmaEternoGlobalItem", exRegistro); }
@@ -955,7 +955,7 @@ namespace AethonMod.Content.Globals
                     Content.Systems.DespertarGrimorio.NivelMax,
                     tag.GetInt("almaDespertar")));
                 ManifestacionVivida = tag.GetBool("almaManifestacion");
-                (Atril ?? (Atril = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio())).Cargar(tag);   // v6.232 — el atril del libro
+                (Arsenal ?? (Arsenal = new global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio())).Cargar(tag);   // v6.232 — el Arsenal del Grimorio
                 // v6.189 — el remanente de la cuarentena de las sombras (saves viejos: 0)
                 // v6.191 (N7) — RECORTADO AL PLAZO DE LA CASA: los .plr de la v6.190
                 //     traen hasta 36.300 ticks (los 10 minutos viejos); sin este
@@ -1072,7 +1072,7 @@ namespace AethonMod.Content.Globals
         {
             try
             {
-                writer.Write((byte)7);                    // versión del alma (v6.218: el aviso de los anillos)
+                writer.Write((byte)8);                    // versión del alma (v6.218: el aviso de los anillos · v6.233: la inteligencia del ataque del libro)
                 writer.Write(NivelDespertar);
                 writer.Write(PetDelDespertar);
                 // v6.150 — LA FORMA ETERNA DEL LIBRO (partes + escupida
@@ -1119,7 +1119,7 @@ namespace AethonMod.Content.Globals
                     writer.Write(kv.Value);
                 }
                 writer.Write(AnillosAvisoVivido);   // v6.218 — el aviso de los anillos viaja con el libro
-                Atril?.Enviar(writer);              // v6.232 — el atril viaja con el libro (versión 7)
+                Arsenal?.Enviar(writer);              // v6.232 — el Arsenal del Grimorio viaja con el libro (versión 7)
             }
             catch { writer.Write((byte)0); }
         }
@@ -1196,8 +1196,8 @@ namespace AethonMod.Content.Globals
                 }
                 if (ver >= 6)
                     AnillosAvisoVivido = reader.ReadBoolean();   // v6.218 — el aviso de los anillos
-                if (ver >= 7)
-                    (Atril ?? (Atril = new global::AethonMod.Content.Weapons.Investigaciones.AtrilDelGrimorio())).Recibir(reader);   // v6.232 — el atril
+                if (ver >= 8)   // v6.233 — desde la versión 8 el Arsenal viaja con un byte más (la inteligencia del ataque del libro)
+                    (Arsenal ?? (Arsenal = new global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio())).Recibir(reader);   // v6.232 — el Arsenal del Grimorio
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AlmaEternoGlobalItem", exRegistro); }
         }

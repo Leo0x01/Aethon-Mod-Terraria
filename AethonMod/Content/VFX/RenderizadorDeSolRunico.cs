@@ -283,6 +283,17 @@ namespace AethonMod.Content.VFX
             LibreriaDeSigilos.SistemaAnillos(center, R, time, seed, tier, rg, lifeT, alpha);
         }
 
+        /// <summary>
+        /// v6.233 — EL SISTEMA A MITADES: la espalda de cada órbita
+        /// («frente» = false) se pinta antes de lo que el anillo abraza y
+        /// el frente después — el anillo parece rodearlo de verdad.
+        /// </summary>
+        public static void EmitRingSystemHalf(Vector2 center, float R, float time, int seed,
+            int tier, float rg, float lifeT, float alpha, bool frente)
+        {
+            LibreriaDeSigilos.SistemaDeAnillosAMitad(center, R, time, seed, tier, rg, lifeT, alpha, frente);
+        }
+
         /// <summary>Glifos del anillo k (la cuenta LITERAL de la familia).</summary>
         public static int RunesOfRing(int k) => LibreriaDeSigilos.RunesOfRing(k);
 

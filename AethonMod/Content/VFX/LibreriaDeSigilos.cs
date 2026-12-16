@@ -547,6 +547,85 @@ namespace AethonMod.Content.VFX
         public static void SistemaAnillos(Vector2 center, float R, float time, int seed,
             int tier, float rg, float lifeT, float alpha = 1f)
         {
+            // v6.233 — el sistema entero es la ESPALDA más el FRENTE de cada
+            // órbita: mismo trazo, misma cuenta, mismo latido.
+            SistemaDeAnillosAMitad(center, R, time, seed, tier, rg, lifeT, alpha, false);
+            SistemaDeAnillosAMitad(center, R, time, seed, tier, rg, lifeT, alpha, true);
+        }
+
+        // ==================================================================
+        //  v6.233 — EL ANILLO A MITADES (la carta de las figuras: «los anillos
+        //  rúnicos están por encima del proyectil, pero debe estar una parte
+        //  encima y la otra detrás; de esa forma se vería en 3D»)
+        // ==================================================================
+
+        /// <summary>
+        /// ¿El punto de la órbita que está en el ángulo «ang» va DELANTE?
+        /// La mitad de ABAJO de cada órbita — la que en pantalla queda por
+        /// debajo del centro— es la que pasa por delante de lo que el anillo
+        /// abraza; la de arriba pasa por detrás. Se mide sobre el punto
+        /// ya inclinado, así que vale con cualquier inclinación.
+        /// </summary>
+        public static bool EnElFrente(Vector2 center, float a, float b, float tilt, float ang)
+            => EllipsePoint(center, a, b, tilt, ang).Y > center.Y;
+
+        /// <summary>El ARO de un anillo en UNA sola mitad (la de delante o la
+        /// de atrás): el mismo trazo con profundidad y latido de
+        /// <see cref="AroEliptico"/>, trozo a trozo.</summary>
+        public static void MedioAroEliptico(Vector2 center, float a, float b, float tilt, float spin,
+            float time, int k, Color body, float fade, bool frente)
+        {
+            const int Segments = 30;
+            Vector2 prev = EllipsePoint(center, a, b, tilt, spin);
+            for (int s = 1; s <= Segments; s++)
+            {
+                float t = spin + s / (float)Segments * MathHelper.TwoPi;
+                Vector2 pt = EllipsePoint(center, a, b, tilt, t);
+                Vector2 mid = (prev + pt) * 0.5f;
+                Vector2 delta = pt - prev;
+                float len = delta.Length();
+                if (len > 0.5f && EnElFrente(center, a, b, tilt,
+                        spin + (s - 0.5f) / (float)Segments * MathHelper.TwoPi) == frente)
+                {
+                    float rot = (float)Math.Atan2(delta.Y, delta.X);
+                    // Profundidad: sin(t)·cos(tilt) > 0 → frente de la órbita.
+                    float depth = 0.55f + 0.45f *
+                        (float)Math.Sin(t + MathHelper.PiOver2) * (float)Math.Cos(tilt);
+                    // Latido del aro (la energía recorre el anillo).
+                    float pulse = 0.70f + 0.30f * (float)Math.Sin(time * 1.8f + k * 1.3f + s * 0.35f);
+                    EmitCapsule(mid, len, Math.Max(2.2f, 0.052f * a) * (1f + 0.35f * depth),
+                        rot, Tint(body, (0.30f + 0.30f * depth) * pulse * fade));
+                }
+                prev = pt;
+            }
+        }
+
+        /// <summary>UN anillo rúnico en UNA mitad (aro + los glifos que caen en
+        /// esa mitad): la unidad de <see cref="AnilloRunico"/>, partida en dos.
+        /// Espalda y frente juntos dibujan exactamente el anillo entero.</summary>
+        public static void MedioAnilloRunico(Vector2 center, float a, float b, float tilt, float spin,
+            int runeCount, float glyphScale, float time, int k,
+            Color body, Color tip, float fade, bool frente)
+        {
+            if (fade <= 0.02f) return;
+
+            MedioAroEliptico(center, a, b, tilt, spin, time, k, body, fade, frente);
+
+            for (int g = 0; g < runeCount; g++)
+            {
+                float ang = g / (float)runeCount * MathHelper.TwoPi + spin;
+                if (EnElFrente(center, a, b, tilt, ang) != frente) continue;
+                RunaOrbitando(center, a, b, tilt, ang, time, k, g, body, tip, glyphScale, fade);
+            }
+        }
+
+        /// <summary>EL SISTEMA DE ANILLOS en UNA mitad de cada órbita (la de
+        /// delante o la de atrás): las mismas leyes de <see cref="SistemaAnillos"/>
+        /// — quien abraza algo lo pinta dos veces, la espalda antes y el
+        /// frente después, y el anillo parece rodearlo de verdad.</summary>
+        public static void SistemaDeAnillosAMitad(Vector2 center, float R, float time, int seed,
+            int tier, float rg, float lifeT, float alpha, bool frente)
+        {
             if (R < 1f || alpha <= 0.02f) return;
             int n = Math.Min(tier, MaxAnillos);
             float glyphScale = Math.Max(R / 52f, 0.25f) * 1.45f;
@@ -568,8 +647,8 @@ namespace AethonMod.Content.VFX
                 if (rg > 0f) body = Color.Lerp(body, CarminGigante, rg * 0.45f);
 
                 float fade = (1f - lifeT * 0.55f) * alpha;
-                AnilloRunico(center, a, b, tilt, spin, runeCount, glyphScale,
-                    time, k, body, tip, fade);
+                MedioAnilloRunico(center, a, b, tilt, spin, runeCount, glyphScale,
+                    time, k, body, tip, fade, frente);
             }
         }
 

@@ -146,7 +146,7 @@ namespace AethonArnes
                 + DodecaedroSolarProyectil.EntreGolpes + " · " + DodecaedroSolarProyectil.GolpesMaximos + " · caja "
                 + DodecaedroSolarProyectil.LadoDeLaCaja + " · roce " + DodecaedroSolarProyectil.MargenDeRoce);
             Mod dodecaedroMod = ModLoader.GetMod("AethonMod");
-            C230("el mod dice ser la v6.230", dodecaedroMod != null && dodecaedroMod.Version.ToString().StartsWith("6.230", StringComparison.Ordinal),
+            C230("el mod dice ser la v6.233", dodecaedroMod != null && dodecaedroMod.Version.ToString().StartsWith("6.233", StringComparison.Ordinal),
                 dodecaedroMod == null ? "sin el mod" : "versión " + dodecaedroMod.Version);
 
             // (2) LA GEOMETRÍA

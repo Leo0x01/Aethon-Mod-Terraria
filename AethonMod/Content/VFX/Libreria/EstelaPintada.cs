@@ -110,6 +110,11 @@ namespace AethonMod.Content.VFX
     /// La geometría (<see cref="Construir"/>) y los colores son funciones puras:
     /// no necesitan tarjeta gráfica y se pueden comprobar en el servidor.
     /// El dibujo sí necesita la tarjeta y no hace nada en un servidor dedicado.
+    ///
+    /// v6.233 — EL ODÓMETRO Y EL RETROCESO: la estela cuenta cuánto ha
+    /// recorrido (<see cref="Odometro"/>) y sabe decir qué punto de su camino
+    /// queda a tantos píxeles detrás de la punta (<see cref="PuntoAlRetroceso"/>):
+    /// con eso las figuras solares escriben sus runas clavadas en el mundo.
     /// </summary>
     public sealed class EstelaPintada
     {
@@ -137,6 +142,17 @@ namespace AethonMod.Content.VFX
         /// <summary>Tic del último empuje (0 si nunca).</summary>
         public uint UltimoEmpuje { get; private set; }
 
+        /// <summary>
+        /// v6.233 — EL ODÓMETRO: cuántos píxeles ha recorrido la estela desde su
+        /// último reinicio (el salto de un teletransporte lo pone a cero). Las
+        /// runas del camino de las figuras solares lo leen para quedarse clavadas
+        /// en el mundo mientras la figura avanza.
+        /// </summary>
+        public float Odometro { get; private set; }
+
+        /// <summary>v6.233 — El tic en que el camino creció por última vez (0 si nunca): separa «parado» de «avanzando».</summary>
+        public uint TickDelUltimoAvance { get; private set; }
+
         /// <summary>Posiciones recordadas.</summary>
         public int Cuenta { get; private set; }
 
@@ -155,6 +171,7 @@ namespace AethonMod.Content.VFX
         public void Limpiar()
         {
             Cuenta = 0;
+            Odometro = 0f;
         }
 
         /// <summary>
@@ -169,8 +186,10 @@ namespace AethonMod.Content.VFX
             {
                 float avance = Vector2.Distance(posicion, _puntos[0]);
                 if (avance < UmbralDeRepeticion) return false;
-                if (avance > SaltoMaximo) Cuenta = 0;
+                if (avance > SaltoMaximo) { Cuenta = 0; Odometro = 0f; }
+                else Odometro += avance;
             }
+            TickDelUltimoAvance = tick;
             if (Cuenta < MaxPuntos) Cuenta++;
             for (int i = Cuenta - 1; i > 0; i--) _puntos[i] = _puntos[i - 1];
             _puntos[0] = posicion;
@@ -197,6 +216,43 @@ namespace AethonMod.Content.VFX
                 guardadas++;
             }
             return Cuenta;
+        }
+
+        /// <summary>
+        /// v6.233 — El punto del camino que queda a «distancia» píxeles detrás de
+        /// la punta (hacia la cola). «rumbo» es la dirección de avance en ese
+        /// tramo (de la cola hacia la punta). Devuelve false si la estela no tiene
+        /// camino o si el camino se acaba ANTES de la distancia pedida (entonces
+        /// «posicion» es lo más atrás que se llegó).
+        /// </summary>
+        public bool PuntoAlRetroceso(float distancia, out Vector2 posicion, out Vector2 rumbo)
+        {
+            posicion = Vector2.Zero;
+            rumbo = Vector2.UnitX;
+            if (Cuenta == 0) return false;
+            posicion = _puntos[0];
+            float restante = distancia;
+            if (float.IsNaN(restante) || restante <= 0f) return restante <= 0f;
+            if (float.IsInfinity(restante)) return false;
+            for (int i = 1; i < Cuenta && restante > 0f; i++)
+            {
+                Vector2 tramo = _puntos[i] - _puntos[i - 1];
+                float largo = tramo.Length();
+                if (largo <= 0.0001f) continue;
+                Vector2 atras = tramo / largo;
+                rumbo = -atras;
+                if (largo >= restante)
+                {
+                    posicion = _puntos[i - 1] + atras * restante;
+                    restante = 0f;
+                }
+                else
+                {
+                    posicion = _puntos[i];
+                    restante -= largo;
+                }
+            }
+            return restante <= 0f;
         }
 
         private static bool EsValida(Vector2 v)

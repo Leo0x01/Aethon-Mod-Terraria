@@ -13,7 +13,7 @@ using AethonMod.Content.Projectiles.Grimorio;
 namespace AethonMod.Content.Weapons.Investigaciones
 {
     // ======================================================================
-    //  v6.232 — EL ATRIL DEL GRIMORIO: la mecánica del Trío del Eterno,
+    //  v6.232 — EL ARSENAL DEL GRIMORIO: la mecánica del Trío del Eterno,
     //  TRANSFERIDA AL LIBRO (la carta: «es momento de borrar el arma trío
     //  del eterno, pero solo el arma, la mecánica se queda y será
     //  transferida al grimorio del eterno […] la mecánica no debes
@@ -24,7 +24,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //  ranura, el albedrío (Original · Presa · Cursor), el cañón de
     //  vanilla, la brasa de respaldo y sus voces — palabra por palabra.
     //  El estado vive en el ALMA de cada Grimorio del Eterno
-    //  (AlmaEternoGlobalItem.Atril): viaja con el libro al disco, a la
+    //  (AlmaEternoGlobalItem.Arsenal): viaja con el libro al disco, a la
     //  red y a sus clones.
     //
     //  EL DISPARO: con el CLIC IZQUIERDO del grimorio, las ranuras
@@ -35,13 +35,37 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //  segunda al 80 y la tercera al 120; con cada desbloqueo el grimorio
     //  HABLA y manda al altar a asentar un arma mágica (AvisarDesbloqueos,
     //  una vez por ranura).
+    //
+    //  v6.233 — TRES CAMBIOS DE LA CARTA:
+    //  · «las 3 armas geométricas se deben poder usar en los 3 slots del
+    //    Arsenal del Grimorio, ya que ese será el objetivo real de su
+    //    creación»: el Cubo, el Dodecaedro y el Icosaedro Solar entran en
+    //    las ranuras SIN consagrar (EsArmaDelArsenal) — son de la casa.
+    //  · «una opción para modificar la inteligencia del ataque original
+    //    del grimorio que solo se desbloquee a nivel 120 del despertar;
+    //    solo dos opciones: la original y la otra seguir al cursor»: el
+    //    estado vive aquí (InteligenciaDelLibro) y lo aplica
+    //    GrimorioEterno.Shoot al nacer SU estrella, con el mismo vuelo del
+    //    albedrío en modo Cursor (TrioGuiado).
+    //  · «en el altar el nombre será Arsenal del Grimorio»: el título de
+    //    la página ya no lleva el nombre viejo del mueble.
+    //  · «todos los proyectiles lanzados por el grimorio incluyendo los
+    //    nuevos que se agreguen con el trío del eterno deben golpear al
+    //    muñeco de pruebas negro»: las armas de las ranuras nacen con el
+    //    LINAJE del libro (LineajeDelGrimorio: la captura abierta alrededor
+    //    del disparo), y con él el resguardo del muñeco negro.
     // ======================================================================
-    public class AtrilDelGrimorio
+    public class ArsenalDelGrimorio
     {
         public const int Total = 3;
 
         /// <summary>El nivel de despertar que abre cada ranura (40 · 80 · 120).</summary>
         public static readonly int[] DespertarDeLaRanura = new int[Total] { 40, 80, 120 };
+
+        /// <summary>v6.233 — EL DESPERTAR que abre LA INTELIGENCIA DEL ATAQUE
+        /// PROPIO del libro (la carta: «que solo se desbloquee a nivel 120
+        /// del despertar»): 120, el nivel máximo.</summary>
+        public const int DespertarDeLaInteligencia = 120;
 
         /// <summary>LAS TRES RANURAS — las armas asentadas (air = libre).</summary>
         public Item[] Ranuras;
@@ -52,10 +76,16 @@ namespace AethonMod.Content.Weapons.Investigaciones
         /// <summary>EL ALBEDRÍO de cada ranura: 0 Original · 1 Presa · 2 Cursor.</summary>
         public int[] Inteligencia;
 
+        /// <summary>v6.233 — LA INTELIGENCIA DEL ATAQUE PROPIO DEL LIBRO (la
+        /// estrella del clic): 0 Original · 1 Seguir al cursor. Solo se puede
+        /// cambiar al despertar <see cref="DespertarDeLaInteligencia"/>; viaja
+        /// con el alma al disco, a la red y a los clones.</summary>
+        public int InteligenciaDelLibro;
+
         /// <summary>¿Ya habló el libro por ESTA ranura al desbloquearse? (una vez por ranura.)</summary>
         private bool[] Avisado;
 
-        /// <summary>El conteo del aviso «el atril está vacío» (no spamea).</summary>
+        /// <summary>El conteo del aviso «el Arsenal del Grimorio está vacío» (no spamea).</summary>
         private int _usosSinArmas;
 
         private static readonly Color ChatOro = new(214, 152, 70);
@@ -68,7 +98,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
         private static readonly PropertyInfo UsosDeLaAnimacion =
             typeof(Player).GetProperty("ItemUsesThisAnimation");
 
-        public AtrilDelGrimorio()
+        public ArsenalDelGrimorio()
         {
             Ranuras = new Item[Total];
             for (int i = 0; i < Total; i++) Ranuras[i] = new Item();
@@ -92,17 +122,34 @@ namespace AethonMod.Content.Weapons.Investigaciones
         public static int RanurasDesbloqueadas(Player p)
             => RanurasDesbloqueadas(AlmaEternoGlobalItem.Activo(p));
 
-        /// <summary>EL ATRIL DEL GRIMORIO ACTIVO del portador (en la mano
+        /// <summary>v6.233 — ¿EL LIBRO ya puede elegir la inteligencia de su
+        /// propio ataque? Al despertar 120 (el nivel máximo).</summary>
+        public static bool InteligenciaDelLibroAbierta(Item grimorio)
+            => AlmaEternoGlobalItem.NivelDe(grimorio) >= DespertarDeLaInteligencia;
+
+        public static bool InteligenciaDelLibroAbierta(Player p)
+            => InteligenciaDelLibroAbierta(AlmaEternoGlobalItem.Activo(p));
+
+        /// <summary>v6.233 — ¿El ataque propio del portador sigue al cursor?
+        /// Solo cuenta si la puerta del 120 está abierta: en «Original», o con
+        /// la puerta cerrada, la estrella vuela tal como nace.</summary>
+        public static bool AtaqueDelLibroAlCursor(Player p)
+        {
+            ArsenalDelGrimorio arsenal = Del(p);
+            return arsenal != null && arsenal.InteligenciaDelLibro == 1 && InteligenciaDelLibroAbierta(p);
+        }
+
+        /// <summary>EL ARSENAL DEL GRIMORIO ACTIVO del portador (en la mano
         /// primero; si no, el primero del inventario) — o null sin libro.</summary>
-        public static AtrilDelGrimorio Del(Player p)
+        public static ArsenalDelGrimorio Del(Player p)
         {
             try
             {
                 if (p == null || !p.active) return null;
                 AlmaEternoGlobalItem alma = AlmaEternoGlobalItem.De(AlmaEternoGlobalItem.Activo(p));
-                return alma != null ? alma.Atril : null;
+                return alma != null ? alma.Arsenal : null;
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exRegistro); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArsenalDelGrimorio", exRegistro); }
             return null;
         }
 
@@ -121,22 +168,33 @@ namespace AethonMod.Content.Weapons.Investigaciones
             {
                 if (Avisado[i]) continue;
                 Avisado[i] = true;
-                global::AethonMod.Content.Systems.EcoRed.HablarAlPortador(p, "Mods.AethonMod.Despertar.Atril" + (i + 1),
+                global::AethonMod.Content.Systems.EcoRed.HablarAlPortador(p, "Mods.AethonMod.Despertar.Arsenal" + (i + 1),
                     new Color(178, 110, 236), rugido: true, escala: 0.62f, prioridad: true);
             }
         }
 
         // ================================================================
-        //  LA ADMISIÓN (las reglas de siempre del atril)
+        //  LA ADMISIÓN (las reglas de siempre del Arsenal del Grimorio)
         // ================================================================
-        /// <summary>¿ES UN ARMA para el atril? daño > 0, clase Mágica — y
+        /// <summary>¿ES UN ARMA para el Arsenal del Grimorio? daño > 0, clase Mágica — y
         /// jamás el propio grimorio.</summary>
         public static bool EsArmaValida(Item it)
             => it != null && !it.IsAir && it.damage > 0 && it.DamageType == DamageClass.Magic &&
                it.ModItem is not GrimorioEterno;
 
+        /// <summary>v6.233 — LAS TRES FIGURAS DE LA CASA (la carta: «debes hacer
+        /// que las 3 armas geométricas se puedan usar en los 3 slots del
+        /// Arsenal del Grimorio, ya que ese será el objetivo real de su
+        /// creación»): el Cubo, el Dodecaedro y el Icosaedro Solar entran en
+        /// las ranuras SIN pasar por la consagración.</summary>
+        public static bool EsArmaDelArsenal(Item it)
+            => it != null && !it.IsAir && (it.type == ModContent.ItemType<Weapons.Libreria.CuboSolar>() ||
+                it.type == ModContent.ItemType<Weapons.Libreria.DodecaedroSolar>() ||
+                it.type == ModContent.ItemType<Weapons.Libreria.IcosaedroSolar>());
+
         /// <summary>¿PUEDE ENTRAR en una ranura? Arma mágica Y consagrada
-        /// (el sello del altar). `razon` lleva la voz del rechazo.</summary>
+        /// (el sello del altar) — o una de las tres figuras de la casa, que
+        /// entran sin sello (v6.233). `razon` lleva la voz del rechazo.</summary>
         public static bool PuedeEntrar(Item it, out string razon)
         {
             razon = "";
@@ -150,12 +208,13 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 razon = Language.GetTextValue("Mods.AethonMod.Items.TrioNoArma");
                 return false;
             }
+            if (EsArmaDelArsenal(it)) return true;   // v6.233: las tres figuras son de la casa — entran sin sello
             bool sello = false;
             try
             {
                 sello = it.GetGlobalItem<CorruptoGlobalItem>().Corrompido;
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exRegistro); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArsenalDelGrimorio", exRegistro); }
             if (!sello)
             {
                 razon = Language.GetTextValue("Mods.AethonMod.Items.TrioRequiereConsagrada");
@@ -259,6 +318,8 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 TrioGuiado.Capturando = true;
                 TrioGuiado.ModoCaptura = modo;
                 TrioGuiado.Nacidos = 0;
+                // v6.233 — EL LINAJE: todo lo que nazca aquí es DEL GRIMORIO.
+                LineajeDelGrimorio.AbrirCaptura();
                 try
                 {
                     bool porCanon = false;
@@ -276,7 +337,8 @@ namespace AethonMod.Content.Weapons.Investigaciones
                     player.itemTime = tiempo;
                     player.itemTimeMax = tiempoMax;
                     try { UsosDeLaAnimacion?.SetValue(player, usos); }
-                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AtrilDelGrimorio", exRegistro); }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArsenalDelGrimorio", exRegistro); }
+                    LineajeDelGrimorio.CerrarCaptura();
                     TrioGuiado.Capturando = false;
                 }
                 nacidos = Math.Max(TrioGuiado.Nacidos, ContarProyectiles(player.whoAmI) - antes);
@@ -284,11 +346,11 @@ namespace AethonMod.Content.Weapons.Investigaciones
 
             if (nacidos == 0)
             {
-                // LA BRASA: el arma no creó nada — el atril responde por ella
+                // LA BRASA: el arma no creó nada — el Arsenal del Grimorio responde por ella
                 Vector2 mira = Mira(player);
                 var src = new EntitySource_ItemUse_WithAmmo(player, arma, 0);
-                Projectile.NewProjectile(src, player.MountedCenter + mira * 24f, mira * 14f,
-                    ModContent.ProjectileType<TrioRescoldoProyectil>(), dano, kb, player.whoAmI);
+                LineajeDelGrimorio.Nacer(() => Projectile.NewProjectile(src, player.MountedCenter + mira * 24f,
+                    mira * 14f, ModContent.ProjectileType<TrioRescoldoProyectil>(), dano, kb, player.whoAmI));
             }
         }
 
@@ -348,9 +410,9 @@ namespace AethonMod.Content.Weapons.Investigaciones
         // ================================================================
         //  LA PERSISTENCIA (las claves de siempre del Trío: «trio…»)
         // ================================================================
-        public AtrilDelGrimorio Clonar()
+        public ArsenalDelGrimorio Clonar()
         {
-            var copia = new AtrilDelGrimorio();
+            var copia = new ArsenalDelGrimorio();
             for (int i = 0; i < Total; i++)
             {
                 copia.Ranuras[i] = (Ranuras != null && i < Ranuras.Length && Ranuras[i] != null &&
@@ -360,6 +422,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 copia.Selecciones[i] = (Selecciones != null && i < Selecciones.Length) ? Selecciones[i] : true;
                 copia.Avisado[i] = Avisado != null && i < Avisado.Length && Avisado[i];
             }
+            copia.InteligenciaDelLibro = Math.Clamp(InteligenciaDelLibro, 0, 1);   // v6.233
             return copia;
         }
 
@@ -376,6 +439,8 @@ namespace AethonMod.Content.Weapons.Investigaciones
             for (int i = 0; i < Total; i++)
                 if (Avisado != null && i < Avisado.Length && Avisado[i])
                     tag["trioAviso" + i] = true;
+            if (InteligenciaDelLibro != 0)
+                tag["trioLibro"] = InteligenciaDelLibro;   // v6.233 — la inteligencia del ataque del libro
         }
 
         public void Cargar(TagCompound tag)
@@ -391,6 +456,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 Inteligencia[i] = tag.ContainsKey("trioAlb" + i)
                     ? Math.Clamp(tag.GetInt("trioAlb" + i), 0, 2) : 0;
                 Avisado[i] = tag.GetBool("trioAviso" + i);
+            InteligenciaDelLibro = tag.ContainsKey("trioLibro") ? Math.Clamp(tag.GetInt("trioLibro"), 0, 1) : 0;
             }
             // La marca: los libros de la era del arma disparaban TODAS —
             // nacen ENCENDIDAS; los nuevos guardan la SUYA.
@@ -412,6 +478,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
                     ? Math.Clamp(Inteligencia[i], 0, 2) : 0));
             for (int i = 0; i < Total; i++)
                 writer.Write(Avisado != null && i < Avisado.Length && Avisado[i]);
+            writer.Write((byte)Math.Clamp(InteligenciaDelLibro, 0, 1));   // v6.233 — la inteligencia del ataque del libro
         }
 
         public void Recibir(BinaryReader reader)
@@ -428,6 +495,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
             for (int i = 0; i < Total; i++) PonerSeleccion(i, reader.ReadBoolean());
             for (int i = 0; i < Total; i++) Inteligencia[i] = Math.Clamp((int)reader.ReadByte(), 0, 2);
             for (int i = 0; i < Total; i++) Avisado[i] = reader.ReadBoolean();
+            InteligenciaDelLibro = Math.Clamp((int)reader.ReadByte(), 0, 1);   // v6.233
         }
     }
 }
