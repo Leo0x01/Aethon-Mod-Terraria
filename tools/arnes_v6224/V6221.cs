@@ -393,7 +393,8 @@ namespace AethonArnes
                     _v221FamiliaMax[_v221Fase, _v221Acredita] = _v221FamiliaAhora;
 
                 // Sin tiempo para otra ronda: se cierra con lo medido (y queda en rojo por lo no medido).
-                if (_v221Estado < 3 && _tick > (_total - 30) * 60)
+                // v6.234: el tope estaba en segundos × 60 dos veces y nunca disparaba; ahora son 30 s antes del final
+                if (_v221Estado < 3 && _tick > _total - 30 * 60)
                 {
                     Registrar("v6.221 · DENSIDAD · AVISO — el tiempo se acabó con la fase " + _v221Fase + " a medias; se cierra con lo medido");
                     _v221Acredita = -1;

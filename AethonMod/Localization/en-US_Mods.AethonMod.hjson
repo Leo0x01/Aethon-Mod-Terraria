@@ -4661,6 +4661,8 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Blooming Flower
 	PetaloCortanteProyectil.DisplayName: Cutting Petal
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
+	RunaOrbitanteDelSelloProyectil.DisplayName: Orbiting Seal Rune
+	HazDeLaSentenciaFinalProyectil.DisplayName: Final Sentence Beam
 }
 
 CuboSolar: {
