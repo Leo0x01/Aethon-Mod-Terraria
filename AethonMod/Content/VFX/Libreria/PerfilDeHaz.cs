@@ -211,6 +211,12 @@ namespace AethonMod.Content.VFX
         /// <summary>Si el haz baja la música al 70 % mientras vive.</summary>
         public bool BajaLaMusica = true;
 
+        /// <summary>v6.234 — EL FONDO DEL UNIVERSO: el conducto no lleva plasma
+        /// encima sino UNA VENTANA al espacio de las caras de las figuras (el
+        /// ataque definitivo de Aethon Sellado). Lo pinta
+        /// Efectos.Conducto.CapaUniverso.</summary>
+        public bool UniversoDeFondo = false;
+
         /// <summary>El color del perfil en un instante del reloj: la paleta
         /// viaja de boca a punta y vuelve a empezar.</summary>
         public Color ColorEn(float reloj)
@@ -292,6 +298,59 @@ namespace AethonMod.Content.VFX
             GrosorResplandor = 2.90f,
             Ondas = 1f,
             SacudidaSostenida = 3.2f,
+        };
+
+        /// <summary>v6.234 — EL BARRIDO DEL UNIVERSO (el ataque definitivo de
+        /// Aethon Sellado): un haz dorado cuyo cuerpo es el fondo del universo
+        /// de las caras del cubo (espacio, estrellas y paralaje), fino, con
+        /// runas del abecedario corriendo por el conducto y el polvo de la
+        /// Ira. Sin núcleo ni velo: la ventana ES el cuerpo.</summary>
+        public static PerfilDeHaz Universo() => new PerfilDeHaz
+        {
+            Nombre = "Barrido del Universo",
+            Paleta = new[]
+            {
+                new Color(255, 205, 112), new Color(255, 160, 64),
+                new Color(255, 238, 186), new Color(255, 178, 72),
+            },
+            Ciclo = 46f,
+            Blanco = new Color(255, 248, 222),
+            Violeta = new Color(255, 214, 140),
+            NucleoVioleta = new Color(255, 226, 160),
+            Corazon = new Color(255, 244, 206),
+            BrumaClara = new Color(255, 222, 150),
+            BrumaBlanca = new Color(255, 242, 206),
+            BrumaVioleta = new Color(236, 160, 60),
+            GrosorBruma = 3.2f,
+            AlfaBruma = 0.12f,
+            GrosorResplandor = 1.7f,
+            AlfaResplandor = 0.16f,
+            GrosorResplandor2 = 0f,
+            AlfaResplandor2 = 0f,
+            GrosorAlma = 1.0f,
+            AlfaAlma = 0.34f,
+            GrosorNucleo = 0f,
+            AlfaNucleo = 0f,
+            GrosorPerlin = 0f,
+            AlfaPerlin = 0f,
+            CuerpoConShader = false,
+            Ancho = 0.16f,
+            Largo = 2200f,
+            Aguja = 0.30f,
+            AlcanceDeColision = 0.96f,
+            Apertura = 4f,
+            SolesDeCarga = false,
+            Corona = false,
+            Anillos = false,
+            RunasDelConducto = 2,
+            CadaCuantoRuna = 6,
+            PolvoDeLaIra = true,
+            SacudidaSostenida = 2.4f,
+            SacudidaDeEncendido = 5f,
+            GolpeDeCine = false,
+            BajaLaMusica = false,
+            SonidoDeEncendido = "AethonMod/Content/Sounds/Sellado_Rayo",
+            UniversoDeFondo = true,
         };
     }
 }

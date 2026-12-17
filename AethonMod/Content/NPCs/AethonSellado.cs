@@ -238,8 +238,9 @@ namespace AethonMod.Content.NPCs
         private int _tickRebaño;
         private bool _ruedaPedida;             // el anillo visual de la casa (v6.199: el campo vive aquí)
         private int _ojoParpadeo;             // el compás del propio ojo
-        private bool _iraUno;                  // ¿ya nació la primera Ira?
-        private bool _iraDos;                 // ¿y la segunda?
+        // (v6.234 — los campos _iraUno y _iraDos MURIERON con las Iras del
+        //  rebaño: la Ira de un Ser Exterior del dios es AHORA su ataque
+        //  definitivo — AethonSelladoDefinitivo.cs)
 
         // ═══ v6.183 — LOS ANILLOS SOLARES DE LA FASE (la letra: «que
         //     por cada fase obtenga un anillo runico solar y que ataque
@@ -591,20 +592,15 @@ namespace AethonMod.Content.NPCs
             {
                 _tickRebaño = 0;
                 ContarRebaño();
-                bool solto = false;
                 if (_sombrasVivas < SombrasMeta && Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     SoltarSombra(presa);
                     ContarRebaño();
-                    solto = true;
                 }
-                // v6.195 (T12) — LAS IRAS DEL REBAÑO: la Ira nace cuando su
-                //     sombra LLEGA (5 y 10 sombras vivas), no en cada tick.
-                if (solto && Main.netMode != NetmodeID.MultiplayerClient)
-                {
-                    if (!_iraUno && _sombrasVivas >= 5) { _iraUno = true; LanzarLaIra(presa, 0); }
-                    else if (!_iraDos && _sombrasVivas >= 10) { _iraDos = true; LanzarLaIra(presa, 1); }
-                }
+                // v6.234 — LAS IRAS DEL REBAÑO MURIERON (la carta: «no debe ser
+                //     lanzado tan seguido»): la Ira de un Ser Exterior del dios
+                //     es AHORA su ataque definitivo y sale solo en los umbrales
+                //     de vida. El rebaño de sombras sigue intacto.
             }
 
             // v6.195 (T12) — LAS IRAS VIVEN CON SU FASE: en el motor del
@@ -763,46 +759,11 @@ namespace AethonMod.Content.NPCs
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
         }
 
-        // ── LAS IRAS DE UN SER EXTERIOR (las fases 2 y 3) ──
-        private void LanzarLaIra(Player presa, int numero)
-        {
-            try
-            {
-                // v6.191 (N10) — LA IRA TAMBIÉN ES EL RAYO DE VERDAD: el ojo
-                // colosal que ceremoniaba y perseguía (IraSelladoProjectile)
-                // sigue VIVO (la ceremonia es el CINE de la fase), pero su
-                // sentencia ahora la firma EL RAYO CONCENTRADO DEL DIOS —
-                // el RC2 real disparado por un ojo-minion, encuadrado al
-                // golpe de la percusión. La letra: «lo que debe lanzar es
-                // el rayo concentrado 2».
-                // v6.193 (T6) — LA IRA ES UN MINION DE VERDAD (la letra:
-                // «si ataca con un ojo siempre debe ser un minion, si ataca
-                // con un rayo siempre debe ser un rayo concentrado»). La
-                // vieja IraSelladoProjectile — un OJO PROYECTIL con su
-                // propia LÍNEA de 860 px bajo la pupila — MUERE: en su
-                // lugar, el OJO DEL SELLO COLOSAL (SirvienteDeOjoDelSello: la
-                // ceremonia, el parpadeo y el IRIS clavado del escuadrón,
-                // a escala colosal) y SU sentencia la firma EL RAYO
-                // CONCENTRADO DEL DIOS (el RC2 real, encuadrado a la
-                // percusión) desde su propio LanzarElRayoDelOjo — el
-                // episodio de sombras de la fase sigue igual.
-                int idxIra = NPC.NewNPC(NPC.GetSource_FromAI(),
-                    (int)NPC.Center.X, (int)(NPC.Center.Y - 90f),
-                    ModContent.NPCType<SirvienteDeOjoDelSello>(),
-                    0, NPC.whoAmI, 0f, 0f, NPC.target);
-                if (idxIra >= 0 && idxIra < Main.maxNPCs)
-                {
-                    Main.npc[idxIra].target = NPC.target;
-                    Main.npc[idxIra].netUpdate = true;
-                }
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.7f), NPC.Center);
-                Main.NewText(Language.GetTextValue(
-                    "Mods.AethonMod.PilarInterior.IraSellado" + (numero + 1)),
-                    new Color(226, 96, 88));
-            }
-            catch (System.Exception exRegistro)
-            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
-        }
+        // (v6.234 — LAS IRAS DE UN SER EXTERIOR del rebaño MURIERON aquí: sus
+        //  dos ojos colosales (SirvienteDeOjoDelSello) nacían con la quinta y
+        //  la décima sombra. La carta pidió «no debe ser lanzado tan seguido»:
+        //  la Ira del dios es AHORA su ataque definitivo, y sale en los
+        //  umbrales de vida — AethonSelladoDefinitivo.cs.)
 
         // (v6.195, T12 — el MoverElAnillo/ServirElAnillo con ATAQUE murió:
         //  la versión visual vive arriba, junto a Pelear.)
@@ -1145,12 +1106,22 @@ namespace AethonMod.Content.NPCs
                 // necesita el lote del juego CERRADO a la entrada (si la
                 // bruma lo dejó abierto, el Begin se duplicaba)
                 VFXCore.CerrarLoteSiAbierto();
-                DibujarLaCorona(sb, t, presa, screenPos);
-                DibujarElCuerpo(sb, t, presa, screenPos);
+                // v6.234 — EL ATAQUE DEFINITIVO: la cámara, el reloj de los
+                //    clientes y la figura. Mientras la figura vive, el dios se
+                //    oculta detrás de ella («Aethon se oculta detrás del cubo»):
+                //    ni corona ni cuerpo ni velo.
+                DibujarElDefinitivo(screenPos);
+                bool oculto = DefinitivoOcultaAlDios;
+                if (!oculto)
+                {
+                    VFXCore.CerrarLoteSiAbierto();   // la corona abre SU lote: necesita el del juego cerrado
+                    DibujarLaCorona(sb, t, presa, screenPos);
+                    DibujarElCuerpo(sb, t, presa, screenPos);
+                }
                 // v6.201 — EL VELO DELANTERO: la bruma que tapa la falda del
                 // libro mientras sale del cúmulo (encima del cuerpo; sale con
                 // el lote cerrado y el reabierto de abajo lo devuelve al juego)
-                DibujarElVeloDelCumulo();
+                if (!oculto) DibujarElVeloDelCumulo();
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
@@ -1177,7 +1148,7 @@ namespace AethonMod.Content.NPCs
                     if (nac <= 0.02f) continue;
                     Vector2 po = PosicionDelOjo(i, t) - screenPos;
                     float arde = habla ? 1f + 0.25f * MathF.Sin(t * 9f) : 0f;   // el hablante ARDE
-                    float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f);
+                    float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f) * DefCargaDelOjo();
                     int seed = NPC.whoAmI * 13 + i * 7 + 3;
                     float r = ESCALA_MINION * 16f * (habla ? 1.25f : 1f);
                     float glyph = Math.Max(r / 52f, 0.25f) * 1.75f;
@@ -1214,6 +1185,8 @@ namespace AethonMod.Content.NPCs
                     LibreriaDeSigilos.AnilloRunico(c, 30f * mult, 30f * 0.41f * mult, 0.35f,
                         -t * 0.31f, 6, Math.Max(30f / 52f, 0.25f) * 1.45f,
                         t, 2, LibreriaDeSigilos.CuerpoAzul, LibreriaDeSigilos.PuntaAzul, 0.95f * nac);
+                    // v6.234 — EL ATAQUE DEFINITIVO: los once rayos que crean el cubo
+                    DibujarElRayoDelNacimiento(c);
                 }
                 VFXCore.FlushAdditive();
             }
@@ -1238,12 +1211,13 @@ namespace AethonMod.Content.NPCs
                 if (nac <= 0.02f) continue;
                 Vector2 po = PosicionDelOjo(i, t) - screenPos;
                 bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
-                float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f);
+                float escOjo = EscalaDelOjo(i, t) * (habla ? 1.35f : 1f) * DefCargaDelOjo();
 
                 // SU PARPADEO (cada ojo a su compás — la corona respira)
                 int fase = ((int)(t * 60f) + i * 37) % 170;
                 Texture2D texOjo = ojoA;
-                if (fase > 156) texOjo = ojoC;
+                if (DefinitivoAturdido) texOjo = ojoC;   // v6.234: aturdido, los ojos se cierran
+                else if (fase > 156) texOjo = ojoC;
                 else if (fase > 146) texOjo = ojoM;
 
                 sb.Draw(texOjo, po, null,
@@ -1254,7 +1228,8 @@ namespace AethonMod.Content.NPCs
                 // por la almendra (±7,5 · ±2,5) a la ESCALA del minion
                 if (texOjo == ojoA && presa != null && presa.active)
                 {
-                    float ang = (presa.Center - screenPos - po).ToRotation();
+                    // v6.234 — en el ataque definitivo los once ojos miran HACIA ABAJO
+                    float ang = DefinitivoMiradaAbajo ? MathHelper.PiOver2 : (presa.Center - screenPos - po).ToRotation();
                     Vector2 mirada = new(MathF.Cos(ang) * 7.5f, MathF.Sin(ang) * 2.5f);
                     Vector2 posIris = po + (new Vector2(0.7f, 2.3f) + mirada) * escOjo;
                     sb.Draw(iris, posIris, null,
@@ -1287,7 +1262,7 @@ namespace AethonMod.Content.NPCs
             // el vaivén del flotante (la firma del grimorio) + el
             // cabeceo hacia donde va
             float bob = MathF.Sin(t * 1.35f + NPC.whoAmI * 0.4f) * 5.5f;
-            float tilt = NPC.rotation * 0.6f + 0.05f * MathF.Sin(t * 0.9f);
+            float tilt = NPC.rotation * 0.6f + 0.05f * MathF.Sin(t * 0.9f) + DefVaivenDelAturdido(t);
             Texture2D cuerpo = ModContent.Request<Texture2D>(
                 "AethonMod/Content/Weapons/GrimorioHambriento").Value;
             Vector2 destino = pos + new Vector2(0f, bob);

@@ -160,7 +160,8 @@ namespace AethonMod.Content.NPCs
         private const byte A_HIJAS_DE_LA_CORONA = 17;  // v6.203
         private const byte A_JUICIO_SOLAR = 18;        // v6.205: los soles del grimorio llueven
         private const byte A_FILO_QUE_PERSIGUE = 19;   // v6.210: quieto + la runa filo que caza 3 s
-        private const byte A_SENTENCIA_RC2 = 20;       // v6.210: el RC2 del grimorio, el dios quieto
+        private const byte A_SENTENCIA_RC2 = 20;       // v6.210: el RC2 del grimorio (MURIÓ en la v6.234: su estado ya no sale de ningún pool; la sentencia del umbral es EL DEFINITIVO)
+        private const byte A_DEFINITIVO = 21;         // v6.234: EL ATAQUE DEFINITIVO (la Ira de un Ser Exterior con las tres figuras)
 
         // ── EL RUNARIO (los tintes y los alfabetos de la familia de runas) ──
         private const byte RUNA_ORO = Sello.RunarioDelSello.TINTE_ORO;
@@ -361,10 +362,28 @@ namespace AethonMod.Content.NPCs
             ArmaGirando = _mAtaque == A_CINCO_EMBESTIDAS || _mAtaque == A_TELEPORT_DASH;
             RugidoSelladoActivo = _mRugido;
 
+            // v6.234 — EL ATAQUE DEFINITIVO (la carta: «el ataque de Aethon
+            // sellado ira de un ser exterior debe ser un ataque definitivo
+            // […] no debe ser lanzado tan seguido, además que también tenga
+            // las geometrías como ataque definitivo, en este caso tendría una
+            // animación»). Mientras vive, el dios es SUYO: ni los umbrales ni
+            // el rugido lo interrumpen.
+            if (_mAtaque == A_DEFINITIVO) { PasoDelDefinitivo(presa); return; }
+
             // (1) LOS UMBRALES DE LA CARTA: 66% y 33% — cada cine UNA vez
             float frac = NPC.lifeMax > 0 ? (float)NPC.life / NPC.lifeMax : 1f;
             if (_mFaseVida == 1 && frac <= 0.66f) { _mFaseVida = 2; EntrarCineFase(presa, 2); return; }
             if (_mFaseVida == 2 && frac <= 0.33f) { _mFaseVida = 3; EntrarCineFase(presa, 3); return; }
+
+            // v6.234 — LA SENTENCIA QUE ESPERÓ: el definitivo que no pudo
+            // nacer en su umbral (el enfriamiento no se había cumplido) nace
+            // en cuanto se cumple.
+            if (_mDefPendiente > 0 && _mDefUsos < MAXIMO_DE_DEFINITIVOS && EnfriamientoDelDefinitivoCumplido)
+            {
+                IniciarElDefinitivo(presa, _mDefPendiente);
+                PasoDelDefinitivo(presa);
+                return;
+            }
 
             // (2) EL RUGIDO DEL 33% (la carta: 3 segundos exactos)
             if (_mRugido > 0) { PasoRugido(presa); return; }
@@ -463,12 +482,12 @@ namespace AethonMod.Content.NPCs
                         ? new byte[] { A_LANZAS_PREDICTIVAS, A_LETRAS_CAZADORAS, A_ESPIRAL_DE_LETRAS, A_OJOS_DEL_SELLO,
                             A_LLUVIA_DE_RUNAS, A_CINCO_EMBESTIDAS, A_JAULA_Y_HAZ, A_BULLET_ESTRELLA,
                             A_TENTACULOS_CIERRAN, A_ESPIRAL_INVERTIDA, A_ANILLOS_RUNICOS, A_TELEPORT_DASH,
-                            A_PALABRAS_CORTADAS, A_SENTENCIA_RC2, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
+                            A_PALABRAS_CORTADAS, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
                             A_JUICIO_SOLAR, A_FILO_QUE_PERSIGUE }
                         : new byte[] { A_LANZAS_PREDICTIVAS, A_LETRAS_CAZADORAS, A_ESPIRAL_DE_LETRAS, A_OJOS_DEL_SELLO,
                             A_LLUVIA_DE_RUNAS, A_CINCO_EMBESTIDAS, A_JAULA_Y_HAZ, A_BULLET_ESTRELLA,
                             A_ESPIRAL_INVERTIDA, A_ANILLOS_RUNICOS, A_TELEPORT_DASH,
-                            A_PALABRAS_CORTADAS, A_SENTENCIA_RC2, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
+                            A_PALABRAS_CORTADAS, A_PORTAL_TRIO, A_HIJAS_DE_LA_CORONA,
                             A_JUICIO_SOLAR, A_FILO_QUE_PERSIGUE };
                 }
                 else
@@ -480,11 +499,11 @@ namespace AethonMod.Content.NPCs
                     pool = _mTentaculos > 0
                         ? new byte[] { A_CINCO_EMBESTIDAS, A_BULLET_ESTRELLA, A_ANILLOS_RUNICOS,
                             A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA,
-                            A_TENTACULOS_CIERRAN, A_SENTENCIA_RC2, A_FILO_QUE_PERSIGUE, A_PORTAL_TRIO,
+                            A_TENTACULOS_CIERRAN, A_FILO_QUE_PERSIGUE, A_PORTAL_TRIO,
                             A_HIJAS_DE_LA_CORONA, A_JUICIO_SOLAR }
                         : new byte[] { A_CINCO_EMBESTIDAS, A_BULLET_ESTRELLA, A_ANILLOS_RUNICOS,
                             A_TELEPORT_DASH, A_RAYO_GIGANTE, A_PALABRAS_CORTADAS, A_ESPIRAL_INVERTIDA,
-                            A_SENTENCIA_RC2, A_FILO_QUE_PERSIGUE, A_PORTAL_TRIO, A_JUICIO_SOLAR };
+                            A_FILO_QUE_PERSIGUE, A_PORTAL_TRIO, A_JUICIO_SOLAR };
                 }
                 // v6.203 — LA PRESENTACIÓN DE LA CORONA … murió con la página
                 // giratoria (v6.210: la corona ya no se muestra; su
@@ -541,48 +560,40 @@ namespace AethonMod.Content.NPCs
             }
         }
 
-        /// <summary>v6.211 — LA SENTENCIA DEL UMBRAL: el RC2 GARANTIZADO de
-        /// cada cambio de fase (la carta: «que si o si lance uno siempre al
-        /// cambiar cada fase, y la animacion debe ser la misma que se usa en
-        /// el grimorio del eterno para el rayo concentrado»). LA MISMA
-        /// animación: el mismo haz y el mismo perfil del grimorio
-        /// (IraDelJefe.Disparar desde la v6.222 — la Ira de un Ser Exterior
-        /// con SU shader, SU corona rúnica, SUS soles y SU encuadre a la
-        /// percusión),
-        /// con la boca en el CUERPO del dios y la mira en la presa.</summary>
-        private void FirmarLaSentenciaDelUmbral(Player presa)
+        /// <summary>v6.234 — LA SENTENCIA DEL UMBRAL ES EL ATAQUE DEFINITIVO
+        /// (la carta: «el ataque de Aethon sellado ira de un ser exterior debe
+        /// ser un ataque definitivo […] no debe ser lanzado tan seguido, además
+        /// que también tenga las geometrías como ataque definitivo»). El umbral
+        /// de vida se firma como siempre (la bandera viaja, y el temblor y la
+        /// viñeta del cambio de fase siguen), pero lo que nace ya no es un rayo
+        /// suelto: es EL DEFINITIVO (AethonSelladoDefinitivo.cs). Devuelve true
+        /// si acaba de nacer; false si espera al enfriamiento (el ataque que
+        /// siga en el pool hace compañía mientras).</summary>
+        private bool FirmarLaSentenciaDelUmbral(Player presa)
         {
-            if (_mSentenciaPendiente <= 0) return;
-            int faseSentencia = _mSentenciaPendiente;
+            if (_mSentenciaPendiente <= 0) return false;
+            int umbral = _mSentenciaPendiente;
             _mSentenciaPendiente = 0;
-            if (presa == null || !presa.active || presa.dead) return;
-            if (EsHost && Main.netMode != NetmodeID.MultiplayerClient)
+            if (presa == null || !presa.active || presa.dead) return false;
+            if (!EsHost || Main.netMode == NetmodeID.MultiplayerClient) return false;
+            // v6.217 — la bandera dice la verdad: la sentencia del umbral YA
+            // se firmó (se firma al arrancar, no antes).
+            _mSentenciaYaFirmada = true;
+            if (!Main.dedServ)
             {
-                // v6.217 — la bandera dice la verdad: el RC2 del umbral YA
-                // salió (se firma al disparar, no antes).
-                _mSentenciaYaFirmada = true;
-                // v6.217 — UN disparo por ciclo: si un RC2 del dios acaba de
-                // nacer (el ojo del sello, al terminar su ceremonia), la
-                // sentencia del umbral ya está cumplida y no sale un segundo
-                // rayo pegado al primero. La sacudida y la viñeta del cambio
-                // de fase siguen igual.
-                if (!RC2RecienNacido)
-                {
-                    // el daño de la sentencia crece con la fase (1,25 × 1,35^fase)
-                    float mod = faseSentencia >= 3 ? 1.35f * 1.45f : 1.35f;
-                    VFX.IraDelJefe.Disparar(NPC, NPC, NPC.Center,
-                        DañoDivino(mod), (int)NPC.ai[1]);
-                    AnotarRC2();
-                    SonarJefe("Sellado_Presagio", 1.0f);
-                }
-                else AnotarRC2Cumplido();   // la ley: el rayo de este ciclo ya nació
-                if (!Main.dedServ)
-                {
-                    Pantalla.Sacudir(3f, 0.4f, "Sellado-umbral");
-                    Pantalla.Vineta(0.32f, 2.0f);
-                }
-                NPC.netUpdate = true;
+                Pantalla.Sacudir(3f, 0.4f, "Sellado-umbral");
+                Pantalla.Vineta(0.32f, 2.0f);
             }
+            // «No debe ser lanzado tan seguido»: como máximo DOS por pelea y
+            // nunca antes de ENFRIAMIENTO_DEL_DEFINITIVO ticks del anterior
+            if (_mDefUsos < MAXIMO_DE_DEFINITIVOS && EnfriamientoDelDefinitivoCumplido)
+            {
+                IniciarElDefinitivo(presa, umbral);
+                return true;
+            }
+            _mDefPendiente = umbral;   // espera su hueco
+            NPC.netUpdate = true;
+            return false;
         }
 
         private void PasoRugido(Player presa)
@@ -620,8 +631,10 @@ namespace AethonMod.Content.NPCs
                 // la fase 3, EL RC2 GARANTIZADO (la carta: «que si o si lance
                 // uno siempre al cambiar cada fase») — la MISMA animación del
                 // grimorio del eterno, con el dios DETENIDO mientras sentencia.
-                FirmarLaSentenciaDelUmbral(presa);
-                _mAtaque = A_SENTENCIA_RC2;   // el estado de la sentencia: quieto mientras dispara
+                // v6.234 — la sentencia del umbral es EL DEFINITIVO; si espera
+                // al enfriamiento, el ataque que siga hace compañía
+                if (FirmarLaSentenciaDelUmbral(presa)) _mAtaque = A_DEFINITIVO;
+                else SiguienteAtaque(presa);
                 _mPaso = -1;
                 NPC.netUpdate = true;
             }
@@ -928,8 +941,10 @@ namespace AethonMod.Content.NPCs
             // grimorio, con el dios DETENIDO mientras sentencia.
             if (_mPaso == (_mFaseVida >= 3 ? 20 : 30) && _mSentenciaPendiente > 0)
             {
-                FirmarLaSentenciaDelUmbral(presa);
-                _mAtaque = A_SENTENCIA_RC2;   // el estado de la sentencia: quieto mientras dispara
+                // v6.234 — la sentencia del umbral es EL DEFINITIVO; si espera
+                // al enfriamiento, el ataque que siga hace compañía
+                if (FirmarLaSentenciaDelUmbral(presa)) _mAtaque = A_DEFINITIVO;
+                else SiguienteAtaque(presa);
                 _mPaso = -1;
                 return;
             }
@@ -1931,6 +1946,18 @@ namespace AethonMod.Content.NPCs
             // v6.201 — el telón del cruce de fase viaja (antes en los
             // clientes jamás se encendía: el campo vive solo en el servidor)
             writer.Write((byte)System.Math.Clamp(_transicionT, 0, 255));
+            // v6.234 — EL ATAQUE DEFINITIVO viaja entero: la fase y el reloj
+            // (el cliente lo adelanta en el dibujo y solo lo adopta del
+            // servidor al cambiar de fase), los usos, el ancla y el cerco (el
+            // jugador preso los lee) y el umbral que espera su enfriamiento.
+            writer.Write(_mDefFase);
+            writer.Write(_mDefReloj);
+            writer.Write(_mDefUsos);
+            writer.Write(_mDefAncla.X);
+            writer.Write(_mDefAncla.Y);
+            writer.Write(_mDefCerco.X);
+            writer.Write(_mDefCerco.Y);
+            writer.Write(_mDefPendiente);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -1945,6 +1972,23 @@ namespace AethonMod.Content.NPCs
             _mTrampaT = reader.ReadInt32();
             _mSentenciaPendiente = reader.ReadInt32();
             _transicionT = reader.ReadByte();
+            // v6.234 — el definitivo, en el mismo orden
+            byte defFase = reader.ReadByte();
+            int defReloj = reader.ReadInt32();
+            _mDefUsos = reader.ReadInt32();
+            _mDefAncla.X = reader.ReadSingle();
+            _mDefAncla.Y = reader.ReadSingle();
+            _mDefCerco.X = reader.ReadSingle();
+            _mDefCerco.Y = reader.ReadSingle();
+            _mDefPendiente = reader.ReadInt32();
+            // El reloj del definitivo corre en el dibujo del cliente: solo se
+            // adopta el del servidor al cambiar de fase o si se desvió mucho
+            if (defFase != _mDefFase || System.Math.Abs(defReloj - _mDefReloj) > 12)
+            {
+                _mDefFase = defFase;
+                _mDefReloj = defReloj;
+            }
+            AdoptarElDefinitivoDeLaRed();   // el hierro y el daño de contacto siguen a la fase aquí también
         }
     }
 }

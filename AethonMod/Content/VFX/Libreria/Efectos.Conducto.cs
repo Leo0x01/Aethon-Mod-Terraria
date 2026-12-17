@@ -7,6 +7,8 @@ using Terraria.Graphics;
 using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.Effects.Bruma;
+using ReLogic.Content;
+using Figuras = AethonMod.Content.Projectiles.Libreria;
 
 namespace AethonMod.Content.VFX
 {
@@ -128,6 +130,7 @@ namespace AethonMod.Content.VFX
             {
                 _modelos.Clear();
                 _ids.Clear();
+                DescargarElUniverso();   // v6.234: el fondo del universo suelta su shader y sus texturas
             }
 
             // ── EL RUIDO PERLIN DEL VELO ─────────────────────────────────────
@@ -510,6 +513,9 @@ namespace AethonMod.Content.VFX
                     gd.BlendState = BlendState.Additive;
                     try
                     {
+                        // v6.234 — EL FONDO DEL UNIVERSO: debajo de toda la luz,
+                        //     el cuerpo del conducto es una ventana al espacio
+                        if (perfil.UniversoDeFondo) CapaUniverso(gd, trazo);
                         CapaRampa(gd, rampa, perfil.GrosorBruma, perfil.AlfaBruma, ColorBruma);
                         CapaRampa(gd, rampa, perfil.GrosorResplandor, perfil.AlfaResplandor, ColorResplandor);
                         CapaRampa(gd, rampa, perfil.GrosorResplandor2, perfil.AlfaResplandor2, ColorResplandor2);
@@ -529,7 +535,7 @@ namespace AethonMod.Content.VFX
                             _strip.DrawTrail();
                             Main.pixelShader.CurrentTechnique.Passes[0].Apply();
                         }
-                        else
+                        else if (!perfil.UniversoDeFondo)
                         {
                             // EL CUERPO DE RESPALDO: la carne de plasma por el
                             // shader de siempre (la pila se ve igual sin .fx).
@@ -773,6 +779,193 @@ namespace AethonMod.Content.VFX
                         Recursos.Alfa(perfil.ColorEn(_reloj - u * perfil.Ciclo), alfa),
                         _rotas[idx], anillo.Size() * 0.5f, VFXCore.RingQuadSize(semi),
                         SpriteEffects.None, 0f);
+                }
+            }
+
+            // ══════════════════════════════════════════════════════════════
+            //  v6.234 — EL FONDO DEL UNIVERSO (el ataque definitivo)
+            //
+            //  «un nuevo tipo de estela o haz cuyo fondo es igual a las caras
+            //  del cubo (universo de fondo y paralaje)»: el cuerpo de este
+            //  conducto no es plasma sino UNA VENTANA al espacio de las caras
+            //  de las figuras — EspacioDeLasFiguras y EstrellasDeLasFiguras
+            //  con SU paralaje (Figuras.GeometriaDelCuboSolar.UvDeVentana: la ventana
+            //  queda quieta en el mundo y el haz pasa por delante).
+            //
+            //  Se pinta con triángulos propios (BasicEffect, como los pintores
+            //  de las figuras y las alas del vacío): cinco vértices por sección
+            //  de la polilínea — borde · hombro · eje · hombro · borde — y cuatro
+            //  franjas por tramo, SIN solapar: los bordes se funden a cero y el
+            //  cuerpo queda opaco en el eje. Dos pasadas: el espacio (la
+            //  ventana) y las estrellas (aditivas, con más paralaje: igual que
+            //  en las caras de las figuras).
+            // ══════════════════════════════════════════════════════════════
+            private static BasicEffect _efectoDelUniverso;
+            private static VertexPositionColorTexture[] _verticesDelUniverso;
+            private static Vector2[] _posicionesDelUniverso;
+            private static byte[] _alfasDelUniverso;
+            private static short[] _indicesDelUniverso;
+            private static Texture2D _espacioDelUniverso;
+            private static Texture2D _estrellasDelUniverso;
+            private static int _intentosDelUniverso;
+
+            /// <summary>Una sección del fondo cada 6 puntos de la polilínea
+            /// (251 secciones: 1255 vértices y 2000 triángulos por pasada).</summary>
+            private const int SaltoDelUniverso = 6;
+            private const int SeccionesDelUniverso = Puntos / SaltoDelUniverso + 1;
+
+            /// <summary>El hombro de la ventana: hasta aquí llega opaca (el
+            /// resto del semiancho es el borde que se funde).</summary>
+            private const float HombroDelUniverso = 0.72f;
+
+            private static bool CargarElUniverso()
+            {
+                if (_espacioDelUniverso != null && _estrellasDelUniverso != null
+                    && !_espacioDelUniverso.IsDisposed && !_estrellasDelUniverso.IsDisposed) return true;
+                if (_intentosDelUniverso >= 3) return false;
+                _intentosDelUniverso++;
+                try
+                {
+                    _espacioDelUniverso = ModContent.Request<Texture2D>(
+                        "AethonMod/Content/Projectiles/Libreria/EspacioDeLasFiguras", AssetRequestMode.ImmediateLoad).Value;
+                    _estrellasDelUniverso = ModContent.Request<Texture2D>(
+                        "AethonMod/Content/Projectiles/Libreria/EstrellasDeLasFiguras", AssetRequestMode.ImmediateLoad).Value;
+                }
+                catch (Exception ex)
+                {
+                    _espacioDelUniverso = null;
+                    _estrellasDelUniverso = null;
+                    global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto.Universo.Texturas", ex);
+                }
+                return _espacioDelUniverso != null && _estrellasDelUniverso != null;
+            }
+
+            /// <summary>Suelta los recursos del fondo del universo (al descargar
+            /// el mod: un BasicEffect guarda un shader compilado de la tarjeta,
+            /// y las texturas dejan de valer).</summary>
+            private static void DescargarElUniverso()
+            {
+                try { _efectoDelUniverso?.Dispose(); }
+                catch (Exception ex)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto.Universo.Descargar", ex); }
+                _efectoDelUniverso = null;
+                _verticesDelUniverso = null;
+                _posicionesDelUniverso = null;
+                _alfasDelUniverso = null;
+                _indicesDelUniverso = null;
+                _espacioDelUniverso = null;
+                _estrellasDelUniverso = null;
+                _intentosDelUniverso = 0;
+            }
+
+            /// <summary>LA CAPA DEL FONDO: la ventana al universo a lo largo del
+            /// conducto, al ancho REAL de su cuerpo en cada punto (AnchoDe: la
+            /// misma medida que dibuja las capas de luz y que mide la colisión).</summary>
+            private static void CapaUniverso(GraphicsDevice gd, Trazo trazo)
+            {
+                if (!CargarElUniverso() || _puntos == null) return;
+                try
+                {
+                    if (_verticesDelUniverso == null)
+                    {
+                        _verticesDelUniverso = new VertexPositionColorTexture[SeccionesDelUniverso * 5];
+                        _posicionesDelUniverso = new Vector2[SeccionesDelUniverso * 5];
+                        _alfasDelUniverso = new byte[SeccionesDelUniverso * 5];
+                        _indicesDelUniverso = new short[(SeccionesDelUniverso - 1) * 24];
+                        for (int s = 0; s < SeccionesDelUniverso - 1; s++)
+                        {
+                            int v = s * 5, w = v + 5, o = s * 24;
+                            for (int k = 0; k < 4; k++)
+                            {
+                                // dos triángulos por franja: v·(v+1)·w y (v+1)·(w+1)·w
+                                _indicesDelUniverso[o + k * 6] = (short)(v + k);
+                                _indicesDelUniverso[o + k * 6 + 1] = (short)(v + k + 1);
+                                _indicesDelUniverso[o + k * 6 + 2] = (short)(w + k);
+                                _indicesDelUniverso[o + k * 6 + 3] = (short)(v + k + 1);
+                                _indicesDelUniverso[o + k * 6 + 4] = (short)(w + k + 1);
+                                _indicesDelUniverso[o + k * 6 + 5] = (short)(w + k);
+                            }
+                        }
+                    }
+                    if (_efectoDelUniverso == null || _efectoDelUniverso.IsDisposed)
+                        _efectoDelUniverso = new BasicEffect(gd)
+                        {
+                            LightingEnabled = false,
+                            VertexColorEnabled = true,
+                            TextureEnabled = true,
+                        };
+                    _efectoDelUniverso.World = Main.GameViewMatrix.TransformationMatrix;
+                    _efectoDelUniverso.View = Matrix.Identity;
+                    _efectoDelUniverso.Projection = Matrix.CreateOrthographicOffCenter(
+                        0f, Main.screenWidth, Main.screenHeight, 0f, 0f, -1f);
+
+                    // LA GEOMETRÍA DEL FRAME: cada sección, al ancho real del conducto
+                    for (int s = 0; s < SeccionesDelUniverso; s++)
+                    {
+                        int idx = Math.Min(s * SaltoDelUniverso, Puntos - 1);
+                        float u = idx / (float)(Puntos - 1);
+                        float ancho = AnchoDe(_perfil, u, _tiempo, _tamaño, _fin);
+                        byte alfa = (byte)(255f * MathHelper.Clamp(_activo * ColaSuave(u), 0f, 1f));
+                        Vector2 eje = _rotas[idx].ToRotationVector2();
+                        Vector2 perp = new Vector2(-eje.Y, eje.X) * ancho;
+                        Vector2 p = _puntos[idx] - Main.screenPosition;
+                        int v = s * 5;
+                        _posicionesDelUniverso[v] = p - perp;
+                        _alfasDelUniverso[v] = 0;
+                        _posicionesDelUniverso[v + 1] = p - perp * HombroDelUniverso;
+                        _alfasDelUniverso[v + 1] = alfa;
+                        _posicionesDelUniverso[v + 2] = p;
+                        _alfasDelUniverso[v + 2] = alfa;
+                        _posicionesDelUniverso[v + 3] = p + perp * HombroDelUniverso;
+                        _alfasDelUniverso[v + 3] = alfa;
+                        _posicionesDelUniverso[v + 4] = p + perp;
+                        _alfasDelUniverso[v + 4] = 0;
+                    }
+
+                    gd.DepthStencilState = DepthStencilState.None;
+                    gd.RasterizerState = RasterizerState.CullNone;
+                    gd.SamplerStates[0] = SamplerState.LinearWrap;
+                    // LA VENTANA: quieta en el mundo, con la boca del haz por referencia
+                    // (la misma cuenta de las caras de las figuras: deriva = mundo / 384)
+                    Vector2 centro = trazo.Boca - Main.screenPosition;
+                    Vector2 deriva = trazo.Boca / Figuras.GeometriaDelCuboSolar.RecorridoDeLaDeriva;
+                    PintarElUniverso(gd, _espacioDelUniverso, centro, deriva,
+                        Figuras.GeometriaDelCuboSolar.LadoDelEspacio, BlendState.NonPremultiplied, 1f);
+                    PintarElUniverso(gd, _estrellasDelUniverso, centro, deriva * 1.8f,
+                        Figuras.GeometriaDelCuboSolar.LadoDeLasEstrellas, BlendState.Additive, 0.9f);
+                }
+                catch (Exception ex)
+                {
+                    global::AethonMod.Content.Systems.RegistroSistema.Fallo("Efectos.Conducto.Universo", ex);
+                }
+                finally
+                {
+                    // el conducto de la casa nunca deja cambiados los estados de la tarjeta:
+                    // el muestreo de siempre y la mezcla aditiva con la que siguió la pila
+                    gd.SamplerStates[0] = SamplerState.LinearClamp;
+                    gd.BlendState = BlendState.Additive;
+                }
+            }
+
+            /// <summary>Una pasada del fondo: la misma geometría, la textura
+            /// dada y SUS UV de ventana (las estrellas llevan más paralaje).</summary>
+            private static void PintarElUniverso(GraphicsDevice gd, Texture2D textura, Vector2 centro, Vector2 deriva,
+                float lado, BlendState mezcla, float alfa)
+            {
+                for (int i = 0; i < _verticesDelUniverso.Length; i++)
+                {
+                    _verticesDelUniverso[i] = new VertexPositionColorTexture(
+                        new Vector3(_posicionesDelUniverso[i], 0f),
+                        new Color(255, 255, 255, (byte)(_alfasDelUniverso[i] * alfa)),
+                        Figuras.GeometriaDelCuboSolar.UvDeVentana(_posicionesDelUniverso[i], centro, deriva, lado));
+                }
+                _efectoDelUniverso.Texture = textura;
+                gd.BlendState = mezcla;
+                foreach (EffectPass pase in _efectoDelUniverso.CurrentTechnique.Passes)
+                {
+                    pase.Apply();
+                    gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _verticesDelUniverso, 0,
+                        _verticesDelUniverso.Length, _indicesDelUniverso, 0, _indicesDelUniverso.Length / 3);
                 }
             }
 
