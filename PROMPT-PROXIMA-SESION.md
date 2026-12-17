@@ -12,5 +12,5 @@ La versión está terminada, medida y publicada. Solo queda lo que este sandbox 
 
 ## Lo que YA está hecho y no hay que repetirlo
 - Los tres puntos de la carta: la estrella sigue al cursor, el daño de la Ira del grimorio llega a los bordes del haz y el ataque definitivo de diez fases (1680 t).
-- El banco `definitivo234` (50 comprobaciones) y seis bancos anteriores (`figuras233`, `recuerdo222`, `guardado`, `red`, `vacio` y `vidadios`), todos en verde sobre el binario entregado (md5 `8d24e7a96645bf6866d9d53ac234380e`). `densidad` pasó (19 de 19) sobre la compilación inmediatamente anterior, que solo se diferencia en los dos nombres de proyectil nuevos; conviene repetirlo una vez sobre el binario entregado: `bash tools/arnes_v6227.sh densidad densidad 240`.
+- El banco `definitivo234` (50 comprobaciones) y los siete bancos anteriores, todos en verde sobre el binario entregado (md5 `8d24e7a96645bf6866d9d53ac234380e`).
 - Los documentos de la versión: `CHANGES_v6.234.md`, `notas_v6.234.md`, `INFORME-CONTINUACION-v6.234.md` y `ATAQUE-DEFINITIVO-v6.234.md`.

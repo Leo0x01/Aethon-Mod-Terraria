@@ -3,7 +3,7 @@
 ## Estado
 - Ramas `wip/v6.234` y `main` a la par. Los tres puntos de la carta están implementados, medidos y documentados; ver `CHANGES_v6.234.md` y `ATAQUE-DEFINITIVO-v6.234.md`.
 - Compila con 0 errores y 0 advertencias (versión 6.234 en `AethonMod/build.txt`).
-- El binario entregado es el de md5 `8d24e7a96645bf6866d9d53ac234380e` (40 274 205 bytes). Sobre él pasaron siete de los ocho bancos del arnés y las dos auditorías (texturas 0 fallos, paridad de localización 0 fallos); `densidad` pasó (19 de 19) sobre la compilación inmediatamente anterior, que solo se diferencia en los dos nombres de proyectil nuevos.
+- El binario entregado es el de md5 `8d24e7a96645bf6866d9d53ac234380e` (40 274 205 bytes). Sobre él pasaron los ocho bancos del arnés y las dos auditorías (texturas 0 fallos, paridad de localización 0 fallos).
 - **Release**: se publica con `tools/publica_github.sh 6.234 notas_v6.234.md` desde el commit que contiene este informe; el guion vuelve a bajar el `.tmod` de GitHub y compara su md5 con el local.
 
 ## Lo que se hizo

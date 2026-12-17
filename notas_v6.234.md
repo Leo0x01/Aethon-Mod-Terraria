@@ -20,7 +20,7 @@ El ataque completo dura 28 segundos. **No se lanza tan seguido**: sale al cruzar
 
 **El binario:** md5 `8d24e7a96645bf6866d9d53ac234380e`, 40 274 205 bytes.
 
-**El arnés:** el banco de esta versión (`definitivo234`, en `tools/arnes_v6224/V6234.cs`) pasó sus 50 comprobaciones sobre este binario, con 0 excepciones. Mide las diez fases y sus duraciones exactas, el cerco y su muro, la lluvia horaria, los barridos de cada figura, los cuatro haces del estallido, la Ira final sin daño, el jugador a 1 de vida sin morir, los 120 t de aturdido, el hierro del dios, el enfriamiento de 1500 t y el máximo de dos. Los bancos de las versiones anteriores `figuras233`, `recuerdo222`, `guardado`, `red`, `vacio` y `vidadios` también quedaron en verde sobre este binario; `densidad` quedó en verde (19 de 19) sobre la compilación inmediatamente anterior, que solo se diferencia en los dos nombres nuevos de proyectil.
+**El arnés:** el banco de esta versión (`definitivo234`, en `tools/arnes_v6224/V6234.cs`) pasó sus 50 comprobaciones sobre este binario, con 0 excepciones. Mide las diez fases y sus duraciones exactas, el cerco y su muro, la lluvia horaria, los barridos de cada figura, los cuatro haces del estallido, la Ira final sin daño, el jugador a 1 de vida sin morir, los 120 t de aturdido, el hierro del dios, el enfriamiento de 1500 t y el máximo de dos. Los siete bancos de las versiones anteriores (`figuras233`, `recuerdo222`, `densidad`, `guardado`, `red`, `vacio` y `vidadios`) también quedaron en verde sobre este binario.
 
 **Auditorías:** texturas 0 fallos · paridad de localización 0 fallos.
 

@@ -1,6 +1,6 @@
 # v6.234 — LOS CAMBIOS
 
-Compilada con **0 errores y 0 advertencias**. El binario que se entrega (md5 `8d24e7a96645bf6866d9d53ac234380e`, 40 274 205 bytes) pasó siete de los ocho bancos del arnés de la casa; el octavo (`densidad`) pasó sobre la compilación inmediatamente anterior, que solo se diferencia en los dos nombres de proyectil de la sección 4. El ataque definitivo tiene su documento técnico aparte, con la línea de tiempo exacta y los valores medidos: `ATAQUE-DEFINITIVO-v6.234.md`.
+Compilada con **0 errores y 0 advertencias**. El binario que se entrega (md5 `8d24e7a96645bf6866d9d53ac234380e`, 40 274 205 bytes) pasó los ocho bancos del arnés de la casa. El ataque definitivo tiene su documento técnico aparte, con la línea de tiempo exacta y los valores medidos: `ATAQUE-DEFINITIVO-v6.234.md`.
 
 La carta de esta versión trajo tres puntos: la estrella del libro no seguía al cursor, el daño de la Ira no llegaba a los bordes del haz, y la Ira de un Ser Exterior de Aethon Sellado debía ser un **ataque definitivo** con las geometrías y una animación propia. La especificación mejorada que llegó después se adaptó a las herramientas del mod y se midió con un banco propio.
 
@@ -51,7 +51,7 @@ Cada fase dura exactamente su constante (el reloj de cada fase va de 0 a duraci�
 | `definitivo234` (el ataque definitivo) | 50 | BIEN 50 · MAL 0 |
 | `figuras233` (las figuras del Arsenal y el linaje del muñeco) | 44 | BIEN 44 · MAL 0 |
 | `recuerdo222` (los seis haces nuevos del jefe Aethon Recuerdo) | 23 | BIEN 23 · MAL 0 |
-| `densidad` (las letras por ataque y el haz del dios) | 19 | BIEN 19 · MAL 0, sobre la compilación anterior a los dos nombres de la sección 4 |
+| `densidad` (las letras por ataque y el haz del dios) | 19 | BIEN 19 · MAL 0 |
 | `guardado` (lo guardado vuelve íntegro) | 17 | BIEN 17 · MAL 0 |
 | `red` (lo escrito es lo leído) | 11 | BIEN 11 · MAL 0 |
 | `vacio` (el banco sin mundo, de la v6.217) | 5 | BIEN 5 · MAL 0 |
