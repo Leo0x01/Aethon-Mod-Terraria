@@ -56,6 +56,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
         private int _tick;
         private int _presa = -1;
 
+        /// <summary>v6.234 — EL ALBEDRÍO que viaja con este proyectil (0 · 1 · 2).
+        /// Lo lee la estrella del libro para no cazar a su presa mientras vuela
+        /// al cursor.</summary>
+        public int Modo => _modo;
+
         public override void OnSpawn(Projectile projectile, IEntitySource source)
         {
             if (!Capturando) return;
@@ -90,7 +95,14 @@ namespace AethonMod.Content.Projectiles.Grimorio
 
         public override void PostAI(Projectile projectile)
         {
-            if (_modo == 0 || !projectile.active || !projectile.friendly || projectile.hostile) return;
+            // v6.234 — LA ESTRELLA DEL LIBRO NO ES «friendly» (su daño es 100 %
+            //     manual: lo resuelve GolpeMotor) y el filtro de abajo la dejaba
+            //     fuera del albedrío: nacía capturada en modo Cursor y el guía
+            //     la soltaba sin tocarla. Pasa el filtro todo proyectil del
+            //     jugador —hostil o no— que sea LA ESTRELLA del libro.
+            bool esLaEstrellaDelLibro = projectile.ModProjectile is EstrellaGrimorioProyectil;
+            if (_modo == 0 || !projectile.active || projectile.hostile
+                || (!projectile.friendly && !esLaEstrellaDelLibro)) return;
             float rapidez = projectile.velocity.Length();
             if (float.IsNaN(rapidez) || rapidez < 1f) return;   // los quietos (nubes, prismas) siguen siendo suyos
             if (projectile.owner < 0 || projectile.owner >= Main.maxPlayers) return;

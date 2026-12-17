@@ -161,7 +161,11 @@ namespace AethonMod.Content.Projectiles.Grimorio
             // === EL SEGUIMIENTO (el 2: «algo muy leve quizás un 10 %»): la
             //     estrella corrige SU rumbo hacia la presa más cercana — la
             //     fracción del giro máximo que el nivel presta ===
-            if (_seguimiento > 0f)
+            // v6.234 — CON EL CURSOR LA ESTRELLA NO CAZA: si la inteligencia del
+            //     libro elegida en el altar es «Seguir al cursor», el guía
+            //     (TrioGuiado) dobla su rumbo hacia el puntero DESPUÉS de esta
+            //     IA; perseguir aquí a la presa sería pelear contra el puntero.
+            if (_seguimiento > 0f && !VaAlCursor())
             {
                 NPC presa = PresaCercana(RadioPresaN);
                 if (presa != null)
@@ -260,6 +264,12 @@ namespace AethonMod.Content.Projectiles.Grimorio
 
         /// <summary>LA PRESA más cercana a la estrella en un radio (el
         /// objetivo válido de la casa).</summary>
+        /// <summary>v6.234 — ¿La estrella vuela AL CURSOR? Se lo pregunta a su
+        /// guía (el albedrío viaja con el proyectil: llega a cada pantalla por
+        /// la red). Solo entonces deja de cazar.</summary>
+        private bool VaAlCursor()
+            => Projectile.GetGlobalProjectile<TrioGuiado>().Modo == 2;
+
         private NPC PresaCercana(float radio)
         {
             NPC mejor = null;
