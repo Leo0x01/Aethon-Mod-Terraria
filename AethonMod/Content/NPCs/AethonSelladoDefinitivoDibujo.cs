@@ -70,25 +70,32 @@ namespace AethonMod.Content.NPCs
         /// <summary>La figura de este frame: 0 cubo · 1 dodecaedro · 2 icosaedro
         /// (falso: no hay figura que pintar), con su escala, su brillo, el
         /// temblor de la implosión y su centro en el mundo.</summary>
+        /// <remarks>«cierre» es el ensamblaje del cubo: 0 con las caras sueltas
+        /// y 1 cerrado (la geometría de la casa lo lee como su fase de cierre).</remarks>
         private bool PosturaDelDefinitivo(out int figura, out float escala, out float brillo,
-            out float temblor, out Vector2 centroMundo)
+            out float temblor, out Vector2 centroMundo, out float cierre)
         {
             figura = -1;
             escala = 1f;
             brillo = 0.35f;
             temblor = 0f;
             centroMundo = _mDefAncla;
+            cierre = 1f;
             int r = Math.Max(0, _mDefReloj);
             switch (_mDefFase)
             {
                 case D_OJOS:
-                    // «todos lanzan su rayo y crean el cubo con una animación»:
-                    // el cubo nace bajo el dios, crece y sube al centro
+                    // «los rayos convergen y forman las 6 caras del cubo … las
+                    // caras aparecen desde puntos dispersos y se colocan en su
+                    // posición»: las seis caras nacen SUELTAS alrededor del punto
+                    // donde convergen los rayos y se cierran (el cierre de la
+                    // casa, de 0 a 1) mientras el cubo crece; luego sube al centro
                     if (r < DEF_CUBO_NACE) return false;
                     figura = 0;
+                    cierre = Suave01((r - DEF_CUBO_NACE) / (float)(DEF_CUBO_SUBE - DEF_CUBO_NACE));
                     if (r < DEF_CUBO_SUBE)
                     {
-                        escala = Suave01((r - DEF_CUBO_NACE) / (float)(DEF_CUBO_SUBE - DEF_CUBO_NACE));
+                        escala = MathHelper.Lerp(0.35f, 1f, cierre);
                         centroMundo = _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y);
                     }
                     else
@@ -96,7 +103,7 @@ namespace AethonMod.Content.NPCs
                         float sube = Suave01((r - DEF_CUBO_SUBE) / (float)(DURACION_OJOS - DEF_CUBO_SUBE));
                         centroMundo = _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y * (1f - sube));
                     }
-                    brillo = 0.35f + 0.65f * escala;
+                    brillo = 0.35f + 0.65f * cierre;   // el brillo de las caras sube con el cierre
                     return true;
 
                 case D_CUBO:
@@ -109,19 +116,22 @@ namespace AethonMod.Content.NPCs
                     int implosion = EntraLaImplosion(_mDefFase);
                     if (r >= implosion)
                     {
-                        // «implosiona»: la figura se contrae y se agita
+                        // «implosiona»: la figura se contrae y se agita (el
+                        // icosaedro, con violencia: casi el doble de temblor)
                         float hondo = Suave01((r - implosion) / (float)FIG_IMPLOSIONA);
                         escala *= MathHelper.Lerp(1f, 0.22f, hondo);
-                        temblor = 7f * hondo;
+                        temblor = (_mDefFase == D_ICOSAEDRO ? 12f : 7f) * hondo;
                     }
                     return true;
 
                 case D_EXPLOSION:
                     if (r >= DEF_ESTALLA_EN) return false;
-                    // «se contrae y se agita violentamente» mientras nacen los cuatro haces
+                    // «se contrae y agita violentamente» mientras nacen los cuatro
+                    // haces: la contracción SIGUE desde donde quedó el icosaedro
+                    // (0,22) hasta casi nada — sin saltos de tamaño
                     figura = 2;
-                    escala = MathHelper.Lerp(1f, 0.28f, Suave01(r / 60f));
-                    temblor = 3f + 11f * (r / (float)DEF_ESTALLA_EN);
+                    escala = MathHelper.Lerp(0.22f, 0.05f, Suave01(r / (float)DEF_ESTALLA_EN));
+                    temblor = 12f + 10f * (r / (float)DEF_ESTALLA_EN);
                     brillo = 1f;
                     return true;
 
@@ -194,7 +204,7 @@ namespace AethonMod.Content.NPCs
             }
 
             if (!PosturaDelDefinitivo(out int figura, out float escala, out float brillo, out float temblor,
-                out Vector2 centroMundo))
+                out Vector2 centroMundo, out float cierre))
                 return;
             if (!CargarLasTexturasDelDefinitivo()) return;
 
@@ -220,8 +230,10 @@ namespace AethonMod.Content.NPCs
                 {
                     case 0:
                     {
+                        // EL ENSAMBLAJE: las caras nacen sueltas y se cierran (la fase
+                        // de cierre de la casa); cerradas del todo, el cubo brilla
                         Figuras.PosturaDelCuboSolar p = Figuras.GeometriaDelCuboSolar.Postura(
-                            2f, Figuras.GeometriaDelCuboSolar.DuracionDelBrillo, _defEdad, 1f, centroMundo);
+                            cierre < 1f ? 1f : 2f, Figuras.GeometriaDelCuboSolar.DuracionDelBrillo, _defEdad, cierre, centroMundo);
                         p.Brillo = brillo;
                         p.Giro += giro;
                         p.Despegue *= factor;

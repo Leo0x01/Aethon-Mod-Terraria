@@ -19,7 +19,7 @@ namespace AethonMod.Content.NPCs
     //   lanzado tan seguido, además que también tenga las geometrías como
     //   ataque definitivo, en este caso tendría una animación».
     //
-    //  LA COREOGRAFÍA (diez fases, 1845 ticks = 30,75 s):
+    //  LA COREOGRAFÍA (diez fases, 1680 ticks = 28 s):
     //   0 · PREPARACIÓN  (90 t) — el dios se coloca en el centro; la cámara
     //                            se fija en él.
     //   1 · CERCO        (60 t) — en los bordes de la pantalla nacen cuatro
@@ -30,8 +30,11 @@ namespace AethonMod.Content.NPCs
     //                            detrás, lanza runas en órbita horaria. El
     //                            cubo brilla y barre 360° con el haz del
     //                            universo (horario) y luego 90° al revés.
-    //   4 · DODECAEDRO  (370 t) — el cubo implosiona y nace el dodecaedro.
-    //   5 · ICOSAEDRO   (370 t) — el dodecaedro implosiona y nace el icosaedro.
+    //   4 · DODECAEDRO  (190 t) — el cubo implosiona y nace el dodecaedro:
+    //                            brilla, hace SOLO el barrido corto al revés
+    //                            y implosiona.
+    //   5 · ICOSAEDRO   (295 t) — nace el icosaedro: brilla, barre 360° en
+    //                            sentido horario y implosiona con violencia.
     //   6 · EXPLOSIÓN   (150 t) — el icosaedro implosiona; nacen cuatro haces
     //                            del universo; se contrae, se agita y estalla.
     //   7 · CÁMARA       (45 t) — la cámara vuelve a la normalidad.
@@ -73,15 +76,18 @@ namespace AethonMod.Content.NPCs
         internal const int DURACION_PREPARACION = 90;
         internal const int DURACION_CERCO = 60;
         internal const int DURACION_OJOS = 150;
-        internal const int DURACION_DE_LAS_FIGURAS = 370;   // el cubo, el dodecaedro y el icosaedro
+        internal const int DURACION_DEL_CUBO = 370;        // nace, brilla, la vuelta larga horaria y la corta al revés, implosión
+        internal const int DURACION_DEL_DODECAEDRO = 190;  // nace, brilla, SOLO el barrido corto al revés, implosión
+        internal const int DURACION_DEL_ICOSAEDRO = 295;   // nace, brilla, la vuelta larga horaria, implosión violenta
+        internal const int DURACION_DE_LAS_FIGURAS = DURACION_DEL_CUBO + DURACION_DEL_DODECAEDRO + DURACION_DEL_ICOSAEDRO;   // 855
         internal const int DURACION_EXPLOSION = 150;
         internal const int DURACION_CAMARA = 45;
         internal const int DURACION_GRIMORIO = 210;
         internal const int DURACION_ATURDIDO = 120;   // los 2 segundos de la carta
 
-        /// <summary>La suma de las diez fases (30,75 s).</summary>
+        /// <summary>La suma de las diez fases (1680 ticks = 28 s).</summary>
         internal const int DURACION_DEL_DEFINITIVO = DURACION_PREPARACION + DURACION_CERCO + DURACION_OJOS
-            + DURACION_DE_LAS_FIGURAS * 3 + DURACION_EXPLOSION
+            + DURACION_DE_LAS_FIGURAS + DURACION_EXPLOSION
             + DURACION_CAMARA + DURACION_GRIMORIO + DURACION_ATURDIDO;
 
         /// <summary>«No debe ser lanzado tan seguido»: ticks de pelea (el reloj
@@ -102,22 +108,34 @@ namespace AethonMod.Content.NPCs
         internal const int BARRIDO_LARGO = 150;       // una vuelta entera en 2,5 s
         internal const int DEF_ESTALLA_EN = 90;       // dentro de la fase EXPLOSIÓN
 
-        /// <summary>El tick de la fase en que nace el barrido corto (90° al revés).</summary>
-        internal static int EntraElBarridoCorto(byte fase)
-            => FIG_BARRIDO_LARGO_EN + BARRIDO_LARGO + FIG_PAUSA;   // 250
+        /// <summary>Cuánto vive cada figura (el cubo, el dodecaedro y el icosaedro).</summary>
+        internal static int DuracionDeLaFigura(byte fase)
+            => fase == D_CUBO ? DURACION_DEL_CUBO : fase == D_DODECAEDRO ? DURACION_DEL_DODECAEDRO : DURACION_DEL_ICOSAEDRO;
 
-        /// <summary>El tick de la fase en que la figura implosiona.</summary>
+        /// <summary>El tick de la fase en que nace la vuelta larga (360° horarios);
+        /// −1 si la figura no la hace (el dodecaedro solo hace el barrido corto).</summary>
+        internal static int EntraElBarridoLargo(byte fase)
+            => fase == D_DODECAEDRO ? -1 : FIG_BARRIDO_LARGO_EN;   // 70
+
+        /// <summary>El tick de la fase en que nace el barrido corto (90° al revés);
+        /// −1 si la figura no lo hace (el icosaedro implosiona tras su vuelta larga).</summary>
+        internal static int EntraElBarridoCorto(byte fase)
+            => fase == D_ICOSAEDRO ? -1 : fase == D_DODECAEDRO ? FIG_BARRIDO_LARGO_EN
+                : FIG_BARRIDO_LARGO_EN + BARRIDO_LARGO + FIG_PAUSA;   // 70 · 250
+
+        /// <summary>El tick de la fase en que la figura implosiona (las últimas
+        /// FIG_IMPLOSIONA ticks de su vida).</summary>
         internal static int EntraLaImplosion(byte fase)
-            => EntraElBarridoCorto(fase) + FIG_BARRIDO_CORTO + FIG_PAUSA;   // 325
+            => DuracionDeLaFigura(fase) - FIG_IMPLOSIONA;   // 325 · 145 · 250
 
         internal static int DuracionDeLaFaseDelDefinitivo(byte fase) => fase switch
         {
             D_PREPARACION => DURACION_PREPARACION,
             D_CERCO => DURACION_CERCO,
             D_OJOS => DURACION_OJOS,
-            D_CUBO => DURACION_DE_LAS_FIGURAS,
-            D_DODECAEDRO => DURACION_DE_LAS_FIGURAS,
-            D_ICOSAEDRO => DURACION_DE_LAS_FIGURAS,
+            D_CUBO => DURACION_DEL_CUBO,
+            D_DODECAEDRO => DURACION_DEL_DODECAEDRO,
+            D_ICOSAEDRO => DURACION_DEL_ICOSAEDRO,
             D_EXPLOSION => DURACION_EXPLOSION,
             D_CAMARA => DURACION_CAMARA,
             D_GRIMORIO => DURACION_GRIMORIO,
@@ -351,7 +369,7 @@ namespace AethonMod.Content.NPCs
 
         /// <summary>Los ticks que le quedan al cerco desde su nacimiento hasta
         /// el estallido de la explosión (1410).</summary>
-        internal const int DURACION_DEL_CERCO = DURACION_CERCO + DURACION_OJOS + DURACION_DE_LAS_FIGURAS * 3
+        internal const int DURACION_DEL_CERCO = DURACION_CERCO + DURACION_OJOS + DURACION_DE_LAS_FIGURAS
             + DEF_ESTALLA_EN;
 
         private void DefCerco(Player presa)
@@ -424,8 +442,11 @@ namespace AethonMod.Content.NPCs
             // sentido de las agujas del reloj durante toda la animación»
             if (r >= 20 && r % LLUVIA_CADA == 0) DefSembrarLaLluvia();
 
-            // LOS BARRIDOS: una vuelta entera horaria y una vuelta corta al revés
-            if (r == FIG_BARRIDO_LARGO_EN)
+            // LOS BARRIDOS (la especificación de la v6.234): el cubo barre una
+            // vuelta entera en sentido horario y otra corta al revés; el
+            // dodecaedro SOLO el barrido corto al revés; el icosaedro la vuelta
+            // larga horaria y luego implosiona con violencia.
+            if (r == EntraElBarridoLargo(fase))
             {
                 SonarJefe("Sellado_Rayo", 1.0f);
                 DefLanzarElBarrido(presa, 1f, MathHelper.TwoPi, BARRIDO_LARGO, 1.0f);
@@ -433,7 +454,7 @@ namespace AethonMod.Content.NPCs
             if (r == EntraElBarridoCorto(fase))
                 DefLanzarElBarrido(presa, -1f, MathHelper.PiOver2, FIG_BARRIDO_CORTO, 0.9f);
 
-            if (r >= DURACION_DE_LAS_FIGURAS - 1) DefIrA((byte)(fase + 1));
+            if (r >= DuracionDeLaFigura(fase) - 1) DefIrA((byte)(fase + 1));
         }
 
         private void DefSembrarLaLluvia()
@@ -507,6 +528,10 @@ namespace AethonMod.Content.NPCs
                     Pantalla.Sacudir(13f, 0.9f, "Sellado-definitivo");
                     Pantalla.Flash(new Color(255, 214, 130), 0.6f, 0.5f);
                     Pantalla.Vineta(0.45f, 1.5f);
+                    // «una onda expansiva»: dos frentes de la casa (el dorado
+                    // delante, el violeta detrás)
+                    Pantalla.OndaExpansiva(_mDefAncla, 1150f, 0.85f, new Color(255, 226, 150), 70f);
+                    Pantalla.OndaExpansiva(_mDefAncla, 760f, 0.55f, new Color(196, 150, 255), 36f);
                 }
             }
             if (r >= DURACION_EXPLOSION - 1) DefIrA(D_CAMARA);
