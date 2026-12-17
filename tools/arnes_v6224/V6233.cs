@@ -405,17 +405,19 @@ namespace AethonArnes
             MethodInfo silueta = typeof(HazDeLaIraDeUnSerExteriorProyectil).GetMethod("ElPuntoEstaEnElHaz", Banderas233);
             bool Dentro(float aLoLargo, float perp, float cola)
                 => silueta != null && (bool)silueta.Invoke(null, new object[] { aLoLargo, perp, 500f, 40f, cola });
-            bool haz = Dentro(250f, 0f, 1f) && Dentro(250f, 23.9f, 1f) && Dentro(250f, 24f, 1f)
-                && !Dentro(250f, 24.01f, 1f) && !Dentro(250f, 40f, 1f) && !Dentro(250f, 60f, 1f);
-            C233("EL DAÑO DE LA IRA NO SALE DEL HAZ: hiere del centro hasta el borde visible (24 px de un conducto de 40) y ni un píxel más (24,01 ya no; el ancho entero tampoco)",
-                haz, "centro y borde sí · 24,01 y 40 px no: " + (haz ? "correcto" : "FUERA"));
+            // v6.234 — LA REGLA CAMBIÓ CON LA CARTA: el daño llega al CUERPO
+            //     ENTERO del conducto (la carta de la v6.229) y no un píxel más.
+            bool haz = Dentro(250f, 0f, 1f) && Dentro(250f, 39.9f, 1f) && Dentro(250f, 40f, 1f)
+                && !Dentro(250f, 40.01f, 1f) && !Dentro(250f, 60f, 1f);
+            C233("EL DAÑO DE LA IRA LLEGA A LOS BORDES DEL HAZ (v6.234): hiere del centro hasta el borde del cuerpo (40 px de un conducto de 40) y ni un píxel más (40,01 ya no)",
+                haz, "centro y borde sí · 40,01 y 60 px no: " + (haz ? "correcto" : "FUERA"));
             bool bordes = !Dentro(-1f, 0f, 1f) && !Dentro(501f, 0f, 1f) && !Dentro(250f, 0f, 0.04f) && Dentro(250f, 0f, 0.05f);
             C233("el haz hiere solo entre la boca y la punta, y donde la cola aún se ve",
                 bordes, bordes ? "delante de la boca y tras la punta no · cola 0,05 sí y 0,04 no" : "los límites del haz están mal");
             object kBorde = Campo233("KBordeDelHaz")?.GetRawConstantValue();
             object colaMinima = Campo233("ColaMinima")?.GetRawConstantValue();
-            C233("las constantes del corte: el borde visible es el 60 % del semiancho del conducto y la cola mínima 0,05",
-                kBorde is float k && MathF.Abs(k - 0.60f) < 0.0001f && colaMinima is float kCola && MathF.Abs(kCola - 0.05f) < 0.0001f,
+            C233("las constantes del corte: el daño llega al cuerpo entero del conducto (el 100 % del semiancho) y la cola mínima 0,05",
+                kBorde is float k && MathF.Abs(k - 1.00f) < 0.0001f && colaMinima is float kCola && MathF.Abs(kCola - 0.05f) < 0.0001f,
                 "borde " + (kBorde ?? "sin constante") + " · cola " + (colaMinima ?? "sin constante"));
             bool lazo = false;
             long tamanoLazo = 0;

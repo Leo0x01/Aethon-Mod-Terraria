@@ -301,41 +301,81 @@ namespace AethonMod.Content.Projectiles.Definitivas
             _lazo.PlaySound(() => Projectile.Center, () => volumen, () => tono);
         }
 
+        /// <summary>v6.234 — LA ACTIVIDAD DEL CONDUCTO (0 → 1): la envolvente
+        /// con la que el dibujo enciende y apaga el haz. UNA sola función
+        /// para las siete capas, para el largo que se DIBUJA y para el largo
+        /// que HIERE: el daño nace y muere donde el ojo ve nacer y morir el
+        /// haz. (Antes el dibujo crecía en línea recta y la colisión al cubo:
+        /// al encenderse había luz sin daño y al apagarse el daño se recogía
+        /// antes que la luz.)</summary>
+        internal static float ActividadDelLaser(float time)
+        {
+            float fin = ChargeTime + LaserDuration;
+            return Utils.GetLerpValue(ChargeTime - 30f, ChargeTime + 70f, time, true)
+                * Utils.GetLerpValue(fin + 60f, fin, time, true);
+        }
+
+        /// <summary>v6.234 — EL LARGO VIVO DEL CONDUCTO: la fracción de
+        /// <see cref="LargoCono"/> que se dibuja y que hiere en el tick
+        /// <paramref name="time"/>.</summary>
+        internal static float FactorDeLargo(float time)
+            => 0.5f + 0.5f * ActividadDelLaser(time);
+
         /// <summary>LA SILUETA DEL HAZ COMO GEOMETRÍA PURA (la prueba del arnés
         /// la llama sin proyectil): un punto hiere si va DELANTE de la boca y
         /// no más allá de la punta, en un tramo donde la cola aún se ve, y su
-        /// distancia al eje no pasa del BORDE VISIBLE del haz —
+        /// distancia al eje no pasa del BORDE del haz —
         /// <see cref="KBordeDelHaz"/> por el semiancho del conducto en su
         /// punto. Sin holguras: el daño no sale del haz.</summary>
         internal static bool ElPuntoEstaEnElHaz(float aLoLargo, float perp, float largo,
             float semianchoDelConducto, float cola)
+            => LaCajaEstaEnElHaz(aLoLargo, perp, largo, semianchoDelConducto, cola, 0f, 0f);
+
+        /// <summary>v6.234 — LO MISMO PARA UNA CAJA (el enemigo de verdad):
+        /// <paramref name="alcanceAlLargo"/> y <paramref name="alcanceAlCostado"/>
+        /// son las mitades de la caja del objetivo medidas sobre el eje del
+        /// haz y sobre su perpendicular. EL HAZ HIERE A LA CAJA QUE LO TOCA:
+        /// si un flanco del enemigo ya entró en el haz, recibe daño. La
+        /// v6.233 medía solo el CENTRO y dejaba fuera a todo objetivo grande
+        /// (un jefe ancho podía tener medio cuerpo dentro del haz sin recibir
+        /// nada); la v6.188 sumaba la mitad de su lado mayor a TODAS las
+        /// distancias, también hacia atrás y hacia la punta (el daño se
+        /// salía del haz por la boca y por la punta: «no puede salir del
+        /// haz»).</summary>
+        internal static bool LaCajaEstaEnElHaz(float aLoLargo, float perp, float largo,
+            float semianchoDelConducto, float cola, float alcanceAlLargo, float alcanceAlCostado)
         {
-            if (aLoLargo < 0f || aLoLargo > largo) return false;
+            if (aLoLargo + alcanceAlLargo < 0f || aLoLargo - alcanceAlLargo > largo) return false;
             if (cola < ColaMinima) return false;
-            return perp <= KBordeDelHaz * semianchoDelConducto;
+            return perp <= KBordeDelHaz * semianchoDelConducto + alcanceAlCostado;
         }
 
-        /// <summary>LA COLISIÓN: cada enemigo se mide en el CENTRO de su caja,
-        /// contra la silueta del haz en ese punto — el semiancho con que se
-        /// DIBUJO el conducto (la misma función), cortado en el borde visible.
-        /// La v6.188 y la v6.232 sumaban el radio de la caja del enemigo como
-        /// holgura y volvían a multiplicar el ancho por el crecimiento: el
-        /// daño se regaba fuera del haz y al empezar no llegaba a su borde
-        /// (la carta de la v6.233: «no puede salir del haz»).</summary>
+        /// <summary>LA COLISIÓN (v6.234 — EL DAÑO LLEGA A LOS BORDES DEL HAZ):
+        /// cada enemigo se mide contra la silueta del conducto en su punto —
+        /// el semiancho con que se DIBUJA la tira del plasma (la misma
+        /// función), hasta el cuerpo entero — y hiere si su caja LO TOCA. El
+        /// largo es el mismo con el que se dibuja
+        /// (<see cref="FactorDeLargo"/>).</summary>
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             if (Time > ChargeTime + 20 && Time < ChargeTime + LaserDuration + 10)
             {
-                float grow = (float)Math.Pow(
-                    Utils.GetLerpValue(ChargeTime - 20, ChargeTime + 40, Time, true) *
-                    Utils.GetLerpValue(ChargeTime + LaserDuration + 60, ChargeTime + LaserDuration, Time, true), 3f);
-                float largo = LargoCono * (0.5f + grow * 0.5f);
+                float largo = LargoCono * FactorDeLargo(Time);
                 Vector2 dir = Projectile.rotation.ToRotationVector2();
+                Vector2 alCostado = new Vector2(-dir.Y, dir.X);
                 Vector2 v = targetHitbox.Center() - Projectile.Center;
                 float aLoLargo = v.X * dir.X + v.Y * dir.Y;
                 float p = MathHelper.Clamp(aLoLargo / MathF.Max(largo, 1f), 0f, 1f);
-                float perp = MathF.Abs(v.X * -dir.Y + v.Y * dir.X);
-                return ElPuntoEstaEnElHaz(aLoLargo, perp, largo, AnchoDelConducto(p), ColaSuave(p));
+                float perp = MathF.Abs(v.X * alCostado.X + v.Y * alCostado.Y);
+
+                // LA CAJA DEL OBJETIVO PROYECTADA SOBRE LOS EJES DEL HAZ.
+                float mitadAncho = targetHitbox.Width * 0.5f;
+                float mitadAlto = targetHitbox.Height * 0.5f;
+                float alcanceAlLargo = mitadAncho * MathF.Abs(dir.X) + mitadAlto * MathF.Abs(dir.Y);
+                float alcanceAlCostado = mitadAncho * MathF.Abs(alCostado.X) + mitadAlto * MathF.Abs(alCostado.Y);
+
+                return LaCajaEstaEnElHaz(aLoLargo, perp, largo, AnchoDelConducto(p), ColaSuave(p),
+                    alcanceAlLargo, alcanceAlCostado);
             }
             return false;
         }

@@ -302,8 +302,9 @@ namespace AethonMod.Content.Projectiles.Definitivas
             // ══════════════════════════════════════════════════════════════
             if (Time >= ChargeTime - 20)
             {
-                _laserActivo = Utils.GetLerpValue(ChargeTime - 30, ChargeTime + 70, Time, true)
-                    * Utils.GetLerpValue(fin + 60, fin, Time, true);
+                // v6.234 — LA MISMA CURVA CON LA QUE HIERE (ActividadDelLaser):
+                //     el largo dibujado y el largo que daña son uno solo.
+                _laserActivo = ActividadDelLaser(Time);
 
                 Vector2[] positions = _cachePuntos;
                 float[] rotations = _cacheRotas;
@@ -439,14 +440,20 @@ namespace AethonMod.Content.Projectiles.Definitivas
             return color * _tamañoReal * ColaSuave(progreso);
         }
 
-        /// <summary>v6.233 — EL BORDE VISIBLE DEL HAZ, como fracción del semiancho
-        /// del conducto. Medido sobre la rampa real (RampaDeResplandor) y el
-        /// shader: el cuerpo de plasma acaba a 0,556 · W, la falda a 0,58 · W
-        /// y a 0,60 · W la luz compuesta cae al 13 % del pico; más allá solo
-        /// queda el halo tenue de la bruma. El daño llega hasta aquí y no más.
-        /// <see cref="HazDeLaIraDeUnSerExteriorProyectil.ElPuntoEstaEnElHaz"/>
+        /// <summary>v6.234 — EL BORDE DEL HAZ, como fracción del semiancho del
+        /// conducto: EL CUERPO ENTERO que se dibuja (1). Es la regla que pidió
+        /// la carta de la v6.229 («su rango de ataque está dentro del haz,
+        /// pero no ocupa todo el haz, solo el centro») y que la v6.233 rompió
+        /// al recortarla a 0,60 — de ahí la carta de hoy: «todavía no se
+        /// ajusta correctamente a los bordes del haz». Medido sobre la rampa
+        /// real: a 0,60 · W el cuerpo todavía entrega la mitad de su luz y no
+        /// se apaga hasta ~0,9 · W; a 1,0 · W solo queda el halo de la bruma
+        /// (que no hiere). Lo que ya NO se suma es holgura alguna: el daño
+        /// hiere a la caja del enemigo que toca este cuerpo, y ni un píxel
+        /// más allá.
+        /// <see cref="HazDeLaIraDeUnSerExteriorProyectil.LaCajaEstaEnElHaz"/>
         /// mide con la misma función.</summary>
-        internal const float KBordeDelHaz = 0.60f;
+        internal const float KBordeDelHaz = 1.0f;
 
         /// <summary>LA COLA MÍNIMA: más afilada que esto la cola del conducto ya
         /// no se ve (un punto ahí no recibe daño).</summary>
