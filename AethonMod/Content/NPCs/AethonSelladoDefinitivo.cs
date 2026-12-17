@@ -331,6 +331,11 @@ namespace AethonMod.Content.NPCs
             if (_mDefReloj % 10 == 0) NPC.netUpdate = true;
         }
 
+        /// <summary>El cierre de una fase: corre con el reloj en DURACIÓN − 1
+        /// (el reloj de cada fase va de 0 a DURACIÓN − 1: cada fase dura
+        /// EXACTAMENTE su constante — los 2 segundos del aturdido son 120 t).</summary>
+        private bool SeAcabo(int duracion) => _mDefReloj >= duracion - 1;
+
         private void DefIrA(byte fase)
         {
             _mDefFase = fase;
@@ -341,7 +346,7 @@ namespace AethonMod.Content.NPCs
         private void DefPreparacion(Player presa)
         {
             FlotarHacia(_mDefAncla, 0.10f, 0.22f);
-            if (_mDefReloj >= DURACION_PREPARACION) DefIrA(D_CERCO);
+            if (SeAcabo(DURACION_PREPARACION)) DefIrA(D_CERCO);
         }
 
         /// <summary>Los ticks que le quedan al cerco desde su nacimiento hasta
@@ -353,7 +358,7 @@ namespace AethonMod.Content.NPCs
         {
             NPC.velocity *= 0.80f;
             if (_mDefReloj == 0) DefNacerElCerco();
-            if (_mDefReloj >= DURACION_CERCO) DefIrA(D_OJOS);
+            if (SeAcabo(DURACION_CERCO)) DefIrA(D_OJOS);
         }
 
         /// <summary>«En los bordes de la pantalla sale un haz que impide que el
@@ -384,7 +389,7 @@ namespace AethonMod.Content.NPCs
             // LOS RAYOS HIEREN donde convergen (bajo el dios nace el cubo)
             if (DefinitivoRayosArden && r % 15 == 0)
                 DefHerirEn(presa, _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y), 74f, DañoDivino(0.8f));
-            if (r >= DURACION_OJOS) DefIrA(D_CUBO);
+            if (r >= DURACION_OJOS - 1) DefIrA(D_CUBO);
         }
 
         /// <summary>El golpe directo del dios en un punto del mundo (solo en la
@@ -428,7 +433,7 @@ namespace AethonMod.Content.NPCs
             if (r == EntraElBarridoCorto(fase))
                 DefLanzarElBarrido(presa, -1f, MathHelper.PiOver2, FIG_BARRIDO_CORTO, 0.9f);
 
-            if (r >= DURACION_DE_LAS_FIGURAS) DefIrA((byte)(fase + 1));
+            if (r >= DURACION_DE_LAS_FIGURAS - 1) DefIrA((byte)(fase + 1));
         }
 
         private void DefSembrarLaLluvia()
@@ -504,7 +509,7 @@ namespace AethonMod.Content.NPCs
                     Pantalla.Vineta(0.45f, 1.5f);
                 }
             }
-            if (r >= DURACION_EXPLOSION) DefIrA(D_CAMARA);
+            if (r >= DURACION_EXPLOSION - 1) DefIrA(D_CAMARA);
         }
 
         private void DefNacerLosCuatroHaces()
@@ -538,7 +543,7 @@ namespace AethonMod.Content.NPCs
             // «La cámara vuelve a la normalidad» (también la sueltan los
             // clientes en PreDraw, que no corren esta IA)
             if (_mDefReloj == 0) CamaraCine.Soltar();
-            if (_mDefReloj >= DURACION_CAMARA) DefIrA(D_GRIMORIO);
+            if (SeAcabo(DURACION_CAMARA)) DefIrA(D_GRIMORIO);
         }
 
         private void DefGrimorio(Player presa)
@@ -565,7 +570,7 @@ namespace AethonMod.Content.NPCs
                 }
             }
             if (r == GRIM_PLEGA) Sello.SombraDeLaPaginaJefeProyectil.OrdenarPlegarse(NPC);
-            if (r >= DURACION_GRIMORIO) DefIrA(D_ATURDIDO);
+            if (r >= DURACION_GRIMORIO - 1) DefIrA(D_ATURDIDO);
         }
 
         /// <summary>La corona del rebaño, viva otra vez si el jugador la mató
@@ -610,7 +615,7 @@ namespace AethonMod.Content.NPCs
             // «Aethon Sellado queda aturdido 2 segundos»: ni se mueve ni
             // ataca; el vaivén del cuerpo lo dibuja DibujarElCuerpo.
             NPC.velocity *= 0.85f;
-            if (_mDefReloj >= DURACION_ATURDIDO) DefAcabarElDefinitivo(presa);
+            if (SeAcabo(DURACION_ATURDIDO)) DefAcabarElDefinitivo(presa);
         }
 
         /// <summary>El final: el dios vuelve a sangrar y a empujar, y la
