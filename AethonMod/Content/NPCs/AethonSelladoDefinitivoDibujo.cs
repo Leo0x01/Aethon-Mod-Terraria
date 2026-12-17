@@ -315,10 +315,16 @@ namespace AethonMod.Content.NPCs
             if (alfa <= 0.01f) return;
             Vector2 meta = _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y);
             Vector2 fin = Vector2.Lerp(ojo, meta, crece);
-            float largo = Vector2.Distance(ojo, fin);
-            if (largo < 4f) return;
-            LibreriaDeOrbitas.Capsule(Vector2.Lerp(ojo, fin, 0.5f), largo, 3.5f + 5f * crece,
-                ojo.AngleTo(fin), LibreriaDeOrbitas.Tint(new Color(255, 226, 150), 0.8f * alfa));
+            if (Vector2.Distance(ojo, fin) < 4f) return;
+            // v6.235 — el rayo nació dibujándose con la librería de órbitas,
+            // que pinta sobre el lote VANILLA; aquí la corona está dibujando
+            // en el lote VFX de coords de mundo y el lote vanilla está
+            // CERRADO, así que el Draw moría con «Begin must be called» en
+            // cada frame de la fase de los ojos (77 fallos en el client.log
+            // de la v6.234). Ahora es una LÍNEA de la casa, del mismo lote
+            // que la corona que la llama, con el mismo grosor de cápsula.
+            VFXCore.Line(ojo, fin, LibreriaDeOrbitas.Tint(new Color(255, 226, 150), 0.8f * alfa),
+                (3.5f + 5f * crece) * 1.9f);
         }
 
         /// <summary>Los ojos se hinchan con la carga del definitivo.</summary>

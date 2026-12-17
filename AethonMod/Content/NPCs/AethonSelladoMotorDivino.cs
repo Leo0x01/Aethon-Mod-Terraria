@@ -541,15 +541,10 @@ namespace AethonMod.Content.NPCs
                 // presentación es el primer ataque de LA TRAMPA ESPIRAL)
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
-                // v6.211 — LA SENTENCIA DEL UMBRAL (la carta: «que si o si
-                // lance uno siempre al cambiar cada fase»): LA IRA DE UN
-                // SER EXTERIOR — la MISMA animación del grimorio del
-                // eterno (IraDelJefe.Disparar: el mismo encuadre a la
-                // percusión de la partida) disparado
-                // por el CUERPO del dios en cada cambio de fase. Primero
-                // el cine y el aviso; el rayo sale cuando el REPOSO del
-                // cine termina (paso 30 — véase PasoReposo).
-                _mSentenciaPendiente = 2;
+                // v6.235 — LA CARTA: «toda la animación y coreografía del
+                // nuevo ataque cinematográfico debe ser con el jefe Aethon
+                // sellado en fase 3». El 66 % ya no sentencia nada: su cine
+                // es solo el de los tentáculos; el definitivo vive en fase 3.
             }
             else
             {

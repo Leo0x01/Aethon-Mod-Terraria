@@ -442,28 +442,28 @@ namespace AethonMod.Content.Projectiles.Definitivas
                         sb.Begin(SpriteSortMode.Immediate, BlendState.Additive,
                             SamplerState.LinearClamp, DepthStencilState.None,
                             RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
-                        Capa(sb, Tex("GlowOrb"), sobreCabeza, oro * (0.35f + 0.4f * carga),
+                        Capa(sb, Tex("OrbeDeResplandorBlanco"), sobreCabeza, oro * (0.35f + 0.4f * carga),
                             0f, (90f + 130f * carga) / 128f);
-                        Capa(sb, Tex("GlowOrb"), sobreCabeza + new Vector2(0f, 6f),
+                        Capa(sb, Tex("OrbeDeResplandorBlanco"), sobreCabeza + new Vector2(0f, 6f),
                             new Color(255, 90, 60)
                                 * (0.3f + 0.25f * MathF.Sin(t * 6f) * carga),
-                            0f, 17f / 64f);
+                            0f, 17f / 128f);
                         Vector2 foco = sobreCabeza - new Vector2(0f, 44f);
-                        Capa(sb, Tex("GlowOrb"), foco, Color.White * (0.5f + 0.4f * carga),
+                        Capa(sb, Tex("OrbeDeResplandorBlanco"), foco, Color.White * (0.5f + 0.4f * carga),
                             0f, 0.1875f);
-                        Capa(sb, Tex("GlowOrb"), foco, oro * 0.7f, 0f, 11f / 32f);
+                        Capa(sb, Tex("OrbeDeResplandorBlanco"), foco, oro * 0.7f, 0f, 11f / 128f);
                         for (int i = 0; i < 12; i++)
                         {
                             float ang = t * (0.8f + 0.6f * carga) + i * MathF.PI * 2f / 12f;
                             Vector2 pos = pies + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.6f)
                                 * (110f + 60f * carga);
-                            Capa(sb, Tex("SparkleStar"), pos,
+                            Capa(sb, Tex("DestelloDeEstrella"), pos,
                                 marfil * (0.35f + 0.4f * carga * MathF.Sin(t * 3f + i)),
                                 ang, (10f + 6f * carga) / 32f);
                         }
-                        Suelo(sb, Tex("GlowCircleWhite"), pies + new Vector2(0f, 26f),
+                        Suelo(sb, Tex("CirculoDeResplandorBlanco"), pies + new Vector2(0f, 26f),
                             oro * (0.08f + 0.1f * carga), 0f, 260f + 220f * carga, 90f);
-                        Suelo(sb, Tex("MagicRing"), pies + new Vector2(0f, 26f),
+                        Suelo(sb, Tex("AnilloMagico"), pies + new Vector2(0f, 26f),
                             marfil * (0.15f + 0.15f * carga), t * 1.1f,
                             250f + 210f * carga, 84f);
                         sb.End();
@@ -494,11 +494,11 @@ namespace AethonMod.Content.Projectiles.Definitivas
                         // LA PUNTA QUE VIAJA (el frente de la palabra).
                         float avanza = T / 26f % 1f;
                         Vector2 frente = origen + Rumbo * (largo * avanza);
-                        Capa(sb, Tex("GlowOrb"), frente, marfil * 0.7f, ang, 13f / 32f);
+                        Capa(sb, Tex("OrbeDeResplandorBlanco"), frente, marfil * 0.7f, ang, 13f / 128f);
                         Capa(sb, Tex("FlareEstrella4Puntas"), origen, marfil, t * 3f,
                             (110f + 20f * MathF.Sin(t * 14f)) / 256f);
-                        Capa(sb, Tex("GlowOrb"), punta, oro * 0.5f, ang, 15f / 32f);
-                        Capa(sb, Tex("SparkleStar"), punta, Color.White * 0.7f, t * 2f, 0.9375f);
+                        Capa(sb, Tex("OrbeDeResplandorBlanco"), punta, oro * 0.5f, ang, 15f / 128f);
+                        Capa(sb, Tex("DestelloDeEstrella"), punta, Color.White * 0.7f, t * 2f, 0.9375f);
                         sb.End();
                         break;
                     }
@@ -564,9 +564,9 @@ namespace AethonMod.Content.Projectiles.Definitivas
                                 float brota = (t * 40f + azar * 70f) % 70f;
                                 Vector2 pos = new(centro.X + (azar * 2f - 1f) * 92f,
                                     centro.Y - brota + 18f);
-                                Capa(sb, Tex("GlowOrb"), pos,
+                                Capa(sb, Tex("OrbeDeResplandorBlanco"), pos,
                                     marfil * (0.3f * (1f - brota / 70f) * apagarse),
-                                    0f, 5f / 64f);
+                                    0f, 5f / 128f);
                             }
                         }
 
@@ -584,7 +584,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                                 Vector2 a = Vector2.Lerp(centro, cielo, vuela);
                                 Vector2 b = Vector2.Lerp(cielo, portador, vuela);
                                 Vector2 alma = Vector2.Lerp(a, b, vuela);
-                                Capa(sb, Tex("SparkleStar"), alma,
+                                Capa(sb, Tex("DestelloDeEstrella"), alma,
                                     marfil * (0.55f * (1f - vuela * 0.4f)),
                                     t * 4f + i, 13f / 32f);
                             }
@@ -594,7 +594,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
                         if (vida < 0.35f)
                         {
                             float flash = 1f - vida / 0.35f;
-                            Capa(sb, Tex("GlowOrb"), centro, Color.White * (0.9f * flash),
+                            Capa(sb, Tex("OrbeDeResplandorBlanco"), centro, Color.White * (0.9f * flash),
                                 0f, (60f * flash + 20f) / 128f);
                         }
                         sb.End();
@@ -614,7 +614,7 @@ namespace AethonMod.Content.Projectiles.Definitivas
         private static void Rayo(SpriteBatch sb, Vector2 origen, float ang,
             float largo, float grueso, Color color)
         {
-            Texture2D tex = Tex("GlowOrb");
+            Texture2D tex = Tex("OrbeDeResplandorBlanco");
             sb.Draw(tex, origen + new Vector2(MathF.Cos(ang), MathF.Sin(ang)) * (largo * 0.5f),
                 null, color, ang, Utils.Size(tex) * 0.5f,
                 new Vector2(largo / tex.Width, grueso / tex.Height),

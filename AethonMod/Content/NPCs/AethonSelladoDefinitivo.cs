@@ -19,7 +19,13 @@ namespace AethonMod.Content.NPCs
     //   lanzado tan seguido, además que también tenga las geometrías como
     //   ataque definitivo, en este caso tendría una animación».
     //
-    //  LA COREOGRAFÍA (diez fases, 1680 ticks = 28 s):
+    //  LA COREOGRAFÍA (once fases, 1830 ticks = 30,5 s):
+    //  10 · ATRACCIÓN   (150 t) — v6.235, la carta: «justo antes de iniciar
+    //                            el ataque cinematográfico el jefe debe usar
+    //                            sus sombras de la página para atraer al
+    //                            jugador justo debajo de él». Las sombras
+    //                            asoman, abrazan y ARRASTRAN al jugador hasta
+    //                            debajo del dios.
     //   0 · PREPARACIÓN  (90 t) — el dios se coloca en el centro; la cámara
     //                            se fija en él.
     //   1 · CERCO        (60 t) — en los bordes de la pantalla nacen cuatro
@@ -45,9 +51,11 @@ namespace AethonMod.Content.NPCs
     //                            coreografía normal sigue.
     //
     //  «NO DEBE SER LANZADO TAN SEGUIDO»: la Ira suelta del umbral y las
-    //  dos Iras del rebaño MURIERON; el definitivo sale en los umbrales de
-    //  vida (66 % y 33 %) con un enfriamiento de 1500 ticks (25 s) entre uno
-    //  y otro, y como máximo DOS por pelea.
+    //  dos Iras del rebaño MURIERON; y v6.235, la carta: «toda la animación
+    //  y coreografía del nuevo ataque cinematográfico debe ser con el jefe
+    //  Aethon sellado en fase 3» — solo sale al cruzar el 33 % de vida,
+    //  como máximo UNO por pelea (el enfriamiento de 1500 ticks queda de
+    //  válvula por si algo raro llegara a nacer antes).
     //
     //  El dibujo vive en AethonSelladoDefinitivoDibujo.cs; el haz nuevo, en
     //  VFX/Libreria/ConductasDelUniverso.cs.
@@ -65,13 +73,28 @@ namespace AethonMod.Content.NPCs
         internal const byte D_CAMARA = 7;
         internal const byte D_GRIMORIO = 8;
         internal const byte D_ATURDIDO = 9;
+        // v6.235 — LA FASE NUEVA QUE ABRE EL DEFINITIVO (la carta: las sombras
+        // de la página atraen al jugador justo debajo del dios). Va al final
+        // de la numeración para no mover las fases viejas: el orden real lo
+        // manda FasesDelDefinitivo, que la pone la primera.
+        internal const byte D_ATRACCION = 10;
 
-        /// <summary>Las diez fases, en orden (el arnés las recorre).</summary>
+        /// <summary>Las once fases, en orden (el arnés las recorre).</summary>
         internal static readonly byte[] FasesDelDefinitivo =
         {
-            D_PREPARACION, D_CERCO, D_OJOS, D_CUBO, D_DODECAEDRO, D_ICOSAEDRO,
+            D_ATRACCION, D_PREPARACION, D_CERCO, D_OJOS, D_CUBO, D_DODECAEDRO, D_ICOSAEDRO,
             D_EXPLOSION, D_CAMARA, D_GRIMORIO, D_ATURDIDO,
         };
+
+        /// <summary>v6.235 — LA ATRACCIÓN: lo que tardan las sombras en
+        /// asomar (60 t), abrazar y arrastrar al jugador hasta debajo del
+        /// dios.</summary>
+        internal const int DURACION_ATRACCION = 150;
+
+        /// <summary>El tick de la atracción en que las sombras ABRAZAN a la
+        /// presa y empieza el arrastre (el mismo aviso de 60 t de la trampa
+        /// espiral).</summary>
+        internal const int ATRACCION_ENREDA = 60;
 
         internal const int DURACION_PREPARACION = 90;
         internal const int DURACION_CERCO = 60;
@@ -85,8 +108,8 @@ namespace AethonMod.Content.NPCs
         internal const int DURACION_GRIMORIO = 210;
         internal const int DURACION_ATURDIDO = 120;   // los 2 segundos de la carta
 
-        /// <summary>La suma de las diez fases (1680 ticks = 28 s).</summary>
-        internal const int DURACION_DEL_DEFINITIVO = DURACION_PREPARACION + DURACION_CERCO + DURACION_OJOS
+        /// <summary>La suma de las once fases (1830 ticks = 30,5 s).</summary>
+        internal const int DURACION_DEL_DEFINITIVO = DURACION_ATRACCION + DURACION_PREPARACION + DURACION_CERCO + DURACION_OJOS
             + DURACION_DE_LAS_FIGURAS + DURACION_EXPLOSION
             + DURACION_CAMARA + DURACION_GRIMORIO + DURACION_ATURDIDO;
 
@@ -95,8 +118,10 @@ namespace AethonMod.Content.NPCs
         /// siguiente.</summary>
         internal const int ENFRIAMIENTO_DEL_DEFINITIVO = 1500;
 
-        /// <summary>Como máximo dos por pelea: el del 66 % y el del 33 %.</summary>
-        internal const int MAXIMO_DE_DEFINITIVOS = 2;
+        /// <summary>v6.235 — como máximo UNO por pelea: la carta pide que toda
+        /// la animación y coreografía del definitivo sea con el dios en fase 3,
+        /// así que solo sale la del cruce del 33 %.</summary>
+        internal const int MAXIMO_DE_DEFINITIVOS = 1;
 
         // ── LA LÍNEA DE CADA FIGURA (el cubo, el dodecaedro y el icosaedro) ──
         internal const int FIG_NACE = 40;             // la figura crece hasta su tamaño
@@ -130,6 +155,7 @@ namespace AethonMod.Content.NPCs
 
         internal static int DuracionDeLaFaseDelDefinitivo(byte fase) => fase switch
         {
+            D_ATRACCION => DURACION_ATRACCION,
             D_PREPARACION => DURACION_PREPARACION,
             D_CERCO => DURACION_CERCO,
             D_OJOS => DURACION_OJOS,
@@ -203,6 +229,16 @@ namespace AethonMod.Content.NPCs
         internal bool DefinitivoAprisiona
             => DefinitivoActivo && _mDefFase == D_GRIMORIO && _mDefReloj >= GRIM_ENREDA && _mDefReloj < GRIM_SUELTA;
 
+        /// <summary>v6.235 — LA ATRACCIÓN: la ventana en que las sombras de la
+        /// página ARRASTRAN al jugador hasta debajo del dios.</summary>
+        internal bool DefinitivoAtrae
+            => DefinitivoActivo && _mDefFase == D_ATRACCION && _mDefReloj >= ATRACCION_ENREDA;
+
+        /// <summary>El punto justo debajo del dios adonde las sombras
+        /// arrastran al jugador: donde luego convergen los rayos de los ojos
+        /// y nace el cubo.</summary>
+        internal Vector2 MetaDeLaAtraccion => _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y);
+
         /// <summary>Los once ojos miran hacia abajo y disparan sus rayos.</summary>
         internal bool DefinitivoMiradaAbajo => DefinitivoActivo && _mDefFase == D_OJOS;
 
@@ -266,7 +302,7 @@ namespace AethonMod.Content.NPCs
             _mDefPendiente = 0;
             _mAtaque = A_DEFINITIVO;
             _mPaso = -1;
-            _mDefFase = D_PREPARACION;
+            _mDefFase = D_ATRACCION;   // v6.235 — primero las sombras atraen
             _mDefReloj = -1;
             _mDefUsos++;
             _mDefHubo = true;
@@ -337,6 +373,7 @@ namespace AethonMod.Content.NPCs
 
             switch (_mDefFase)
             {
+                case D_ATRACCION: DefAtraccion(presa); break;
                 case D_PREPARACION: DefPreparacion(presa); break;
                 case D_CERCO: DefCerco(presa); break;
                 case D_OJOS: DefOjos(presa); break;
@@ -365,6 +402,35 @@ namespace AethonMod.Content.NPCs
             _mDefFase = fase;
             _mDefReloj = -1;
             NPC.netUpdate = true;
+        }
+
+        /// <summary>v6.235 — LA ATRACCIÓN de las sombras de la página (la
+        /// carta: «justo antes de iniciar el ataque cinematográfico el jefe
+        /// debe usar sus sombras de la página para atraer al jugador justo
+        /// debajo de él»): asoman en espiral hacia la presa, la ABRAZAN y la
+        /// ARRASTRAN (JugadorPresoDelDefinitivo tira de ella) hasta debajo
+        /// del dios — donde luego convergen los rayos de los ojos y nace el
+        /// cubo. Ahí se pliegan y empieza el definitivo de siempre.</summary>
+        private void DefAtraccion(Player presa)
+        {
+            FlotarHacia(_mDefAncla, 0.10f, 0.22f);
+            int r = _mDefReloj;
+            if (r == 0)
+            {
+                DefAsomarLasSombras(presa);
+                SonarJefe("Sellado_LatigazoDoble", 0.8f);
+            }
+            if (r == ATRACCION_ENREDA)
+            {
+                Sello.SombraDeLaPaginaJefeProyectil.OrdenarEnredar(NPC, presa);
+                SonarJefe("Sellado_LatigazoDoble", 0.9f);
+                NPC.netUpdate = true;
+            }
+            if (r >= DURACION_ATRACCION - 1)
+            {
+                Sello.SombraDeLaPaginaJefeProyectil.OrdenarPlegarse(NPC);
+                DefIrA(D_PREPARACION);
+            }
         }
 
         private void DefPreparacion(Player presa)
@@ -452,13 +518,22 @@ namespace AethonMod.Content.NPCs
             // vuelta entera en sentido horario y otra corta al revés; el
             // dodecaedro SOLO el barrido corto al revés; el icosaedro la vuelta
             // larga horaria y luego implosiona con violencia.
-            if (r == EntraElBarridoLargo(fase))
-            {
-                SonarJefe("Sellado_Rayo", 1.0f);
+            // v6.235 — «la estela debe ser lanzada con una animación igual al
+            // ataque Ira de un Ser Exterior»: la estela NACE ANTES, con su
+            // carga de 60 t (la línea del radar, el temblor creciente y la
+            // campanilla cada 36 t — la misma carga de la Ira del jefe) y
+            // ENCIENDE justo donde encendía siempre (Entra… más los 20 t de
+            // la carga vieja). El rayo de sonido va con el encendido.
+            int naceElLargo = EntraElBarridoLargo(fase) - ((int)ConductaDelUniverso.CargaDelBarrido - 20);
+            if (naceElLargo >= 0 && r == naceElLargo)
                 DefLanzarElBarrido(presa, 1f, MathHelper.TwoPi, BARRIDO_LARGO, 1.0f);
-            }
-            if (r == EntraElBarridoCorto(fase))
+            if (r == EntraElBarridoLargo(fase))
+                SonarJefe("Sellado_Rayo", 1.0f);
+            int naceElCorto = EntraElBarridoCorto(fase) - ((int)ConductaDelUniverso.CargaDelBarrido - 20);
+            if (naceElCorto >= 0 && r == naceElCorto)
                 DefLanzarElBarrido(presa, -1f, MathHelper.PiOver2, FIG_BARRIDO_CORTO, 0.9f);
+            if (naceElCorto >= 0 && r == EntraElBarridoCorto(fase))
+                SonarJefe("Sellado_Rayo", 0.95f);
 
             if (r >= DuracionDeLaFigura(fase) - 1) DefIrA((byte)(fase + 1));
         }

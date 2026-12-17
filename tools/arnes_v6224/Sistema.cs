@@ -102,6 +102,10 @@ namespace AethonArnes
         private static Vector2 _jefeAntes, _muñecoAntes;
         private static bool _huboAntes;
         private static int _saltos;
+        // v6.235 — el banco del definitivo lo suelta mientras las sombras de la
+        // página ARRASTRAN al muñeco hasta debajo del dios (si el arnés lo
+        // sujetara del óvalo, el arrastre no se dejaría medir).
+        private static bool _muñecoSuelto;
 
         // ── v6.203 — LA CINEMÁTICA DE MUERTE (ARNES_MUERTE_SEG · ARNES_MUERTE_MODO),
         //    EL ATAQUE FORZADO (ARNES_ATAQUE) y EL ESTIRAMIENTO DE LAS SOMBRAS ──
@@ -803,6 +807,14 @@ namespace AethonArnes
             }
             p.active = true;
             p.dead = false;
+            if (_muñecoSuelto)
+            {
+                // v6.235 — SUELTO: algo del juego (las sombras del definitivo)
+                // está moviendo al muñeco; el arnés solo lo mantiene vivo.
+                _muñecoAntes = p.Center;
+                _huboAntes = true;
+                return;
+            }
             float t = _tick / 60f;
             // el muñeco se mueve despacio en un óvalo (con velocidad real para los ataques predictivos)
             Vector2 destino = _centro + new Vector2(MathF.Sin(t * 0.9f) * 260f, MathF.Sin(t * 1.7f) * 60f);

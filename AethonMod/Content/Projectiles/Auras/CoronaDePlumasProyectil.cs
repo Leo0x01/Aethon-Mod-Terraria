@@ -223,7 +223,7 @@ namespace AethonMod.Content.Projectiles.Auras
                     RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
 
                 // EL DISCO DEL SUELO (el cielo de la corona, elíptico).
-                Suelo(sb, Tex("GlowCircleWhite"), suelo, nido * 0.1f, 0f, 330f, 105f);
+                Suelo(sb, Tex("CirculoDeResplandorBlanco"), suelo, nido * 0.1f, 0f, 330f, 105f);
                 Suelo(sb, Ruido(3, 3.1f), suelo, pluma * 0.06f, t * 0.2f, 300f, 93f);
 
                 // LAS SIETE PLUMAS — la media luna (Crescent) de cada una
@@ -235,7 +235,7 @@ namespace AethonMod.Content.Projectiles.Auras
                     Capa(sb, Tex("Procedural/Creciente"), pos,
                         Color.Lerp(nido, pluma, 0.4f) * 0.65f, ang + MathF.PI / 2f,
                         (30f + 10f * MathF.Sin(t * 3f + i)) / 128f);
-                    Capa(sb, Tex("GlowOrb"), pos, pluma * 0.45f, ang, 0.125f);
+                    Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, pluma * 0.45f, ang, 0.125f);
                 }
 
                 // LA PLUMA DESPRENDIDA — la que se sale del aro, se mece
@@ -256,13 +256,13 @@ namespace AethonMod.Content.Projectiles.Auras
                     float altura = (t * 34f + azar * 80f) % 80f;
                     Vector2 pos = new(suelo.X + (azar * 2f - 1f) * RADIO * 0.85f,
                         suelo.Y - altura);
-                    Capa(sb, Tex("SparkleStar"), pos,
+                    Capa(sb, Tex("DestelloDeEstrella"), pos,
                         pluma * (0.3f * (1f - altura / 80f)), -t * 2.2f,
                         (9f + 6f * Azar(i + 5)) / 32f);
                 }
 
                 // EL NIDO — el resplandor bajo el portador.
-                Capa(sb, Tex("GlowCircleWhite"), suelo - new Vector2(0f, 6f),
+                Capa(sb, Tex("CirculoDeResplandorBlanco"), suelo - new Vector2(0f, 6f),
                     pluma * 0.15f, 0f, 1.1875f);
 
                 sb.End();

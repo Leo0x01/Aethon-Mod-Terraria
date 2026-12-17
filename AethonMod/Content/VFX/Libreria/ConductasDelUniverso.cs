@@ -31,10 +31,18 @@ namespace AethonMod.Content.VFX
     /// dios deja de estar en su definitivo.</summary>
     public abstract class ConductaDelUniverso : ConductaDeHaz
     {
+        /// <summary>v6.235 — LA CARGA DE LA ESTELA (la carta: «la estela
+        /// debe ser lanzada con una animación igual al ataque Ira de un Ser
+        /// Exterior»): los ticks de carga que ahora preceden al encendido de
+        /// los barridos. El dios la tiene en cuenta para nacer 40 t antes y
+        /// que el barrido ENCIENDA donde encendía siempre.</summary>
+        public const float CargaDelBarrido = 60f;
+
         public float Sentido = 1f;
         public float Velocidad;
         private float _rumbo0;
         private bool _nacio;
+        private bool _encendida;
         private bool _apagada;
 
         public override bool SigueVivo => !_apagada;
@@ -61,7 +69,36 @@ namespace AethonMod.Content.VFX
                 return;
             }
             if (SigueAlDios) Boca = dios.Center;
-            Rumbo = _rumbo0 + Sentido * Velocidad * MathF.Max(0f, Tiempo - Carga);
+            if (Carga > 0f && Tiempo < Carga)
+            {
+                // v6.235 — LA CARGA, IGUAL QUE LA IRA DE UN SER EXTERIOR:
+                // mientras la luz crece, la estela SIGUE a su presa despacio
+                // (lerp 0,05, apuntándole medio arco antes, como nacía) con
+                // el TEMBLOR creciente y la CAMPANILLA cada 36 ticks — la
+                // misma animación de carga de ConductaIraDelJefe.
+                Player presa = Proyectil.owner >= 0 && Proyectil.owner < Main.maxPlayers
+                    ? Main.player[Proyectil.owner] : null;
+                if (presa != null && presa.active && !presa.dead)
+                {
+                    float objetivo = Boca.AngleTo(presa.Center) - Sentido * Velocidad * Laser * 0.5f;
+                    Rumbo = Rumbo.AngleLerp(objetivo, 0.05f);
+                }
+                if (!Main.dedServ)
+                {
+                    float progreso = Utils.GetLerpValue(0f, Carga, Tiempo, true);
+                    Pantalla.Sacudir(1.5f + progreso, 0.3f, "BarridoDelUniverso-carga");
+                    if (Tiempo % 36f == 0f)
+                        Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
+                }
+                return;
+            }
+            // AL ENCENDER: el giro arranca desde donde quedó apuntando la carga.
+            if (!_encendida)
+            {
+                _encendida = true;
+                _rumbo0 = Rumbo;
+            }
+            Rumbo = _rumbo0 + Sentido * Velocidad * (Tiempo - Carga);
         }
 
         /// <summary>LA LÍNEA DEL RADAR de la carga (los barridos): la línea
@@ -92,7 +129,7 @@ namespace AethonMod.Content.VFX
         public ConductaBarridoDelUniverso()
         {
             Perfil = PerfilDeHaz.Universo();
-            Carga = 20f;
+            Carga = CargaDelBarrido;   // v6.235 — la carga de la Ira antes de encender
             Laser = 150f;
             SincroniaCada = 2;
         }
@@ -110,7 +147,7 @@ namespace AethonMod.Content.VFX
         public ConductaVueltaCortaDelUniverso()
         {
             Perfil = PerfilDeHaz.Universo();
-            Carga = 20f;
+            Carga = CargaDelBarrido;   // v6.235 — la carga de la Ira antes de encender
             Laser = 45f;
             SincroniaCada = 2;
         }

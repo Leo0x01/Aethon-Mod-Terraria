@@ -1,38 +1,40 @@
-// V6234.cs — v6.234 — EL BANCO DEL ATAQUE DEFINITIVO DE AETHON SELLADO.
+// V6234.cs — v6.234/v6.235 — EL BANCO DEL ATAQUE DEFINITIVO DE AETHON SELLADO.
 //
-// LA LETRA: «el ataque de Aethon sellado ira de un ser exterior debe ser un
-// ataque definitivo así que debes tratarlo como tal y no debe ser lanzado tan
-// seguido, además que también tenga las geometrías como ataque definitivo, en
-// este caso tendría una animación … luego el Aethon sellado queda aturdido 2
-// segundos y luego la coreografía normal de Aethon continua».
+// LA LETRA (v6.234): «el ataque de Aethon sellado ira de un ser exterior debe
+// ser un ataque definitivo así que debes tratarlo como tal y no debe ser
+// lanzado tan seguido, además que también tenga las geometrías como ataque
+// definitivo, en este caso tendría una animación … luego el Aethon sellado
+// queda aturdido 2 segundos y luego la coreografía normal de Aethon continua».
+// LA LETRA (v6.235): «toda la animación y coreografía del nuevo ataque
+// cinematográfico debe ser con el jefe Aethon sellado en fase 3» y «justo
+// antes de iniciar el ataque cinematográfico el jefe debe usar sus sombras de
+// la página para atraer al jugador justo debajo de él»; además «la estela
+// debe ser lanzada con una animación igual al ataque ira de un ser exterior».
 //
 // Un modo, de servidor (este sandbox no tiene gráficos: no hay fotogramas):
 //   definitivo234 — con jefe, por el camino normal de Preparar():
-//   · EL UMBRAL: el banco baja la vida del dios al 66 % y el definitivo nace
-//     solo (no se fuerza por reflejo: se mide la puerta verdadera del motor);
-//   · LAS DIEZ FASES en orden, cada una con el reloj en 0 al entrar y
-//     durando EXACTAMENTE su constante (90·60·150·370·190·295·150·45·210·120);
-//   · EL CERCO: cuatro haces del universo nacen en los cuatro lados, viven
-//     hasta el estallido y encierran al jugador (la regla del preso, probada
-//     con el muñeco puesto fuera del cerco);
-//   · LOS OJOS: miran abajo solo en su fase y sus rayos hieren donde
-//     convergen (ahí nace el cubo); el dios queda clavado en el centro y
-//     oculto detrás de la figura;
-//   · LA LLUVIA HORARIA: runas que giran en sentido horario alrededor del centro;
-//   · LOS BARRIDOS: dos vueltas largas horarias (el cubo y el icosaedro) y dos
-//     cortas al revés (el cubo y el dodecaedro), nacidas en el centro;
-//   · EL ESTALLIDO: cuatro haces que giran dos a cada sentido y se apagan;
-//   · EL GRIMORIO: persigue, aprisiona 110 t con las sombras y la Ira final no
-//     puede herir; el jugador queda en 1 de vida y NO muere;
-//   · EL HIERRO: el dios no recibe daño salvo aturdido, y devuelve su daño;
-//   · «NO DEBE SER LANZADO TAN SEGUIDO»: el segundo nace al cumplirse el
-//     enfriamiento de 1500 t y como máximo hay DOS; luego la coreografía sigue;
+//   · EL 66 % YA NO NACE NADA: el banco baja la vida al 66 % y comprueba que
+//     el definitivo NO arranca (la carta de la v6.235: solo en fase 3);
+//   · EL 33 %: el banco baja la vida al 33 % y el definitivo nace solo (no se
+//     fuerza por reflejo: se mide la puerta verdadera del motor);
+//   · LA ATRACCIÓN: las sombras de la página abrazan al muñeco (el arnés lo
+//     SUELTA del óvalo para dejarse arrastrar) y lo dejan justo debajo del
+//     dios, donde convergen los rayos de los ojos;
+//   · LAS ONCE FASES en orden, cada una con el reloj en 0 al entrar y durando
+//     EXACTAMENTE su constante (150·90·60·150·370·190·295·150·45·210·120);
+//   · LA ESTELA (el barrido del universo) se lanza con la CARGA de la Ira:
+//     nace 40 t antes, cargando (60 t), y enciende donde encendía siempre;
+//   · EL CERCO, LOS OJOS, LA LLUVIA HORARIA, LOS BARRIDOS, EL ESTALLIDO, EL
+//     GRIMORIO, EL HIERRO y LA IRA FINAL como en la v6.234;
+//   · «NO DEBE SER LANZADO TAN SEGUIDO»: como máximo UNO por pelea — pasado
+//     el enfriamiento no nace un segundo — y luego la coreografía sigue;
 //   · LAS IRAS SUELTAS no nacen durante el definitivo (ni siervos del ojo
 //     ni haces sueltos de la Ira del jefe).
 //
 // Lo que es de píxeles (el ensamblaje de las caras del cubo, el fondo del
-// universo con paralaje, la onda expansiva, la cámara) no se puede medir en
-// un servidor sin ventana: queda para la vista en el juego.
+// universo con paralaje, la onda expansiva, la cámara, el temblor y la
+// campanilla de la carga) no se puede medir en un servidor sin ventana: el
+// temblor y la campanilla quedan para la vista en el juego.
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -51,12 +53,12 @@ namespace AethonArnes
     {
         private const BindingFlags Banderas234 = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance;
 
-        /// <summary>Lo que se junta durante UN definitivo (hay dos por pelea).</summary>
+        /// <summary>Lo que se junta durante UN definitivo (v6.235: solo hay uno).</summary>
         private sealed class Corrida234
         {
             public byte FaseAnterior = 255;
             public bool EsperaCero;                 // el tick del cambio vio el reloj en −1: el siguiente debe ver 0
-            public readonly int[] TicksDeFase = new int[10];
+            public readonly int[] TicksDeFase = new int[11];   // por NÚMERO de fase (la atracción es la 10)
             public bool OrdenBien = true, RelojBien = true;
             public int CercoNacidos, CercoMax;
             public bool CercoVivoBien = true, CercoFormaBien = true, EncierraBien = true;
@@ -73,17 +75,21 @@ namespace AethonArnes
             public int AprisionaTicks, AprisionaConSombras, SombrasMax; public bool AprisionaBien = true;
             public bool RayosProbados, RayosHieren; public int VidaAntesDeLosRayos, VidaTrasLosRayos;
             public bool MuroProbado, MuroBien, LibreProbado, LibreBien;
+            // v6.235 — LA ATRACCIÓN de las sombras de la página
+            public int AtraccionTicks, AtraccionConSombras, AtraccionSombrasMax;
+            public bool AtraccionBien = true;
+            public float DistanciaALaMeta = -1f, AtraccionDistanciaMax;
         }
 
         private static int _v234Bien, _v234Mal;
         private static bool _v234Cerrado, _v234Estatico, _v234MuroPuesto, _v234RayosPendiente;
         private static Vector2 _v234DondeEstaba;   // el sitio del óvalo donde estaba el muñeco antes de una prueba
-        private static int _v234Etapa;            // 0 la pelea · 1 espera el 66 % · 2 muestrea · 3 el enfriamiento · 4 la coreografía sigue
+        private static int _v234Etapa;            // 0 la pelea · 1 el 66 % no nace nada · 2 muestrea · 3 pasado el enfriamiento no nace un segundo
         private static int _v234Numero;           // cuántos definitivos han nacido
-        private static int _v234Daño0, _v234FinReloj, _v234Margen = -1, _v234EsperaDesde, _v234Tope, _v234NacioSolo;
-        private static bool _v234EnfriamientoBien;
+        private static int _v234Daño0, _v234FinReloj, _v234EsperaDesde, _v234Tope, _v234NacioSolo;
         private static int _v234IrasDeSiervo, _v234IrasDeHaz;   // las nacidas DURANTE un definitivo
         private static Corrida234 _v234Corrida;
+        private static byte[] _v234Fases;         // la tabla FasesDelDefinitivo, leída una vez
         private static readonly HashSet<int> _v234Estados = new HashSet<int>();
         private static readonly bool[] _v234VistoNpc = new bool[Main.maxNPCs];
 
@@ -178,11 +184,17 @@ namespace AethonArnes
                 }
                 // el muro: el muñeco quedó fuera del cerco en el tick anterior
                 if (_v234MuroPuesto) ExaminarElMuro234(jefe, p);
-                Muñeco();
-
                 object m = jefe.ModNPC;
                 bool activo = Bool234(m, "DefinitivoActivo");
-                if (activo && (_v234Etapa == 1 || _v234Etapa == 3))
+                byte fase = activo ? (byte)Num234(m, "DefinitivoFase") : (byte)255;
+                int reloj = activo ? Num234(m, "DefinitivoReloj") : int.MinValue;
+                // v6.235 — mientras las sombras ATRAEN al muñeco hasta debajo del
+                // dios, el arnés lo SUELTA del óvalo: si lo sujetara, el arrastre
+                // no se dejaría medir.
+                _muñecoSuelto = activo && fase == 10 && reloj >= Const234("ATRACCION_ENREDA");
+                Muñeco();
+
+                if (activo && _v234Etapa == 2 && _v234Corrida == null)
                 {
                     Registrar("[v6.234] DEFINITIVO234 · vida del muñeco al nacer el definitivo, antes de curarlo: " + p.statLife + "/" + p.statLifeMax2);
                     CurarAlMuñeco234(p);
@@ -190,8 +202,6 @@ namespace AethonArnes
                 }
                 // FUERA del definitivo el muñeco se cura cada tick: el banco mide el golpe, no la pelea
                 if (!activo) CurarAlMuñeco234(p);
-                byte fase = activo ? (byte)Num234(m, "DefinitivoFase") : (byte)255;
-                int reloj = activo ? Num234(m, "DefinitivoReloj") : int.MinValue;
                 Pasear234(jefe, p, activo, fase, reloj);
 
                 // los siervos del ojo: solo cuentan los que nacen DURANTE un definitivo
@@ -216,42 +226,55 @@ namespace AethonArnes
                         Registrar("[v6.234] DEFINITIVO234 · la pelea empezó (tick " + _tick + "): el banco baja la vida del dios al 66 % · daño de contacto " + _v234Daño0);
                         return;
                     case 1:
-                        // EL PRIMER UMBRAL: el definitivo debe nacer solo
-                        if (activo) return;
+                        // v6.235 — EL 66 % YA NO NACE NADA: la carta pide todo el
+                        // cinematográfico con el dios en FASE 3
+                        if (activo)
+                        {
+                            C234("el cruce del 66 % ya no arranca el cinematográfico (todo el cinematográfico es con el dios en fase 3)", false, "nació uno");
+                            Cerrar234();
+                            return;
+                        }
                         _v234Daño0 = jefe.damage;
                         if (_tick - _v234EsperaDesde > 900)
                         {
-                            C234("el umbral del 66 % arranca el definitivo por sí solo (el banco no lo fuerza)", false, "no nació en 900 t");
-                            Cerrar234();
+                            C234("el cruce del 66 % ya no arranca el cinematográfico (todo el cinematográfico es con el dios en fase 3)", true, "900 t sin nacer nada");
+                            p.statLife = 1000000;   // el muñeco entero para el definitivo de verdad
+                            jefe.life = (int)(jefe.lifeMax * 0.33f) - 1;
+                            _jefeTocado = true;
+                            _v234EsperaDesde = _tick;
+                            _v234Etapa = 2;
+                            Registrar("[v6.235] DEFINITIVO234 · 900 t sin nacer nada tras el 66 %: el banco baja la vida al 33 % (la fase 3)");
                         }
                         return;
                     case 2:
-                        if (!activo) TerminaLaCorrida234(jefe, p);
-                        return;
-                    case 3:
-                        // EL ENFRIAMIENTO: la sentencia del 33 % espera y nace al cumplirse
-                        if (activo) return;
-                        _v234Daño0 = jefe.damage;
-                        if ((int)jefe.ai[1] - _v234FinReloj >= 1500 + 900)
+                        // EL 33 %: el definitivo nace solo (tras su rugido) y el banco muestrea
+                        if (_v234Corrida != null && !activo) TerminaLaCorrida234(jefe, p);
+                        else if (_v234Corrida == null && _tick - _v234EsperaDesde > 900)
                         {
-                            C234("la sentencia del 33 % espera su enfriamiento y nace", false, "no nació en 900 t tras el enfriamiento");
+                            C234("el cruce del 33 % arranca el cinematográfico por sí solo (el banco no lo fuerza)", false, "no nació en 900 t");
                             Cerrar234();
                         }
                         return;
-                    case 4:
-                        // LA COREOGRAFÍA SIGUE: el estado divino deja de ser el definitivo
+                    case 3:
+                        // v6.235 — PASADO EL ENFRIAMIENTO no nace un segundo (máximo
+                        // UNO) y la coreografía normal sigue
+                        if (activo)
+                        {
+                            C234("como máximo UNO por pelea: pasado el enfriamiento no nace un segundo", false, "nació un segundo");
+                            Cerrar234();
+                            return;
+                        }
                         _v234Estados.Add(AethonSellado.EstadoDivino);
                         bool otro = false;
                         foreach (int e in _v234Estados) if (e != 21) otro = true;
-                        if (_tick - _v234EsperaDesde >= 600 || (otro && _tick - _v234EsperaDesde >= 120))
-                        {
-                            bool sigue = otro && !_v234Estados.Contains(21);
-                            C234("tras el segundo definitivo la coreografía normal sigue (el estado divino deja de ser el definitivo)", sigue,
-                                "estados vistos: " + string.Join(",", _v234Estados));
-                            C234("como máximo dos por pelea: no nace un tercero", Num234(m, "DefinitivoUsos") == 2 && !activo,
-                                "usos=" + Num234(m, "DefinitivoUsos"));
-                            Cerrar234();
-                        }
+                        if ((int)jefe.ai[1] - _v234FinReloj < 1500 + 600) return;   // el enfriamiento y su margen
+                        if (!(otro && _tick - _v234EsperaDesde >= 120) && _tick - _v234EsperaDesde < 600) return;
+                        bool sigue = otro && !_v234Estados.Contains(21);
+                        C234("tras el definitivo la coreografía normal sigue (el estado divino deja de ser el definitivo)", sigue,
+                            "estados vistos: " + string.Join(",", _v234Estados));
+                        C234("como máximo UNO por pelea: pasado el enfriamiento no nace un segundo", Num234(m, "DefinitivoUsos") == 1 && !activo,
+                            "usos=" + Num234(m, "DefinitivoUsos"));
+                        Cerrar234();
                         return;
                 }
             }
@@ -276,21 +299,24 @@ namespace AethonArnes
             _v234Carga4 = Efectos.Conducto.Plantilla(_v234Estallido).Carga; _v234Laser4 = Efectos.Conducto.Plantilla(_v234Estallido).Laser;
 
             int suma = 0;
-            int[] esperadas = { 90, 60, 150, 370, 190, 295, 150, 45, 210, 120 };
+            // por NÚMERO de fase: la atracción nueva es la 10 (va PRIMERA en el orden)
+            int[] esperadas = { 90, 60, 150, 370, 190, 295, 150, 45, 210, 120, 150 };
             bool duraciones = true;
             string vistas = "";
-            for (byte f = 0; f < 10; f++)
+            for (byte f = 0; f < 11; f++)
             {
                 int d = Estatica234("DuracionDeLaFaseDelDefinitivo", f);
                 suma += d;
                 duraciones &= d == esperadas[f];
                 vistas += (f > 0 ? "·" : "") + d;
             }
-            C234("el definitivo dura la suma de sus diez fases", Const234("DURACION_DEL_DEFINITIVO") == 1680 && suma == 1680, suma + " t");
-            C234("las diez fases duran 90·60·150·370·190·295·150·45·210·120 (1680 t = 28 s)", duraciones, vistas);
+            C234("el definitivo dura la suma de sus once fases", Const234("DURACION_DEL_DEFINITIVO") == 1830 && suma == 1830, suma + " t");
+            C234("las once fases duran 90·60·150·370·190·295·150·45·210·120·150 (1830 t = 30,5 s)", duraciones, vistas);
+            C234("la atracción de las sombras: 150 t con el abrazo en el 60", Const234("DURACION_ATRACCION") == 150 && Const234("ATRACCION_ENREDA") == 60,
+                Const234("DURACION_ATRACCION") + " t · abrazo en " + Const234("ATRACCION_ENREDA"));
             C234("«no debe ser lanzado tan seguido»: 1500 t de enfriamiento", Const234("ENFRIAMIENTO_DEL_DEFINITIVO") == 1500,
                 Const234("ENFRIAMIENTO_DEL_DEFINITIVO") + " t");
-            C234("como máximo dos por pelea", Const234("MAXIMO_DE_DEFINITIVOS") == 2, Const234("MAXIMO_DE_DEFINITIVOS") + "");
+            C234("como máximo UNO por pelea (solo la de la fase 3)", Const234("MAXIMO_DE_DEFINITIVOS") == 1, Const234("MAXIMO_DE_DEFINITIVOS") + "");
             C234("el cerco vive hasta el estallido (60 + 150 + 855 + 90 = 1155 t)", Const234("DURACION_DEL_CERCO") == 1155,
                 Const234("DURACION_DEL_CERCO") + " t");
             bool cuatro = _v234Cerco >= 0 && _v234Largo >= 0 && _v234Corto >= 0 && _v234Estallido >= 0;
@@ -299,6 +325,11 @@ namespace AethonArnes
             bool laser = _v234Laser1 == 1155f && _v234Laser2 == 150f && _v234Laser3 == 45f && _v234Laser4 == 90f;
             C234("cada conducta con su láser: cerco 1155 · vuelta 150 · corta 45 · estallido 90", laser,
                 _v234Laser1 + "·" + _v234Laser2 + "·" + _v234Laser3 + "·" + _v234Laser4);
+            // v6.235 — LA ESTELA SE LANZA CON LA ANIMACIÓN DE LA IRA: la carga de
+            // los barridos pasó de 20 a 60 t (el dios la compensa naciendo antes)
+            C234("«la estela debe ser lanzada con una animación igual al ataque Ira de un Ser Exterior»: los barridos cargan 60 t antes de encender",
+                _v234Carga2 == 60f && _v234Carga3 == 60f && ConductaDelUniverso.CargaDelBarrido == 60f,
+                "carga de la vuelta " + _v234Carga2 + " · de la corta " + _v234Carga3);
             bool perfil = PerfilDeHaz.Universo().UniversoDeFondo && !PerfilDeHaz.Ira().UniversoDeFondo
                 && !PerfilDeHaz.Alba().UniversoDeFondo && !PerfilDeHaz.Eclipse().UniversoDeFondo
                 && !PerfilDeHaz.Marea().UniversoDeFondo;
@@ -319,9 +350,12 @@ namespace AethonArnes
                 runa.Vueltas + " rad/t · radio " + runa.Radio0 + "→" + runa.Radio1 + " · vida " + runa.Vida + " t");
             C234("el jugador lleva la regla del preso del definitivo", Main.player[0].GetModPlayer<JugadorPresoDelDefinitivo>() != null, "");
             byte[] fases = typeof(AethonSellado).GetField("FasesDelDefinitivo", Banderas234)?.GetValue(null) as byte[];
-            bool enOrden = fases != null && fases.Length == 10;
-            if (enOrden) for (byte f = 0; f < 10; f++) enOrden &= fases[f] == f;
-            C234("las diez fases del definitivo, en orden", enOrden, fases == null ? "sin la tabla" : fases.Length + " fases");
+            _v234Fases = fases;
+            // el orden REAL lo manda la tabla: la atracción (10) va PRIMERA
+            byte[] ordenBueno = { 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+            bool enOrden = fases != null && fases.Length == 11;
+            if (enOrden) for (byte f = 0; f < 11; f++) enOrden &= fases[f] == ordenBueno[f];
+            C234("las once fases del definitivo, en orden (la atracción abre)", enOrden, fases == null ? "sin la tabla" : fases.Length + " fases");
         }
 
         /// <summary>La familia de un proyectil del mod: 1 cerco · 2 vuelta larga ·
@@ -435,7 +469,7 @@ namespace AethonArnes
 
             // LO QUE LA FASE EXIGE DE LOS VIVOS
             if (CercoVivo234(fase, reloj) && cercos != 4) c.CercoVivoBien = false;
-            if (fase == 0 && cercos != 0) c.CercoVivoBien = false;
+            if ((fase == 0 || fase == 10) && cercos != 0) c.CercoVivoBien = false;
             if (fase == 6 && reloj >= 0 && reloj < 90 && estallidos != 4) c.EstallidoVivoBien = false;
             if (fase == 6 && reloj >= 90 && c.ApagadosEn < 0 && estallidos == 0 && cercos == 0) c.ApagadosEn = reloj;
             if (fase >= 7 && (estallidos != 0 || cercos != 0)) c.ApagadosEn = -2;
@@ -447,7 +481,9 @@ namespace AethonArnes
             byte faseEfectiva = reloj == -1 && c.FaseAnterior != 255 ? c.FaseAnterior : fase;
             if (cambioDeFase)
             {
-                if (c.FaseAnterior != 255 && fase != c.FaseAnterior + 1) c.OrdenBien = false;
+                // v6.235 — el orden real lo manda la TABLA (la atracción, la 10, va
+                // primera: 10 → 0 → 1 → … → 9)
+                if (c.FaseAnterior != 255 && Array.IndexOf(_v234Fases, fase) != Array.IndexOf(_v234Fases, c.FaseAnterior) + 1) c.OrdenBien = false;
                 if (c.FaseAnterior == 255 ? reloj != 0 : reloj != -1) c.RelojBien = false;
                 c.EsperaCero = c.FaseAnterior != 255;
                 // el tick del cambio (reloj en −1) pertenece a la fase que acaba
@@ -466,7 +502,7 @@ namespace AethonArnes
 
             // EL CERCO ENCIERRA mientras sus haces viven, y solo entonces
             bool encierra = Bool234(m, "DefinitivoEncierra");
-            bool fuera = fase == 0 || fase >= 7 || (fase == 6 && reloj >= 90);
+            bool fuera = fase == 0 || fase == 10 || fase >= 7 || (fase == 6 && reloj >= 90);
             if ((CercoVivo234(fase, reloj) && !encierra) || (fuera && encierra)) c.EncierraBien = false;
 
             // EL HIERRO: el dios no recibe daño mientras dura su golpe; aturdido, vuelve a sangrar
@@ -542,6 +578,26 @@ namespace AethonArnes
                 if (d > c.DistanciaAlJugadorMax) c.DistanciaAlJugadorMax = d;
                 if (d > 240f) c.CercaBien = false;
             }
+
+            // v6.235 — LA ATRACCIÓN: las sombras de la página abrazan al muñeco
+            // (el arnés lo tiene SUELTO del óvalo) y lo arrastran hasta debajo
+            // del dios, donde luego convergen los rayos de los ojos.
+            if (fase == 10)
+            {
+                if (sombras > c.AtraccionSombrasMax) c.AtraccionSombrasMax = sombras;
+                bool atrae = Bool234(m, "DefinitivoAtrae");
+                if (atrae != (reloj >= Const234("ATRACCION_ENREDA"))) c.AtraccionBien = false;
+                if (reloj >= Const234("ATRACCION_ENREDA"))
+                {
+                    c.AtraccionTicks++;
+                    if (sombras >= 1) c.AtraccionConSombras++;
+                    float dMeta = Vector2.Distance(p.Center, Vec234(m, "MetaDeLaAtraccion"));
+                    c.DistanciaALaMeta = dMeta;
+                    if (dMeta > c.AtraccionDistanciaMax) c.AtraccionDistanciaMax = dMeta;
+                    // en el último segundo del arrastre ya debe estar debajo del dios
+                    if (reloj >= Const234("DURACION_ATRACCION") - 60 && dMeta > 80f) c.AtraccionBien = false;
+                }
+            }
         }
 
         private static void NaceUnDefinitivo234(NPC jefe, object m)
@@ -549,20 +605,9 @@ namespace AethonArnes
             _v234Daño0 = Num234(m, "_mDefDanio");
             _v234Numero++;
             _v234Corrida = new Corrida234();
-            if (_v234Etapa == 3)
-            {
-                _v234Margen = (int)jefe.ai[1] - _v234FinReloj;
-                _v234EnfriamientoBien = _v234Margen >= 1500 && _v234Margen <= 1502;
-                Registrar("[v6.234] DEFINITIVO234 · nace el definitivo " + _v234Numero + " en el tick " + _tick + " · margen "
-                    + _v234Margen + " t desde el final del primero (el enfriamiento son 1500)");
-            }
-            else
-            {
-                _v234NacioSolo = _tick - _v234EsperaDesde;
-                Registrar("[v6.234] DEFINITIVO234 · nace el definitivo " + _v234Numero + " en el tick " + _tick + " ("
-                    + _v234NacioSolo + " t después de bajar la vida) · daño guardado " + _v234Daño0);
-            }
-            _v234Etapa = 2;
+            _v234NacioSolo = _tick - _v234EsperaDesde;
+            Registrar("[v6.235] DEFINITIVO234 · nace el definitivo " + _v234Numero + " en el tick " + _tick + " ("
+                + _v234NacioSolo + " t después de bajar la vida al 33 %) · daño guardado " + _v234Daño0);
         }
 
         private static void Nace234(NPC jefe, Projectile pr, byte clase, Corrida234 c, bool durante)
@@ -646,6 +691,7 @@ namespace AethonArnes
 
         private static string NombreDeFase234(byte fase)
         {
+            if (fase == 10) return "ATRACCIÓN";   // v6.235 — la fase que abre el definitivo
             string[] nombres = { "PREPARACIÓN", "CERCO", "OJOS", "CUBO", "DODECAEDRO", "ICOSAEDRO", "EXPLOSIÓN", "CÁMARA", "GRIMORIO", "ATURDIDO" };
             return fase < 10 ? nombres[fase] : "?";
         }
@@ -668,18 +714,25 @@ namespace AethonArnes
                 }
 
             string n = " (definitivo " + _v234Numero + ")";
-            C234("las diez fases, en orden" + n, c.OrdenBien && c.FaseAnterior == 9, "última fase vista " + c.FaseAnterior);
+            C234("las once fases, en orden (la atracción abre y el aturdido cierra)" + n, c.OrdenBien && c.FaseAnterior == 9, "última fase vista " + c.FaseAnterior);
             bool duraciones = true;
             string vistas = "";
-            for (byte f = 0; f < 10; f++)
+            for (byte f = 0; f < 11; f++)
             {
-                // la última fase pierde a la vista su último tick: en ese mismo tick el definitivo se cierra
+                // la última fase del orden (la 9, el aturdido) pierde a la vista su
+                // último tick: en ese mismo tick el definitivo se cierra
                 int esperado = Estatica234("DuracionDeLaFaseDelDefinitivo", f) - (f == 9 ? 1 : 0);
                 duraciones &= c.TicksDeFase[f] == esperado;
                 vistas += (f > 0 ? "·" : "") + c.TicksDeFase[f];
             }
             C234("cada fase dura exactamente su constante" + n, duraciones, vistas);
             C234("cada fase empieza con el reloj en 0" + n, c.RelojBien, "");
+            C234("las sombras de la página atraen al jugador hasta justo debajo del dios antes del cinematográfico" + n,
+                // 89 = los ticks de arrastre visibles (el último tick de la fase
+                // ya se lee como la siguiente, como siempre en este banco)
+                c.AtraccionBien && c.AtraccionTicks == 89 && c.AtraccionConSombras == 89 && c.DistanciaALaMeta <= 80f,
+                "ticks de arrastre " + c.AtraccionTicks + " · con sombras " + c.AtraccionConSombras + " · sombras máximas " + c.AtraccionSombrasMax
+                + " · quedó a " + c.DistanciaALaMeta.ToString("0") + " px del punto bajo el dios (máximo visto " + c.AtraccionDistanciaMax.ToString("0") + " px)");
             C234("el cerco son cuatro haces con su forma, vivos desde su nacimiento hasta el estallido" + n,
                 c.CercoNacidos == 4 && c.CercoVivoBien && c.CercoFormaBien, "nacidos " + c.CercoNacidos + " · máximo vivos " + c.CercoMax);
             C234("el cerco encierra al jugador mientras sus haces viven" + n, c.EncierraBien, "");
@@ -712,33 +765,22 @@ namespace AethonArnes
                 + " · distancia máxima al jugador " + c.DistanciaAlJugadorMax.ToString("0") + " px");
 
             _v234FinReloj = Num234(jefe.ModNPC, "_mDefFinReloj");
-            if (_v234Numero == 1)
-            {
-                C234("el umbral del 66 % arranca el definitivo por sí solo (el banco no lo fuerza)", _v234NacioSolo > 0,
-                    "nació " + _v234NacioSolo + " t después de bajar la vida");
-                p.statLife = 1000000;   // el muñeco se cura entre los dos definitivos (el banco mide, no pelea)
-                jefe.life = (int)(jefe.lifeMax * 0.33f) - 1;
-                _jefeTocado = true;
-                _v234Etapa = 3;
-                Registrar("[v6.234] DEFINITIVO234 · el primero acabó con el reloj del dios en " + _v234FinReloj
-                    + ": el banco baja la vida al 33 % y mide el enfriamiento");
-            }
-            else
-            {
-                C234("«no debe ser lanzado tan seguido»: el segundo nace al cumplirse el enfriamiento de 1500 t",
-                    _v234EnfriamientoBien, "margen " + _v234Margen + " t");
-                C234("durante los definitivos no nace ninguna Ira suelta (ni siervos del ojo ni haces de la Ira del jefe)",
-                    _v234IrasDeSiervo == 0 && _v234IrasDeHaz == 0, "siervos " + _v234IrasDeSiervo + " · haces " + _v234IrasDeHaz);
-                _v234Estados.Clear();
-                _v234EsperaDesde = _tick;
-                _v234Etapa = 4;
-            }
+            C234("el cruce del 33 % arranca el cinematográfico por sí solo (el banco no lo fuerza)", _v234NacioSolo > 0,
+                "nació " + _v234NacioSolo + " t después de bajar la vida");
+            C234("durante el definitivo no nace ninguna Ira suelta (ni siervos del ojo ni haces de la Ira del jefe)",
+                _v234IrasDeSiervo == 0 && _v234IrasDeHaz == 0, "siervos " + _v234IrasDeSiervo + " · haces " + _v234IrasDeHaz);
+            _v234Estados.Clear();
+            _v234EsperaDesde = _tick;
+            _v234Etapa = 3;
+            Registrar("[v6.235] DEFINITIVO234 · el definitivo acabó con el reloj del dios en " + _v234FinReloj
+                + ": el banco espera pasado el enfriamiento de 1500 t para comprobar que no nace un segundo");
         }
 
         private static void Cerrar234()
         {
             if (_v234Cerrado) return;
             _v234Cerrado = true;
+            _muñecoSuelto = false;   // v6.235 — el muñeco vuelve al óvalo del arnés
             Registrar("v6.234 · DEFINITIVO234 · RESUMEN: " + (_v234Bien + _v234Mal) + " comprobaciones · BIEN "
                 + _v234Bien + " · MAL " + _v234Mal + " · resultado: " + (_v234Mal == 0 ? "VERDE" : "ROJO"));
             try { Informe(null); } catch { }

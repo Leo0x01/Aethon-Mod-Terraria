@@ -705,7 +705,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
             if (largo < 8f) return;
             Vector2 dir = new(MathF.Cos(ang), MathF.Sin(ang));
             Vector2 origen = dueno.MountedCenter - Main.screenPosition;
-            Texture2D rayo = Tex("GlowRay");
+            Texture2D rayo = Tex("EstelaDeResplandor");
             // 1 — EL VELO DE RUIDO a lo largo del haz (el plasma vivo)
             CapaSuelo(sb, Ruido(_semilla, 5.5f), origen + dir * (largo * 0.5f),
                 c2 * 0.10f, ang, largo, 110f);
@@ -717,16 +717,16 @@ namespace AethonMod.Content.Projectiles.TresCasas
             float t = (_fase * 0.85f) % 1f;
             if (t < 0f) t += 1f;
             Vector2 pulsoPos = origen + dir * (largo * t);
-            Capa(sb, Tex("GlowOrb"), pulsoPos, c1 * 0.55f, ang, (46f + 14f * MathF.Sin(_fase * 9f)) / 128f);
-            Capa(sb, Tex("GlowOrb"), pulsoPos, Color.White * 0.65f, ang, 16f / 128f);
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), pulsoPos, c1 * 0.55f, ang, (46f + 14f * MathF.Sin(_fase * 9f)) / 128f);
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), pulsoPos, Color.White * 0.65f, ang, 16f / 128f);
             // 6 — LA ESTRELLA del origen (girando) · 7 — SU CORAZÓN
             Capa(sb, Tex("FlareEstrella4Puntas"), origen, c2,
                 _fase * 3f, (86f + 12f * MathF.Sin(_fase * 5f)) / 256f);
             Capa(sb, Tex("Procedural/NucleoDePulsar"), origen, c1 * 0.85f, -_fase * 2f, 40f / 128f);
             // 8 — EL DESTELLO del final del haz
             Vector2 fin = origen + dir * largo;
-            Capa(sb, Tex("GlowOrb"), fin, c1 * 0.40f, ang, 40f / 128f);
-            Capa(sb, Tex("SparkleStar"), fin, Color.White * (0.4f + 0.3f * Titilar(1)),
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), fin, c1 * 0.40f, ang, 40f / 128f);
+            Capa(sb, Tex("DestelloDeEstrella"), fin, Color.White * (0.4f + 0.3f * Titilar(1)),
                 _fase * 2f, (30f + 12f * Titilar(1)) / 32f);
         }
 
@@ -744,26 +744,26 @@ namespace AethonMod.Content.Projectiles.TresCasas
             Vector2 basePos = dueno.MountedCenter - Main.screenPosition;
             Vector2 suelo = basePos + new Vector2(0f, 22f);
             // 1 — EL ANILLO DEL SUELO (la órbita dibujada en el piso)
-            CapaSuelo(sb, Tex("GlowCircleWhite"), suelo, c1 * 0.10f, 0f, radio * 2.1f, radio * 0.66f);
+            CapaSuelo(sb, Tex("CirculoDeResplandorBlanco"), suelo, c1 * 0.10f, 0f, radio * 2.1f, radio * 0.66f);
             // 2 — EL ARO RÚNICO (girando con la órbita misma)
-            CapaSuelo(sb, Tex("MagicRing"), suelo, c2 * 0.22f, _fase * 1.9f, radio * 2.05f, radio * 0.62f);
+            CapaSuelo(sb, Tex("AnilloMagico"), suelo, c2 * 0.22f, _fase * 1.9f, radio * 2.05f, radio * 0.62f);
             // 3..6 — LAS CAPAS DE CADA ORBE
             for (int i = 0; i < n; i++)
             {
                 float a = _fase * 1.9f + i * MathHelper.TwoPi / n;
                 Vector2 p = basePos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * radio;
                 Capa(sb, Ruido(_semilla + i, 4.2f), p, c2 * 0.10f, a, 58f / 512f);
-                Capa(sb, Tex("GlowOrb"), p, c2 * 0.45f, a, 80f / 128f);
+                Capa(sb, Tex("OrbeDeResplandorBlanco"), p, c2 * 0.45f, a, 80f / 128f);
                 Capa(sb, Tex("Procedural/NucleoDePulsar"), p, c1 * 0.95f, -a * 2f, 46f / 128f);
-                Capa(sb, Tex("GlowOrb"), p, Color.White * 0.55f, a, 20f / 128f);
+                Capa(sb, Tex("OrbeDeResplandorBlanco"), p, Color.White * 0.55f, a, 20f / 128f);
             }
             // 7 — LA CHISPA QUE PERSIGUE (el rastro del orbe guía)
             float aGuia = _fase * 1.9f;
             Vector2 pRastro = basePos + new Vector2(MathF.Cos(aGuia - 0.42f), MathF.Sin(aGuia - 0.42f)) * (radio * 0.96f);
-            Capa(sb, Tex("SparkleStar"), pRastro, c1 * (0.35f + 0.3f * Titilar(0)), aGuia, 22f / 32f);
+            Capa(sb, Tex("DestelloDeEstrella"), pRastro, c1 * (0.35f + 0.3f * Titilar(0)), aGuia, 22f / 32f);
             // 8 — EL TITILAR DEL GUÍA (encima del primer orbe)
             Vector2 pGuia = basePos + new Vector2(MathF.Cos(aGuia), MathF.Sin(aGuia)) * radio;
-            Capa(sb, Tex("SparkleStar"), pGuia, Color.White * (0.30f + 0.35f * Titilar(0, 4.5f)),
+            Capa(sb, Tex("DestelloDeEstrella"), pGuia, Color.White * (0.30f + 0.35f * Titilar(0, 4.5f)),
                 _fase * 4f, (24f + 14f * Titilar(0, 4.5f)) / 32f);
         }
 
@@ -779,10 +779,10 @@ namespace AethonMod.Content.Projectiles.TresCasas
             // 1 — EL VELO DEL SUELO (el ruido que respira)
             CapaSuelo(sb, Ruido(_semilla, 3.8f), suelo, c1 * (0.10f * late), _fase * 0.22f, 360f, 120f);
             // 2 — EL CHARCO · 3 — EL ARO INTERNO (girando)
-            CapaSuelo(sb, Tex("GlowCircleWhite"), suelo, c1 * 0.16f, 0f, 360f, 88f);
-            CapaSuelo(sb, Tex("GlowCircleWhite"), suelo, c2 * (0.12f * late), _fase, 240f, 62f);
+            CapaSuelo(sb, Tex("CirculoDeResplandorBlanco"), suelo, c1 * 0.16f, 0f, 360f, 88f);
+            CapaSuelo(sb, Tex("CirculoDeResplandorBlanco"), suelo, c2 * (0.12f * late), _fase, 240f, 62f);
             // 4 — LOS VERTICALES QUE CAEN (la promesa de las hojas)
-            Texture2D rayo = Tex("GlowRay");
+            Texture2D rayo = Tex("EstelaDeResplandor");
             for (int i = 0; i < 3; i++)
             {
                 float x = suelo.X + (Azar(i) * 2f - 1f) * 150f;
@@ -794,11 +794,11 @@ namespace AethonMod.Content.Projectiles.TresCasas
             for (int i = 0; i < 3; i++)
             {
                 Vector2 p = new(suelo.X + (Azar(i) * 2f - 1f) * 150f, suelo.Y - 4f);
-                Capa(sb, Tex("SparkleStar"), p, c2 * (0.30f + 0.45f * Titilar(i, 4f)),
+                Capa(sb, Tex("DestelloDeEstrella"), p, c2 * (0.30f + 0.45f * Titilar(i, 4f)),
                     _fase + Azar(i), (16f + 14f * Titilar(i, 4f)) / 32f);
             }
             // 6 — EL ARO RÚNICO del perímetro
-            CapaSuelo(sb, Tex("MagicRing"), suelo, c2 * 0.18f, -_fase * 0.8f, 372f, 96f);
+            CapaSuelo(sb, Tex("AnilloMagico"), suelo, c2 * 0.18f, -_fase * 0.8f, 372f, 96f);
         }
 
         // === LA NOVA (10 capas): la CARGA viste velo de ruido creciente
@@ -823,12 +823,12 @@ namespace AethonMod.Content.Projectiles.TresCasas
                     float a = _fase * 3.4f + i * MathHelper.TwoPi / 3f;
                     float r = 76f * (1f - carga) + 14f;
                     Vector2 p = pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
-                    Capa(sb, Tex("GlowOrb"), p, c1 * 0.6f, a, 20f / 128f);
+                    Capa(sb, Tex("OrbeDeResplandorBlanco"), p, c1 * 0.6f, a, 20f / 128f);
                 }
                 // 3 — EL PULSARCORE que se arma · 4 — SU CORAZÓN
                 Capa(sb, Tex("Procedural/NucleoDePulsar"), pos, c1 * (0.5f + 0.5f * carga),
                     _fase * 4f, (36f + 46f * carga) / 128f);
-                Capa(sb, Tex("GlowOrb"), pos, Color.White * (0.35f + 0.5f * carga),
+                Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, Color.White * (0.35f + 0.5f * carga),
                     0f, (14f + 22f * carga) / 128f);
                 // 5 — EL ARO DE CARGA (el disparo en cámara lenta)
                 Capa(sb, Tex("Procedural/Anillo"), pos, c2 * (0.15f + 0.25f * carga),
@@ -843,8 +843,8 @@ namespace AethonMod.Content.Projectiles.TresCasas
                 Capa(sb, Tex("Procedural/AnilloDeFuego"), pos, c1 * (0.85f * vida),
                     _fase * 2f, (radio * 2.2f) / 256f);
                 // 7 — LA DOBLE ONDA DE CHOQUE
-                Capa(sb, Tex("GlowCircleWhite"), pos, c1 * (0.75f * vida), 0f, (radio * 2f) / 64f);
-                Capa(sb, Tex("GlowCircleWhite"), pos, Color.White * (0.55f * vida), 0f, (radio * 1.6f) / 64f);
+                Capa(sb, Tex("CirculoDeResplandorBlanco"), pos, c1 * (0.75f * vida), 0f, (radio * 2f) / 64f);
+                Capa(sb, Tex("CirculoDeResplandorBlanco"), pos, Color.White * (0.55f * vida), 0f, (radio * 1.6f) / 64f);
                 // 8 — LAS LLAMARADAS DEL ANILLO (las puntas que giran)
                 for (int i = 0; i < 4; i++)
                 {
@@ -860,7 +860,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
                 if (vivido - 20 < 6)
                 {
                     float fl = (6 - (vivido - 20)) / 6f;
-                    Capa(sb, Tex("GlowOrb"), pos, Color.White * (0.8f * fl), 0f, (150f * fl) / 128f);
+                    Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, Color.White * (0.8f * fl), 0f, (150f * fl) / 128f);
                 }
             }
         }
@@ -886,7 +886,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
             Capa(sb, Tex("Procedural/Vortice"), pos, c1 * 0.40f, -_fase * 2.4f,
                 (disco * (1f + 0.06f * MathF.Sin(_fase * 3f))) / 64f);
             // 3 — EL DISCO EXTERIOR
-            Capa(sb, Tex("GlowCircleWhite"), pos, c2 * 0.30f, _fase, disco / 64f);
+            Capa(sb, Tex("CirculoDeResplandorBlanco"), pos, c2 * 0.30f, _fase, disco / 64f);
             // 4 — LOS BRAZOS DE LA ESPIRAL (CometHead: cabeza con núcleo)
             Texture2D cometa = Tex("Procedural/CabezaDeCometa");
             for (int brazo = 0; brazo < 3; brazo++)
@@ -905,12 +905,12 @@ namespace AethonMod.Content.Projectiles.TresCasas
             {
                 float a = _fase * 1.7f + i * MathHelper.TwoPi / 3f;
                 Vector2 p = pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * (disco * 0.48f);
-                Capa(sb, Tex("SparkleStar"), p, c2 * (0.3f + 0.5f * Titilar(i, 4.2f)),
+                Capa(sb, Tex("DestelloDeEstrella"), p, c2 * (0.3f + 0.5f * Titilar(i, 4.2f)),
                     a, (14f + 12f * Titilar(i, 4.2f)) / 32f);
             }
             // 6 — EL ARO DEL CORAZÓN (la garganta) · 7 — SU NÚCLEO
             Capa(sb, Tex("Procedural/Anillo"), pos, c2 * 0.55f, _fase * 2f, 92f / 256f);
-            Capa(sb, Tex("GlowOrb"), pos, Color.White * (0.35f + 0.25f * MathF.Sin(_fase * 5f)),
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, Color.White * (0.35f + 0.25f * MathF.Sin(_fase * 5f)),
                 0f, 22f / 128f);
         }
 
@@ -923,9 +923,9 @@ namespace AethonMod.Content.Projectiles.TresCasas
             Vector2 pos = Projectile.Center - Main.screenPosition;
             // 1 — EL VELO · 2 — EL CHARCO
             CapaSuelo(sb, Ruido(_semilla, 3.4f), pos, c1 * 0.08f, _fase * 0.2f, 240f, 90f);
-            CapaSuelo(sb, Tex("GlowCircleWhite"), pos, c1 * 0.12f, 0f, 220f, 110f);
+            CapaSuelo(sb, Tex("CirculoDeResplandorBlanco"), pos, c1 * 0.12f, 0f, 220f, 110f);
             // 3 — EL ARO RÚNICO
-            CapaSuelo(sb, Tex("MagicRing"), pos, c2 * 0.20f, _fase * 1.2f, 226f, 104f);
+            CapaSuelo(sb, Tex("AnilloMagico"), pos, c2 * 0.20f, _fase * 1.2f, 226f, 104f);
             // 4 — LAS MOTES QUE ORBITAN (los luceros por nacer)
             for (int i = 0; i < 5; i++)
             {
@@ -933,13 +933,13 @@ namespace AethonMod.Content.Projectiles.TresCasas
                 float r = 34f + Azar(i + 3) * 42f;
                 Vector2 p = pos + new Vector2(MathF.Cos(a), MathF.Sin(a) * 0.62f) * r;
                 Color cMot = (i % 2 == 0) ? c1 : c2;
-                Capa(sb, Tex("SparkleStar"), p, cMot * (0.25f + 0.55f * Titilar(i, 3.6f)),
+                Capa(sb, Tex("DestelloDeEstrella"), p, cMot * (0.25f + 0.55f * Titilar(i, 3.6f)),
                     a, (13f + 10f * Titilar(i, 3.6f)) / 32f);
             }
             // 5 — LA ESTRELLA DEL CENTRO (el ojo del enjambre)
             Capa(sb, Tex("Procedural/Estrella"), pos, c2 * 0.5f, _fase * 2f, 26f / 16f);
             // 6 — EL PULSO DEL BORDE
-            Capa(sb, Tex("GlowCircleWhite"), pos, c1 * (0.10f + 0.06f * MathF.Sin(_fase * 3f)),
+            Capa(sb, Tex("CirculoDeResplandorBlanco"), pos, c1 * (0.10f + 0.06f * MathF.Sin(_fase * 3f)),
                 _fase, 190f / 64f);
         }
 
@@ -951,12 +951,12 @@ namespace AethonMod.Content.Projectiles.TresCasas
         {
             Color c1 = Tinta, c2 = Tinta2;
             Vector2 pos = Projectile.Center - Main.screenPosition;
-            Texture2D rayo = Tex("GlowRay");
+            Texture2D rayo = Tex("EstelaDeResplandor");
             // 1 — LAS BOLAS DEL RASTRO (los nodos que se apagan)
             for (int i = 3; i < _estela.Length; i += 4)
             {
                 float t = 1f - i / (float)_estela.Length;
-                Capa(sb, Tex("GlowOrb"), _estela[i] - Main.screenPosition,
+                Capa(sb, Tex("OrbeDeResplandorBlanco"), _estela[i] - Main.screenPosition,
                     c1 * (0.22f * t), Projectile.rotation, (30f * t + 8f) / 128f);
             }
             // 2 — EL RASTRO EN RAYOS (el rastro clásico de la casa)
@@ -981,7 +981,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
             {
                 Vector2 p = pos + atras * (16f + Azar(i) * 10f) +
                     new Vector2(-atras.Y, atras.X) * ((Azar(i + 5) * 2f - 1f) * 8f);
-                Capa(sb, Tex("SparkleStar"), p, c2 * (0.25f + 0.4f * Titilar(i, 4.6f)),
+                Capa(sb, Tex("DestelloDeEstrella"), p, c2 * (0.25f + 0.4f * Titilar(i, 4.6f)),
                     Projectile.rotation, (10f + 8f * Titilar(i, 4.6f)) / 32f);
             }
         }
@@ -998,10 +998,10 @@ namespace AethonMod.Content.Projectiles.TresCasas
             float late = 0.85f + 0.15f * MathF.Sin(_fase * 3f);
             // 1 — EL VELO DEL SUELO · 2 — EL CHARCO · 3 — EL INTERIOR
             CapaSuelo(sb, Ruido(_semilla, 2.8f), pos, c1 * (0.12f * late), _fase * 0.18f, radio * 2f, radio * 0.95f);
-            CapaSuelo(sb, Tex("GlowCircleWhite"), pos, c1 * (0.30f * late), 0f, radio * 2f, radio * 0.9f);
-            CapaSuelo(sb, Tex("GlowCircleWhite"), pos, c2 * (0.22f * late), _fase, radio * 1.4f, radio * 0.68f);
+            CapaSuelo(sb, Tex("CirculoDeResplandorBlanco"), pos, c1 * (0.30f * late), 0f, radio * 2f, radio * 0.9f);
+            CapaSuelo(sb, Tex("CirculoDeResplandorBlanco"), pos, c2 * (0.22f * late), _fase, radio * 1.4f, radio * 0.68f);
             // 4 — EL ARO RÚNICO del perímetro
-            CapaSuelo(sb, Tex("MagicRing"), pos, c2 * 0.28f, _fase * 1.3f, radio * 2.05f, radio * 0.95f);
+            CapaSuelo(sb, Tex("AnilloMagico"), pos, c2 * 0.28f, _fase * 1.3f, radio * 2.05f, radio * 0.95f);
             // 5 — EL FIRERING PULSANTE (las brasas del borde)
             CapaSuelo(sb, Tex("Procedural/AnilloDeFuego"), pos, c1 * (0.16f + 0.08f * late),
                 -_fase * 0.9f, radio * 2.15f * (1f + 0.05f * late), radio * 1.05f);
@@ -1010,7 +1010,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
             {
                 Vector2 p = pos + new Vector2((Azar(i) * 2f - 1f) * radio * 0.72f,
                     (Azar(i + 4) * 2f - 1f) * radio * 0.34f);
-                Capa(sb, Tex("SparkleStar"), p, c1 * (0.22f + 0.4f * Titilar(i, 3.4f)),
+                Capa(sb, Tex("DestelloDeEstrella"), p, c1 * (0.22f + 0.4f * Titilar(i, 3.4f)),
                     Azar(i) * 6f, (12f + 10f * Titilar(i, 3.4f)) / 32f);
             }
             // 7 — LA ESTRELLA DEL CENTRO
@@ -1020,7 +1020,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
             {
                 float sube = (Main.GlobalTimeWrappedHourly * 52f + Azar(i) * 80f) % 80f;
                 Vector2 p = new(pos.X + (Azar(i) * 2f - 1f) * radio * 0.75f, pos.Y - sube);
-                Capa(sb, Tex("GlowOrb"), p, c1 * (0.30f * (1f - sube / 80f) + 0.06f),
+                Capa(sb, Tex("OrbeDeResplandorBlanco"), p, c1 * (0.30f * (1f - sube / 80f) + 0.06f),
                     0f, 12f / 128f);
             }
         }
@@ -1032,18 +1032,18 @@ namespace AethonMod.Content.Projectiles.TresCasas
             Color c1 = Tinta, c2 = Tinta2;
             Vector2 pos = Projectile.Center - Main.screenPosition;
             // 1 — EL HALO · 2 — EL CUERPO · 3 — EL NÚCLEO
-            Capa(sb, Tex("GlowOrb"), pos, c2 * 0.35f, Projectile.rotation, 64f / 128f);
-            DibujarRayo(sb, Tex("GlowRay"), pos, Projectile.rotation, 62f, 26f, c2 * 0.5f);
-            DibujarRayo(sb, Tex("GlowRay"), pos, Projectile.rotation, 62f, 12f, c1);
-            DibujarRayo(sb, Tex("GlowRay"), pos, Projectile.rotation, 62f, 5f, Color.White * 0.9f);
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, c2 * 0.35f, Projectile.rotation, 64f / 128f);
+            DibujarRayo(sb, Tex("EstelaDeResplandor"), pos, Projectile.rotation, 62f, 26f, c2 * 0.5f);
+            DibujarRayo(sb, Tex("EstelaDeResplandor"), pos, Projectile.rotation, 62f, 12f, c1);
+            DibujarRayo(sb, Tex("EstelaDeResplandor"), pos, Projectile.rotation, 62f, 5f, Color.White * 0.9f);
             // 4 — LA HOJA CRECIENTE (la firma — gira al caer)
             Capa(sb, Tex("Procedural/Creciente"), pos, c1 * 0.95f, Projectile.rotation, 30f / 64f);
             // 5 — SU RASTRO (la cinta que deja)
             Vector2 atras = new(-MathF.Cos(Projectile.rotation), -MathF.Sin(Projectile.rotation));
-            CapaSuelo(sb, Tex("TrailGlow"), pos + atras * 20f, c2 * 0.40f,
+            CapaSuelo(sb, Tex("EstelaDeResplandor"), pos + atras * 20f, c2 * 0.40f,
                 Projectile.rotation, 56f, 18f);
             // 6 — LA CHISPA de la punta
-            Capa(sb, Tex("SparkleStar"), pos - atras * 24f, c2 * (0.3f + 0.4f * Titilar(2, 5f)),
+            Capa(sb, Tex("DestelloDeEstrella"), pos - atras * 24f, c2 * (0.3f + 0.4f * Titilar(2, 5f)),
                 Projectile.rotation, (12f + 8f * Titilar(2, 5f)) / 32f);
         }
 
@@ -1056,11 +1056,11 @@ namespace AethonMod.Content.Projectiles.TresCasas
             Vector2 pos = Projectile.Center - Main.screenPosition;
             // 1 — EL VELO · 2 — EL HALO
             Capa(sb, Ruido(_semilla, 6.5f), pos, c1 * 0.13f, _fase * 3f, 66f / 512f);
-            Capa(sb, Tex("GlowOrb"), pos, c1 * 0.5f, Projectile.rotation, 88f / 128f);
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, c1 * 0.5f, Projectile.rotation, 88f / 128f);
             // 3 — LA ESTRELLA QUE GIRA (la firma del lucero)
             Capa(sb, Tex("Procedural/Estrella"), pos, c1, _fase * 3.5f, 44f / 16f);
             // 4 — EL CORAZÓN BLANCO
-            Capa(sb, Tex("GlowOrb"), pos, Color.White * 0.85f, 0f, 34f / 128f);
+            Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, Color.White * 0.85f, 0f, 34f / 128f);
             // 5 — EL DESTELLO (la cruz que titila)
             Capa(sb, Tex("FlareEstrella4Puntas"), pos, c2 * (0.4f + 0.35f * Titilar(0, 5.2f)),
                 _fase * 2.2f, (40f + 16f * Titilar(0, 5.2f)) / 256f);
@@ -1070,7 +1070,7 @@ namespace AethonMod.Content.Projectiles.TresCasas
             for (int i = 0; i < 2; i++)
             {
                 Vector2 p = pos + atras * (14f + i * 12f + Azar(i) * 6f);
-                Capa(sb, Tex("SparkleStar"), p, c2 * (0.28f + 0.4f * Titilar(i + 2, 5f)),
+                Capa(sb, Tex("DestelloDeEstrella"), p, c2 * (0.28f + 0.4f * Titilar(i + 2, 5f)),
                     Projectile.rotation, (11f + 8f * Titilar(i + 2, 5f)) / 32f);
             }
         }

@@ -241,8 +241,8 @@ namespace AethonMod.Content.Projectiles.Auras
                     sb.Begin(SpriteSortMode.Immediate, BlendState.Additive,
                         SamplerState.LinearClamp, DepthStencilState.None,
                         RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
-                    Capa(sb, Tex("GlowOrb"), pos, tinta * 0.9f, 0f, (26f + 8f * caida) / 128f);
-                    Capa(sb, Tex("GlowOrb"), pos, Color.White * 0.6f, 0f, 5f / 64f);
+                    Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, tinta * 0.9f, 0f, (26f + 8f * caida) / 128f);
+                    Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, Color.White * 0.6f, 0f, 5f / 128f);
                     sb.End();
                     VFXCore.ReabrirLoteVanilla();
                     return false;
@@ -266,7 +266,7 @@ namespace AethonMod.Content.Projectiles.Auras
                     RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
 
                 float hervor = 0.8f + 0.2f * MathF.Sin(t * 2.6f);
-                Capa(sb, Tex("MagicRing"), centro, tinta * (0.35f * hervor * apagarse),
+                Capa(sb, Tex("AnilloMagico"), centro, tinta * (0.35f * hervor * apagarse),
                     t * 0.7f, 0.89687496f);
                 Capa(sb, Tex("Procedural/AnilloDeFuego"), centro, lila * (0.18f * hervor * apagarse),
                     -t * 0.5f, 0.9406251f);
@@ -283,7 +283,7 @@ namespace AethonMod.Content.Projectiles.Auras
                     Vector2 pos = centro + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.42f) * RADIO
                         + new Vector2(-MathF.Cos(ang), -MathF.Sin(ang) * 0.42f) * (39.2f * brota)
                         - new Vector2(0f, 14f * MathF.Sin(brota * MathF.PI));
-                    Capa(sb, Tex("GlowOrb"), pos, lila * (0.4f * (1f - brota) * apagarse),
+                    Capa(sb, Tex("OrbeDeResplandorBlanco"), pos, lila * (0.4f * (1f - brota) * apagarse),
                         0f, 9f / 128f);
                 }
 

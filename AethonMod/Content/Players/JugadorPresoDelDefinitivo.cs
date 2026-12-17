@@ -15,7 +15,10 @@ namespace AethonMod.Content.Players
     ///    rectángulo de los cuatro haces (los haces hieren y empujan; esto
     ///    es el muro de verdad, aunque el jugador vuele rápido);
     ///  · «lo aprisiona con sus tentáculos (sombras de la página)»: en la
-    ///    ventana del aprisionamiento el jugador queda casi frenado.
+    ///    ventana del aprisionamiento el jugador queda casi frenado;
+    ///  · v6.235 — «sus sombras de la página para atraer al jugador justo
+    ///    debajo de él»: en la atracción que abre el definitivo, las
+    ///    sombras ARRASTRAN al jugador hasta debajo del dios.
     ///
     /// Mover a un jugador es cosa de SU máquina (el precedente de la casa es
     /// JugadorDeTraccionDelRecuerdo): por eso vive aquí y no en el NPC, y
@@ -51,6 +54,28 @@ namespace AethonMod.Content.Players
                         if (centro.X > max.X && Player.velocity.X > 0f) Player.velocity.X = 0f;
                         if (centro.Y < min.Y && Player.velocity.Y < 0f) Player.velocity.Y = 0f;
                         if (centro.Y > max.Y && Player.velocity.Y > 0f) Player.velocity.Y = 0f;
+                    }
+                }
+
+                if (dios.DefinitivoAtrae)
+                {
+                    // v6.235 — LAS SOMBRAS LO ARRASTRAN (la carta: «justo antes
+                    // de iniciar el ataque cinematográfico el jefe debe usar
+                    // sus sombras de la página para atraer al jugador justo
+                    // debajo de él»): tiran de la posición hacia debajo del
+                    // dios y le roban la velocidad de fuga. El arrastre es más
+                    // fuerte cuanto más lejos está, y al llegar lo sujetan.
+                    Vector2 hacia = dios.MetaDeLaAtraccion - Player.Center;
+                    float lejos = hacia.Length();
+                    if (lejos > 4f)
+                    {
+                        float paso = MathHelper.Min(lejos * 0.09f + 4f, 24f);
+                        Player.position += hacia / lejos * paso;
+                        Player.velocity *= 0.4f;
+                    }
+                    else
+                    {
+                        Player.velocity *= 0.10f;
                     }
                 }
 
