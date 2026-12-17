@@ -4645,8 +4645,8 @@ Projectiles: {
 	FlorQueFloreceProyectil.DisplayName: Flor que Florece
 	PetaloCortanteProyectil.DisplayName: Pétalo Cortante
 	FaroDePlasmaProyectil.DisplayName: Faro de Plasma
-	// RunaOrbitanteDelSelloProyectil.DisplayName: Orbiting Seal Rune
-	// HazDeLaSentenciaFinalProyectil.DisplayName: Final Sentence Beam
+	RunaOrbitanteDelSelloProyectil.DisplayName: Runa Orbitante del Sello
+	HazDeLaSentenciaFinalProyectil.DisplayName: Haz de la Sentencia Final
 }
 
 CuboSolar: {
