@@ -193,10 +193,11 @@ namespace AethonMod.Content.NPCs
         /// jugador: desde que nacen (el primer tick del cerco) hasta que estalla
         /// el icosaedro. El reloj es el de CADA fase: por eso solo se mira en
         /// la explosión (antes se miraba en todas y el muro se apagaba a los
-        /// 90 ticks de cada fase — lo destapó el banco del arnés).</summary>
+        /// 90 ticks de cada fase — lo destapó el banco del arnés). El −1 es el
+        /// reloj del tick en que una fase acaba: ahí el cerco ya no existe.</summary>
         internal bool DefinitivoEncierra
             => DefinitivoActivo && ((_mDefFase > D_CERCO && _mDefFase < D_EXPLOSION) || _mDefFase == D_CERCO
-                || (_mDefFase == D_EXPLOSION && _mDefReloj < DEF_ESTALLA_EN));
+                || (_mDefFase == D_EXPLOSION && _mDefReloj >= 0 && _mDefReloj < DEF_ESTALLA_EN));
 
         /// <summary>La ventana en que las sombras de la página APRISIONAN al jugador.</summary>
         internal bool DefinitivoAprisiona

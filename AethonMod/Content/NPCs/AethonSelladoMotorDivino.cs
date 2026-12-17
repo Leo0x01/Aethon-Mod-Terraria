@@ -588,7 +588,10 @@ namespace AethonMod.Content.NPCs
             // nunca antes de ENFRIAMIENTO_DEL_DEFINITIVO ticks del anterior
             if (_mDefUsos < MAXIMO_DE_DEFINITIVOS && EnfriamientoDelDefinitivoCumplido)
             {
+                // v6.234 — igual que la sentencia pendiente: la primera fase corre
+                // en este mismo tick (el reloj nace en 0, no en −1)
                 IniciarElDefinitivo(presa, umbral);
+                PasoDelDefinitivo(presa);
                 return true;
             }
             _mDefPendiente = umbral;   // espera su hueco
