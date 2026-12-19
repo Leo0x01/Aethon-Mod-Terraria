@@ -91,6 +91,10 @@ namespace AethonMod.Content.VFX
             private static float _kCapa;
             private static bool _preparado;
 
+            /// <summary>v6.236 — si el último trazo preparado es un conducto
+            /// cerrado (SinPuntas): su cola no se disuelve.</summary>
+            private static bool _entero;
+
             /// <summary>Registra una conducta y devuelve su número. Registrar
             /// dos veces la misma clase no la duplica.</summary>
             public static int Registrar(ConductaDeHaz modelo)
@@ -192,9 +196,12 @@ namespace AethonMod.Content.VFX
             public static float AnchoDe(PerfilDeHaz perfil, float progreso, float tiempo,
                 float tamaño, float fin)
             {
-                float arranque = MathF.Pow(MathF.Max(0f, progreso), 0.8f);
-                float tope = MathF.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progreso, true));
-                float aguja = MathHelper.Lerp(1f, perfil.Aguja,
+                // v6.236 — EL CONDUCTO CERRADO (PerfilDeHaz.SinPuntas): sin
+                // arranque, sin tope ni aguja — el muro corre ENTERO a su
+                // ancho pleno. La estrangulación final se conserva.
+                float arranque = perfil.SinPuntas ? 1f : MathF.Pow(MathF.Max(0f, progreso), 0.8f);
+                float tope = perfil.SinPuntas ? 1f : MathF.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progreso, true));
+                float aguja = perfil.SinPuntas ? 1f : MathHelper.Lerp(1f, perfil.Aguja,
                     MathF.Pow(Utils.GetLerpValue(0.84f, 1f, progreso, true), 1.35f));
                 // LA ESTRANGULACIÓN FINAL: el conducto colapsa a una aguja
                 // antes de apagarse — el haz se cierra como una boca y muere.
@@ -208,9 +215,11 @@ namespace AethonMod.Content.VFX
             /// se funde hasta perderse (pleno hasta el 78 %, nada en la punta).</summary>
             public static float ColaSuave(float progreso)
             {
+                // v6.236 — el conducto cerrado no entrega la cola: llega entero
+                if (_entero) return 1f;
                 if (progreso <= 0.78f) return 1f;
                 float t = Utils.GetLerpValue(0.78f, 1f, progreso, true);
-                return 1f - (float)Math.Pow(t, 1.7);
+                return 1f - (float)Math.Pow(t, 1.7f);
             }
 
             /// <summary>La actividad del conducto: 0 mientras carga, 1 mientras
@@ -233,9 +242,12 @@ namespace AethonMod.Content.VFX
 
         /// <summary>Llena la polilínea del frame: recta desde la boca o el
         /// camino propio del haz, remuestreado por longitud.</summary>
-        private static void Preparar(Trazo trazo)
-        {
-            _activo = Actividad(trazo.Perfil, trazo.Tiempo, trazo.Carga, trazo.Laser);
+            private static void Preparar(Trazo trazo)
+            {
+                // v6.236 — el conducto cerrado guarda aquí su forma para que
+                // ColaSuave (que no recibe el perfil) lo sepa en cada capa
+                _entero = trazo.Perfil.SinPuntas;
+                _activo = Actividad(trazo.Perfil, trazo.Tiempo, trazo.Carga, trazo.Laser);
                 _fraccionReal = 1f;
                 if (trazo.Camino == null || trazo.Camino.Length < 2)
                 {
@@ -1015,10 +1027,11 @@ namespace AethonMod.Content.VFX
                 => _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo) * (0.62f * _activo) * ColaSuave(progreso);
 
             /// <summary>El color del cuerpo del shader: la paleta que viaja a
-            /// lo largo, con la cola entregándose al final.</summary>
+            /// lo largo, con la cola entregándose al final. v6.236 — si el
+            /// perfil trae SU color de plasma (el universo dorado), viaja él.</summary>
             private static Color ColorDelCuerpo(float progreso)
             {
-                Color color = _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo);
+                Color color = _perfil.Plasma ?? _perfil.ColorEn(_reloj - progreso * _perfil.Ciclo);
                 color.A = 0;
                 return color * _tamaño * ColaSuave(progreso);
             }

@@ -55,6 +55,14 @@ namespace AethonMod.Content.Effects
     //  dios SE REPITE idéntico sin costura — el fondo es un LOOP de
     //  verdad (el mundo interior de una entidad cósmica NO TIENE BORDE:
     //  su interior te envuelve entero, siempre).
+    //
+    //  v6.236 — EL LOOP MURIÓ (la carta: «debes eliminar casi todas las
+    //  sombras de la página que están en el fondo del mundo interior en
+    //  el mapa, solo deja un máximo de 11»): repetir la población por
+    //  periodos llenaba el cielo de más de 150 sombras. Las tres capas
+    //  siguen (lejos · medio · cerca) pero cada sombra nace UNA sola
+    //  vez, en su franja del ancho de la pantalla: en pantalla hay
+    //  EXACTAMENTE la población del despertar — de 1 a 11.
     // ======================================================================
     public class CieloInteriorEterno : CustomSky
     {
@@ -73,76 +81,90 @@ namespace AethonMod.Content.Effects
         private static Texture2D _chispa;        // SparkleStar (el polvo estelar)
         private static bool _texturasProbadas;
 
-        // === EL POZO DE ANCLAS (determinista — la composición del dios es
-        //     SIEMPRE LA MISMA: el interior se regenera idéntico) ===
-        // LEJOS: 7 siluetas · MEDIO: 4 brazos con ojos · CERCA: 3 titanes verlet
+        // v6.236 — LA POBLACIÓN YA NO SE REPITE: cada sombra del telón vive en
+        // SU franja del ancho de la pantalla (SitioDeLaSombra) — una sola vez.
+        // Hasta la v6.235 cada capa repetía su población por PERIODO a lo ancho
+        // del cielo (un periodo de 900, 760 y 640 px): en un monitor de 1920 px
+        // las 30 del despertar 120 eran más de 150 sombras en pantalla.
         private static readonly int[] SemillaLejos = { 7101, 7109, 7117, 7127, 7139, 7149, 7161 };
         private static readonly int[] SemillaMedio = { 7203, 7217, 7233, 7249 };
         private static readonly int[] SemillaCerca = { 7307, 7331, 7353 };
 
-        /// <summary>v6.205 — LA POBLACIÓN DEL DESPERTAR, REESCRITA (la
-        /// carta: «limita las sombras de fondo a solo 33 como máximo; el
-        /// número cambia según el despertar: nivel 0 tendrá 1 sombra de
-        /// página de fondo y seguirá aumentando hasta llegar a 30 con el
-        /// nivel de despertar 120»). LA LEY NUEVA: la POBLACIÓN TOTAL del
-        /// telón (lejos + medio + cerca, las tres capas juntas) es
-        /// EXACTAMENTE esta curva — 1 sombra en el nivel 0, 30 en el 120,
-        /// y la curva es suave entre ambos (lineal por peldaño, sin
-        /// saltos: cada 4 peldaños ≈ +1 sombra). EL REPARTO: la población
-        /// se reparte entre las tres capas con la proporción de la casa
-        /// (lejos la manada, medio el corte, cerca los titanes) y cada
-        /// capa respeta SU base histórica como mínimo cuando hay
-        /// población de sobra; en el nivel 0, la única sombra vive en la
-        /// capa LEJOS (la manada del fondo, la primera en verse).</summary>
+        /// <summary>El TOPE del telón (la carta de la v6.236: «debes eliminar
+        /// casi todas las sombras de la página que están en el fondo del mundo
+        /// interior en el mapa, solo deja un máximo de 11»).</summary>
+        internal const int MAXIMO_DE_SOMBRAS = 11;
+
+        /// <summary>v6.205 — LA POBLACIÓN DEL DESPERTAR, REESCRITA (la carta:
+        /// «limita las sombras de fondo a solo 33 como máximo; el número cambia
+        /// según el despertar: nivel 0 tendrá 1 sombra de página de fondo y
+        /// seguirá aumentando hasta llegar a 30 con el nivel de despertar
+        /// 120»). v6.236 — EL TOPE BAJA A 11: la POBLACIÓN TOTAL del telón
+        /// (lejos + medio + cerca, las tres capas juntas) es EXACTAMENTE esta
+        /// curva — 1 sombra en el nivel 0, 11 en el 120, y la curva es suave
+        /// entre ambos (lineal por peldaño, sin saltos: cada 12 peldaños ≈
+        /// +1 sombra). Y como ninguna capa repite ya su población por
+        /// periodos, las sombras que se VEN en pantalla son exactamente
+        /// estas: nunca más de 11. EL REPARTO: la población se reparte entre
+        /// las tres capas con la proporción de la casa (lejos la manada,
+        /// medio el corte, cerca los titanes); en el nivel 0, la única sombra
+        /// vive en la capa LEJOS (la manada del fondo, la primera en verse).</summary>
         private static int SombrasDelDespertar()
         {
             try
             {
                 int despertar = global::AethonMod.Content.Systems.DespertarGrimorio
                     .NivelDe(Main.LocalPlayer);
-                // 1 en el 0 → 30 en el 120: redondeo al entero más cerca
-                // (1 + 29·despertar/120 — sin saltos, sin pasarse de 30)
-                int n = 1 + (int)Math.Round(29f * Math.Clamp(despertar, 0, 120) / 120f);
-                return Math.Clamp(n, 1, 30);
+                // 1 en el 0 → 11 en el 120: redondeo al entero más cerca
+                // (1 + 10·despertar/120 — sin saltos, sin pasarse de 11)
+                int n = 1 + (int)Math.Round((MAXIMO_DE_SOMBRAS - 1f) * Math.Clamp(despertar, 0, 120) / 120f);
+                return Math.Clamp(n, 1, MAXIMO_DE_SOMBRAS);
             }
             catch { return 1; }
         }
 
         /// <summary>v6.205 — EL REPARTO EN CAPAS: la población total del
-        /// despertar se parte entre las tres capas del telón. Reparto
-        /// mínimo (la casa de siempre): lejos ≥ 6 · medio ≥ 4 · cerca ≥ 2
-        /// cuando la población alcanza para cubrirlas; con poca población,
-        /// la jerarquía es LEJOS → MEDIO → CERCA (la manada nace primero;
-        /// los titanes de cerca son el premio del despertar alto).</summary>
+        /// despertar se parte entre las tres capas del telón. v6.236 — EL
+        /// REPARTO PARA ONCE: la forma de la casa (50 % lejos · 30 % medio ·
+        /// 20 % cerca) redondeada a mano peldaño a peldaño, para que las tres
+        /// capas sumen EXACTAMENTE la población en cada nivel. La jerarquía
+        /// es LEJOS → MEDIO → CERCA (la manada nace primero; los titanes de
+        /// cerca son el premio del despertar alto).</summary>
         private static int CapaDeSombras(string capa, int total)
         {
-            // la forma del reparto: 50 % lejos · 30 % medio · 20 % cerca
-            // (la proporción visual de la casa), ajustada a los mínimos
-            // históricos cuando la población los cubre de sobra.
-            if (total <= 1) return capa == "lejos" ? total : 0;
-            if (total == 2) return capa == "lejos" ? 1 : (capa == "medio" ? 1 : 0);
-            if (total == 3) return capa == "lejos" ? 2 : (capa == "medio" ? 1 : 0);
-            if (total == 4) return capa == "lejos" ? 2 : (capa == "medio" ? 1 : 1);
-            if (total == 5) return capa == "lejos" ? 3 : (capa == "medio" ? 1 : 1);
-            int lejos = Math.Max(6, (int)Math.Round(total * 0.50f));
-            int medio = Math.Max(4, (int)Math.Round(total * 0.30f));
-            // cerca se lleva lo que queda (≥ 2 si alcanza) — el tope total manda
-            int cerca = Math.Max(2, total - lejos - medio);
-            int suma = lejos + medio + cerca;
-            if (suma > total)
+            // (lejos · medio · cerca) para cada población de 1 a 11
+            int lejos, medio, cerca;
+            switch (Math.Clamp(total, 1, MAXIMO_DE_SOMBRAS))
             {
-                // recorta de la capa más poblada hasta caber en el tope
-                while (suma > total)
-                {
-                    if (lejos > 6 && lejos >= medio && lejos >= cerca) lejos--;
-                    else if (medio > 4) medio--;
-                    else if (cerca > 2) cerca--;
-                    else break;
-                    suma--;
-                }
+                case 1: lejos = 1; medio = 0; cerca = 0; break;
+                case 2: lejos = 1; medio = 1; cerca = 0; break;
+                case 3: lejos = 2; medio = 1; cerca = 0; break;
+                case 4: lejos = 2; medio = 1; cerca = 1; break;
+                case 5: lejos = 3; medio = 1; cerca = 1; break;
+                case 6: lejos = 3; medio = 2; cerca = 1; break;
+                case 7: lejos = 4; medio = 2; cerca = 1; break;
+                case 8: lejos = 4; medio = 2; cerca = 2; break;
+                case 9: lejos = 5; medio = 2; cerca = 2; break;
+                case 10: lejos = 5; medio = 3; cerca = 2; break;
+                default: lejos = 6; medio = 3; cerca = 2; break;
             }
             return capa == "lejos" ? lejos : (capa == "medio" ? medio : cerca);
         }
+
+        /// <summary>v6.236 — EL SITIO DE CADA SOMBRA EN EL TELÓN: el ancho de
+        /// la pantalla se parte en tantas franjas como sombras tiene la capa
+        /// y la sombra «k» nace en la SUYA — en el 25 %–75 % de la franja,
+        /// según su azar de siempre. Ninguna se sale de la pantalla y ninguna
+        /// se pisa con otra: once sombras a lo sumo, cada una en su sitio.</summary>
+        private static float SitioDeLaSombra(int k, int cupo, float azar)
+            => (k + 0.25f + 0.5f * azar) / MathF.Max(1, cupo);
+
+        /// <summary>v6.236 — LA DERIVA DEL TELÓN: las sombras ya no dan la
+        /// vuelta al cielo en bucle; se mecen despacio con la cámara (un seno
+        /// acotado a ±26 px: la paralaje vive, la sombra nunca abandona su
+        /// franja).</summary>
+        private static float DerivaDelTelon(float camX, int k)
+            => MathF.Sin(camX * 0.0009f + k * 1.7f) * 26f;
 
         // ==================================================================
         //  EL CICLO DE VIDA (GameEffect 2026: Activate/Deactivate)
@@ -311,17 +333,16 @@ namespace AethonMod.Content.Effects
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
-                //  (1) LA CAPA LEJANA — v6.121 — EL FONDO LLENO DE
-                //      TENTÁCULOS: SEIS siluetas por PERIODO (900 px) —
-                //      el doble que la v6.120 — con raíces MUY por encima
-                //      de la pantalla (hasta -910) y cabezas que llegan
-                //      HONDO (hasta el 82 % de la altura): la bóveda del
-                //      dios CUBIERTA de cuerpo, sin huecos negros. El
-                //      overscan de DOS periodos por lado mata el corte en
-                //      el borde para siempre. El tinte SUBE (16,9,30 →
+                //  (1) LA CAPA LEJANA — v6.121 — EL FONDO DE
+                //      TENTÁCULOS, con raíces MUY por encima de la pantalla
+                //      (hasta -910) y cabezas que llegan HONDO (hasta el
+                //      82 % de la altura). El tinte SUBE (16,9,30 →
                 //      46,28,84): lo lejano ahora SE LEE contra la carne —
                 //      la vieja silueta casi-negra era INVISIBLE y el fondo
                 //      parecía vacío.
+                //      v6.236 — SIN PERIODO: la población del despertar
+                //      (1→11, repartida por capas) nace UNA vez, cada sombra
+                //      en su franja del ancho de la pantalla.
                 // ============================================================
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
                     SamplerState.LinearClamp, DepthStencilState.None,
@@ -333,56 +354,48 @@ namespace AethonMod.Content.Effects
                     //     pagina»): la lejanía es TINTA NEGRA LISA — el
                     //     cuerpo de la sombra del arma (SombraPaginaProyectil:
                     //     masa lisa, sin ojos, sin colmillos — la ley
-                    //     v6.152), en SU negro-violeta profundo. La
-                    //     POBLACIÓN crece con el despertar: +2 sombras
-                    //     por cada 10 peldaños (SombrasExtraDelDespertar)
-                    //     repartidas por el periodo con SUS raíces.
-                    float perLejos = 900f;                     // el PERIODO del loop
-                    float offLejos = Mod(camX * 0.012f, perLejos);
-                    int repsLejos = (int)(w / perLejos) + 4;   // dos periodos de sobregiro por lado
-                    // v6.205: la POBLACIÓN del despertar (1→30) llega ya
-                    // repartida por capa — sin acumuladores extra.
+                    //     v6.152), en SU negro-violeta profundo.
+                    // v6.236 — SIN PERIODO NI REPETICIÓN: la población del
+                    // despertar (1→11, repartida por capa) nace UNA vez,
+                    // cada sombra en su franja de la pantalla.
                     int cupoLejos = CapaDeSombras("lejos", SombrasDelDespertar());   // la manada del fondo
-                    for (int rep = -2; rep <= repsLejos - 2; rep++)
+                    for (int k = 0; k < cupoLejos; k++)
                     {
-                        float x0 = rep * perLejos - offLejos;
-                        for (int k = 0; k < cupoLejos; k++)
-                        {
-                            // las 6 de siempre con SUS semillas; las
-                            // extra nacen de semillas derivadas (cada una
-                            // SU sitio en el periodo — la manada del fondo)
-                            int sem = k < SemillaLejos.Length
-                                ? SemillaLejos[k]
-                                : 9400 + k * 37 + (int)(VFXCore.Hash01(k, 1, 941) * 91f);
-                            float fx = 0.06f + 0.145f * k + 0.05f * VFXCore.Hash01(sem, 1, 911);
-                            Vector2 raiz = new Vector2(x0 + perLejos * fx, -720f - 190f * VFXCore.Hash01(sem, 2, 913));
-                            Vector2 cabeza = raiz + new Vector2(
-                                (VFXCore.Hash01(sem, 3, 917) - 0.5f) * 320f + MathF.Sin(t * 0.11f + k) * 46f,
-                                h * (0.42f + 0.40f * VFXCore.Hash01(sem, 4, 919)) + 720f);
-                            // v6.154 — LA FASE DE LA MANADA: cada tinta
-                            // ondea en SU momento (k·0.31 + su semilla):
-                            // el fondo respira como una manada, no como
-                            // una sola onda (la letra de la manada).
-                            float tK = t * (0.36f + 0.05f * (k % 4)) + k * 0.31f
-                                + VFXCore.Hash01(sem, 7, 943) * 6.2f;
-                            Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 16, 0.16f);
-                            Color tintaLejos = new Color(30, 18, 52);
-                            DibujarTira(sb, espina, 22f, 46f, tintaLejos,
-                                (0.60f + 0.20f * latido) * a, flujo: tK * 0.026f + k * 0.19f);
-                            // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (la
-                            // letra: «los tentaculos que aparecen en el
-                            // fondo en el paisaje tengan una pequeña
-                            // bruma en la base» — y la LECCIÓN de la 5 fps:
-                            // el cielo del interior es un DECORADO de
-                            // pantalla completa en GPUs integradas — la
-                            // bruma de la base es PEQUEÑA (radio al ras
-                            // del ancho de la punta, calidad mínima) y
-                            // UNA por tentáculo: se apaga, no tapa.
-                            EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
-                                52f + 20f * VFXCore.Hash01(sem, 5, 178),
-                                tintaLejos, sem * 3, t,
-                                alpha: 0.34f * a, quality: 0.16f);
-                        }
+                        // cada una con SU semilla de siempre (hasta seis;
+                        // si un día el cupo crece, nacen de semillas derivadas)
+                        int sem = k < SemillaLejos.Length
+                            ? SemillaLejos[k]
+                            : 9400 + k * 37 + (int)(VFXCore.Hash01(k, 1, 941) * 91f);
+                        // v6.236 — cada sombra en SU franja de la pantalla
+                        // (una sola vez) y con la deriva acotada del telón
+                        float fx = SitioDeLaSombra(k, cupoLejos, VFXCore.Hash01(sem, 1, 911));
+                        Vector2 raiz = new Vector2(w * fx + DerivaDelTelon(camX, k), -720f - 190f * VFXCore.Hash01(sem, 2, 913));
+                        Vector2 cabeza = raiz + new Vector2(
+                            (VFXCore.Hash01(sem, 3, 917) - 0.5f) * 320f + MathF.Sin(t * 0.11f + k) * 46f,
+                            h * (0.42f + 0.40f * VFXCore.Hash01(sem, 4, 919)) + 720f);
+                        // v6.154 — LA FASE DE LA MANADA: cada tinta
+                        // ondea en SU momento (k·0.31 + su semilla):
+                        // el fondo respira como una manada, no como
+                        // una sola onda (la letra de la manada).
+                        float tK = t * (0.36f + 0.05f * (k % 4)) + k * 0.31f
+                            + VFXCore.Hash01(sem, 7, 943) * 6.2f;
+                        Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 16, 0.16f);
+                        Color tintaLejos = new Color(30, 18, 52);
+                        DibujarTira(sb, espina, 22f, 46f, tintaLejos,
+                            (0.60f + 0.20f * latido) * a, flujo: tK * 0.026f + k * 0.19f);
+                        // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (la
+                        // letra: «los tentaculos que aparecen en el
+                        // fondo en el paisaje tengan una pequeña
+                        // bruma en la base» — y la LECCIÓN de la 5 fps:
+                        // el cielo del interior es un DECORADO de
+                        // pantalla completa en GPUs integradas — la
+                        // bruma de la base es PEQUEÑA (radio al ras
+                        // del ancho de la punta, calidad mínima) y
+                        // UNA por tentáculo: se apaga, no tapa.
+                        EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
+                            52f + 20f * VFXCore.Hash01(sem, 5, 178),
+                            tintaLejos, sem * 3, t,
+                            alpha: 0.34f * a, quality: 0.16f);
                     }
 
                     // v6.151 — EL POLVO ESTELAR MURIÓ (la letra: el fondo
@@ -455,21 +468,16 @@ namespace AethonMod.Content.Effects
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
-                //  (3) LA CAPA MEDIA — v6.120 — LA BANDA EN LOOP: TRES brazos
-                //      con Piel del Eterno por PERIODO (760 px), repetidos sin
-                //      costura — y sus OJOS QUE TE SIGUEN: el loop pone MÁS
-                //      ojos mirándote (todos los del cuerpo, a la vez)
+                //  (3) LA CAPA MEDIA — los brazos de tinta de la página
+                //      (Columna), sin ojos ni colmillos (v6.150).
+                //      v6.236 — SIN PERIODO: nacen una sola vez, cada uno en
+                //      su franja de la pantalla (hasta 3).
                 // ============================================================
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
                     SamplerState.LinearClamp, DepthStencilState.None,
                     Main.Rasterizer, null, m);
                 try
                 {
-                    float perMedio = 760f;                      // el PERIODO del loop
-                    float offMedio = Mod(camX * 0.035f, perMedio);
-                    // v6.121 — CUATRO brazos por periodo (antes 3) y el
-                    // overscan de dos periodos: el cuerpo medio también
-                    // llena los bordes.
                     // v6.150 — SIN OJOS EN EL FONDO (la letra: «deben
                     // estar tentaculos de sombra de la pagina, pero sin
                     // ojos ni colmillos en el fondo»): los brazos medios
@@ -483,34 +491,31 @@ namespace AethonMod.Content.Effects
                     // lejana (la profundidad se lee por oscuridad, no por
                     // color). Población +extra del despertar (la mitad de
                     // las extra viven AQUÍ — la profundidad media).
-                    int repsMedio = (int)(w / perMedio) + 4;
-                    int cupoMedio = CapaDeSombras("medio", SombrasDelDespertar());    // v6.205: el reparto de la población (1→30)
-                    for (int rep = -2; rep <= repsMedio - 2; rep++)
+                    int cupoMedio = CapaDeSombras("medio", SombrasDelDespertar());    // v6.236: el reparto de la población (1→11)
+                    for (int k = 0; k < cupoMedio; k++)
                     {
-                        float x0 = rep * perMedio - offMedio;
-                        for (int k = 0; k < cupoMedio; k++)
-                        {
-                            int sem = k < SemillaMedio.Length
-                                ? SemillaMedio[k]
-                                : 9500 + k * 41 + (int)(VFXCore.Hash01(k, 1, 951) * 97f);
-                            float fx = 0.10f + 0.22f * k + 0.05f * VFXCore.Hash01(sem, 1, 931);
-                            Vector2 raiz = new Vector2(x0 + perMedio * fx, -520f - 120f * VFXCore.Hash01(sem, 2, 933));
-                            Vector2 cabeza = raiz + new Vector2(
-                                (VFXCore.Hash01(sem, 3, 937) - 0.5f) * 260f + MathF.Sin(t * 0.16f + k * 1.7f) * 60f * hincha,
-                                h * (0.46f + 0.42f * VFXCore.Hash01(sem, 4, 939)) + 520f);
-                            // LA FASE DE LA MANADA (cada tinta su momento)
-                            float tK = t * (0.44f + 0.06f * (k % 3)) + k * 0.27f
-                                + VFXCore.Hash01(sem, 7, 953) * 5.1f;
-                            Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 18, 0.19f);
-                            DibujarTira(sb, espina, 22f, 52f, new Color(38, 24, 66),
-                                (0.50f + 0.16f * latido) * a, flujo: tK * 0.020f + k * 0.21f);
-                            // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
-                            // letra): una sola, al ras de la punta.
-                            EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
-                                62f + 22f * VFXCore.Hash01(sem, 5, 278),
-                                new Color(38, 24, 66), sem * 3, t,
-                                alpha: 0.36f * a, quality: 0.16f);
-                        }
+                        int sem = k < SemillaMedio.Length
+                            ? SemillaMedio[k]
+                            : 9500 + k * 41 + (int)(VFXCore.Hash01(k, 1, 951) * 97f);
+                        // v6.236 — cada sombra en SU franja de la pantalla
+                        // (una sola vez) y con la deriva acotada del telón
+                        float fx = SitioDeLaSombra(k, cupoMedio, VFXCore.Hash01(sem, 1, 931));
+                        Vector2 raiz = new Vector2(w * fx + DerivaDelTelon(camX, k + 3), -520f - 120f * VFXCore.Hash01(sem, 2, 933));
+                        Vector2 cabeza = raiz + new Vector2(
+                            (VFXCore.Hash01(sem, 3, 937) - 0.5f) * 260f + MathF.Sin(t * 0.16f + k * 1.7f) * 60f * hincha,
+                            h * (0.46f + 0.42f * VFXCore.Hash01(sem, 4, 939)) + 520f);
+                        // LA FASE DE LA MANADA (cada tinta su momento)
+                        float tK = t * (0.44f + 0.06f * (k % 3)) + k * 0.27f
+                            + VFXCore.Hash01(sem, 7, 953) * 5.1f;
+                        Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 18, 0.19f);
+                        DibujarTira(sb, espina, 22f, 52f, new Color(38, 24, 66),
+                            (0.50f + 0.16f * latido) * a, flujo: tK * 0.020f + k * 0.21f);
+                        // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
+                        // letra): una sola, al ras de la punta.
+                        EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
+                            62f + 22f * VFXCore.Hash01(sem, 5, 278),
+                            new Color(38, 24, 66), sem * 3, t,
+                            alpha: 0.36f * a, quality: 0.16f);
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
@@ -550,21 +555,18 @@ namespace AethonMod.Content.Effects
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
-                //  (5) LA CAPA CERCANA — v6.120 — LA BANDA EN LOOP: DOS
-                //      TITANES verlet por PERIODO (640 px), repetidos sin
-                //      costura (ColumnaViva — inercia y latigazo de verdad)
-                //      con la Piel del Eterno a TAMAÑO DIOS, su BRILLO
-                //      HÚMEDO aditivo (las vetas doradas ARDEN), ojos por
-                //      todo el cuerpo y bruma en la cabeza. El loop los
-                //      clona a lo ancho del cielo: EL DIOS ENTERO, en bucle.
+                //  (5) LA CAPA CERCANA — los TITANES verlet de tinta
+                //      (ColumnaViva — inercia y latigazo de verdad) con su
+                //      BRILLO HÚMEDO aditivo (las vetas doradas ARDEN) y
+                //      bruma en la cabeza.
+                //      v6.236 — SIN PERIODO: nacen una sola vez, cada uno en
+                //      su franja de la pantalla (hasta 2).
                 // ============================================================
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
                     SamplerState.LinearClamp, DepthStencilState.None,
                     Main.Rasterizer, null, m);
                 try
                 {
-                    float perCerca = 640f;                     // el PERIODO del loop
-                    float offCerca = Mod(camX * 0.06f, perCerca);
                     // v6.121 — el overscan de dos periodos también en los
                     // titanes: ningun borde se queda sin dios.
                     // v6.150 — SIN OJOS EN EL FONDO (la letra: «deben
@@ -581,78 +583,75 @@ namespace AethonMod.Content.Effects
                     // capas de atrás (la profundidad por oscuridad). La
                     // MITAD de las extra del despertar viven aquí — el
                     // dios se cubre de página con cada peldaño.
-                    int repsCerca = (int)(w / perCerca) + 4;
-                    int cupoCerca = CapaDeSombras("cerca", SombrasDelDespertar());   // v6.205: el reparto de la población (1→30)
-                    for (int rep = -2; rep <= repsCerca - 2; rep++)
+                    int cupoCerca = CapaDeSombras("cerca", SombrasDelDespertar());   // v6.236: el reparto de la población (1→11)
+                    for (int k = 0; k < cupoCerca; k++)
                     {
-                        float x0 = rep * perCerca - offCerca;
-                        for (int k = 0; k < cupoCerca; k++)
-                        {
-                            int sem = k < SemillaCerca.Length
-                                ? SemillaCerca[k]
-                                : 9600 + k * 43 + (int)(VFXCore.Hash01(k, 1, 961) * 89f);
-                            float fx = 0.14f + (0.72f / Math.Max(1, cupoCerca - 1)) * k
-                                + 0.05f * VFXCore.Hash01(sem, 1, 951);
-                            Vector2 raiz = new Vector2(x0 + perCerca * fx, -520f - 120f * VFXCore.Hash01(sem, 2, 953));
-                            // LA CABEZA VIVA (Lissajous lenta — el verlet hace el resto)
-                            Vector2 cabeza = raiz + new Vector2(
-                                MathF.Sin(t * 0.14f + k * 2.2f) * 150f * hincha,
-                                h * (0.38f + 0.24f * VFXCore.Hash01(sem, 4, 957)) +
-                                MathF.Cos(t * 0.10f + k * 1.3f) * 70f * hincha);
-                            // LA FASE DE LA MANADA (cada titán su momento)
-                            float tK = t * (0.92f + 0.08f * (k % 2)) + k * 0.33f
-                                + VFXCore.Hash01(sem, 7, 963) * 4.7f;
-                            Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
+                        int sem = k < SemillaCerca.Length
+                            ? SemillaCerca[k]
+                            : 9600 + k * 43 + (int)(VFXCore.Hash01(k, 1, 961) * 89f);
+                        // v6.236 — cada titán en SU franja de la pantalla
+                        // (una sola vez) y con la deriva acotada del telón
+                        float fx = SitioDeLaSombra(k, cupoCerca, VFXCore.Hash01(sem, 1, 951));
+                        Vector2 raiz = new Vector2(w * fx + DerivaDelTelon(camX, k + 6), -520f - 120f * VFXCore.Hash01(sem, 2, 953));
+                        // LA CABEZA VIVA (Lissajous lenta — el verlet hace el resto)
+                        Vector2 cabeza = raiz + new Vector2(
+                            MathF.Sin(t * 0.14f + k * 2.2f) * 150f * hincha,
+                            h * (0.38f + 0.24f * VFXCore.Hash01(sem, 4, 957)) +
+                            MathF.Cos(t * 0.10f + k * 1.3f) * 70f * hincha);
+                        // LA FASE DE LA MANADA (cada titán su momento)
+                        float tK = t * (0.92f + 0.08f * (k % 2)) + k * 0.33f
+                            + VFXCore.Hash01(sem, 7, 963) * 4.7f;
+                        Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
 
-                            // EL CUERPO (fusiforme: raíz 34 → vientre 104 → cabeza 66)
-                            DibujarTira(sb, espina, 34f, 104f, new Color(58, 36, 96),
-                                (0.78f + 0.14f * latido) * a, flujo: tK * 0.030f + k * 0.29f,
-                                grosorCentroAlt: 66f);
-                            // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
-                            // letra): el titán es TINTA GRUESA — su bruma
-                            // es apenas más ancha que su punta y YA.
-                            EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
-                                104f + 34f * VFXCore.Hash01(sem, 5, 378),
-                                new Color(58, 36, 96), sem * 3, t,
-                                alpha: 0.38f * a, quality: 0.18f);
-                        }
+                        // EL CUERPO (fusiforme: raíz 34 → vientre 104 → cabeza 66)
+                        DibujarTira(sb, espina, 34f, 104f, new Color(58, 36, 96),
+                            (0.78f + 0.14f * latido) * a, flujo: tK * 0.030f + k * 0.29f,
+                            grosorCentroAlt: 66f);
+                        // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
+                        // letra): el titán es TINTA GRUESA — su bruma
+                        // es apenas más ancha que su punta y YA.
+                        EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
+                            104f + 34f * VFXCore.Hash01(sem, 5, 378),
+                            new Color(58, 36, 96), sem * 3, t,
+                            alpha: 0.38f * a, quality: 0.18f);
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // EL BRILLO HÚMEDO de los titanes (lote aditivo: las VETAS
                 // DORADAS de la piel ARDEN — la misma tira ×1.35 de ancho,
-                // EN EL MISMO LOOP de la capa)
+                // sobre los MISMOS titanes de la capa: mismo sitio, misma fase)
                 sb.Begin(SpriteSortMode.Deferred, BlendState.Additive,
                     SamplerState.LinearClamp, DepthStencilState.None,
                     Main.Rasterizer, null, m);
                 try
                 {
-                    // el MISMO módulo del loop de la capa (mismo frame, mismo
-                    // camX: las vetas caen EXACTAS sobre sus cuerpos) — con
-                    // el MISMO overscan de la v6.121
-                    float offBrillo = Mod(camX * 0.06f, 640f);
-                    for (int rep = -2; rep <= (int)(w / 640f) + 2; rep++)
+                    // v6.236 — el MISMO cupo y el MISMO sitio de la capa cercana
+                    // (mismo frame, mismo camX: las vetas caen EXACTAS sobre sus
+                    // cuerpos), y su misma fase de manada (tK) — antes las vetas
+                    // iban con el reloj suelto y se despegaban del cuerpo.
+                    int cupoCerca = CapaDeSombras("cerca", SombrasDelDespertar());
+                    for (int k = 0; k < cupoCerca; k++)
                     {
-                        float x0 = rep * 640f - offBrillo;
-                        for (int k = 0; k < SemillaCerca.Length && k < 2; k++)
-                        {
-                            int sem = SemillaCerca[k];
-                            float fx = 0.22f + 0.48f * k + 0.06f * VFXCore.Hash01(sem, 1, 951);
-                            Vector2 raiz = new Vector2(x0 + 640f * fx, -520f - 120f * VFXCore.Hash01(sem, 2, 953));
-                            Vector2 cabeza = raiz + new Vector2(
-                                MathF.Sin(t * 0.14f + k * 2.2f) * 150f * hincha,
-                                h * (0.38f + 0.24f * VFXCore.Hash01(sem, 4, 957)) +
-                                MathF.Cos(t * 0.10f + k * 1.3f) * 70f * hincha);
-                            Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, t, sem, 22, 0.24f, gancho: 0.42f);
-                            // v6.154 — EL BRILLO HÚMEDO DE LA TINTA: las
-                            // vetas de los titanes arden en el violeta
-                            // PROFUNDO de la página (el cuerpo es tinta —
-                            // su humedad es bruma violeta oscura)
-                            DibujarTira(sb, espina, 46f, 140f, new Color(110, 62, 180),
-                                (0.10f + 0.10f * latido) * a, flujo: t * 0.030f + k * 0.29f,
-                                grosorCentroAlt: 88f);
-                        }
+                        int sem = k < SemillaCerca.Length
+                            ? SemillaCerca[k]
+                            : 9600 + k * 43 + (int)(VFXCore.Hash01(k, 1, 961) * 89f);
+                        float fx = SitioDeLaSombra(k, cupoCerca, VFXCore.Hash01(sem, 1, 951));
+                        Vector2 raiz = new Vector2(w * fx + DerivaDelTelon(camX, k + 6), -520f - 120f * VFXCore.Hash01(sem, 2, 953));
+                        Vector2 cabeza = raiz + new Vector2(
+                            MathF.Sin(t * 0.14f + k * 2.2f) * 150f * hincha,
+                            h * (0.38f + 0.24f * VFXCore.Hash01(sem, 4, 957)) +
+                            MathF.Cos(t * 0.10f + k * 1.3f) * 70f * hincha);
+                        float tK = t * (0.92f + 0.08f * (k % 2)) + k * 0.33f
+                            + VFXCore.Hash01(sem, 7, 963) * 4.7f;
+                        Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
+                        // v6.154 — EL BRILLO HÚMEDO DE LA TINTA: las
+                        // vetas de los titanes arden en el violeta
+                        // PROFUNDO de la página (el cuerpo es tinta —
+                        // su humedad es bruma violeta oscura)
+                        DibujarTira(sb, espina, 46f, 140f, new Color(110, 62, 180),
+                            (0.10f + 0.10f * latido) * a, flujo: t * 0.030f + k * 0.29f,
+                            grosorCentroAlt: 88f);
                     }
                     // LAS VOLUTAS entre titanes (EfectoDeBruma.Tendril — la niebla
                     // serpentea entre los cuerpos del dios)
@@ -774,15 +773,8 @@ namespace AethonMod.Content.Effects
             return f < 0f ? 0f : (f > 0.999f ? 0.999f : f);
         }
 
-        /// <summary>v6.120 — EL MÓDULO DEL LOOP: el resto positivo de
-        /// x/m (el corazón del «tentaculos en loop» — el patrón del
-        /// cuerpo VUELVE A EMPEZAR idéntico tras cada periodo, camines
-        /// donde camines: sin costura, sin fin).</summary>
-        private static float Mod(float x, float m)
-        {
-            float f = x % m;
-            return f < 0f ? f + m : f;
-        }
+        // v6.236 — EL MÓDULO DEL LOOP (v6.120) MURIÓ con los periodos: el
+        // telón ya no repite su población a lo ancho del cielo.
 
         // v6.150 — DibujarOjo MURIÓ (la letra: «sin ojos ni colmillos en
         // el fondo»): el telón del cuerpo del dios es PURA SOMBRA DE

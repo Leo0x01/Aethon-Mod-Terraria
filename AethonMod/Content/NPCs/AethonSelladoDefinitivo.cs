@@ -336,17 +336,27 @@ namespace AethonMod.Content.NPCs
             NPC.netUpdate = true;
         }
 
-        /// <summary>Los semilados del cerco: la mitad de la pantalla (con el
-        /// zoom del juego), acotada para que quepa en cualquier monitor. En el
-        /// servidor dedicado no hay pantalla: se usa la mitad de su vista.</summary>
+        /// <summary>v6.236 — LA FRACCIÓN DE LA PANTALLA QUE OCUPA LA SALA
+        /// (del semiancho y del semialto visibles, con el zoom del juego).</summary>
+        internal const float FRACCION_DE_LA_SALA = 0.84f;
+
+        /// <summary>v6.236 — LOS SEMILADOS DE LA SALA. Hasta la v6.235 el
+        /// cerco era la MITAD EXACTA de la pantalla (acotada a 820–1180 por
+        /// 460–660): los muros vivían en el borde mismo de la pantalla, se
+        /// cortaban y apenas se veían. Ahora la sala ocupa el 84 % de la
+        /// mitad de la pantalla, con un suelo de 820 × 460 — el sitio para el
+        /// que se midieron las figuras — y un techo de 1000 × 560, para que
+        /// en un monitor grande siga siendo una sala y no un país. En el
+        /// servidor dedicado no hay pantalla —y en la red manda el
+        /// servidor—: la sala mide 820 × 460, como en una pantalla de 1080p.</summary>
         private static Vector2 MedidasDelCerco()
         {
-            if (Main.dedServ) return new Vector2(1040f, 620f);
+            if (Main.dedServ) return new Vector2(820f, 460f);
             float zoom = MathF.Max(0.5f, Main.GameViewMatrix.Zoom.X);
-            Vector2 mitad = new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f / zoom;
+            Vector2 mitad = new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f / zoom * FRACCION_DE_LA_SALA;
             return new Vector2(
-                MathHelper.Clamp(mitad.X, 820f, 1180f),
-                MathHelper.Clamp(mitad.Y, 460f, 660f));
+                MathHelper.Clamp(mitad.X, 820f, 1000f),
+                MathHelper.Clamp(mitad.Y, 460f, 560f));
         }
 
         // ── EL PASO ──
@@ -440,7 +450,7 @@ namespace AethonMod.Content.NPCs
         }
 
         /// <summary>Los ticks que le quedan al cerco desde su nacimiento hasta
-        /// el estallido de la explosión (1410).</summary>
+        /// el estallido de la explosión.</summary>
         internal const int DURACION_DEL_CERCO = DURACION_CERCO + DURACION_OJOS + DURACION_DE_LAS_FIGURAS
             + DEF_ESTALLA_EN;
 
@@ -451,19 +461,25 @@ namespace AethonMod.Content.NPCs
             if (SeAcabo(DURACION_CERCO)) DefIrA(D_OJOS);
         }
 
-        /// <summary>«En los bordes de la pantalla sale un haz que impide que el
-        /// jugador escape»: cuatro conductos tendidos sobre los lados del
-        /// rectángulo del cerco. La boca arranca fuera de cada esquina (el
-        /// conducto nace a cero ancho) para que las esquinas también hieran.</summary>
+        /// <summary>«En los bordes de la pantalla sale un haz que impide que
+        /// el jugador escape»: cuatro muros tendidos sobre los lados del
+        /// rectángulo del cerco.
+        ///
+        /// v6.236 — CADA MURO NACE EN UNA ESQUINA y corre entero hasta la
+        /// opuesta (allí queda su corona rúnica: el sello de la esquina; el
+        /// largo lo rehace cada tick la conducta con los semilados del
+        /// dios). Hasta la v6.235 cada muro nacía 1200 px ANTES de su
+        /// esquina y corría 4800 px: se pasaba del rectángulo, se cruzaba
+        /// con su vecino en las esquinas y, con 350 px de grosor, era una
+        /// banda plana en el borde de la pantalla.</summary>
         private void DefNacerElCerco()
         {
             Vector2 a = _mDefAncla, m = _mDefCerco;
-            const float cola = 1200f;
             int daño = DañoDivino(0.6f);
-            DefLanzarElCerco(a - m - Vector2.UnitX * cola, 0f, daño);                                      // el borde de arriba
-            DefLanzarElCerco(a + new Vector2(m.X, -m.Y) - Vector2.UnitY * cola, MathHelper.PiOver2, daño);  // el de la derecha
-            DefLanzarElCerco(a + m + Vector2.UnitX * cola, MathHelper.Pi, daño);                            // el de abajo
-            DefLanzarElCerco(a + new Vector2(-m.X, m.Y) + Vector2.UnitY * cola, -MathHelper.PiOver2, daño); // el de la izquierda
+            DefLanzarElCerco(a - m, 0f, daño);                                         // arriba: de la esquina izquierda a la derecha
+            DefLanzarElCerco(a + new Vector2(m.X, -m.Y), MathHelper.PiOver2, daño);    // derecha: de arriba hacia abajo
+            DefLanzarElCerco(a + m, MathHelper.Pi, daño);                              // abajo: de la derecha a la izquierda
+            DefLanzarElCerco(a + new Vector2(-m.X, m.Y), -MathHelper.PiOver2, daño);   // izquierda: de abajo hacia arriba
         }
 
         private void DefLanzarElCerco(Vector2 boca, float rumbo, int daño)

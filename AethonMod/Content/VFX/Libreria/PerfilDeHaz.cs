@@ -211,11 +211,31 @@ namespace AethonMod.Content.VFX
         /// <summary>Si el haz baja la música al 70 % mientras vive.</summary>
         public bool BajaLaMusica = true;
 
-        /// <summary>v6.234 — EL FONDO DEL UNIVERSO: el conducto no lleva plasma
-        /// encima sino UNA VENTANA al espacio de las caras de las figuras (el
+        /// <summary>v6.234 — EL FONDO DEL UNIVERSO: el conducto lleva DEBAJO de
+        /// toda su luz una ventana al espacio de las caras de las figuras (el
         /// ataque definitivo de Aethon Sellado). Lo pinta
-        /// Efectos.Conducto.CapaUniverso.</summary>
+        /// Efectos.Conducto.CapaUniverso. v6.236 — la ventana se dibuja
+        /// PRIMERO y encima vive la pila entera de la Ira (el plasma del
+        /// shader incluido): el universo se ve por donde el plasma no arde.</summary>
         public bool UniversoDeFondo = false;
+
+        /// <summary>v6.236 — EL COLOR DEL PLASMA: el color que viaja por los
+        /// vértices del cuerpo cuando el conducto lleva el shader (null = la
+        /// paleta del perfil, como siempre). El shader de la casa parte ese
+        /// color en dos tonos con factores fijos (el cuerpo × 0,42·0,30·0,72
+        /// y las venas × 1,60·0,38·0,75 más un rojo fijo): una paleta dorada
+        /// saldría rosada por allí, así que el universo le entrega su propio
+        /// color de plasma — un oro muy limpio de azul — y el shader lo
+        /// devuelve en ámbar y naranja.</summary>
+        public Color? Plasma = null;
+
+        /// <summary>v6.236 — EL CONDUCTO CERRADO: el perfil no nace en una
+        /// boca ni muere en una punta — corre ENTERO de esquina a esquina con
+        /// su ancho pleno (los muros del cerco del universo). Apaga el
+        /// arranque, el tope y la aguja de AnchoDe y la cola que se disuelve
+        /// de ColaSuave; la estrangulación final (el muro se cierra antes de
+        /// apagarse) se conserva.</summary>
+        public bool SinPuntas = false;
 
         /// <summary>El color del perfil en un instante del reloj: la paleta
         /// viaja de boca a punta y vuelve a empezar.</summary>
@@ -301,10 +321,22 @@ namespace AethonMod.Content.VFX
         };
 
         /// <summary>v6.234 — EL BARRIDO DEL UNIVERSO (el ataque definitivo de
-        /// Aethon Sellado): un haz dorado cuyo cuerpo es el fondo del universo
-        /// de las caras del cubo (espacio, estrellas y paralaje), fino, con
-        /// runas del abecedario corriendo por el conducto y el polvo de la
-        /// Ira. Sin núcleo ni velo: la ventana ES el cuerpo.</summary>
+        /// Aethon Sellado): un haz dorado cuyo fondo es el universo de las
+        /// caras del cubo (espacio, estrellas y paralaje), con runas del
+        /// abecedario corriendo por el conducto y el polvo de la Ira.
+        ///
+        /// v6.236 — LA ESTELA VISTE LA IRA (la carta: «el ataque de barrido
+        /// qué es una estela se ve plano, que tenga las texturas del ataque
+        /// ira de un ser exterior, pero con el fondo de universo como está
+        /// ahora»). Hasta la v6.235 esta receta APAGABA cinco capas de la
+        /// Ira (el segundo resplandor, el plasma del shader, el núcleo, el
+        /// velo de perlin y la corona de la boca) y bajaba las demás: por
+        /// eso se veía plana. Ahora nace de la Ira ENTERA — bruma, resplandor,
+        /// segundo resplandor, el plasma que hierve, alma, núcleo, velo, los
+        /// soles de la carga, la corona rúnica y sus aros — y solo cambia lo
+        /// que es del universo: la paleta dorada, el color del plasma, la
+        /// ventana de espacio debajo de todo, la forma fina y el hecho de no
+        /// bajar la música ni dar el golpe de cine.</summary>
         public static PerfilDeHaz Universo() => new PerfilDeHaz
         {
             Nombre = "Barrido del Universo",
@@ -321,27 +353,14 @@ namespace AethonMod.Content.VFX
             BrumaClara = new Color(255, 222, 150),
             BrumaBlanca = new Color(255, 242, 206),
             BrumaVioleta = new Color(236, 160, 60),
-            GrosorBruma = 3.2f,
-            AlfaBruma = 0.12f,
-            GrosorResplandor = 1.7f,
-            AlfaResplandor = 0.16f,
-            GrosorResplandor2 = 0f,
-            AlfaResplandor2 = 0f,
-            GrosorAlma = 1.0f,
-            AlfaAlma = 0.34f,
-            GrosorNucleo = 0f,
-            AlfaNucleo = 0f,
-            GrosorPerlin = 0f,
-            AlfaPerlin = 0f,
-            CuerpoConShader = false,
+            Plasma = new Color(255, 240, 60),
+            // LA FORMA DEL UNIVERSO (lo único que no es la Ira): fina, de
+            // punta roma, que abre rápido y hiere casi hasta la punta
             Ancho = 0.16f,
             Largo = 2200f,
             Aguja = 0.30f,
             AlcanceDeColision = 0.96f,
             Apertura = 4f,
-            SolesDeCarga = false,
-            Corona = false,
-            Anillos = false,
             RunasDelConducto = 2,
             CadaCuantoRuna = 6,
             PolvoDeLaIra = true,
@@ -350,6 +369,64 @@ namespace AethonMod.Content.VFX
             GolpeDeCine = false,
             BajaLaMusica = false,
             SonidoDeEncendido = "AethonMod/Content/Sounds/Sellado_Rayo",
+            UniversoDeFondo = true,
+        };
+
+        /// <summary>v6.236 — EL MURO DEL CERCO DEL UNIVERSO: «la sala» del
+        /// ataque definitivo. Nace de la Ira con la ventana de espacio
+        /// debajo (como el barrido) pero SIN el plasma del shader ni el velo
+        /// de perlin — un muro sereno: la banda de estrellas vestida con la
+        /// luz de la Ira y una vena de núcleo en el eje — para que lo que
+        /// HIERE (los barridos, que hierven) sea siempre lo más brillante de
+        /// la pantalla. Fino (≈ 77 px de cuerpo), cerrado de esquina a
+        /// esquina, sin polvo ni runas y sin temblor.</summary>
+        public static PerfilDeHaz MuroDelUniverso() => new PerfilDeHaz
+        {
+            Nombre = "Muro del Universo",
+            Paleta = new[]
+            {
+                new Color(255, 205, 112), new Color(255, 160, 64),
+                new Color(255, 238, 186), new Color(255, 178, 72),
+            },
+            Ciclo = 46f,
+            Blanco = new Color(255, 248, 222),
+            Violeta = new Color(255, 214, 140),
+            NucleoClaro = new Color(255, 252, 236),
+            NucleoVioleta = new Color(255, 226, 160),
+            Corazon = new Color(255, 244, 206),
+            BrumaClara = new Color(255, 222, 150),
+            BrumaBlanca = new Color(255, 242, 206),
+            BrumaVioleta = new Color(236, 160, 60),
+            GrosorBruma = 4.20f,
+            AlfaBruma = 0.13f,
+            GrosorResplandor = 2.60f,
+            AlfaResplandor = 0.17f,
+            GrosorResplandor2 = 1.80f,
+            AlfaResplandor2 = 0.14f,
+            GrosorAlma = 1.00f,
+            AlfaAlma = 0.30f,
+            GrosorNucleo = 0.30f,
+            AlfaNucleo = 0.70f,
+            GrosorPerlin = 0f,
+            AlfaPerlin = 0f,
+            CuerpoConShader = false,
+            Ancho = 0.011f,
+            Largo = 2400f,
+            Aguja = 1f,
+            AlcanceDeColision = 1f,
+            Apertura = 12f,
+            SolesDeCarga = false,
+            Corona = true,
+            Anillos = true,
+            RunasDelConducto = 0,
+            PolvoDeLaIra = false,
+            SacudidaSostenida = 0f,
+            SacudidaDeEncendido = 0f,
+            GolpeDeCine = false,
+            BajaLaMusica = false,
+            SonidoDeCarga = null,
+            SonidoDelLazo = null,
+            SinPuntas = true,
             UniversoDeFondo = true,
         };
     }

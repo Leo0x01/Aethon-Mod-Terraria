@@ -158,26 +158,51 @@ namespace AethonMod.Content.VFX
         }
     }
 
-    /// <summary>EL CERCO: «en los bordes de la pantalla sale un haz que impide
-    /// que el jugador escape». Conductos tendidos y quietos sobre los lados
-    /// del rectángulo; el jugador que los toca sale empujado hacia dentro.</summary>
+    /// <summary>EL CERCO — v6.236, LA SALA DEL UNIVERSO: «en los bordes de la
+    /// pantalla sale un haz que impide que el jugador escape». Cuatro muros
+    /// con la ventana del universo tendidos sobre los lados del rectángulo.
+    /// Cada muro nace EN UNA ESQUINA (allí queda su corona rúnica: el sello
+    /// de la esquina) y corre ENTERO hasta la opuesta con su ancho pleno
+    /// (PerfilDeHaz.SinPuntas). El largo no viaja en el número del catálogo:
+    /// cada máquina lo rehace cada tick con los semilados del dios, que sí
+    /// viajan por red.</summary>
     public class ConductaCercoDelUniverso : ConductaDelUniverso
     {
+        /// <summary>El solape de cada muro con cada esquina: su PROPIO
+        /// semiancho (3500 · 0,011 · 1,1 ≈ 42 px). El muro termina justo al
+        /// ras del borde exterior del muro perpendicular: ni hueco ni
+        /// saliente.</summary>
+        public const float SolapeDelMuro = 43f;
+
+        /// <summary>La vena del muro cuando la sala está tranquila y cuando
+        /// alguien anda fuera (el muro ARDE para quien lo tiene delante).</summary>
+        public const float AlfaDeLaVena = 0.70f, AlfaDeLaVenaArdiendo = 0.95f;
+
         public ConductaCercoDelUniverso()
         {
-            Perfil = PerfilDeHaz.Universo();
-            Perfil.Nombre = "Cerco del Universo";
-            Perfil.Ancho = 0.05f;      // un muro fino
-            Perfil.Largo = 4800f;      // cubre el lado más largo del cerco
-            Perfil.GrosorAlma = 0.7f;
-            Perfil.AlfaAlma = 0.5f;
-            Perfil.SacudidaSostenida = 0.6f;
-            Perfil.SacudidaDeEncendido = 0f;
+            Perfil = PerfilDeHaz.MuroDelUniverso();
             Carga = 0f;
             Laser = global::AethonMod.Content.NPCs.AethonSellado.DURACION_DEL_CERCO;
         }
 
         protected override bool SigueAlDios => false;
+
+        public override void CadaTick()
+        {
+            base.CadaTick();
+            if (!SigueVivo) return;
+            int ancla = (int)Proyectil.ai[2];
+            NPC dios = ancla >= 0 && ancla < Main.maxNPCs ? Main.npc[ancla] : null;
+            if (!global::AethonMod.Content.NPCs.AethonSellado.CercoDelDefinitivo(dios, out _, out Vector2 mitad))
+                return;
+            // EL LARGO DEL LADO: dos semilados del dios más el solape de cada punta
+            bool horizontal = MathF.Abs(MathF.Cos(Rumbo)) > 0.5f;
+            Perfil.Largo = (horizontal ? mitad.X : mitad.Y) * 2f + SolapeDelMuro * 2f;
+            // EL MURO ARDE SI ALGUIEN ESTÁ FUERA (la lección de Calamity
+            // Overhaul: su anillo brilla más cuantos más jugadores hay fuera)
+            Perfil.AlfaNucleo = global::AethonMod.Content.Players.JugadorPresoDelDefinitivo.AlguienFueraDelCerco
+                ? AlfaDeLaVenaArdiendo : AlfaDeLaVena;
+        }
 
         public override void AlHerirJugador(Player jugador)
         {
