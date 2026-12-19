@@ -84,7 +84,7 @@ namespace AethonArnes
             public bool MuroProbado, MuroBien, LibreProbado, LibreBien;
             // v6.236 — LA SALA DEL UNIVERSO: el tirón, el alcance, el largo de los muros y la vena que arde
             public bool TironProbado, TironBien, AlcanceProbado, AlcanceBien, LargoProbado, LargoBien = true;
-            public bool SalaMideBien = true, VenaArdio, VenaCalma, VenaProbada;
+            public bool SalaMideBien = true, VenaArdio, VenaCalma, VenaProbada, MuroNoAlcanza = true;
             public int TironTicks;
             // v6.235 — LA ATRACCIÓN de las sombras de la página
             public int AtraccionTicks, AtraccionConSombras, AtraccionSombrasMax;
@@ -398,8 +398,8 @@ namespace AethonArnes
             C234("la sala ocupa el 84 % de la mitad de la pantalla (820×460 a 1000×560)",
                 fraccion is float fraccionDePantalla && Math.Abs(fraccionDePantalla - 0.84f) < 0.0001f, fraccion + "");
             Type preso = typeof(JugadorPresoDelDefinitivo);
-            C234("la ley de la sala: respiro 64 px · alcance 2600 px · tirón del 20 % entre 8 y 64 px por tick",
-                ConstF234(preso, "RespiroDelCerco") == 64f && ConstF234(preso, "AlcanceDelCerco") == 2600f
+            C234("la ley de la sala: respiro 72 px · alcance 2600 px · tirón del 20 % entre 8 y 64 px por tick",
+                ConstF234(preso, "RespiroDelCerco") == 72f && ConstF234(preso, "AlcanceDelCerco") == 2600f
                 && ConstF234(preso, "TirónDelCerco") == 0.20f && ConstF234(preso, "SueloDelTirón") == 8f
                 && ConstF234(preso, "TechoDelTirón") == 64f, "");
 
@@ -737,6 +737,25 @@ namespace AethonArnes
                 c.LargoBien &= muros == 4;
                 Registrar("[v6.236] DEFINITIVO234 · EL LARGO DE LOS MUROS: " + muros + " muros · " + (c.LargoBien ? "BIEN" : "MAL"));
             }
+            // v6.236 — EL MURO NO ALCANZA AL JUGADOR PEGADO: en su sitio de
+            // reposo (el respiro por dentro del muro) ningún muro lo hiere,
+            // ni cuando el muro respira (su ancho pulsa con el tiempo)
+            if (fase == 3 && reloj >= 30 && reloj <= 150)
+            {
+                Vector2 mitad = Vec234(m, "_mDefCerco");
+                float respiro = ConstF234(typeof(JugadorPresoDelDefinitivo), "RespiroDelCerco") + 2f;
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile pr = Main.projectile[i];
+                    if (pr == null || !pr.active || Clase234(pr) != 1) continue;
+                    HazDeLaLibreria haz = pr.ModProjectile as HazDeLaLibreria;
+                    if (haz == null) continue;
+                    Vector2 dir = pr.rotation.ToRotationVector2();
+                    Vector2 dentro = new Vector2(-dir.Y, dir.X);   // lo contrario de «afuera»
+                    float semi = MathF.Abs(dir.X) > 0.5f ? mitad.X : mitad.Y;
+                    if (haz.Colliding(pr.Hitbox, Caja234(pr.Center + dir * semi + dentro * respiro)) == true) c.MuroNoAlcanza = false;
+                }
+            }
 
             // FUERA DEL CERCO la regla del preso no toca al jugador
             if (fase == 0 && reloj == 5 && !c.LibreProbado)
@@ -864,7 +883,7 @@ namespace AethonArnes
             if (c == null) return;
             object m = jefe.ModNPC;
             Vector2 ancla = Vec234(m, "_mDefAncla"), mitad = Vec234(m, "_mDefCerco");
-            Vector2 tope = new Vector2(ancla.X + mitad.X - 66f, ancla.Y);
+            Vector2 tope = new Vector2(ancla.X + mitad.X - 74f, ancla.Y);
             Registrar("[v6.236] DEFINITIVO234 · EL MURO: tras un tick del juego el muñeco quedó en " + p.Center
                 + " (el tope del cerco es x=" + tope.X + ")");
             // LA PRUEBA DIRECTA: el tirón
@@ -876,7 +895,7 @@ namespace AethonArnes
                 && p.velocity.X == 8f && AlguienFuera234();
             // y luego, hasta que el muro lo frene
             int llamadas = 1;
-            while (llamadas < 80 && p.Center.X > ancla.X + mitad.X - 65.9f)
+            while (llamadas < 80 && p.Center.X > ancla.X + mitad.X - 73.9f)
             {
                 p.GetModPlayer<JugadorPresoDelDefinitivo>().PreUpdateMovement();
                 llamadas++;
@@ -950,6 +969,7 @@ namespace AethonArnes
             C234("la sala tiene alcance: a 3000 px del muro la ley no toca al jugador" + n, c.AlcanceProbado && c.AlcanceBien, "");
             C234("cada muro hiere en todo su lado (de esquina a esquina) y no más allá; en el servidor la sala mide 820 × 460" + n,
                 c.LargoProbado && c.LargoBien && c.SalaMideBien, "");
+            C234("el jugador pegado al muro, dentro de la sala, no lo toca (ni cuando el muro respira)" + n, c.MuroNoAlcanza, "");
             C234("fuera del cerco la regla del preso no toca al jugador" + n, c.LibreProbado && c.LibreBien, "");
             C234("los once ojos miran abajo solo en su fase y sus rayos hieren donde convergen" + n,
                 c.MiradaBien && c.RayosProbados && c.RayosHieren,

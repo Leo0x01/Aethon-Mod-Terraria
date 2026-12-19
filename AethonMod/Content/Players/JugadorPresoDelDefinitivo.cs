@@ -52,9 +52,12 @@ namespace AethonMod.Content.Players
     {
         /// <summary>El muro queda POR DENTRO del haz del borde (píxeles): el
         /// jugador ve el muro fuera de su alcance y no lo atraviesa. El cuerpo
-        /// del muro llega a unos 42 px de su eje y el jugador mide 21 px de
-        /// alto: con 64 de respiro nunca lo toca.</summary>
-        internal const float RespiroDelCerco = 64f;
+        /// del muro llega a unos 42 px de su eje y RESPIRA: cerca de las
+        /// esquinas sube hasta 45 px. La silueta que hiere es ese ancho más el
+        /// radio del jugador (21): 66 px como máximo. Con 72 de respiro el
+        /// centro del jugador pegado queda a 74 px del eje: el muro nunca lo
+        /// alcanza dentro de la sala.</summary>
+        internal const float RespiroDelCerco = 72f;
 
         /// <summary>El alcance de la sala: solo los jugadores a menos de esta
         /// distancia (px) del ancla viven presos del cerco.</summary>
