@@ -1,0 +1,110 @@
+ARNÉS DE AETHON SELLADO — modo definitivo234 · 81 líneas
+ticks=5341 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo definitivo234; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] v6.222 · el contador del haz del dios instalado sobre IraDelJefe.Disparar
+[t=0.50s] modo=definitivo234 · jefe en el hueco 2 · mundo normal · vida del jefe 52136000 · daño del jefe 488 · forzar fases=True
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — el definitivo dura la suma de sus once fases · 1830 t
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — las once fases duran 90·60·150·370·190·295·150·45·210·120·150 (1830 t = 30,5 s) · 90·60·150·370·190·295·150·45·210·120·150
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la atracción de las sombras: 150 t con el abrazo en el 60 · 150 t · abrazo en 60
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — «no debe ser lanzado tan seguido»: 1500 t de enfriamiento · 1500 t
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — como máximo UNO por pelea (solo la de la fase 3) · 1
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — el cerco vive hasta el estallido (60 + 150 + 855 + 90 = 1155 t) · 1155 t
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — las cuatro conductas del universo están en el catálogo de la casa · registradas=11
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — cada conducta con su láser: cerco 1155 · vuelta 150 · corta 45 · estallido 90 · 1155·150·45·90
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — «la estela debe ser lanzada con una animación igual al ataque Ira de un Ser Exterior»: los barridos cargan 60 t antes de encender · carga de la vuelta 60 · de la corta 60
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — solo los haces del universo (la estela, su estallido y los muros) llevan el fondo del universo
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la estela lleva las MISMAS capas que la Ira de un Ser Exterior (bruma, resplandores, cuerpo con el shader, alma, núcleo, perlin, soles, anillos y corona) · perlin 1 · núcleo 0.28 · bruma 3.6
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la estela guarda el fondo del universo y prende el plasma en ámbar (el shader HazConcentrado, sin tocar) · plasma {R:255 G:240 B:60 A:255}
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — el muro es delgado y cerrado: 42 px de semiancho, sin puntas, sin plasma ni perlin, con la ventana del universo y su corona · semiancho 42.350002 px · bruma ×4.2
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — cada muro nace en su esquina y corre el lado entero (conducta sin seguir al dios, con la vena que arde) · solape 43 px
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la sala ocupa el 84 % de la mitad de la pantalla (820×460 a 1000×560) · 0.84
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la ley de la sala: respiro 72 px · alcance 2600 px · tirón del 20 % entre 8 y 64 px por tick
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — «solo deja un máximo de 11» sombras de la página en el fondo del mundo interior · máximo 11 · vivas con el mundo de ahora 1
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — el reparto de las sombras por capas (lejos,medio,cerca) suma la población y nunca pasa de 6·3·2 · 1→1,0,0 · 2→1,1,0 · 3→2,1,0 · 4→2,1,1 · 5→3,1,1 · 6→3,2,1 · 7→4,2,1 · 8→4,2,2 · 9→5,2,2 · 10→5,3,2 · 11→6,3,2
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la Ira final no puede herir (CanHitPlayer y Colliding cerrados)
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — cada figura hace SU barrido (cubo: larga + corta · dodecaedro: solo la corta · icosaedro: la larga) y su implosión
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — la lluvia es horaria: la runa orbitante gira en sentido horario y se aleja · 0.022 rad/t · radio 130→760 · vida 150 t
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — el jugador lleva la regla del preso del definitivo
+[t=0.52s] [v6.234] DEFINITIVO234 · BIEN — las once fases del definitivo, en orden (la atracción abre) · 11 fases
+[t=5.50s] [v6.234] DEFINITIVO234 · la pelea empezó (tick 330): el banco baja la vida del dios al 66 % · daño de contacto 488
+[t=20.52s] [v6.234] DEFINITIVO234 · BIEN — el cruce del 66 % ya no arranca el cinematográfico (todo el cinematográfico es con el dios en fase 3) · 900 t sin nacer nada
+[t=20.52s] [v6.235] DEFINITIVO234 · 900 t sin nacer nada tras el 66 %: el banco baja la vida al 33 % (la fase 3)
+[t=23.53s] [v6.234] DEFINITIVO234 · vida del muñeco al nacer el definitivo, antes de curarlo: 100/100
+[t=23.53s] [v6.235] DEFINITIVO234 · nace el definitivo 1 en el tick 1412 (181 t después de bajar la vida al 33 %) · daño guardado 488
+[t=23.53s] [v6.234] DEFINITIVO234 · fase 10 (ATRACCIÓN) en el tick 1412 · reloj 0 · vivos: cerco 0 · estallido 0 · runas 0
+[t=26.02s] [v6.234] DEFINITIVO234 · fase 0 (PREPARACIÓN) en el tick 1561 · reloj -1 · vivos: cerco 0 · estallido 0 · runas 0
+[t=26.12s] [v6.234] DEFINITIVO234 · FUERA DEL CERCO (preparación): la regla del preso deja al muñeco en {X:34685.348 Y:4303.7573} con velocidad {X:16 Y:0}
+[t=27.52s] [v6.234] DEFINITIVO234 · fase 1 (CERCO) en el tick 1651 · reloj -1 · vivos: cerco 0 · estallido 0 · runas 0
+[t=28.52s] [v6.234] DEFINITIVO234 · fase 2 (OJOS) en el tick 1711 · reloj -1 · vivos: cerco 4 · estallido 0 · runas 0
+[t=29.78s] [v6.234] DEFINITIVO234 · LOS RAYOS DE LOS OJOS: el muñeco puesto donde convergen pasa de 100 a 3 de vida
+[t=31.02s] [v6.234] DEFINITIVO234 · fase 3 (CUBO) en el tick 1861 · reloj -1 · vivos: cerco 4 · estallido 0 · runas 0
+[t=31.13s] [v6.236] DEFINITIVO234 · EL MURO: tras un tick del juego el muñeco quedó en {X:35249.246 Y:4303.9575} (el tope del cerco es x=34531.348)
+[t=31.13s] [v6.236] DEFINITIVO234 · EL MURO: el tirón lo deja en {X:34531.348 Y:4303.7573} tras 17 llamadas · velocidad {X:0 Y:0}
+[t=31.15s] [v6.236] DEFINITIVO234 · LA VENA DE LOS MUROS tras el tirón: 0.95
+[t=31.37s] [v6.236] DEFINITIVO234 · EL ALCANCE: el muñeco a 3000 px del muro ({X:37605.348 Y:4303.7573}) queda en {X:37605.348 Y:4303.7573} con velocidad {X:16 Y:0}
+[t=31.53s] [v6.236] DEFINITIVO234 · EL LARGO DE LOS MUROS: 4 muros · BIEN
+[t=37.18s] [v6.234] DEFINITIVO234 · fase 4 (DODECAEDRO) en el tick 2231 · reloj -1 · vivos: cerco 4 · estallido 0 · runas 75
+[t=40.35s] [v6.234] DEFINITIVO234 · fase 5 (ICOSAEDRO) en el tick 2421 · reloj -1 · vivos: cerco 4 · estallido 0 · runas 75
+[t=45.27s] [v6.234] DEFINITIVO234 · fase 6 (EXPLOSIÓN) en el tick 2716 · reloj -1 · vivos: cerco 4 · estallido 0 · runas 75
+[t=47.77s] [v6.234] DEFINITIVO234 · fase 7 (CÁMARA) en el tick 2866 · reloj -1 · vivos: cerco 0 · estallido 0 · runas 0
+[t=48.52s] [v6.234] DEFINITIVO234 · fase 8 (GRIMORIO) en el tick 2911 · reloj -1 · vivos: cerco 0 · estallido 0 · runas 0
+[t=52.02s] [v6.234] DEFINITIVO234 · fase 9 (ATURDIDO) en el tick 3121 · reloj -1 · vivos: cerco 0 · estallido 0 · runas 0
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — las once fases, en orden (la atracción abre y el aturdido cierra) (definitivo 1) · última fase vista 9
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — cada fase dura exactamente su constante (definitivo 1) · 90·60·150·370·190·295·150·45·210·119·150
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — cada fase empieza con el reloj en 0 (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — las sombras de la página atraen al jugador hasta justo debajo del dios antes del cinematográfico (definitivo 1) · ticks de arrastre 89 · con sombras 89 · sombras máximas 7 · quedó a 46 px del punto bajo el dios (máximo visto 250 px)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el cerco son cuatro muros nacidos EN SUS ESQUINAS, vivos desde su nacimiento hasta el estallido (definitivo 1) · nacidos 4 · máximo vivos 4
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el cerco encierra al jugador mientras sus haces viven (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el tirón: quien quedó 700 px fuera del muro entra arrastrado (64 px en la primera llamada, el techo) y el muro lo frena dentro (definitivo 1) · entró en 17 llamadas (medido antes: 17)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — la vena de los muros ARDE mientras alguien anda fuera y vuelve a su calma (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — la sala tiene alcance: a 3000 px del muro la ley no toca al jugador (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — cada muro hiere en todo su lado (de esquina a esquina) y no más allá; en el servidor la sala mide 820 × 460 (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el jugador pegado al muro, dentro de la sala, no lo toca (ni cuando el muro respira) (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — fuera del cerco la regla del preso no toca al jugador (definitivo 1)
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — los once ojos miran abajo solo en su fase y sus rayos hieren donde convergen (definitivo 1) · vida del muñeco 100 → 3
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — Aethon se oculta detrás de la figura y queda clavado en el centro (definitivo 1) · a 0 px del centro al empezar el cerco
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — la lluvia horaria de runas (definitivo 1) · nacidas 396 · máximo a la vez 75 · giro medio por tick 0.0218
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — los barridos: dos vueltas largas horarias y dos cortas al revés, nacidas en el centro (definitivo 1) · largas 2 · cortas 2
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — la explosión: cuatro haces que giran dos a cada sentido, vivos hasta el estallido y apagados después (definitivo 1) · nacidos 4 · giros +2/−2 · apagados en el reloj 90
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — la Ira final existe y no puede herir (definitivo 1) · ticks viva 171
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el jugador queda en 1 de vida y no muere (definitivo 1) · vida mínima 1
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el dios es de hierro durante el definitivo, cede al aturdirse y devuelve su daño de contacto (definitivo 1) · al acabar: hierro False · daño 488/488
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el grimorio persigue al jugador y lo aprisiona con las sombras de la página (definitivo 1) · ticks de aprisionamiento 110 · con sombras 110 · sombras máximas 7 · distancia máxima al jugador 39 px
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — el cruce del 33 % arranca el cinematográfico por sí solo (el banco no lo fuerza) · nació 181 t después de bajar la vida
+[t=54.02s] [v6.234] DEFINITIVO234 · BIEN — durante el definitivo no nace ninguna Ira suelta (ni siervos del ojo ni haces de la Ira del jefe) · siervos 0 · haces 0
+[t=54.02s] [v6.235] DEFINITIVO234 · el definitivo acabó con el reloj del dios en 2911: el banco espera pasado el enfriamiento de 1500 t para comprobar que no nace un segundo
+[t=89.02s] [v6.234] DEFINITIVO234 · BIEN — tras el definitivo la coreografía normal sigue (el estado divino deja de ser el definitivo) · estados vistos: 12,7,10,5,16
+[t=89.02s] [v6.234] DEFINITIVO234 · BIEN — como máximo UNO por pelea: pasado el enfriamiento no nace un segundo · usos=1
+[t=89.02s] v6.234 · DEFINITIVO234 · RESUMEN: 49 comprobaciones · BIEN 49 · MAL 0 · resultado: VERDE
