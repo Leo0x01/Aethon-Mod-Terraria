@@ -10,6 +10,13 @@
 // antes de iniciar el ataque cinematográfico el jefe debe usar sus sombras de
 // la página para atraer al jugador justo debajo de él»; además «la estela
 // debe ser lanzada con una animación igual al ataque ira de un ser exterior».
+// LA LETRA (v6.236): «investiga sus técnicas y códigos y úsalo para mejorar
+// nuestro ataque cinematográfico de aethon sellado, la versión actual deja
+// mucho que desear y los muros no se ven bien»; «el ataque de barrido … se ve
+// plano, que tenga las texturas del ataque ira de un ser exterior, pero con el
+// fondo de universo como está ahora»; y «debes eliminar casi todas las
+// sombras de la página que están en el fondo del mundo interior en el mapa,
+// solo deja un máximo de 11».
 //
 // Un modo, de servidor (este sandbox no tiene gráficos: no hay fotogramas):
 //   definitivo234 — con jefe, por el camino normal de Preparar():
@@ -75,6 +82,10 @@ namespace AethonArnes
             public int AprisionaTicks, AprisionaConSombras, SombrasMax; public bool AprisionaBien = true;
             public bool RayosProbados, RayosHieren; public int VidaAntesDeLosRayos, VidaTrasLosRayos;
             public bool MuroProbado, MuroBien, LibreProbado, LibreBien;
+            // v6.236 — LA SALA DEL UNIVERSO: el tirón, el alcance, el largo de los muros y la vena que arde
+            public bool TironProbado, TironBien, AlcanceProbado, AlcanceBien, LargoProbado, LargoBien = true;
+            public bool SalaMideBien = true, VenaArdio, VenaCalma, VenaProbada;
+            public int TironTicks;
             // v6.235 — LA ATRACCIÓN de las sombras de la página
             public int AtraccionTicks, AtraccionConSombras, AtraccionSombrasMax;
             public bool AtraccionBien = true;
@@ -138,6 +149,18 @@ namespace AethonArnes
             object v = typeof(AethonSellado).GetField(nombre, Banderas234)?.GetValue(null);
             return v == null ? int.MinValue : Convert.ToInt32(v);
         }
+
+        /// <summary>Una constante de coma flotante (internal) de cualquier tipo del mod.</summary>
+        private static float ConstF234(Type tipo, string nombre)
+        {
+            object v = tipo.GetField(nombre, Banderas234)?.GetValue(null);
+            return v is float valor ? valor : float.NaN;
+        }
+
+        /// <summary>v6.236 — Si algún jugador quedó fuera de la sala (lo leen
+        /// los muros para encender su vena).</summary>
+        private static bool AlguienFuera234()
+            => typeof(JugadorPresoDelDefinitivo).GetProperty("AlguienFueraDelCerco", Banderas234)?.GetValue(null) is bool a && a;
 
         private static int Estatica234(string metodo, byte fase)
             => (int)typeof(AethonSellado).GetMethod(metodo, Banderas234).Invoke(null, new object[] { fase });
@@ -333,7 +356,76 @@ namespace AethonArnes
             bool perfil = PerfilDeHaz.Universo().UniversoDeFondo && !PerfilDeHaz.Ira().UniversoDeFondo
                 && !PerfilDeHaz.Alba().UniversoDeFondo && !PerfilDeHaz.Eclipse().UniversoDeFondo
                 && !PerfilDeHaz.Marea().UniversoDeFondo;
-            C234("solo el haz del universo lleva el fondo del universo", perfil, "");
+            C234("solo los haces del universo (la estela, su estallido y los muros) llevan el fondo del universo",
+                perfil && PerfilDeHaz.MuroDelUniverso().UniversoDeFondo, "");
+
+            // v6.236 — «que tenga las texturas del ataque Ira de un Ser Exterior,
+            // pero con el fondo de universo como está ahora»: la estela hereda
+            // TODAS las capas de la Ira (bruma, dos resplandores, el cuerpo con
+            // el shader, el alma, el núcleo, el perlin y los soles de carga) y
+            // solo cambia su color de vértice del plasma.
+            PerfilDeHaz universo = PerfilDeHaz.Universo(), iraDelPerfil = PerfilDeHaz.Ira();
+            bool mismasCapas = universo.CuerpoConShader && iraDelPerfil.CuerpoConShader
+                && universo.GrosorBruma == iraDelPerfil.GrosorBruma && universo.AlfaBruma == iraDelPerfil.AlfaBruma
+                && universo.GrosorResplandor == iraDelPerfil.GrosorResplandor && universo.AlfaResplandor == iraDelPerfil.AlfaResplandor
+                && universo.GrosorResplandor2 == iraDelPerfil.GrosorResplandor2 && universo.AlfaResplandor2 == iraDelPerfil.AlfaResplandor2
+                && universo.GrosorAlma == iraDelPerfil.GrosorAlma && universo.AlfaAlma == iraDelPerfil.AlfaAlma
+                && universo.GrosorNucleo == iraDelPerfil.GrosorNucleo && universo.AlfaNucleo == iraDelPerfil.AlfaNucleo
+                && universo.GrosorPerlin == iraDelPerfil.GrosorPerlin && universo.AlfaPerlin == iraDelPerfil.AlfaPerlin
+                && universo.GrosorPerlin > 0f && universo.SolesDeCarga == iraDelPerfil.SolesDeCarga && universo.SolesDeCarga
+                && universo.Anillos == iraDelPerfil.Anillos && universo.Corona == iraDelPerfil.Corona;
+            C234("la estela lleva las MISMAS capas que la Ira de un Ser Exterior (bruma, resplandores, cuerpo con el shader, alma, núcleo, perlin, soles, anillos y corona)",
+                mismasCapas, "perlin " + universo.GrosorPerlin + " · núcleo " + universo.GrosorNucleo + " · bruma " + universo.GrosorBruma);
+            C234("la estela guarda el fondo del universo y prende el plasma en ámbar (el shader HazConcentrado, sin tocar)",
+                universo.UniversoDeFondo && universo.Plasma == new Color(255, 240, 60) && universo.Ancho > 0.1f,
+                "plasma " + (universo.Plasma.HasValue ? universo.Plasma.Value.ToString() : "sin color"));
+
+            // v6.236 — LOS MUROS: delgados, cerrados (sin puntas ni cola), con la
+            // ventana del universo y las capas de luz, sin plasma ni perlin
+            PerfilDeHaz muro = PerfilDeHaz.MuroDelUniverso();
+            C234("el muro es delgado y cerrado: 42 px de semiancho, sin puntas, sin plasma ni perlin, con la ventana del universo y su corona",
+                muro.SinPuntas && muro.Ancho == 0.011f && !muro.CuerpoConShader && muro.GrosorPerlin == 0f
+                && muro.UniversoDeFondo && muro.Corona && muro.Anillos && !muro.SolesDeCarga && muro.RunasDelConducto == 0
+                && muro.SacudidaSostenida == 0f && muro.GrosorBruma > 3f,
+                "semiancho " + 3500 * muro.Ancho * 1.1f + " px · bruma ×" + muro.GrosorBruma);
+            var muroNuevo = new ConductaCercoDelUniverso();
+            bool sigue = typeof(ConductaDelUniverso).GetProperty("SigueAlDios", Banderas234)?.GetValue(muroNuevo, null) is bool s && s;
+            C234("cada muro nace en su esquina y corre el lado entero (conducta sin seguir al dios, con la vena que arde)",
+                !sigue && muroNuevo.Perfil.SinPuntas && ConductaCercoDelUniverso.SolapeDelMuro == 43f
+                && ConductaCercoDelUniverso.AlfaDeLaVena == 0.70f && ConductaCercoDelUniverso.AlfaDeLaVenaArdiendo == 0.95f,
+                "solape " + ConductaCercoDelUniverso.SolapeDelMuro + " px");
+            object fraccion = typeof(AethonSellado).GetField("FRACCION_DE_LA_SALA", Banderas234)?.GetValue(null);
+            C234("la sala ocupa el 84 % de la mitad de la pantalla (820×460 a 1000×560)",
+                fraccion is float fraccionDePantalla && Math.Abs(fraccionDePantalla - 0.84f) < 0.0001f, fraccion + "");
+            Type preso = typeof(JugadorPresoDelDefinitivo);
+            C234("la ley de la sala: respiro 64 px · alcance 2600 px · tirón del 20 % entre 8 y 64 px por tick",
+                ConstF234(preso, "RespiroDelCerco") == 64f && ConstF234(preso, "AlcanceDelCerco") == 2600f
+                && ConstF234(preso, "TirónDelCerco") == 0.20f && ConstF234(preso, "SueloDelTirón") == 8f
+                && ConstF234(preso, "TechoDelTirón") == 64f, "");
+
+            // v6.236 — «solo deja un máximo de 11» sombras de la página en el
+            // fondo del mundo interior (por reflexión: son privadas del cielo)
+            Type cielo = typeof(global::AethonMod.Content.Effects.CieloInteriorEterno);
+            object maximo = cielo.GetField("MAXIMO_DE_SOMBRAS", Banderas234)?.GetValue(null);
+            MethodInfo despertar = cielo.GetMethod("SombrasDelDespertar", Banderas234);
+            MethodInfo capa = cielo.GetMethod("CapaDeSombras", Banderas234);
+            int vivas = despertar != null ? (int)despertar.Invoke(null, null) : -1;
+            bool repartoBien = capa != null;
+            string reparto = "";
+            int anterior = 0;
+            for (int total = 1; total <= 11 && capa != null; total++)
+            {
+                int lejos = (int)capa.Invoke(null, new object[] { "lejos", total });
+                int medio = (int)capa.Invoke(null, new object[] { "medio", total });
+                int cerca = (int)capa.Invoke(null, new object[] { "cerca", total });
+                repartoBien &= lejos + medio + cerca == total && lejos <= 6 && medio <= 3 && cerca <= 2
+                    && lejos + medio + cerca >= anterior;
+                anterior = lejos + medio + cerca;
+                reparto += (total > 1 ? " · " : "") + total + "→" + lejos + "," + medio + "," + cerca;
+            }
+            C234("«solo deja un máximo de 11» sombras de la página en el fondo del mundo interior",
+                maximo is int m && m == 11 && vivas >= 1 && vivas <= 11, "máximo " + maximo + " · vivas con el mundo de ahora " + vivas);
+            C234("el reparto de las sombras por capas (lejos,medio,cerca) suma la población y nunca pasa de 6·3·2", repartoBien, reparto);
             var ira = new HazDeLaSentenciaFinalProyectil();
             C234("la Ira final no puede herir (CanHitPlayer y Colliding cerrados)",
                 !ira.CanHitPlayer(Main.player[0]) && ira.Colliding(new Rectangle(), new Rectangle()) == false, "");
@@ -393,18 +485,72 @@ namespace AethonArnes
         /// <summary>El ángulo de una runa vista desde el centro de la coreografía.</summary>
         private static float Angulo234(Projectile pr, Vector2 ancla) => (pr.Center - ancla).ToRotation();
 
-        /// <summary>La forma del cerco en su nacimiento: arriba, derecha, abajo e
-        /// izquierda, cada haz con su rumbo, fuera del rectángulo y anclado al dios.</summary>
+        /// <summary>v6.236 — LA FORMA DEL CERCO al nacer: arriba, derecha,
+        /// abajo e izquierda, cada muro con su rumbo y con la boca EN SU
+        /// ESQUINA (el de arriba nace en la esquina superior izquierda y corre
+        /// hacia la derecha, y así dando la vuelta), anclado al dios.</summary>
         private static bool FormaDelCerco234(Projectile pr, Vector2 ancla, Vector2 mitad, int whoAmI)
         {
             Vector2 c = pr.Center;
             float rot = pr.rotation;
             bool forma =
-                (Math.Abs(MathHelper.WrapAngle(rot)) < 0.01f && Math.Abs(c.Y - (ancla.Y - mitad.Y)) <= 2f && c.X < ancla.X - mitad.X)
-                || (Math.Abs(MathHelper.WrapAngle(rot - MathHelper.PiOver2)) < 0.01f && Math.Abs(c.X - (ancla.X + mitad.X)) <= 2f && c.Y < ancla.Y - mitad.Y)
-                || (Math.Abs(MathHelper.WrapAngle(rot - MathHelper.Pi)) < 0.01f && Math.Abs(c.Y - (ancla.Y + mitad.Y)) <= 2f && c.X > ancla.X + mitad.X)
-                || (Math.Abs(MathHelper.WrapAngle(rot + MathHelper.PiOver2)) < 0.01f && Math.Abs(c.X - (ancla.X - mitad.X)) <= 2f && c.Y > ancla.Y + mitad.Y);
+                (Math.Abs(MathHelper.WrapAngle(rot)) < 0.01f && Cerca234(c, ancla + new Vector2(-mitad.X, -mitad.Y)))
+                || (Math.Abs(MathHelper.WrapAngle(rot - MathHelper.PiOver2)) < 0.01f && Cerca234(c, ancla + new Vector2(mitad.X, -mitad.Y)))
+                || (Math.Abs(MathHelper.WrapAngle(rot - MathHelper.Pi)) < 0.01f && Cerca234(c, ancla + mitad))
+                || (Math.Abs(MathHelper.WrapAngle(rot + MathHelper.PiOver2)) < 0.01f && Cerca234(c, ancla + new Vector2(-mitad.X, mitad.Y)));
             return forma && (int)pr.ai[2] == whoAmI;
+        }
+
+        /// <summary>Si un punto cae dentro de dos píxeles de otro.</summary>
+        private static bool Cerca234(Vector2 a, Vector2 b) => Math.Abs(a.X - b.X) <= 2f && Math.Abs(a.Y - b.Y) <= 2f;
+
+        /// <summary>La caja de un jugador (20 × 42) puesto con el centro en un punto.</summary>
+        private static Rectangle Caja234(Vector2 centro)
+            => new Rectangle((int)centro.X - 10, (int)centro.Y - 21, 20, 42);
+
+        /// <summary>v6.236 — EL LARGO DE UN MURO: hiere en todo su lado (la
+        /// boca, el centro del lado y la esquina opuesta) y NO más allá (300 px
+        /// pasadas la esquina opuesta, 100 px detrás de la boca y el centro del
+        /// lado empujado 200 px hacia fuera). La boca sigue clavada en su
+        /// esquina.</summary>
+        private static bool LargoDelMuro234(Projectile pr, Vector2 ancla, Vector2 mitad)
+        {
+            HazDeLaLibreria haz = pr.ModProjectile as HazDeLaLibreria;
+            if (haz == null || haz.Conducta == null) return false;
+            float rot = MathHelper.WrapAngle(pr.rotation);
+            bool horizontal = MathF.Abs(MathF.Cos(rot)) > 0.5f;
+            float semi = horizontal ? mitad.X : mitad.Y;
+            Vector2 dir = rot.ToRotationVector2();
+            Vector2 esquina = horizontal
+                ? (MathF.Abs(rot) < 0.5f ? ancla + new Vector2(-mitad.X, -mitad.Y) : ancla + mitad)
+                : (rot > 0f ? ancla + new Vector2(mitad.X, -mitad.Y) : ancla + new Vector2(-mitad.X, mitad.Y));
+            if (!Cerca234(pr.Center, esquina)) return false;
+            Vector2 afuera = new Vector2(dir.Y, -dir.X);   // el circuito es horario: fuera queda a la IZQUIERDA del rumbo
+            bool hieren = haz.Colliding(pr.Hitbox, Caja234(pr.Center)) == true                 // la boca (la esquina)
+                && haz.Colliding(pr.Hitbox, Caja234(pr.Center + dir * semi)) == true           // el centro del lado
+                && haz.Colliding(pr.Hitbox, Caja234(pr.Center + dir * (semi * 2f))) == true;   // la esquina opuesta
+            bool noHieren = haz.Colliding(pr.Hitbox, Caja234(pr.Center + dir * (semi * 2f + 300f))) != true   // pasada la esquina
+                && haz.Colliding(pr.Hitbox, Caja234(pr.Center - dir * 100f)) != true                            // detrás de la boca
+                && haz.Colliding(pr.Hitbox, Caja234(pr.Center + dir * semi + afuera * 200f)) != true;          // hacia fuera
+            return hieren && noHieren;
+        }
+
+        /// <summary>v6.236 — La alfa de la vena de los muros vivos (o −1 si
+        /// no hay cuatro).</summary>
+        private static float VenaDeLosMuros234()
+        {
+            float alfa = -1f; int vivos = 0;
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile pr = Main.projectile[i];
+                if (pr == null || !pr.active || Clase234(pr) != 1) continue;
+                HazDeLaLibreria haz = pr.ModProjectile as HazDeLaLibreria;
+                if (haz == null || haz.Conducta == null) continue;
+                if (vivos == 0) alfa = haz.Conducta.Perfil.AlfaNucleo;
+                else if (Math.Abs(alfa - haz.Conducta.Perfil.AlfaNucleo) > 0.001f) alfa = -2f;
+                vivos++;
+            }
+            return vivos == 4 ? alfa : -1f;
         }
 
         /// <summary>Un paseo por todos los proyectiles: quién nace, quién vive y
@@ -544,6 +690,53 @@ namespace AethonArnes
                 p.velocity = new Vector2(16f, 0f);
                 _v234MuroPuesto = true;
             }
+            // v6.236 — LA VENA DE LOS MUROS: el tick después del tirón ARDE
+            // (alguien estuvo fuera) y cinco ticks más tarde vuelve a su calma
+            if (fase == 3 && reloj == 7 && !c.VenaProbada)
+            {
+                c.VenaProbada = true;
+                float vena = VenaDeLosMuros234();
+                c.VenaArdio = Math.Abs(vena - ConductaCercoDelUniverso.AlfaDeLaVenaArdiendo) < 0.001f;
+                Registrar("[v6.236] DEFINITIVO234 · LA VENA DE LOS MUROS tras el tirón: " + vena);
+            }
+            if (fase == 3 && reloj == 13) c.VenaCalma = Math.Abs(VenaDeLosMuros234() - ConductaCercoDelUniverso.AlfaDeLaVena) < 0.001f;
+            // v6.236 — EL ALCANCE DE LA SALA: a 3000 px del muro la ley no alcanza
+            if (fase == 3 && reloj == 20 && !c.AlcanceProbado)
+            {
+                c.AlcanceProbado = true;
+                Vector2 mitad = Vec234(m, "_mDefCerco");
+                Vector2 donde = p.Center;
+                Vector2 lejosDelMuro = ancla + new Vector2(mitad.X + 3000f, 0f);
+                p.Center = lejosDelMuro;
+                p.velocity = new Vector2(16f, 0f);
+                p.GetModPlayer<JugadorPresoDelDefinitivo>().PreUpdateMovement();
+                c.AlcanceBien = Vector2.Distance(p.Center, lejosDelMuro) < 0.01f && p.velocity.X == 16f;
+                Registrar("[v6.236] DEFINITIVO234 · EL ALCANCE: el muñeco a 3000 px del muro (" + lejosDelMuro + ") queda en " + p.Center
+                    + " con velocidad " + p.velocity);
+                p.Center = donde;
+                p.velocity = Vector2.Zero;
+            }
+            // v6.236 — EL LARGO DE LOS MUROS y LA MEDIDA DE LA SALA
+            if (fase == 3 && reloj == 30 && !c.LargoProbado)
+            {
+                c.LargoProbado = true;
+                Vector2 mitad = Vec234(m, "_mDefCerco");
+                c.SalaMideBien = mitad == new Vector2(820f, 460f);   // en el servidor dedicado no hay pantalla
+                int muros = 0;
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile pr = Main.projectile[i];
+                    if (pr == null || !pr.active || Clase234(pr) != 1) continue;
+                    muros++;
+                    if (!LargoDelMuro234(pr, ancla, mitad))
+                    {
+                        c.LargoBien = false;
+                        Registrar("[v6.236] DEFINITIVO234 · EL LARGO: falla el muro " + pr.rotation + " nacido en " + pr.Center);
+                    }
+                }
+                c.LargoBien &= muros == 4;
+                Registrar("[v6.236] DEFINITIVO234 · EL LARGO DE LOS MUROS: " + muros + " muros · " + (c.LargoBien ? "BIEN" : "MAL"));
+            }
 
             // FUERA DEL CERCO la regla del preso no toca al jugador
             if (fase == 0 && reloj == 5 && !c.LibreProbado)
@@ -661,7 +854,9 @@ namespace AethonArnes
         }
 
         /// <summary>El muñeco quedó fuera del cerco en el tick anterior (donde lo
-        /// dejó el juego) y ahora la regla del preso, llamada a mano.</summary>
+        /// dejó el juego) y ahora la ley de la sala, llamada a mano: el tirón
+        /// (una llamada: 64 px hacia dentro, el techo) y luego, llamada tras
+        /// llamada, hasta que el muro lo clava.</summary>
         private static void ExaminarElMuro234(NPC jefe, Player p)
         {
             _v234MuroPuesto = false;
@@ -669,16 +864,27 @@ namespace AethonArnes
             if (c == null) return;
             object m = jefe.ModNPC;
             Vector2 ancla = Vec234(m, "_mDefAncla"), mitad = Vec234(m, "_mDefCerco");
-            Vector2 tope = new Vector2(ancla.X + mitad.X - 56f, ancla.Y);
-            Registrar("[v6.234] DEFINITIVO234 · EL MURO: tras un tick del juego el muñeco quedó en " + p.Center
+            Vector2 tope = new Vector2(ancla.X + mitad.X - 66f, ancla.Y);
+            Registrar("[v6.236] DEFINITIVO234 · EL MURO: tras un tick del juego el muñeco quedó en " + p.Center
                 + " (el tope del cerco es x=" + tope.X + ")");
-            // LA PRUEBA DIRECTA
+            // LA PRUEBA DIRECTA: el tirón
             p.Center = ancla + new Vector2(mitad.X + 700f, 0f);
             p.velocity = new Vector2(16f, 0f);
             p.GetModPlayer<JugadorPresoDelDefinitivo>().PreUpdateMovement();
+            c.TironProbado = true;
+            c.TironBien = Math.Abs(p.Center.X - (ancla.X + mitad.X + 636f)) < 0.01f && Math.Abs(p.Center.Y - ancla.Y) < 0.01f
+                && p.velocity.X == 8f && AlguienFuera234();
+            // y luego, hasta que el muro lo frene
+            int llamadas = 1;
+            while (llamadas < 80 && p.Center.X > ancla.X + mitad.X - 65.9f)
+            {
+                p.GetModPlayer<JugadorPresoDelDefinitivo>().PreUpdateMovement();
+                llamadas++;
+            }
+            c.TironTicks = llamadas;
             c.MuroBien = Math.Abs(p.Center.X - tope.X) < 0.5f && Math.Abs(p.Center.Y - tope.Y) < 0.5f && p.velocity.X == 0f;
-            Registrar("[v6.234] DEFINITIVO234 · EL MURO: con la regla del preso el muñeco queda en " + p.Center
-                + " · velocidad " + p.velocity);
+            Registrar("[v6.236] DEFINITIVO234 · EL MURO: el tirón lo deja en " + p.Center + " tras " + llamadas
+                + " llamadas · velocidad " + p.velocity);
             p.velocity = Vector2.Zero;   // el muñeco no sale disparado hacia el óvalo
             p.Center = _v234DondeEstaba;
         }
@@ -733,11 +939,17 @@ namespace AethonArnes
                 c.AtraccionBien && c.AtraccionTicks == 89 && c.AtraccionConSombras == 89 && c.DistanciaALaMeta <= 80f,
                 "ticks de arrastre " + c.AtraccionTicks + " · con sombras " + c.AtraccionConSombras + " · sombras máximas " + c.AtraccionSombrasMax
                 + " · quedó a " + c.DistanciaALaMeta.ToString("0") + " px del punto bajo el dios (máximo visto " + c.AtraccionDistanciaMax.ToString("0") + " px)");
-            C234("el cerco son cuatro haces con su forma, vivos desde su nacimiento hasta el estallido" + n,
+            C234("el cerco son cuatro muros nacidos EN SUS ESQUINAS, vivos desde su nacimiento hasta el estallido" + n,
                 c.CercoNacidos == 4 && c.CercoVivoBien && c.CercoFormaBien, "nacidos " + c.CercoNacidos + " · máximo vivos " + c.CercoMax);
             C234("el cerco encierra al jugador mientras sus haces viven" + n, c.EncierraBien, "");
-            C234("el muro: el jugador puesto fuera del cerco vuelve dentro y pierde su velocidad de fuga" + n,
-                c.MuroProbado && c.MuroBien, "");
+            C234("el tirón: quien quedó 700 px fuera del muro entra arrastrado (64 px en la primera llamada, el techo) y el muro lo frena dentro" + n,
+                c.MuroProbado && c.TironProbado && c.TironBien && c.MuroBien && c.TironTicks >= 15 && c.TironTicks <= 19,
+                "entró en " + c.TironTicks + " llamadas (medido antes: 17)");
+            C234("la vena de los muros ARDE mientras alguien anda fuera y vuelve a su calma" + n,
+                c.VenaProbada && c.VenaArdio && c.VenaCalma, "");
+            C234("la sala tiene alcance: a 3000 px del muro la ley no toca al jugador" + n, c.AlcanceProbado && c.AlcanceBien, "");
+            C234("cada muro hiere en todo su lado (de esquina a esquina) y no más allá; en el servidor la sala mide 820 × 460" + n,
+                c.LargoProbado && c.LargoBien && c.SalaMideBien, "");
             C234("fuera del cerco la regla del preso no toca al jugador" + n, c.LibreProbado && c.LibreBien, "");
             C234("los once ojos miran abajo solo en su fase y sus rayos hieren donde convergen" + n,
                 c.MiradaBien && c.RayosProbados && c.RayosHieren,

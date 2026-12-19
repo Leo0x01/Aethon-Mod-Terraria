@@ -36,7 +36,8 @@ namespace AethonMod.Content.Players
     ///  2. QUIEN ESTÁ FUERA ENTRA ARRASTRADO, NO TELETRANSPORTADO. Al
     ///     cerrarse la sala, el que quedó fuera entra a tirones (una fuerza
     ///     hacia dentro, más fuerte cuanto más lejos: la frontera blanda de
-    ///     Calamity Overhaul y el tirón de TheSanity), en unos quince ticks.
+    ///     Calamity Overhaul y el tirón de TheSanity), en unos diecisiete
+    ///     ticks desde 700 px.
     ///  3. EL MURO ES DE VERDAD. Pegado a la pared el jugador no avanza, la
     ///     velocidad que lo llevaba contra el muro muere ahí y un empujoncito
     ///     lo separa; el primer roce suelta chispas doradas y un temblor
@@ -61,8 +62,10 @@ namespace AethonMod.Content.Players
         internal const float AlcanceDelCerco = 2600f;
 
         /// <summary>El tirón hacia dentro: la fracción de la distancia que
-        /// recorta cada tick (y su suelo y su techo, en px por tick).</summary>
-        internal const float TirónDelCerco = 0.12f, SueloDelTirón = 8f, TechoDelTirón = 48f;
+        /// recorta cada tick (y su suelo y su techo, en px por tick). Medido
+        /// con la regla sola: quien quedó a 200 px del muro entra en 10
+        /// ticks, a 400 px en 13 y a 700 px en 17.</summary>
+        internal const float TirónDelCerco = 0.20f, SueloDelTirón = 8f, TechoDelTirón = 64f;
 
         /// <summary>El empujoncito que separa al jugador del muro cada tick
         /// que lo tiene encima, y el enfriamiento de las chispas del roce.</summary>
