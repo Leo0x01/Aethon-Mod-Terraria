@@ -23,20 +23,19 @@ namespace AethonMod.Content.Players
     ///    sombras ARRASTRAN al jugador hasta debajo del dios.
     ///
     /// v6.236 — LA SALA TIENE LEY (lo que enseñó leer cómo encierran al
-    /// jugador los mods conocidos — Calamity Overhaul, TheSanity, The Stars
-    /// Above y tsorcRevamp; las técnicas se reescribieron desde cero al estilo
-    /// de la casa, sin copiar código):
+    /// jugador los mods conocidos — el estudio, con sus enlaces, está en
+    /// ATAQUE-DEFINITIVO-v6.236.md; las técnicas se reescribieron desde cero
+    /// al estilo de la casa, sin copiar código ni nombres):
     ///
     ///  1. LA SALA TIENE ALCANCE. Antes el muro alcanzaba a TODOS los
     ///     jugadores del mundo, estuvieran donde estuvieran: quien moría
     ///     dentro y reaparecía en su cama era agarrado y clavado al borde de
-    ///     la sala. tsorcRevamp solo arrastra a los jugadores cercanos a su
-    ///     arena; aquí solo vive preso quien está a menos de
+    ///     la sala. Aquí solo vive preso quien está a menos de
     ///     <see cref="AlcanceDelCerco"/> del ancla.
     ///  2. QUIEN ESTÁ FUERA ENTRA ARRASTRADO, NO TELETRANSPORTADO. Al
     ///     cerrarse la sala, el que quedó fuera entra a tirones (una fuerza
-    ///     hacia dentro, más fuerte cuanto más lejos: la frontera blanda de
-    ///     Calamity Overhaul y el tirón de TheSanity), en unos diecisiete
+    ///     hacia dentro, más fuerte cuanto más lejos: la frontera blanda y
+    ///     el tirón de arranque de las arenas conocidas), en unos diecisiete
     ///     ticks desde 700 px.
     ///  3. EL MURO ES DE VERDAD. Pegado a la pared el jugador no avanza, la
     ///     velocidad que lo llevaba contra el muro muere ahí y un empujoncito

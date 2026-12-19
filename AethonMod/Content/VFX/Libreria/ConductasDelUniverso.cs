@@ -198,8 +198,8 @@ namespace AethonMod.Content.VFX
             // EL LARGO DEL LADO: dos semilados del dios más el solape de cada punta
             bool horizontal = MathF.Abs(MathF.Cos(Rumbo)) > 0.5f;
             Perfil.Largo = (horizontal ? mitad.X : mitad.Y) * 2f + SolapeDelMuro * 2f;
-            // EL MURO ARDE SI ALGUIEN ESTÁ FUERA (la lección de Calamity
-            // Overhaul: su anillo brilla más cuantos más jugadores hay fuera)
+            // EL MURO ARDE SI ALGUIEN ESTÁ FUERA (la lección de las arenas
+            // conocidas: su anillo brilla más cuantos más jugadores hay fuera)
             Perfil.AlfaNucleo = global::AethonMod.Content.Players.JugadorPresoDelDefinitivo.AlguienFueraDelCerco
                 ? AlfaDeLaVenaArdiendo : AlfaDeLaVena;
         }
