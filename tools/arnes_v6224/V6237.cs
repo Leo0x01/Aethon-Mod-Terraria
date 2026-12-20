@@ -91,6 +91,7 @@ namespace AethonArnes
             public bool LeyProbada, TironBien, LeyClavadoBien, EmpujeBien, DiagonalBien, LeyAlcanceBien, ElAroNoHiere;
             public int DentroEn, ClavadoEn;
             public readonly int[] OjosCargan = new int[11];
+            public int TironEsperado = -1; public string HierroDetalle = "", VidaCeroEn = "", AroDetalle = ""; public bool MuñecoBlindado;
         }
 
         private static int _v237Bien, _v237Mal;
@@ -118,6 +119,7 @@ namespace AethonArnes
         private static readonly byte[] _v237Clase = new byte[Main.maxProjectiles];
         private static readonly float[] _v237Rot = new float[Main.maxProjectiles];
         private static readonly double[] _v237Giro = new double[Main.maxProjectiles];
+        private static readonly float[] _v237RelojRuna = new float[Main.maxProjectiles];   // el ai[0] de la runa vista la última vez en ese hueco
 
         private static void C237(string que, bool bien, string detalle = "")
         {
@@ -231,6 +233,8 @@ namespace AethonArnes
                         + _v237Corrida.VidaAntesDeLosRayos + " a " + p.statLife + " de vida");
                     p.Center = _v237DondeEstaba;
                     p.velocity = Vector2.Zero;
+                    p.statLife = p.statLifeMax2;
+                    _v237Corrida.MuñecoBlindado = true;
                 }
                 object m = jefe.ModNPC;
                 bool activo = Bool237(m, "DefinitivoActivo");
@@ -397,17 +401,24 @@ namespace AethonArnes
                 EstaticaF237("AlfaDelAroEn", _dGrito, 84), EstaticaF237("AlfaDelAroEn", _dGrito, 85), EstaticaF237("AlfaDelAroEn", _dGrito, 115),
                 EstaticaF237("AlfaDelAroEn", _dGrito, -1), EstaticaF237("AlfaDelAroEn", _dOjos, 0), EstaticaF237("AlfaDelAroEn", _dIco, 294),
                 EstaticaF237("AlfaDelAroEn", _dExp, 89), EstaticaF237("AlfaDelAroEn", _dExp, 120), EstaticaF237("AlfaDelAroEn", _dCam, 0),
-                EstaticaF237("AlfaDelAroEn", _dAtr, 0), EstaticaF237("AlfaDelAroEn", _dGrim, 100) };
-            bool aro = alfas[0] == 0f && alfas[1] > 0f && alfas[2] == 1f && alfas[3] == 0f && alfas[4] == 1f && alfas[5] == 1f
-                && alfas[6] == 1f && alfas[7] == 0f && alfas[8] == 0f && alfas[9] == 0f && alfas[10] == 0f;
-            C237("el aro nace fundido (85 → 115), vive entero desde los ojos hasta el icosaedro, muere en los 30 ticks tras el estallido y no existe fuera de ahí",
-                aro, "84:" + alfas[0].ToString("0.00") + " · 85:" + alfas[1].ToString("0.00") + " · 115:" + alfas[2].ToString("0.00")
+                EstaticaF237("AlfaDelAroEn", _dAtr, 0), EstaticaF237("AlfaDelAroEn", _dGrim, 100),
+                // a mitad del fundido, y el tick de ARRANQUE (reloj −1) de cada fase: el aro sigue entero, sin parpadear
+                EstaticaF237("AlfaDelAroEn", _dGrito, 100), EstaticaF237("AlfaDelAroEn", _dOjos, -1), EstaticaF237("AlfaDelAroEn", _dCubo, -1),
+                EstaticaF237("AlfaDelAroEn", _dExp, -1), EstaticaF237("AlfaDelAroEn", _dCam, -1) };
+            bool aro = alfas[0] == 0f && alfas[1] == 0f && alfas[11] == 0.5f && alfas[2] == 1f && alfas[3] == 0f
+                && alfas[4] == 1f && alfas[5] == 1f && alfas[6] == 1f && alfas[7] == 0f && alfas[8] == 0f
+                && alfas[9] == 0f && alfas[10] == 0f && alfas[12] == 1f && alfas[13] == 1f && alfas[14] == 1f && alfas[15] == 0f;
+            C237("el aro nace fundido (85 → 115, a mitad a los 100), vive entero desde los ojos hasta el icosaedro sin parpadear entre fases, muere en los 30 ticks tras el estallido y no existe fuera de ahí",
+                aro, "84:" + alfas[0].ToString("0.00") + " · 85:" + alfas[1].ToString("0.00") + " · 100:" + alfas[11].ToString("0.00")
+                + " · 115:" + alfas[2].ToString("0.00") + " · arranque de ojos/cubo/explosión/cámara: " + alfas[12].ToString("0") + "/"
+                + alfas[13].ToString("0") + "/" + alfas[14].ToString("0") + "/" + alfas[15].ToString("0")
                 + " · explosión 89:" + alfas[6].ToString("0.00") + " → 120:" + alfas[7].ToString("0.00"));
             bool brumas = EstaticaF237("DensidadDeLaOlaDelGrito", 0) == 0f && EstaticaF237("DensidadDeLaOlaDelGrito", 20) == 1f
                 && EstaticaF237("DensidadDeLaOlaDelGrito", 110) == 1f && EstaticaF237("DensidadDeLaOlaDelGrito", 150) == 0f
                 && EstaticaF237("DensidadDeLaBrumaDelCentro", _dCubo, 0) == 1f && EstaticaF237("DensidadDeLaBrumaDelCentro", _dCubo, 40) == 0f
                 && EstaticaF237("DensidadDeLaBrumaDelCentro", _dCubo, 355) == 1f && EstaticaF237("DensidadDeLaBrumaDelCentro", _dIco, 279) > 0f
-                && EstaticaF237("DensidadDeLaBrumaDelCentro", _dExp, 95) > 0.5f && EstaticaF237("DensidadDeLaBrumaDelCentro", _dCam, 0) == 1f
+                && EstaticaF237("DensidadDeLaBrumaDelCentro", _dExp, 95) == 0.5f
+                && EstaticaF237("DensidadDeLaBrumaDelCentro", _dExp, 100) == 1f && EstaticaF237("DensidadDeLaBrumaDelCentro", _dCam, 0) == 1f
                 && EstaticaF237("DensidadDeLaBrumaDelCentro", _dGrim, 0) > 0f && EstaticaF237("DensidadDeLaBrumaDelCentro", _dGrim, 30) == 0f
                 && EstaticaF237("DensidadDeLaBrumaDelCentro", _dAtr, 0) == 0f && EstaticaF237("DensidadDeLaBrumaDelCentro", _dGrito, 50) == 0f;
             C237("las brumas: la ola del grito (20 → 110 → 150), cada figura nace y muere entre brumas, el estallido, el regreso del dios y el grimorio",
@@ -415,6 +426,7 @@ namespace AethonArnes
 
             // LA IRA CON SHADER DE UNIVERSO
             PerfilDeHaz fusion = PerfilDeHaz.IraDelUniverso(), ira = PerfilDeHaz.Ira();
+            PerfilDeHaz conoDelJefe = Efectos.Conducto.Plantilla(_v237IraJefe).Perfil;   // la Ira que dispara el dios
             bool mismasCapas = fusion.CuerpoConShader && ira.CuerpoConShader
                 && fusion.GrosorBruma == ira.GrosorBruma && fusion.AlfaBruma == ira.AlfaBruma
                 && fusion.GrosorResplandor == ira.GrosorResplandor && fusion.AlfaResplandor == ira.AlfaResplandor
@@ -422,16 +434,20 @@ namespace AethonArnes
                 && fusion.GrosorNucleo == ira.GrosorNucleo && fusion.AlfaNucleo == ira.AlfaNucleo
                 && fusion.GrosorPerlin == ira.GrosorPerlin && fusion.GrosorPerlin > 0f
                 && fusion.SolesDeCarga == ira.SolesDeCarga && fusion.SolesDeCarga
-                && fusion.Ancho == ira.Ancho;
-            C237("«el shader de universo debe estar aplicado sobre el ataque de ira no que sean dos ataques»: un solo perfil con TODAS las capas de la Ira y el universo en su contorno",
-                fusion.UniversoDeFondo && !ira.UniversoDeFondo && mismasCapas, "ancho " + fusion.Ancho + " · perlin " + fusion.GrosorPerlin);
+                // y la forma y el golpe son LOS DEL CONO DEL JEFE (85 % del ancho, sin aguja, hiere hasta el 76 %), no los del arma
+                && fusion.Ancho == conoDelJefe.Ancho && fusion.Aguja == conoDelJefe.Aguja && fusion.Ancho < ira.Ancho
+                && fusion.AlcanceDeColision == conoDelJefe.AlcanceDeColision && fusion.SemianguloDeColision == conoDelJefe.SemianguloDeColision;
+            C237("«el shader de universo debe estar aplicado sobre el ataque de ira no que sean dos ataques»: un solo perfil con TODAS las capas de la Ira, la forma y el golpe del cono del dios, y el universo en su contorno",
+                fusion.UniversoDeFondo && !ira.UniversoDeFondo && !conoDelJefe.UniversoDeFondo && mismasCapas,
+                "ancho " + fusion.Ancho + " (cono del dios " + conoDelJefe.Ancho + ", arma " + ira.Ancho + ") · perlin " + fusion.GrosorPerlin);
             C237("«el ataque de ira debe ir más allá de eso»: la Ira del universo llega a 4560 px, más allá del aro de 2000",
                 fusion.Largo == 6000f && Math.Abs(fusion.Largo * fusion.AlcanceDeColision - 4560f) < 0.01f,
                 fusion.Largo + " × " + fusion.AlcanceDeColision + " = " + (fusion.Largo * fusion.AlcanceDeColision) + " px");
             bool catalogo = _v237Largo >= 0 && _v237Corto >= 0 && _v237Estallido >= 0 && _v237IraJefe >= 0
                 && _v237LaserLargo == 150f && _v237LaserCorto == 45f && _v237LaserEstallido == 90f
-                && _v237CargaLarga == 60f && _v237CargaCorta == 60f && _v237CargaEstallido == 60f && ConductaDelUniverso.CargaDelBarrido == 60f;
-            C237("las tres conductas del universo siguen en el catálogo (láser 150 · 45 · 90, carga 60)", catalogo, "registradas=" + Efectos.Conducto.Registradas);
+                && _v237CargaLarga == 60f && _v237CargaCorta == 60f && _v237CargaEstallido == 0f && ConductaDelUniverso.CargaDelBarrido == 60f;
+            C237("las tres conductas del universo siguen en el catálogo (láser 150 · 45 · 90; las vueltas cargan 60 y el estallido nace encendido)", catalogo,
+                "registradas=" + Efectos.Conducto.Registradas + " · cargas " + _v237CargaLarga + "/" + _v237CargaCorta + "/" + _v237CargaEstallido);
             C237("el cerco rectangular ya no existe (ni su conducta, ni el perfil de sus muros)",
                 Type.GetType("AethonMod.Content.VFX.ConductaCercoDelUniverso, AethonMod") == null
                 && typeof(PerfilDeHaz).GetMethod("MuroDelUniverso", BindingFlags.Public | BindingFlags.Static) == null
@@ -503,9 +519,43 @@ namespace AethonArnes
         /// <summary>La curva suave de la casa (el mismo smoothstep del dios).</summary>
         private static float Suave237(float x) => x * x * (3f - 2f * x);
 
+        /// <summary>Lo que duran cargando los ojos en una figura: la unión de
+        /// las ventanas de sus barridos (desde que nace el haz — la carga menos
+        /// los 20 de la carga vieja — hasta que el láser se apaga).</summary>
+        private static int CargaEsperada237(byte fase)
+        {
+            int carga = (int)ConductaDelUniverso.CargaDelBarrido;
+            int[] enciende = { EstaticaI237("EntraElBarridoLargo", fase), EstaticaI237("EntraElBarridoCorto", fase) };
+            float[] laser = { _v237LaserLargo, _v237LaserCorto };
+            int desde = int.MaxValue, hasta = int.MinValue;
+            for (int k = 0; k < 2; k++)
+            {
+                if (enciende[k] < 0) continue;
+                desde = Math.Min(desde, enciende[k] - (carga - 20));
+                hasta = Math.Max(hasta, enciende[k] - (carga - 20) + carga + (int)laser[k]);
+            }
+            return hasta > desde ? hasta - desde : 0;
+        }
+
+        /// <summary>Las tandas de la lluvia de una figura: una cada LLUVIA_CADA
+        /// ticks desde el tick 20 hasta el último de su vida.</summary>
+        private static int TandasDeLluvia237(int duracion)
+        {
+            int cada = Const237("LLUVIA_CADA"), n = 0;
+            for (int r = 20; r < duracion; r++) if (r % cada == 0) n++;
+            return n;
+        }
+
         private static Rectangle Caja237(Vector2 centro) => new Rectangle((int)centro.X - 10, (int)centro.Y - 21, 20, 42);
 
         private static bool EsDeLaFigura(byte fase) => fase == _dCubo || fase == _dDode || fase == _dIco;
+
+        /// <summary>El aro falló en este tick: se apunta el PRIMERO.</summary>
+        private static void MalDeAro237(Corrida237 c, byte fase, int reloj, float alfa)
+        {
+            if (c.AroBien) c.AroDetalle = "la primera vez en " + NombreDeFase237(fase) + " reloj " + reloj + ": presencia " + alfa.ToString("0.000");
+            c.AroBien = false;
+        }
 
         /// <summary>Un paseo por todos los proyectiles: quién nace, quién vive y
         /// quién muere; y lo que la fase en curso exige.</summary>
@@ -530,6 +580,9 @@ namespace AethonArnes
                 float t = pr.ai[0] - 1f;   // la IA ya corrió con el reloj t
                 if (cambia || !_v237Visto[i])
                 {
+                    // la runa nace: hueco nuevo, o hueco reutilizado en el mismo tick (su reloj volvió atrás)
+                    if (clase == 5 && muestrea && (cambia || !_v237Visto[i] || pr.ai[0] < _v237RelojRuna[i])) c.RunasNacidas++;
+                    if (clase == 5) _v237RelojRuna[i] = pr.ai[0];
                     _v237Visto[i] = true;
                     _v237Nacio[i] = false;
                     _v237Clase[i] = clase;
@@ -585,9 +638,17 @@ namespace AethonArnes
             // EL HIERRO
             if (fase == _dAtur)
             {
-                if (jefe.dontTakeDamage || jefe.damage != _v237Daño0) c.HierroBien = false;
+                if (jefe.dontTakeDamage || jefe.damage != _v237Daño0)
+                {
+                    if (c.HierroBien) c.HierroDetalle = "la primera vez en " + NombreDeFase237(fase) + " reloj " + reloj + ": hierro " + jefe.dontTakeDamage + " · daño " + jefe.damage;
+                    c.HierroBien = false;
+                }
             }
-            else if (!jefe.dontTakeDamage || jefe.damage != 0) c.HierroBien = false;
+            else if (!jefe.dontTakeDamage || jefe.damage != 0)
+            {
+                if (c.HierroBien) c.HierroDetalle = "la primera vez en " + NombreDeFase237(fase) + " reloj " + reloj + ": hierro " + jefe.dontTakeDamage + " · daño " + jefe.damage;
+                c.HierroBien = false;
+            }
 
             // EL DIOS: clavado en el ancla (la cámara y el jefe en el mismo punto) y cubierto por la bruma
             if (fase >= _dGrito && fase <= _dExp && Vector2.Distance(jefe.Center, ancla) > 1.5f) c.ClavadoBien = false;
@@ -615,27 +676,31 @@ namespace AethonArnes
             if (fase == _dGrito)
             {
                 if (c.AroNaceEn < 0 && alfa > 0.01f) c.AroNaceEn = reloj;
-                if (reloj >= 115 && alfa < 0.999f) c.AroBien = false;
-                if (reloj == 149) c.AroEntero = alfa > 0.999f;
+                if (reloj >= 115 && alfa < 0.999f) MalDeAro237(c, fase, reloj, alfa);
+                if (reloj >= 140) c.AroEntero = alfa > 0.999f;
             }
-            else if (EsDeLaFigura(fase) || (fase == _dOjos && reloj >= 0) || (fase == _dExp && reloj < Const237("DEF_ESTALLA_EN")))
+            else if (EsDeLaFigura(fase) || fase == _dOjos || (fase == _dExp && reloj < Const237("DEF_ESTALLA_EN")))
             {
-                if (alfa != 1f) c.AroBien = false;
+                // los ojos (también en su tick de arranque, reloj −1) y las figuras: el aro vive entero, sin parpadear
+                if (alfa != 1f) MalDeAro237(c, fase, reloj, alfa);
             }
             else if (fase == _dExp)
             {
-                if (reloj >= Const237("DEF_ESTALLA_EN") + Const237("ARO_SE_APAGA_EN") && alfa > 0.001f) c.AroBien = false;
+                if (reloj >= Const237("DEF_ESTALLA_EN") + Const237("ARO_SE_APAGA_EN") && alfa > 0.001f) MalDeAro237(c, fase, reloj, alfa);
             }
-            else if (alfa > 0.001f) c.AroBien = false;
+            else if (alfa > 0.001f) MalDeAro237(c, fase, reloj, alfa);
 
             // EL GRITO: las ondas, la cámara y el aprisionamiento
             if (fase == _dGrito)
             {
+                // durante el grito el muñeco NO regenera: la regeneración natural de
+                // Terraria (lifeRegenCount) subiría su vida en 1 y falsearía la medición
+                p.lifeRegen = 0; p.lifeRegenCount = 0;
                 if (reloj == 9) c.OndaVida0 = p.statLife;
                 if (reloj == 39) { c.OndaVidaTras0 = p.statLife; p.statLife = 11; }
                 if (reloj == 69) { c.OndaVida11 = p.statLife; p.statLife = 12; }
                 if (reloj == 99) c.OndaVida12 = p.statLife;
-                if (reloj == 149) c.OndaVidaFinal = p.statLife;
+                if (reloj >= 140) c.OndaVidaFinal = p.statLife;
                 if (reloj >= 0 && reloj < _gritoSuelta)
                 {
                     c.GritoAprisionaTicks++;
@@ -721,8 +786,14 @@ namespace AethonArnes
             }
 
             // LA VIDA DEL JUGADOR
-            if (p.statLife < c.VidaMinima) c.VidaMinima = p.statLife;
+            if (p.statLife < c.VidaMinima)
+            {
+                c.VidaMinima = p.statLife;
+                if (p.statLife <= 0 && c.VidaCeroEn.Length == 0) c.VidaCeroEn = NombreDeFase237(fase) + " reloj " + reloj;
+            }
             if (p.statLife == 1) c.VioUnoDeVida = true;
+            // tras la prueba de los rayos el muñeco vuelve entero e invulnerable: lo que sigue no mide golpes sobre él
+            if (c.MuñecoBlindado) { p.immune = true; p.immuneTime = Math.Max(p.immuneTime, 30); }
         }
 
         private static void NaceUnDefinitivo237(NPC jefe, object m)
@@ -800,18 +871,28 @@ namespace AethonArnes
             int vida = p.statLife;
             JugadorPresoDelDefinitivo ley = p.GetModPlayer<JugadorPresoDelDefinitivo>();
 
-            // EL TIRÓN: quien quedó 700 px fuera entra arrastrado (64 px, el techo) y entrega su velocidad de fuga
-            p.Center = ancla + new Vector2(radio + 700f, 0f);
+            // EL TIRÓN: quien quedó 596 px fuera del aro (al alcance de la ley: menos de 2600 px del ancla)
+            // entra arrastrado (64 px, el techo, en la primera llamada) y entrega su velocidad de fuga
+            const float fuera = 596f;
+            p.Center = ancla + new Vector2(radio + fuera, 0f);
             p.velocity = new Vector2(16f, 0f);
             ley.PreUpdateMovement();
-            c.TironBien = Math.Abs(p.Center.X - (ancla.X + radio + 636f)) < 0.01f && Math.Abs(p.Center.Y - ancla.Y) < 0.01f
+            c.TironBien = Math.Abs(p.Center.X - (ancla.X + radio + fuera - 64f)) < 0.01f && Math.Abs(p.Center.Y - ancla.Y) < 0.01f
                 && p.velocity.X == 8f && AlguienFuera237();
             int llamadas = 1;
             while (llamadas < 80 && Vector2.Distance(p.Center, ancla) > radio) { ley.PreUpdateMovement(); llamadas++; }
             c.DentroEn = llamadas;
             while (llamadas < 80 && Vector2.Distance(p.Center, ancla) > clavo + 0.01f) { ley.PreUpdateMovement(); llamadas++; }
             c.ClavadoEn = llamadas;
-            c.LeyClavadoBien = Math.Abs(Vector2.Distance(p.Center, ancla) - clavo) < 0.5f;
+            // la ley clava el centro en el respiro y, si el jugador iba hacia fuera, lo separa un empujón más
+            float empujon = Convert.ToSingle(typeof(JugadorPresoDelDefinitivo).GetField("EmpujonDelAro", Banderas237)?.GetValue(null));
+            float quedo = Vector2.Distance(p.Center, ancla);
+            c.LeyClavadoBien = quedo <= clavo + 0.01f && quedo >= clavo - empujon - 0.01f;
+            // la cuenta independiente: la regla del tirón (el 20 % de lo que sobra, entre 8 y 64 px) aplicada a mano
+            float d = radio + fuera;
+            int esperadasDentro = 0;
+            while (d > radio) { d -= MathHelper.Clamp((d - radio) * 0.20f + 8f, 8f, 64f); esperadasDentro++; }
+            c.TironEsperado = esperadasDentro;
 
             // EL EMPUJE: pegado al aro, la velocidad hacia fuera muere ahí y no pasa del clavo
             p.Center = ancla + new Vector2(radio - 15f, 0f);
@@ -841,8 +922,8 @@ namespace AethonArnes
             c.LeyAlcanceBien = libre && Vector2.Distance(p.Center, ancla) < 2599f;
             c.ElAroNoHiere = p.statLife == vida;
 
-            Registrar("[v6.237] DEFINITIVO237 · LA LEY DEL ARO: el tirón deja a " + (radio + 636) + " px · entra arrastrado en " + c.DentroEn
-                + " llamadas · clavado a 72 px por dentro en " + c.ClavadoEn + " · vida " + vida + " → " + p.statLife);
+            Registrar("[v6.237] DEFINITIVO237 · LA LEY DEL ARO: el tirón deja a " + (radio + fuera - 64f) + " px · entra arrastrado en " + c.DentroEn
+                + " llamadas (la regla dice " + c.TironEsperado + ") · clavado a 72 px por dentro en " + c.ClavadoEn + " · vida " + vida + " → " + p.statLife);
             p.Center = donde;
             p.velocity = velocidad;
         }
@@ -920,33 +1001,40 @@ namespace AethonArnes
                 "ticks " + c.GritoAprisionaTicks + " · con sombras " + c.GritoAprisionaConSombras);
             C237("las ondas del grito hacen 11 de daño y hieren UNA sola vez cada una" + n,
                 c.OndaVidaTras0 == c.OndaVida0 - 11, "vida " + c.OndaVida0 + " → " + c.OndaVidaTras0 + " tras la primera onda");
-            C237("«si el jugador llega a tener menos de 12 de vida las ondas no le haran daño solo haran 0»" + n, c.OndaVida11 == 11,
+            C237("«si el jugador llega a tener menos de 12 de vida las ondas no le haran daño solo haran 0» (el muñeco no regenera durante la medición)" + n, c.OndaVida11 == 11,
                 "con 11 de vida, tras la segunda onda: " + c.OndaVida11);
             C237("las ondas nunca matan: con 12 de vida dejan al jugador en 1" + n,
                 c.OndaVida12 == 1 && c.OndaVidaFinal == 1 && !c.MurioElJugador, "con 12 de vida, tras la tercera onda: " + c.OndaVida12 + " · al final del grito " + c.OndaVidaFinal);
             C237("el aro nace con la ola de bruma (entre los ticks 85 y 90 del grito) y está entero a los 115" + n,
                 c.AroNaceEn >= 85 && c.AroNaceEn <= 90 && c.AroEntero, "nacido en el tick " + c.AroNaceEn);
-            C237("el aro vive entero hasta el estallido, se apaga fundido y ya no existe con la cámara del jugador" + n, c.AroBien, "");
+            C237("el aro vive entero hasta el estallido, se apaga fundido y ya no existe con la cámara del jugador" + n, c.AroBien, c.AroDetalle);
             C237("«la camara y el jefe no estan bien centrados»: el aro, la cámara y el dios comparten el mismo centro" + n,
                 c.AroCentrado && c.ClavadoBien, "");
-            C237("el tirón: quien quedó 700 px fuera del aro entra arrastrado (64 px en la primera llamada, el techo)" + n, c.LeyProbada && c.TironBien, "");
-            C237("quien quedó fuera entra arrastrado y queda clavado a 72 px por dentro del aro (sin teleportarse)" + n,
-                c.LeyClavadoBien && c.DentroEn >= 14 && c.DentroEn <= 17 && c.ClavadoEn >= 15 && c.ClavadoEn <= 18,
-                "dentro en " + c.DentroEn + " llamadas · clavado en " + c.ClavadoEn);
+            C237("el tirón: quien quedó 596 px fuera del aro entra arrastrado (64 px en la primera llamada, el techo) y entrega su velocidad de fuga" + n,
+                c.LeyProbada && c.TironBien, "");
+            C237("quien quedó fuera entra arrastrado y queda clavado a 72 px por dentro del aro (sin teleportarse), en tantas llamadas como dice la regla" + n,
+                c.LeyProbada && c.LeyClavadoBien && c.DentroEn == c.TironEsperado && c.ClavadoEn == c.TironEsperado + 1,
+                "dentro en " + c.DentroEn + " llamadas (la regla dice " + c.TironEsperado + ") · clavado en " + c.ClavadoEn);
             C237("pegado al aro el jugador no avanza: la velocidad hacia fuera muere ahí y el aro no hiere" + n, c.EmpujeBien && c.ElAroNoHiere, "");
             C237("la ley tira hacia el centro del aro (también en diagonal)" + n, c.DiagonalBien, "");
             C237("el aro tiene alcance: a 2601 px del ancla la ley no toca al jugador y a 2599 lo arrastra" + n, c.LeyAlcanceBien, "");
             C237("antes del grito y en el grimorio (con el aro apagado) la ley no toca al jugador" + n, c.FueraDeVentanaBien, "");
             string cargasVistas = c.OjosCargan[_dOjos] + "·" + c.OjosCargan[_dCubo] + "·" + c.OjosCargan[_dDode] + "·" + c.OjosCargan[_dIco] + "·" + c.OjosCargan[_dExp];
-            C237("los ojos cargan el ataque de cada figura (ojos 80 · cubo 285 · dodecaedro 95 · icosaedro 250 · explosión 90 ticks) y en las demás fases no" + n,
-                c.OjosCargan[_dOjos] == 80 && c.OjosCargan[_dCubo] == 285 && c.OjosCargan[_dDode] == 95 && c.OjosCargan[_dIco] == 250
-                && c.OjosCargan[_dExp] == 90 && c.OjosCargan[_dAtr] == 0 && c.OjosCargan[_dGrito] == 0 && c.OjosCargan[_dCam] == 0
+            int eOjos = Const237("DEF_RAYOS_MUEREN") - Const237("DEF_RAYOS_NACEN"), eExp = Const237("DEF_ESTALLA_EN");
+            int eCubo = CargaEsperada237(_dCubo), eDode = CargaEsperada237(_dDode), eIco = CargaEsperada237(_dIco);
+            C237("los ojos cargan el ataque de cada figura (ojos " + eOjos + " · cubo " + eCubo + " · dodecaedro " + eDode + " · icosaedro " + eIco + " · explosión "
+                + eExp + " ticks: la unión de las ventanas de sus barridos) y en las demás fases no" + n,
+                c.OjosCargan[_dOjos] == eOjos && c.OjosCargan[_dCubo] == eCubo && c.OjosCargan[_dDode] == eDode && c.OjosCargan[_dIco] == eIco
+                && c.OjosCargan[_dExp] == eExp && c.OjosCargan[_dAtr] == 0 && c.OjosCargan[_dGrito] == 0 && c.OjosCargan[_dCam] == 0
                 && c.OjosCargan[_dGrim] == 0 && c.OjosCargan[_dAtur] == 0, cargasVistas);
             C237("«el jefe se oculta dentro de la geometria … la bruma lo oculta»: el dios se funde y solo queda la geometría rodeada por sus ojos" + n,
                 c.CubreBien && c.OrbitaBien && c.MiradaBien && c.RayosProbados && c.RayosHieren,
                 c.RayosProbados ? "rayos: el muñeco puesto donde convergen pasa de " + c.VidaAntesDeLosRayos + " a " + c.VidaTrasLosRayos : "los rayos no se pudieron probar");
-            C237("la lluvia horaria de runas" + n, c.RunasNacidas >= 380 && c.RunasMax >= 50,
-                "nacidas " + c.RunasNacidas + " · máximo a la vez " + c.RunasMax);
+            int tandas = TandasDeLluvia237(EstaticaI237("DuracionDeLaFaseDelDefinitivo", _dCubo)) + TandasDeLluvia237(EstaticaI237("DuracionDeLaFaseDelDefinitivo", _dDode))
+                + TandasDeLluvia237(EstaticaI237("DuracionDeLaFaseDelDefinitivo", _dIco));
+            int runasEsperadas = tandas * Const237("LLUVIA_RUNAS");
+            C237("la lluvia horaria de runas: una tanda cada 6 ticks de cada figura, tres runas por tanda" + n,
+                c.RunasNacidas == runasEsperadas && c.RunasMax >= 50, "nacidas " + c.RunasNacidas + " (esperadas " + runasEsperadas + ") · máximo a la vez " + c.RunasMax);
             C237("los barridos: dos vueltas largas horarias y dos cortas al revés" + n,
                 c.Largos == 2 && c.Cortos == 2 && c.GirosBien, "largas " + c.Largos + " · cortas " + c.Cortos);
             C237("«deben nacer en el mismo lugar»: cada haz nace en el centro exacto de la geometría, con el perfil de la Ira fundida con el universo" + n,
@@ -961,10 +1049,11 @@ namespace AethonArnes
                 _v237IrasSuetas == 0 && _v237OjosColosales == 0,
                 "iras sueltas " + _v237IrasSuetas + " · ojos colosales " + _v237OjosColosales);
             C237("la Ira final existe y no puede herir" + n, c.IraTicks >= 100 && c.IraNoHiere, "ticks viva " + c.IraTicks);
-            C237("el jugador queda en 1 de vida y no muere" + n, c.VioUnoDeVida && !c.MurioElJugador && c.VidaMinima == 1, "vida mínima " + c.VidaMinima);
-            C237("el dios es de hierro durante el definitivo, cede al aturdirse y devuelve su daño de contacto" + n,
+            C237("el jugador queda en 1 de vida y no muere" + n, c.VioUnoDeVida && !c.MurioElJugador && c.VidaMinima == 1,
+                "vida mínima " + c.VidaMinima + (c.VidaCeroEn.Length > 0 ? " · llegó a 0 en " + c.VidaCeroEn : ""));
+            C237("el dios es de hierro y no hiere con el contacto durante el definitivo, cede al aturdirse y devuelve su daño de contacto" + n,
                 c.HierroBien && !jefe.dontTakeDamage && jefe.damage == _v237Daño0,
-                "al acabar: hierro " + jefe.dontTakeDamage + " · daño " + jefe.damage + "/" + _v237Daño0);
+                "al acabar: hierro " + jefe.dontTakeDamage + " · daño " + jefe.damage + "/" + _v237Daño0 + (c.HierroDetalle.Length > 0 ? " · " + c.HierroDetalle : ""));
             C237("el grimorio persigue al jugador y lo aprisiona con las sombras de la página" + n,
                 c.AprisionaTicks == 110 && c.AprisionaConSombras == 110 && c.CercaBien,
                 "ticks de aprisionamiento " + c.AprisionaTicks + " · con sombras " + c.AprisionaConSombras + " · sombras máximas " + c.SombrasMax

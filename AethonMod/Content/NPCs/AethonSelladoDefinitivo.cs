@@ -294,11 +294,13 @@ namespace AethonMod.Content.NPCs
         /// fundido cuando el frente de bruma del grito pasa por su radio
         /// (del tick 85 al 115), vive entero desde los ojos hasta el
         /// icosaedro, y muere fundido en los 30 ticks que siguen al estallido
-        /// de la explosión. El reloj es el de CADA fase (el −1 es el tick en
-        /// que una fase acaba: ahí el aro de la fase que muere ya no existe).</summary>
+        /// de la explosión. El reloj es el de CADA fase: el −1 es el tick en
+        /// que ARRANCA la fase (acaba de morir la anterior), y ahí el aro
+        /// conserva la presencia con la que terminó esa fase — no parpadea
+        /// ni un solo tick entre el grito y el estallido.</summary>
         internal static float AlfaDelAroEn(byte fase, int reloj)
         {
-            if (reloj < 0) return 0f;
+            if (reloj < 0) return fase >= D_OJOS && fase <= D_EXPLOSION ? 1f : 0f;
             if (fase == D_GRITO)
                 return Suave01(MathHelper.Clamp((reloj - GRITO_ARO_NACE) / (float)(GRITO_ARO_ENTERO - GRITO_ARO_NACE), 0f, 1f));
             if (fase >= D_OJOS && fase <= D_ICOSAEDRO) return 1f;
@@ -508,6 +510,7 @@ namespace AethonMod.Content.NPCs
             _mDefDanio = NPC.damage;
             _mDefLluvia = umbral;   // el brazo de la lluvia empieza distinto en cada umbral
             NPC.dontTakeDamage = true;
+            NPC.damage = 0;         // el hierro y el daño de contacto se ponen en el MISMO tick
 
             // «Aethon Sellado se prepara colocándose en el centro»: el centro
             // es el dios, acercado hasta 420 px del jugador si este estaba
@@ -611,6 +614,10 @@ namespace AethonMod.Content.NPCs
             _mDefFase = fase;
             _mDefReloj = -1;
             NPC.netUpdate = true;
+            // el hierro y el daño de contacto cambian en el MISMO tick en que
+            // arranca la fase: el aturdido nace sangrando, sin un tick de hierro
+            NPC.dontTakeDamage = fase != D_ATURDIDO;
+            NPC.damage = fase == D_ATURDIDO ? _mDefDanio : 0;
         }
 
         /// <summary>v6.235 — LA ATRACCIÓN de las sombras de la página (la
