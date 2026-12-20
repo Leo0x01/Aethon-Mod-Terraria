@@ -1,10 +1,12 @@
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.NPCs;
 using AethonMod.Content.VFX;
+using Libreria = AethonMod.Content.Projectiles.Libreria;
 
 namespace AethonMod.Content.Players
 {
@@ -45,6 +47,23 @@ namespace AethonMod.Content.Players
     ///  4. EL ARO SABE SI ALGUIEN ANDA FUERA (<see cref="AlguienFueraDelAro"/>):
     ///     sus bordes dorados arden mientras alguien esté fuera.
     ///
+    /// v6.238 — EL TECHO DE DAÑO DEL ARO (la quinta ley, <see cref="ModifyHurt"/>).
+    /// La carta: «en toda esa tanda de ataques y mientras el jugador esté
+    /// encerrado en el aro del universo, todo el daño que recibe se reduce
+    /// a un 7 % de su vida total en ese momento, aunque cualquier ataque lo
+    /// matará si tiene menos de 10 puntos de vida, el daño del ataque de
+    /// ira con shader se debe mantener igual sin cambios». Tres reglas:
+    ///
+    ///  5. EL TECHO. Dentro del aro ningún golpe le quita más que el 7 % de
+    ///     su vida MÁXIMA de ese momento (redondeado abajo, nunca menos de
+    ///     1). Es un máximo, no un daño fijo: un golpe que ya quitaba menos
+    ///     sigue quitando lo mismo.
+    ///  6. EL SUELO. Con menos de 10 puntos de vida cualquier golpe que lo
+    ///     alcance dentro del aro le quita lo que le queda.
+    ///  7. LA IRA NO CAMBIA. La Ira con shader de universo (la vuelta larga,
+    ///     el barrido corto y los cuatro haces del estallido) hiere con su
+    ///     daño de siempre, sin techo.
+    ///
     /// Mover a un jugador es cosa de SU máquina (el precedente de la casa es
     /// JugadorDeTraccionDelRecuerdo): por eso vive aquí y no en el NPC, y
     /// corre en PreUpdateMovement, antes del movimiento del tick.
@@ -72,6 +91,33 @@ namespace AethonMod.Content.Players
         /// que lo tiene encima, y el enfriamiento de las chispas del roce.</summary>
         internal const float EmpujonDelAro = 2f;
         internal const int FrioDeLasChispas = 24;
+
+        /// <summary>v6.238 — LA PORCIÓN DEL TECHO: «todo el daño que recibe
+        /// se reduce a un 7 % de su vida total en ese momento». Ningún golpe
+        /// que alcance al jugador dentro del aro le quita más de esta fracción
+        /// de su vida MÁXIMA en el instante del golpe (con sus mejoras de vida
+        /// puestas: <c>statLifeMax2</c>).</summary>
+        internal const float PorcionDeVidaDelTecho = 0.07f;
+
+        /// <summary>v6.238 — EL UMBRAL DE LA MUERTE SEGURA: «aunque cualquier
+        /// ataque lo matará si tiene menos de 10 puntos de vida». Por debajo de
+        /// esta vida, cualquier golpe que lo alcance dentro del aro le quita
+        /// lo que le queda.</summary>
+        internal const int VidaBajoLaCualTodoMata = 10;
+
+        /// <summary>v6.238 — «el daño del ataque de ira con shader se debe
+        /// mantener igual sin cambios»: mientras valga true, la Ira con shader
+        /// de universo hiere con su daño de siempre, sin techo ni umbral de
+        /// muerte. (Si algún día el techo debiera alcanzarla también, basta
+        /// con ponerla en false: nada más cambia.)</summary>
+        internal const bool LaIraDelUniversoHiereComoSiempre = true;
+
+        /// <summary>EL TECHO de un golpe dentro del aro para este jugador: el
+        /// 7 % de su vida máxima, redondeado abajo y nunca por debajo de
+        /// 1. Es la MISMA cuenta en todas las máquinas (solo depende de la
+        /// vida máxima, que viaja sincronizada).</summary>
+        internal static int TechoDeDaño(Player jugador)
+            => Math.Max(1, (int)(jugador.statLifeMax2 * PorcionDeVidaDelTecho));
 
         /// <summary>El tick del juego hasta el que los bordes del aro deben
         /// arder: mientras alguien esté fuera.</summary>
@@ -128,6 +174,63 @@ namespace AethonMod.Content.Players
                     if (Player.velocity.Length() > 2.5f) Player.velocity = Player.velocity.SafeNormalize(Vector2.Zero) * 2.5f;
                 }
             }
+        }
+
+        /// <summary>¿El jugador vive DENTRO del aro? (la quinta ley): hay un
+        /// dios con el aro vivo y el jugador está dentro de su alcance.</summary>
+        internal bool EncerradoEnElAro()
+        {
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n == null || !n.active) continue;
+                if (AethonSellado.AroDelDefinitivo(n, out Vector2 ancla, out float _, out float _)
+                    && Vector2.DistanceSquared(ancla, Player.Center) <= AlcanceDelAro * AlcanceDelAro)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>¿El golpe nace de LA IRA CON SHADER DE UNIVERSO? El daño de
+        /// los proyectiles llega con el índice local del proyectil que hirió
+        /// (es quien llama a Hurt); se busca ese proyectil y se mira si es un
+        /// haz de la librería cuyo perfil lleva el universo de fondo.</summary>
+        internal static bool EsLaIraDelUniverso(PlayerDeathReason fuente)
+        {
+            int indice = fuente.SourceProjectileLocalIndex;
+            if (indice < 0 || indice >= Main.maxProjectiles) return false;
+            Projectile proyectil = Main.projectile[indice];
+            if (proyectil == null || !proyectil.active) return false;
+            if (proyectil.ModProjectile is not Libreria.HazDeLaLibreria haz) return false;
+            return haz.Conducta != null && haz.Conducta.Perfil != null
+                && haz.Conducta.Perfil.UniversoDeFondo;
+        }
+
+        /// <summary>v6.238 — LA QUINTA LEY: EL TECHO DE DAÑO DEL ARO. Corre
+        /// ANTES de que el daño se cuente (es el gancho que tModLoader ofrece
+        /// para cada golpe). Dentro del aro: el daño final no pasa del 7 % de
+        /// la vida máxima (<see cref="TechoDeDaño"/>), con menos de 10 de vida
+        /// el golpe mata, y la Ira con shader de universo no se toca.</summary>
+        public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+        {
+            if (LaIraDelUniversoHiereComoSiempre && EsLaIraDelUniverso(modifiers.DamageSource)) return;
+            if (Main.gameMenu || Player.dead || !Player.active) return;
+            if (!EncerradoEnElAro()) return;
+
+            int restante = Player.statLife;
+            if (restante > 0 && restante < VidaBajoLaCualTodoMata)
+            {
+                // EL SUELO: con menos de 10 de vida el golpe le quita lo que le
+                // queda (si ya quitaba más, se deja como está).
+                int letal = restante;
+                modifiers.ModifyHurtInfo += (ref Player.HurtInfo info) =>
+                {
+                    if (info.Damage > 0 && info.Damage < letal) info.Damage = letal;
+                };
+            }
+
+            // EL TECHO: el límite más estricto gana, venga de quien venga.
+            modifiers.SetMaxDamage(TechoDeDaño(Player));
         }
 
         /// <summary>LA LEY DEL ARO para este jugador: su centro no pasa del

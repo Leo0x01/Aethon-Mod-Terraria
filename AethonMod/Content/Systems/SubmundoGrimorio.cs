@@ -22,6 +22,7 @@ using Terraria.UI;
 using Terraria.WorldBuilding;
 using AethonMod.Content.VFX;
 using AethonMod.Content.Effects.Bruma;
+using CieloInterior = AethonMod.Content.Effects.CieloInteriorEterno;
 using static Terraria.ModLoader.ModContent;
 
 namespace AethonMod.Content.Systems
@@ -1559,9 +1560,6 @@ namespace AethonMod.Content.Systems
                 float w = Main.screenWidth;
                 float h = Main.screenHeight;
                 float t = Main.GlobalTimeWrappedHourly;
-                // EL LATIDO DEL CORAZÓN engorda la oscuridad (el cuerpo
-                // del dios respira: cada golpe, el velo se hincha).
-                float latido = PulsoCorazon;
 
                 // ============================================================
                 //  v6.115→v6.118 — LA REVELACIÓN DE LA LLEGADA: el interior
@@ -1627,38 +1625,58 @@ namespace AethonMod.Content.Systems
                     new Rectangle(0, 0, (int)w, (int)h),
                     new Color(22, 12, 38) * 0.30f);
 
-                // CAPA 1 — EL TECHO: la masa que cuelga del cielo del
-                // cuerpo (dos puffs enormes respirando con el latido)
-                EfectoDeBruma.Bocanilla(new Vector2(w * 0.30f + MathF.Sin(t * 0.12f) * w * 0.04f, -h * 0.14f),
-                    h * 0.60f, new Color(16, 9, 28), 6311, t,
-                    alpha: 0.36f + 0.12f * latido, quality: 0.8f);
-                EfectoDeBruma.Bocanilla(new Vector2(w * 0.74f + MathF.Cos(t * 0.10f) * w * 0.04f, -h * 0.18f),
-                    h * 0.54f, new Color(20, 11, 34), 6323, t + 21f,
-                    alpha: 0.32f + 0.10f * latido, quality: 0.8f);
-
-                // CAPA 2 — EL HORIZONTE: el velo ENGORDA hacia abajo (el
-                // piso de niebla del cuerpo del dios — dos racimos)
-                EfectoDeBruma.Cloud(new Vector2(w * 0.32f, h * 1.10f), h * 0.44f,
-                    new Color(26, 14, 44), 6331, t, 5,
-                    alpha: 0.30f + 0.08f * latido);
-                EfectoDeBruma.Cloud(new Vector2(w * 0.78f, h * 1.14f), h * 0.40f,
-                    new Color(30, 16, 52), 6343, t + 13f, 4,
-                    alpha: 0.26f + 0.08f * latido);
-
-                // CAPA 3 — LOS COSTADOS: la oscuridad CIÑE los bordes
-                // laterales (el mundo vive DENTRO del cuerpo)
-                EfectoDeBruma.Bocanilla(new Vector2(-w * 0.07f, h * 0.42f), w * 0.26f,
-                    new Color(18, 10, 30), 6351, t + 7f, alpha: 0.24f, quality: 0.6f);
-                EfectoDeBruma.Bocanilla(new Vector2(w * 1.07f, h * 0.52f), w * 0.28f,
-                    new Color(18, 10, 30), 6363, t + 17f, alpha: 0.24f, quality: 0.6f);
-
-                // EL ALIENTO VIOLETA entre las capas (la lectura de
-                // noche — la firma de LibreriaDeSombras destilada al velo)
-                EfectoDeBruma.Cloud(new Vector2(w * 0.5f, h * 0.55f), h * 0.30f,
-                    new Color(64, 42, 96), 6371, t * 0.8f, 3, alpha: 0.10f + 0.05f * latido);
+                // v6.238 — LA BRUMA DEL VELO LEE EL RELOJ DE LA BRUMA (se
+                // detiene mientras hay combate). Si la postal del velo está
+                // al día se pega (una sola copia por fotograma); si no, la
+                // bruma se dibuja en vivo, quieta.
+                Texture2D postalDelVelo = CieloInterior.PostalDelVelo;
+                if (postalDelVelo != null)
+                    Main.spriteBatch.Draw(postalDelVelo, new Rectangle(0, 0, (int)w, (int)h), Color.White);
+                else
+                    DibujarLaBrumaDelVelo(CieloInterior.RelojDeLaBruma, CieloInterior.LatidoDeLaBruma);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
             return true;
+        }
+
+        /// <summary>v6.238 — LA BRUMA DEL VELO (el techo, el horizonte, los
+        /// costados y el aliento violeta): separada del resto del velo para
+        /// que pueda dibujarla también la cocina de postales del cielo, con
+        /// el reloj y el latido que le entreguen (los congelados, en
+        /// combate). Dibuja en el lote ABIERTO del llamador.</summary>
+        internal static void DibujarLaBrumaDelVelo(float t, float latido)
+        {
+            float w = Main.screenWidth;
+            float h = Main.screenHeight;
+            // CAPA 1 — EL TECHO: la masa que cuelga del cielo del
+            // cuerpo (dos puffs enormes respirando con el latido)
+            EfectoDeBruma.Bocanilla(new Vector2(w * 0.30f + MathF.Sin(t * 0.12f) * w * 0.04f, -h * 0.14f),
+                h * 0.60f, new Color(16, 9, 28), 6311, t,
+                alpha: 0.36f + 0.12f * latido, quality: 0.8f);
+            EfectoDeBruma.Bocanilla(new Vector2(w * 0.74f + MathF.Cos(t * 0.10f) * w * 0.04f, -h * 0.18f),
+                h * 0.54f, new Color(20, 11, 34), 6323, t + 21f,
+                alpha: 0.32f + 0.10f * latido, quality: 0.8f);
+
+            // CAPA 2 — EL HORIZONTE: el velo ENGORDA hacia abajo (el
+            // piso de niebla del cuerpo del dios — dos racimos)
+            EfectoDeBruma.Cloud(new Vector2(w * 0.32f, h * 1.10f), h * 0.44f,
+                new Color(26, 14, 44), 6331, t, 5,
+                alpha: 0.30f + 0.08f * latido);
+            EfectoDeBruma.Cloud(new Vector2(w * 0.78f, h * 1.14f), h * 0.40f,
+                new Color(30, 16, 52), 6343, t + 13f, 4,
+                alpha: 0.26f + 0.08f * latido);
+
+            // CAPA 3 — LOS COSTADOS: la oscuridad CIÑE los bordes
+            // laterales (el mundo vive DENTRO del cuerpo)
+            EfectoDeBruma.Bocanilla(new Vector2(-w * 0.07f, h * 0.42f), w * 0.26f,
+                new Color(18, 10, 30), 6351, t + 7f, alpha: 0.24f, quality: 0.6f);
+            EfectoDeBruma.Bocanilla(new Vector2(w * 1.07f, h * 0.52f), w * 0.28f,
+                new Color(18, 10, 30), 6363, t + 17f, alpha: 0.24f, quality: 0.6f);
+
+            // EL ALIENTO VIOLETA entre las capas (la lectura de
+            // noche — la firma de LibreriaDeSombras destilada al velo)
+            EfectoDeBruma.Cloud(new Vector2(w * 0.5f, h * 0.55f), h * 0.30f,
+                new Color(64, 42, 96), 6371, t * 0.8f, 3, alpha: 0.10f + 0.05f * latido);
         }
 
         /// <summary>
@@ -1791,13 +1809,20 @@ namespace AethonMod.Content.Systems
             {
                 Player p = Main.LocalPlayer;
                 if (p == null || !p.active || p.dead) return;
-                float t = Main.GlobalTimeWrappedHourly;
-                float latido = PulsoCorazon;
+                // v6.238 — LAS BRUMAS DEL MUNDO LEEN EL RELOJ DE LA BRUMA (se
+                // detiene mientras hay combate): las columnas de las ventanas
+                // quedan clavadas en su sitio; las volutas y la bruma reactiva
+                // siguen acompañando al jugador, pero ya no ondulan.
+                float t = CieloInterior.RelojDeLaBruma;
+                float latido = CieloInterior.LatidoDeLaBruma;
                 Vector2 o = Main.screenPosition;
 
                 VFXCore.CerrarLoteSiAbierto();
+                float? vientoDeAntes = EfectoDeBruma.VientoCongelado;
                 try
                 {
+                    // v6.238 — el viento congelado mientras hay combate
+                    EfectoDeBruma.VientoCongelado = CieloInterior.BrumaCongelada ? CieloInterior.VientoDeLaBruma : vientoDeAntes;
                     EfectoDeBruma.BeginMass();
                     try
                     {
@@ -1863,7 +1888,11 @@ namespace AethonMod.Content.Systems
                 // lote vuelve CERRADO — DrawSuperSpecialProjectiles lo
                 // abre él mismo justo después de este hook. Si algo
                 // ajeno dejara un Begin vivo, la sonda lo caza aquí.
-                finally { VFXCore.CerrarLoteSiAbierto(); }
+                finally
+                {
+                    EfectoDeBruma.VientoCongelado = vientoDeAntes;
+                    VFXCore.CerrarLoteSiAbierto();
+                }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
         }

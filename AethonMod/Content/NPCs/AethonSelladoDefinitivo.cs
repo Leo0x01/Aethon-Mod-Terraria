@@ -19,7 +19,7 @@ namespace AethonMod.Content.NPCs
     //   lanzado tan seguido, además que también tenga las geometrías como
     //   ataque definitivo, en este caso tendría una animación».
     //
-    //  LA COREOGRAFÍA (diez fases, 1830 ticks = 30,5 s):
+    //  LA COREOGRAFÍA (diez fases, 2220 ticks = 37 s):
     //  10 · ATRACCIÓN   (150 t) — v6.235, la carta: «justo antes de iniciar
     //                            el ataque cinematográfico el jefe debe usar
     //                            sus sombras de la página para atraer al
@@ -41,14 +41,14 @@ namespace AethonMod.Content.NPCs
     //                            miran hacia abajo, lanzan sus rayos y crean
     //                            el cubo; la bruma se va y solo queda la
     //                            geometría rodeada por los ojos.
-    //   3 · CUBO        (370 t) — el cubo rota en el centro; el dios, oculto
+    //   3 · CUBO        (565 t) — el cubo rota en el centro; el dios, oculto
     //                            en la bruma, lanza runas en órbita horaria.
     //                            Los ojos cargan y el cubo barre 360° con la
     //                            Ira de universo (horaria) y luego 90° al revés.
-    //   4 · DODECAEDRO  (190 t) — el cubo implosiona y nace el dodecaedro
+    //   4 · DODECAEDRO  (235 t) — el cubo implosiona y nace el dodecaedro
     //                            entre brumas: brilla, hace SOLO el barrido
     //                            corto al revés y implosiona.
-    //   5 · ICOSAEDRO   (295 t) — nace el icosaedro entre brumas: brilla,
+    //   5 · ICOSAEDRO   (445 t) — nace el icosaedro entre brumas: brilla,
     //                            barre 360° en sentido horario e implosiona.
     //   6 · EXPLOSIÓN   (150 t) — el icosaedro implosiona; nacen cuatro
     //                            Iras de universo; estalla en bruma y el aro
@@ -60,6 +60,16 @@ namespace AethonMod.Content.NPCs
     //                            lanza una Ira que lo deja en 1 de vida.
     //   9 · ATURDIDO    (120 t) — los 2 segundos de la carta; luego la
     //                            coreografía normal sigue.
+    //
+    //  v6.238 — EL GIRO DE LA IRA, A LA MITAD. La carta: «el ataque de ira
+    //  hace un giro muy rápido, debe ser más lento, así le da tiempo al
+    //  jugador de esquivar». La vuelta larga pasa de 150 a 300 t (360° en
+    //  5 s) y el barrido corto de 45 a 90 t: las tres figuras viven más y
+    //  la coreografía mide 2220 t (37 s). Además, mientras el jugador vive
+    //  dentro del aro ningún golpe le quita más del 7 % de su vida máxima
+    //  — salvo la Ira con shader de universo, que hiere como siempre — y
+    //  cualquier ataque lo mata si le quedan menos de 10 puntos: la ley
+    //  vive en JugadorPresoDelDefinitivo.
     //
     //  v6.237 — EL LÍMITE ES UN ARO, NO UNA SALA. La carta: «los muros son
     //  bastante pequeños, mejor usar el mismo sistema que usa El Muro de
@@ -123,19 +133,25 @@ namespace AethonMod.Content.NPCs
         internal const int ATRACCION_ENREDA = 60;
 
         /// <summary>v6.237 — EL GRITO: lo mismo que duraban la preparación y
-        /// el cerco (90 + 60): la coreografía entera sigue midiendo 1830 t.</summary>
+        /// el cerco (90 + 60); con ello la coreografía seguía midiendo 1830 t
+        /// (hasta la v6.238, que estiró los barridos).</summary>
         internal const int DURACION_DEL_GRITO = 150;
         internal const int DURACION_OJOS = 150;
-        internal const int DURACION_DEL_CUBO = 370;        // nace, brilla, la vuelta larga horaria y la corta al revés, implosión
-        internal const int DURACION_DEL_DODECAEDRO = 190;  // nace, brilla, SOLO el barrido corto al revés, implosión
-        internal const int DURACION_DEL_ICOSAEDRO = 295;   // nace, brilla, la vuelta larga horaria, implosión violenta
-        internal const int DURACION_DE_LAS_FIGURAS = DURACION_DEL_CUBO + DURACION_DEL_DODECAEDRO + DURACION_DEL_ICOSAEDRO;   // 855
+        // v6.238 — con el giro de la Ira a la mitad (300 t la vuelta larga y
+        // 90 t la corta) cada figura suma lo que sus barridos crecieron:
+        //   cubo        70 + 300 + 30 + 90 + 30 + 45 = 565
+        //   dodecaedro  70 + 90 + 30 + 45           = 235
+        //   icosaedro   70 + 300 + 30 + 45          = 445
+        internal const int DURACION_DEL_CUBO = 565;        // nace, brilla, la vuelta larga horaria y la corta al revés, implosión
+        internal const int DURACION_DEL_DODECAEDRO = 235;  // nace, brilla, SOLO el barrido corto al revés, implosión
+        internal const int DURACION_DEL_ICOSAEDRO = 445;   // nace, brilla, la vuelta larga horaria, implosión violenta
+        internal const int DURACION_DE_LAS_FIGURAS = DURACION_DEL_CUBO + DURACION_DEL_DODECAEDRO + DURACION_DEL_ICOSAEDRO;   // 1245
         internal const int DURACION_EXPLOSION = 150;
         internal const int DURACION_CAMARA = 45;
         internal const int DURACION_GRIMORIO = 210;
         internal const int DURACION_ATURDIDO = 120;   // los 2 segundos de la carta
 
-        /// <summary>La suma de las diez fases (1830 ticks = 30,5 s).</summary>
+        /// <summary>La suma de las diez fases (2220 ticks = 37 s).</summary>
         internal const int DURACION_DEL_DEFINITIVO = DURACION_ATRACCION + DURACION_DEL_GRITO + DURACION_OJOS
             + DURACION_DE_LAS_FIGURAS + DURACION_EXPLOSION
             + DURACION_CAMARA + DURACION_GRIMORIO + DURACION_ATURDIDO;
@@ -198,9 +214,9 @@ namespace AethonMod.Content.NPCs
         internal const int FIG_BRILLA = 30;           // el cubo brilla en el centro
         internal const int FIG_BARRIDO_LARGO_EN = FIG_NACE + FIG_BRILLA;   // 70
         internal const int FIG_PAUSA = 30;
-        internal const int FIG_BARRIDO_CORTO = 45;
+        internal const int FIG_BARRIDO_CORTO = 90;        // v6.238 — el giro a la mitad (antes 45)
         internal const int FIG_IMPLOSIONA = 45;
-        internal const int BARRIDO_LARGO = 150;       // una vuelta entera en 2,5 s
+        internal const int BARRIDO_LARGO = 300;       // una vuelta entera en 5 s (v6.238: el giro a la mitad)
         internal const int DEF_ESTALLA_EN = 90;       // dentro de la fase EXPLOSIÓN
 
         /// <summary>Cuánto vive cada figura (el cubo, el dodecaedro y el icosaedro).</summary>
@@ -216,12 +232,12 @@ namespace AethonMod.Content.NPCs
         /// −1 si la figura no lo hace (el icosaedro implosiona tras su vuelta larga).</summary>
         internal static int EntraElBarridoCorto(byte fase)
             => fase == D_ICOSAEDRO ? -1 : fase == D_DODECAEDRO ? FIG_BARRIDO_LARGO_EN
-                : FIG_BARRIDO_LARGO_EN + BARRIDO_LARGO + FIG_PAUSA;   // 70 · 250
+                : FIG_BARRIDO_LARGO_EN + BARRIDO_LARGO + FIG_PAUSA;   // 70 · 400
 
         /// <summary>El tick de la fase en que la figura implosiona (las últimas
         /// FIG_IMPLOSIONA ticks de su vida).</summary>
         internal static int EntraLaImplosion(byte fase)
-            => DuracionDeLaFigura(fase) - FIG_IMPLOSIONA;   // 325 · 145 · 250
+            => DuracionDeLaFigura(fase) - FIG_IMPLOSIONA;   // 520 · 190 · 400
 
         internal static int DuracionDeLaFaseDelDefinitivo(byte fase) => fase switch
         {

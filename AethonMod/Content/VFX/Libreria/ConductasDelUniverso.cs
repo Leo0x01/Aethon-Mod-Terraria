@@ -29,12 +29,20 @@ namespace AethonMod.Content.VFX
     //  con el número: por eso lo que cambia de un disparo a otro — la
     //  duración del láser — vive en conductas DISTINTAS, no en campos).
     //
-    //   · ConductaBarridoDelUniverso    — la vuelta larga (360° horaria, 150 t)
-    //   · ConductaVueltaCortaDelUniverso — el barrido corto al revés (90°, 45 t)
+    //   · ConductaBarridoDelUniverso    — la vuelta larga (360° horaria, 300 t)
+    //   · ConductaVueltaCortaDelUniverso — el barrido corto al revés (90°, 90 t)
     //   · ConductaEstallidoDelUniverso  — los cuatro haces de la explosión
     //
     //  El contorno lo pinta Efectos.Conducto.CapaUniverso (el espacio y las
     //  estrellas de las caras de las figuras, con SU paralaje).
+    //
+    //  v6.238 — EL GIRO, A LA MITAD (la carta: «el ataque de ira hace un giro
+    //  muy rápido, debe ser más lento, así le da tiempo al jugador de
+    //  esquivar»): la vuelta larga tarda 300 t (360° en 5 s: 1,2° por tick)
+    //  y el barrido corto 90 t (90° en 1,5 s). El arco no cambia, solo el
+    //  reloj; por eso las figuras del definitivo viven más (el cubo 565 t,
+    //  el dodecaedro 235 y el icosaedro 445) y la coreografía entera mide
+    //  2220 t. El contorno, además, nace ahora pegado al filo del plasma.
     // ======================================================================
 
     /// <summary>LA BASE: el haz nace en el dios (el ancla, en ai[2]) y gira
@@ -143,7 +151,7 @@ namespace AethonMod.Content.VFX
         {
             Perfil = PerfilDeHaz.IraDelUniverso();
             Carga = CargaDelBarrido;   // v6.235 — la carga de la Ira antes de encender
-            Laser = 150f;
+            Laser = 300f;   // v6.238 — el giro a la mitad: 360° en 5 s
             SincroniaCada = 2;
         }
 
@@ -154,14 +162,15 @@ namespace AethonMod.Content.VFX
         }
     }
 
-    /// <summary>EL BARRIDO CORTO, AL REVÉS: 90° en 45 ticks.</summary>
+    /// <summary>EL BARRIDO CORTO, AL REVÉS: 90° en 90 ticks (v6.238: el giro
+    /// a la mitad).</summary>
     public class ConductaVueltaCortaDelUniverso : ConductaDelUniverso
     {
         public ConductaVueltaCortaDelUniverso()
         {
             Perfil = PerfilDeHaz.IraDelUniverso();
             Carga = CargaDelBarrido;   // v6.235 — la carga de la Ira antes de encender
-            Laser = 45f;
+            Laser = 90f;    // v6.238 — el giro a la mitad: 90° en 1,5 s
             SincroniaCada = 2;
         }
 

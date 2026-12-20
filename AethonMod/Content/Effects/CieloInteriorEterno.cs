@@ -224,6 +224,392 @@ namespace AethonMod.Content.Effects
             => MathF.Sin(camX * 0.0009f + k * 1.7f) * 26f;
 
         // ==================================================================
+        //  v6.238 — EL RELOJ DE LA BRUMA Y LAS POSTALES (la carta: «toda la
+        //  bruma de fondo en el mundo interior tiene que dejar de moverse, en
+        //  el momento de un combate toda la bruma del fondo del paisaje del
+        //  mundo interior debe congelarse, esto para mejorar el rendimiento»).
+        //
+        //  TRES PIEZAS:
+        //   1. EL RELOJ DE LA BRUMA (RelojDeLaBruma). La bruma del paisaje —
+        //      las bandas de paralaje, el abrazo del sol, las volutas, las
+        //      bocanillas de las puntas, el velo y las brumas del mundo — ya
+        //      no lee el reloj del mundo: lee EL SUYO, que anda junto al del
+        //      mundo mientras no hay combate y se DETIENE mientras lo hay
+        //      (HayCombate). Al terminar el combate retoma desde donde se
+        //      quedó: ni al congelarse ni al descongelarse da un salto.
+        //      Los tentáculos, los recuerdos del libro y las motas de tinta
+        //      no son bruma: siguen vivos.
+        //   2. LAS POSTALES. La bruma quieta se dibuja UNA sola vez en dos
+        //      render objetivos (las bandas de paralaje, que es la bruma más
+        //      cara de todo el mod, y el velo) y desde entonces el paisaje
+        //      solo pega la postal: una copia de pantalla por fotograma en
+        //      lugar de decenas de pantallas de humo tapándose unas a otras.
+        //      El resultado es el mismo, píxel a píxel: el humo de la casa es
+        //      alfa premultiplicado «encima de», y esa operación se puede
+        //      agrupar sin cambiar el resultado (la postal guarda el humo
+        //      compuesto sobre transparente y al pegarlo compone lo mismo
+        //      sobre el paisaje). Las postales se hornean FUERA del dibujo,
+        //      una vez por tick a lo sumo y solo si ningún destino ajeno
+        //      está tomado; si algo falla se sueltan, la bruma se dibuja en
+        //      vivo (quieta) y se vuelve a intentar cinco segundos después.
+        //   3. EL VIENTO. La deriva de la banda media lleva su propia cuenta
+        //      (FaseDeLaDeriva) y el viento que lee la bruma mientras está
+        //      congelada es el suyo (EfectoDeBruma.VientoCongelado).
+        // ==================================================================
+
+        /// <summary>¿Hay combate? Un tick sí y otro también: lo decide
+        /// <see cref="HayCombate"/> desde PostUpdateWorld. Mientras lo haya,
+        /// la bruma del paisaje no se mueve.</summary>
+        internal static bool BrumaCongelada { get; private set; }
+
+        /// <summary>EL RELOJ DE LA BRUMA (segundos de juego). Hasta la
+        /// primera pisada vale el del mundo.</summary>
+        internal static float RelojDeLaBruma => _relojNacio ? _reloj : Main.GlobalTimeWrappedHourly;
+
+        /// <summary>El viento del mundo en el instante en que se congeló la
+        /// bruma (el que ella lee mientras dura el combate).</summary>
+        internal static float VientoDeLaBruma { get; private set; }
+
+        /// <summary>EL LATIDO DEL VELO: en combate, el del instante en que
+        /// se congeló (la oscuridad del velo deja de engordar y de
+        /// adelgazar); fuera de combate, el del corazón.</summary>
+        internal static float LatidoDeLaBruma => BrumaCongelada ? _latidoCongelado : SubmundoGrimorio.PulsoCorazon;
+
+        /// <summary>LA DERIVA de la banda media (px): fuera de combate es la
+        /// de siempre (viento total × tiempo × un tercio, menos el ajuste que
+        /// evita el salto al descongelarse) y en combate queda clavada.</summary>
+        internal static float FaseDeLaDeriva { get; private set; }
+
+        /// <summary>La opacidad del cielo con la que deben hornearse las
+        /// postales (si el cielo se apaga, la postal ya no vale).</summary>
+        internal static float AlfaDelPaisaje { get; private set; }
+
+        /// <summary>Radio (px) alrededor del jugador dentro del cual un
+        /// enemigo vivo es un combate.</summary>
+        internal const float RadioDeCombate = 3000f;
+
+        /// <summary>Los vientos de las dos bandas de paralaje del paisaje
+        /// (los de siempre: la capa 0 a 11 px/s y la capa 1 a 19).</summary>
+        private static readonly float[] VientoDeLaBanda = { 11f, 19f };
+
+        private static float _reloj;
+        private static float _latidoCongelado;
+        private static float _saltoDeLaDeriva;
+        private static float _relojAnterior;
+        private static bool _relojNacio;
+        private static ulong _tickDelReloj = ulong.MaxValue;
+
+        /// <summary>EL CORAZÓN DE LA BRUMA, UNA VEZ POR TICK: mira si hay
+        /// combate y, si no lo hay, hace andar el reloj de la bruma junto al
+        /// del mundo (por el tiempo de juego transcurrido; el reloj del mundo
+        /// da la vuelta cada hora y aquí no importa). En combate no toca
+        /// nada: el reloj, el viento, la deriva y el latido se quedan donde
+        /// estaban.</summary>
+        internal static void PisarElReloj(bool combate, float tiempo, float viento, float latido, float alfaDelCielo)
+        {
+            ulong tick = Main.GameUpdateCount;
+            if (_relojNacio && tick == _tickDelReloj) return;   // dos llamadas en un tick: manda la primera
+            _tickDelReloj = tick;
+
+            // El tiempo de juego transcurrido desde la pisada anterior.
+            float delta = 0f;
+            if (_relojNacio)
+            {
+                delta = tiempo - _relojAnterior;
+                if (delta < -1800f) delta += 3600f;             // el reloj del mundo dio la vuelta
+                if (delta < 0f || delta > 60f) delta = 0f;      // un salto raro (una carga): no se recupera
+            }
+            _relojAnterior = tiempo;
+            AlfaDelPaisaje = alfaDelCielo;
+
+            if (!_relojNacio)
+            {
+                // EL NACIMIENTO: la bruma arranca con el reloj, el viento y la deriva de siempre.
+                _relojNacio = true;
+                _reloj = tiempo;
+                VientoDeLaBruma = viento;
+                _latidoCongelado = latido;
+                FaseDeLaDeriva = DerivaViva(tiempo, viento);
+                _saltoDeLaDeriva = 0f;
+            }
+            else if (combate)
+            {
+                if (!BrumaCongelada) _latidoCongelado = latido;   // EL COMBATE EMPIEZA: se congela este instante
+            }
+            else
+            {
+                if (BrumaCongelada)
+                {
+                    // EL COMBATE ACABA: la deriva de siempre se reajusta para
+                    // arrancar exactamente donde se quedó (ningún salto).
+                    _saltoDeLaDeriva = DerivaViva(tiempo, viento) - FaseDeLaDeriva;
+                }
+                _reloj += delta;
+                if (_reloj >= 3600f) _reloj -= 3600f;
+                VientoDeLaBruma = viento;
+                FaseDeLaDeriva = DerivaViva(tiempo, viento) - _saltoDeLaDeriva;
+            }
+            BrumaCongelada = combate;
+        }
+
+        /// <summary>La deriva de siempre de la banda media: viento total (el
+        /// suyo más el del mundo por cinco) × tiempo × el paralaje de su
+        /// capa (la banda media se mueve a un tercio).</summary>
+        private static float DerivaViva(float tiempo, float viento)
+            => (VientoDeLaBanda[1] + viento * 5f) * tiempo * (1f / 3f);
+
+        /// <summary>¿HAY COMBATE? Algún enemigo vivo (no amistoso, y de los
+        /// que cuentan) a menos de <see cref="RadioDeCombate"/> px de este
+        /// jugador. En el mundo interior los jefes y las fieras del festín
+        /// son los únicos enemigos que hay.</summary>
+        internal static bool HayCombate(Player jugador)
+        {
+            if (jugador == null || !jugador.active) return false;
+            Vector2 centro = jugador.Center;
+            float alcance2 = RadioDeCombate * RadioDeCombate;
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n == null || !n.active || n.life <= 0 || n.friendly || n.dontCountMe) continue;
+                if (Vector2.DistanceSquared(n.Center, centro) <= alcance2) return true;
+            }
+            return false;
+        }
+
+        /// <summary>El reloj vuelve a nacer (otro mundo, otra partida).</summary>
+        internal static void ReiniciarElReloj()
+        {
+            _relojNacio = false;
+            _reloj = 0f;
+            _saltoDeLaDeriva = 0f;
+            FaseDeLaDeriva = 0f;
+            BrumaCongelada = false;
+        }
+
+        // ── LAS POSTALES ────────────────────────────────────────────────
+
+        /// <summary>EL TAMAÑO DE LA POSTAL: en pantallas de hasta 1080p mide
+        /// lo mismo que la pantalla; en las más grandes se reduce (2K a
+        /// 0,79; 4K a 0,53) para que nunca pese más que una pantalla de
+        /// 1080p — es niebla: al ampliarse no se nota.</summary>
+        internal static float EscalaDeLaPostal(int ancho, int alto)
+        {
+            if (ancho <= 0 || alto <= 0) return 1f;
+            return Math.Min(1f, MathF.Sqrt(2300000f / (ancho * (float)alto)));
+        }
+
+        /// <summary>LA CLAVE de las postales: todo lo que la bruma quieta
+        /// dibuja. Si una sola pieza cambia (el tamaño de la ventana, el
+        /// latido, la opacidad del cielo…), la postal ya no vale y se
+        /// hornea otra.</summary>
+        internal readonly struct ClaveDeLaPostal : IEquatable<ClaveDeLaPostal>
+        {
+            public readonly int Ancho, Alto;
+            public readonly float Escala, Reloj, Viento, Deriva, Alfa, Latido;
+            public readonly bool Volteado;
+
+            internal ClaveDeLaPostal(int ancho, int alto, float escala, float reloj, float viento,
+                float deriva, float alfa, float latido, bool volteado)
+            {
+                Ancho = ancho;
+                Alto = alto;
+                Escala = escala;
+                Reloj = reloj;
+                Viento = viento;
+                Deriva = deriva;
+                Alfa = alfa;
+                Latido = latido;
+                Volteado = volteado;
+            }
+
+            public bool Equals(ClaveDeLaPostal otra)
+                => Ancho == otra.Ancho && Alto == otra.Alto && Escala == otra.Escala
+                    && Reloj == otra.Reloj && Viento == otra.Viento && Deriva == otra.Deriva
+                    && Alfa == otra.Alfa && Latido == otra.Latido && Volteado == otra.Volteado;
+
+            public override bool Equals(object objeto) => objeto is ClaveDeLaPostal otra && Equals(otra);
+
+            public override int GetHashCode() => Ancho * 397 ^ Alto;
+        }
+
+        /// <summary>La clave de este instante.</summary>
+        internal static ClaveDeLaPostal ClaveDeLaPostalDeAhora(int ancho, int alto)
+            => new ClaveDeLaPostal(ancho, alto, EscalaDeLaPostal(ancho, alto), RelojDeLaBruma,
+                VientoDeLaBruma, FaseDeLaDeriva, AlfaDelPaisaje, LatidoDeLaBruma,
+                Main.BackgroundViewMatrix.Effects.HasFlag(SpriteEffects.FlipVertically));
+
+        // Declarados como CAMPOS ESTÁTICOS de tipo GraphicsResource a
+        // propósito: el barrido de descarga de AethonMod los soltará solo
+        // cuando el mod se descargue (el patrón de la casa).
+        private static RenderTarget2D _postalDeLasBandas;
+        private static RenderTarget2D _postalDelVelo;
+        private static ClaveDeLaPostal _claveHorneada;
+        private static bool _postalesListas;
+        private static ulong _noHornearHasta;
+
+        private static bool LaPostalEstaAlDia
+            => BrumaCongelada && _postalesListas && _postalDeLasBandas != null && _postalDelVelo != null
+                && !_postalDeLasBandas.IsDisposed && !_postalDelVelo.IsDisposed
+                && ClaveDeLaPostalDeAhora(Main.screenWidth, Main.screenHeight).Equals(_claveHorneada);
+
+        /// <summary>La postal de las bandas de paralaje, si es la de ESTE
+        /// instante; si no, null (y el paisaje dibuja la bruma en vivo).</summary>
+        internal static Texture2D PostalDeLasBandas => LaPostalEstaAlDia ? _postalDeLasBandas : null;
+
+        /// <summary>La postal de la bruma del velo, si es la de ESTE
+        /// instante; si no, null (y el velo dibuja la bruma en vivo).</summary>
+        internal static Texture2D PostalDelVelo => LaPostalEstaAlDia ? _postalDelVelo : null;
+
+        /// <summary>LAS BANDAS DE PARALAJE del paisaje (las dos de siempre:
+        /// capa 0 y capa 1, entre lo lejano y lo medio). Las dibuja igual el
+        /// paisaje en vivo y la cocina de postales; leen el reloj de la bruma
+        /// y su deriva.</summary>
+        private static void PintarLasBandas(float w, float h, float a)
+        {
+            Rectangle area = new Rectangle(-260, -160, (int)w + 520, (int)h + 320);
+            float tb = RelojDeLaBruma;
+            EfectoDeBruma.MistBand(area, new Color(64, 42, 96), 5501, tb,
+                wind: VientoDeLaBanda[0], layer: 0, alpha: 0.13f * a, deriva: 0f);
+            EfectoDeBruma.MistBand(area, new Color(52, 32, 84), 5507, tb,
+                wind: VientoDeLaBanda[1], layer: 1, alpha: 0.11f * a, deriva: FaseDeLaDeriva);
+        }
+
+        /// <summary>LA MATRIZ DEL PAISAJE: la reconstrucción EXACTA del lote
+        /// del fondo (la misma cuenta de PintarElCuerpo).</summary>
+        private static Matrix MatrizDelPaisaje()
+        {
+            Matrix m = Main.BackgroundViewMatrix.TransformationMatrix;
+            m.Translation -= Main.BackgroundViewMatrix.ZoomMatrix.Translation *
+                new Vector3(1f,
+                    Main.BackgroundViewMatrix.Effects.HasFlag(SpriteEffects.FlipVertically) ? -1f : 1f,
+                    1f);
+            return m;
+        }
+
+        /// <summary>LA COCINA DE LAS POSTALES: dibuja las bandas y la bruma
+        /// del velo en sus render objetivos. Corre FUERA del dibujo (una vez
+        /// por tick, desde PostUpdateWorld), solo con la bruma congelada y
+        /// solo si el destino libre es el back buffer (si algún otro pase
+        /// tiene tomado un destino ajeno no se toca nada: la bruma se dibuja
+        /// en vivo). Devuelve true si las postales quedaron al día.</summary>
+        internal static bool HornearLasPostales()
+        {
+            if (Main.dedServ || Main.gameMenu || !SubmundoGrimorio.Activo || !BrumaCongelada) return false;
+            if (AlfaDelPaisaje <= 0.01f) return false;
+            if (Main.GameUpdateCount < _noHornearHasta) return false;   // un fallo reciente: cinco segundos en vivo
+            GraphicsDevice gd = Main.graphics?.GraphicsDevice;
+            if (gd == null || gd.IsDisposed) return false;
+            int ancho = Main.screenWidth, alto = Main.screenHeight;
+            if (ancho <= 0 || alto <= 0) return false;
+            ClaveDeLaPostal clave = ClaveDeLaPostalDeAhora(ancho, alto);
+            if (_postalesListas && clave.Equals(_claveHorneada)
+                && _postalDeLasBandas != null && _postalDelVelo != null
+                && !_postalDeLasBandas.IsDisposed && !_postalDelVelo.IsDisposed) return true;
+
+            // SOLO CON EL DESTINO LIBRE: si hay un destino ajeno tomado, o un
+            // lote abierto, no se hornea (la bruma de hoy se dibuja en vivo).
+            RenderTargetBinding[] previos = gd.GetRenderTargets();
+            if ((previos != null && previos.Length != 0) || VFXCore.LoteAbierto) return false;
+
+            float escala = clave.Escala;
+            int an = Math.Max(1, (int)(ancho * escala)), al = Math.Max(1, (int)(alto * escala));
+            try
+            {
+                _postalDeLasBandas = AsegurarPostal(gd, _postalDeLasBandas, an, al);
+                _postalDelVelo = AsegurarPostal(gd, _postalDelVelo, an, al);
+                EfectoDeBruma.VientoCongelado = VientoDeLaBruma;
+
+                // (1) LAS BANDAS, con la matriz del paisaje
+                gd.SetRenderTarget(_postalDeLasBandas);
+                gd.Clear(Color.Transparent);
+                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                    SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
+                    null, Matrix.CreateScale(escala) * MatrizDelPaisaje());
+                try { PintarLasBandas(ancho, alto, AlfaDelPaisaje); }
+                finally { VFXCore.CerrarLoteSiAbierto(); }
+
+                // (2) LA BRUMA DEL VELO, en píxeles de pantalla
+                gd.SetRenderTarget(_postalDelVelo);
+                gd.Clear(Color.Transparent);
+                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                    SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone,
+                    null, Matrix.CreateScale(escala));
+                try { SubmundoGrimorio.DibujarLaBrumaDelVelo(RelojDeLaBruma, LatidoDeLaBruma); }
+                finally { VFXCore.CerrarLoteSiAbierto(); }
+
+                _claveHorneada = clave;
+                _postalesListas = true;
+                return true;
+            }
+            catch (System.Exception exRegistro)
+            {
+                // Algo falló (un destino perdido, un tamaño imposible): se
+                // sueltan las postales y la bruma quieta se dibuja en vivo.
+                SoltarLasPostales();
+                _noHornearHasta = Main.GameUpdateCount + 300UL;
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("Bruma.Postales", exRegistro);
+                return false;
+            }
+            finally
+            {
+                EfectoDeBruma.VientoCongelado = null;
+                VolverAlBackBuffer(gd);
+            }
+        }
+
+        /// <summary>La postal del tamaño justo (la vieja se reutiliza si
+        /// sirve; si no, se suelta y nace otra).</summary>
+        private static RenderTarget2D AsegurarPostal(GraphicsDevice gd, RenderTarget2D vieja, int ancho, int alto)
+        {
+            if (vieja != null && !vieja.IsDisposed && vieja.Width == ancho && vieja.Height == alto) return vieja;
+            try { vieja?.Dispose(); } catch { }
+            return new RenderTarget2D(gd, ancho, alto, false, SurfaceFormat.Color,
+                DepthFormat.None, 0, RenderTargetUsage.DiscardContents);
+        }
+
+        /// <summary>EL REGRESO AL BACK BUFFER con LA VACUNA de la casa
+        /// (LibreriaDeResolucionMedia): FNA limpia el back buffer al
+        /// bindearlo si su uso es DiscardContents, así que se le presta
+        /// PreserveContents solo el instante del re-bind.</summary>
+        private static void VolverAlBackBuffer(GraphicsDevice gd)
+        {
+            try
+            {
+                RenderTargetUsage usoOriginal = gd.PresentationParameters.RenderTargetUsage;
+                try
+                {
+                    gd.PresentationParameters.RenderTargetUsage = RenderTargetUsage.PreserveContents;
+                    gd.SetRenderTarget(null);
+                }
+                finally
+                {
+                    gd.PresentationParameters.RenderTargetUsage = usoOriginal;
+                }
+            }
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("Bruma.Postales", exRegistro);
+            }
+        }
+
+        /// <summary>SUELTA las postales (se hornean de nuevo cuando hagan
+        /// falta). El Dispose va a la cola del hilo principal, como manda la
+        /// casa para los recursos de GPU.</summary>
+        internal static void SoltarLasPostales()
+        {
+            _postalesListas = false;
+            RenderTarget2D bandas = _postalDeLasBandas, velo = _postalDelVelo;
+            _postalDeLasBandas = null;
+            _postalDelVelo = null;
+            if (bandas == null && velo == null) return;
+            Main.QueueMainThreadAction(() =>
+            {
+                try { bandas?.Dispose(); } catch { }
+                try { velo?.Dispose(); } catch { }
+            });
+        }
+
+        // ==================================================================
         //  EL CICLO DE VIDA (GameEffect 2026: Activate/Deactivate)
         // ==================================================================
         public override void Activate(Vector2 position, params object[] args) => _activo = true;
@@ -327,6 +713,10 @@ namespace AethonMod.Content.Effects
             if (!AsegurarTexturas()) return;
 
             float t = Main.GlobalTimeWrappedHourly;
+            // v6.238 — EL RELOJ DE LA BRUMA: la bruma del paisaje lee el suyo
+            // (se detiene mientras hay combate); lo que no es bruma sigue
+            // leyendo el del mundo.
+            float tb = RelojDeLaBruma;
             float w = Main.screenWidth;
             float h = Main.screenHeight;
             // EL LATIDO DEL CORAZÓN (vive en SubmundoGrimorio): el cielo
@@ -341,22 +731,25 @@ namespace AethonMod.Content.Effects
             PoblacionDelTelon poblacion = LeerLaPoblacion();
 
             // LA MATRIZ DEL PAISAJE (la reconstrucción EXACTA del lote del
-            // fondo — la investigación de la casa, byte a byte)
-            Matrix m = Main.BackgroundViewMatrix.TransformationMatrix;
-            m.Translation -= Main.BackgroundViewMatrix.ZoomMatrix.Translation *
-                new Vector3(1f,
-                    Main.BackgroundViewMatrix.Effects.HasFlag(SpriteEffects.FlipVertically) ? -1f : 1f,
-                    1f);
+            // fondo — la investigación de la casa, byte a byte). La misma
+            // cuenta usa la cocina de postales (MatrizDelPaisaje).
+            Matrix m = MatrizDelPaisaje();
 
             // el paralaje propio de cada capa (la cámara separa las
             // profundidades: el lejano apenas se mueve, el cercano vive)
             float camX = Main.screenPosition.X - w * 0.5f;
             float camY = Main.screenPosition.Y - h * 0.5f;
 
+            // v6.238 — EL VIENTO DE LA BRUMA: congelado mientras hay combate
+            // (y solo para este paisaje: al salir se devuelve el del mundo).
+            float? vientoDeAntes = EfectoDeBruma.VientoCongelado;
+
             // === 0. CERRAR el lote del fondo de vanilla (llega ABIERTO) ===
             VFXCore.CerrarLoteSiAbierto();
             try
             {
+                EfectoDeBruma.VientoCongelado = CieloInteriorEterno.BrumaCongelada
+                    ? CieloInteriorEterno.VientoDeLaBruma : vientoDeAntes;
                 // ============================================================
                 //  v6.121 — (0) LA PÁGINA DEL CUERPO: LA BASE QUE LLENA LA
                 //      PANTALLA ENTERA (la letra: «el fondo es una pantalla
@@ -456,7 +849,7 @@ namespace AethonMod.Content.Effects
                         // UNA por tentáculo: se apaga, no tapa.
                         EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
                             52f + 20f * VFXCore.Hash01(sem, 5, 178),
-                            tintaLejos, sem * 3, t,
+                            tintaLejos, sem * 3, tb,
                             alpha: 0.34f * a, quality: 0.16f);
                     }
 
@@ -522,10 +915,22 @@ namespace AethonMod.Content.Effects
                     Main.Rasterizer, null, m);
                 try
                 {
-                    EfectoDeBruma.MistBand(new Rectangle(-260, -160, (int)w + 520, (int)h + 320),
-                        new Color(64, 42, 96), 5501, t, wind: 11f, layer: 0, alpha: 0.13f * a);
-                    EfectoDeBruma.MistBand(new Rectangle(-260, -160, (int)w + 520, (int)h + 320),
-                        new Color(52, 32, 84), 5507, t, wind: 19f, layer: 1, alpha: 0.11f * a);
+                    Texture2D postal = PostalDeLasBandas;
+                    if (postal != null)
+                    {
+                        // v6.238 — LA POSTAL DE LAS BANDAS: la bruma quieta ya
+                        // está dibujada; se pega en el sitio exacto de la
+                        // pantalla (una sola copia por fotograma).
+                        VFXCore.CerrarLoteSiAbierto();
+                        sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                            SamplerState.LinearClamp, DepthStencilState.None,
+                            RasterizerState.CullNone, null, Matrix.Identity);
+                        sb.Draw(postal, new Rectangle(0, 0, (int)w, (int)h), Color.White);
+                    }
+                    else
+                    {
+                        PintarLasBandas(w, h, a);
+                    }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
@@ -574,7 +979,7 @@ namespace AethonMod.Content.Effects
                         // letra): una sola, al ras de la punta.
                         EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
                             62f + 22f * VFXCore.Hash01(sem, 5, 278),
-                            new Color(38, 24, 66), sem * 3, t,
+                            new Color(38, 24, 66), sem * 3, tb,
                             alpha: 0.36f * a, quality: 0.16f);
                     }
                 }
@@ -596,19 +1001,19 @@ namespace AethonMod.Content.Effects
                 {
                     Vector2 sol = new Vector2(w * 0.5f, h * 0.16f);  // el cenit (time 27000)
                     float radio = 92f;
-                    EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, t,
+                    EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, tb,
                         alpha: 0.34f * a, quality: 0.7f);
                     EfectoDeBruma.Bocanilla(sol + new Vector2(radio * 0.32f, -radio * 0.2f),
-                        radio * 0.8f, new Color(20, 10, 34), 8231, t + 37f,
+                        radio * 0.8f, new Color(20, 10, 34), 8231, tb + 37f,
                         alpha: 0.30f * a, quality: 0.6f);
                     for (int i = 0; i < 5; i++)
                     {
-                        float ang = t * 0.09f + i * MathHelper.TwoPi / 5f;
-                        float r = radio * (1.12f + 0.30f * MathF.Sin(t * 0.4f + i * 2.1f));
+                        float ang = tb * 0.09f + i * MathHelper.TwoPi / 5f;
+                        float r = radio * (1.12f + 0.30f * MathF.Sin(tb * 0.4f + i * 2.1f));
                         Vector2 pos = sol + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.75f) * r;
                         EfectoDeBruma.Bocanilla(pos, radio * 0.55f, (i & 1) == 0
                             ? new Color(96, 62, 158) : new Color(20, 10, 34),
-                            9100 + i * 13, t + i * 2.3f, alpha: 0.24f * a, quality: 0.5f);
+                            9100 + i * 13, tb + i * 2.3f, alpha: 0.24f * a, quality: 0.5f);
                     }
                 }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
@@ -670,7 +1075,7 @@ namespace AethonMod.Content.Effects
                         // es apenas más ancha que su punta y YA.
                         EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
                             104f + 34f * VFXCore.Hash01(sem, 5, 378),
-                            new Color(58, 36, 96), sem * 3, t,
+                            new Color(58, 36, 96), sem * 3, tb,
                             alpha: 0.38f * a, quality: 0.18f);
                     }
                 }
@@ -718,17 +1123,18 @@ namespace AethonMod.Content.Effects
                         for (int p = 0; p < 5; p++)
                         {
                             camino[p] = new Vector2(
-                                bx + MathF.Sin(t * 0.21f + p * 1.9f + k * 3.1f) * (90f + 40f * p),
-                                h * (0.22f + 0.13f * p) + MathF.Cos(t * 0.16f + p * 1.3f + k) * 34f);
+                                bx + MathF.Sin(tb * 0.21f + p * 1.9f + k * 3.1f) * (90f + 40f * p),
+                                h * (0.22f + 0.13f * p) + MathF.Cos(tb * 0.16f + p * 1.3f + k) * 34f);
                         }
                         EfectoDeBruma.Tendril(camino, 46f, new Color(84, 54, 140), 9700 + k * 7,
-                            t, alpha: 0.20f * a);
+                            tb, alpha: 0.20f * a);
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
             }
             finally
             {
+                EfectoDeBruma.VientoCongelado = vientoDeAntes;
                 // === DEVOLVER EL LOTE DEL FONDO ABIERTO (el patrón del cielo
                 //     de jefe — el End de vanilla lo cierra con naturalidad) ===
                 if (!VFXCore.LoteAbierto)
@@ -891,6 +1297,11 @@ namespace AethonMod.Content.Effects
                 SkyManager.Instance["AethonMod:CieloInteriorEterno"] = _cielo;
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
+            // v6.238 — si el dispositivo gráfico se reinicia (cambio de
+            // resolución, pantalla completa), las postales de la bruma se
+            // hornean de nuevo: el reinicio las deja sin contenido.
+            try { Main.graphics.DeviceReset += AlReiniciarElGrafico; }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
             // LA BRUMA DEL ASTRO: el postfix de DrawSunAndMoon (la posición
             // EXACTA de vanilla — el mismo contrato de
             // AmbienteOleadaSistema.TintarAstros) abrazca el disco del
@@ -902,6 +1313,12 @@ namespace AethonMod.Content.Effects
         {
             CieloInteriorEterno.Descargado = true;
             Terraria.On_Main.DrawSunAndMoon -= BrumaDelSolInterior;
+            // v6.238 — las postales se sueltan (los campos siguen siendo
+            // estáticos de GPU: el barrido de descarga del mod acaba con
+            // ellas si aquí quedara algo vivo)
+            CieloInteriorEterno.SoltarLasPostales();
+            try { if (!Main.dedServ) Main.graphics.DeviceReset -= AlReiniciarElGrafico; }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
             try { RecuerdosDelLibro.Descargar(); }   // v6.195: las siluetas horneadas mueren con el mod
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RecuerdosDelLibro", exRegistro); }
             try { _cielo?.Reset(); }
@@ -913,6 +1330,13 @@ namespace AethonMod.Content.Effects
         {
             if (Main.dedServ) return;
             try { SkyManager.Instance.Deactivate("AethonMod:CieloInteriorEterno"); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
+            // v6.238 — el reloj de la bruma vuelve a nacer y las postales se sueltan
+            try
+            {
+                CieloInteriorEterno.ReiniciarElReloj();
+                CieloInteriorEterno.SoltarLasPostales();
+            }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
             try { _cielo?.Reset(); }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
@@ -926,6 +1350,13 @@ namespace AethonMod.Content.Effects
             if (Main.dedServ || CieloInteriorEterno.Descargado || Main.gameMenu) return;
             try
             {
+                // v6.238 — EL RELOJ DE LA BRUMA (una pisada por tick) y, si
+                // hay combate, la cocina de sus postales (fuera del dibujo).
+                CieloInteriorEterno.PisarElReloj(CieloInteriorEterno.HayCombate(Main.LocalPlayer),
+                    Main.GlobalTimeWrappedHourly, Main.windSpeedCurrent, SubmundoGrimorio.PulsoCorazon,
+                    _cielo != null ? _cielo.AlfaInterno : 0f);
+                CieloInteriorEterno.HornearLasPostales();
+
                 bool dentro = SubmundoGrimorio.Activo;
                 if (dentro && (_cielo == null || !_cielo.ActivoInterno))
                 {
@@ -942,6 +1373,14 @@ namespace AethonMod.Content.Effects
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
         }
 
+        /// <summary>v6.238 — el dispositivo gráfico se reinició: las postales
+        /// de la bruma ya no tienen contenido y se hornean de nuevo.</summary>
+        private static void AlReiniciarElGrafico(object remitente, EventArgs argumentos)
+        {
+            try { CieloInteriorEterno.SoltarLasPostales(); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
+        }
+
         /// <summary>
         /// LA BRUMA DEL SOL DEL ECLIPSE: en el interior, el disco negro
         /// (Sun3 prestado, clavado en el cenit) vive ABIERTO por un aro de
@@ -954,8 +1393,12 @@ namespace AethonMod.Content.Effects
         {
             orig(self, sceneArea, moonColor, sunColor, tempMushroomInfluence);
             if (!SubmundoGrimorio.Activo || Main.gameMenu || Main.netMode == NetmodeID.Server) return;
+            // v6.238 — el viento congelado mientras el abrazo pinta su bruma
+            float? vientoDeAntes = EfectoDeBruma.VientoCongelado;
             try
             {
+                EfectoDeBruma.VientoCongelado = CieloInteriorEterno.BrumaCongelada
+                    ? CieloInteriorEterno.VientoDeLaBruma : vientoDeAntes;
                 // LA POSICIÓN del sol (decompile 81905-81926, EXACTO — el
                 // interior clava time=27000: el cenit)
                 Texture2D sol = Terraria.GameContent.TextureAssets.Sun.Value;
@@ -966,7 +1409,9 @@ namespace AethonMod.Content.Effects
                 float escala = (float)(1.2 - parab * 0.4) * Main.ForcedMinimumZoom * 1.1f;
                 Vector2 pos = new Vector2(num3, num4 + Main.sunModY) + sceneArea.SceneLocalScreenPositionOffset;
 
-                float t = Main.GlobalTimeWrappedHourly;
+                // v6.238 — la bruma del abrazo lee EL RELOJ DE LA BRUMA (se
+                // detiene mientras hay combate) y el viento congelado.
+                float t = CieloInteriorEterno.RelojDeLaBruma;
                 float radio = sol.Width * 0.5f * escala;
 
                 // v6.147 — EL LOTE PROPIO (la cura del crash silencioso del
@@ -1007,6 +1452,7 @@ namespace AethonMod.Content.Effects
                 }
                 finally
                 {
+                    EfectoDeBruma.VientoCongelado = vientoDeAntes;
                     try { Main.spriteBatch.End(); } catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
                     // devolver el estado que vanilla traía (abierto→abierto,
                     // con los parámetros del pase de fondo de vanilla)
@@ -1016,7 +1462,11 @@ namespace AethonMod.Content.Effects
                             null, Main.Transform);
                 }
             }
-            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
+            catch (System.Exception exRegistro)
+            {
+                EfectoDeBruma.VientoCongelado = vientoDeAntes;
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro);
+            }
         }
     }
 }

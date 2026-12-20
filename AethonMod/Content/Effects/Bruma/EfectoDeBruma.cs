@@ -219,8 +219,18 @@ namespace AethonMod.Content.Effects.Bruma
                 (byte)(int)(color.B * fb), color.A);
         }
 
-        /// <summary>El VIENTO del mundo (px de empuje por unidad de viento).</summary>
-        private static float VientoMundo => Main.windSpeedCurrent;
+        /// <summary>v6.238 — EL VIENTO CONGELADO: mientras valga algo, el humo
+        /// que se dibuje en ese instante lee ESTE viento en lugar del del
+        /// mundo (la carta: «en el momento de un combate toda la bruma del
+        /// fondo del paisaje del mundo interior debe congelarse»). Lo pone y
+        /// lo quita el propio paisaje del mundo interior, solo mientras pinta
+        /// su bruma; el resto del humo del juego (los ataques, los jefes)
+        /// sigue leyendo el de siempre.</summary>
+        internal static float? VientoCongelado;
+
+        /// <summary>El VIENTO del mundo (px de empuje por unidad de viento):
+        /// el congelado mientras el paisaje lo tenga puesto.</summary>
+        private static float VientoMundo => VientoCongelado ?? Main.windSpeedCurrent;
 
         // ==================================================================
         //  PUFF — LA UNIDAD DE HUMO AMBIENTE (flipbook en ping-pong)
@@ -695,8 +705,13 @@ namespace AethonMod.Content.Effects.Bruma
         /// <param name="layer">0 lejos · 1 medio · 2 cerca (tinte/escala).</param>
         /// <param name="wind">Viento en px/s (deriva + paralaje).</param>
         /// <param name="worldLit">Tintar por la luz del mundo (bruma física).</param>
+        /// <param name="deriva">v6.238 — la deriva del viento ya contada
+        /// (px). Si es null se cuenta como siempre: viento total × tiempo ×
+        /// (1 − profundidad). El paisaje del mundo interior trae la SUYA
+        /// para poder congelarla durante el combate sin que la banda salte.</param>
         public static void MistBand(Rectangle area, Color color, int seed, float time,
-            float wind = 14f, int layer = 0, float alpha = 0.14f, bool worldLit = false)
+            float wind = 14f, int layer = 0, float alpha = 0.14f, bool worldLit = false,
+            float? deriva = null)
         {
             float[] alphas = { 0.07f, 0.11f, 0.16f };
             float a = alpha * (alphas[Math.Clamp(layer, 0, 2)] / 0.11f);
@@ -715,7 +730,7 @@ namespace AethonMod.Content.Effects.Bruma
 
                 // X: rejilla + viento con PARALAJE + 2 senos inconmensurables.
                 float x = area.X + (k + 0.5f) * area.Width / count
-                        + windTotal * time * (1f - depth)
+                        + (deriva ?? windTotal * time * (1f - depth))
                         + 48f * MathF.Sin(t * 0.31f + h * 6.28f)
                         + 20f * MathF.Sin(t * 0.71f + h * 12.56f);
                 // Envolver dentro del área (la niebla no se acaba: circula).

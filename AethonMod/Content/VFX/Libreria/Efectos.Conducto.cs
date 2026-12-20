@@ -235,6 +235,16 @@ namespace AethonMod.Content.VFX
         /// camino propio del haz, remuestreado por longitud.</summary>
             private static void Preparar(Trazo trazo)
             {
+                // v6.238 — EL FRAME COMPLETO CON EL TRAZO QUE SE PREPARA: el
+                // perfil, el tiempo, el reloj, el tamaño y el fin viajan con la
+                // polilínea (son los mismos valores que fija Dibujar). Así el
+                // contorno de universo se puede MEDIR tras PuntoEn o Toca, sin
+                // pasar por el dibujo.
+                _perfil = trazo.Perfil;
+                _tiempo = trazo.Tiempo;
+                _reloj = trazo.Reloj;
+                _tamaño = trazo.TamañoReal;
+                _fin = trazo.Carga + trazo.Laser;
                 _activo = Actividad(trazo.Perfil, trazo.Tiempo, trazo.Carga, trazo.Laser);
                 _fraccionReal = 1f;
                 if (trazo.Camino == null || trazo.Camino.Length < 2)
@@ -519,7 +529,7 @@ namespace AethonMod.Content.VFX
                         if (shader != null)
                         {
                             // EL CUERPO — el plasma que hierve (el shader, intacto).
-                            shader.Parameters["uTransformMatrix"].SetValue(Main.GameViewMatrix.NormalizedTransformationmatrix);
+                            shader.Parameters["uTransformMatrix"].SetValue(TransformacionAlPantalla);
                             shader.Parameters["uTexturaCarne"].SetValue(carne);
                             shader.Parameters["uTexturaSegunda"].SetValue(segunda);
                             shader.Parameters["uTexturaRampa"].SetValue(rampa);
@@ -810,16 +820,90 @@ namespace AethonMod.Content.VFX
             private static int _intentosDelUniverso;
 
             /// <summary>Una sección del contorno cada 6 puntos de la polilínea
-            /// (251 secciones: 2008 vértices y 3500 triángulos por pasada).</summary>
+            /// (251 secciones: 2510 vértices y 2000 triángulos por pasada).</summary>
             private const int SaltoDelUniverso = 6;
             private const int SeccionesDelUniverso = Puntos / SaltoDelUniverso + 1;
 
-            /// <summary>v6.237 — LAS OCHO ESTACIONES DEL CONTORNO, como fracción
-            /// del semiancho del conducto (de −1, el borde de un lado, a +1, el
-            /// del otro) y la fuerza de cada una: nada en el borde exterior ni
-            /// en el 58 % del eje, plena entre el 72 % y el 86 %.</summary>
-            private static readonly float[] EstacionesDelContorno = { -1f, -0.86f, -0.72f, -0.58f, 0.58f, 0.72f, 0.86f, 1f };
-            private static readonly float[] FuerzaDelContorno = { 0f, 0.75f, 1f, 0f, 0f, 1f, 0.75f, 0f };
+            // ────────────────────────────────────────────────────────────────
+            //  v6.238 — EL CONTORNO, REHECHO SOBRE EL CUERPO
+            //
+            //  La carta: «el shader de universo está demasiado abierto y no
+            //  está justamente en los bordes de la textura del ataque de ira
+            //  […]; por lo tanto debes remodelar el ataque de ira por completo
+            //  en esa sección para que el shader y el ataque de ira calcen
+            //  perfecto». Dos cuentas, ambas sobre el MISMO cuerpo:
+            //
+            //  · DÓNDE ESTÁ EL BORDE DE LA TEXTURA. El plasma NO llega al borde
+            //    de su tira: el shader de la casa lo comprime K = 1,8 veces
+            //    hacia el eje, y el cuerpo visible se apaga a 1/K — el 55,6 %
+            //    — del semiancho, lo mismo arriba que abajo. Hasta la v6.237
+            //    la banda vivía entre el 58 % y el 100 %: flotaba POR FUERA de
+            //    la textura, con un resquicio oscuro de por medio.
+            //  · CÓMO SE ABRE CADA VÉRTICE. Con la misma cuenta que abre la
+            //    tira del cuerpo — el punto de la polilínea, más su rotación
+            //    menos un cuarto de vuelta por el ancho real — y llegando a
+            //    pantalla por la MISMA matriz (<see cref="TransformacionAlPantalla"/>).
+            //    No hay dos dibujos que hacer casar: hay uno, medido dos veces.
+            // ────────────────────────────────────────────────────────────────
+
+            /// <summary>v6.238 — LA MATRIZ CON LA QUE EL PLASMA LLEGA A PANTALLA
+            /// (la matriz normalizada de la cámara: la tira entra en píxeles de
+            /// pantalla y sale en coordenadas de recorte). El contorno de
+            /// universo usa ESTA y solo esta: lo que se pinta con ella cae
+            /// sobre el cuerpo píxel a píxel.</summary>
+            internal static Matrix TransformacionAlPantalla => Main.GameViewMatrix.NormalizedTransformationmatrix;
+
+            /// <summary>LA CONSTANTE DEL PLASMA: cuántas veces comprime el
+            /// shader de la casa la textura hacia el eje. Es la misma K del
+            /// shader compilado (el arnés la releé del binario).</summary>
+            internal const float KDelPlasma = 1.8f;
+
+            /// <summary>EL FILO DEL CUERPO: la fracción del semiancho donde
+            /// la textura de la Ira se apaga — su borde visible. Allí, y solo
+            /// allí, el contorno pone su fuerza máxima.</summary>
+            internal const float FiloDelCuerpo = 1f / KDelPlasma;   // 0,5556
+
+            /// <summary>DÓNDE NACE Y DÓNDE MUERE CADA BANDA, en fracción del
+            /// semiancho: nace DENTRO del plasma (42 %: la textura aún está
+            /// llena) para que no quede resquicio entre la luz y el universo,
+            /// y muere sobre la falda exterior (75 %), donde el plasma ya no
+            /// es más que una reverberación.</summary>
+            internal const float NaceLaBanda = 0.42f, MuereLaBanda = 0.75f;
+
+            /// <summary>Las cinco estaciones de una banda, del eje hacia
+            /// fuera: nace · sube · FILO · baja · muere.</summary>
+            private static readonly float[] EstacionesDeLaBanda =
+            {
+                NaceLaBanda,
+                (NaceLaBanda + FiloDelCuerpo) * 0.5f,
+                FiloDelCuerpo,
+                (FiloDelCuerpo + MuereLaBanda) * 0.5f,
+                MuereLaBanda,
+            };
+
+            /// <summary>La fuerza de cada estación: nada en los dos extremos,
+            /// plena en el filo del plasma.</summary>
+            private static readonly float[] FuerzaDeLaBanda = { 0f, 0.75f, 1f, 0.75f, 0f };
+
+            /// <summary>Cinco estaciones por banda: las dos bandas del contorno
+            /// (la de cada lado del cuerpo) suman diez por sección.</summary>
+            internal const int EstacionesPorBanda = 5;
+            internal const int EstacionesDelContorno = EstacionesPorBanda * 2;
+
+            /// <summary>La fracción del semiancho en que vive la estación
+            /// <paramref name="estacion"/> (de la 0 a la 9): de la 0 a la 4
+            /// la banda de un lado (signo negativo), de la 5 a la 9 la del otro.</summary>
+            internal static float EstacionDelContorno(int estacion)
+            {
+                int j = estacion % EstacionesPorBanda;
+                float fraccion = EstacionesDeLaBanda[j];
+                return estacion < EstacionesPorBanda ? -fraccion : fraccion;
+            }
+
+            /// <summary>La fuerza (0 a 1) de la estación: plena en el filo del
+            /// plasma, nula donde nace y donde muere la banda.</summary>
+            internal static float FuerzaDelContorno(int estacion)
+                => FuerzaDeLaBanda[estacion % EstacionesPorBanda];
 
             /// <summary>LA NOCHE del contorno: a cuánto baja lo que tiene
             /// debajo en su eje (mezcla multiplicativa — violeta oscuro; el
@@ -876,15 +960,15 @@ namespace AethonMod.Content.VFX
                 _intentosDelUniverso = 0;
             }
 
-            /// <summary>v6.237 — EL CONTORNO DE UNIVERSO (la carta: «el shader
-            /// de universo debe estar aplicado sobre el ataque de ira no que
-            /// sean dos ataques, o sea tomas el ataque de ira y fusiones el
-            /// shader para que solo ocupe el contorno del ataque de ira»):
-            /// dos bandas pegadas a los bordes del conducto, al ancho REAL de
-            /// su cuerpo en cada punto (AnchoDe: la misma medida que dibuja
-            /// las capas de luz y que mide la colisión), dibujadas ENCIMA de
-            /// la pila de la Ira. Hasta la v6.236 la ventana cubría el cuerpo
-            /// entero por debajo.</summary>
+            /// <summary>v6.238 — EL CONTORNO DE UNIVERSO, SOBRE LOS BORDES DE LA
+            /// IRA (la carta: «remodelar el ataque de ira para que el shader y
+            /// el ataque de ira calcen perfecto»): dos bandas — una a cada lado
+            /// del cuerpo — abiertas con el mismo vector que abre la tira del
+            /// plasma, cada una con su fuerza máxima en EL FILO de la textura
+            /// (<see cref="FiloDelCuerpo"/>), naciendo dentro de ella y muriendo
+            /// sobre su falda. Se dibujan ENCIMA de la pila de la Ira. Hasta la
+            /// v6.237 flotaban entre el 58 % y el 100 % del semiancho: fuera del
+            /// cuerpo.</summary>
             private static void CapaUniverso(GraphicsDevice gd, Trazo trazo)
             {
                 if (!CargarElUniverso() || _puntos == null) return;
@@ -892,25 +976,29 @@ namespace AethonMod.Content.VFX
                 {
                     if (_verticesDelUniverso == null)
                     {
-                        int estaciones = EstacionesDelContorno.Length;
-                        int franjas = estaciones - 1;
-                        _verticesDelUniverso = new VertexPositionColorTexture[SeccionesDelUniverso * estaciones];
-                        _posicionesDelUniverso = new Vector2[SeccionesDelUniverso * estaciones];
-                        _alfasDelUniverso = new byte[SeccionesDelUniverso * estaciones];
+                        // CUATRO franjas por banda y NINGUNA entre las dos: el
+                        // cuerpo del haz no se vuelve a pintar por dentro
+                        const int franjas = (EstacionesPorBanda - 1) * 2;
+                        int vertices = SeccionesDelUniverso * EstacionesDelContorno;
+                        _verticesDelUniverso = new VertexPositionColorTexture[vertices];
+                        _posicionesDelUniverso = new Vector2[vertices];
+                        _alfasDelUniverso = new byte[vertices];
                         _indicesDelUniverso = new short[(SeccionesDelUniverso - 1) * franjas * 6];
+                        int o = 0;
                         for (int s = 0; s < SeccionesDelUniverso - 1; s++)
                         {
-                            int v = s * estaciones, w = v + estaciones;
+                            int v = s * EstacionesDelContorno, w = v + EstacionesDelContorno;
                             for (int k = 0; k < franjas; k++)
                             {
-                                // dos triángulos por franja: v·(v+1)·w y (v+1)·(w+1)·w
-                                int o = (s * franjas + k) * 6;
-                                _indicesDelUniverso[o] = (short)(v + k);
-                                _indicesDelUniverso[o + 1] = (short)(v + k + 1);
-                                _indicesDelUniverso[o + 2] = (short)(w + k);
-                                _indicesDelUniverso[o + 3] = (short)(v + k + 1);
-                                _indicesDelUniverso[o + 4] = (short)(w + k + 1);
-                                _indicesDelUniverso[o + 5] = (short)(w + k);
+                                // la franja k une dos estaciones seguidas de una misma
+                                // banda (la segunda banda empieza en la estación 5)
+                                int a = k < EstacionesPorBanda - 1 ? k : k + 1;
+                                _indicesDelUniverso[o++] = (short)(v + a);
+                                _indicesDelUniverso[o++] = (short)(v + a + 1);
+                                _indicesDelUniverso[o++] = (short)(w + a);
+                                _indicesDelUniverso[o++] = (short)(v + a + 1);
+                                _indicesDelUniverso[o++] = (short)(w + a + 1);
+                                _indicesDelUniverso[o++] = (short)(w + a);
                             }
                         }
                     }
@@ -921,30 +1009,17 @@ namespace AethonMod.Content.VFX
                             VertexColorEnabled = true,
                             TextureEnabled = true,
                         };
-                    _efectoDelUniverso.World = Main.GameViewMatrix.TransformationMatrix;
+                    // LA MISMA TRANSFORMACIÓN DEL CUERPO: la matriz que recibe el
+                    // shader del plasma, y ninguna otra (hasta la v6.237 el contorno
+                    // viajaba por la matriz de los sprites y una proyección propia)
+                    _efectoDelUniverso.World = TransformacionAlPantalla;
                     _efectoDelUniverso.View = Matrix.Identity;
-                    _efectoDelUniverso.Projection = Matrix.CreateOrthographicOffCenter(
-                        0f, Main.screenWidth, Main.screenHeight, 0f, 0f, -1f);
+                    _efectoDelUniverso.Projection = Matrix.Identity;
 
-                    // LA GEOMETRÍA DEL FRAME: cada sección, las dos bandas del
-                    // contorno al ancho REAL del conducto (AnchoDe)
-                    int total = EstacionesDelContorno.Length;
+                    // LA GEOMETRÍA DEL FRAME: las dos bandas de cada sección
                     for (int s = 0; s < SeccionesDelUniverso; s++)
-                    {
-                        int idx = Math.Min(s * SaltoDelUniverso, Puntos - 1);
-                        float u = idx / (float)(Puntos - 1);
-                        float ancho = AnchoDe(_perfil, u, _tiempo, _tamaño, _fin);
-                        float actividad = MathHelper.Clamp(_activo * ColaSuave(u), 0f, 1f);
-                        Vector2 eje = _rotas[idx].ToRotationVector2();
-                        Vector2 perp = new Vector2(-eje.Y, eje.X) * ancho;
-                        Vector2 p = _puntos[idx] - Main.screenPosition;
-                        int v = s * total;
-                        for (int k = 0; k < total; k++)
-                        {
-                            _posicionesDelUniverso[v + k] = p + perp * EstacionesDelContorno[k];
-                            _alfasDelUniverso[v + k] = (byte)(255f * actividad * FuerzaDelContorno[k]);
-                        }
-                    }
+                        PosicionesDeLaSeccion(s, _posicionesDelUniverso, _alfasDelUniverso,
+                            s * EstacionesDelContorno);
 
                     gd.DepthStencilState = DepthStencilState.None;
                     gd.RasterizerState = RasterizerState.CullNone;
@@ -972,6 +1047,43 @@ namespace AethonMod.Content.VFX
                     gd.SamplerStates[0] = SamplerState.LinearClamp;
                     gd.BlendState = BlendState.Additive;
                 }
+            }
+
+            /// <summary>LOS VÉRTICES DE UNA SECCIÓN DEL CONTORNO: el punto de la
+            /// polilínea menos la cámara, más EL MISMO VECTOR QUE ABRE LA TIRA
+            /// DEL CUERPO (la rotación del tramo menos un cuarto de vuelta, por
+            /// el ancho real del conducto en ese punto) multiplicado por la
+            /// fracción de cada estación. La fuerza de cada vértice es la de su
+            /// estación por la actividad del haz en ese punto.</summary>
+            private static void PosicionesDeLaSeccion(int seccion, Vector2[] posiciones, byte[] alfas, int primera)
+            {
+                int idx = Math.Min(seccion * SaltoDelUniverso, Puntos - 1);
+                float u = idx / (float)(Puntos - 1);
+                float ancho = AnchoDe(_perfil, u, _tiempo, _tamaño, _fin);
+                float actividad = MathHelper.Clamp(_activo * ColaSuave(u), 0f, 1f);
+                Vector2 filo = MathHelper.WrapAngle(_rotas[idx] - MathHelper.PiOver2).ToRotationVector2() * ancho;
+                Vector2 p = _puntos[idx] - Main.screenPosition;
+                for (int k = 0; k < EstacionesDelContorno; k++)
+                {
+                    posiciones[primera + k] = p + filo * EstacionDelContorno(k);
+                    alfas[primera + k] = (byte)(255f * actividad * FuerzaDelContorno(k));
+                }
+            }
+
+            /// <summary>v6.238 — LA MEDIDA DEL CONTORNO (para el arnés): las
+            /// posiciones de pantalla de sus vértices y su fuerza (0 a 255)
+            /// tal y como los pintará <see cref="CapaUniverso"/> con el frame
+            /// ya preparado (tras <see cref="PuntoEn"/> o <see cref="Toca"/>).
+            /// Devuelve cuántos vértices llenó; 0 si no hay frame que medir.
+            /// No toca la tarjeta: solo la cuenta.</summary>
+            internal static int MedirElContorno(Vector2[] posiciones, byte[] alfas)
+            {
+                if (_puntos == null || _perfil == null || posiciones == null || alfas == null) return 0;
+                int secciones = Math.Min(posiciones.Length, alfas.Length) / EstacionesDelContorno;
+                secciones = Math.Min(secciones, SeccionesDelUniverso);
+                for (int s = 0; s < secciones; s++)
+                    PosicionesDeLaSeccion(s, posiciones, alfas, s * EstacionesDelContorno);
+                return secciones * EstacionesDelContorno;
             }
 
             /// <summary>Una pasada del contorno: la misma geometría, la textura
