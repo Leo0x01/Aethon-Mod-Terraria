@@ -396,8 +396,8 @@ namespace AethonArnes
                 + "elegido y abierto: " + (alCursor ? "al cursor" : "NO") + " · en Original: " + (noAlCursor ? "como nace" : "AL CURSOR")
                 + " · cerrada: " + (cerradaAlCursor ? "como nace" : "AL CURSOR"));
 
-            string esperadoEs = "Una estrella encerrada con el poder de una entidad desconocida.\nColócalo en el Arsenal del Grimorio desde el altar";
-            string esperadoEn = "A star enclosed with the power of an unknown entity.\nPlace it in the Grimoire's Arsenal from the altar";
+            string esperadoEs = "Una estrella encerrada con el poder de una entidad desconocida.\nConságralo en el altar y vínculalo al Arsenal del Grimorio";
+            string esperadoEn = "A star enclosed with the power of an unknown entity.\nConsecrate it at the altar and bind it to the Grimoire's Arsenal";
             string[] nombresItem = { "CuboSolar", "DodecaedroSolar", "IcosaedroSolar" };
             int exactos = 0;
             string detalleTexto = "";
@@ -418,7 +418,7 @@ namespace AethonArnes
                 if (consejosEs[i] == esperadoEs && consejosEn[i] == esperadoEn) exactos++;
                 else detalleTexto += nombresItem[i] + " es «" + consejosEs[i].Replace("\n", " / ") + "»; ";
             }
-            C233("la INFO de las tres figuras es EXACTAMENTE el texto de la carta y nada más — «Una estrella encerrada con el poder de una entidad desconocida.» y «Colócalo en el Arsenal del Grimorio desde el altar» — en los dos idiomas",
+            C233("la INFO de las tres figuras es exacta en los dos idiomas — «Una estrella encerrada con el poder de una entidad desconocida.» y, desde la v6.237 (solo entran consagradas), «Conságralo en el altar y vínculalo al Arsenal del Grimorio»",
                 exactos == 3, exactos + "/3 " + detalleTexto);
             C233("en el altar la página se llama EL ARSENAL DEL GRIMORIO (y su apartado del libro, EL ATAQUE DEL GRIMORIO), en los dos idiomas, y queda el nombre viejo del mueble",
                 tituloEs == "EL ARSENAL DEL GRIMORIO" && tituloEn == "THE GRIMOIRE'S ARSENAL"

@@ -1,0 +1,67 @@
+ARNÉS DE AETHON SELLADO — modo recuerdo222 · 38 líneas
+ticks=1753 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo recuerdo222; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.52s] BANCO TERRENO: fila 301 · pista determinista (76 toques) · suelo en las columnas +1..+18: ++++++++++++++++++ · rampa quitada en +12r +13r +14r +15r
+[t=0.52s] v6.222 · RECUERDO222 · el jefe nació en la casilla 2 · vida 2400000 · daño 120
+[t=0.52s] [v6.222] RECUERDO222 · BIEN — las seis clases de haz viejas del Recuerdo ya no existen (la purga de la v6.222; HacesVida se queda) · retiradas las 6
+[t=0.52s] [v6.222] RECUERDO222 · BIEN — HacesVida sigue en el mod (el Tajo del Vacío la usa)
+[t=0.52s] [v6.222] RECUERDO222 · BIEN — las cinco conductas del Recuerdo están registradas AL FINAL del catálogo (detrás de las dos Iras que quedan desde la v6.232: el orden de arriba no se toca) · ConductaIraConcentradaDelRecuerdo=2 ConductaIraDelSueno=3 ConductaIraDeLaRueda=4 ConductaIraDeLaRejilla=5 ConductaIraDelFaro=6
+[t=0.52s] [v6.222] RECUERDO222 · BIEN — el estado del veredicto está cableado en el conmutador de la IA (antes era código muerto: salía sorteado y nadie lo ejecutaba) · la IA lo llama
+[t=0.53s] v6.222 · RECUERDO222 · forzando el estado 18 (los Seis Renglones) con su reloj a cero
+[t=3.87s] [v6.222] RECUERDO222 · BIEN — los Seis Renglones dispara la Ira de un Ser Exterior por la librería única (6 haz/es de HazHostilDeEfectosProyectil) · nacieron 6 (esperados 6) · la moneda del séptimo es del jefe, no del banco
+[t=3.87s] [v6.222] RECUERDO222 · BIEN — cada haz de los Seis Renglones lleva SU conducta y el perfil de la Ira («Ira de un Ser Exterior») · conductas 4 4 4 4 4 4 · perfiles de la Ira 6/6
+[t=3.87s] [v6.222] RECUERDO222 · BIEN — los haces de los Seis Renglones encienden tras su carga (10 t) y se apagan a su fin (220 t) · encendieron 6/6 · ya apagados 0 · vivos aún 6
+[t=3.88s] v6.222 · RECUERDO222 · forzando el estado 19 (el Rayo Concentrado) con su reloj a cero
+[t=10.05s] [v6.222] RECUERDO222 · BIEN — el Rayo Concentrado dispara la Ira de un Ser Exterior por la librería única (1 haz/es de HazHostilDeEfectosProyectil) · nacieron 1 (esperados 1)
+[t=10.05s] [v6.222] RECUERDO222 · BIEN — cada haz de el Rayo Concentrado lleva SU conducta y el perfil de la Ira («Ira de un Ser Exterior») · conductas 2 · perfiles de la Ira 1/1
+[t=10.05s] [v6.222] RECUERDO222 · BIEN — los haces de el Rayo Concentrado encienden tras su carga (90 t) y se apagan a su fin (390 t) · encendieron 1/1 · ya apagados 0 · vivos aún 1
+[t=10.07s] v6.222 · RECUERDO222 · forzando el estado 20 (la Mirada) con su reloj a cero
+[t=16.23s] [v6.222] RECUERDO222 · BIEN — la Mirada dispara la Ira de un Ser Exterior por la librería única (1 haz/es de HazHostilDeEfectosProyectil) · nacieron 1 (esperados 1)
+[t=16.23s] [v6.222] RECUERDO222 · BIEN — cada haz de la Mirada lleva SU conducta y el perfil de la Ira («Ira de un Ser Exterior») · conductas 2 · perfiles de la Ira 1/1
+[t=16.23s] [v6.222] RECUERDO222 · BIEN — los haces de la Mirada encienden tras su carga (90 t) y se apagan a su fin (390 t) · encendieron 1/1 · ya apagados 0 · vivos aún 1
+[t=16.25s] v6.222 · RECUERDO222 · forzando el estado 21 (la Rejilla del Cielo) con su reloj a cero
+[t=20.42s] [v6.222] RECUERDO222 · BIEN — la Rejilla del Cielo dispara la Ira de un Ser Exterior por la librería única (6 haz/es de HazHostilDeEfectosProyectil) · nacieron 6 (esperados 6)
+[t=20.42s] [v6.222] RECUERDO222 · BIEN — cada haz de la Rejilla del Cielo lleva SU conducta y el perfil de la Ira («Ira de un Ser Exterior») · conductas 5 5 5 5 5 5 · perfiles de la Ira 6/6
+[t=20.42s] [v6.222] RECUERDO222 · BIEN — los haces de la Rejilla del Cielo encienden tras su carga (70 t) y se apagan a su fin (130 t) · encendieron 6/6 · ya apagados 0 · vivos aún 6
+[t=20.43s] v6.222 · RECUERDO222 · forzando el estado 22 (el Sueño (prueba C)) con su reloj a cero
+[t=26.60s] [v6.222] RECUERDO222 · BIEN — el Sueño (prueba C) dispara la Ira de un Ser Exterior por la librería única (1 haz/es de HazHostilDeEfectosProyectil) · nacieron 1 (esperados 1)
+[t=26.60s] [v6.222] RECUERDO222 · BIEN — cada haz de el Sueño (prueba C) lleva SU conducta y el perfil de la Ira («Ira de un Ser Exterior») · conductas 3 · perfiles de la Ira 1/1
+[t=26.60s] [v6.222] RECUERDO222 · BIEN — los haces de el Sueño (prueba C) encienden tras su carga (110 t) y se apagan a su fin (410 t) · encendieron 1/1 · ya apagados 0 · vivos aún 1
+[t=26.62s] v6.222 · RECUERDO222 · forzando el estado 23 (el Faro del Veredicto) con su reloj a cero
+[t=29.20s] [v6.222] RECUERDO222 · BIEN — el Faro del Veredicto dispara la Ira de un Ser Exterior por la librería única (1 haz/es de HazHostilDeEfectosProyectil) · nacieron 1 (esperados 1)
+[t=29.20s] [v6.222] RECUERDO222 · BIEN — cada haz de el Faro del Veredicto lleva SU conducta y el perfil de la Ira («Ira de un Ser Exterior») · conductas 6 · perfiles de la Ira 1/1
+[t=29.20s] [v6.222] RECUERDO222 · BIEN — los haces de el Faro del Veredicto encienden tras su carga (40 t) y se apagan a su fin (175 t) · encendieron 1/1 · ya apagados 0 · vivos aún 1
+[t=29.22s] [v6.222] RECUERDO222 · BIEN — el registro de la casa solo tiene los avisos de este banco (sin FALLOs nuevos del mod) · al empezar 0 · ahora 0 · rojos del banco 0
+[t=29.22s] v6.222 · RECUERDO222 · RESUMEN: 23 comprobaciones · BIEN 23 · MAL 0 · resultado: VERDE

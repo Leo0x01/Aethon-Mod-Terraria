@@ -1,0 +1,26 @@
+9f429e1d32e90fbae12f811d7cd920ec  /home/z/.local/share/Terraria/tModLoader/Mods/AethonMod.tmod
+definitivo237  RESUMEN: 56 comprobaciones · BIEN 56 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+figuras233     RESUMEN: 47 comprobaciones · BIEN 47 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+recuerdo222    RESUMEN: 23 comprobaciones · BIEN 23 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+guardado       RESUMEN: 17 comprobaciones · BIEN 17 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+vidadios       RESUMEN: 3 comprobaciones · BIEN 3 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+red            RESUMEN: 11 comprobaciones · BIEN 11 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+vacio          RESUMEN: 5 comprobaciones · BIEN 5 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+densidad       RESUMEN: 19 comprobaciones · BIEN 19 · MAL 0 · resultado: VERDE
+→ ARNÉS EN VERDE
+excepciones ajenas a la sonda en el servidor: 0
+LISTO

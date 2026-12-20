@@ -1,0 +1,125 @@
+ARNÉS DE AETHON SELLADO — modo definitivo237 · 96 líneas
+ticks=5341 · fase final=1 · fotos=0
+NaN=0 · auto-daño al jefe: 0 veces / 0 de vida · esbirros que pierden vida solos: 0
+PRESENTACIÓN: NACER duró -1 t · la pelea empezó en el tick 0
+daño potencial al muñeco (contacto geométrico Σ daño): proyectiles=0 · tentáculos=0
+máximo de proyectiles hostiles a la vez=0 · máximo de tentáculos vivos=0 · nacimientos de tentáculo=0
+LEY DE DISTANCIA: velocidad de crucero máx del dios=0.0 px/t (tope 17,5 · fallos=0) · JUICIO SOLAR: soles nacidos=0 · estrellados=0
+  el tope de tentáculos de la v6.205 es 10 (máximo vivo arriba)  — dentro del tope
+  los tentáculos nacen a — px del jefe y como mínimo a — px del jugador · nacidos pegados al jugador: 0
+proyectiles AMISTOSOS vistos: 0 ticks · 
+esbirros: nacidos 0 · máximo a la vez 0 · tipos: 
+── v6.203/v6.210 — LAS SOMBRAS DE LA PÁGINA (distancia PUNTA–DIOS en px; solo sombras con ≥ 30 t en su modo: p5 · mediana · p95) ──
+  ÓRBITA (la corona estirada): — (no vista)
+  LATIGAZO: — (no vista)
+  EXTENDIDA (la página gigante): — (no vista)
+  RECOGERSE: — (no vista)
+    ✔ v6.210 LA CORONA YA NO SE MUESTRA (plegada fuera de la trampa; la órbita visible murió con la carta): no vista fuera de la trampa
+    — LA PÁGINA GIGANTE CUBRE LA PANTALLA (p5 ≥ 420 px): p5 = -1 px
+── v6.203 — LAS FIGURAS DE RUNAS (nacen en las puntas, vuelan sin morder y muerden en su sitio) ──
+  runas nacidas 0 · máximo a la vez 0 · lecturas de runas volando 0 · runas volando CON daño (debe ser 0): 0 ✔
+rugidos: 0
+ataques vistos: 
+tipos de proyectil hostiles vistos: 
+nacimientos por tipo: 
+── LA TABLA POR ATAQUE (t = ticks; el contacto es geométrico, el servidor no aplica daño) ──
+── v6.214 — LA SONDA DE LA MONTURA: no corrió (modo definitivo237; solo corre en el modo «montura») ──
+VIOLACIONES DEL LOTE: 0
+registro de la casa: FALLOS=0 · AVISOS=0
+── las líneas ──
+[t=0.50s] red: huecos de red creados por el arnés = 0 · Clients[0]=True · buffer[0]=True · broadcast[0]=False
+[t=0.50s] red: el hueco 1 (el aliado) trae conector falso=True · Id=1
+[t=0.50s] SONDA DEL MOTOR · GetLerpValue(1.01→0.7) en 0.2/0.5/0.7/0.84 = 1 / 1 / 1 / 0.548 · cierre (360→300) en t=200 = 1 (debería ser 1)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 1000 px de la boca (fracción 0.167 de un conducto de 6000 px): semiancho que hiere 830 px · ángulo 39.7° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 2000 px de la boca (fracción 0.333 de un conducto de 6000 px): semiancho que hiere 1433 px · ángulo 35.6° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] SONDA DEL MOTOR · el haz del jefe a 3000 px de la boca (fracción 0.5 de un conducto de 6000 px): semiancho que hiere 1965 px · ángulo 33.2° · el cono VIEJO del RC2 tenía media apertura de 0,20 rad (11,5°)
+[t=0.50s] v6.222 · el contador del haz del dios instalado sobre IraDelJefe.Disparar
+[t=0.50s] modo=definitivo237 · jefe en el hueco 2 · mundo normal · vida del jefe 52136000 · daño del jefe 488 · forzar fases=True
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — las diez fases del definitivo, en orden (la atracción abre, el grito crea el aro y el aturdido cierra) · 10 fases
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — el definitivo dura la suma de sus diez fases (1830 t = 30,5 s) · 1830 t
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — las fases duran 150·150·150·370·190·295·150·45·210·120 · 150·150·150·370·190·295·150·45·210·120
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — el grito: tres ondas de 11 que no tocan al que tiene menos de 12 de vida, el aro de 2000 px nace a los 85 ticks y el dios suelta al jugador a los 120 · aro 2000 px · suelta en 120
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — las ondas hacen 11 de daño y 0 por debajo de 12 de vida (así nunca matan) · con 11 → 0 · con 12 → 11
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — las ondas nacen en los ticks 10, 40 y 70 y corren a 60 px por tick
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — la ola de bruma se expande hasta 2600 px (más allá de la pantalla) en 110 ticks y pasa por el radio del aro en el tick 85 · a los 85 ticks: 2009 px
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — el aro nace fundido (85 → 115, a mitad a los 100), vive entero desde los ojos hasta el icosaedro sin parpadear entre fases, muere en los 30 ticks tras el estallido y no existe fuera de ahí · 84:0.00 · 85:0.00 · 100:0.50 · 115:1.00 · arranque de ojos/cubo/explosión/cámara: 1/1/1/0 · explosión 89:1.00 → 120:0.00
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — las brumas: la ola del grito (20 → 110 → 150), cada figura nace y muere entre brumas, el estallido, el regreso del dios y el grimorio
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — «el shader de universo debe estar aplicado sobre el ataque de ira no que sean dos ataques»: un solo perfil con TODAS las capas de la Ira, la forma y el golpe del cono del dios, y el universo en su contorno · ancho 0.85 (cono del dios 0.85, arma 1) · perlin 1
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — «el ataque de ira debe ir más allá de eso»: la Ira del universo llega a 4560 px, más allá del aro de 2000 · 6000 × 0.76 = 4560 px
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — las tres conductas del universo siguen en el catálogo (láser 150 · 45 · 90; las vueltas cargan 60 y el estallido nace encendido) · registradas=10 · cargas 60/60/0
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — el cerco rectangular ya no existe (ni su conducta, ni el perfil de sus muros) · conductas registradas: 10
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — el aro se pinta con el shader del universo: 160 segmentos y una banda de 64 px de semiancho
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — cada barrido enciende donde siempre y el haz nace 40 ticks antes
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — «son estos [los ojos] los que provocan que de la geometría salga el ataque»: cargan desde que nace el haz y arden al encenderse · cubo 89:0.98 → 90:1.00
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — los ojos rodean la geometría: su órbita pasa de 92 px a 180 px (fuera del circunradio del cubo solar, 122,8 px)
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — la ley del aro: respiro 72 px · alcance 2600 px · tirón del 20 % entre 8 y 64 px por tick
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — la lluvia es horaria: la runa orbitante gira en sentido horario y se aleja
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — el jugador lleva la regla del preso del definitivo
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — la Ira final no puede herir (CanHitPlayer y Colliding cerrados)
+[t=0.52s] [v6.237] DEFINITIVO237 · BIEN — «no debe ser lanzado tan seguido»: 1500 t de enfriamiento y como máximo UNO por pelea
+[t=5.50s] [v6.237] DEFINITIVO237 · la pelea empezó (tick 330): el banco baja la vida del dios al 66 % · daño de contacto 488
+[t=20.52s] [v6.237] DEFINITIVO237 · BIEN — el cruce del 66 % ya no arranca el cinematográfico (todo el cinematográfico es con el dios en fase 3) · 900 t sin nacer nada
+[t=20.52s] [v6.237] DEFINITIVO237 · 900 t sin nacer nada tras el 66 %: el banco baja la vida al 33 % (la fase 3)
+[t=23.53s] [v6.237] DEFINITIVO237 · vida del muñeco al nacer el definitivo, antes de curarlo: 100/100
+[t=23.53s] [v6.237] DEFINITIVO237 · nace el definitivo 1 en el tick 1412 (181 t después de bajar la vida al 33 %) · daño guardado 488
+[t=23.53s] [v6.237] DEFINITIVO237 · fase 10 (ATRACCIÓN) en el tick 1412 · reloj 0 · vivos: estallido 0 · runas 0 · sombras 5
+[t=23.62s] [v6.237] DEFINITIVO237 · LA LEY APAGADA (ATRACCIÓN): el muñeco a 2700 px queda en {X:36580.67 Y:4480.392} · BIEN
+[t=26.02s] [v6.237] DEFINITIVO237 · fase 0 (GRITO) en el tick 1561 · reloj -1 · vivos: estallido 0 · runas 0 · sombras 7
+[t=28.05s] DIAGNÓSTICO: el muñeco se desplazó 200 px entre dos latidos (sin el arnés: {X:33681.246 Y:4665.5244} → {X:33481.94 Y:4645.537} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.07s] DIAGNÓSTICO: el muñeco se desplazó 203 px entre dos latidos (sin el arnés: {X:33685.125 Y:4664.0723} → {X:33888.207 Y:4667} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.10s] DIAGNÓSTICO: el muñeco se desplazó 203 px entre dos latidos (sin el arnés: {X:33692.863 Y:4661.2466} → {X:33895.723 Y:4667} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.13s] DIAGNÓSTICO: el muñeco se desplazó 203 px entre dos latidos (sin el arnés: {X:33700.566 Y:4658.532} → {X:33903.23 Y:4667} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.17s] DIAGNÓSTICO: el muñeco se desplazó 203 px entre dos latidos (sin el arnés: {X:33708.23 Y:4655.938} → {X:33910.664 Y:4665.946} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.20s] DIAGNÓSTICO: el muñeco se desplazó 202 px entre dos latidos (sin el arnés: {X:33715.844 Y:4653.4727} → {X:33918.074 Y:4663.483} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.23s] DIAGNÓSTICO: el muñeco se desplazó 202 px entre dos latidos (sin el arnés: {X:33723.41 Y:4651.144} → {X:33925.434 Y:4661.1562} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.27s] DIAGNÓSTICO: el muñeco se desplazó 202 px entre dos latidos (sin el arnés: {X:33730.91 Y:4648.959} → {X:33932.72 Y:4658.967} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.30s] DIAGNÓSTICO: el muñeco se desplazó 202 px entre dos latidos (sin el arnés: {X:33738.344 Y:4646.9253} → {X:33939.93 Y:4656.9346} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.33s] DIAGNÓSTICO: el muñeco se desplazó 202 px entre dos latidos (sin el arnés: {X:33745.703 Y:4645.049} → {X:33947.06 Y:4655.0586} · dead=False · vida=1) · ataque=21 · jefe={X:33880.67 Y:4480.392}
+[t=28.52s] [v6.237] DEFINITIVO237 · fase 2 (OJOS) en el tick 1711 · reloj -1 · vivos: estallido 0 · runas 0 · sombras 7
+[t=29.28s] [v6.237] DEFINITIVO237 · LOS RAYOS DE LOS OJOS: el muñeco puesto donde convergen pasa de 100 a 3 de vida
+[t=31.02s] [v6.237] DEFINITIVO237 · fase 3 (CUBO) en el tick 1861 · reloj -1 · vivos: estallido 0 · runas 0 · sombras 7
+[t=31.12s] [v6.237] DEFINITIVO237 · EL ARO: centro {X:33880.67 Y:4480.392} · ancla {X:33880.67 Y:4480.392} · radio 2000 · presencia 1
+[t=31.12s] [v6.237] DEFINITIVO237 · LA LEY DEL ARO: el tirón deja a 2532 px · entra arrastrado en 15 llamadas (la regla dice 15) · clavado a 72 px por dentro en 16 · vida 100 → 100
+[t=33.03s] [v6.237] DEFINITIVO237 · EL ALCANCE DE LA IRA: a 1900 px True · a 2500 px True · a 5000 px False (boca {X:33881.324 Y:4481.1494} · ancla {X:33880.67 Y:4480.392})
+[t=37.18s] [v6.237] DEFINITIVO237 · fase 4 (DODECAEDRO) en el tick 2231 · reloj -1 · vivos: estallido 0 · runas 75 · sombras 7
+[t=40.35s] [v6.237] DEFINITIVO237 · fase 5 (ICOSAEDRO) en el tick 2421 · reloj -1 · vivos: estallido 0 · runas 75 · sombras 7
+[t=45.27s] [v6.237] DEFINITIVO237 · fase 6 (EXPLOSIÓN) en el tick 2716 · reloj -1 · vivos: estallido 0 · runas 75 · sombras 7
+[t=47.77s] [v6.237] DEFINITIVO237 · fase 7 (CÁMARA) en el tick 2866 · reloj -1 · vivos: estallido 0 · runas 0 · sombras 7
+[t=48.52s] [v6.237] DEFINITIVO237 · fase 8 (GRIMORIO) en el tick 2911 · reloj -1 · vivos: estallido 0 · runas 0 · sombras 7
+[t=48.62s] [v6.237] DEFINITIVO237 · LA LEY APAGADA (GRIMORIO): el muñeco a 2700 px queda en {X:36580.67 Y:4480.392} · BIEN
+[t=52.02s] [v6.237] DEFINITIVO237 · fase 9 (ATURDIDO) en el tick 3121 · reloj -1 · vivos: estallido 0 · runas 0 · sombras 7
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — las diez fases, en orden (la atracción abre, el grito crea el aro y el aturdido cierra) (definitivo 1) · última fase vista 9
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — cada fase dura exactamente su constante (definitivo 1) · 150·150·150·370·190·295·150·45·210·119
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — cada fase empieza con el reloj en 0 (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — las sombras de la página atraen al jugador hasta justo debajo del dios antes del cinematográfico (definitivo 1) · ticks de arrastre 89 · con sombras 89 · sombras máximas 7 · quedó a 17 px del punto bajo el dios
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «la camara solo debe centrarse al momento de iniciar la cinematica»: sujeta al dios desde el arranque hasta que el grito crea el aro, y del jugador después (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «el jugador estara aprisionado por las sombras de la pagina del jefe» durante los 120 ticks de la creación del aro (definitivo 1) · ticks 120 · con sombras 120
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — las ondas del grito hacen 11 de daño y hieren UNA sola vez cada una (definitivo 1) · vida 100 → 89 tras la primera onda
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «si el jugador llega a tener menos de 12 de vida las ondas no le haran daño solo haran 0» (el muñeco no regenera durante la medición) (definitivo 1) · con 11 de vida, tras la segunda onda: 11
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — las ondas nunca matan: con 12 de vida dejan al jugador en 1 (definitivo 1) · con 12 de vida, tras la tercera onda: 1 · al final del grito 1
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el aro nace con la ola de bruma (entre los ticks 85 y 90 del grito) y está entero a los 115 (definitivo 1) · nacido en el tick 87
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el aro vive entero hasta el estallido, se apaga fundido y ya no existe con la cámara del jugador (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «la camara y el jefe no estan bien centrados»: el aro, la cámara y el dios comparten el mismo centro (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el tirón: quien quedó 596 px fuera del aro entra arrastrado (64 px en la primera llamada, el techo) y entrega su velocidad de fuga (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — quien quedó fuera entra arrastrado y queda clavado a 72 px por dentro del aro (sin teleportarse), en tantas llamadas como dice la regla (definitivo 1) · dentro en 15 llamadas (la regla dice 15) · clavado en 16
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — pegado al aro el jugador no avanza: la velocidad hacia fuera muere ahí y el aro no hiere (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — la ley tira hacia el centro del aro (también en diagonal) (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el aro tiene alcance: a 2601 px del ancla la ley no toca al jugador y a 2599 lo arrastra (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — antes del grito y en el grimorio (con el aro apagado) la ley no toca al jugador (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — los ojos cargan el ataque de cada figura (ojos 80 · cubo 285 · dodecaedro 105 · icosaedro 210 · explosión 90 ticks: la unión de las ventanas de sus barridos) y en las demás fases no (definitivo 1) · 80·285·105·210·90
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «el jefe se oculta dentro de la geometria … la bruma lo oculta»: el dios se funde y solo queda la geometría rodeada por sus ojos (definitivo 1) · rayos: el muñeco puesto donde convergen pasa de 100 a 3
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — la lluvia horaria de runas: una tanda cada 6 ticks de cada figura, tres runas por tanda (definitivo 1) · nacidas 396 (esperadas 396) · máximo a la vez 75
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — los barridos: dos vueltas largas horarias y dos cortas al revés (definitivo 1) · largas 2 · cortas 2
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «deben nacer en el mismo lugar»: cada haz nace en el centro exacto de la geometría, con el perfil de la Ira fundida con el universo (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — «el ataque de ira debe ir mas alla de eso»: la Ira hiere a 1900 y a 2500 px del ancla (fuera del aro) y ya no a 5000 (definitivo 1)
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — la explosión: cuatro haces que giran dos a cada sentido, vivos hasta el estallido y apagados después (definitivo 1) · nacidos 4 · giros +2/−2 · apagados en el reloj 90
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — ninguna Ira suelta y ningún ojo colossal nacen durante el definitivo (la única Ira clásica es la final, que no hiere) (definitivo 1) · iras sueltas 0 · ojos colosales 0
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — la Ira final existe y no puede herir (definitivo 1) · ticks viva 171
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el jugador queda en 1 de vida y no muere (definitivo 1) · vida mínima 1
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el dios es de hierro y no hiere con el contacto durante el definitivo, cede al aturdirse y devuelve su daño de contacto (definitivo 1) · al acabar: hierro False · daño 488/488
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el grimorio persigue al jugador y lo aprisiona con las sombras de la página (definitivo 1) · ticks de aprisionamiento 110 · con sombras 110 · sombras máximas 7 · distancia máxima al jugador 39 px
+[t=54.02s] [v6.237] DEFINITIVO237 · BIEN — el cruce del 33 % arranca el cinematográfico por sí solo (el banco no lo fuerza) · nació 181 t después de bajar la vida
+[t=54.02s] [v6.237] DEFINITIVO237 · el definitivo acabó con el reloj del dios en 2911: el banco espera pasado el enfriamiento de 1500 t para comprobar que no nace un segundo
+[t=89.02s] [v6.237] DEFINITIVO237 · BIEN — tras el definitivo la coreografía normal sigue (el estado divino deja de ser el definitivo) · estados vistos: 7,16,10,17,8,9,12,18
+[t=89.02s] [v6.237] DEFINITIVO237 · BIEN — como máximo UNO por pelea: pasado el enfriamiento no nace un segundo · usos=1
+[t=89.02s] v6.237 · DEFINITIVO237 · RESUMEN: 56 comprobaciones · BIEN 56 · MAL 0 · resultado: VERDE
