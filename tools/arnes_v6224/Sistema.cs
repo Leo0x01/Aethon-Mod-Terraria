@@ -474,7 +474,7 @@ namespace AethonArnes
             if (_modo == "dodecaedro230") { PasoDodecaedro230(); return; }     // v6.230: el Dodecaedro Solar
             if (_modo == "icosaedro231") { PasoIcosaedro231(); return; }     // v6.231: el Icosaedro Solar
             if (_modo == "figuras233") { PasoFiguras233(); return; }     // v6.233: la carta de las figuras, el Arsenal y el linaje
-            if (_modo == "definitivo234") { PasoDefinitivo234(); return; }   // v6.234: el ataque definitivo de Aethon Sellado
+            if (_modo == "definitivo237") { PasoDefinitivo237(); return; }   // v6.237: el ataque definitivo de Aethon Sellado (el aro del universo; sustituye a definitivo234)
             if (_modo == "estelar224") { PasoEstelar224c(); return; }       // v6.224: el Andar Estelar
             if (_tick >= _total)
             {

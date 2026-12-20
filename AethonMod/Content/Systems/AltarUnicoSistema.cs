@@ -194,6 +194,12 @@ namespace AethonMod.Content.Systems
         /// y si las coords TRAÍDAS apuntan a un altar MUERTO (recogido
         /// con el juego cerrado), también se re-escanea. El altar
         /// aprende al mapa OTRA VEZ, siempre.</summary>
+        public override void OnWorldUnload()
+        {
+            // v6.237 — al salir del mundo la voz del Arsenal vacío vuelve a nacer.
+            global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.OlvidarElAvisoDeVacio();
+        }
+
         public override void OnWorldLoad()
         {
             try

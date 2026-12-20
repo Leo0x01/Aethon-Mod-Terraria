@@ -94,7 +94,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
         /// salga 1 vez por partida y que sea solo después del despertar 40
         /// cuando se desbloquea el primer slot»). Es de la sesión, no del
         /// libro: no viaja al disco; la borra <see cref="OlvidarElAvisoDeVacio"/>
-        /// al entrar y al salir del mundo.</summary>
+        /// al entrar y al salir del mundo (el sistema del altar la llama).</summary>
         private static bool _avisoDeVacioDado;
 
         /// <summary>v6.237 — devuelve la voz del Arsenal vacío (lo llama el

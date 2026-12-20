@@ -19,9 +19,13 @@
 //   · LOS ANILLOS A MITADES: la mitad de abajo va delante; los tres pintores
 //     pintan espalda → figura → frente en la malla y en la vía 2D; los aros
 //     de las hijas nacen del cuerpo y la gigante roja no pasa por ahí;
-//   · EL ARSENAL: las tres armas entran, la inteligencia del libro se abre
-//     al 120, los consejos son EXACTOS y el altar se llama Arsenal del
-//     Grimorio (sin el nombre viejo);
+//   · EL ARSENAL: las tres armas entran SOLO consagradas (v6.237), la
+//     inteligencia del libro se abre al 120, los consejos son EXACTOS y el
+//     altar se llama Arsenal del Grimorio (sin el nombre viejo); la voz del
+//     Arsenal vacío dice «vincula», suena una vez por partida y solo desde el
+//     despertar 40 (v6.237);
+//   · LAS SOMBRAS DEL PAISAJE (v6.237): una por jefe devorado más una por
+//     cada 20 de despertar — seis al 120 sin jefes devorados;
 //   · LA IRA: el daño no sale del haz y el lazo suena desde el disparo;
 //   · EL ESTALLIDO: las cuentas de la bruma y ni un polvo en la biblioteca;
 //   · EL LINAJE: las tres puertas, la tabla del resguardo, el resguardo con
@@ -311,11 +315,32 @@ namespace AethonArnes
             var armaCubo = new Item(ModContent.ItemType<CuboSolar>());
             var armaDode = new Item(ModContent.ItemType<DodecaedroSolar>());
             var armaIco = new Item(ModContent.ItemType<IcosaedroSolar>());
-            C233("las TRES armas de las figuras entran en las ranuras del Arsenal del Grimorio",
-                ArsenalDelGrimorio.EsArmaDelArsenal(armaCubo) && ArsenalDelGrimorio.EsArmaDelArsenal(armaDode)
-                && ArsenalDelGrimorio.EsArmaDelArsenal(armaIco),
-                "cubo " + ArsenalDelGrimorio.EsArmaDelArsenal(armaCubo) + " · dodecaedro " + ArsenalDelGrimorio.EsArmaDelArsenal(armaDode)
-                + " · icosaedro " + ArsenalDelGrimorio.EsArmaDelArsenal(armaIco));
+            // v6.237 — «solo se pueden vincular armas mágicas consagradas»: la exención de la
+            //     v6.233 (las tres figuras entraban sin consagrar) murió con EsArmaDelArsenal.
+            //     Sin el sello del altar NO entran y la voz del rechazo lo dice; consagradas,
+            //     entran las tres; y una espada, aunque esté consagrada, no entra jamás.
+            string razonCubo, razonDode, razonIco, razonEspada;
+            bool sinSelloCubo = ArsenalDelGrimorio.PuedeEntrar(armaCubo, out razonCubo);
+            bool sinSelloDode = ArsenalDelGrimorio.PuedeEntrar(armaDode, out razonDode);
+            bool sinSelloIco = ArsenalDelGrimorio.PuedeEntrar(armaIco, out razonIco);
+            armaCubo.GetGlobalItem<CorruptoGlobalItem>().Corrompido = true;
+            armaDode.GetGlobalItem<CorruptoGlobalItem>().Corrompido = true;
+            armaIco.GetGlobalItem<CorruptoGlobalItem>().Corrompido = true;
+            bool conSello = ArsenalDelGrimorio.PuedeEntrar(armaCubo, out _) && ArsenalDelGrimorio.PuedeEntrar(armaDode, out _)
+                && ArsenalDelGrimorio.PuedeEntrar(armaIco, out _);
+            var espadaConsagrada = new Item(ItemID.WoodenSword);
+            espadaConsagrada.GetGlobalItem<CorruptoGlobalItem>().Corrompido = true;
+            bool espadaEntra = ArsenalDelGrimorio.PuedeEntrar(espadaConsagrada, out razonEspada);
+            string vozDelSello = Language.GetTextValue("Mods.AethonMod.Items.TrioRequiereConsagrada");
+            string vozDeNoArma = Language.GetTextValue("Mods.AethonMod.Items.TrioNoArma");
+            bool vocesBien = !string.IsNullOrEmpty(vozDelSello) && razonCubo == vozDelSello && razonDode == vozDelSello
+                && razonIco == vozDelSello && razonEspada == vozDeNoArma;
+            C233("SOLO ENTRAN ARMAS MÁGICAS CONSAGRADAS (v6.237): las tres figuras sin consagrar NO entran y el altar dice por qué; consagradas entran las tres; una espada consagrada no entra",
+                !sinSelloCubo && !sinSelloDode && !sinSelloIco && vocesBien && conSello && !espadaEntra,
+                "sin sello: cubo " + (sinSelloCubo ? "ENTRA" : "no") + " · dodecaedro " + (sinSelloDode ? "ENTRA" : "no")
+                + " · icosaedro " + (sinSelloIco ? "ENTRA" : "no") + " · con sello las tres: " + (conSello ? "entran" : "NO ENTRAN")
+                + " · espada consagrada: " + (espadaEntra ? "ENTRA" : "no entra") + " · la voz del rechazo: "
+                + (vocesBien ? "la del sello y la de «no es arma»" : "«" + razonCubo + "» / «" + razonEspada + "»"));
             var grimorio = new Item(ModContent.ItemType<global::AethonMod.Content.Weapons.GrimorioEterno>());
             AlmaEternoGlobalItem alma = grimorio.GetGlobalItem<AlmaEternoGlobalItem>();
             alma.NivelDespertar = 119;
@@ -400,6 +425,74 @@ namespace AethonArnes
                 && tituloLibroEs.Contains("EL ATAQUE DEL GRIMORIO") && tituloLibroEn.Contains("THE GRIMOIRE'S ATTACK")
                 && cerradaEs.Contains("{0}") && !QuedaElNombreViejo233(),
                 "es «" + tituloEs + "» · en «" + tituloEn + "» · " + (QuedaElNombreViejo233() ? "QUEDA EL NOMBRE VIEJO" : "sin el nombre viejo"));
+
+            // ── v6.237 — LA VOZ DEL ARSENAL VACÍO ──
+            //     «El Arsenal del Grimorio está vacío — vincula armas mágicas desde el altar.»;
+            //     suena UNA vez por partida y solo desde el despertar 40 (la primera ranura).
+            string vacioEs = Language.GetTextValue("Mods.AethonMod.Items.TrioVacio");
+            CambiarIdioma222(GameCulture.CultureName.English);
+            string vacioEn = Language.GetTextValue("Mods.AethonMod.Items.TrioVacio");
+            CambiarIdioma222(GameCulture.CultureName.Spanish);
+            C233("la voz del Arsenal vacío dice «vincula armas mágicas desde el altar» (la carta: «vincular es mucho mejor»), en los dos idiomas",
+                vacioEs == "El Arsenal del Grimorio está vacío — vincula armas mágicas desde el altar."
+                && vacioEn == "The Grimoire's Arsenal is empty — bind magic weapons to it at the altar.",
+                "es «" + vacioEs + "» · en «" + vacioEn + "»");
+            bool avisoAntesDe40 = false, avisoDesde40 = false, avisoUnaVez = false, avisoMedible = false;
+            string detalleAviso = "";
+            int miJugadorAntes = Main.myPlayer;
+            try
+            {
+                MethodInfo olvidarAviso = typeof(ArsenalDelGrimorio).GetMethod("OlvidarElAvisoDeVacio", Banderas233);
+                FieldInfo banderaAviso = typeof(ArsenalDelGrimorio).GetField("_avisoDeVacioDado", Banderas233);
+                FieldInfo campoChat = typeof(Main).GetField("chatEntries", BindingFlags.Public | BindingFlags.Static);
+                if (olvidarAviso != null && banderaAviso != null && arsenalJugador != null)
+                {
+                    avisoMedible = true;
+                    Main.myPlayer = jugador.whoAmI;
+                    jugador.inventory[57] = grimorio;
+                    for (int i = 0; i < arsenalJugador.Ranuras.Length; i++) arsenalJugador.Ranuras[i].TurnToAir();
+                    int LineasDeChat() => campoChat?.GetValue(null) is System.Collections.ICollection col ? col.Count : -1;
+                    void Dispara() { try { arsenalJugador.Disparar(jugador); } catch (Exception ex) { detalleAviso = ex.GetType().Name + ": " + ex.Message; } }
+
+                    olvidarAviso.Invoke(null, null);        // al entrar al mundo la voz vuelve a nacer
+                    alma.NivelDespertar = 39;
+                    Dispara();
+                    avisoAntesDe40 = !(bool)banderaAviso.GetValue(null);   // al 39 no tiene ranuras: no suena
+                    alma.NivelDespertar = 40;
+                    int chat0 = LineasDeChat();
+                    Dispara();
+                    avisoDesde40 = (bool)banderaAviso.GetValue(null);      // al 40 suena
+                    int chat1 = LineasDeChat();
+                    Dispara();                                            // y otra vez: ya no
+                    int chat2 = LineasDeChat();
+                    avisoUnaVez = (bool)banderaAviso.GetValue(null) && (chat0 < 0 || (chat1 - chat0 <= 1 && chat2 == chat1));
+                    detalleAviso = "chat " + chat0 + " → " + chat1 + " → " + chat2 + (detalleAviso.Length > 0 ? " · " + detalleAviso : "");
+                }
+            }
+            catch (Exception ex) { avisoMedible = false; detalleAviso = ex.GetType().Name + ": " + ex.Message; }
+            finally { Main.myPlayer = miJugadorAntes; jugador.inventory[57] = guardada; }
+            C233("la voz del Arsenal vacío suena UNA sola vez por partida y solo desde el despertar 40 (al 39 calla; al 40 suena; el disparo siguiente ya no)",
+                avisoMedible && avisoAntesDe40 && avisoDesde40 && avisoUnaVez,
+                (avisoMedible ? "al 39: " + (avisoAntesDe40 ? "calla" : "SONÓ") + " · al 40: " + (avisoDesde40 ? "suena" : "CALLÓ")
+                    + " · segunda vez: " + (avisoUnaVez ? "ya no" : "VOLVIÓ A SONAR") : "NO MEDIBLE") + " · " + detalleAviso);
+
+            // ── v6.237 — LAS SOMBRAS DEL PAISAJE DEL MUNDO INTERIOR ──
+            //     una por cada jefe devorado + una por cada 20 de despertar (6 al 120).
+            MethodInfo sombrasDe = typeof(global::AethonMod.Content.Effects.CieloInteriorEterno).GetMethod("SombrasDelDespertar", Banderas233);
+            int Sombras(int despertar, int jefes) => sombrasDe != null ? (int)sombrasDe.Invoke(null, new object[] { despertar, jefes }) : -1;
+            object techoSombras = typeof(global::AethonMod.Content.Effects.CieloInteriorEterno)
+                .GetField("MAXIMO_DE_SOMBRAS", Banderas233)?.GetRawConstantValue();
+            object cadaDespertar = typeof(global::AethonMod.Content.Effects.CieloInteriorEterno)
+                .GetField("CADA_DESPERTAR_SALE_UNA_SOMBRA", Banderas233)?.GetRawConstantValue();
+            bool sombrasBien = Sombras(120, 0) == 6 && Sombras(119, 0) == 5 && Sombras(40, 0) == 2 && Sombras(39, 0) == 1
+                && Sombras(0, 0) == 1 && Sombras(20, 1) == 2 && Sombras(120, 4) == 10 && Sombras(120, 30) == 33
+                && Sombras(200, 0) == 6 && techoSombras is int techo && techo == 33 && cadaDespertar is int cada && cada == 20;
+            C233("las sombras de la página del paisaje: una por jefe devorado + una por cada 20 de despertar (seis al despertar 120 sin jefes devorados; nunca menos de una; techo 33)",
+                sombrasBien,
+                "al 120 sin jefes: " + Sombras(120, 0) + " · al 119: " + Sombras(119, 0) + " · al 40: " + Sombras(40, 0)
+                + " · al 39: " + Sombras(39, 0) + " · al 20 con un jefe devorado: " + Sombras(20, 1)
+                + " · al 120 con cuatro jefes devorados: " + Sombras(120, 4) + " · con treinta: " + Sombras(120, 30)
+                + " · techo " + (techoSombras ?? "?") + " · cada " + (cadaDespertar ?? "?"));
 
             // ── LA IRA (punto 3) ──
             MethodInfo silueta = typeof(HazDeLaIraDeUnSerExteriorProyectil).GetMethod("ElPuntoEstaEnElHaz", Banderas233);
