@@ -91,10 +91,6 @@ namespace AethonMod.Content.VFX
             private static float _kCapa;
             private static bool _preparado;
 
-            /// <summary>v6.236 — si el último trazo preparado es un conducto
-            /// cerrado (SinPuntas): su cola no se disuelve.</summary>
-            private static bool _entero;
-
             /// <summary>Registra una conducta y devuelve su número. Registrar
             /// dos veces la misma clase no la duplica.</summary>
             public static int Registrar(ConductaDeHaz modelo)
@@ -196,12 +192,9 @@ namespace AethonMod.Content.VFX
             public static float AnchoDe(PerfilDeHaz perfil, float progreso, float tiempo,
                 float tamaño, float fin)
             {
-                // v6.236 — EL CONDUCTO CERRADO (PerfilDeHaz.SinPuntas): sin
-                // arranque, sin tope ni aguja — el muro corre ENTERO a su
-                // ancho pleno. La estrangulación final se conserva.
-                float arranque = perfil.SinPuntas ? 1f : MathF.Pow(MathF.Max(0f, progreso), 0.8f);
-                float tope = perfil.SinPuntas ? 1f : MathF.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progreso, true));
-                float aguja = perfil.SinPuntas ? 1f : MathHelper.Lerp(1f, perfil.Aguja,
+                float arranque = MathF.Pow(MathF.Max(0f, progreso), 0.8f);
+                float tope = MathF.Cbrt(Utils.GetLerpValue(1.01f, 0.7f, progreso, true));
+                float aguja = MathHelper.Lerp(1f, perfil.Aguja,
                     MathF.Pow(Utils.GetLerpValue(0.84f, 1f, progreso, true), 1.35f));
                 // LA ESTRANGULACIÓN FINAL: el conducto colapsa a una aguja
                 // antes de apagarse — el haz se cierra como una boca y muere.
@@ -215,8 +208,6 @@ namespace AethonMod.Content.VFX
             /// se funde hasta perderse (pleno hasta el 78 %, nada en la punta).</summary>
             public static float ColaSuave(float progreso)
             {
-                // v6.236 — el conducto cerrado no entrega la cola: llega entero
-                if (_entero) return 1f;
                 if (progreso <= 0.78f) return 1f;
                 float t = Utils.GetLerpValue(0.78f, 1f, progreso, true);
                 return 1f - (float)Math.Pow(t, 1.7f);
@@ -244,9 +235,6 @@ namespace AethonMod.Content.VFX
         /// camino propio del haz, remuestreado por longitud.</summary>
             private static void Preparar(Trazo trazo)
             {
-                // v6.236 — el conducto cerrado guarda aquí su forma para que
-                // ColaSuave (que no recibe el perfil) lo sepa en cada capa
-                _entero = trazo.Perfil.SinPuntas;
                 _activo = Actividad(trazo.Perfil, trazo.Tiempo, trazo.Carga, trazo.Laser);
                 _fraccionReal = 1f;
                 if (trazo.Camino == null || trazo.Camino.Length < 2)
@@ -525,9 +513,6 @@ namespace AethonMod.Content.VFX
                     gd.BlendState = BlendState.Additive;
                     try
                     {
-                        // v6.234 — EL FONDO DEL UNIVERSO: debajo de toda la luz,
-                        //     el cuerpo del conducto es una ventana al espacio
-                        if (perfil.UniversoDeFondo) CapaUniverso(gd, trazo);
                         CapaRampa(gd, rampa, perfil.GrosorBruma, perfil.AlfaBruma, ColorBruma);
                         CapaRampa(gd, rampa, perfil.GrosorResplandor, perfil.AlfaResplandor, ColorResplandor);
                         CapaRampa(gd, rampa, perfil.GrosorResplandor2, perfil.AlfaResplandor2, ColorResplandor2);
@@ -547,7 +532,7 @@ namespace AethonMod.Content.VFX
                             _strip.DrawTrail();
                             Main.pixelShader.CurrentTechnique.Passes[0].Apply();
                         }
-                        else if (!perfil.UniversoDeFondo)
+                        else
                         {
                             // EL CUERPO DE RESPALDO: la carne de plasma por el
                             // shader de siempre (la pila se ve igual sin .fx).
@@ -557,6 +542,9 @@ namespace AethonMod.Content.VFX
                         CapaRampa(gd, rampa, perfil.GrosorNucleo, perfil.AlfaNucleo, ColorNucleo);
                         if (perfil.GrosorPerlin > 0f && perfil.AlfaPerlin > 0f)
                             CapaRampa(gd, VeloDePerlin, perfil.GrosorPerlin, perfil.AlfaPerlin, ColorPerlin);
+                        // v6.237 — EL CONTORNO DE UNIVERSO: ENCIMA de la luz de la
+                        //     Ira, solo en los dos bordes del conducto
+                        if (perfil.UniversoDeFondo) CapaUniverso(gd, trazo);
                     }
                     catch (Exception ex)
                     {
@@ -821,14 +809,32 @@ namespace AethonMod.Content.VFX
             private static Texture2D _estrellasDelUniverso;
             private static int _intentosDelUniverso;
 
-            /// <summary>Una sección del fondo cada 6 puntos de la polilínea
-            /// (251 secciones: 1255 vértices y 2000 triángulos por pasada).</summary>
+            /// <summary>Una sección del contorno cada 6 puntos de la polilínea
+            /// (251 secciones: 2008 vértices y 3500 triángulos por pasada).</summary>
             private const int SaltoDelUniverso = 6;
             private const int SeccionesDelUniverso = Puntos / SaltoDelUniverso + 1;
 
-            /// <summary>El hombro de la ventana: hasta aquí llega opaca (el
-            /// resto del semiancho es el borde que se funde).</summary>
-            private const float HombroDelUniverso = 0.72f;
+            /// <summary>v6.237 — LAS OCHO ESTACIONES DEL CONTORNO, como fracción
+            /// del semiancho del conducto (de −1, el borde de un lado, a +1, el
+            /// del otro) y la fuerza de cada una: nada en el borde exterior ni
+            /// en el 58 % del eje, plena entre el 72 % y el 86 %.</summary>
+            private static readonly float[] EstacionesDelContorno = { -1f, -0.86f, -0.72f, -0.58f, 0.58f, 0.72f, 0.86f, 1f };
+            private static readonly float[] FuerzaDelContorno = { 0f, 0.75f, 1f, 0f, 0f, 1f, 0.75f, 0f };
+
+            /// <summary>LA NOCHE del contorno: a cuánto baja lo que tiene
+            /// debajo en su eje (mezcla multiplicativa — violeta oscuro; el
+            /// plasma de la Ira se transparenta por debajo).</summary>
+            private static readonly Color NocheDelContorno = new Color(0.40f, 0.32f, 0.58f, 1f);
+
+            /// <summary>LA MEZCLA MULTIPLICATIVA: lo dibujado multiplica lo que
+            /// ya estaba (blanco no cambia nada; un tinte oscuro lo apaga).</summary>
+            private static readonly BlendState MultiplicarElUniverso = new BlendState
+            {
+                ColorSourceBlend = Blend.DestinationColor,
+                ColorDestinationBlend = Blend.Zero,
+                AlphaSourceBlend = Blend.Zero,
+                AlphaDestinationBlend = Blend.One,
+            };
 
             private static bool CargarElUniverso()
             {
@@ -870,9 +876,15 @@ namespace AethonMod.Content.VFX
                 _intentosDelUniverso = 0;
             }
 
-            /// <summary>LA CAPA DEL FONDO: la ventana al universo a lo largo del
-            /// conducto, al ancho REAL de su cuerpo en cada punto (AnchoDe: la
-            /// misma medida que dibuja las capas de luz y que mide la colisión).</summary>
+            /// <summary>v6.237 — EL CONTORNO DE UNIVERSO (la carta: «el shader
+            /// de universo debe estar aplicado sobre el ataque de ira no que
+            /// sean dos ataques, o sea tomas el ataque de ira y fusiones el
+            /// shader para que solo ocupe el contorno del ataque de ira»):
+            /// dos bandas pegadas a los bordes del conducto, al ancho REAL de
+            /// su cuerpo en cada punto (AnchoDe: la misma medida que dibuja
+            /// las capas de luz y que mide la colisión), dibujadas ENCIMA de
+            /// la pila de la Ira. Hasta la v6.236 la ventana cubría el cuerpo
+            /// entero por debajo.</summary>
             private static void CapaUniverso(GraphicsDevice gd, Trazo trazo)
             {
                 if (!CargarElUniverso() || _puntos == null) return;
@@ -880,22 +892,25 @@ namespace AethonMod.Content.VFX
                 {
                     if (_verticesDelUniverso == null)
                     {
-                        _verticesDelUniverso = new VertexPositionColorTexture[SeccionesDelUniverso * 5];
-                        _posicionesDelUniverso = new Vector2[SeccionesDelUniverso * 5];
-                        _alfasDelUniverso = new byte[SeccionesDelUniverso * 5];
-                        _indicesDelUniverso = new short[(SeccionesDelUniverso - 1) * 24];
+                        int estaciones = EstacionesDelContorno.Length;
+                        int franjas = estaciones - 1;
+                        _verticesDelUniverso = new VertexPositionColorTexture[SeccionesDelUniverso * estaciones];
+                        _posicionesDelUniverso = new Vector2[SeccionesDelUniverso * estaciones];
+                        _alfasDelUniverso = new byte[SeccionesDelUniverso * estaciones];
+                        _indicesDelUniverso = new short[(SeccionesDelUniverso - 1) * franjas * 6];
                         for (int s = 0; s < SeccionesDelUniverso - 1; s++)
                         {
-                            int v = s * 5, w = v + 5, o = s * 24;
-                            for (int k = 0; k < 4; k++)
+                            int v = s * estaciones, w = v + estaciones;
+                            for (int k = 0; k < franjas; k++)
                             {
                                 // dos triángulos por franja: v·(v+1)·w y (v+1)·(w+1)·w
-                                _indicesDelUniverso[o + k * 6] = (short)(v + k);
-                                _indicesDelUniverso[o + k * 6 + 1] = (short)(v + k + 1);
-                                _indicesDelUniverso[o + k * 6 + 2] = (short)(w + k);
-                                _indicesDelUniverso[o + k * 6 + 3] = (short)(v + k + 1);
-                                _indicesDelUniverso[o + k * 6 + 4] = (short)(w + k + 1);
-                                _indicesDelUniverso[o + k * 6 + 5] = (short)(w + k);
+                                int o = (s * franjas + k) * 6;
+                                _indicesDelUniverso[o] = (short)(v + k);
+                                _indicesDelUniverso[o + 1] = (short)(v + k + 1);
+                                _indicesDelUniverso[o + 2] = (short)(w + k);
+                                _indicesDelUniverso[o + 3] = (short)(v + k + 1);
+                                _indicesDelUniverso[o + 4] = (short)(w + k + 1);
+                                _indicesDelUniverso[o + 5] = (short)(w + k);
                             }
                         }
                     }
@@ -911,27 +926,24 @@ namespace AethonMod.Content.VFX
                     _efectoDelUniverso.Projection = Matrix.CreateOrthographicOffCenter(
                         0f, Main.screenWidth, Main.screenHeight, 0f, 0f, -1f);
 
-                    // LA GEOMETRÍA DEL FRAME: cada sección, al ancho real del conducto
+                    // LA GEOMETRÍA DEL FRAME: cada sección, las dos bandas del
+                    // contorno al ancho REAL del conducto (AnchoDe)
+                    int total = EstacionesDelContorno.Length;
                     for (int s = 0; s < SeccionesDelUniverso; s++)
                     {
                         int idx = Math.Min(s * SaltoDelUniverso, Puntos - 1);
                         float u = idx / (float)(Puntos - 1);
                         float ancho = AnchoDe(_perfil, u, _tiempo, _tamaño, _fin);
-                        byte alfa = (byte)(255f * MathHelper.Clamp(_activo * ColaSuave(u), 0f, 1f));
+                        float actividad = MathHelper.Clamp(_activo * ColaSuave(u), 0f, 1f);
                         Vector2 eje = _rotas[idx].ToRotationVector2();
                         Vector2 perp = new Vector2(-eje.Y, eje.X) * ancho;
                         Vector2 p = _puntos[idx] - Main.screenPosition;
-                        int v = s * 5;
-                        _posicionesDelUniverso[v] = p - perp;
-                        _alfasDelUniverso[v] = 0;
-                        _posicionesDelUniverso[v + 1] = p - perp * HombroDelUniverso;
-                        _alfasDelUniverso[v + 1] = alfa;
-                        _posicionesDelUniverso[v + 2] = p;
-                        _alfasDelUniverso[v + 2] = alfa;
-                        _posicionesDelUniverso[v + 3] = p + perp * HombroDelUniverso;
-                        _alfasDelUniverso[v + 3] = alfa;
-                        _posicionesDelUniverso[v + 4] = p + perp;
-                        _alfasDelUniverso[v + 4] = 0;
+                        int v = s * total;
+                        for (int k = 0; k < total; k++)
+                        {
+                            _posicionesDelUniverso[v + k] = p + perp * EstacionesDelContorno[k];
+                            _alfasDelUniverso[v + k] = (byte)(255f * actividad * FuerzaDelContorno[k]);
+                        }
                     }
 
                     gd.DepthStencilState = DepthStencilState.None;
@@ -941,10 +953,13 @@ namespace AethonMod.Content.VFX
                     // (la misma cuenta de las caras de las figuras: deriva = mundo / 384)
                     Vector2 centro = trazo.Boca - Main.screenPosition;
                     Vector2 deriva = trazo.Boca / Figuras.GeometriaDelCuboSolar.RecorridoDeLaDeriva;
+                    // 1. LA NOCHE de las dos bandas; 2. la luz del espacio; 3. las
+                    //    estrellas (con más paralaje y frenadas: su textura es clara)
+                    PintarElUniverso(gd, null, centro, deriva, 1f, MultiplicarElUniverso, NocheDelContorno, 1f);
                     PintarElUniverso(gd, _espacioDelUniverso, centro, deriva,
-                        Figuras.GeometriaDelCuboSolar.LadoDelEspacio, BlendState.NonPremultiplied, 1f);
+                        Figuras.GeometriaDelCuboSolar.LadoDelEspacio, BlendState.Additive, Color.White, 0.9f);
                     PintarElUniverso(gd, _estrellasDelUniverso, centro, deriva * 1.8f,
-                        Figuras.GeometriaDelCuboSolar.LadoDeLasEstrellas, BlendState.Additive, 0.9f);
+                        Figuras.GeometriaDelCuboSolar.LadoDeLasEstrellas, BlendState.Additive, Color.White, 0.55f);
                 }
                 catch (Exception ex)
                 {
@@ -959,18 +974,38 @@ namespace AethonMod.Content.VFX
                 }
             }
 
-            /// <summary>Una pasada del fondo: la misma geometría, la textura
-            /// dada y SUS UV de ventana (las estrellas llevan más paralaje).</summary>
+            /// <summary>Una pasada del contorno: la misma geometría, la textura
+            /// dada (null = solo el color) y SUS UV de ventana (las estrellas
+            /// llevan más paralaje). El fundido va por el BRILLO del color de
+            /// cada vértice — nunca por su alfa: el efecto básico de esta
+            /// biblioteca gráfica no lo entrega a fiable.</summary>
             private static void PintarElUniverso(GraphicsDevice gd, Texture2D textura, Vector2 centro, Vector2 deriva,
-                float lado, BlendState mezcla, float alfa)
+                float lado, BlendState mezcla, Color tinte, float escala)
             {
+                bool multiplica = mezcla == MultiplicarElUniverso;
                 for (int i = 0; i < _verticesDelUniverso.Length; i++)
                 {
+                    float fuerza = _alfasDelUniverso[i] / 255f * escala;
+                    byte r, g, b;
+                    if (multiplica)
+                    {
+                        // de blanco (no cambia nada) al tinte de la noche
+                        r = (byte)(255f * MathHelper.Lerp(1f, tinte.R / 255f, fuerza));
+                        g = (byte)(255f * MathHelper.Lerp(1f, tinte.G / 255f, fuerza));
+                        b = (byte)(255f * MathHelper.Lerp(1f, tinte.B / 255f, fuerza));
+                    }
+                    else
+                    {
+                        r = (byte)(tinte.R * fuerza);
+                        g = (byte)(tinte.G * fuerza);
+                        b = (byte)(tinte.B * fuerza);
+                    }
                     _verticesDelUniverso[i] = new VertexPositionColorTexture(
-                        new Vector3(_posicionesDelUniverso[i], 0f),
-                        new Color(255, 255, 255, (byte)(_alfasDelUniverso[i] * alfa)),
-                        Figuras.GeometriaDelCuboSolar.UvDeVentana(_posicionesDelUniverso[i], centro, deriva, lado));
+                        new Vector3(_posicionesDelUniverso[i], 0f), new Color(r, g, b, 255),
+                        textura == null ? Vector2.Zero
+                            : Figuras.GeometriaDelCuboSolar.UvDeVentana(_posicionesDelUniverso[i], centro, deriva, lado));
                 }
+                _efectoDelUniverso.TextureEnabled = textura != null;
                 _efectoDelUniverso.Texture = textura;
                 gd.BlendState = mezcla;
                 foreach (EffectPass pase in _efectoDelUniverso.CurrentTechnique.Passes)

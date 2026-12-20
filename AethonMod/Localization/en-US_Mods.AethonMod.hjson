@@ -45,7 +45,7 @@ Items: {
 		Tooltip:
 			'''
 			A star enclosed with the power of an unknown entity.
-			Place it in the Grimoire's Arsenal from the altar
+			Consecrate it at the altar and bind it to the Grimoire's Arsenal
 			'''
 	}
 
@@ -54,7 +54,7 @@ Items: {
 		Tooltip:
 			'''
 			A star enclosed with the power of an unknown entity.
-			Place it in the Grimoire's Arsenal from the altar
+			Consecrate it at the altar and bind it to the Grimoire's Arsenal
 			'''
 	}
 
@@ -63,7 +63,7 @@ Items: {
 		Tooltip:
 			'''
 			A star enclosed with the power of an unknown entity.
-			Place it in the Grimoire's Arsenal from the altar
+			Consecrate it at the altar and bind it to the Grimoire's Arsenal
 			'''
 	}
 
@@ -2310,14 +2310,14 @@ Items: {
 
 	// v6.159 — the weapon of three weapons.
 	
-	TrioVacio: The Grimoire's Arsenal is empty — set magic weapons in it at the altar.
+	TrioVacio: The Grimoire's Arsenal is empty — bind magic weapons to it at the altar.
 	TrioMarcadasTip: Fires {0}/3 slots — mark them with left-click on the altar slot
 	TrioSinMarca: ✦ No slot marked — left-click a FULL slot in the altar to light its weapon
 	TrioNoArma: That is not a magic weapon — the Grimoire's Arsenal only holds MAGIC weapons.
 	TrioLleno: The Grimoire's Arsenal already holds three weapons — extract one at the altar.
-	TrioInsertada: Weapon seated in slot {0}.
-	TrioRequiereConsagrada: That weapon is not consecrated — consecrate it first at the offering altar to set it in the Grimoire's Arsenal.
-	TrioSinConsagradas: No weapons available — only consecrated magic weapons or the three solar figures.
+	TrioInsertada: Weapon bound to slot {0}.
+	TrioRequiereConsagrada: That weapon is not consecrated — consecrate it first at the offering altar to bind it to the Grimoire's Arsenal.
+	TrioSinConsagradas: No weapons available — only consecrated magic weapons.
 	TrioTodoDevuelto: "{0} weapons returned to your inventory."
 	TrioExtraida: Weapon returned to your inventory from slot {0}.
 	BandejaVacia: You carry nothing to consecrate.
@@ -3011,9 +3011,9 @@ Caida: {
 // voice as it wakes.
 Despertar: {
 	Subida: ✦ El Grimorio DESPIERTA un poco más: nivel de despertar {0}.
-	Arsenal1: ✦ The grimoire opens its FIRST weapon slot: go to the OFFERING ALTAR and set a consecrated MAGIC weapon in its slot.
-	Arsenal2: ✦ The grimoire opens its SECOND weapon slot: return to the OFFERING ALTAR and set another consecrated magic weapon.
-	Arsenal3: ✦ The grimoire opens its THIRD weapon slot: return to the OFFERING ALTAR and set the last consecrated magic weapon.
+	Arsenal1: ✦ The grimoire opens its FIRST weapon slot: go to the OFFERING ALTAR and bind a consecrated MAGIC weapon to its slot.
+	Arsenal2: ✦ The grimoire opens its SECOND weapon slot: return to the OFFERING ALTAR and bind another consecrated magic weapon.
+	Arsenal3: ✦ The grimoire opens its THIRD weapon slot: return to the OFFERING ALTAR and bind the last consecrated magic weapon.
 	Voz1: Mmm… otra página que se escribe sola.
 	Voz2: Siento los anillos, portador. TODOS los anillos.
 	Voz3: Cada despertar me recuerda lo que era antes.

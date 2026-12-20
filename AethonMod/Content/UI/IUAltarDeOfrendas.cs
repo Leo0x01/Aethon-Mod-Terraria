@@ -142,17 +142,18 @@ namespace AethonMod.Content.UI
         private static bool EsArmaDeVerdad(Item it)
             => it != null && !it.IsAir && it.damage > 0 && it.ammo == 0;
 
-        /// <summary>¿ESTE item es un CANDIDATO? En las ranuras del trío: arma
-        /// mágica Y CONSAGRADA. En el hueco: todo lo que el altar acepta
-        /// (la MISMA regla de EsOfrendaConsagrible — antes la vitrina
-        /// enseñaba cosas que el hueco luego rechazaba).</summary>
+        /// <summary>¿ESTE item es un CANDIDATO? En las ranuras del Arsenal: arma
+        /// mágica Y CONSAGRADA (v6.237: sin excepciones — la carta: «solo se
+        /// pueden vincular armas mágicas consagradas»; las tres figuras de la
+        /// casa se consagran en el hueco como cualquier otra arma). En el
+        /// hueco: todo lo que el altar acepta (la MISMA regla de
+        /// EsOfrendaConsagrible — antes la vitrina enseñaba cosas que el hueco
+        /// luego rechazaba).</summary>
         internal static bool EsCandidato(Item it, bool paraTrío)
         {
             if (it == null || it.IsAir) return false;
             if (!paraTrío) return EsOfrendaConsagrible(it);
-            // v6.233 — LAS TRES FIGURAS DE LA CASA entran en las ranuras sin
-            // consagrar (la carta: «ese será el objetivo real de su creación»).
-            return (Consagrado(it) || TrioArma.EsArmaDelArsenal(it)) && TrioArma.EsArmaValida(it);
+            return Consagrado(it) && TrioArma.EsArmaValida(it);
         }
 
         /// <summary>LA COSECHA del inventario: las REFERENCIAS VIVAS de los

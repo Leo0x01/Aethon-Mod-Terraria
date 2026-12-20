@@ -7,22 +7,34 @@ using Terraria.ModLoader;
 namespace AethonMod.Content.VFX
 {
     // ======================================================================
-    //  v6.234 — EL BARRIDO DEL UNIVERSO (el ataque definitivo de Aethon
+    //  v6.234 — LOS HACES DEL UNIVERSO (el ataque definitivo de Aethon
     //  Sellado). La carta: «el cubo brilla en el centro y hace un barrido
     //  con un nuevo tipo de estela o haz cuyo fondo es igual a las caras
     //  del cubo (universo de fondo y paralaje)».
     //
-    //  CUATRO CONDUCTAS, cada una con su número del catálogo (el perfil
-    //  viaja con el número: por eso lo que cambia de un disparo a otro —
-    //  la duración del láser — vive en conductas DISTINTAS, no en campos).
+    //  v6.237 — UNA SOLA IRA CON SHADER DE UNIVERSO. La carta: «el ataque
+    //  de ira … se lanza junto con la estela que tiene el shader pero no
+    //  estan centrados correctamente … deben nacer en el mismo lugar y
+    //  ademas el shader de universo debe estar aplicado sobre el ataque de
+    //  ira no que sean dos ataques». En la v6.236 convivían DOS perfiles
+    //  distintos: la Ira clásica (ancho 1,00 · alcance 3500 px) y una
+    //  estela fina del universo (ancho 0,16 · alcance 2200 px) pintada al
+    //  lado, cuya boca seguía al cuerpo del dios y no al centro de la
+    //  geometría. Ahora todos los haces del definitivo son UNA SOLA IRA
+    //  ENTERA (PerfilDeHaz.IraDelUniverso: las capas de la Ira y, SOLO en
+    //  su contorno, el universo) que nace del ANCLA — el centro exacto de
+    //  la geometría — y llega a 4560 px: más allá del aro de 2000.
+    //
+    //  TRES CONDUCTAS, cada una con su número del catálogo (el perfil viaja
+    //  con el número: por eso lo que cambia de un disparo a otro — la
+    //  duración del láser — vive en conductas DISTINTAS, no en campos).
     //
     //   · ConductaBarridoDelUniverso    — la vuelta larga (360° horaria, 150 t)
     //   · ConductaVueltaCortaDelUniverso — el barrido corto al revés (90°, 45 t)
-    //   · ConductaCercoDelUniverso      — los cuatro haces de los bordes
     //   · ConductaEstallidoDelUniverso  — los cuatro haces de la explosión
     //
-    //  El fondo del haz lo pinta Efectos.Conducto.CapaUniverso (el espacio y
-    //  las estrellas de las caras de las figuras, con SU paralaje).
+    //  El contorno lo pinta Efectos.Conducto.CapaUniverso (el espacio y las
+    //  estrellas de las caras de las figuras, con SU paralaje).
     // ======================================================================
 
     /// <summary>LA BASE: el haz nace en el dios (el ancla, en ai[2]) y gira
@@ -47,9 +59,6 @@ namespace AethonMod.Content.VFX
 
         public override bool SigueVivo => !_apagada;
 
-        /// <summary>Los barridos nacen en el dios; el cerco, donde lo pusieron.</summary>
-        protected virtual bool SigueAlDios => true;
-
         public override void AlNacer()
         {
             _rumbo0 = Rumbo;
@@ -68,7 +77,10 @@ namespace AethonMod.Content.VFX
                 _apagada = true;
                 return;
             }
-            if (SigueAlDios) Boca = dios.Center;
+            // v6.237 — LA BOCA ES EL ANCLA: el centro exacto de la geometría
+            // (la misma cuenta en todas las máquinas: el ancla viaja por red).
+            // Allí convergen los rayos de los ojos mientras el haz carga.
+            Boca = sellado.DefinitivoAncla;
             if (Carga > 0f && Tiempo < Carga)
             {
                 // v6.235 — LA CARGA, IGUAL QUE LA IRA DE UN SER EXTERIOR:
@@ -121,14 +133,15 @@ namespace AethonMod.Content.VFX
         }
     }
 
-    /// <summary>LA VUELTA LARGA: el haz del universo nace en la figura y da
-    /// una vuelta entera (el sentido y la velocidad los pone el disparo; el
-    /// rumbo viaja sincronizado cada 2 ticks, como el faro del Recuerdo).</summary>
+    /// <summary>LA VUELTA LARGA: la Ira con shader de universo nace en la
+    /// figura y da una vuelta entera (el sentido y la velocidad los pone el
+    /// disparo; el rumbo viaja sincronizado cada 2 ticks, como el faro del
+    /// Recuerdo).</summary>
     public class ConductaBarridoDelUniverso : ConductaDelUniverso
     {
         public ConductaBarridoDelUniverso()
         {
-            Perfil = PerfilDeHaz.Universo();
+            Perfil = PerfilDeHaz.IraDelUniverso();
             Carga = CargaDelBarrido;   // v6.235 — la carga de la Ira antes de encender
             Laser = 150f;
             SincroniaCada = 2;
@@ -146,7 +159,7 @@ namespace AethonMod.Content.VFX
     {
         public ConductaVueltaCortaDelUniverso()
         {
-            Perfil = PerfilDeHaz.Universo();
+            Perfil = PerfilDeHaz.IraDelUniverso();
             Carga = CargaDelBarrido;   // v6.235 — la carga de la Ira antes de encender
             Laser = 45f;
             SincroniaCada = 2;
@@ -158,76 +171,18 @@ namespace AethonMod.Content.VFX
         }
     }
 
-    /// <summary>EL CERCO — v6.236, LA SALA DEL UNIVERSO: «en los bordes de la
-    /// pantalla sale un haz que impide que el jugador escape». Cuatro muros
-    /// con la ventana del universo tendidos sobre los lados del rectángulo.
-    /// Cada muro nace EN UNA ESQUINA (allí queda su corona rúnica: el sello
-    /// de la esquina) y corre ENTERO hasta la opuesta con su ancho pleno
-    /// (PerfilDeHaz.SinPuntas). El largo no viaja en el número del catálogo:
-    /// cada máquina lo rehace cada tick con los semilados del dios, que sí
-    /// viajan por red.</summary>
-    public class ConductaCercoDelUniverso : ConductaDelUniverso
-    {
-        /// <summary>El solape de cada muro con cada esquina: su PROPIO
-        /// semiancho (3500 · 0,011 · 1,1 ≈ 42 px). El muro termina justo al
-        /// ras del borde exterior del muro perpendicular: ni hueco ni
-        /// saliente.</summary>
-        public const float SolapeDelMuro = 43f;
-
-        /// <summary>La vena del muro cuando la sala está tranquila y cuando
-        /// alguien anda fuera (el muro ARDE para quien lo tiene delante).</summary>
-        public const float AlfaDeLaVena = 0.70f, AlfaDeLaVenaArdiendo = 0.95f;
-
-        public ConductaCercoDelUniverso()
-        {
-            Perfil = PerfilDeHaz.MuroDelUniverso();
-            Carga = 0f;
-            Laser = global::AethonMod.Content.NPCs.AethonSellado.DURACION_DEL_CERCO;
-        }
-
-        protected override bool SigueAlDios => false;
-
-        public override void CadaTick()
-        {
-            base.CadaTick();
-            if (!SigueVivo) return;
-            int ancla = (int)Proyectil.ai[2];
-            NPC dios = ancla >= 0 && ancla < Main.maxNPCs ? Main.npc[ancla] : null;
-            if (!global::AethonMod.Content.NPCs.AethonSellado.CercoDelDefinitivo(dios, out _, out Vector2 mitad))
-                return;
-            // EL LARGO DEL LADO: dos semilados del dios más el solape de cada punta
-            bool horizontal = MathF.Abs(MathF.Cos(Rumbo)) > 0.5f;
-            Perfil.Largo = (horizontal ? mitad.X : mitad.Y) * 2f + SolapeDelMuro * 2f;
-            // EL MURO ARDE SI ALGUIEN ESTÁ FUERA (la lección de las arenas
-            // conocidas: su anillo brilla más cuantos más jugadores hay fuera)
-            Perfil.AlfaNucleo = global::AethonMod.Content.Players.JugadorPresoDelDefinitivo.AlguienFueraDelCerco
-                ? AlfaDeLaVenaArdiendo : AlfaDeLaVena;
-        }
-
-        public override void AlHerirJugador(Player jugador)
-        {
-            // EL MURO DEVUELVE: hacia el centro del cerco
-            int ancla = (int)Proyectil.ai[2];
-            NPC dios = ancla >= 0 && ancla < Main.maxNPCs ? Main.npc[ancla] : null;
-            if (dios == null) return;
-            Vector2 haciaDentro = dios.Center - jugador.Center;
-            if (haciaDentro.LengthSquared() > 1f)
-                jugador.velocity += Vector2.Normalize(haciaDentro) * 11f;
-        }
-    }
-
     /// <summary>LOS CUATRO HACES DE LA EXPLOSIÓN: «la implosión del icosaedro
     /// causa una explosión de 4 haces especiales que salen mientras este
     /// implosiona». Se abren despacio (apertura de 60 ticks) y derivan casi
-    /// quietos hasta el estallido.</summary>
+    /// quietos hasta el estallido. También son la Ira con shader de universo,
+    /// algo más fina.</summary>
     public class ConductaEstallidoDelUniverso : ConductaDelUniverso
     {
         public ConductaEstallidoDelUniverso()
         {
-            Perfil = PerfilDeHaz.Universo();
+            Perfil = PerfilDeHaz.IraDelUniverso();
             Perfil.Nombre = "Estallido del Universo";
-            Perfil.Ancho = 0.2f;
-            Perfil.Largo = 2600f;
+            Perfil.Ancho = 0.30f;
             Perfil.Apertura = 60f;
             Perfil.SacudidaSostenida = 4f;
             Perfil.SacudidaDeEncendido = 8f;

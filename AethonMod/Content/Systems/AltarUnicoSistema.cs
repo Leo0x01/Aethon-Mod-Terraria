@@ -198,6 +198,10 @@ namespace AethonMod.Content.Systems
         {
             try
             {
+                // v6.237 — la voz del Arsenal vacío se oye UNA vez por
+                // partida: al entrar al mundo el contador vuelve a cero (en
+                // todos los modos de red: la voz es del jugador local).
+                global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.OlvidarElAvisoDeVacio();
                 if (Main.netMode == NetmodeID.MultiplayerClient) return;
                 bool coordsVivas = false;
                 if (HayActivo)

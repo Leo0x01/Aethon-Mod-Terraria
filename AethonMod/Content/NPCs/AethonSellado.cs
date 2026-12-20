@@ -987,8 +987,15 @@ namespace AethonMod.Content.NPCs
             float ang = t * 0.85f + i * (MathHelper.TwoPi / OJOS);
             // v6.201 — LA CORONA NACE: cada ojo sale del centro del libro
             // mientras el dios emerge (hasta su órbita completa)
-            float radio = (92f + 7f * MathF.Sin(t * 1.6f + i * 1.3f)) * (0.20f + 0.80f * NacimientoDelOjo(i));
-            return NPC.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.78f) * radio
+            float nace = 0.20f + 0.80f * NacimientoDelOjo(i);
+            // v6.237 — LAS DOS ÓRBITAS: junto al dios (92 px, la elipse de
+            // siempre) o RODEANDO LA GEOMETRÍA (180 px, en círculo: fuera de
+            // su circunradio de 123 px), con el paso fundido (OrbitaDeLosOjos)
+            float orbita = OrbitaDeLosOjos;
+            float radio = (orbita + 7f * MathF.Sin(t * 1.6f + i * 1.3f)) * nace;
+            float aplasta = MathHelper.Lerp(0.78f, 1f, MathHelper.Clamp(
+                (orbita - ORBITA_DE_LOS_OJOS) / (ORBITA_DE_LA_GEOMETRIA - ORBITA_DE_LOS_OJOS), 0f, 1f));
+            return NPC.Center + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * aplasta) * radio
                 + new Vector2(0f, MathF.Sin(t * 1.2f + i) * 5f);
         }
 
@@ -1045,7 +1052,8 @@ namespace AethonMod.Content.NPCs
                             8 - i, Math.Max(rx / 52f, 0.25f) * 1.55f, t, i * 3,
                             azul ? LibreriaDeSigilos.CuerpoAzul : LibreriaDeSigilos.CuerpoOro,
                             azul ? LibreriaDeSigilos.PuntaAzul : LibreriaDeSigilos.PuntaOro,
-                            (arde ? 1f : 0.92f) * NPC.Opacity * (Estado == EST_MUERTE ? 1f - Suave01(T / 70f) : 1f));
+                            (arde ? 1f : 0.92f) * NPC.Opacity * (Estado == EST_MUERTE ? 1f - Suave01(T / 70f) : 1f)
+                            * (1f - DefinitivoCubreAlDios));
                     }
 
                     // v6.189 — EL TELEGRAFO GIGANTE DE LA TRANSICIÓN (los
@@ -1111,17 +1119,23 @@ namespace AethonMod.Content.NPCs
                 //    oculta detrás de ella («Aethon se oculta detrás del cubo»):
                 //    ni corona ni cuerpo ni velo.
                 DibujarElDefinitivo(screenPos);
-                bool oculto = DefinitivoOcultaAlDios;
-                if (!oculto)
-                {
-                    VFXCore.CerrarLoteSiAbierto();   // la corona abre SU lote: necesita el del juego cerrado
-                    DibujarLaCorona(sb, t, presa, screenPos);
-                    DibujarElCuerpo(sb, t, presa, screenPos);
-                }
+                // v6.237 — EL DIOS SE FUNDE EN BRUMA Y LOS OJOS QUEDAN: la
+                // corona se dibuja SIEMPRE («los ojos del jefe Aethon sellado
+                // se quedan rodeando la geometria»); el cuerpo se apaga
+                // fundido mientras la bruma lo cubre (DefinitivoCubreAlDios)
+                // y la bruma del definitivo, encima, lo esconde.
+                float cubierto = DefinitivoCubreAlDios;
+                VFXCore.CerrarLoteSiAbierto();   // la corona abre SU lote: necesita el del juego cerrado
+                DibujarLaCorona(sb, t, presa, screenPos);
+                if (cubierto < 0.995f) DibujarElCuerpo(sb, t, presa, screenPos);
                 // v6.201 — EL VELO DELANTERO: la bruma que tapa la falda del
                 // libro mientras sale del cúmulo (encima del cuerpo; sale con
                 // el lote cerrado y el reabierto de abajo lo devuelve al juego)
-                if (!oculto) DibujarElVeloDelCumulo();
+                if (cubierto <= 0.01f) DibujarElVeloDelCumulo();
+                // v6.237 — LAS BRUMAS DEL DEFINITIVO: la ola del grito, el
+                // dios que se funde, las figuras que nacen y mueren entre
+                // brumas y el regreso del dios (un solo lote de masa)
+                DibujarLaBrumaDelDefinitivo(t);
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
@@ -1229,7 +1243,11 @@ namespace AethonMod.Content.NPCs
                 if (texOjo == ojoA && presa != null && presa.active)
                 {
                     // v6.234 — en el ataque definitivo los once ojos miran HACIA ABAJO
-                    float ang = DefinitivoMiradaAbajo ? MathHelper.PiOver2 : (presa.Center - screenPos - po).ToRotation();
+                    // v6.237 — mientras cargan un barrido, los ojos miran al
+                    // centro de la geometría (de donde nace la Ira)
+                    float ang = DefinitivoMiradaAbajo ? MathHelper.PiOver2
+                        : DefinitivoOjosCargan ? (_mDefAncla - screenPos - po).ToRotation()
+                        : (presa.Center - screenPos - po).ToRotation();
                     Vector2 mirada = new(MathF.Cos(ang) * 7.5f, MathF.Sin(ang) * 2.5f);
                     Vector2 posIris = po + (new Vector2(0.7f, 2.3f) + mirada) * escOjo;
                     sb.Draw(iris, posIris, null,
@@ -1257,7 +1275,8 @@ namespace AethonMod.Content.NPCs
             VFXCore.ReabrirLoteVanilla();
             Vector2 pos = NPC.Center - screenPos;
             // v6.203 — LA MUERTE: el libro se apaga bajo la bruma
-            float vivo = NPC.Opacity * (1f - CubiertaDeBruma);
+            // v6.237 — bajo la bruma del definitivo el libro se apaga fundido
+            float vivo = NPC.Opacity * (1f - CubiertaDeBruma) * (1f - DefinitivoCubreAlDios);
 
             // el vaivén del flotante (la firma del grimorio) + el
             // cabeceo hacia donde va

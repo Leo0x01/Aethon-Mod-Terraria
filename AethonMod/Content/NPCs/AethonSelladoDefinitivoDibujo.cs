@@ -53,8 +53,13 @@ namespace AethonMod.Content.NPCs
 
             if (!Main.dedServ)
             {
-                // «con la cámara fija en él» … «la cámara vuelve a la normalidad»
-                if (DefinitivoActivo && _mDefFase < D_CAMARA)
+                // v6.237 — «durante todo este proceso la camara estara sujeta
+                // al jefe … una vez todo el proceso de la creacion de los
+                // limites termine entonces el jefe suelta al jugador y
+                // devuelve el control de la camara»: la cámara es del dios
+                // desde el arranque hasta que el grito ha creado el aro; con
+                // las figuras ya es del jugador (DefinitivoSujetaLaCamara).
+                if (DefinitivoSujetaLaCamara)
                     CamaraCine.Fijar(_mDefAncla, DURACION_DEL_DEFINITIVO + 120);
                 else
                     CamaraCine.Soltar();
@@ -308,12 +313,30 @@ namespace AethonMod.Content.NPCs
         /// cubo (en el lote de coords de mundo de la corona).</summary>
         private void DibujarElRayoDelNacimiento(Vector2 ojo)
         {
-            if (!DefinitivoRayosArden) return;
-            int r = _mDefReloj;
-            float crece = Suave01((r - DEF_RAYOS_NACEN) / 20f);
-            float alfa = 1f - Suave01((r - (DEF_RAYOS_MUEREN - 20)) / 20f);
+            float crece, alfa;
+            Vector2 meta;
+            if (DefinitivoRayosArden)
+            {
+                int r = _mDefReloj;
+                crece = Suave01((r - DEF_RAYOS_NACEN) / 20f);
+                alfa = 1f - Suave01((r - (DEF_RAYOS_MUEREN - 20)) / 20f);
+                meta = _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y);
+            }
+            else
+            {
+                // v6.237 — «los ojos del jefe Aethon sellado se quedan rodeando
+                // la geometria y son estos los que provocan que de la geometria
+                // salga el ataque de ira con shader de universo»: mientras
+                // cargan un barrido, sus rayos corren de cada ojo al centro
+                // de la figura (donde nace el haz) y arden hasta que este
+                // muere.
+                float carga = DefinitivoActivo ? CargaDeLosOjos(_mDefFase, _mDefReloj) : -1f;
+                if (carga < 0f) return;
+                crece = Suave01(carga);
+                alfa = 0.30f + 0.70f * carga;
+                meta = _mDefAncla;
+            }
             if (alfa <= 0.01f) return;
-            Vector2 meta = _mDefAncla + new Vector2(0f, DEF_NACIMIENTO_Y);
             Vector2 fin = Vector2.Lerp(ojo, meta, crece);
             if (Vector2.Distance(ojo, fin) < 4f) return;
             // v6.235 — el rayo nació dibujándose con la librería de órbitas,
@@ -329,7 +352,13 @@ namespace AethonMod.Content.NPCs
 
         /// <summary>Los ojos se hinchan con la carga del definitivo.</summary>
         private float DefCargaDelOjo()
-            => DefinitivoMiradaAbajo ? 1f + 0.45f * Suave01(_mDefReloj / 30f) : 1f;
+        {
+            if (DefinitivoMiradaAbajo) return 1f + 0.45f * Suave01(_mDefReloj / 30f);
+            // v6.237 — los ojos también se hinchan con la carga de los barridos
+            // de la geometría
+            float carga = DefinitivoActivo ? CargaDeLosOjos(_mDefFase, _mDefReloj) : -1f;
+            return carga > 0f ? 1f + 0.45f * carga : 1f;
+        }
 
         /// <summary>El vaivén del dios aturdido (los 2 segundos de la carta).</summary>
         private float DefVaivenDelAturdido(float t)

@@ -19,36 +19,59 @@ namespace AethonMod.Content.NPCs
     //   lanzado tan seguido, además que también tenga las geometrías como
     //   ataque definitivo, en este caso tendría una animación».
     //
-    //  LA COREOGRAFÍA (once fases, 1830 ticks = 30,5 s):
+    //  LA COREOGRAFÍA (diez fases, 1830 ticks = 30,5 s):
     //  10 · ATRACCIÓN   (150 t) — v6.235, la carta: «justo antes de iniciar
     //                            el ataque cinematográfico el jefe debe usar
     //                            sus sombras de la página para atraer al
     //                            jugador justo debajo de él». Las sombras
     //                            asoman, abrazan y ARRASTRAN al jugador hasta
     //                            debajo del dios.
-    //   0 · PREPARACIÓN  (90 t) — el dios se coloca en el centro; la cámara
-    //                            se fija en él.
-    //   1 · CERCO        (60 t) — en los bordes de la pantalla nacen cuatro
-    //                            haces que impiden que el jugador escape.
-    //   2 · OJOS        (150 t) — los once ojos miran hacia abajo, lanzan
-    //                            sus rayos y crean el cubo con una animación.
+    //   0 · GRITO       (150 t) — v6.237, LA CREACIÓN DEL ARO. El dios,
+    //                            clavado en su ancla, GRITA: de él salen
+    //                            tres ondas expansivas (11 de daño cada una,
+    //                            que NUNCA matan), una onda densa de bruma
+    //                            se expande más allá de los bordes de la
+    //                            pantalla y, al pasar el frente por el radio
+    //                            del aro, NACE EL ARO DE UNIVERSO — el límite
+    //                            circular de la pelea. Durante todo el
+    //                            proceso la cámara está sujeta al dios y las
+    //                            sombras aprisionan al jugador; al tick 120
+    //                            el dios lo suelta y devuelve la cámara.
+    //   2 · OJOS        (150 t) — el dios se funde en bruma; los once ojos
+    //                            miran hacia abajo, lanzan sus rayos y crean
+    //                            el cubo; la bruma se va y solo queda la
+    //                            geometría rodeada por los ojos.
     //   3 · CUBO        (370 t) — el cubo rota en el centro; el dios, oculto
-    //                            detrás, lanza runas en órbita horaria. El
-    //                            cubo brilla y barre 360° con el haz del
-    //                            universo (horario) y luego 90° al revés.
-    //   4 · DODECAEDRO  (190 t) — el cubo implosiona y nace el dodecaedro:
-    //                            brilla, hace SOLO el barrido corto al revés
-    //                            y implosiona.
-    //   5 · ICOSAEDRO   (295 t) — nace el icosaedro: brilla, barre 360° en
-    //                            sentido horario y implosiona con violencia.
-    //   6 · EXPLOSIÓN   (150 t) — el icosaedro implosiona; nacen cuatro haces
-    //                            del universo; se contrae, se agita y estalla.
-    //   7 · CÁMARA       (45 t) — la cámara vuelve a la normalidad.
+    //                            en la bruma, lanza runas en órbita horaria.
+    //                            Los ojos cargan y el cubo barre 360° con la
+    //                            Ira de universo (horaria) y luego 90° al revés.
+    //   4 · DODECAEDRO  (190 t) — el cubo implosiona y nace el dodecaedro
+    //                            entre brumas: brilla, hace SOLO el barrido
+    //                            corto al revés y implosiona.
+    //   5 · ICOSAEDRO   (295 t) — nace el icosaedro entre brumas: brilla,
+    //                            barre 360° en sentido horario e implosiona.
+    //   6 · EXPLOSIÓN   (150 t) — el icosaedro implosiona; nacen cuatro
+    //                            Iras de universo; estalla en bruma y el aro
+    //                            se apaga.
+    //   7 · CÁMARA       (45 t) — el dios vuelve: la bruma lo entrega en su
+    //                            ancla y los ojos regresan a su órbita.
     //   8 · GRIMORIO    (210 t) — el grimorio persigue al jugador, lo
     //                            aprisiona con las sombras de la página y le
     //                            lanza una Ira que lo deja en 1 de vida.
     //   9 · ATURDIDO    (120 t) — los 2 segundos de la carta; luego la
     //                            coreografía normal sigue.
+    //
+    //  v6.237 — EL LÍMITE ES UN ARO, NO UNA SALA. La carta: «los muros son
+    //  bastante pequeños, mejor usar el mismo sistema que usa El Muro de
+    //  Carne en [el mod estudiado], pero con el shader de universo … los
+    //  limites que se crean se creen con un grito del jefe». Hasta la v6.236
+    //  había cuatro muros sobre los lados de un rectángulo (las fases
+    //  PREPARACIÓN y CERCO, 150 t entre las dos). Ahora esas 150 ticks son
+    //  EL GRITO, y el límite es UN aro de 2000 px de radio (RADIO_DEL_ARO)
+    //  pintado en el espacio de la pantalla, centrado en el ancla
+    //  (AroDelUniverso): la pantalla entera cabe en su agujero y solo quien
+    //  se aleja del jefe lo ve. La técnica es de la casa, rehecha desde
+    //  cero; el estudio vive en los documentos.
     //
     //  «NO DEBE SER LANZADO TAN SEGUIDO»: la Ira suelta del umbral y las
     //  dos Iras del rebaño MURIERON; y v6.235, la carta: «toda la animación
@@ -57,14 +80,17 @@ namespace AethonMod.Content.NPCs
     //  como máximo UNO por pelea (el enfriamiento de 1500 ticks queda de
     //  válvula por si algo raro llegara a nacer antes).
     //
-    //  El dibujo vive en AethonSelladoDefinitivoDibujo.cs; el haz nuevo, en
-    //  VFX/Libreria/ConductasDelUniverso.cs.
+    //  El dibujo vive en AethonSelladoDefinitivoDibujo.cs; la Ira con shader
+    //  de universo, en VFX/Libreria/ConductasDelUniverso.cs; la ley que
+    //  sujeta al jugador, en Players/JugadorPresoDelDefinitivo.cs.
     // ======================================================================
     public partial class AethonSellado
     {
         // ── LAS FASES (viajan en red: SendExtraAI) ──
-        internal const byte D_PREPARACION = 0;
-        internal const byte D_CERCO = 1;
+        /// <summary>v6.237 — EL GRITO ocupa el número de la vieja preparación;
+        /// el cerco (el 1) se fue con los muros. Los demás números no se
+        /// mueven: viajan por red.</summary>
+        internal const byte D_GRITO = 0;
         internal const byte D_OJOS = 2;
         internal const byte D_CUBO = 3;
         internal const byte D_DODECAEDRO = 4;
@@ -79,10 +105,10 @@ namespace AethonMod.Content.NPCs
         // manda FasesDelDefinitivo, que la pone la primera.
         internal const byte D_ATRACCION = 10;
 
-        /// <summary>Las once fases, en orden (el arnés las recorre).</summary>
+        /// <summary>Las diez fases, en orden (el arnés las recorre).</summary>
         internal static readonly byte[] FasesDelDefinitivo =
         {
-            D_ATRACCION, D_PREPARACION, D_CERCO, D_OJOS, D_CUBO, D_DODECAEDRO, D_ICOSAEDRO,
+            D_ATRACCION, D_GRITO, D_OJOS, D_CUBO, D_DODECAEDRO, D_ICOSAEDRO,
             D_EXPLOSION, D_CAMARA, D_GRIMORIO, D_ATURDIDO,
         };
 
@@ -96,8 +122,9 @@ namespace AethonMod.Content.NPCs
         /// espiral).</summary>
         internal const int ATRACCION_ENREDA = 60;
 
-        internal const int DURACION_PREPARACION = 90;
-        internal const int DURACION_CERCO = 60;
+        /// <summary>v6.237 — EL GRITO: lo mismo que duraban la preparación y
+        /// el cerco (90 + 60): la coreografía entera sigue midiendo 1830 t.</summary>
+        internal const int DURACION_DEL_GRITO = 150;
         internal const int DURACION_OJOS = 150;
         internal const int DURACION_DEL_CUBO = 370;        // nace, brilla, la vuelta larga horaria y la corta al revés, implosión
         internal const int DURACION_DEL_DODECAEDRO = 190;  // nace, brilla, SOLO el barrido corto al revés, implosión
@@ -108,8 +135,8 @@ namespace AethonMod.Content.NPCs
         internal const int DURACION_GRIMORIO = 210;
         internal const int DURACION_ATURDIDO = 120;   // los 2 segundos de la carta
 
-        /// <summary>La suma de las once fases (1830 ticks = 30,5 s).</summary>
-        internal const int DURACION_DEL_DEFINITIVO = DURACION_ATRACCION + DURACION_PREPARACION + DURACION_CERCO + DURACION_OJOS
+        /// <summary>La suma de las diez fases (1830 ticks = 30,5 s).</summary>
+        internal const int DURACION_DEL_DEFINITIVO = DURACION_ATRACCION + DURACION_DEL_GRITO + DURACION_OJOS
             + DURACION_DE_LAS_FIGURAS + DURACION_EXPLOSION
             + DURACION_CAMARA + DURACION_GRIMORIO + DURACION_ATURDIDO;
 
@@ -122,6 +149,49 @@ namespace AethonMod.Content.NPCs
         /// la animación y coreografía del definitivo sea con el dios en fase 3,
         /// así que solo sale la del cruce del 33 %.</summary>
         internal const int MAXIMO_DE_DEFINITIVOS = 1;
+
+        // ── v6.237 · EL ARO Y EL GRITO ────────────────────────────────────
+        /// <summary>EL RADIO DEL ARO: 2000 px alrededor del ancla. La pantalla
+        /// entera (1920 × 1080 con el zoom normal) cabe en su agujero: solo
+        /// quien se aleja del jefe llega al límite. El número es el del
+        /// estudio (el jefe que encierra a 2000 px), rehecho desde cero.</summary>
+        internal const float RADIO_DEL_ARO = 2000f;
+
+        /// <summary>Las ondas expansivas del grito: la primera nace en el tick
+        /// 10 y luego una cada 30 (tres en total); cada frente avanza 60 px por
+        /// tick (cruza el aro en 33 ticks) y muere a 2600 px — más allá del aro.</summary>
+        internal const int GRITO_ONDA_PRIMERA = 10;
+        internal const int GRITO_ONDA_CADA = 30;
+        internal const int GRITO_ONDAS = 3;
+        internal const float GRITO_ONDA_POR_TICK = 60f;
+        internal const float GRITO_ONDA_ALCANCE = 2600f;
+
+        /// <summary>«hacen 11 de daño al jugador por onda pero nunca matan al
+        /// jugador si el jugador llega a tener menos de 12 de vida las ondas
+        /// no le haran daño solo haran 0».</summary>
+        internal const int GRITO_DAÑO_DE_LA_ONDA = 11;
+        internal const int GRITO_VIDA_QUE_LA_ONDA_NO_TOCA = 12;
+
+        /// <summary>La bruma densa del grito: su frente nace en el centro del
+        /// dios, crece linealmente y llega a 2600 px — más allá de los bordes
+        /// de la pantalla — en el tick 110; después se disipa en 40 t.</summary>
+        internal const int GRITO_BRUMA_TERMINA = 110;
+        internal const float GRITO_BRUMA_ALCANCE = 2600f;
+        internal const int GRITO_BRUMA_SE_VA = 40;
+
+        /// <summary>El frente de bruma alcanza el radio del aro en el tick 85
+        /// (2000 / 2600 · 110): allí NACE el aro y queda entero en el 115.</summary>
+        internal const int GRITO_ARO_NACE = 85;
+        internal const int GRITO_ARO_ENTERO = 115;
+
+        /// <summary>«una vez todo el proceso de la creacion de los limites
+        /// termine entonces el jefe suelta al jugador y devuelve el control
+        /// de la camara»: el aro ya está entero y las ondas han pasado.</summary>
+        internal const int GRITO_SUELTA = 120;
+
+        /// <summary>Tras el estallido de la explosión el aro se funde en
+        /// tantos ticks.</summary>
+        internal const int ARO_SE_APAGA_EN = 30;
 
         // ── LA LÍNEA DE CADA FIGURA (el cubo, el dodecaedro y el icosaedro) ──
         internal const int FIG_NACE = 40;             // la figura crece hasta su tamaño
@@ -156,8 +226,7 @@ namespace AethonMod.Content.NPCs
         internal static int DuracionDeLaFaseDelDefinitivo(byte fase) => fase switch
         {
             D_ATRACCION => DURACION_ATRACCION,
-            D_PREPARACION => DURACION_PREPARACION,
-            D_CERCO => DURACION_CERCO,
+            D_GRITO => DURACION_DEL_GRITO,
             D_OJOS => DURACION_OJOS,
             D_CUBO => DURACION_DEL_CUBO,
             D_DODECAEDRO => DURACION_DEL_DODECAEDRO,
@@ -175,6 +244,13 @@ namespace AethonMod.Content.NPCs
         internal const int DEF_CUBO_NACE = 60;        // el cubo empieza a crecer bajo el dios
         internal const int DEF_CUBO_SUBE = 110;       // y sube al centro del dios
         internal const float DEF_NACIMIENTO_Y = 210f; // el cubo nace bajo el dios
+
+        /// <summary>v6.237 — LAS DOS ÓRBITAS DE LOS OJOS: los once ojos giran
+        /// a 92 px del dios cuando este se deja ver, y a 180 px del ancla
+        /// mientras vive la geometría — fuera de su circunradio (122 px), la
+        /// rodean sin tocarla. Cambian de órbita fundidos (ver OrbitaDeLosOjos).</summary>
+        internal const float ORBITA_DE_LOS_OJOS = 92f;
+        internal const float ORBITA_DE_LA_GEOMETRIA = 180f;
 
         // ── LA LLUVIA (la carta: «lanza proyectiles en grandes cantidades;
         //    giran en sentido de las agujas del reloj») ──
@@ -195,14 +271,13 @@ namespace AethonMod.Content.NPCs
         internal const int GRIM_PLEGA = 180;
 
         // ── EL ESTADO ──
-        private byte _mDefFase = D_PREPARACION;
+        private byte _mDefFase = D_GRITO;
         private int _mDefReloj = -1;
         private int _mDefUsos;
         private int _mDefFinReloj;          // el reloj del dios cuando acabó el último
         private bool _mDefHubo;             // ¿ya hubo uno?
         private int _mDefDanio;             // el daño de contacto que se guarda
         private Vector2 _mDefAncla;         // el centro de la coreografía (mundo)
-        private Vector2 _mDefCerco;         // los semilados del cerco (mundo)
         private int _mDefPendiente;         // el umbral que espera su enfriamiento (0: nadie)
         private int _mDefLluvia;            // el brazo de la lluvia (determinista en la red)
         private bool _mDefVistoEnRed;       // (los clientes) el definitivo ya llegó por la red
@@ -213,26 +288,68 @@ namespace AethonMod.Content.NPCs
         internal int DefinitivoReloj => _mDefReloj;
         internal int DefinitivoUsos => _mDefUsos;
         internal Vector2 DefinitivoAncla => _mDefAncla;
-        internal Vector2 DefinitivoCerco => _mDefCerco;
 
-        /// <summary>Las fases en que los cuatro haces del borde encierran al
-        /// jugador: desde que nacen (el primer tick del cerco) hasta que estalla
-        /// el icosaedro. El reloj es el de CADA fase: por eso solo se mira en
-        /// la explosión (antes se miraba en todas y el muro se apagaba a los
-        /// 90 ticks de cada fase — lo destapó el banco del arnés). El −1 es el
-        /// reloj del tick en que una fase acaba: ahí el cerco ya no existe.</summary>
-        internal bool DefinitivoEncierra
-            => DefinitivoActivo && ((_mDefFase > D_CERCO && _mDefFase < D_EXPLOSION) || _mDefFase == D_CERCO
-                || (_mDefFase == D_EXPLOSION && _mDefReloj >= 0 && _mDefReloj < DEF_ESTALLA_EN));
+        // ── v6.237 · EL ARO ──────────────────────────────────────────────
+        /// <summary>LA PRESENCIA DEL ARO (0..1) según la fase y su reloj: nace
+        /// fundido cuando el frente de bruma del grito pasa por su radio
+        /// (del tick 85 al 115), vive entero desde los ojos hasta el
+        /// icosaedro, y muere fundido en los 30 ticks que siguen al estallido
+        /// de la explosión. El reloj es el de CADA fase (el −1 es el tick en
+        /// que una fase acaba: ahí el aro de la fase que muere ya no existe).</summary>
+        internal static float AlfaDelAroEn(byte fase, int reloj)
+        {
+            if (reloj < 0) return 0f;
+            if (fase == D_GRITO)
+                return Suave01(MathHelper.Clamp((reloj - GRITO_ARO_NACE) / (float)(GRITO_ARO_ENTERO - GRITO_ARO_NACE), 0f, 1f));
+            if (fase >= D_OJOS && fase <= D_ICOSAEDRO) return 1f;
+            if (fase == D_EXPLOSION)
+                return reloj < DEF_ESTALLA_EN ? 1f
+                    : 1f - Suave01(MathHelper.Clamp((reloj - DEF_ESTALLA_EN) / (float)ARO_SE_APAGA_EN, 0f, 1f));
+            return 0f;
+        }
 
-        /// <summary>La ventana en que las sombras de la página APRISIONAN al jugador.</summary>
+        internal float AlfaDelAro => DefinitivoActivo ? AlfaDelAroEn(_mDefFase, _mDefReloj) : 0f;
+
+        /// <summary>El ARO está vivo: la ley del jugador preso lo hace valer.</summary>
+        internal bool DefinitivoEncierra => AlfaDelAro > 0.01f;
+
+        /// <summary>El aro del definitivo de este dios (lo lee el jugador preso
+        /// y el velo): su centro, su radio y su presencia.</summary>
+        internal static bool AroDelDefinitivo(NPC dios, out Vector2 centro, out float radio, out float alfa)
+        {
+            centro = Vector2.Zero;
+            radio = RADIO_DEL_ARO;
+            alfa = 0f;
+            if (dios == null || !dios.active || dios.ModNPC is not AethonSellado sellado) return false;
+            alfa = sellado.AlfaDelAro;
+            centro = sellado._mDefAncla;
+            return alfa > 0.01f;
+        }
+
+        /// <summary>LA CÁMARA SUJETA AL DIOS: desde que arranca la
+        /// cinematográfica hasta que el grito ha creado el aro (la carta:
+        /// «durante todo este proceso la camara estara sujeta al jefe» y «la
+        /// camara solo debe centrarse al momento de iniciar la cinematica de
+        /// ataque, cuando los muros son creados la camara vuelve a ser del
+        /// jugador»). Con las figuras la cámara ya es del jugador.</summary>
+        internal bool DefinitivoSujetaLaCamara
+            => DefinitivoActivo && (_mDefFase == D_ATRACCION
+                || (_mDefFase == D_GRITO && _mDefReloj < GRITO_SUELTA));
+
+        /// <summary>La ventana en que las sombras de la página APRISIONAN al
+        /// jugador: durante la creación del aro (hasta que el dios lo suelta)
+        /// y en el grimorio final.</summary>
         internal bool DefinitivoAprisiona
-            => DefinitivoActivo && _mDefFase == D_GRIMORIO && _mDefReloj >= GRIM_ENREDA && _mDefReloj < GRIM_SUELTA;
+            => DefinitivoActivo && ((_mDefFase == D_GRITO && _mDefReloj < GRITO_SUELTA)
+                || (_mDefFase == D_GRIMORIO && _mDefReloj >= GRIM_ENREDA && _mDefReloj < GRIM_SUELTA));
 
         /// <summary>v6.235 — LA ATRACCIÓN: la ventana en que las sombras de la
-        /// página ARRASTRAN al jugador hasta debajo del dios.</summary>
+        /// página ARRASTRAN al jugador hasta debajo del dios. v6.237: el
+        /// arrastre sigue durante el grito — las sombras tienen al jugador
+        /// aprisionado en el punto de encuentro mientras nace el aro.</summary>
         internal bool DefinitivoAtrae
-            => DefinitivoActivo && _mDefFase == D_ATRACCION && _mDefReloj >= ATRACCION_ENREDA;
+            => DefinitivoActivo && ((_mDefFase == D_ATRACCION && _mDefReloj >= ATRACCION_ENREDA)
+                || (_mDefFase == D_GRITO && _mDefReloj < GRITO_SUELTA));
 
         /// <summary>El punto justo debajo del dios adonde las sombras
         /// arrastran al jugador: donde luego convergen los rayos de los ojos
@@ -246,9 +363,84 @@ namespace AethonMod.Content.NPCs
         internal bool DefinitivoRayosArden
             => DefinitivoMiradaAbajo && _mDefReloj >= DEF_RAYOS_NACEN && _mDefReloj < DEF_RAYOS_MUEREN;
 
-        /// <summary>El dios se oculta detrás de la figura.</summary>
-        internal bool DefinitivoOcultaAlDios
-            => DefinitivoActivo && _mDefFase >= D_CUBO && _mDefFase <= D_EXPLOSION;
+        // ── v6.237 · EL DIOS SE OCULTA EN BRUMA Y LOS OJOS QUEDAN ─────────
+        /// <summary>CUÁNTO CUBRE LA BRUMA AL DIOS (0: se ve; 1: no está): se
+        /// funde cuando los ojos crean el cubo (del tick 30 al 60 de OJOS),
+        /// permanece hundido mientras vive la geometría y la bruma lo
+        /// entrega de nuevo en la fase CÁMARA. La bruma que lo tapa la
+        /// dibuja DibujarLaBrumaDelDefinitivo.</summary>
+        internal float DefinitivoCubreAlDios
+        {
+            get
+            {
+                if (!DefinitivoActivo) return 0f;
+                if (_mDefFase == D_OJOS)
+                    return Suave01(MathHelper.Clamp((_mDefReloj - DEF_RAYOS_NACEN) / 30f, 0f, 1f));
+                if (_mDefFase >= D_CUBO && _mDefFase <= D_EXPLOSION) return 1f;
+                if (_mDefFase == D_CAMARA)
+                    return 1f - Suave01(MathHelper.Clamp((_mDefReloj - 20) / 20f, 0f, 1f));
+                return 0f;
+            }
+        }
+
+        /// <summary>El radio al que giran los ojos en este tick: la órbita
+        /// del dios (92 px) o la de la geometría (180 px), con el paso
+        /// fundido en los dos extremos de las figuras.</summary>
+        internal float OrbitaDeLosOjos
+        {
+            get
+            {
+                if (!DefinitivoActivo) return ORBITA_DE_LOS_OJOS;
+                if (_mDefFase == D_OJOS)
+                    return MathHelper.Lerp(ORBITA_DE_LOS_OJOS, ORBITA_DE_LA_GEOMETRIA,
+                        Suave01(MathHelper.Clamp((_mDefReloj - DEF_CUBO_NACE) / (float)(DEF_RAYOS_MUEREN - DEF_CUBO_NACE), 0f, 1f)));
+                if (_mDefFase >= D_CUBO && _mDefFase <= D_EXPLOSION) return ORBITA_DE_LA_GEOMETRIA;
+                if (_mDefFase == D_CAMARA)
+                    return MathHelper.Lerp(ORBITA_DE_LA_GEOMETRIA, ORBITA_DE_LOS_OJOS,
+                        Suave01(MathHelper.Clamp(_mDefReloj / 30f, 0f, 1f)));
+                return ORBITA_DE_LOS_OJOS;
+            }
+        }
+
+        /// <summary>LA CARGA DE LOS OJOS (0..1) para el ataque de la fase en
+        /// el tick <paramref name="reloj"/>: «los ojos del jefe Aethon sellado
+        /// se quedan rodeando la geometria y son estos los que provocan que
+        /// de la geometria salga el ataque de ira con shader de universo».
+        /// Valora los 40 ticks de carga de cada barrido (el haz nace, sigue a
+        /// su presa y ENCIENDE donde siempre) y todo el rato que el haz arde;
+        /// −1 si en este tick no carga ni arde ningún ataque.</summary>
+        internal static float CargaDeLosOjos(byte fase, int reloj)
+        {
+            if (reloj < 0) return -1f;
+            if (fase == D_EXPLOSION) return reloj < DEF_ESTALLA_EN ? 1f : -1f;
+            if (fase < D_CUBO || fase > D_ICOSAEDRO) return -1f;
+            float larga = VentanaDeLaCarga(reloj, EntraElBarridoLargo(fase), BARRIDO_LARGO);
+            float corta = VentanaDeLaCarga(reloj, EntraElBarridoCorto(fase), FIG_BARRIDO_CORTO);
+            return MathF.Max(larga, corta);
+        }
+
+        /// <summary>La carga de un barrido (−1 si la figura no lo hace o el
+        /// tick está fuera de su ventana): 0 → 1 durante la carga, 1 mientras
+        /// el haz arde.</summary>
+        private static float VentanaDeLaCarga(int reloj, int enciende, int laser)
+        {
+            if (enciende < 0) return -1f;
+            int nace = NaceElBarrido(enciende);
+            int arde = nace + (int)ConductaDelUniverso.CargaDelBarrido;
+            if (reloj < nace || reloj >= arde + laser) return -1f;
+            return reloj < arde ? (reloj - nace) / (float)(arde - nace) : 1f;
+        }
+
+        /// <summary>El tick de la figura en que NACE el haz de un barrido que
+        /// enciende en <paramref name="enciende"/>: los 40 ticks de la carga
+        /// nueva que se suman a los 20 de la vieja (v6.235).</summary>
+        private static int NaceElBarrido(int enciende)
+            => enciende - ((int)ConductaDelUniverso.CargaDelBarrido - 20);
+
+        /// <summary>Los ojos cargan un ataque de la geometría: miran al centro
+        /// de la figura y sus rayos corren hasta ella.</summary>
+        internal bool DefinitivoOjosCargan
+            => DefinitivoActivo && (DefinitivoRayosArden || CargaDeLosOjos(_mDefFase, _mDefReloj) >= 0f);
 
         /// <summary>Los 2 segundos de aturdimiento (solo en la pelea: si el dios
         /// muere aturdido, su muerte manda).</summary>
@@ -280,17 +472,24 @@ namespace AethonMod.Content.NPCs
             }
         }
 
-        /// <summary>El cerco como rectángulo del mundo (lo lee el jugador preso).</summary>
-        internal static bool CercoDelDefinitivo(NPC dios, out Vector2 ancla, out Vector2 mitad)
+        // ── v6.237 · LAS ONDAS DEL GRITO (cuentas puras: las lee el arnés) ──
+        /// <summary>El radio del frente de la onda <paramref name="onda"/> en el
+        /// tick <paramref name="reloj"/> del grito (−1 si aún no ha nacido).</summary>
+        internal static float RadioDeLaOnda(int reloj, int onda)
         {
-            ancla = Vector2.Zero;
-            mitad = Vector2.Zero;
-            if (dios == null || !dios.active || dios.ModNPC is not AethonSellado sellado || !sellado.DefinitivoEncierra)
-                return false;
-            ancla = sellado._mDefAncla;
-            mitad = sellado._mDefCerco;
-            return mitad.X > 1f && mitad.Y > 1f;
+            int desde = reloj - (GRITO_ONDA_PRIMERA + onda * GRITO_ONDA_CADA);
+            return desde < 0 ? -1f : desde * GRITO_ONDA_POR_TICK;
         }
+
+        /// <summary>El daño de una onda según la vida del jugador: 11 con 12 o
+        /// más de vida (nunca lo deja por debajo de 1); 0 con menos de 12.</summary>
+        internal static int DañoDeLaOnda(int vida)
+            => vida >= GRITO_VIDA_QUE_LA_ONDA_NO_TOCA ? GRITO_DAÑO_DE_LA_ONDA : 0;
+
+        /// <summary>El radio del frente de la bruma densa del grito: crece
+        /// linealmente hasta 2600 px en el tick 110 y ya no retrocede.</summary>
+        internal static float RadioDelFrenteDeBruma(int reloj)
+            => MathHelper.Clamp(reloj / (float)GRITO_BRUMA_TERMINA, 0f, 1f) * GRITO_BRUMA_ALCANCE;
 
         private bool EnfriamientoDelDefinitivoCumplido
             => !_mDefHubo || (int)NPC.ai[1] - _mDefFinReloj >= ENFRIAMIENTO_DEL_DEFINITIVO;
@@ -319,9 +518,12 @@ namespace AethonMod.Content.NPCs
             const float margen = 420f;
             if (lejos > margen) ancla = presa.Center - aLaPresa * (margen / lejos);
             _mDefAncla = ancla;
-            _mDefCerco = MedidasDelCerco();
             NPC.velocity = Vector2.Zero;
 
+            // v6.237 — LA COREOGRAFÍA EMPIEZA LIMPIA: ningún ojo colossal
+            // del sello queda vivo (medida defensiva: desde la v6.234 el
+            // dios ya no los invoca) y toda la familia del sello se apaga.
+            DefDespedirALosOjosColosales();
             LimpiarLaFamiliaDelSello();
             DefApagarLosHaces();
 
@@ -336,27 +538,25 @@ namespace AethonMod.Content.NPCs
             NPC.netUpdate = true;
         }
 
-        /// <summary>v6.236 — LA FRACCIÓN DE LA PANTALLA QUE OCUPA LA SALA
-        /// (del semiancho y del semialto visibles, con el zoom del juego).</summary>
-        internal const float FRACCION_DE_LA_SALA = 0.84f;
-
-        /// <summary>v6.236 — LOS SEMILADOS DE LA SALA. Hasta la v6.235 el
-        /// cerco era la MITAD EXACTA de la pantalla (acotada a 820–1180 por
-        /// 460–660): los muros vivían en el borde mismo de la pantalla, se
-        /// cortaban y apenas se veían. Ahora la sala ocupa el 84 % de la
-        /// mitad de la pantalla, con un suelo de 820 × 460 — el sitio para el
-        /// que se midieron las figuras — y un techo de 1000 × 560, para que
-        /// en un monitor grande siga siendo una sala y no un país. En el
-        /// servidor dedicado no hay pantalla —y en la red manda el
-        /// servidor—: la sala mide 820 × 460, como en una pantalla de 1080p.</summary>
-        private static Vector2 MedidasDelCerco()
+        /// <summary>v6.237 — LOS OJOS COLOSALES SE RETIRAN (defensivo). Desde
+        /// la v6.234 el dios ya no invoca a sus sirvientes «Ira del Sello»;
+        /// si alguno quedara vivo, aquí expira como cuando cumple su vida y
+        /// la Ira que tuviera encendida muere con él: la coreografía empieza
+        /// sin ningún haz que no haya nacido del ancla.</summary>
+        private void DefDespedirALosOjosColosales()
         {
-            if (Main.dedServ) return new Vector2(820f, 460f);
-            float zoom = MathF.Max(0.5f, Main.GameViewMatrix.Zoom.X);
-            Vector2 mitad = new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f / zoom * FRACCION_DE_LA_SALA;
-            return new Vector2(
-                MathHelper.Clamp(mitad.X, 820f, 1000f),
-                MathHelper.Clamp(mitad.Y, 460f, 560f));
+            if (!EsHost) return;
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n == null || !n.active || n.whoAmI == NPC.whoAmI) continue;
+                if (n.ModNPC is SirvienteDeOjoDelSello && (int)n.ai[0] == NPC.whoAmI)
+                {
+                    DefApagarLosHacesDe(n.whoAmI);
+                    n.life = 0;
+                    n.checkDead();
+                }
+            }
         }
 
         // ── EL PASO ──
@@ -384,8 +584,7 @@ namespace AethonMod.Content.NPCs
             switch (_mDefFase)
             {
                 case D_ATRACCION: DefAtraccion(presa); break;
-                case D_PREPARACION: DefPreparacion(presa); break;
-                case D_CERCO: DefCerco(presa); break;
+                case D_GRITO: DefGrito(presa); break;
                 case D_OJOS: DefOjos(presa); break;
                 case D_CUBO:
                 case D_DODECAEDRO:
@@ -420,7 +619,9 @@ namespace AethonMod.Content.NPCs
         /// debajo de él»): asoman en espiral hacia la presa, la ABRAZAN y la
         /// ARRASTRAN (JugadorPresoDelDefinitivo tira de ella) hasta debajo
         /// del dios — donde luego convergen los rayos de los ojos y nace el
-        /// cubo. Ahí se pliegan y empieza el definitivo de siempre.</summary>
+        /// cubo. v6.237: las sombras NO se pliegan aquí — se quedan
+        /// aprisionando al jugador durante el grito y se pliegan cuando el
+        /// dios lo suelta.</summary>
         private void DefAtraccion(Player presa)
         {
             FlotarHacia(_mDefAncla, 0.10f, 0.22f);
@@ -436,55 +637,100 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_LatigazoDoble", 0.9f);
                 NPC.netUpdate = true;
             }
-            if (r >= DURACION_ATRACCION - 1)
+            if (r >= DURACION_ATRACCION - 1) DefIrA(D_GRITO);
+        }
+
+        /// <summary>v6.237 — EL GRITO QUE CREA EL ARO (la carta: «quiero que
+        /// los limites que se crean se creen con un grito del jefe Aethon
+        /// Sellado, el jefe grita y de el salen ondas expansivas que hacen 11
+        /// de daño al jugador por onda pero nunca matan … este grito y ondas
+        /// expansivas hacen que del centro del jefe una onda densa de bruma
+        /// se expanda hasta mas alla de los bordes de la pantalla y es esta
+        /// onda de bruma densa la que creara los limites circulares»).
+        ///
+        /// El dios, clavado en su ancla, grita; salen tres ondas (una cada 30
+        /// ticks) que hieren UNA vez a cada jugador al pasarle por encima
+        /// (GolpearConLasOndas); el frente de bruma crece hasta más allá de
+        /// la pantalla (lo dibuja DibujarLaBrumaDelDefinitivo) y, al pasar
+        /// por los 2000 px, nace el aro (AlfaDelAro). Las sombras de la
+        /// página tienen al jugador aprisionado (DefinitivoAprisiona) y la
+        /// cámara está sujeta al dios (DefinitivoSujetaLaCamara) hasta el
+        /// tick GRITO_SUELTA: allí el dios lo suelta y devuelve la cámara.</summary>
+        private void DefGrito(Player presa)
+        {
+            NPC.Center = _mDefAncla;
+            NPC.velocity = Vector2.Zero;
+            int r = _mDefReloj;
+            if (r == 0)
             {
+                SonarJefe("Sellado_Rugido", 1.0f);
+                if (!Main.dedServ)
+                {
+                    Pantalla.Sacudir(7f, 0.7f, "Sellado-grito");
+                    Pantalla.Flash(new Color(255, 226, 150), 0.35f, 0.4f);
+                    Pantalla.Vineta(0.5f, 2.5f);
+                }
+            }
+            // CADA ONDA, AL NACER: el rugido y su frente visible — el mismo
+            // frente que hierve (60 px por tick hasta 2600 px)
+            for (int onda = 0; onda < GRITO_ONDAS; onda++)
+            {
+                if (r != GRITO_ONDA_PRIMERA + onda * GRITO_ONDA_CADA) continue;
+                SonarJefe("Sellado_Rugido", 0.75f, 0.22f * onda);
+                if (!Main.dedServ)
+                    Pantalla.OndaExpansiva(_mDefAncla, GRITO_ONDA_ALCANCE,
+                        GRITO_ONDA_ALCANCE / GRITO_ONDA_POR_TICK / 60f, new Color(255, 226, 150), 26f);
+            }
+            if (EsHost) GolpearConLasOndas();
+            if (r == GRITO_SUELTA)
+            {
+                // «una vez todo el proceso de la creacion de los limites
+                // termine entonces el jefe suelta al jugador y devuelve el
+                // control de la camara»
                 Sello.SombraDeLaPaginaJefeProyectil.OrdenarPlegarse(NPC);
-                DefIrA(D_PREPARACION);
+                CamaraCine.Soltar();
+                NPC.netUpdate = true;
+            }
+            if (r >= DURACION_DEL_GRITO - 1) DefIrA(D_OJOS);
+        }
+
+        /// <summary>Las ondas del grito hieren: cada frente pasa UNA vez por
+        /// cada jugador — el que está entre dónde estuvo el frente en el tick
+        /// anterior y dónde está ahora (solo en la máquina que manda).</summary>
+        private void GolpearConLasOndas()
+        {
+            for (int onda = 0; onda < GRITO_ONDAS; onda++)
+            {
+                float radio = RadioDeLaOnda(_mDefReloj, onda);
+                if (radio < 0f || radio > GRITO_ONDA_ALCANCE + GRITO_ONDA_POR_TICK) continue;
+                for (int j = 0; j < Main.maxPlayers; j++)
+                {
+                    Player jugador = Main.player[j];
+                    if (jugador == null || !jugador.active || jugador.dead) continue;
+                    float lejos = Vector2.Distance(jugador.Center, _mDefAncla);
+                    if (lejos > radio || lejos <= radio - GRITO_ONDA_POR_TICK || lejos > GRITO_ONDA_ALCANCE) continue;
+                    HerirConLaOnda(jugador);
+                }
             }
         }
 
-        private void DefPreparacion(Player presa)
+        /// <summary>El golpe de una onda: NUNCA mata. Con 12 o más de vida
+        /// quita 11 (y queda en 1 o más); con menos de 12 hace 0. Va directo
+        /// a la vida — como el «dejar en 1» del grimorio final — para que
+        /// ningún daño pueda llevar al jugador a la muerte.</summary>
+        private void HerirConLaOnda(Player jugador)
         {
-            FlotarHacia(_mDefAncla, 0.10f, 0.22f);
-            if (SeAcabo(DURACION_PREPARACION)) DefIrA(D_CERCO);
+            int daño = DañoDeLaOnda(jugador.statLife);
+            if (daño > 0)
+            {
+                jugador.statLife -= daño;
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.SyncPlayer, -1, -1, null, jugador.whoAmI);
+            }
+            if (Main.dedServ) return;
+            CombatText.NewText(jugador.Hitbox, daño > 0 ? new Color(235, 70, 55) : new Color(170, 170, 180), daño);
+            if (jugador.whoAmI == Main.myPlayer) Pantalla.Sacudir(4f, 0.35f, "Sellado-onda-del-grito");
         }
-
-        /// <summary>Los ticks que le quedan al cerco desde su nacimiento hasta
-        /// el estallido de la explosión.</summary>
-        internal const int DURACION_DEL_CERCO = DURACION_CERCO + DURACION_OJOS + DURACION_DE_LAS_FIGURAS
-            + DEF_ESTALLA_EN;
-
-        private void DefCerco(Player presa)
-        {
-            NPC.velocity *= 0.80f;
-            if (_mDefReloj == 0) DefNacerElCerco();
-            if (SeAcabo(DURACION_CERCO)) DefIrA(D_OJOS);
-        }
-
-        /// <summary>«En los bordes de la pantalla sale un haz que impide que
-        /// el jugador escape»: cuatro muros tendidos sobre los lados del
-        /// rectángulo del cerco.
-        ///
-        /// v6.236 — CADA MURO NACE EN UNA ESQUINA y corre entero hasta la
-        /// opuesta (allí queda su corona rúnica: el sello de la esquina; el
-        /// largo lo rehace cada tick la conducta con los semilados del
-        /// dios). Hasta la v6.235 cada muro nacía 1200 px ANTES de su
-        /// esquina y corría 4800 px: se pasaba del rectángulo, se cruzaba
-        /// con su vecino en las esquinas y, con 350 px de grosor, era una
-        /// banda plana en el borde de la pantalla.</summary>
-        private void DefNacerElCerco()
-        {
-            Vector2 a = _mDefAncla, m = _mDefCerco;
-            int daño = DañoDivino(0.6f);
-            DefLanzarElCerco(a - m, 0f, daño);                                         // arriba: de la esquina izquierda a la derecha
-            DefLanzarElCerco(a + new Vector2(m.X, -m.Y), MathHelper.PiOver2, daño);    // derecha: de arriba hacia abajo
-            DefLanzarElCerco(a + m, MathHelper.Pi, daño);                              // abajo: de la derecha a la izquierda
-            DefLanzarElCerco(a + new Vector2(-m.X, m.Y), -MathHelper.PiOver2, daño);   // izquierda: de abajo hacia arriba
-        }
-
-        private void DefLanzarElCerco(Vector2 boca, float rumbo, int daño)
-            => Libreria.HazDeLaLibreria.Nacer<Libreria.HazHostilDeEfectosProyectil>(NPC.GetSource_FromThis(),
-                boca, rumbo, daño, 0f, NPC.target, new ConductaCercoDelUniverso(), NPC.whoAmI);
 
         private void DefOjos(Player presa)
         {
@@ -520,7 +766,7 @@ namespace AethonMod.Content.NPCs
             int r = _mDefReloj;
 
             // «Aethon se oculta detrás del cubo»: el dios queda clavado en su
-            // ancla mientras la figura vive.
+            // ancla mientras la figura vive (la bruma lo tapa: DefinitivoCubreAlDios).
             NPC.Center = _mDefAncla;
             NPC.velocity = Vector2.Zero;
 
@@ -540,12 +786,14 @@ namespace AethonMod.Content.NPCs
             // campanilla cada 36 t — la misma carga de la Ira del jefe) y
             // ENCIENDE justo donde encendía siempre (Entra… más los 20 t de
             // la carga vieja). El rayo de sonido va con el encendido.
-            int naceElLargo = EntraElBarridoLargo(fase) - ((int)ConductaDelUniverso.CargaDelBarrido - 20);
+            // v6.237 — el haz es LA IRA CON SHADER DE UNIVERSO y nace del
+            // ancla: los ojos que rodean la figura lo cargan (CargaDeLosOjos).
+            int naceElLargo = NaceElBarrido(EntraElBarridoLargo(fase));
             if (naceElLargo >= 0 && r == naceElLargo)
                 DefLanzarElBarrido(presa, 1f, MathHelper.TwoPi, BARRIDO_LARGO, 1.0f);
             if (r == EntraElBarridoLargo(fase))
                 SonarJefe("Sellado_Rayo", 1.0f);
-            int naceElCorto = EntraElBarridoCorto(fase) - ((int)ConductaDelUniverso.CargaDelBarrido - 20);
+            int naceElCorto = NaceElBarrido(EntraElBarridoCorto(fase));
             if (naceElCorto >= 0 && r == naceElCorto)
                 DefLanzarElBarrido(presa, -1f, MathHelper.PiOver2, FIG_BARRIDO_CORTO, 0.9f);
             if (naceElCorto >= 0 && r == EntraElBarridoCorto(fase))
@@ -575,12 +823,14 @@ namespace AethonMod.Content.NPCs
             }
         }
 
-        /// <summary>Un barrido del universo: <paramref name="sentido"/> +1 es
-        /// horario, −1 el contrario; <paramref name="arco"/> es lo que recorre
-        /// en <paramref name="duracion"/> ticks. Nace apuntando medio arco
-        /// antes del jugador: el barrido le pasa por encima a mitad de camino.
-        /// (La duración no viaja por red: por eso hay DOS conductas, la de la
-        /// vuelta larga y la de la corta, cada una con su láser.)</summary>
+        /// <summary>Un barrido de la Ira con shader de universo: <paramref name="sentido"/>
+        /// +1 es horario, −1 el contrario; <paramref name="arco"/> es lo que
+        /// recorre en <paramref name="duracion"/> ticks. Nace en EL ANCLA — el
+        /// centro de la geometría, de donde salen los rayos de los ojos —
+        /// apuntando medio arco antes del jugador: el barrido le pasa por
+        /// encima a mitad de camino. (La duración no viaja por red: por eso
+        /// hay DOS conductas, la de la vuelta larga y la de la corta, cada una
+        /// con su láser.)</summary>
         private void DefLanzarElBarrido(Player presa, float sentido, float arco, int duracion, float modificador)
         {
             float velocidad = arco / MathF.Max(1, duracion);
@@ -649,21 +899,26 @@ namespace AethonMod.Content.NPCs
         }
 
         /// <summary>Apaga todos los haces de la librería anclados a este dios.</summary>
-        private void DefApagarLosHaces()
+        private void DefApagarLosHaces() => DefApagarLosHacesDe(NPC.whoAmI);
+
+        /// <summary>Apaga los haces de la librería anclados al NPC dado (el
+        /// dios, o uno de sus sirvientes: su Ira muere con él).</summary>
+        private void DefApagarLosHacesDe(int ancla)
         {
             if (!EsHost) return;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p != null && p.active && p.ModProjectile is Libreria.HazDeLaLibreria && (int)p.ai[2] == NPC.whoAmI)
+                if (p != null && p.active && p.ModProjectile is Libreria.HazDeLaLibreria && (int)p.ai[2] == ancla)
                     p.Kill();
             }
         }
 
         private void DefCamara(Player presa)
         {
-            // «La cámara vuelve a la normalidad» (también la sueltan los
-            // clientes en PreDraw, que no corren esta IA)
+            // «La cámara vuelve a la normalidad» (ya la soltó el grito al
+            // crear el aro; también la sueltan los clientes en PreDraw, que no
+            // corren esta IA)
             if (_mDefReloj == 0) CamaraCine.Soltar();
             if (SeAcabo(DURACION_CAMARA)) DefIrA(D_GRIMORIO);
         }

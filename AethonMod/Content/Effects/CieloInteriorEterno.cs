@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -90,65 +91,121 @@ namespace AethonMod.Content.Effects
         private static readonly int[] SemillaMedio = { 7203, 7217, 7233, 7249 };
         private static readonly int[] SemillaCerca = { 7307, 7331, 7353 };
 
-        /// <summary>El TOPE del telón (la carta de la v6.236: «debes eliminar
-        /// casi todas las sombras de la página que están en el fondo del mundo
-        /// interior en el mapa, solo deja un máximo de 11»).</summary>
-        internal const int MAXIMO_DE_SOMBRAS = 11;
+        /// <summary>EL TECHO DEL TELÓN. Hasta la v6.236 era la población misma
+        /// (once: «solo deja un máximo de 11»). v6.237 — la población la
+        /// mandan los JEFES DEVORADOS y el DESPERTAR (SombrasDelDespertar);
+        /// esta constante queda como techo de seguridad — el número de la
+        /// casa desde la v6.205 — para que el paisaje no crezca sin fin en
+        /// manos de quien ha devorado a muchos jefes.</summary>
+        internal const int MAXIMO_DE_SOMBRAS = 33;
 
-        /// <summary>v6.205 — LA POBLACIÓN DEL DESPERTAR, REESCRITA (la carta:
-        /// «limita las sombras de fondo a solo 33 como máximo; el número cambia
-        /// según el despertar: nivel 0 tendrá 1 sombra de página de fondo y
-        /// seguirá aumentando hasta llegar a 30 con el nivel de despertar
-        /// 120»). v6.236 — EL TOPE BAJA A 11: la POBLACIÓN TOTAL del telón
-        /// (lejos + medio + cerca, las tres capas juntas) es EXACTAMENTE esta
-        /// curva — 1 sombra en el nivel 0, 11 en el 120, y la curva es suave
-        /// entre ambos (lineal por peldaño, sin saltos: cada 12 peldaños ≈
-        /// +1 sombra). Y como ninguna capa repite ya su población por
-        /// periodos, las sombras que se VEN en pantalla son exactamente
-        /// estas: nunca más de 11. EL REPARTO: la población se reparte entre
-        /// las tres capas con la proporción de la casa (lejos la manada,
-        /// medio el corte, cerca los titanes); en el nivel 0, la única sombra
-        /// vive en la capa LEJOS (la manada del fondo, la primera en verse).</summary>
-        private static int SombrasDelDespertar()
+        /// <summary>v6.237 — UNA SOMBRA POR CADA 20 NIVELES DE DESPERTAR (la
+        /// carta: «eso se le suma 1 sombra de la página por cada 20 niveles
+        /// de despertar siendo un total de 6 sombras de la página de fondo
+        /// en el paisaje del mundo interior con despertar 120»).</summary>
+        internal const int CADA_DESPERTAR_SALE_UNA_SOMBRA = 20;
+
+        /// <summary>v6.237 — LA POBLACIÓN DEL TELÓN: LOS JEFES DEVORADOS MÁS
+        /// EL DESPERTAR (la carta: «hagamos que cada sombra que aparezca
+        /// represente a un jefe que el jugador a derrotado y el grimorio a
+        /// devorado y eso se le suma 1 sombra de la página por cada 20
+        /// niveles de despertar»). UNA sombra por cada jefe devorado (cada
+        /// tipo cuenta una vez) y UNA por cada 20 niveles de despertar
+        /// completos: con el despertar 120 y ningún jefe devorado salen
+        /// SEIS; con el 120 y cuatro jefes devorados, diez. Nunca baja de
+        /// una (la promesa de la v6.205: en el despertar 0 el paisaje tiene
+        /// su sombra) ni sube del techo <see cref="MAXIMO_DE_SOMBRAS"/>.
+        /// Función pura: el arnés la comprueba peldaño a peldaño.</summary>
+        internal static int SombrasDelDespertar(int despertar, int jefesDevorados)
+        {
+            int delDespertar = Math.Clamp(despertar, 0, 120) / CADA_DESPERTAR_SALE_UNA_SOMBRA;
+            int n = Math.Max(0, jefesDevorados) + delDespertar;
+            return Math.Clamp(n, 1, MAXIMO_DE_SOMBRAS);
+        }
+
+        /// <summary>Los jefes que el grimorio del jugador local ha devorado
+        /// (los tipos canónicos, cada uno UNA vez, en el orden de la
+        /// cena). Lista vacía si no hay jugador o hay cualquier fallo.</summary>
+        private static int[] JefesDevoradosDelJugador()
         {
             try
             {
-                int despertar = global::AethonMod.Content.Systems.DespertarGrimorio
-                    .NivelDe(Main.LocalPlayer);
-                // 1 en el 0 → 11 en el 120: redondeo al entero más cerca
-                // (1 + 10·despertar/120 — sin saltos, sin pasarse de 11)
-                int n = 1 + (int)Math.Round((MAXIMO_DE_SOMBRAS - 1f) * Math.Clamp(despertar, 0, 120) / 120f);
-                return Math.Clamp(n, 1, MAXIMO_DE_SOMBRAS);
+                Player jugador = Main.LocalPlayer;
+                if (jugador == null || !jugador.active) return Array.Empty<int>();
+                var sp = jugador.GetModPlayer<global::AethonMod.Content.Players.JugadorDeFragmentos>();
+                if (sp?.JefesDevorados == null) return Array.Empty<int>();
+                return sp.JefesDevorados.Distinct().ToArray();
             }
-            catch { return 1; }
+            catch { return Array.Empty<int>(); }
         }
 
-        /// <summary>v6.205 — EL REPARTO EN CAPAS: la población total del
-        /// despertar se parte entre las tres capas del telón. v6.236 — EL
-        /// REPARTO PARA ONCE: la forma de la casa (50 % lejos · 30 % medio ·
-        /// 20 % cerca) redondeada a mano peldaño a peldaño, para que las tres
-        /// capas sumen EXACTAMENTE la población en cada nivel. La jerarquía
-        /// es LEJOS → MEDIO → CERCA (la manada nace primero; los titanes de
-        /// cerca son el premio del despertar alto).</summary>
+        /// <summary>EL REPARTO EN CAPAS: la población total se parte entre las
+        /// tres capas del telón con la forma de la casa — lejos la manada,
+        /// medio el corte, cerca los titanes. v6.236 — la proporción 50 % ·
+        /// 30 % · 20 % redondeada; v6.237 — la MISMA proporción como regla
+        /// (seis · tres · dos para once, la tabla de la v6.236) para
+        /// cualquier población. Las tres capas suman EXACTAMENTE la población
+        /// en cada nivel. La jerarquía es LEJOS → MEDIO → CERCA (la manada
+        /// nace primero; los titanes de cerca son el premio del despertar
+        /// alto).</summary>
         private static int CapaDeSombras(string capa, int total)
         {
-            // (lejos · medio · cerca) para cada población de 1 a 11
-            int lejos, medio, cerca;
-            switch (Math.Clamp(total, 1, MAXIMO_DE_SOMBRAS))
-            {
-                case 1: lejos = 1; medio = 0; cerca = 0; break;
-                case 2: lejos = 1; medio = 1; cerca = 0; break;
-                case 3: lejos = 2; medio = 1; cerca = 0; break;
-                case 4: lejos = 2; medio = 1; cerca = 1; break;
-                case 5: lejos = 3; medio = 1; cerca = 1; break;
-                case 6: lejos = 3; medio = 2; cerca = 1; break;
-                case 7: lejos = 4; medio = 2; cerca = 1; break;
-                case 8: lejos = 4; medio = 2; cerca = 2; break;
-                case 9: lejos = 5; medio = 2; cerca = 2; break;
-                case 10: lejos = 5; medio = 3; cerca = 2; break;
-                default: lejos = 6; medio = 3; cerca = 2; break;
-            }
+            int n = Math.Clamp(total, 1, MAXIMO_DE_SOMBRAS);
+            // once partes: seis para el lejos, tres para el medio, dos para el cerca
+            int lejos = (int)MathF.Round(n * 6f / 11f);
+            int medio = (int)MathF.Round(n * 3f / 11f);
+            int cerca = Math.Max(0, n - lejos - medio);
             return capa == "lejos" ? lejos : (capa == "medio" ? medio : cerca);
+        }
+
+        /// <summary>LA POBLACIÓN leída UNA vez por fotograma (las tres capas
+        /// pintan con el mismo reparto y el mismo orden de jefes).</summary>
+        private sealed class PoblacionDelTelon
+        {
+            public int Total, Lejos, Medio, Cerca;
+            public int[] Jefes = Array.Empty<int>();
+        }
+
+        /// <summary>Lee la población del jugador local: los jefes devorados,
+        /// el despertar y el reparto por capas. Con cualquier fallo, la
+        /// población mínima (una sombra en el lejos).</summary>
+        private static PoblacionDelTelon LeerLaPoblacion()
+        {
+            var p = new PoblacionDelTelon { Total = 1, Lejos = 1 };
+            try
+            {
+                p.Jefes = JefesDevoradosDelJugador();
+                int despertar = global::AethonMod.Content.Systems.DespertarGrimorio.NivelDe(Main.LocalPlayer);
+                p.Total = SombrasDelDespertar(despertar, p.Jefes.Length);
+                p.Lejos = CapaDeSombras("lejos", p.Total);
+                p.Medio = CapaDeSombras("medio", p.Total);
+                p.Cerca = CapaDeSombras("cerca", p.Total);
+            }
+            catch { p.Total = 1; p.Lejos = 1; p.Medio = 0; p.Cerca = 0; }
+            return p;
+        }
+
+        /// <summary>v6.237 — LA SEMILLA DE CADA SOMBRA DEL TELÓN. Las sombras
+        /// se cuentan de CERCA a LEJOS (las de cerca, luego las del medio,
+        /// luego las del lejos) y las primeras — tantas como jefes ha
+        /// devorado el grimorio — REPRESENTAN a cada jefe devorado: nacen de
+        /// la semilla de SU tipo, así cada jefe devorado tiene siempre su
+        /// propia silueta, y son los titanes más cercanos del paisaje. Las
+        /// demás (las del despertar) nacen de las semillas de la casa de
+        /// siempre. `capa`: 0 lejos · 1 medio · 2 cerca; `antes`: cuántas
+        /// sombras vivían en las capas más cercanas; `k`: el sitio dentro
+        /// de la capa.</summary>
+        private static int SemillaDelTelon(int capa, int k, int antes, int[] jefes)
+        {
+            int ordinal = antes + k;
+            if (jefes != null && ordinal < jefes.Length)
+                return 100003 + jefes[ordinal] * 7919 + capa * 131;
+            int[] casa = capa == 0 ? SemillaLejos : capa == 1 ? SemillaMedio : SemillaCerca;
+            if (k < casa.Length) return casa[k];
+            // si el cupo de la capa crece por encima de sus semillas, nacen de semillas derivadas
+            return capa == 0 ? 9400 + k * 37 + (int)(VFXCore.Hash01(k, 1, 941) * 91f)
+                : capa == 1 ? 9500 + k * 41 + (int)(VFXCore.Hash01(k, 1, 951) * 97f)
+                : 9600 + k * 43 + (int)(VFXCore.Hash01(k, 1, 961) * 89f);
         }
 
         /// <summary>v6.236 — EL SITIO DE CADA SOMBRA EN EL TELÓN: el ancho de
@@ -278,6 +335,11 @@ namespace AethonMod.Content.Effects
             float hincha = 1f + 0.30f * latido;
             float a = _alpha;
 
+            // v6.237 — LA POBLACIÓN DEL TELÓN, LEÍDA UNA VEZ POR FOTOGRAMA:
+            // los jefes que el grimorio ha devorado (cada uno con SU sombra)
+            // más una por cada 20 niveles de despertar, repartida por capas.
+            PoblacionDelTelon poblacion = LeerLaPoblacion();
+
             // LA MATRIZ DEL PAISAJE (la reconstrucción EXACTA del lote del
             // fondo — la investigación de la casa, byte a byte)
             Matrix m = Main.BackgroundViewMatrix.TransformationMatrix;
@@ -356,16 +418,16 @@ namespace AethonMod.Content.Effects
                     //     masa lisa, sin ojos, sin colmillos — la ley
                     //     v6.152), en SU negro-violeta profundo.
                     // v6.236 — SIN PERIODO NI REPETICIÓN: la población del
-                    // despertar (1→11, repartida por capa) nace UNA vez,
-                    // cada sombra en su franja de la pantalla.
-                    int cupoLejos = CapaDeSombras("lejos", SombrasDelDespertar());   // la manada del fondo
+                    // despertar nace UNA vez, cada sombra en su franja de la
+                    // pantalla. v6.237 — la población son los JEFES DEVORADOS
+                    // más el despertar (LeerLaPoblacion).
+                    int cupoLejos = poblacion.Lejos;   // la manada del fondo
                     for (int k = 0; k < cupoLejos; k++)
                     {
-                        // cada una con SU semilla de siempre (hasta seis;
-                        // si un día el cupo crece, nacen de semillas derivadas)
-                        int sem = k < SemillaLejos.Length
-                            ? SemillaLejos[k]
-                            : 9400 + k * 37 + (int)(VFXCore.Hash01(k, 1, 941) * 91f);
+                        // v6.237 — las primeras sombras del orden (de cerca a
+                        // lejos) son los jefes devorados: nacen de la semilla
+                        // de su tipo; las demás, de las semillas de la casa
+                        int sem = SemillaDelTelon(0, k, poblacion.Cerca + poblacion.Medio, poblacion.Jefes);
                         // v6.236 — cada sombra en SU franja de la pantalla
                         // (una sola vez) y con la deriva acotada del telón
                         float fx = SitioDeLaSombra(k, cupoLejos, VFXCore.Hash01(sem, 1, 911));
@@ -491,12 +553,10 @@ namespace AethonMod.Content.Effects
                     // lejana (la profundidad se lee por oscuridad, no por
                     // color). Población +extra del despertar (la mitad de
                     // las extra viven AQUÍ — la profundidad media).
-                    int cupoMedio = CapaDeSombras("medio", SombrasDelDespertar());    // v6.236: el reparto de la población (1→11)
+                    int cupoMedio = poblacion.Medio;   // v6.236: el reparto de la población · v6.237: jefes devorados + despertar
                     for (int k = 0; k < cupoMedio; k++)
                     {
-                        int sem = k < SemillaMedio.Length
-                            ? SemillaMedio[k]
-                            : 9500 + k * 41 + (int)(VFXCore.Hash01(k, 1, 951) * 97f);
+                        int sem = SemillaDelTelon(1, k, poblacion.Cerca, poblacion.Jefes);
                         // v6.236 — cada sombra en SU franja de la pantalla
                         // (una sola vez) y con la deriva acotada del telón
                         float fx = SitioDeLaSombra(k, cupoMedio, VFXCore.Hash01(sem, 1, 931));
@@ -583,12 +643,10 @@ namespace AethonMod.Content.Effects
                     // capas de atrás (la profundidad por oscuridad). La
                     // MITAD de las extra del despertar viven aquí — el
                     // dios se cubre de página con cada peldaño.
-                    int cupoCerca = CapaDeSombras("cerca", SombrasDelDespertar());   // v6.236: el reparto de la población (1→11)
+                    int cupoCerca = poblacion.Cerca;   // v6.236: el reparto de la población · v6.237: jefes devorados + despertar
                     for (int k = 0; k < cupoCerca; k++)
                     {
-                        int sem = k < SemillaCerca.Length
-                            ? SemillaCerca[k]
-                            : 9600 + k * 43 + (int)(VFXCore.Hash01(k, 1, 961) * 89f);
+                        int sem = SemillaDelTelon(2, k, 0, poblacion.Jefes);
                         // v6.236 — cada titán en SU franja de la pantalla
                         // (una sola vez) y con la deriva acotada del telón
                         float fx = SitioDeLaSombra(k, cupoCerca, VFXCore.Hash01(sem, 1, 951));
@@ -630,12 +688,10 @@ namespace AethonMod.Content.Effects
                     // (mismo frame, mismo camX: las vetas caen EXACTAS sobre sus
                     // cuerpos), y su misma fase de manada (tK) — antes las vetas
                     // iban con el reloj suelto y se despegaban del cuerpo.
-                    int cupoCerca = CapaDeSombras("cerca", SombrasDelDespertar());
+                    int cupoCerca = poblacion.Cerca;
                     for (int k = 0; k < cupoCerca; k++)
                     {
-                        int sem = k < SemillaCerca.Length
-                            ? SemillaCerca[k]
-                            : 9600 + k * 43 + (int)(VFXCore.Hash01(k, 1, 961) * 89f);
+                        int sem = SemillaDelTelon(2, k, 0, poblacion.Jefes);
                         float fx = SitioDeLaSombra(k, cupoCerca, VFXCore.Hash01(sem, 1, 951));
                         Vector2 raiz = new Vector2(w * fx + DerivaDelTelon(camX, k + 6), -520f - 120f * VFXCore.Hash01(sem, 2, 953));
                         Vector2 cabeza = raiz + new Vector2(

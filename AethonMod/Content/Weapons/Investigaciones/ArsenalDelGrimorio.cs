@@ -39,8 +39,9 @@ namespace AethonMod.Content.Weapons.Investigaciones
     //  v6.233 — TRES CAMBIOS DE LA CARTA:
     //  · «las 3 armas geométricas se deben poder usar en los 3 slots del
     //    Arsenal del Grimorio, ya que ese será el objetivo real de su
-    //    creación»: el Cubo, el Dodecaedro y el Icosaedro Solar entran en
-    //    las ranuras SIN consagrar (EsArmaDelArsenal) — son de la casa.
+    //    creación»: las tres figuras solares son armas mágicas y entran
+    //    en las ranuras. (En la v6.233 entraban SIN consagrar; la v6.237
+    //    las devolvió a la regla común: se consagran en el altar.)
     //  · «una opción para modificar la inteligencia del ataque original
     //    del grimorio que solo se desbloquee a nivel 120 del despertar;
     //    solo dos opciones: la original y la otra seguir al cursor»: el
@@ -85,8 +86,20 @@ namespace AethonMod.Content.Weapons.Investigaciones
         /// <summary>¿Ya habló el libro por ESTA ranura al desbloquearse? (una vez por ranura.)</summary>
         private bool[] Avisado;
 
-        /// <summary>El conteo del aviso «el Arsenal del Grimorio está vacío» (no spamea).</summary>
-        private int _usosSinArmas;
+        /// <summary>El conteo del aviso «ninguna ranura marcada» (no spamea).</summary>
+        private int _usosSinMarca;
+
+        /// <summary>v6.237 — LA VOZ DEL ARSENAL VACÍO SE OYE UNA VEZ POR
+        /// PARTIDA (la carta: «el mensaje este sale muchas veces, que solo
+        /// salga 1 vez por partida y que sea solo después del despertar 40
+        /// cuando se desbloquea el primer slot»). Es de la sesión, no del
+        /// libro: no viaja al disco; la borra <see cref="OlvidarElAvisoDeVacio"/>
+        /// al entrar y al salir del mundo.</summary>
+        private static bool _avisoDeVacioDado;
+
+        /// <summary>v6.237 — devuelve la voz del Arsenal vacío (lo llama el
+        /// sistema del Arsenal al cargar y al descargar el mundo).</summary>
+        internal static void OlvidarElAvisoDeVacio() => _avisoDeVacioDado = false;
 
         private static readonly Color ChatOro = new(214, 152, 70);
 
@@ -182,19 +195,14 @@ namespace AethonMod.Content.Weapons.Investigaciones
             => it != null && !it.IsAir && it.damage > 0 && it.DamageType == DamageClass.Magic &&
                it.ModItem is not GrimorioEterno;
 
-        /// <summary>v6.233 — LAS TRES FIGURAS DE LA CASA (la carta: «debes hacer
-        /// que las 3 armas geométricas se puedan usar en los 3 slots del
-        /// Arsenal del Grimorio, ya que ese será el objetivo real de su
-        /// creación»): el Cubo, el Dodecaedro y el Icosaedro Solar entran en
-        /// las ranuras SIN pasar por la consagración.</summary>
-        public static bool EsArmaDelArsenal(Item it)
-            => it != null && !it.IsAir && (it.type == ModContent.ItemType<Weapons.Libreria.CuboSolar>() ||
-                it.type == ModContent.ItemType<Weapons.Libreria.DodecaedroSolar>() ||
-                it.type == ModContent.ItemType<Weapons.Libreria.IcosaedroSolar>());
-
-        /// <summary>¿PUEDE ENTRAR en una ranura? Arma mágica Y consagrada
-        /// (el sello del altar) — o una de las tres figuras de la casa, que
-        /// entran sin sello (v6.233). `razon` lleva la voz del rechazo.</summary>
+        /// <summary>¿PUEDE ENTRAR en una ranura? Arma mágica Y consagrada (el
+        /// sello del altar). v6.237 — SIN EXENCIONES: la carta de la v6.233
+        /// dejaba entrar a las tres figuras de la casa sin consagrar; la de
+        /// hoy («estas armas que se deben colocar y vincular en el altar para
+        /// el arsenal del grimorio deben estar consagradas, solo se pueden
+        /// vincular armas mágicas consagradas») las devuelve a la regla
+        /// común — las tres figuras se consagran en el altar como cualquier
+        /// otra arma. `razon` lleva la voz del rechazo.</summary>
         public static bool PuedeEntrar(Item it, out string razon)
         {
             razon = "";
@@ -208,7 +216,6 @@ namespace AethonMod.Content.Weapons.Investigaciones
                 razon = Language.GetTextValue("Mods.AethonMod.Items.TrioNoArma");
                 return false;
             }
-            if (EsArmaDelArsenal(it)) return true;   // v6.233: las tres figuras son de la casa — entran sin sello
             bool sello = false;
             try
             {
@@ -252,14 +259,18 @@ namespace AethonMod.Content.Weapons.Investigaciones
             bool alguna = RanuraArmada(0) || RanuraArmada(1) || RanuraArmada(2);
             if (!alguna)
             {
-                // SIN ARMAS: la voz del libro lo dice (una de cada cuatro
-                // veces, y solo las tres primeras: el libro es el arma de
-                // todos los días y no debe machacar el chat).
-                if (Main.myPlayer == player.whoAmI && ++_usosSinArmas % 4 == 1 && _usosSinArmas <= 9)
+                // SIN ARMAS (v6.237): la voz del libro lo dice UNA vez por
+                // partida, y solo si el Arsenal ya tiene alguna ranura abierta
+                // (el despertar 40 abre la primera): antes sonaba hasta tres
+                // veces y sin mirar el despertar, con el libro recién nacido.
+                if (Main.myPlayer == player.whoAmI && !_avisoDeVacioDado
+                    && RanurasDesbloqueadas(AlmaEternoGlobalItem.Activo(player)) >= 1)
+                {
+                    _avisoDeVacioDado = true;
                     Main.NewText(Language.GetTextValue("Mods.AethonMod.Items.TrioVacio"), ChatOro);
+                }
                 return;
             }
-            _usosSinArmas = 0;
 
             // Disparan SOLO las ranuras MARCADAS (el clic izquierdo del
             // altar las enciende). Sin NINGUNA marcada no dispara nada — y
@@ -269,7 +280,7 @@ namespace AethonMod.Content.Weapons.Investigaciones
                                  (RanuraArmada(2) && Seleccionada(2));
             if (!algunaMarcada)
             {
-                if (Main.myPlayer == player.whoAmI && ++_usosSinArmas % 4 == 1)
+                if (Main.myPlayer == player.whoAmI && ++_usosSinMarca % 4 == 1)
                     Main.NewText(Language.GetTextValue("Mods.AethonMod.Items.TrioSinMarca"), ChatOro);
                 return;
             }

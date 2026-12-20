@@ -1946,15 +1946,15 @@ namespace AethonMod.Content.NPCs
             writer.Write((byte)System.Math.Clamp(_transicionT, 0, 255));
             // v6.234 — EL ATAQUE DEFINITIVO viaja entero: la fase y el reloj
             // (el cliente lo adelanta en el dibujo y solo lo adopta del
-            // servidor al cambiar de fase), los usos, el ancla y el cerco (el
-            // jugador preso los lee) y el umbral que espera su enfriamiento.
+            // servidor al cambiar de fase), los usos, el ancla (v6.237: el
+            // aro es un círculo de radio fijo alrededor de ella — el cerco
+            // rectangular se fue con los muros) y el umbral que espera su
+            // enfriamiento.
             writer.Write(_mDefFase);
             writer.Write(_mDefReloj);
             writer.Write(_mDefUsos);
             writer.Write(_mDefAncla.X);
             writer.Write(_mDefAncla.Y);
-            writer.Write(_mDefCerco.X);
-            writer.Write(_mDefCerco.Y);
             writer.Write(_mDefPendiente);
         }
 
@@ -1976,8 +1976,6 @@ namespace AethonMod.Content.NPCs
             _mDefUsos = reader.ReadInt32();
             _mDefAncla.X = reader.ReadSingle();
             _mDefAncla.Y = reader.ReadSingle();
-            _mDefCerco.X = reader.ReadSingle();
-            _mDefCerco.Y = reader.ReadSingle();
             _mDefPendiente = reader.ReadInt32();
             // El reloj del definitivo corre en el dibujo del cliente: solo se
             // adopta el del servidor al cambiar de fase o si se desvió mucho

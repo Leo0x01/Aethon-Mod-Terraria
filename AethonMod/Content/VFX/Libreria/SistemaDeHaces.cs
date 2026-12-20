@@ -53,13 +53,13 @@ namespace AethonMod.Content.VFX
             Efectos.Conducto.Registrar(new ConductaIraDelFaro());
 
             // v6.234 — LAS CONDUCTAS DEL UNIVERSO (el ataque definitivo de
-            // Aethon Sellado): la vuelta larga, el barrido corto al revés, el
-            // cerco de los bordes y los cuatro haces de la explosión. Al
-            // FINAL del catálogo, como las del Recuerdo: el número de cada
-            // conducta viaja en ai[1] y las de arriba ya tienen los suyos.
+            // Aethon Sellado): la vuelta larga, el barrido corto al revés y
+            // los cuatro haces de la explosión (v6.237: el cerco se fue con
+            // los muros — el límite es el aro que pinta el dios). Al FINAL del
+            // catálogo, como las del Recuerdo: el número de cada conducta
+            // viaja en ai[1] y las de arriba ya tienen los suyos.
             Efectos.Conducto.Registrar(new ConductaBarridoDelUniverso());
             Efectos.Conducto.Registrar(new ConductaVueltaCortaDelUniverso());
-            Efectos.Conducto.Registrar(new ConductaCercoDelUniverso());
             Efectos.Conducto.Registrar(new ConductaEstallidoDelUniverso());
 
             On_Main.UpdateAudio += BajarLaMusica;

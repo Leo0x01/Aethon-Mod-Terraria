@@ -45,7 +45,7 @@ Items: {
 		Tooltip:
 			'''
 			Una estrella encerrada con el poder de una entidad desconocida.
-			Colócalo en el Arsenal del Grimorio desde el altar
+			Conságralo en el altar y vínculalo al Arsenal del Grimorio
 			'''
 	}
 
@@ -54,7 +54,7 @@ Items: {
 		Tooltip:
 			'''
 			Una estrella encerrada con el poder de una entidad desconocida.
-			Colócalo en el Arsenal del Grimorio desde el altar
+			Conságralo en el altar y vínculalo al Arsenal del Grimorio
 			'''
 	}
 
@@ -63,7 +63,7 @@ Items: {
 		Tooltip:
 			'''
 			Una estrella encerrada con el poder de una entidad desconocida.
-			Colócalo en el Arsenal del Grimorio desde el altar
+			Conságralo en el altar y vínculalo al Arsenal del Grimorio
 			'''
 	}
 
@@ -2294,14 +2294,14 @@ Items: {
 
 	// v6.159 — the weapon of three weapons.
 	
-	TrioVacio: El Arsenal del Grimorio está vacío — asíéntale armas mágicas desde el altar.
+	TrioVacio: El Arsenal del Grimorio está vacío — vincula armas mágicas desde el altar.
 	TrioMarcadasTip: Disparan {0}/3 ranuras — se marcan con clic izquierdo en la ranura del altar
 	TrioSinMarca: ✦ Ninguna ranura marcada — clic izquierdo en una ranura LLENA del altar para encender su arma
 	TrioNoArma: Eso no es un arma mágica — el Arsenal del Grimorio solo sostiene armas MÁGICAS.
 	TrioLleno: El Arsenal del Grimorio ya sostiene tres armas — extrae una en el altar.
-	TrioInsertada: Arma asentada en la ranura {0}.
-	TrioRequiereConsagrada: Esa arma no está consagrada — conságala primero en el altar de la ofrenda para poder asentarla en el Arsenal del Grimorio.
-	TrioSinConsagradas: No hay armas disponibles — solo armas mágicas consagradas o las tres figuras solares.
+	TrioInsertada: Arma vinculada a la ranura {0}.
+	TrioRequiereConsagrada: Esa arma no está consagrada — conságala primero en el altar de la ofrenda para poder vincularla al Arsenal del Grimorio.
+	TrioSinConsagradas: No hay armas disponibles — solo armas mágicas consagradas.
 	TrioTodoDevuelto: "{0} armas devueltas al inventario."
 	TrioExtraida: Arma devuelta al inventario desde la ranura {0}.
 	BandejaVacia: No llevas nada que consagrar.
@@ -2995,9 +2995,9 @@ Caida: {
 // voice as it wakes.
 Despertar: {
 	Subida: ✦ El Grimorio DESPIERTA un poco más: nivel de despertar {0}.
-	Arsenal1: ✦ El grimorio abre su PRIMERA ranura de armas: ve al ALTAR DE OFRENDAS y asienta en su ranura un arma MÁGICA consagrada.
-	Arsenal2: ✦ El grimorio abre su SEGUNDA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta otra arma mágica consagrada.
-	Arsenal3: ✦ El grimorio abre su TERCERA ranura de armas: vuelve al ALTAR DE OFRENDAS y asienta la última arma mágica consagrada.
+	Arsenal1: ✦ El grimorio abre su PRIMERA ranura de armas: ve al ALTAR DE OFRENDAS y vincula en su ranura un arma MÁGICA consagrada.
+	Arsenal2: ✦ El grimorio abre su SEGUNDA ranura de armas: vuelve al ALTAR DE OFRENDAS y vincula otra arma mágica consagrada.
+	Arsenal3: ✦ El grimorio abre su TERCERA ranura de armas: vuelve al ALTAR DE OFRENDAS y vincula la última arma mágica consagrada.
 	Voz1: Mmm… otra página que se escribe sola.
 	Voz2: Siento los anillos, portador. TODOS los anillos.
 	Voz3: Cada despertar me recuerda lo que era antes.
