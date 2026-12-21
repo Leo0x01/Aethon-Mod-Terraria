@@ -717,19 +717,23 @@ namespace AethonMod.Content.Systems
                 // actualmente»): el libro nace con SU BASE ~40 px por
                 // encima de la CIMA del altar recién colocado — flotando
                 // sobre su trono, jamás clavado dentro de las velas.
-                int cimaAltar = ColocarElAltarDeLaLlegada(destino);
+                int cimaAltar = ColocarElAltarDeLaLlegada(destino, out int xAncla);
                 // v6.137 — y el altar de la llegada ES EL ACTIVO del
                 // mundo (la ley del altar único: el primero que trae el
                 // cometa).
                 float yLibro;
+                float xLibro = destino.X;
                 if (cimaAltar >= 0)
                 {
                     yLibro = cimaAltar * 16f - 40f - 21f;  // cima − 40px − media altura del libro
+                    // v6.240 — el libro nace centrado sobre el altar que
+                    // PRENDIÓ (si el terreno pidió un anclaje vecino, el
+                    // mueble ya no está bajo el punto exacto).
+                    xLibro = (xAncla + 1) * 16f;
                     // EL REGISTRO: la cima es la fila 0 del mueble; el
                     // origen (0,2) del altar está en cimaAltar (la tile
                     // superior-izquierda del 2×3 es su origen mismo).
-                    global::AethonMod.Content.Systems.AltarUnicoSistema.Registrar(
-                        (int)(destino.X / 16f) - 1, cimaAltar);
+                    global::AethonMod.Content.Systems.AltarUnicoSistema.Registrar(xAncla, cimaAltar);
                 }
                 else
                 {
@@ -737,7 +741,7 @@ namespace AethonMod.Content.Systems
                 }
 
                 int npcIdx = NPC.NewNPC(new EntitySource_Misc("LaLlegada"),
-                    (int)destino.X, (int)yLibro,
+                    (int)xLibro, (int)yLibro,
                     ModContent.NPCType<NPCs.GrimorioDormido>(), 0, 0f, idxJugador);
                 NPC libro = (npcIdx >= 0 && npcIdx < Main.maxNPCs) ? Main.npc[npcIdx] : null;
                 if (libro != null && libro.active)
@@ -854,9 +858,13 @@ namespace AethonMod.Content.Systems
         /// no se apila (la llegada es una por jugador por mundo).</summary>
         /// <summary>v6.137 — devuelve la fila (tile) MÁS ALTA del altar
         /// colocado (-1 si no se colocó): la llegada la usa para nacer
-        /// el libro POR ENCIMA de la cima — jamás solapado.</summary>
-        private static int ColocarElAltarDeLaLlegada(Vector2 destino)
+        /// el libro POR ENCIMA de la cima — jamás solapado. v6.240 —
+        /// <paramref name="xAncla"/> es la columna del ancla que prendió
+        /// (-1 si no prendió ninguna): el libro nace centrado sobre ESE
+        /// altar.</summary>
+        private static int ColocarElAltarDeLaLlegada(Vector2 destino, out int xAncla)
         {
+            xAncla = -1;
             try
             {
                 if (Main.netMode == NetmodeID.MultiplayerClient) return -1;
@@ -888,16 +896,20 @@ namespace AethonMod.Content.Systems
 
                 // LA COLOCACIÓN: el 2×3 centrado bajo el libro, con su
                 // base descansando en el suelo (el origen de la casa es
-                // (0,2): la celda ancla es la fila BAJA del mueble — se
-                // prueban los anclajes vecinos por si el terreno pide
-                // otra altura, y se VERIFICA que el altar haya quedado
-                // vivo antes de cantar victoria).
+                // (0,2): la celda ancla es la fila BAJA del mueble). Se
+                // prueban el anclaje de siempre y sus VECINOS (v6.240: un
+                // paso a cada lado y hacia arriba — antes solo subía en la
+                // misma columna, y un escalón del terreno a un lado del
+                // punto dejaba el mueble sin apoyo para siempre) y se
+                // VERIFICA que el altar haya quedado vivo antes de cantar
+                // victoria.
                 int ax = tx - 1;
-                for (int intento = 0; intento < 5; intento++)
+                foreach (var (pasoX, pasoY) in AnclajesDelAltar)
                 {
-                    int ay = suelo - 1 - intento;
-                    if (ay < 12) break;
-                    WorldGen.PlaceTile(ax, ay, tipoAltar, true, false);
+                    int anclaX = ax + pasoX;
+                    int anclaY = suelo - 1 + pasoY;
+                    if (anclaY < 12) continue;
+                    WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, false);
 
                     // ¿Quedó vivo? (escaneo ANCHO: la celda de origen y
                     // sus alrededores — el altar mide 2×3).
@@ -906,23 +918,24 @@ namespace AethonMod.Content.Systems
                     {
                         for (int dy = -4; dy <= 2; dy++)
                         {
-                            Tile t = Framing.GetTileSafely(ax + dx, ay + dy);
+                            Tile t = Framing.GetTileSafely(anclaX + dx, anclaY + dy);
                             if (t.HasTile && t.TileType == (ushort)tipoAltar)
                             {
-                                if (arriba < 0 || ay + dy < arriba) arriba = ay + dy;
-                                if (ay + dy > abajo) abajo = ay + dy;
+                                if (arriba < 0 || anclaY + dy < arriba) arriba = anclaY + dy;
+                                if (anclaY + dy > abajo) abajo = anclaY + dy;
                             }
                         }
                     }
                     if (arriba >= 0)
                     {
+                        xAncla = anclaX;
                         // EL ALTAR CAMINA POR EL CABLE (MP: la sección de
                         // tiles nueva se sincroniza a todas las pantallas).
                         if (Main.netMode == NetmodeID.Server)
                         {
                             int alto = abajo - arriba + 1;
                             NetMessage.SendData(MessageID.TileSquare, -1, -1, null,
-                                Math.Max(6, alto + 2), ax - 2, arriba - 2);
+                                Math.Max(6, alto + 2), anclaX - 2, arriba - 2);
                         }
                         // v6.165 — EL MAPA APRENDE EL ALTAR (la letra:
                         // «el altar sigue sin aparecer en el mapa, no se
@@ -936,8 +949,8 @@ namespace AethonMod.Content.Systems
                         // siguiente.
                         try
                         {
-                            int rx0 = Math.Max(0, ax - 2), ry0 = Math.Max(0, arriba - 2);
-                            int rx1 = Math.Min(Main.maxTilesX - 1, ax + 3);
+                            int rx0 = Math.Max(0, anclaX - 2), ry0 = Math.Max(0, arriba - 2);
+                            int rx1 = Math.Min(Main.maxTilesX - 1, anclaX + 3);
                             int ry1 = Math.Min(Main.maxTilesY - 1, abajo + 3);
                             if (!Main.updateMap)
                             {
@@ -963,6 +976,23 @@ namespace AethonMod.Content.Systems
                 return -1;   // ningún anclaje prendió — sin altar
             }
             catch { return -1; }
+        }
+
+        /// <summary>v6.240 — LOS ANCLAJES QUE PRUEBA LA LLEGADA, del más
+        /// cercano al más lejano: el de siempre (apoyado en el suelo, bajo
+        /// el punto) y sus vecinos — dos pasos a cada lado y hasta cuatro
+        /// filas arriba (las cuatro alturas que ya probaba la v6.238).</summary>
+        private static readonly System.ValueTuple<int, int>[] AnclajesDelAltar = CrearAnclajesDelAltar();
+
+        private static System.ValueTuple<int, int>[] CrearAnclajesDelAltar()
+        {
+            var lista = new List<System.ValueTuple<int, int>>();
+            for (int dx = -2; dx <= 2; dx++)
+                   for (int dy = -4; dy <= 4; dy++)
+                    lista.Add((dx, dy));
+            lista.Sort((a, b) => (Math.Abs(a.Item2) * 10 + Math.Abs(a.Item1))
+                .CompareTo(Math.Abs(b.Item2) * 10 + Math.Abs(b.Item1)));
+            return lista.ToArray();
         }
 
         // ================================================================
@@ -1005,7 +1035,13 @@ namespace AethonMod.Content.Systems
                 RegistrarCaidaDelMundo(p.name);
 
                 // LA PENDIENTE SE APAGA (la llegada cumple su cuento).
-                QuitarPendiente(libro.Center);
+                // v6.240 — POR EL NOMBRE del que toma: la ventana de ±64 px
+                // alrededor del centro del libro no la alcanzaba (el libro
+                // flota a 130 px del punto de la pendiente: cima del altar
+                // − 40 − media altura, o a 81 px si no hubo altar) y la
+                // pendiente sobrevivía a su propia toma — el reconciliador
+                // volvía a engendrar el libro sobre el altar.
+                QuitarPendienteDe(p.name);
 
                 // v6.51.0 — EL LUGAR QUEDA LIMPIO (la letra: «el lugar
                 // donde estaba queda limpio sin bruma sin rastro de cómo
@@ -1069,7 +1105,11 @@ namespace AethonMod.Content.Systems
                 if (libro == null || !libro.active) return;
 
                 // LA PENDIENTE SE APAGA (el doble ya cumplió su cuento).
-                QuitarPendiente(libro.Center);
+                // v6.240 — por el nombre del destinatario (la distancia no
+                // basta: ver la toma); sin destinatario vivo, la ventana
+                // antigua alrededor del libro.
+                if (p != null && p.active && !string.IsNullOrEmpty(p.name)) QuitarPendienteDe(p.name);
+                else QuitarPendiente(libro.Center);
 
                 if (p != null && p.active)
                 {
@@ -1146,6 +1186,25 @@ namespace AethonMod.Content.Systems
                 if (libro == null || mejor > 2600f * 2600f) return;
 
                 TomarElLibro(libro, p);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LaCaidaSistema", exRegistro); }
+        }
+
+        /// <summary>Apaga las pendientes cuyo destinatario es este nombre (v6.240:
+        /// la toma y la devoración saben QUIÉN cerró su libro — la geometría no
+        /// hace falta y nunca se lleva la pendiente de otro jugador).</summary>
+        private static void QuitarPendienteDe(string nombre)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(nombre)) return;
+                var sys = ModContent.GetInstance<LaCaidaSistema>();
+                if (sys == null) return;
+                for (int i = sys.CaidasPendientes.Count - 1; i >= 0; i--)
+                {
+                    var c = sys.CaidasPendientes[i];
+                    if (c != null && c.Jugador == nombre) sys.CaidasPendientes.RemoveAt(i);
+                }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LaCaidaSistema", exRegistro); }
         }

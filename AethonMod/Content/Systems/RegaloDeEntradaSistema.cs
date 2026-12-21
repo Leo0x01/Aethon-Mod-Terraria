@@ -45,9 +45,9 @@ namespace AethonMod.Content.Systems
 
         /// <summary>LA ENTREGA (al entrar al mundo — solo el cliente local
         ///  decide, que es quien escribe SU inventario): el Tomo de Hechizos
-        ///  (una vez por mundo por jugador) y el Bastón de la Gigante Roja
-        ///  (si no lo lleva). Van al primer hueco libre; si no hay, al suelo
-        ///  a los pies.</summary>
+        ///  (una vez por mundo por jugador), el Bastón de la Gigante Roja y
+        ///  la Tinta de la Llegada (si no los lleva). Van al primer hueco
+        ///  libre; si no hay, al suelo a los pies.</summary>
         public static void Entregar(Player p)
         {
             try
@@ -71,6 +71,20 @@ namespace AethonMod.Content.Systems
                     if (it != null && !it.IsAir && it.type == tipoBaston) { llevaBaston = true; break; }
                 }
                 if (!llevaBaston) Dar(p, tipoBaston, 1);
+
+                // v6.240 — LA TINTA DE LA LLEGADA a la mano del que entra
+                // sin ella: el activador manual del evento (la Bolsa de la
+                // Cría la traía, pero solo llega con el kit de pruebas de
+                // la partida individual). La misma regla del bastón: una
+                // por jugador si no la lleva encima.
+                int tipoTinta = ModContent.ItemType<Items.Llamados.TintaDelCometa>();
+                bool llevaTinta = false;
+                for (int k = 0; k < 58; k++)
+                {
+                    Item it = p.inventory[k];
+                    if (it != null && !it.IsAir && it.type == tipoTinta) { llevaTinta = true; break; }
+                }
+                if (!llevaTinta) Dar(p, tipoTinta, 1);
 
                 if (dioTomo)
                     EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.Entrada.Tomo",

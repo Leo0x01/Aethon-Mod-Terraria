@@ -94,8 +94,15 @@ namespace AethonMod.Content.Projectiles
                                           // pantallas saben que ya nació)
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Vector2 destino = new Vector2(
-                        Projectile.ai[1] * 1000f, Projectile.ai[2] * 1000f);
+                    // v6.240 — EL DESTINO CON RESPALDO: la bruma no se mueve
+                    // (velocidad cero, sin colisión), así que su propio centro
+                    // reconstruye el punto donde nació (X del punto · Y + 60).
+                    // Si el ai no viajara, el libro ya no nace en la esquina
+                    // del mundo: nace donde está la bruma.
+                    bool aiVivo = Projectile.ai[1] != 0f || Projectile.ai[2] != 0f;
+                    Vector2 destino = aiVivo
+                        ? new Vector2(Projectile.ai[1] * 1000f, Projectile.ai[2] * 1000f)
+                        : new Vector2(Projectile.Center.X, Projectile.Center.Y + 60f);
                     Systems.LaCaidaSistema.RegistrarLlegada(destino, Projectile.owner);
 
                     // EL ALIENTO DEL NACIMIENTO (el sonido del mundo
