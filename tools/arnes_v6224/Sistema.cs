@@ -429,7 +429,6 @@ namespace AethonArnes
             if (_modo == "icosaedro231") { PrepararSinJefeV6217(); return; }   // v6.231: el Icosaedro Solar (la tercera figura)
             if (_modo == "figuras233") { PrepararSinJefeV6217(); return; }   // v6.233: la carta de las figuras, el Arsenal y el linaje
             if (_modo == "estelar224") { PrepararSinJefeV6217(); return; }     // v6.224: el Andar Estelar (daño +10 % en el grimorio y uso libre desde la montura)
-            if (_modo == "definitivo239") { PrepararSinJefeV6217(); InstalarContadorRC2(); return; }   // v6.239: LA LLEGADA corre primero (sin jefe); el dios nace desde el banco al cerrar el preludio
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -475,7 +474,7 @@ namespace AethonArnes
             if (_modo == "dodecaedro230") { PasoDodecaedro230(); return; }     // v6.230: el Dodecaedro Solar
             if (_modo == "icosaedro231") { PasoIcosaedro231(); return; }     // v6.231: el Icosaedro Solar
             if (_modo == "figuras233") { PasoFiguras233(); return; }     // v6.233: la carta de las figuras, el Arsenal y el linaje
-            if (_modo == "definitivo239") { PasoDefinitivo239(); return; }   // v6.239: TODO lo del banco de la v6.238 + el preludio de LA LLEGADA y EL SELLO de la v6.239 (sustituye a definitivo238)
+            if (_modo == "definitivo238") { PasoDefinitivo238(); return; }   // v6.238: el ataque definitivo de Aethon Sellado (el giro a la mitad, el techo de daño y la bruma congelada; sustituye a definitivo237)
             if (_modo == "estelar224") { PasoEstelar224c(); return; }       // v6.224: el Andar Estelar
             if (_tick >= _total)
             {

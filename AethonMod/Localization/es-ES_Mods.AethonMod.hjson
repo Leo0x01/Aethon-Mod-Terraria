@@ -4662,21 +4662,7 @@ Registro: {
 }
 
 Devorador.Pedacito: «Esto es asqueroso, un pedacito es suficiente. No volveré a devorar esta cosa tan desagradable... prefiero comerme al Rey Slime que a esta porquería.»
-
-Entrada: {
-	Tomo: ✦ El Cronista te deja un TOMO DE HECHIZOS: conságralo en el Altar de la Consagración y el Eterno lo transformará en el LIBRO CONSAGRADO.
-	Tinta: ✦ LA TINTA DEL COMETA llega a tu mano: rómpela cuando quieras y el cielo recordará — LA LLEGADA DEL GRIMORIO, a tu llamada.
-}
-
-Sello: {
-	Descripcion: Muestra la versión del grimorio y comprueba si es la última publicada
-	Titulo: Aethon, el Grimorio Eterno — cargas la v{0} (tModLoader {1})
-	Consultando: ✦ Consultando el cielo de GitHub…
-	AlDia: ✦ TIENES LA ÚLTIMA PUBLICADA: {0}
-	Nueva: ✦ HAY UNA MÁS NUEVA: {0} — actualiza en {1}
-	Error: ✦ No se pudo comprobar la última versión (¿sin conexión?) — cargas la {0}.
-	LineaTooltip: Sello de la edición: v{0} — escribe /aethon para comprobar si es la última publicada.
-}
+Entrada.Tomo: ✦ El Cronista te deja un TOMO DE HECHIZOS: conságralo en el Altar de la Consagración y el Eterno lo transformará en el LIBRO CONSAGRADO.
 
 PilarInterior: {
 	YaDespierto: El sello ya está despierto — el grimorio espera.

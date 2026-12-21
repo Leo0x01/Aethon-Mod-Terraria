@@ -1150,7 +1150,7 @@ namespace AethonMod.Content.Systems
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("LaCaidaSistema", exRegistro); }
         }
 
-        /// <summary>Apaga la pendiente cuyo libro vive cerca de este punto (la toma consumó la caída). v6.239 — LA VENTANA DEL BOBBING: la toma leía la pendiente con ±64/±64, pero el libro flota a −81 px del punto (y a −130 con su altar puesto: cima − 40 − 21 − media altura) — la pendiente SOBREVIVÍA a su propia toma y el reconciliador le devolvía un libro fantasma. La ventana es la del radar de la v6.51.1 (±96/±140: TODO el rango del bobbing).</summary>
+        /// <summary>Apaga la pendiente cuyo libro vive cerca de este punto (la toma consumó la caída).</summary>
         public static void QuitarPendiente(Vector2 punto)
         {
             try
@@ -1161,7 +1161,7 @@ namespace AethonMod.Content.Systems
                 {
                     var c = sys.CaidasPendientes[i];
                     if (c == null) { sys.CaidasPendientes.RemoveAt(i); continue; }
-                    if (Math.Abs(c.X - punto.X) <= 96f && Math.Abs(c.Y - punto.Y) <= 140f)
+                    if (Math.Abs(c.X - punto.X) <= 64f && Math.Abs(c.Y - punto.Y) <= 64f)
                         sys.CaidasPendientes.RemoveAt(i);
                 }
             }

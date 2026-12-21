@@ -94,19 +94,8 @@ namespace AethonMod.Content.Projectiles
                                           // pantallas saben que ya nació)
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    // v6.239 — LA CURA DEL DESTINO CERO (el arnés lo
-                    // destapó): en un servidor dedicado los ai del
-                    // nacimiento NO viajan (la escena nació en su punto y
-                    // sus ai llegaron [0, 0, 0] — el dormido nacía en la
-                    // esquina del mundo y el altar moría fuera del mapa).
-                    // La bruma JAMÁS SE MUEVE (velocidad cero, sin colisión,
-                    // sin gravedad): SU PROPIO CENTRO es el destino — nació
-                    // exactamente 60 px sobre él. El ai queda de respaldo
-                    // para el día en que alguien mueva la escena.
                     Vector2 destino = new Vector2(
                         Projectile.ai[1] * 1000f, Projectile.ai[2] * 1000f);
-                    if (destino == Vector2.Zero)
-                        destino = new Vector2(Projectile.Center.X, Projectile.Center.Y + 60f);
                     Systems.LaCaidaSistema.RegistrarLlegada(destino, Projectile.owner);
 
                     // EL ALIENTO DEL NACIMIENTO (el sonido del mundo
