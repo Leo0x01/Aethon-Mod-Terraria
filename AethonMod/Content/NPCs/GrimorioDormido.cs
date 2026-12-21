@@ -262,9 +262,13 @@ namespace AethonMod.Content.NPCs
                 // Mientras duerme, el reloj vuelve a 0 cada 20 944 ticks:
                 // casi un múltiplo exacto de las dos fases del muelle
                 // (100,0002 vueltas del balanceo, 70,0002 de la rotación —
-                // el salto al dar la vuelta es de menos de 0,05 px) y los
-                // pulsos % 15, % 30 y % 45 conservan su periodo. Durante
-                // el festín (ai[2] > 0) el reloj no se toca.
+                // el salto al dar la vuelta es de menos de 0,05 px). Los
+                // pulsos % 15, % 30 y % 45 NO caen exactos en 20 944: una
+                // vez por vuelta el siguiente pulso se adelanta hasta 44
+                // ticks (solo el netUpdate y el chequeo de cercanía del
+                // festín — invisible; volver a 0 en un múltiplo de 90
+                // saltaría el balanceo unos 4 px). Durante el festín
+                // (ai[2] > 0) el reloj no se toca.
                 if (NPC.ai[0] >= 20944f) NPC.ai[0] %= 20944f;
 
                 // === EL BOBBING: Y ±6 px (sin(t·0.03)) — flota, no camina ===

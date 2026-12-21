@@ -411,15 +411,14 @@ Items: {
 		DisplayName: Bolsa de la Cría
 		Tooltip:
 			'''
-			The TWO house pets sleep inside: the PAIR of the
-			memory (the LIGHT hatchling and her DARKNESS twin
-			— the miniature of the BOSS) and the MINOR GRIMOIRE
-			(the miniature of the BOOK, with its mini minions).
-			Open it (right click) and both wake up. It only
-			delivers what is missing, and it also carries the
-			Ink of the Arrival.
+			Las DOS mascotas de la casa duermen dentro: la PAREJA
+			del recuerdo (la cría de LUZ y su gemela de OSCURIDAD
+			— la miniatura del JEFE) y el GRIMORIO MENOR (la
+			miniatura del LIBRO, con sus mini minions). Ábrela
+			(clic derecho) y despiertan las dos. Solo entrega lo
+			que falte, y trae también la Tinta de la Llegada.
 			'''
-		Abierta: The two pets wake up — the memory pair and the mini grimoire follow you. The bag only delivers what you are missing (and the Ink of the Arrival, if you do not carry it).
+		Abierta: Las dos mascotas despiertan — la pareja del recuerdo y el mini grimorio te siguen. La bolsa solo entrega lo que te falte (y la Tinta de la Llegada, si no la llevas).
 	}
 
 	VastagoDelEterno: {
@@ -2180,13 +2179,13 @@ Items: {
 	// v6.54.0 — LA INVESTIGACIÓN: LAS ALAS DE CÓDIGO (Task 74-a/b/c)
 	
 	BolsaDeAlasPrisma: {
-		DisplayName: The Wings Bag
+		DisplayName: La Bolsa de las Alas
 		Tooltip:
 			'''
-			        The FOURTEEN code wings of the house (v6.113 — the purge): the
-			        four runic pairs and the corollas of dawn, each with its
-			        own palette, tempo and noise. Flight 240, no fall damage.
-			        Right click to unfold them. Only delivers what is missing.
+			        Las CATORCE alas de código de la casa (v6.113 — la purga): las
+			        cuatro rúnicas y las corolas del alba, cada una con SU paleta,
+			        SU tempo y SU ruido. Vuelo 240, sin daño de caída.
+			        Clic derecho para desplegarlas. Solo entrega lo que falte.
 			'''
 	}
 
@@ -2982,6 +2981,7 @@ Caida: {
 	TintaYaEspera: ✦ El cielo no insiste: TU GRIMORIO YA TE ESPERA entre la bruma.
 	TintaEnVuelo: ✦ TU BRUMA YA NACE frente a ti — espera a que se disipe.
 	TintaConGrimorio: ✦ (the ink dries in the air) The Eternal already walks with you, bearer: THE ARRIVAL belongs to those who do not yet carry the grimoire — and this world has already seen its own. There is no second sky for you.
+	TintaSinHueco: ✦ (la tinta se seca en el aire) El cielo no encuentra sitio para tu bruma ahora mismo — prueba en otro lugar, o dentro de un momento.
 	// v6.50.128 — THE DEVOURING ALTAR (the eat-items mechanic)
 	DevoradoSabor1: Mmm. Sabe a casi nada. Aire con forma de recuerdo. Aún así: tragona.
 	DevoradoSabor2: Pasable. Un fondo a lo que fue. La corrupción le da un regusto… interesante.
@@ -3216,7 +3216,7 @@ Despertar: {
 }
 
 JugadorDePruebas: {
-	Bolsas: The Arsenal Chest arrives with you (inside are the twenty-nine category bags): right click to open it, and each bag the same way.
+	Bolsas: El Cofre del Arsenal llega contigo (dentro van las veintinueve bolsas de categoría): clic derecho para abrirlo, y a cada bolsa igual.
 	Dummies: Además: {0} dummies de prueba para el campo de entrenamiento.
 }
 

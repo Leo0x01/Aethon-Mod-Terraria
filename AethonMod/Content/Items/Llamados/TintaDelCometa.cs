@@ -110,6 +110,14 @@ namespace AethonMod.Content.Items.Llamados
                         EcoRed.AnunciarAlPortador(player,
                             "Mods.AethonMod.Caida.TintaConGrimorio", TinteCaida);
                         break;
+                    case -1:
+                        // v6.242 — SIN SITIO PARA LA BRUMA (mundo interior,
+                        // jugador inválido o sin ranura libre para el
+                        // proyectil): antes la tinta se secaba EN SILENCIO y
+                        // el jugador no sabía por qué no pasó nada.
+                        EcoRed.AnunciarAlPortador(player,
+                            "Mods.AethonMod.Caida.TintaSinHueco", TinteCaida);
+                        break;
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("TintaDelCometa", exRegistro); }

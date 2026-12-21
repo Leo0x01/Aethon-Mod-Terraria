@@ -1212,6 +1212,14 @@ namespace AethonMod.Content.Systems
                 // basta: ver la toma); sin destinatario vivo, la ventana
                 // antigua alrededor del libro.
                 if (p != null && p.active && !string.IsNullOrEmpty(p.name)) QuitarPendienteDe(p.name);
+                // v6.242 — SIN JUGADOR VIVO, EL LIBRO SABE SU NOMBRE: la ai[1]
+                // del libro guarda el asiento de su destinatario y su nombre
+                // apaga SU pendiente; la ventana por cercanía queda de último
+                // recurso (antes podía llevarse la pendiente de OTRO jugador
+                // que durmiera cerca del libro devorado).
+                else if (libro.ai[1] >= 0f && libro.ai[1] < Main.maxPlayers &&
+                    !string.IsNullOrEmpty(Main.player[(int)libro.ai[1]].name))
+                    QuitarPendienteDe(Main.player[(int)libro.ai[1]].name);
                 else QuitarPendiente(libro.Center);
 
                 if (p != null && p.active)

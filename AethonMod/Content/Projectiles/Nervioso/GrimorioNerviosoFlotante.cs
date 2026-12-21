@@ -368,7 +368,15 @@ namespace AethonMod.Content.Projectiles.Nervioso
             float t = Projectile.ai[1];
             Player dueño = Main.player[Projectile.owner];
             bool autoridad = Main.netMode != NetmodeID.MultiplayerClient;
-            float hambre = EstadoDelLibro.Hambre;
+            // v6.242 — EL HAMBRE ES DEL DUEÑO: en servidor dedicado el campo
+            // del tipo compartido se mueve con cada portador que hace tick
+            // (el espíritu leía el hambre del ÚLTIMO consultado); el Eterno
+            // guarda SU hambre por jugador y el espíritu la lee de SU dueño.
+            // El Nervioso de prueba conserva el estático (la demo de siempre).
+            float hambre = dueño != null && dueño.active &&
+                TipoLibro == ModContent.ItemType<GrimorioEterno>()
+                    ? GrimorioEterno.HambreDelPortador(dueño)
+                    : EstadoDelLibro.Hambre;
 
             // === LA RED DE SEGURIDAD (todas las máquinas): sin dueño, sin libro ===
             if (dueño == null || !dueño.active)
