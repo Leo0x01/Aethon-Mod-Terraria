@@ -1006,6 +1006,21 @@ namespace AethonMod.Content.Globals
         }
 
         /// <summary>
+        /// v6.241 — OLVIDAR EL PRÉSTAMO (lo llama
+        /// AmbienteOleadaSistema.OnWorldUnload): la marca
+        /// <c>NochePrestadaActiva</c> y el préstamo abierto sobrevivían al
+        /// mundo que se descarga. Aquí NO se devuelve nada: los valores
+        /// originales eran del mundo que se va; solo se suelta la
+        /// referencia y se apaga la marca para que el mundo siguiente
+        /// empiece limpio.
+        /// </summary>
+        public static void OlvidarPrestamo()
+        {
+            _prestamoAbierto = null;
+            NochePrestadaActiva = false;
+        }
+
+        /// <summary>
         /// PreAI v6.50.73 — EL AMBIENTE PRESTADO DE LA OLEADA (la letra:
         /// «la oleada es su propio ambiente ya que son jefes modificados»
         /// + «dale la IA que usa Terraria en el modo maestro, pero con

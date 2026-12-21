@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO; // v6.241 — BinaryReader: el receptor del mensaje 18
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -20,6 +21,21 @@ namespace AethonMod.Content.Systems
     {
         /// <summary>LOS NOMBRES que ya recibieron su Tomo en ESTE mundo.</summary>
         private static readonly HashSet<string> _tomoEntregado = new();
+
+        // v6.241 — EL TOMO DE ENTRADA CAMINA (mensaje 18; continúa la serie
+        // de EcoRed — el 18 estaba libre). La lista de nombres solo la
+        // guarda el servidor con el archivo del mundo: un cliente remoto
+        // siempre la tiene vacía y antes decidía por su cuenta (recibía
+        // otro Tomo en cada conexión). Ahora la decide LA AUTORIDAD, que es
+        // la máquina con la lista (partida individual, anfitrión o
+        // servidor), y el mensaje solo lleva la decisión al cliente:
+        //   · TomoConsulta (cliente → servidor): «¿me toca el Tomo?».
+        //   · TomoRespuesta (servidor → cliente): destinatario + «sí» o «no».
+        // Tras el tipo viaja SIEMPRE un byte de acto; el receptor lee
+        // después exactamente lo que escribió el emisor de ese acto.
+        public const byte MsgTomoDeEntrada = 18;
+        private const byte TomoConsulta = 0;
+        private const byte TomoRespuesta = 1;
 
         public override void ClearWorld()
         {
@@ -43,24 +59,36 @@ namespace AethonMod.Content.Systems
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("RegaloDeEntrada", exRegistro); }
         }
 
-        /// <summary>LA ENTREGA (al entrar al mundo — solo el cliente local
-        ///  decide, que es quien escribe SU inventario): el Tomo de Hechizos
+        /// <summary>LA ENTREGA (al entrar al mundo): el Tomo de Hechizos
         ///  (una vez por mundo por jugador), el Bastón de la Gigante Roja y
         ///  la Tinta de la Llegada (si no los lleva). Van al primer hueco
-        ///  libre; si no hay, al suelo a los pies.</summary>
+        ///  libre; si no hay, al suelo a los pies.
+        ///  v6.241 — QUIÉN DECIDE EL TOMO: la autoridad de la lista
+        ///  (partida individual, anfitrión y servidor) lo entrega y anota
+        ///  el nombre en el acto, sin esperar a ningún cliente — en el
+        ///  servidor dedicado la entrega se completa sola. El cliente
+        ///  remoto entrega lo que es suyo (su inventario: el bastón y la
+        ///  tinta si no los lleva) y SOLO PREGUNTA por el Tomo; lo pone en
+        ///  su inventario cuando llega la respuesta del servidor.</summary>
         public static void Entregar(Player p)
         {
             try
             {
-                if (p == null || !p.active || p.whoAmI != Main.myPlayer || Main.dedServ) return;
+                if (p == null || !p.active) return;
                 if (string.IsNullOrEmpty(p.name)) return;
 
-                bool dioTomo = false;
-                if (!_tomoEntregado.Contains(p.name))
+                if (Main.netMode == NetmodeID.MultiplayerClient)
                 {
-                    dioTomo = true;
-                    _tomoEntregado.Add(p.name);
-                    Dar(p, ItemID.SpellTome, 1);
+                    // v6.241 — EL CLIENTE REMOTO NO DECIDE SOBRE EL TOMO:
+                    // la lista vive en el servidor. Solo pregunta.
+                    if (p.whoAmI != Main.myPlayer) return;
+                    PreguntarTomo();
+                }
+                else
+                {
+                    // v6.241 — SP, ANFITRIÓN Y SERVIDOR: esta máquina es la
+                    // autoridad de la lista — entrega y anota aquí mismo.
+                    EntregarTomoUnaVez(p);
                 }
 
                 int tipoBaston = ModContent.ItemType<BastonDeLaGiganteRoja>();
@@ -85,12 +113,99 @@ namespace AethonMod.Content.Systems
                     if (it != null && !it.IsAir && it.type == tipoTinta) { llevaTinta = true; break; }
                 }
                 if (!llevaTinta) Dar(p, tipoTinta, 1);
-
-                if (dioTomo)
-                    EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.Entrada.Tomo",
-                        new Microsoft.Xna.Framework.Color(196, 138, 255));
             }
             catch (System.Exception exRegistro) { RegistroSistema.Fallo("RegaloDeEntrada", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.241 — EL TOMO, UNA VEZ POR MUNDO POR JUGADOR, POR DECISIÓN DE
+        /// LA AUTORIDAD (partida individual, anfitrión o servidor: la
+        /// máquina que guarda la lista con el mundo). Si el nombre no está
+        /// anotado, lo anota AHORA, entrega el Tomo en el inventario de ese
+        /// jugador y lo avisa. No espera ninguna respuesta de un cliente:
+        /// la marca queda escrita en el instante de la decisión y viaja al
+        /// archivo del mundo en el siguiente guardado. En el servidor el
+        /// Tomo va a SU copia del inventario (la que el servidor lee); el
+        /// cliente remoto pone el suyo cuando le llega la respuesta.
+        /// </summary>
+        private static void EntregarTomoUnaVez(Player p)
+        {
+            if (_tomoEntregado.Contains(p.name)) return;
+            _tomoEntregado.Add(p.name);
+            Dar(p, ItemID.SpellTome, 1);
+            EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.Entrada.Tomo",
+                new Microsoft.Xna.Framework.Color(196, 138, 255));
+        }
+
+        /// <summary>
+        /// v6.241 — EL RECEPTOR DEL MENSAJE 18 (lo llama el repartidor de
+        /// paquetes del mod con el tipo ya leído). Lee el byte de acto y
+        /// después EXACTAMENTE lo que escribió el emisor de ese acto.
+        /// <paramref name="quienEnvia"/> es la ranura REAL del remitente:
+        /// el servidor toma de ahí al jugador y su nombre, nunca del
+        /// paquete.
+        /// </summary>
+        public static void RecibirTomo(BinaryReader reader, int quienEnvia)
+        {
+            try
+            {
+                byte acto = reader.ReadByte();
+
+                // LA CONSULTA DEL CLIENTE: solo el servidor la atiende, y
+                // decide él solo con SU lista (anota el nombre si falta).
+                if (acto == TomoConsulta)
+                {
+                    if (Main.netMode != NetmodeID.Server) return;
+                    Player p = quienEnvia >= 0 && quienEnvia < Main.player.Length
+                        ? Main.player[quienEnvia] : null;
+                    if (p == null || !p.active || string.IsNullOrEmpty(p.name)) return;
+                    bool leToca = !_tomoEntregado.Contains(p.name);
+                    if (leToca) EntregarTomoUnaVez(p);
+                    ResponderTomo(p, leToca);
+                    return;
+                }
+
+                if (acto != TomoRespuesta) return;
+
+                // LA RESPUESTA DEL SERVIDOR: se lee entera (destinatario y
+                // sí/no) y solo vale en el cliente destinatario.
+                byte destinatario = reader.ReadByte();
+                byte leToca = reader.ReadByte();
+                if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                if (destinatario != Main.myPlayer || leToca == 0) return;
+                Player yo = Main.LocalPlayer;
+                if (yo == null || !yo.active || string.IsNullOrEmpty(yo.name)) return;
+                // En el cliente esta lista es solo su memoria de la sesión
+                // (nunca se guarda): anota que YA puso el Tomo en su
+                // inventario, para no repetirlo si la respuesta llegara
+                // otra vez.
+                if (_tomoEntregado.Contains(yo.name)) return;
+                _tomoEntregado.Add(yo.name);
+                Dar(yo, ItemID.SpellTome, 1);
+            }
+            catch (System.Exception exRegistro) { RegistroSistema.Fallo("RegaloDeEntrada", exRegistro); }
+        }
+
+        /// <summary>v6.241 — LA CONSULTA (cliente → servidor): tipo + acto,
+        /// nada más.</summary>
+        private static void PreguntarTomo()
+        {
+            ModPacket paquete = AethonMod.Instance.GetPacket();
+            paquete.Write(MsgTomoDeEntrada);
+            paquete.Write(TomoConsulta);
+            paquete.Send();
+        }
+
+        /// <summary>v6.241 — LA RESPUESTA (servidor → SU destinatario): tipo
+        /// + acto + ranura del destinatario + sí/no, en ese orden.</summary>
+        private static void ResponderTomo(Player portador, bool leToca)
+        {
+            ModPacket paquete = AethonMod.Instance.GetPacket();
+            paquete.Write(MsgTomoDeEntrada);
+            paquete.Write(TomoRespuesta);
+            paquete.Write((byte)portador.whoAmI);
+            paquete.Write(leToca ? (byte)1 : (byte)0);
+            paquete.Send(portador.whoAmI);
         }
 
         private static void Dar(Player p, int tipo, int pila)

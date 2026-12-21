@@ -74,6 +74,14 @@ namespace AethonMod.Content.Systems
                         reader.BaseStream.Position -= 1L;
                         EcoRed.Recibir(reader, whoAmI);
                         break;
+
+                    // v6.241 — EL TOMO DE ENTRADA (18): la consulta del
+                    // cliente y la respuesta del servidor. El tipo ya está
+                    // leído; el byte de acto y lo que sigue los lee el
+                    // receptor propio del mensaje.
+                    case RegaloDeEntradaSistema.MsgTomoDeEntrada:
+                        RegaloDeEntradaSistema.RecibirTomo(reader, whoAmI);
+                        break;
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SistemaDeSincronizacionDeFragmentos", exRegistro); }

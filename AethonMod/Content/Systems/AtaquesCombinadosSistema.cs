@@ -177,6 +177,9 @@ namespace AethonMod.Content.Systems
             _iraHasta.Clear();
             _iraColaHasta.Clear();
             _ritualColaHasta.Clear();
+            // v6.241 — el aviso de la Ira también es del mundo: sin esto
+            // sobrevivía al cambio de mundo.
+            _iraAvisoTick.Clear();
         }
 
         // ================================================================

@@ -81,5 +81,19 @@ namespace AethonMod.Content.Systems
             }
             catch { return false; }
         }
+
+        /// <summary>
+        /// v6.241 — OLVIDAR LA OLEADA ANTERIOR (lo llama
+        /// AmbienteOleadaSistema.OnWorldUnload): al salir del mundo en
+        /// pleno festín el flanco «visto» quedaba en alto y el primer
+        /// festín del mundo siguiente no tiraba la moneda (sonaba la
+        /// pista anterior). Aquí se reinician el flanco y la pista
+        /// elegida: la próxima oleada vuelve a elegir.
+        /// </summary>
+        public static void OlvidarOleada()
+        {
+            _festinVisto = false;
+            _slotElegido = 0;
+        }
     }
 }

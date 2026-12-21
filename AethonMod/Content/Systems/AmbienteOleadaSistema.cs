@@ -540,6 +540,13 @@ namespace AethonMod.Content.Systems
             _transicionAstros = 0f;
             _diaSuave = 1f;
             DevolverSolPrestado();
+            // v6.241 — LOS ESTÁTICOS DE LA OLEADA SON DEL MUNDO QUE SE VA:
+            // el préstamo del ambiente (OleadaNPC) y la memoria de la
+            // banda sonora (OleadaHambreMusica) se olvidan al descargar.
+            try { global::AethonMod.Content.Globals.OleadaNPC.OlvidarPrestamo(); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AmbienteOleadaSistema", exRegistro); }
+            try { OleadaHambreMusica.OlvidarOleada(); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AmbienteOleadaSistema", exRegistro); }
         }
 
         public override void Unload()

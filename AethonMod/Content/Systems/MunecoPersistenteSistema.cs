@@ -9,8 +9,9 @@
 //  sobrevive porque es un TILE.
 //
 //  LA CURA: este sistema guarda la posición de cada muñeco vivo
-//  (SaveWorldData) y los RENACE al cargar el mundo (OnWorldLoad, solo
-//  en el mundo real — en el interior no hay banco). El muñeco es una
+//  (SaveWorldData) y los RENACE al cargar el mundo (v6.241 — en el
+//  primer tick DESPUÉS de cargar la lista guardada, y solo en el mundo
+//  real — en el interior no hay banco). El muñeco es una
 //  CONSTRUCCIÓN: se queda hasta que el jugador lo guarde con el ítem
 //  de retorno.
 // ============================================================================
@@ -26,6 +27,11 @@ namespace AethonMod.Content.Systems
     public class MunecoPersistenteSistema : ModSystem
     {
         private static readonly List<TagCompound> _munecos = new();
+
+        /// <summary>v6.241 — La lista guardada ya se cargó y sus muñecos
+        /// todavía no renacieron: el renacer espera al primer tick del
+        /// mundo vivo.</summary>
+        private static bool _renacerPendiente;
 
         public override void SaveWorldData(TagCompound tag)
         {
@@ -49,15 +55,30 @@ namespace AethonMod.Content.Systems
         public override void LoadWorldData(TagCompound tag)
         {
             _munecos.Clear();
+            _renacerPendiente = false;
             if (!tag.ContainsKey("munecos")) return;
             foreach (TagCompound m in tag.GetList<TagCompound>("munecos"))
                 _munecos.Add(m);
+            // v6.241 — La lista guardada YA está cargada aquí: se deja
+            // anotado el renacer pendiente para el primer tick.
+            _renacerPendiente = _munecos.Count > 0;
         }
 
-        public override void OnWorldLoad()
+        public override void PostUpdateWorld()
         {
+            // v6.241 — EL RENACER VIVE EN EL PRIMER TICK TRAS CARGAR LA
+            // LISTA GUARDADA. Antes vivía en OnWorldLoad, que corre ANTES
+            // de LoadWorldData: allí la lista estaba vacía al arrancar (el
+            // muñeco no volvía) y en las cargas siguientes del mismo
+            // proceso renacían las posiciones de la carga anterior.
+            if (!_renacerPendiente) return;
             // solo en el mundo real (el interior no guarda ni carga)
             if (global::AethonMod.Content.Systems.SubmundoGrimorio.Activo) return;
+            // v6.241 — y solo en la máquina que crea los NPC (partida
+            // individual, anfitrión o servidor); el cliente remoto los
+            // recibe por la red.
+            if (Main.netMode == NetmodeID.MultiplayerClient) return;
+            _renacerPendiente = false;
             foreach (TagCompound m in _munecos)
             {
                 int quien = NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(),

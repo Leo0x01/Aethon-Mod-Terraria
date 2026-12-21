@@ -232,6 +232,10 @@ namespace AethonMod.Content.Players
                     tag["cazaPuertas"] = new List<int>(PuertasPagas);
                 tag["mlVeces"] = VecesMoonLord;
                 tag["eolVeces"] = VecesEmperatriz;
+                // v6.241 — el legado de la Emperatriz viaja: LoadData ya lo
+                // leía («eolLegado») pero nunca se escribía, y se perdía
+                // al cambiar de mundo o de servidor.
+                tag["eolLegado"] = LegadoEmperatriz;
                 tag["aethonVeces"] = VecesAethon;
                 tag["mlLegado"] = LegadoMoonLord;
                 tag["libroUno"] = YaTuvoLibro;
