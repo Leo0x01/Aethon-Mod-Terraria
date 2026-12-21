@@ -1,8 +1,18 @@
 # AethonMod — Aethon, el Grimorio Eterno
 
-> **v6.146 — LA SESIÓN DE LOS GESTOS: el click que elige y el agujero sin polvo** —
-> [release 448346708](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.146)
-> (md5 `a5fa29117116c8d8c1e0dfad4991819d`, 528 entradas, CDN verificado byte a byte)
+> **v6.238 — LA IRA DEL UNIVERSO EN EL FILO DE LA TEXTURA, EL GIRO A LA MITAD, EL TECHO DE DAÑO DEL ARO Y LA BRUMA CONGELADA** —
+> [release v6.238](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases/tag/v6.238)
+> (`AethonMod_v6.238.tmod`, 40 292 329 B, md5 `824e543ef61389585ed13d006af87cae`, descarga anónima verificada byte a byte)
+>
+> **CÓMO DESCARGAR LA VERSIÓN PARA JUGAR**: el `.tmod` se baja de la
+> [página de Releases](https://github.com/Leo0x01/Aethon-Mod-Terraria/releases) —
+> nunca está en el árbol de archivos del repo.
+> **Ojo con la carpeta `AethonMod/`**: GitHub muestra en cada carpeta el último
+> commit que tocó SUS archivos; esa carpeta luce «punto de control, SIN cerrar»
+> porque su código no necesitó más cambios tras ese punto de control, y ese
+> código ES el final (recompilado, los ocho bancos en verde sobre su binario).
+> Para saber qué versión tienes delante, mira `AethonMod/build.txt`
+> (`version = 6.238`).
 >
 > **⚠️ PRIMER LECTOR — IA O HUMANO: empieza por [`MAESTRO.md`](MAESTRO.md).**
 > Es el documento único de verdad: las reglas de la casa, el protocolo de
@@ -95,7 +105,7 @@ GRIMORIO ETERNO**, el jefe final de 5 fases.
 Aethon-Mod-Terraria/           ← raíz del repo (docs y herramientas, FUERA del mod)
 ├── MAESTRO.md                 ← EL LIBRO MAESTRO (leer primero)
 ├── AethonMod/                 ← EL MOD (esto es lo que se compila/empaqueta)
-│   ├── build.txt              # ← ¡AQUÍ vive la versión! (6.138)
+│   ├── build.txt              # ← ¡AQUÍ vive la versión! (6.238)
 │   ├── AethonMod.cs           # Punto de entrada + guardián de identidad de carpeta
 │   ├── Content/               # 462 .cs: VFX (78 librerías), Weapons, Items, Systems…
 │   │   └── Effects/           # Texturas procedurales (66) + Bruma + 4 shaders (.fx+.fxc)
