@@ -644,10 +644,10 @@ namespace AethonMod.Content.Systems
 
         /// <summary>v6.241 — Una tile que sirve de suelo: sólida y que no
         /// sea un tronco de árbol (el árbol no sostiene un altar).</summary>
-        /// <summary>v6.241 — ¿es un tronco de árbol, de palmera o de árbol de setas?</summary>
+        /// <summary>v6.241 — ¿es un tronco (árbol, palmera, árbol de setas) o un cactus?</summary>
         private static bool EsTronco(ushort tipo)
         {
-            return tipo == TileID.Trees || tipo == TileID.PalmTree || tipo == 72U /* tronco de árbol de setas */;
+            return tipo == TileID.Cactus || tipo == TileID.Trees || tipo == TileID.PalmTree || tipo == 72U /* tronco de árbol de setas */;
         }
 
         private static bool EsSuelo(Tile tile)
@@ -997,7 +997,7 @@ namespace AethonMod.Content.Systems
                             Tile tQ = Framing.GetTileSafely(anclaX + qx, anclaY + qy);
                             if (tQ.HasTile && Main.tileCut[tQ.TileType])
                                 WorldGen.KillTile(anclaX + qx, anclaY + qy, false, false, true);
-                            // v6.241 — EL ÁRBOL EN MEDIO: un tronco (árbol, palmera
+                            // v6.241 — EL ÁRBOL EN MEDIO: un tronco o un cactus (árbol, palmera
                             // o árbol de setas) que ocupa una celda del mueble se
                             // tala desde esa celda hacia arriba. La tierra y la
                             // piedra siguen sin tocarse.
