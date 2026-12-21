@@ -331,16 +331,11 @@ namespace AethonMod.Content.Systems
                 player.statLife = player.statLifeMax2;
         }
 
-        // ================================================================
-        //  PROYECTILES EXTRA (cada 3 niveles)
-        // ================================================================
-
-        public static int ExtraProjectiles(int level)
-        {
-            if (level < 3) return 0;
-            return level / 3;
-        }
-
+        // v6.241 — PROYECTILES EXTRA (ExtraProjectiles) RETIRADO: ningún
+        // código disparaba más de un proyectil con él (Shoot crea UNA
+        // estrella por disparo); sólo lo leían la línea «Parejas» del
+        // tooltip y el hito «+1 bolt extra», también retirados. Precedente
+        // del propio archivo: la v6.45.
         // ================================================================
         //  DAÑO EN ÁREA DEL BOLT (+1px por nivel, tope 100px)
         // ================================================================
@@ -466,14 +461,12 @@ namespace AethonMod.Content.Systems
             if (milestone % 2 == 0 && level <= 100) // nivel 10, 20, … 100
                 rewards.Add("+1 slot de minion");
 
-            // +1 bolt extra cada 3 niveles (en hitos múltiplos de 3)
-            if (milestone % 3 == 0) // nivel 15, 30, 45...
-                rewards.Add("+1 bolt extra");
-
             // v6.45: "+5% prob disparo doble" ELIMINADO de los hitos —
             // DoubleShotChance() nunca se llamaba desde ningún sitio: era
-            // una promesa rota en el texto. Los bolts extra reales son los
-            // de arriba (ExtraProjectiles, usado en Shoot).
+            // una promesa rota en el texto.
+            // v6.241: "+1 bolt extra" ELIMINADO por lo mismo — el libro
+            // dispara UNA estrella por disparo (ExtraProjectiles, su único
+            // respaldo, también retirado).
 
             // Daño en área +1px cada 5 niveles
             rewards.Add("+1px daño en área");

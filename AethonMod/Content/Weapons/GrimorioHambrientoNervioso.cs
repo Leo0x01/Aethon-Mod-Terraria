@@ -559,7 +559,11 @@ namespace AethonMod.Content.Weapons
         /// todas las copias de ESTE libro en el inventario — la quietud se
         /// cuenta UNA vez POR LIBRO; el Nervioso de prueba y el Eterno
         /// llevan cada uno SU reloj). La VOZ suena en la pantalla del dueño;
-        /// la caza y las oleadas sólo donde el jugador local MANDA.</summary>
+        /// la caza y las oleadas sólo donde el jugador local MANDA.
+        /// v6.241 — …Y TAMBIÉN EN EL SERVIDOR: la parte de autoridad (el
+        /// nacimiento del espíritu y el dado de oleadas) corre para cada
+        /// portador de la autoridad, con un guard de tick POR PORTADOR; sólo
+        /// la voz, el foco del festín y FocoPantalla siguen siendo locales.</summary>
         protected void PasoCaza(Player player)
         {
             // otros jugadores: la caza es del dueño LOCAL (el libro no caza
@@ -567,33 +571,71 @@ namespace AethonMod.Content.Weapons
             // copia ajena)
             bool local = player.whoAmI == Main.myPlayer &&
                 (Main.netMode != NetmodeID.Server || !Main.dedServ);
-            if (!local)
+            // v6.241 — LA CAZA TAMBIÉN EN EL SERVIDOR: antes este retorno dejaba
+            //     al servidor sin espíritu ni dado de oleadas — el Eterno de un
+            //     portador remoto no cazaba NUNCA en un dedicado (y en el listen
+            //     server sólo cazaba el libro del anfitrión). La autoridad
+            //     corre ahora para cada portador; en los demás clientes sigue
+            //     sin correr nada.
+            bool servidor = Main.netMode == NetmodeID.Server && !local;
+            if (!local && !servidor)
                 return;
 
             EstadoGrimorio e = Estado;
-            if (Main.GameUpdateCount == e.TickPasoCaza)
-                return;                       // 1 avance por tick, POR LIBRO
-            e.TickPasoCaza = Main.GameUpdateCount;
+            if (local)
+            {
+                if (Main.GameUpdateCount == e.TickPasoCaza)
+                    return;                       // 1 avance por tick, POR LIBRO
+                e.TickPasoCaza = Main.GameUpdateCount;
+            }
+            else
+            {
+                // v6.241 — el guard POR PORTADOR en el servidor: el del estado
+                //     vale para UN solo libro (el del dueño local); con varios
+                //     portadores cada uno corre SU paso una vez por tick.
+                if (_tickPasoCazaServidor == null || _tickPasoCazaServidor.Length != Main.maxPlayers)
+                    _tickPasoCazaServidor = new uint[Main.maxPlayers];
+                uint tickServidor = Main.GameUpdateCount;
+                if (_tickPasoCazaServidor[player.whoAmI] == tickServidor)
+                    return;
+                _tickPasoCazaServidor[player.whoAmI] = tickServidor;
+            }
 
-            float h = e.Hambre;
+            // v6.241 — EL HAMBRE QUE MANDA ES LA DEL PORTADOR: el Eterno guarda
+            //     SU hambre por jugador (el campo que la autoridad hace
+            //     avanzar); el Nervioso de prueba conserva su estático. En
+            //     dedicado el estático pasa a ser el reflejo de ese campo:
+            //     el espíritu de la caza lo lee.
+            bool esEternoPaso = TipoLibro == ModContent.ItemType
+                <global::AethonMod.Content.Weapons.GrimorioEterno>();
+            float h = esEternoPaso
+                ? global::AethonMod.Content.Weapons.GrimorioEterno.HambreDelPortador(player)
+                : e.Hambre;
+            if (Main.dedServ && esEternoPaso)
+                e.Hambre = h;
 
             // v6.50.94 — EL RELOJ DEL AUSENTE: un tick más sin que el
             // jugador ataque criaturas con el libro (cada disparo lo
             // reinicia — ver Shoot)
             e.TicksSinAtaqueLibro++;
 
-            // === LA VOZ DEL HAMBRE — «comienza a decir que tiene hambre»:
-            //     suena en la pantalla del dueño, en cualquier máquina ===
-            FrasesDeHambre(e, h);
+            // v6.241 — la voz y el foco del festín son de la pantalla del
+            //     dueño: en el servidor sólo corre la autoridad (abajo).
+            if (local)
+            {
+                // === LA VOZ DEL HAMBRE — «comienza a decir que tiene hambre»:
+                //     suena en la pantalla del dueño, en cualquier máquina ===
+                FrasesDeHambre(e, h);
 
-            // === v6.50.92 — EL FOCO DEL FESTÍN: mientras la sombra devora,
-            //     el ojo del libro (hotbar, mano, mundo) se clava en SU
-            //     COMIDA — la letra: «el libro debe mirar lo que esta
-            //     comiendo». Visual puro: también en el cliente MP (la
-            //     sombra y los NPC llegan sincronizados) ===
-            e.FocoPantalla = FocoDelFestin(player.whoAmI) is Vector2 festin
-                ? festin - Main.screenPosition
-                : (Vector2?)null;
+                // === v6.50.92 — EL FOCO DEL FESTÍN: mientras la sombra devora,
+                //     el ojo del libro (hotbar, mano, mundo) se clava en SU
+                //     COMIDA — la letra: «el libro debe mirar lo que esta
+                //     comiendo». Visual puro: también en el cliente MP (la
+                //     sombra y los NPC llegan sincronizados) ===
+                e.FocoPantalla = FocoDelFestin(player.whoAmI) is Vector2 festin
+                    ? festin - Main.screenPosition
+                    : (Vector2?)null;
+            }
 
             // === LA AUTORIDAD: SP o anfitrión de un listen server (el
             //     cliente MP sólo oye a su libro — no toca NPCs) ===
@@ -659,7 +701,9 @@ namespace AethonMod.Content.Weapons
                             player.Center - new Vector2(0f, 60f), Vector2.Zero,
                             ModContent.ProjectileType<GrimorioNerviosoFlotante>(),
                             0, 0f, player.whoAmI, GrimorioNerviosoFlotante.MODO_CAZA, 0f, TipoLibro);
-                        DecirLocal("SaleACazar", new Color(206, 108, 96));
+                        // v6.241 — el aviso viaja: en la pantalla del dueño local
+                        //     o, desde el servidor, a SU cliente por EcoRed.
+                        DecirCaza(player, "SaleACazar", new Color(206, 108, 96));
                         try
                         {
                             Terraria.Audio.SoundEngine.PlaySound(
@@ -727,6 +771,25 @@ namespace AethonMod.Content.Weapons
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioHambrientoNervioso", exRegistro); }
         }
+
+        /// <summary>v6.241 — EL AVISO DE LA CAZA LLEGA A SU PORTADOR: en la
+        /// pantalla del dueño local (el «Sale a cazar» de siempre) o, desde
+        /// el servidor, por EcoRed al cliente del portador remoto (la misma
+        /// clave hjson: cada quien la resuelve en SU idioma).</summary>
+        private static void DecirCaza(Player player, string clave, Color color)
+        {
+            if (player != null && player.whoAmI == Main.myPlayer && !Main.dedServ)
+            {
+                DecirLocal(clave, color);
+                return;
+            }
+            EcoRed.SusurrarAlPortador(player, "Mods.AethonMod.Hambre.Nervioso." + clave, color);
+        }
+
+        // v6.241 — EL GUARD DEL PASO DE CAZA POR PORTADOR en el servidor (el
+        //     del estado vale para UN libro: el del dueño local). No se
+        //     guarda: es de la sesión.
+        private static uint[] _tickPasoCazaServidor = new uint[Main.maxPlayers];
 
         /// <summary>v6.195 (T8) — LA DIETA YA NO VIVE AQUÍ: la regla única
         /// del hambre es GrimorioEterno.CambioHambrePorPresa (la criatura
@@ -798,7 +861,13 @@ namespace AethonMod.Content.Weapons
             // principal ES el festín (cadenaEntera).
             EstadoGrimorio festin = EstadoDeLibro(tipoLibro);
             float cambio = GrimorioEterno.CambioHambrePorPresa(paraXP, cadenaEntera: true);
-            GrimorioEterno.SumarHambre(festin, cambio);
+            // v6.241 — EL BOCADO ES DEL PORTADOR: el Eterno guarda SU hambre
+            //     por jugador (en el servidor el estático del arma ya no es
+            //     el reloj de nadie); el Nervioso de prueba conserva SU estático.
+            if (tipoLibro == ModContent.ItemType<GrimorioEterno>() && dueño != null)
+                GrimorioEterno.SumarHambreAlPortador(dueño, cambio);
+            else
+                GrimorioEterno.SumarHambre(festin, cambio);
 
             // ============================================================
             //  v6.85 — LA LEY DE LAS ESTATUAS (la letra de la sesión):

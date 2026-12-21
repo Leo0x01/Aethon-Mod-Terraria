@@ -63,20 +63,28 @@ namespace AethonMod.Content.Items
 
             // EL GRIMORIO DEL ETERNO (sólo él: la letra lo pide por su
             // nombre — el Nervioso de prueba corre su propio minuto)
-            var et = Weapons.GrimorioEterno.EstadoEterno;
-            et.Hambre = System.Math.Min(1f, et.Hambre + HambrePorUso);
+            // v6.241 — EL APETITO ES DEL PORTADOR: la esencia suma al reloj
+            // de quien la bebe (el campo guardado del jugador en el servidor;
+            // el estático del libro en SP) y el porcentaje se lee de ese
+            // mismo reloj — antes el servidor le sumaba a un estático que
+            // ningún portador remoto consultaba.
+            Weapons.GrimorioEterno.SumarHambreAlPortador(player, HambrePorUso);
+            float hambre = Weapons.GrimorioEterno.HambreDelPortador(player);
 
             // LA VOZ del apetito nuevo (en la pantalla del portador)
             // v6.50.113 — CON DECIMALES (la letra: «tambien debes permitir
             // que visualizar el medidor de hambre tenga decimales»):
             // el (int) truncaba (47,3% → «47%»); ahora "0.0" — un
             // decimal SIEMPRE visible, a juego con la barra del tooltip.
-            string pct = (et.Hambre * 100f).ToString("0.0");
+            string pct = (hambre * 100f).ToString("0.0");
             if (Main.netMode == NetmodeID.Server)
             {
                 EcoRed.AnunciarAlPortador(player, "Mods.AethonMod.EsenciaHambre.Sube",
                     new Color(206, 108, 96), pct);
-                EcoRed.SincronizarHambre(player);   // la barra, YA
+                // v6.241 — el % nuevo llega al portador remoto en este mismo
+                // paquete (MsgHambre lleva el hambre del libro): su barra y
+                // la de SU copia del estático se pintan con el valor cierto.
+                EcoRed.SincronizarHambre(player);
             }
             else
             {

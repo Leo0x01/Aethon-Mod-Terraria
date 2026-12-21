@@ -210,11 +210,14 @@ namespace AethonMod.Content.Globals
                     // El HAMBRE del libro que come es la del Eterno
                     // (EstadoEterno); la sincronización con el portador
                     // remoto sigue viajando dentro de RegistrarKill.
+                    // v6.241 — EL HAMBRE ES DEL PORTADOR: la baja se suma al
+                    // campo guardado de quien dispara (en servidor el
+                    // estático del libro ya no es el reloj de nadie: ve
+                    // GrimorioEterno.SumarHambreAlPortador).
                     float cambioHambre = Weapons.GrimorioEterno.CambioHambrePorPresa(npc);
                     if (cambioHambre != 0f)
                     {
-                        Weapons.GrimorioEterno.SumarHambre(
-                            Weapons.GrimorioEterno.EstadoEterno, cambioHambre);
+                        Weapons.GrimorioEterno.SumarHambreAlPortador(player, cambioHambre);
                         // LA GRANJA SE VE: la ilusión de estatua ENGRE al
                         // libro y el libro lo dice (la voz y la cifra roja,
                         // las mismas de AbsorberPresa).

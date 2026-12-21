@@ -90,6 +90,15 @@ namespace AethonMod.Content.Systems
         /// 112 queda ANULADA.</summary>
         public const int NivelManifestacion = 120;
 
+        /// <summary>v6.241 — EL ÚLTIMO PELDAÑO DE LA FORMA ETERNA: la forma
+        /// se construye de 101 a 112 (una parte por nivel, +4 % de ataque)
+        /// y el PODER EXTRA corre de 113 a 120 (+10 % de ataque por nivel,
+        /// coste ×1,20 por nivel). NivelManifestacion (120) es sólo el hito
+        /// de la Manifestación: tomarlo como fin de la forma dejaba el daño
+        /// y los costes planos desde el 113 (+180 % en total en vez del
+        /// +228 % de la letra).</summary>
+        public const int NivelFinDeLaForma = 112;
+
         /// <summary>v6.51.6 — EL DESPERTAR ES DEL LIBRO (la letra: «el
         /// despertar se comparte entre todos los grimorios, eso debe ser
         /// algo individual de cada grimorio del eterno»): el nivel vive
@@ -140,10 +149,12 @@ namespace AethonMod.Content.Systems
             if (n > NivelCaza) { acumulado += NivelCaza * 0.01f; }
             else return n * 0.01f;
 
-            int forma = Math.Min(n, NivelManifestacion) - NivelCaza;      // 101-112
+            // v6.241 — la forma TERMINA en 112 (NivelFinDeLaForma): del 113
+            // al 120 manda el poder extra de abajo.
+            int forma = Math.Min(n, NivelFinDeLaForma) - NivelCaza;      // 101-112
             if (forma > 0) acumulado += forma * 0.04f;
 
-            int extra = Math.Max(0, n - NivelManifestacion);              // 113-120
+            int extra = Math.Max(0, n - NivelFinDeLaForma);              // 113-120
             if (extra > 0) acumulado += extra * 0.10f;
             return acumulado;
         }
@@ -548,9 +559,10 @@ namespace AethonMod.Content.Systems
             {
                 // 10P la primera parte (101), ×1,10 hasta la 12 (112),
                 // ×1,20 desde el poder extra (113-120)
+                // v6.241 — el corte es NivelFinDeLaForma (112), no el hito 120.
                 double costoForma = 10_000_000d;
                 for (int n = NivelCaza + 2; n <= nivel; n++)
-                    costoForma *= n > NivelManifestacion ? 1.20 : 1.10;
+                    costoForma *= n > NivelFinDeLaForma ? 1.20 : 1.10;
                 return (long)Math.Min(1_000_000_000d, costoForma);
             }
 
@@ -570,7 +582,7 @@ namespace AethonMod.Content.Systems
             {
                 double esencias = 1000d;
                 for (int n = NivelCaza + 2; n <= nivel; n++)
-                    esencias *= n > NivelManifestacion ? 1.20 : 1.10;
+                    esencias *= n > NivelFinDeLaForma ? 1.20 : 1.10;   // v6.241 — el corte es el 112
                 return (int)Math.Min(250_000d, esencias);
             }
             return Math.Max(1, Math.Min(NivelMax, nivel));
@@ -1468,6 +1480,18 @@ namespace AethonMod.Content.Systems
         /// peldaño NO sube.</summary>
         public static int JefeDeLaForma(int nivel)
         {
+            // v6.241 — NOTA, SIN APLICAR (no está claro dónde debe mandar este
+            // método): hoy no tiene ningún llamador, contradice las filas
+            // 101-119 de LosJefesDelDespertar (las cuatro bestias del
+            // finalgame en ronda: Señor de la Luna, Emperatriz, Duque y
+            // Gólem) y su rama final (Aethon Sellado en el 120) no tiene ni
+            // contador ni lápida en el registro del cazador (JugadorCazaJefes:
+            // el caso 3 de JefeYaCaido sólo mira VecesAethon >= 1, la muerte
+            // que abre el 100). Plan cuando se decida: un contador
+            // VecesAethonSellado en JugadorCazaJefes, sumado en
+            // CazaJefesGlobalNPC.OnKill al morir el Aethon Sellado y leído
+            // en el caso 3 de JefeYaCaido para el nivel 120 — con eso el
+            // «Aethon ×2» de la fila 120 deja de ser decorativo.
             if (nivel < NivelFormaInicio || nivel > NivelMax) return -1;
             if (nivel >= NivelMax) return ModContent.NPCType<NPCs.AethonSellado>();
             int paso = (nivel - NivelFormaInicio) % 2;
@@ -1519,14 +1543,20 @@ namespace AethonMod.Content.Systems
             // jefes tambien») — las cuatro bestias del finalgame en ronda,
             // y la cima doble (119 el Señor de la Luna ×12, 120 Aethon ×2:
             // el sello del dios se paga con el dios).
+            // v6.241 — LAS PUERTAS DEL DUQUE Y DEL GÓLEM (105/109/115) SE
+            // PAGAN CON UNA SOLA MUERTE: su ×4/×3/×5 no tenía contador propio
+            // (las puertas 37 y 35 del cazador son de UNA lápida) y eran
+            // IMPAGABLES. Ahora leen esa lápida (contadores 4 y 5 de
+            // JefeYaCaido); el multiplicador vuelve cuando exista el
+            // contador de esas muertes.
             new JefeDelCamino(101,"Mods.AethonMod.Despertar.JefeSenorDeLaLuna",   NPCID.MoonLordCore, 8, 1),
             new JefeDelCamino(103,"Mods.AethonMod.Despertar.JefeEmperatrizDeLuz", NPCID.HallowBoss,   6, 2),
-            new JefeDelCamino(105,"Mods.AethonMod.Despertar.JefeDuqueFishron",    NPCID.DukeFishron, 4, 1),
+            new JefeDelCamino(105,"Mods.AethonMod.Despertar.JefeDuqueFishron",    NPCID.DukeFishron, 1, 4),
             new JefeDelCamino(107,"Mods.AethonMod.Despertar.JefeSenorDeLaLuna",   NPCID.MoonLordCore, 9, 1),
-            new JefeDelCamino(109,"Mods.AethonMod.Despertar.JefeGolem",           NPCID.Golem,       3, 1),
+            new JefeDelCamino(109,"Mods.AethonMod.Despertar.JefeGolem",           NPCID.Golem,       1, 5),
             new JefeDelCamino(111,"Mods.AethonMod.Despertar.JefeEmperatrizDeLuz", NPCID.HallowBoss,   7, 2),
             new JefeDelCamino(113,"Mods.AethonMod.Despertar.JefeSenorDeLaLuna",   NPCID.MoonLordCore, 10, 1),
-            new JefeDelCamino(115,"Mods.AethonMod.Despertar.JefeDuqueFishron",    NPCID.DukeFishron, 5, 1),
+            new JefeDelCamino(115,"Mods.AethonMod.Despertar.JefeDuqueFishron",    NPCID.DukeFishron, 1, 4),
             new JefeDelCamino(117,"Mods.AethonMod.Despertar.JefeEmperatrizDeLuz", NPCID.HallowBoss,   8, 2),
             new JefeDelCamino(119,"Mods.AethonMod.Despertar.JefeSenorDeLaLuna",   NPCID.MoonLordCore, 12, 1),
             new JefeDelCamino(120,"Mods.AethonMod.Despertar.JefeAethon",          MiniAethon(),       2, 3),
@@ -1617,6 +1647,11 @@ namespace AethonMod.Content.Systems
                             return cazador.VecesAethon >= 1
                                 && cazador.VecesMoonLord >= 10
                                 && cazador.VecesEmperatriz >= 5;
+                        // v6.241 — EL DUQUE Y EL GÓLEM de la forma (105/115 y
+                        // 109): su puerta ya paga CazaJefesGlobalNPC al morir
+                        // el jefe (37 el Duque, 35 el Gólem) — una muerte.
+                        case 4:  return cazador.Caido(37);
+                        case 5:  return cazador.Caido(35);
                         default:
                             if (nivel == 100 && cazador.VecesAethon >= 1) return true;
                             if (cazador.Caido(nivel)) return true;

@@ -33,6 +33,19 @@ namespace AethonMod.Content.Players
         public int TicksSinMatar = 0;
         /// <summary>Momentos de hambre acumulados (0..10).</summary>
         public int MomentosHambre = 0;
+        /// <summary>v6.241 — EL HAMBRE DEL LIBRO, POR JUGADOR (0..1): el reloj
+        /// del Grimorio del Eterno, guardado en el .plr del portador. En SP
+        /// y en el anfitrión el reloj es el estático del arma
+        /// (GrimorioEterno.UpdateInventory) y este campo lo refleja para
+        /// guardarlo; en el servidor es al revés: la autoridad lo hace
+        /// avanzar tick a tick con la TasaHambre del arma y se lo manda al
+        /// portador (EcoRed.MsgHambre) — antes el servidor dedicado, que no
+        /// anima ningún libro, lo dejaba clavado en cero para siempre.</summary>
+        public float HambreLibro = 0f;
+        /// <summary>v6.241 — ¿esta carga del jugador ya adoptó su hambre
+        /// guardada en el estático del arma? Se reinicia en LoadData: una
+        /// adopción por entrada al mundo. No se guarda.</summary>
+        public bool HambreLibroAdoptada = false;
 
         // ================================================================
         //  v6.48 — EL LIBRO CELOSO · LA CRÓNICA · EL JUICIO
@@ -483,8 +496,15 @@ namespace AethonMod.Content.Players
             try
             {
                 var eterno = global::AethonMod.Content.Weapons.GrimorioEterno.EstadoEterno;
-                if (eterno != null && eterno.Hambre > 0f)
-                    return (int)Math.Min(100f, MathF.Floor(eterno.Hambre * 100f));
+                if (eterno != null)
+                {
+                    // v6.241 — EN EL SERVIDOR MANDA EL CAMPO GUARDADO DEL
+                    // PORTADOR (allí el estático del arma ya no es el reloj
+                    // de nadie); en SP, anfitrión y cliente, el estático.
+                    float hambre = global::AethonMod.Content.Weapons.GrimorioEterno.HambreDelPortador(Player);
+                    if (hambre > 0f)
+                        return (int)Math.Min(100f, MathF.Floor(hambre * 100f));
+                }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("JugadorDeFragmentos", exRegistro); }
             return Math.Min(100, MomentosHambre * 10);
@@ -1149,6 +1169,22 @@ namespace AethonMod.Content.Players
 
                 if (autoridad)
                 {
+                    // v6.241 — EL RELOJ DEL HAMBRE DEL PORTADOR: en el
+                    // servidor (dedicado o listen) el estático del arma no
+                    // avanza para los portadores remotos — nadie anima SU
+                    // libro. La autoridad hace avanzar el campo guardado con
+                    // la MISMA TasaHambre del arma mientras el libro esté en
+                    // el inventario (0-57), y EcoRed se lo lleva al portador.
+                    // El libro del propio anfitrión (y el de SP) ya corre en
+                    // el estático: allí este campo sólo lo refleja y no se
+                    // suma dos veces. Un muerto no llega aquí (Player.Update
+                    // se detiene en UpdateDead): el reloj congela, como en SP.
+                    if (nivel > 0 && !(Player.whoAmI == Main.myPlayer && !Main.dedServ))
+                    {
+                        HambreLibro = Math.Min(1f, HambreLibro +
+                            global::AethonMod.Content.Weapons.GrimorioEterno.EstadoEterno.TasaHambre);
+                    }
+
                     // v6.50.10 — FIX: UN MUERTO NO ALIMENTA EL LIBRO.
                     // La hambre crecía con el portador caído (5 min de
                     // respawn bastaban para los 10 momentos) y la furia
@@ -1800,6 +1836,13 @@ namespace AethonMod.Content.Players
                 // v6.51.12 — EL RELOJ LARGO DEL CORO (las 2 h de juego
                 // entre coros de hadas — persiste: son horas DE JUEGO).
                 tag["ticksSinCoro"] = TicksSinCoro;
+                // v6.241 — EL HAMBRE DEL LIBRO SE GUARDA: el reloj del
+                // Grimorio del Eterno (diezmilésimas: 0..10000) junto con
+                // sus momentos y sus ticks sin matar. Antes nada de esto
+                // viajaba al .plr y el libro despertaba sin hambre.
+                tag["hambreLibro"] = (int)Math.Round(Math.Max(0f, Math.Min(1f, HambreLibro)) * 10000f);
+                tag["momentosHambre"] = MomentosHambre;
+                tag["ticksSinMatar"] = TicksSinMatar;
                 // v6.50.129 — EL FESTÍN DE LAS ARMAS (EXP por rareza + los
                 // stats por clase + las almas únicas — todo permanente).
                 tag["devoracionExp"] = DevoracionExp;
@@ -1881,6 +1924,15 @@ namespace AethonMod.Content.Players
                 EsenciasConsumidas = Math.Max(0, Math.Min(999999, tag.GetInt("esenciasConsumidas")));
                 // v6.51.12 — EL RELOJ LARGO DEL CORO (persistente).
                 TicksSinCoro = Math.Max(0, Math.Min(int.MaxValue - 1, tag.GetInt("ticksSinCoro")));
+                // v6.241 — EL HAMBRE DEL LIBRO (ausente = 0: el guardado viejo
+                // estrena el reloj en cero; clamps de siempre). La adopción
+                // en el estático del arma se hace una vez por carga
+                // (GrimorioEterno.UpdateInventory).
+                HambreLibroAdoptada = false;
+                HambreLibro = Math.Max(0, Math.Min(10000, tag.GetInt("hambreLibro"))) / 10000f;
+                MomentosHambre = Math.Max(0, Math.Min(MomentosMax, tag.GetInt("momentosHambre")));
+                TicksSinMatar = Math.Max(0, Math.Min(
+                    MomentosMax * 60 * SegundosPorMomento, tag.GetInt("ticksSinMatar")));
                 // v6.50.129 — EL FESTÍN DE LAS ARMAS (ausente = 0 en todos:
                 // el guardado viejo estrena el festín limpio; clamps).
                 DevoracionExp = Math.Max(0L, Math.Min(999999999L, tag.GetLong("devoracionExp")));

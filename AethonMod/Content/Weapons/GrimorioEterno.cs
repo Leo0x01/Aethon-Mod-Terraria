@@ -245,6 +245,60 @@ namespace AethonMod.Content.Weapons
             libro.Hambre = Math.Clamp(libro.Hambre + cambio, 0f, 1f);
         }
 
+        /// <summary>v6.241 — EL HAMBRE QUE MANDA PARA ESTE PORTADOR en esta
+        /// máquina: en el servidor, el campo guardado del jugador (la
+        /// autoridad lo hace avanzar); en SP, en el anfitrión y en el
+        /// cliente, el estático del libro (es la máquina que anima SU
+        /// libro). Sin portador válido: el estático.</summary>
+        public static float HambreDelPortador(Player portador)
+        {
+            try
+            {
+                if (portador != null && Main.netMode == NetmodeID.Server)
+                {
+                    var sp = portador.GetModPlayer<Players.JugadorDeFragmentos>();
+                    if (sp != null) return sp.HambreLibro;
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioEterno", exRegistro); }
+            return EstadoEterno.Hambre;
+        }
+
+        /// <summary>
+        /// v6.241 — SUMA EL HAMBRE AL PORTADOR (la baja acreditada, la presa
+        /// que devora la sombra y la Esencia del Hambre). En SP el reloj es
+        /// el estático del libro y se le suma, como siempre. En el servidor
+        /// el reloj es el campo guardado de ESE portador (JugadorDeFragmentos.
+        /// HambreLibro): al estático sólo se le suma cuando el portador es
+        /// el propio anfitrión (su libro corre en esta máquina); en dedicado
+        /// el estático pasa a ser el reflejo del campo, porque el espíritu
+        /// de la caza lo lee. Sin portador válido: al estático.
+        /// </summary>
+        public static void SumarHambreAlPortador(Player portador, float cambio)
+        {
+            try
+            {
+                if (cambio == 0f || float.IsNaN(cambio) || float.IsInfinity(cambio)) return;
+                if (portador == null || Main.netMode != NetmodeID.Server)
+                {
+                    SumarHambre(EstadoEterno, cambio);   // SP y cliente: el estático, como siempre
+                    return;
+                }
+                var sp = portador.GetModPlayer<Players.JugadorDeFragmentos>();
+                if (sp == null)
+                {
+                    SumarHambre(EstadoEterno, cambio);
+                    return;
+                }
+                sp.HambreLibro = Math.Clamp(sp.HambreLibro + cambio, 0f, 1f);
+                if (Main.dedServ)
+                    EstadoEterno.Hambre = sp.HambreLibro;   // el reflejo que lee el espíritu
+                else if (portador.whoAmI == Main.myPlayer)
+                    SumarHambre(EstadoEterno, cambio);      // el libro del propio anfitrión
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioEterno", exRegistro); }
+        }
+
         // === LA IDENTIDAD EN EL REGISTRO DE LA FAMILIA: el espíritu y su
         //     sombra sirven al libro que LOS llamó (ai[2] = este tipo) ===
         protected override int TipoLibro => ModContent.ItemType<GrimorioEterno>();
@@ -596,6 +650,29 @@ namespace AethonMod.Content.Weapons
             catch (System.Exception exArsenal)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("ArsenalDelGrimorio", exArsenal); }
             base.UpdateInventory(player);   // EL RELOJ DEL HAMBRE de la familia — INTACTO
+            // v6.241 — EL HAMBRE GUARDADA ENCUENTRA SU RELOJ: una vez por
+            //     carga del jugador el estático del arma adopta el valor que
+            //     traía el .plr (el ojo rojo y la barra retoman donde se
+            //     quedaron); en cada tick siguiente el estático devuelve el
+            //     favor al campo, que es lo que se guardará. Sólo en la
+            //     máquina que anima SU libro (SP, anfitrión y cliente): el
+            //     servidor dedica el campo a la autoridad (JugadorDeFragmentos.
+            //     PostUpdate) y se lo manda al portador por EcoRed.
+            try
+            {
+                var spHambre = player.GetModPlayer<Players.JugadorDeFragmentos>();
+                if (spHambre != null && player.whoAmI == Main.myPlayer &&
+                    (Main.netMode != NetmodeID.Server || !Main.dedServ))
+                {
+                    if (!spHambre.HambreLibroAdoptada)
+                    {
+                        spHambre.HambreLibroAdoptada = true;
+                        EstadoEterno.Hambre = Math.Clamp(spHambre.HambreLibro, 0f, 1f);
+                    }
+                    spHambre.HambreLibro = EstadoEterno.Hambre;
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioEterno", exRegistro); }
             try
             {
                 if (Item == null || Item.IsAir) return;
@@ -1654,7 +1731,6 @@ namespace AethonMod.Content.Weapons
                 float lifeRegen = EscalaDeArmas.LifeRegen(sl.Level);
                 float dmgRed = EscalaDeArmas.DamageReduction(sl.Level) * 100f;
                 float kbBonus = (EscalaDeArmas.KnockbackMult(sl.Level) - 1f) * 100f;
-                int totalPares = 1 + EscalaDeArmas.ExtraProjectiles(sl.Level);
                 int areaDmg = EscalaDeArmas.BoltAreaDamage(sl.Level);
                 float lowManaBonus = (EscalaDeArmas.LowManaDamageMult(Main.LocalPlayer.statMana, Main.LocalPlayer.statManaMax2) - 1f) * 100f;
 
@@ -1687,8 +1763,9 @@ namespace AethonMod.Content.Weapons
                     $"[c/FFAA55:-{dmgRed:F0}% daño recibido]"));
 
                 tooltips.Add(new TooltipLine(Mod, "SectionProjectile", "[c/FFD700:═══ PROYECTIL ═══]"));
-                tooltips.Add(new TooltipLine(Mod, "Parejas",
-                    $"[c/55AAFF:{totalPares} pareja(s) día/noche por disparo ({totalPares * 2} orbes)]"));
+                // v6.241 — FUERA LA LÍNEA «PAREJAS DÍA/NOCHE»: describía un
+                //     disparo múltiple que el libro no hace (Shoot crea UNA
+                //     estrella por disparo — «el proyectil» de la letra).
                 tooltips.Add(new TooltipLine(Mod, "AreaDmg",
                     $"[c/55AAFF:+{areaDmg}px daño en área]"));
                 tooltips.Add(new TooltipLine(Mod, "OrigenLibro",

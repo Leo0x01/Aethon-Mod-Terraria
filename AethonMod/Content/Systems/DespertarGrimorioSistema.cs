@@ -959,10 +959,11 @@ namespace AethonMod.Content.Systems
                     EscupirMascota(p);
                 }
 
-                // v6.89 — LA VÍSPERA DEL LIBRO (la letra: «tienes que
-                //     darle el libro corrupto al jugador»): al SUBIR al
-                //     19, el Despertar 20 ya tiene su llave en la bolsa.
-                if (nivel >= 19)   // v6.183: la víspera se repite mientras la llave falte
+                // v6.241 — LA VÍSPERA DEL LIBRO (v6.89 / v6.183) RETIRADA: el
+                //     `if (nivel >= 19)` quedó huérfano cuando su cuerpo
+                //     desapareció — sin llaves, abrazaba la llamada siguiente
+                //     y la sincronización del nuevo nivel sólo salía desde el
+                //     19. Ahora viaja en CADA subida.
 
                 // EL NUEVO NIVEL CAMINA (el daño del portador lo lee su
                 // máquina — el paquete del festín lleva el despertar).
@@ -997,10 +998,16 @@ namespace AethonMod.Content.Systems
 
                 // EL BARRIDO DE LA PANTALLA: todo lo VIVO en el
                 // rectángulo de la cámara muere con UN GOLPE VÁLIDO.
-                int x0 = (int)(Main.screenPosition.X / 16f) - 4;
-                int y0 = (int)(Main.screenPosition.Y / 16f) - 4;
-                int x1 = (int)((Main.screenPosition.X + Main.screenWidth) / 16f) + 4;
-                int y1 = (int)((Main.screenPosition.Y + Main.screenHeight) / 16f) + 4;
+                // v6.241 — LA PANTALLA ES LA DEL PORTADOR, no la de la máquina
+                // que ejecuta: el rectángulo salía de Main.screenPosition, que
+                // en un servidor dedicado no es la vista de nadie (y en un
+                // listen server es la del anfitrión). Ahora es un rectángulo
+                // FIJO de 1920×1080 píxeles centrado en el portador
+                // (±60 × ±34 baldosas, con el margen de 4 de siempre).
+                int x0 = (int)((p.Center.X - 960f) / 16f) - 4;
+                int y0 = (int)((p.Center.Y - 540f) / 16f) - 4;
+                int x1 = (int)((p.Center.X + 960f) / 16f) + 4;
+                int y1 = (int)((p.Center.Y + 540f) / 16f) + 4;
                 Rectangle zona = new Rectangle(
                     x0, y0, x1 - x0, y1 - y0);
 

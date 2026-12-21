@@ -623,7 +623,13 @@ namespace AethonMod.Content.Globals
                 }
 
                 // LA LLEGADA: entra al inventario (con expulsion si está lleno).
-                if (dist < 36f || item.Hitbox.Intersects(cercano.Hitbox))
+                // v6.241 — LA VUELTA A CASA ES DE LA AUTORIDAD: en un cliente
+                //     el ítem del suelo pertenece al servidor (es SU copia del
+                //     inventario la que recibe el libro) — allí PostUpdate
+                //     sólo arrastra el efecto visual de la sombra y espera a
+                //     que llegue la copia buena del servidor.
+                if ((dist < 36f || item.Hitbox.Intersects(cercano.Hitbox)) &&
+                    Main.netMode != NetmodeID.MultiplayerClient)
                     DevolverAlInventario(cercano, item);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AlmaEternoGlobalItem", exRegistro); }

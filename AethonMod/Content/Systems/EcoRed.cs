@@ -264,6 +264,13 @@ namespace AethonMod.Content.Systems
                         GrimorioFuriaSistema.PuntosServidor, 255)));
                     p.Write((byte)System.Math.Max(0, System.Math.Min(
                         GrimorioFuriaSistema.RequeridosServidor, 255)));
+                    // v6.241 — EL HAMBRE DEL LIBRO CAMINA (1 float, simétrico
+                    // con el lector de MsgHambre): el campo guardado del
+                    // portador (0..1) que la autoridad hace avanzar — el
+                    // cliente lo aplica a su campo y al estático del libro.
+                    float hambreLibro = sp.HambreLibro;
+                    if (float.IsNaN(hambreLibro)) hambreLibro = 0f;
+                    p.Write(System.Math.Max(0f, System.Math.Min(1f, hambreLibro)));
                 });
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
@@ -300,7 +307,11 @@ namespace AethonMod.Content.Systems
                     // v6.50.2 — el estado del libro en el mismo paquete
                     // (slot 255 = "sin libro que aplicar": solo pulsa la
                     // barra — la aplicación la cubre la foto completa).
-                    p.Write((byte)(slot >= 0 && slot <= 9 ? slot : 255));
+                    // v6.241 — EL LATIDO ACEPTA TODOS LOS SLOTS: el libro
+                    // puede vivir en cualquier ranura 0-57 (antes sólo las
+                    // 10 de la barra rápida: fuera de ahí la barra dorada
+                    // del portador remoto no se enteraba del cobro).
+                    p.Write((byte)(slot >= 0 && slot < 58 ? slot : 255));
                     p.Write(nivel);
                     p.Write(xpLibro);
                 });
@@ -335,7 +346,10 @@ namespace AethonMod.Content.Systems
                     p.Write(MsgLibro);
                     p.Write((byte)portador.whoAmI);
                     byte libros = 0;
-                    for (int i = 0; i < 10; i++)
+                    // v6.241 — LA FOTO RECORRE TODO EL INVENTARIO (0-57): el
+                    // grimorio guardado en la mochila también sube de nivel y
+                    // su copia en el cliente del portador debe enterarse.
+                    for (int i = 0; i < 58; i++)
                     {
                         Item inv = portador.inventory[i];
                         if (inv != null && !inv.IsAir &&
@@ -343,7 +357,7 @@ namespace AethonMod.Content.Systems
                             libros++;
                     }
                     p.Write(libros);
-                    for (int i = 0; i < 10; i++)
+                    for (int i = 0; i < 58; i++)
                     {
                         Item inv = portador.inventory[i];
                         if (inv == null || inv.IsAir ||
@@ -537,7 +551,13 @@ namespace AethonMod.Content.Systems
                 // lee GrimorioFuriaSistema.Activo directo).
                 if (tipo == MsgAmbienteOleada)
                 {
-                    AmbienteOleadaSistema.Recibir(reader.ReadBoolean());
+                    bool festinActivo = reader.ReadBoolean();
+                    // v6.241 — EL CIELO DEL FESTÍN LO DECIDE EL SERVIDOR: este
+                    // paquete es un broadcast suyo; si llega a un proceso que
+                    // NO es cliente (nadie puede activarle el festín por red),
+                    // se lee la carga y se descarta.
+                    if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                    AmbienteOleadaSistema.Recibir(festinActivo);
                     return;
                 }
 
@@ -552,6 +572,11 @@ namespace AethonMod.Content.Systems
                     bool dia = reader.ReadBoolean();
                     double tiempo = reader.ReadDouble();
                     byte quien = reader.ReadByte();
+                    // v6.241 — EL RELOJ DEL MUNDO SOLO LO GIRA EL SERVIDOR: el
+                    // paquete es un broadcast suyo; en cualquier otro proceso
+                    // se lee la carga y se descarta (ningún cliente puede
+                    // fijar la hora del mundo ajeno).
+                    if (Main.netMode != NetmodeID.MultiplayerClient) return;
                     Main.dayTime = dia;
                     Main.time = tiempo;
                     Content.Items.RelojDeArenaDelEscriba.GiroLocal(dia, quien);
@@ -570,8 +595,16 @@ namespace AethonMod.Content.Systems
                     int prefijoPlato = reader.ReadInt32();
                     float xPlato = reader.ReadSingle();
                     float yPlato = reader.ReadSingle();
+                    // v6.241 — EL TIRO ES DE QUIEN LO ENVÍA: manda la
+                    // identificación del paquete, no el byte interior (un
+                    // cliente no puede marcar platos a nombre de otro
+                    // jugador). Remitente inválido o distinto: se lee todo
+                    // y se descarta.
+                    if (quienEnvia < 0 || quienEnvia >= Main.maxPlayers ||
+                        quienTiro != quienEnvia)
+                        return;
                     global::AethonMod.Content.Globals.ArrojadoGlobalItem
-                        .MarcarPorRed(quienTiro, tipoPlato, pilaPlato,
+                        .MarcarPorRed(quienEnvia, tipoPlato, pilaPlato,
                             prefijoPlato, xPlato, yPlato);
                     return;
                 }
@@ -613,7 +646,24 @@ namespace AethonMod.Content.Systems
                             // pruebas pide el cielo — la AUTORIDAD decide
                             // (dispara / ya espera un libro / cometa en
                             // vuelo) y el aviso viaja solo al portador.
-                            Content.Items.Llamados.TintaDelCometa.AtenderPedido(solicitante);
+                            // v6.241 — LA TINTA SE EXIGE EN LA AUTORIDAD: el
+                            // pedido sólo se atiende si el remitente LLEVA
+                            // la Tinta del Cometa en su inventario (slots
+                            // 0-57) — sin el ítem no se dispara el cometa
+                            // por red.
+                            bool llevaTinta = false;
+                            int tipoTinta = ModContent.ItemType<Content.Items.Llamados.TintaDelCometa>();
+                            for (int i = 0; i < 58; i++)
+                            {
+                                Item inv = solicitante.inventory[i];
+                                if (inv != null && !inv.IsAir && inv.type == tipoTinta)
+                                {
+                                    llevaTinta = true;
+                                    break;
+                                }
+                            }
+                            if (llevaTinta)
+                                Content.Items.Llamados.TintaDelCometa.AtenderPedido(solicitante);
                         }
                         else
                         {
@@ -680,12 +730,23 @@ namespace AethonMod.Content.Systems
                         // el umbral de la oleada — la barra del indicador.
                         GrimorioFuriaSistema.PuntosCliente = reader.ReadByte();
                         GrimorioFuriaSistema.RequeridosCliente = reader.ReadByte();
+                        // v6.241 — EL HAMBRE DEL LIBRO TAMBIÉN CAMINA (1 float,
+                        // simétrico con el writer de SincronizarHambre): el
+                        // campo guardado del portador (0..1). El cliente lo
+                        // adopta en su campo (lo guarda su .plr) y en el
+                        // estático del libro (la barra, el aura y los celos
+                        // lo leen allá).
+                        float hambreLibro = reader.ReadSingle();
+                        if (float.IsNaN(hambreLibro)) hambreLibro = 0f;
+                        hambreLibro = System.Math.Max(0f, System.Math.Min(1f, hambreLibro));
                         var sp = Main.LocalPlayer?.GetModPlayer<Players.JugadorDeFragmentos>();
                         if (sp != null)
                         {
                             sp.MomentosHambre = momentos;
                             sp.TicksSinMatar = ticks;
+                            sp.HambreLibro = hambreLibro;
                         }
+                        global::AethonMod.Content.Weapons.GrimorioEterno.EstadoEterno.Hambre = hambreLibro;
                         break;
                     }
 
@@ -701,7 +762,9 @@ namespace AethonMod.Content.Systems
                         int nivel = reader.ReadInt32();
                         int xpLibro = reader.ReadInt32();
                         if (xp > 0) SistemaDeHUDDeFragmentos.MarcarGanancia(xp);
-                        if (slot < 10) // 255 = sin libro: solo el pulso
+                        // v6.241 — acepta cualquier slot 0-57 (simétrico con el
+                        // writer); 255 = sin libro: solo el pulso.
+                        if (slot < 58)
                         {
                             var yo = Main.LocalPlayer;
                             if (yo != null)
@@ -750,7 +813,7 @@ namespace AethonMod.Content.Systems
                             int nivel = reader.ReadInt32();
                             int xp = reader.ReadInt32();
                             bool primera5 = reader.ReadByte() != 0;
-                            if (slot >= 10) continue;
+                            if (slot >= 58) continue; // v6.241 — toda la mochila (0-57)
                             Item inv = yo.inventory[slot];
                             if (inv == null || inv.IsAir ||
                                 inv.type != ModContent.ItemType<Content.Weapons.GrimorioEterno>())
