@@ -1090,7 +1090,7 @@ namespace AethonMod.Content.Systems
         private static System.ValueTuple<int, int>[] CrearAnclajesDelAltar()
         {
             var lista = new List<System.ValueTuple<int, int>>();
-            for (int dx = -3; dx <= 3; dx++) /* v6.241: ±3 columnas para los escalones de un bloque */
+            for (int dx = -2; dx <= 2; dx++) // v6.242 — ±2 columnas: ±3 ponía el altar hasta 4 columnas del punto y se salía de la ventana que limpia el arnés entre casos
                    for (int dy = -4; dy <= 4; dy++)
                     lista.Add((dx, dy));
             lista.Sort((a, b) => (Math.Abs(a.Item2) * 10 + Math.Abs(a.Item1))
