@@ -255,9 +255,21 @@ namespace AethonMod.Content.Systems
                 float xLibro = pendiente.X, yLibro = pendiente.Y;
                 try
                 {
-                    int ax = global::AethonMod.Content.Systems.AltarUnicoSistema.ActivoX;
-                    int ay = global::AethonMod.Content.Systems.AltarUnicoSistema.ActivoY;
-                    if (ax >= 0 && ay >= 0)
+                    // v6.241 — SOBRE SU ALTAR: el que la llegada levantó junto
+                    // a esta pendiente (activo o no). El altar ACTIVO podía
+                    // ser el de otro destinatario, que ya tiene su libro.
+                    int ax = -1, ay = -1;
+                    int tipoAltarR = ModContent.TileType<global::AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
+                    int ptx = (int)(pendiente.X / 16f), pty = (int)(pendiente.Y / 16f);
+                    for (int dx = -4; dx <= 4 && ax < 0; dx++)
+                    {
+                        for (int dy = -8; dy <= 8; dy++)
+                        {
+                            Tile tA = Framing.GetTileSafely(ptx + dx, pty + dy);
+                            if (tA.HasTile && tA.TileType == (ushort)tipoAltarR) { ax = ptx + dx; ay = pty + dy; break; }
+                        }
+                    }
+                    if (ax >= 0)
                     {
                         xLibro = (ax + 1) * 16f;       // el centro del 2×3
                         yLibro = ay * 16f - 40f - 21f;  // cima − 40px − ½ libro
@@ -437,7 +449,7 @@ namespace AethonMod.Content.Systems
                         // Tinta del Cometa) jamás se pisan entre sí.
                         if (LlegadaEnMarcha(i)) continue;
 
-                        DispararLlegada(p);
+                        if (!DispararLlegada(p)) continue;   // v6.241 — sin bruma no hay marca
                         _cayoEstaNoche[i] = true;
                         // v6.50.125 — este mundo ya le dio su caída (aunque
                         // el cometa muera en pleno vuelo, no repite).
@@ -473,7 +485,7 @@ namespace AethonMod.Content.Systems
                         if (YaEsperaLibro(p.name)) continue;
                         if (LlegadaEnMarcha(i)) continue;
 
-                        DispararLlegada(p);
+                        if (!DispararLlegada(p)) continue;   // v6.241 — sin bruma no hay marca
                         _cayoEstaNoche[i] = true;
                         _cayoEnEsteMundo.Add(p.name);
                     }
@@ -569,7 +581,7 @@ namespace AethonMod.Content.Systems
                 if (YaEsperaLibro(p.name)) return 1;
                 if (LlegadaEnMarcha(p.whoAmI)) return 2;
 
-                DispararLlegada(p);
+                if (!DispararLlegada(p)) return -1;   // v6.241 — sin bruma no se marca nada
                 var sys = ModContent.GetInstance<LaCaidaSistema>();
                 if (sys != null && p.whoAmI >= 0 && p.whoAmI < Main.maxPlayers)
                     sys._cayoEstaNoche[p.whoAmI] = true;
@@ -609,13 +621,52 @@ namespace AethonMod.Content.Systems
             destino.Y = p.Center.Y;
             int tx = (int)(destino.X / 16f);
             int limite = Main.maxTilesY - 200;
+            int filaSuelo = -1;
             for (int y = 20; y < limite; y++)
             {
-                Tile tile = Main.tile[tx, y];
-                if (tile == null || !tile.HasTile) continue;
-                if (Main.tileSolid[tile.TileType]) { destino.Y = y * 16f; break; }
+                if (EsSuelo(Main.tile[tx, y])) { filaSuelo = y; destino.Y = y * 16f; break; }
+            }
+
+            // v6.241 — EL JUGADOR BAJO TIERRA: la superficie de la columna
+            // quedaba a cientos de tiles por encima (la llegada se perdía
+            // en el cielo del mundo). Si el destinatario está a más de 20
+            // tiles bajo el suelo, el punto baja a UN SUELO CON AIRE que
+            // haya a su altura en esa columna (sitio para el altar y el
+            // libro); si no lo hay, la superficie de siempre.
+            int filaJugador = (int)(p.Center.Y / 16f);
+            if (filaSuelo >= 0 && filaJugador > filaSuelo + 20)
+            {
+                int filaCueva = FilaDeCueva(tx, filaJugador, limite);
+                if (filaCueva >= 0) destino.Y = filaCueva * 16f;
             }
             return destino;
+        }
+
+        /// <summary>v6.241 — Una tile que sirve de suelo: sólida y que no
+        /// sea un tronco de árbol (el árbol no sostiene un altar).</summary>
+        private static bool EsSuelo(Tile tile)
+        {
+            return tile != null && tile.HasTile && Main.tileSolid[tile.TileType] && tile.TileType != TileID.Trees;
+        }
+
+        /// <summary>v6.241 — El primer suelo con aire encima (5 tiles: el
+        /// altar y el libro) que haya en la columna a la altura del jugador
+        /// (de 12 tiles arriba a 24 abajo); -1 si no hay ninguno.</summary>
+        private static int FilaDeCueva(int tx, int filaJugador, int limite)
+        {
+            int desde = Math.Max(25, filaJugador - 12);
+            int hasta = Math.Min(limite - 1, filaJugador + 24);
+            int aire = 0;
+            for (int y = desde; y <= hasta; y++)
+            {
+                if (EsSuelo(Main.tile[tx, y]))
+                {
+                    if (aire >= 5) return y;
+                    aire = 0;
+                }
+                else aire++;
+            }
+            return -1;
         }
 
         /// <summary>v6.51.0 — DISPARA LA LLEGADA (la letra: «no hay
@@ -626,7 +677,7 @@ namespace AethonMod.Content.Systems
         /// (nadie ve NADA), al pico engendra al Grimorio Dormido DENTRO
         /// (RegistrarLlegada) y luego se disipa solo. NI UNA TILE se
         /// toca: el mapa queda INTACTO.</summary>
-        private static void DispararLlegada(Player p)
+        private static bool DispararLlegada(Player p)
         {
             // v6.50.118 — el punto sigue CERCA DEL JUGADOR (la letra): la
             /// bruma abre a la vista de su destinatario.
@@ -638,13 +689,17 @@ namespace AethonMod.Content.Systems
                 destino.X, destino.Y - 60f, 0f, 0f,
                 ModContent.ProjectileType<Projectiles.BrumaDeLlegadaProyectil>(),
                 0, 0f, p.whoAmI, 0f, destino.X / 1000f, destino.Y / 1000f);
-            if (idx < 0 || idx >= Main.maxProjectiles) return;
+            // v6.241 — SIN RANURA NO HAY LLEGADA: el cielo no marca a nadie
+            // (antes el nombre quedaba servido aunque la bruma no naciera
+            // y los caminos automáticos no volvían a intentarlo).
+            if (idx < 0 || idx >= Main.maxProjectiles) return false;
 
             // EL AVISO DEL CIELO — PRIVADO: solo el destinatario siente
             // que el mundo va a cambiar de página (SP: pantalla; MP: su
             // chat).
             EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.Caida.CometaCae",
                 new Color(150, 60, 220));
+            return true;
         }
 
         // ================================================================
@@ -696,12 +751,18 @@ namespace AethonMod.Content.Systems
                 // Dormido nacido de una segunda bruma (la Tinta o el
                 // failsave del vecino pisando la primera noche).
                 if (BuscarLibroCerca(destino.X, destino.Y) != null) return;
+                // v6.241 — UN LIBRO POR DESTINATARIO (antes: un solo libro
+                // en todo el mundo — el segundo jugador nuevo se quedaba sin
+                // el suyo aquí, y el reconciliador lo reengendraba 120 ticks
+                // después SOBRE el altar del primero). El libro que frena
+                // la llegada es el que ya espera a ESTE destinatario.
                 for (int iL = 0; iL < Main.maxNPCs; iL++)
                 {
                     NPC nL = Main.npc[iL];
                     if (nL != null && nL.active &&
-                        nL.type == ModContent.NPCType<NPCs.GrimorioDormido>())
-                        return;   // ya hay UN libro esperando en el mundo
+                        nL.type == ModContent.NPCType<NPCs.GrimorioDormido>() &&
+                        EsElDestinatario(nL, p))
+                        return;   // ya hay UN libro esperando a este destinatario
                 }
 
                 // v6.97 — EL ALTAR DEBAJO (la letra: «el grimorio ya
@@ -769,7 +830,11 @@ namespace AethonMod.Content.Systems
                 // EL ÍNDICE VIVO (ai[1] viaja en el SyncNPC — el
                 // reconciliador lo refresca en cada reconexión).
                 int idx = (int)libro.ai[1];
-                if (idx == p.whoAmI) return true;
+                // v6.241 — EN EL SERVIDOR MANDA EL NOMBRE: el índice es
+                // un asiento, y un asiento lo ocupa otro jugador cuando
+                // el primero se va. Solo en un jugador (sin asientos
+                // que cambien) el índice basta.
+                if (idx == p.whoAmI && Main.netMode != 2) return true;
 
                 // EL NOMBRE DE LA PENDIENTE (la palabra escrita en el
                 // mundo: el libro espera JUNTO a ella).
@@ -880,7 +945,7 @@ namespace AethonMod.Content.Systems
                 for (int y = y0; y < limite; y++)
                 {
                     Tile t = Main.tile[tx, y];
-                    if (t != null && t.HasTile && Main.tileSolid[t.TileType]) { suelo = y; break; }
+                    if (EsSuelo(t)) { suelo = y; break; }
                 }
                 if (suelo < 0) return -1;
 
@@ -909,6 +974,23 @@ namespace AethonMod.Content.Systems
                     int anclaX = ax + pasoX;
                     int anclaY = suelo - 1 + pasoY;
                     if (anclaY < 12) continue;
+
+                    // v6.241 — LA HIERBA DEL ESCALÓN: en una ladera de
+                    // escalones cada columna tiene su suelo una fila más
+                    // arriba y la hierba (una tile que se corta) ocupa
+                    // una celda del mueble. Solo se retiran las tiles
+                    // CORTABLES (hierba, flores, antorchas) de las seis
+                    // celdas del 2×3; la tierra, la piedra y los árboles
+                    // no se tocan.
+                    for (int qx = 0; qx <= 1; qx++)
+                    {
+                        for (int qy = -2; qy <= 0; qy++)
+                        {
+                            Tile tQ = Framing.GetTileSafely(anclaX + qx, anclaY + qy);
+                            if (tQ.HasTile && Main.tileCut[tQ.TileType])
+                                WorldGen.KillTile(anclaX + qx, anclaY + qy, false, false, true);
+                        }
+                    }
                     WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, false);
 
                     // ¿Quedó vivo? (escaneo ANCHO: la celda de origen y

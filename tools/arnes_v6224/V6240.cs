@@ -42,6 +42,7 @@ namespace AethonArnes
         private static int _v240Fantasmas;        // libros que nacieron DESPUÉS de la toma
         private static bool _v240HabiaLibro;      // ¿había un libro vivo en el tick anterior?
         private static Vector2 _v240Destino;
+        private static bool _v240PrimerAltar;     // ¿ya se midió el primer altar de la llegada?
 
         // Los casos: el nombre, la clase (-2 el primer vecino, -1 la primera noche, 0 terreno natural,
         // 1..8 los terrenos de prueba) y si al cerrarlo se toma el libro.
@@ -50,10 +51,11 @@ namespace AethonArnes
             "el primer vecino (red de seguridad)", "la primera noche", "terreno natural 1", "terreno natural 2",
             "terreno natural 3", "terreno natural 4", "terreno natural 5", "terreno natural 6",
             "suelo plano (control)", "escalón a la izquierda", "escalón a la derecha", "terreno más alto a la derecha",
-            "agua sobre el suelo", "planta y tronco en la columna", "suelo de plataformas", "suelo plano final (la toma)"
+            "agua sobre el suelo", "planta y tronco en la columna", "suelo de plataformas", "cueva a la altura del jugador",
+            "suelo plano final (la toma)"
         };
-        private static readonly int[] Clases240 = { -2, -1, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1 };
-        private const int CASO_TOMA = 15;
+        private static readonly int[] Clases240 = { -2, -1, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 1 };
+        private const int CASO_TOMA = 16;
 
         private static void C240(string que, bool bien, string detalle = "")
         {
@@ -133,10 +135,12 @@ namespace AethonArnes
             int tipoTinta = ModContent.ItemType<AethonMod.Content.Items.Llamados.TintaDelCometa>();
             int antes = Contar240(p, tipoTinta);
             int myViejo = Main.myPlayer, redVieja = Main.netMode;
+            bool dedViejo = Main.dedServ;
             try
             {
                 Main.myPlayer = 0;
                 Main.netMode = 0;
+                Main.dedServ = false;   // la entrega exige «no soy servidor»
                 RegaloDeEntradaSistema.Entregar(p);
                 int trasEntrar = Contar240(p, tipoTinta);
                 RegaloDeEntradaSistema.Entregar(p);
@@ -146,7 +150,7 @@ namespace AethonArnes
                 C240("entrar otra vez no duplica la Tinta", trasSegunda == trasEntrar,
                     "tras la segunda entrada: " + trasSegunda + " (antes: " + trasEntrar + ")");
             }
-            finally { Main.myPlayer = myViejo; Main.netMode = redVieja; }
+            finally { Main.myPlayer = myViejo; Main.netMode = redVieja; Main.dedServ = dedViejo; }
 
             // El nombre visible del ítem es el que pidió el usuario.
             string nombreTinta = Lang.GetItemNameValue(tipoTinta);
@@ -261,6 +265,7 @@ namespace AethonArnes
                 else
                 {
                     if (clase == 0) MoverAlAzar240(p);
+                    else if (clase == 8) MoverBajoTierra240(p);
                     int resultado = LaCaidaSistema.ForzarCaida(p);
                     C240(nombre + ": la tinta llama al cielo", resultado == 0, "ForzarCaida = " + resultado);
                     int recienNacida = BrumaDe240(p);
@@ -308,14 +313,14 @@ namespace AethonArnes
                 return;
             }
 
-            if (clase > 0 && _v240Destino == Vector2.Zero)
+            if (clase >= 0 && _v240Destino == Vector2.Zero)
             {
                 Projectile pr = Main.projectile[bruma];
                 Vector2 destino = pr.ai[1] != 0f || pr.ai[2] != 0f
                     ? new Vector2(pr.ai[1] * 1000f, pr.ai[2] * 1000f)
                     : new Vector2(pr.Center.X, pr.Center.Y + 60f);
                 _v240Destino = destino;
-                ConstruirTerreno240(clase, (int)(destino.X / 16f));
+                if (clase > 0) ConstruirTerreno240(clase, (int)(destino.X / 16f));
             }
 
             int libro = LibroVivo240();
@@ -351,14 +356,32 @@ namespace AethonArnes
             C240(nombre + ": la llegada deja escrita una pendiente", caida != null && caida.CaidasPendientes.Count == 1,
                 "pendientes: " + (caida != null ? caida.CaidasPendientes.Count : -1));
             C240(nombre + ": el altar de la consagración llega junto al libro", altares > 0, DescribeTerreno240(clase));
-            if (altares > 0 && AltarUnicoSistema.HayActivo)
+            if (altares > 0)
             {
-                float centroAltar = (AltarUnicoSistema.ActivoX + 1) * 16f;
-                C240(nombre + ": el altar es el ACTIVO del mundo y el libro flota sobre él",
-                    Math.Abs(elLibro.Center.X - centroAltar) <= 8f && AltarUnicoSistema.ActivoY == ayTop,
-                    "libro a " + (elLibro.Center.X - centroAltar).ToString("0") + " px del centro del altar · activo ("
-                    + AltarUnicoSistema.ActivoX + ", " + AltarUnicoSistema.ActivoY + ") · cima (" + axTop + ", " + ayTop + ")");
+                float centroPropio = (axTop + 1) * 16f;
+                C240(nombre + ": el libro flota centrado sobre el altar que trajo",
+                    Math.Abs(elLibro.Center.X - centroPropio) <= 8f,
+                    "libro a " + (elLibro.Center.X - centroPropio).ToString("0") + " px del centro de su altar · cima (" + axTop + ", " + ayTop + ")");
+                // La ley del altar único: SOLO el primero que trae la llegada es el ACTIVO del mundo.
+                if (!_v240PrimerAltar)
+                {
+                    _v240PrimerAltar = true;
+                    float centroActivo = (AltarUnicoSistema.ActivoX + 1) * 16f;
+                    C240(nombre + ": el primer altar de la llegada es el ACTIVO del mundo",
+                        AltarUnicoSistema.HayActivo && Math.Abs(elLibro.Center.X - centroActivo) <= 8f && AltarUnicoSistema.ActivoY == ayTop,
+                        "activo (" + AltarUnicoSistema.ActivoX + ", " + AltarUnicoSistema.ActivoY + ") · cima (" + axTop + ", " + ayTop + ")");
+                }
             }
+            if (clase == 8)
+            {
+                float diferencia = Math.Abs(elLibro.Center.Y - p.Center.Y) / 16f;
+                C240(nombre + ": el libro nace a la altura del jugador bajo tierra", diferencia <= 24f,
+                    "a " + diferencia.ToString("0.0") + " tiles de altura · jugador en la fila " + (int)(p.Center.Y / 16f)
+                    + " · libro en la fila " + by);
+            }
+            if (altares == 0 && clase == 0)
+                Registrar("v6.240 · caso " + nombre + ": el vecindario del punto (columnas -4..+4, filas suelo-6..suelo+2;"
+                    + " 0 = aire · ~ = líquido · T = tronco) · " + Vecindario240());
 
             if (_v240Caso == CASO_TOMA)
             {
@@ -387,11 +410,55 @@ namespace AethonArnes
             Registrar("v6.240 · el muñeco va a la columna " + tx + " (suelo en la fila " + suelo + ")");
         }
 
+        /// <summary>El jugador bajo tierra: una cueva con suelo de tierra a 60 tiles
+        /// bajo la superficie, a lo ancho de todo el alcance del punto, para que
+        /// la llegada la encuentre venga de donde venga.</summary>
+        private static void MoverBajoTierra240(Player p)
+        {
+            int tc = Main.rand.Next(300, Main.maxTilesX - 300);
+            int suelo = SueloDe240(tc, 60);
+            if (suelo < 0) suelo = Main.maxTilesY / 3;
+            int fila = suelo + 60;
+            for (int dx = -70; dx <= 70; dx++)
+            {
+                int x = tc + dx;
+                if (x < 20 || x >= Main.maxTilesX - 20) continue;
+                for (int dy = -5; dy <= 2; dy++) WorldGen.KillTile(x, fila + dy, noItem: true);
+                for (int dy = 3; dy <= 6; dy++) WorldGen.PlaceTile(x, fila + dy, TileID.Dirt, true, true);
+            }
+            p.Center = new Vector2(tc * 16f + 8f, fila * 16f);
+            p.velocity = Vector2.Zero;
+            Registrar("v6.240 · el muñeco baja a una cueva: columna " + tc + " · suelo " + suelo + " · cueva en la fila " + fila);
+        }
+
+        /// <summary>Las tiles que rodean al punto de la llegada (para leer por qué el altar no prendió).</summary>
+        private static string Vecindario240()
+        {
+            var texto = new System.Text.StringBuilder();
+            int tx = (int)(_v240Destino.X / 16f);
+            int suelo = SueloDe240(tx, (int)(_v240Destino.Y / 16f) - 2);
+            if (suelo < 0) return "sin suelo";
+            for (int dy = -6; dy <= 2; dy++)
+            {
+                if (texto.Length > 0) texto.Append(" / ");
+                texto.Append('f').Append(suelo + dy).Append(':');
+                for (int dx = -4; dx <= 4; dx++)
+                {
+                    Tile t = Framing.GetTileSafely(tx + dx, suelo + dy);
+                    texto.Append(' ');
+                    if (!t.HasTile) texto.Append(t.LiquidAmount > 0 ? "~" : "0");
+                    else texto.Append(t.TileType == TileID.Trees ? "T" : t.TileType.ToString());
+                }
+            }
+            return texto.ToString();
+        }
+
         /// <summary>Levanta el terreno de prueba alrededor de la columna del destino:
         /// una caja limpia y el suelo que pide el caso, todo en la fila de suelo
         /// que la llegada ya había elegido.</summary>
         private static void ConstruirTerreno240(int clase, int tx)
         {
+            if (clase == 8) return;   // la cueva se levantó antes de disparar la llegada
             int suelo = SueloDe240(tx, (int)(_v240Destino.Y / 16f) - 2);
             if (suelo < 0) { Registrar("v6.240 · sin suelo bajo el destino (" + tx + ")"); return; }
             for (int dx = -14; dx <= 14; dx++)
