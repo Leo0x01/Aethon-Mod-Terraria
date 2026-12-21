@@ -6,7 +6,7 @@
 - Los troncos de árbol no cuentan como suelo.
 - Un libro por destinatario (antes uno por mundo entero).
 - Cada libro renace sobre el altar de su propia pendiente.
-- La hierba del escalón: solo tiles cortables en las seis celdas del altar.
+- La hierba del escalón: solo tiles cortables en las seis celdas del altar; los árboles que las ocupan se talan.
 - En servidor dedicado el libro reconoce a su destinatario por el nombre, en la ventana del reconciliador.
 - La Tinta de la Llegada se entrega al entrar al mundo (desde v6.240).
 

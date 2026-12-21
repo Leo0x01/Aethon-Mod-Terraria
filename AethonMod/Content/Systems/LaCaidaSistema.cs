@@ -644,6 +644,12 @@ namespace AethonMod.Content.Systems
 
         /// <summary>v6.241 — Una tile que sirve de suelo: sólida y que no
         /// sea un tronco de árbol (el árbol no sostiene un altar).</summary>
+        /// <summary>v6.241 — ¿es un tronco de árbol, de palmera o de árbol de setas?</summary>
+        private static bool EsTronco(ushort tipo)
+        {
+            return tipo == TileID.Trees || tipo == TileID.PalmTree || tipo == 72U /* tronco de árbol de setas */;
+        }
+
         private static bool EsSuelo(Tile tile)
         {
             return tile != null && tile.HasTile && Main.tileSolid[tile.TileType] && tile.TileType != TileID.Trees;
@@ -982,8 +988,8 @@ namespace AethonMod.Content.Systems
                     // arriba y la hierba (una tile que se corta) ocupa
                     // una celda del mueble. Solo se retiran las tiles
                     // CORTABLES (hierba, flores, antorchas) de las seis
-                    // celdas del 2×3; la tierra, la piedra y los árboles
-                    // no se tocan.
+                    // celdas del 2×3; la tierra y la piedra no se
+                    // tocan.
                     for (int qx = 0; qx <= 1; qx++)
                     {
                         for (int qy = -2; qy <= 0; qy++)
@@ -991,6 +997,19 @@ namespace AethonMod.Content.Systems
                             Tile tQ = Framing.GetTileSafely(anclaX + qx, anclaY + qy);
                             if (tQ.HasTile && Main.tileCut[tQ.TileType])
                                 WorldGen.KillTile(anclaX + qx, anclaY + qy, false, false, true);
+                            // v6.241 — EL ÁRBOL EN MEDIO: un tronco (árbol, palmera
+                            // o árbol de setas) que ocupa una celda del mueble se
+                            // tala desde esa celda hacia arriba. La tierra y la
+                            // piedra siguen sin tocarse.
+                            else if (tQ.HasTile && EsTronco(tQ.TileType))
+                            {
+                                for (int ty = anclaY + qy; ty > anclaY + qy - 40; ty--)
+                                {
+                                    Tile tT = Framing.GetTileSafely(anclaX + qx, ty);
+                                    if (!tT.HasTile || !EsTronco(tT.TileType)) break;
+                                    WorldGen.KillTile(anclaX + qx, ty, false, false, true);
+                                }
+                            }
                         }
                     }
                     WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, false);

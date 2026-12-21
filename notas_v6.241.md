@@ -1,8 +1,8 @@
 # v6.241 — LA LLEGADA QUE NO SE PIERDE Y LA PRIMERA GRAN CORRECCIÓN
 
 Versión cerrada el 21 de diciembre de 2026. Compilada con tModLoader 2026.09.3.1:
-0 errores, 0 warnings. Archivo `AethonMod_v6.241.tmod` · 40.295.552 bytes ·
-md5 `50dcde61ce660af1ef2661d78fde4cf5`.
+0 errores, 0 warnings. Archivo `AethonMod_v6.241.tmod` · 40.295.694 bytes ·
+md5 `b6758c4fd00630bacfa2c97fc04e47b7`.
 
 Esta versión nace de la auditoría completa de la v6.238 (cuatro anexos: el
 jefe Aethon Sellado, el Grimorio del Eterno, la persistencia y los ítems) y de
@@ -33,7 +33,7 @@ solo se tocó lo que la auditoría señalaba.
   suelo una fila más arriba y la hierba ocupaba una celda del mueble: el
   altar no se colocaba nunca. Antes de cada intento se retiran solo las
   tiles cortables (hierba, flores, antorchas) de las seis celdas del 2×3; la
-  tierra, la piedra y los árboles no se tocan.
+  tierra y la piedra no se tocan. Si un árbol, una palmera o un árbol de setas ocupa una celda del altar, se tala desde ahí hacia arriba: la llegada despeja su sitio.
 - **El destinatario, por su nombre y con la ventana del reconciliador.** El
   libro reconocía a su destinatario por el índice de su asiento, y un asiento
   lo ocupa otro jugador cuando el primero se va. En servidor dedicado ahora
