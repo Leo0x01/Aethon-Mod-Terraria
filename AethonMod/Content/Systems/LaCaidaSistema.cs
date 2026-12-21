@@ -650,6 +650,29 @@ namespace AethonMod.Content.Systems
             return tipo == TileID.Cactus || tipo == TileID.Trees || tipo == TileID.PalmTree || tipo == 72U /* tronco de árbol de setas */;
         }
 
+        /// <summary>v6.242 — ¿PUEDE LA CASA FORZAR EL ALTAR AQUÍ? Las
+        /// seis celdas del 2×3 sin tile ni líquido, y
+        /// suelo de verdad bajo las dos columnas de la base. Es la
+        /// misma regla que promete la llegada; el ancla heredada del
+        /// estilo a veces pide más (y hay terrenos honrados que la
+        /// rechazan).</summary>
+        private static bool AltarPuedeForzarse(int anclaX, int anclaY, int tipoAltar)
+        {
+            for (int qx = 0; qx <= 1; qx++)
+            {
+                for (int qy = -2; qy <= 0; qy++)
+                {
+                    Tile t = Framing.GetTileSafely(anclaX + qx, anclaY + qy);
+                    if (t == null) return false;
+                    if (t.HasTile) return false;
+                    if (t.LiquidAmount > 0) return false;
+                }
+                Tile s = Framing.GetTileSafely(anclaX + qx, anclaY + 1);
+                if (!EsSuelo(s)) return false;
+            }
+            return true;
+        }
+
         private static bool EsSuelo(Tile tile)
         {
             return tile != null && tile.HasTile && Main.tileSolid[tile.TileType] && tile.TileType != TileID.Trees;
@@ -1038,6 +1061,31 @@ namespace AethonMod.Content.Systems
                             }
                         }
                     }
+                    // v6.242 — EL PLAN B (LA COLOCACIÓN FORZADA): hay
+                    // terrenos honrados (celdas libres, apoyo sólido)
+                    // donde el ancla heredada del estilo rechaza el
+                    // altar — los diagnósticos del arnés lo vieron:
+                    // 63 anclajes rebotados con apoyo de hierba. Si el
+                    // intento normal no prendió, la casa valida por su
+                    // cuenta y vuelve a colocarlo FORZADO; si tampoco
+                    // prende, el bucle sigue como siempre.
+                    if (arriba < 0 && AltarPuedeForzarse(anclaX, anclaY, tipoAltar))
+                    {
+                        if (Main.dedServ) System.Console.WriteLine("[diag] forzando (" + pasoX + "," + pasoY + ") en (" + anclaX + "," + anclaY + ")");
+                        WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, true);
+                        for (int dx2 = 0; dx2 <= 1; dx2++)
+                            for (int dy2 = -4; dy2 <= 2; dy2++)
+                            {
+                                Tile t2 = Framing.GetTileSafely(anclaX + dx2, anclaY + dy2);
+                                if (t2.HasTile && t2.TileType == (ushort)tipoAltar)
+                                {
+                                    if (arriba < 0 || anclaY + dy2 < arriba) arriba = anclaY + dy2;
+                                    if (anclaY + dy2 > abajo) abajo = anclaY + dy2;
+                                }
+                            }
+                        if (Main.dedServ && arriba >= 0) System.Console.WriteLine("[diag] FORZADO prendió en (" + anclaX + "," + arriba + ")");
+                    }
+
                     if (arriba >= 0)
                     {
                         if (Main.dedServ) System.Console.WriteLine("[diag] ALTAR VIVO en (" + anclaX + "," + arriba + ")");
