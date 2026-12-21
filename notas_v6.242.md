@@ -2,7 +2,7 @@
 
 Versión cerrada el 21 de diciembre de 2026. Compilada con tModLoader
 2026.09.3.1: 0 errores, 0 warnings. Archivo `AethonMod_v6.242.tmod` ·
-md5 `2eabf8c7611cc64a51f9fe9f3b5e9e20`.
+md5 `2eabf8c7611cc64a51f9fe9f3b5e9e20` · 40.294.484 bytes.
 
 Esta versión nace de perseguir hasta el final los últimos fallos del banco
 de La Llegada, que resultaron ser cuatro errores distintos escondidos detrás
