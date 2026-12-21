@@ -238,6 +238,11 @@ namespace AethonMod.Content.NPCs
         private int _tickRebaño;
         private bool _ruedaPedida;             // el anillo visual de la casa (v6.199: el campo vive aquí)
         private int _ojoParpadeo;             // el compás del propio ojo
+        // v6.241 — LA PRESA CAYÓ: true solo cuando el dios entró en EST_MUERTE
+        //  por la rama «sin presa» de AI (presa muerta, inactiva o fuera de
+        //  rango). Lo lee Muerte(): con la bandera puesta no hay cinemática
+        //  ni montura — el dios se disuelve (DisolverseSinVictoria).
+        private bool _cayoLaPresa;
         // (v6.234 — los campos _iraUno y _iraDos MURIERON con las Iras del
         //  rebaño: la Ira de un Ser Exterior del dios es AHORA su ataque
         //  definitivo — AethonSelladoDefinitivo.cs)
@@ -405,6 +410,11 @@ namespace AethonMod.Content.NPCs
             // SOLO EL INTERIOR (la letra: «solo aparece en el mundo
             // interior a travez del pilar»)
             if (!Systems.SubmundoGrimorio.Activo) return false;
+            // v6.241 — LA INVOCACIÓN PIDE UN JUGADOR VIVO: el panel del pilar
+            // aceptaba la orden de un jugador muerto (su `active` sigue en
+            // true en la pantalla de muerte) y el dios nacía solo para
+            // encontrar la presa muerta en su primer tick.
+            if (player == null || !player.active || player.dead) return false;
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC n = Main.npc[i];
@@ -436,10 +446,18 @@ namespace AethonMod.Content.NPCs
                 NPC.ai[1]++;
                 if (Estado == EST_MUERTE) { Muerte(); return; }
                 NPC.TargetClosest(true);
-                Player presa = Main.player[NPC.target];
+                // v6.241 — EL OBJETIVO QUEDA ACOTADO: NPC.target nace en 255
+                // (NPC.SetDefaults) y Main.player solo tiene Main.maxPlayers
+                // casillas; fuera de rango la presa es null y el dios entra
+                // en «sin presa», como ya hacía con una presa nula.
+                Player presa = NPC.target >= 0 && NPC.target < Main.maxPlayers
+                    ? Main.player[NPC.target] : null;
                 if (presa == null || !presa.active || presa.dead)
                 {
                     // sin presa: el sello se cierra y el libro se disuelve
+                    // v6.241 — la bandera de la derrota: SOLO esta rama la
+                    // pone (ni CheckDead ni la red de seguridad de vida <= 1)
+                    _cayoLaPresa = true;
                     NPC.ai[0] = EST_MUERTE; NPC.ai[1] = 0;
                     return;
                 }
@@ -800,6 +818,18 @@ namespace AethonMod.Content.NPCs
             NPC.dontTakeDamage = true;
             NPC.damage = 0;
             NPC.netUpdate = true;   // en los clientes la IA no corre: el reloj T viaja por aquí
+            // v6.241 — EL RUGIDO SE APAGA CON LA MUERTE: los dos estáticos solo
+            // los escribe el motor en EST_PELEA; si el dios dejaba de pelear con
+            // el rugido a medias (180 t, y no es invulnerable durante él) la
+            // pantalla seguía ondulando para siempre (SistemaDeOndas). Vale
+            // para la victoria y para la derrota.
+            RugidoSelladoActivo = 0;
+            RugidoSelladoDistorsion = 0f;
+            // v6.241 — LA DERROTA NO ES UNA VICTORIA: si el dios llegó aquí
+            // porque su presa cayó (y no por daño), se disuelve en el acto —
+            // sin el cine de las brumas, sin cámara, sin estallido y sin
+            // montura.
+            if (_cayoLaPresa) { DisolverseSinVictoria(); return; }
             if (T == 1f)
             {
                 // LA ÚLTIMA PÁGINA: la familia se apaga, las sombras se recogen
@@ -829,16 +859,8 @@ namespace AethonMod.Content.NPCs
                     Pantalla.Sacudir(11f, 0.8f, "Sellado-estallido");
                     Pantalla.Flash(new Color(150, 95, 230), 0.35f, 0.45f);
                 }
-                // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo) —
-                // v6.193: la ira es el MINION colosal (la proyectil murió)
-                int tipoIra = ModContent.NPCType<SirvienteDeOjoDelSello>();
-                int tipoOjo = ModContent.NPCType<SirvienteDeOjoSellado>();   // v6.201: también los ojos soldado
-                for (int i = 0; i < Main.maxNPCs; i++)
-                {
-                    NPC n = Main.npc[i];
-                    if (n != null && n.active && (n.type == tipoIra || n.type == tipoOjo))
-                    { n.life = 0; n.checkDead(); n.active = false; }
-                }
+                // v6.241 — LA IRA Y LOS OJOS SE APAGAN CON SU DIOS (nada queda persiguiendo)
+                ApagarLosOjosDelSello();
                 NPC.life = 0;
                 NPC.netUpdate = true;
                 NPC.checkDead();
@@ -846,10 +868,14 @@ namespace AethonMod.Content.NPCs
                 // v6.212 — LA MONTURA DEL DIOS CAÍDO (la carta: «Andar
                 // estelar dasela al jugador […] tras derrotar a Aethon
                 // sellado»): al morir el sello, la estrella cardinal nace
-                // de su ceniza — UNA por jugador, caída al suelo como el
-                // botín clásico (con la garantía de la casa: QuickSpawnItem
-                // al dueño del golpe final).
-                if (Main.netMode != NetmodeID.MultiplayerClient)
+                // de su ceniza.
+                // v6.241 — CÓMO SE ENTREGA DE VERDAD: UNA sola en total (no
+                // una por jugador), al JUGADOR QUE ERA EL OBJETIVO DEL DIOS en
+                // el instante del estallido (no al dueño del golpe final: el
+                // NPC no recuerda quién lo golpeó por última vez) y SOLO en la
+                // muerte por daño. Si el dios se apagó porque su presa cayó no
+                // hay montura: la derrota no es una victoria.
+                if (Main.netMode != NetmodeID.MultiplayerClient && !_cayoLaPresa)
                 {
                     int tipoMontura = ModContent.ItemType
                         <global::AethonMod.Content.Mounts.AndarEstelar>();
@@ -860,6 +886,49 @@ namespace AethonMod.Content.NPCs
                         heroe.QuickSpawnItem(NPC.GetSource_Loot(), tipoMontura, 1);
                 }
             }
+        }
+
+        /// <summary>v6.241 — APAGA LOS OJOS DEL SELLO: la ira colosal
+        /// (SirvienteDeOjoDelSello) y los ojos soldado (SirvienteDeOjoSellado)
+        /// mueren con su dios. Es el bucle que vivía en el estallido de
+        /// Muerte(), ahora en su propio método para reutilizarlo en la
+        /// disolución sin victoria; su cuerpo es el mismo.</summary>
+        private void ApagarLosOjosDelSello()
+        {
+            // LA IRA SE APAGA CON SU DIOS (nada queda persiguiendo) —
+            // v6.193: la ira es el MINION colosal (la proyectil murió)
+            int tipoIra = ModContent.NPCType<SirvienteDeOjoDelSello>();
+            int tipoOjo = ModContent.NPCType<SirvienteDeOjoSellado>();   // v6.201: también los ojos soldado
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n != null && n.active && (n.type == tipoIra || n.type == tipoOjo))
+                { n.life = 0; n.checkDead(); n.active = false; }
+            }
+        }
+
+        /// <summary>v6.241 — LA DISOLUCIÓN SIN VICTORIA: el dios se apaga en
+        /// el acto porque su presa cayó (no lo venció nadie). Suelta la cámara
+        /// fija del definitivo, apaga sus haces, la familia del sello y los
+        /// ojos, y desactiva al dios SIN checkDead: no hay baja, no hay
+        /// estallido y no hay montura.</summary>
+        private void DisolverseSinVictoria()
+        {
+            try
+            {
+                CamaraCine.Soltar();
+                DefApagarLosHaces();
+                DefDespedirALosOjosColosales();
+                LimpiarLaFamiliaDelSello();
+                ApagarLosOjosDelSello();
+            }
+            catch (System.Exception exRegistro)
+            { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.Disolucion", exRegistro); }
+            // v6.241 — el dios se apaga SIEMPRE: si la limpieza fallara, no
+            // puede quedarse vivo y clavado en su muerte
+            NPC.life = 0;
+            NPC.active = false;
+            NPC.netUpdate = true;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -1021,7 +1090,11 @@ namespace AethonMod.Content.NPCs
             try
             {
                 float t = Main.GlobalTimeWrappedHourly;
-                Player presa = Main.player[NPC.target];
+                // v6.241 — el objetivo queda acotado (NPC.target puede valer
+                // 255, fuera de Main.player): fuera de rango el iris no mira a
+                // nadie — la corona y el cuerpo ya comprueban presa != null
+                Player presa = NPC.target >= 0 && NPC.target < Main.maxPlayers
+                    ? Main.player[NPC.target] : null;
 
                 // ══ EL ANILLO RÚNICO SOLAR DEL DIOS (la letra: «y darle
                 //    también un anillo rúnico solar al grimorio jefe»):

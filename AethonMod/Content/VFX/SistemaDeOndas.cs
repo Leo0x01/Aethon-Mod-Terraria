@@ -292,6 +292,11 @@ namespace AethonMod.Content.VFX
             // anulaba; SistemaDeOndas no — el Asset<T> estático sobrevivía a
             // la recarga del mod).
             _glow = null;
+            // v6.241 — EL RUGIDO DEL SELLO TAMBIÉN: al recargar el mod los dos
+            // estáticos del rugido vuelven a cero (la razón está en
+            // OnWorldUnload, que hace lo mismo al salir del mundo).
+            global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoActivo = 0;
+            global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoDistorsion = 0f;
         }
 
         /// <summary>
@@ -309,6 +314,14 @@ namespace AethonMod.Content.VFX
             _flashStrength = 0f;
             _flashAnclado = false;
             _flashOrigen = Vector2.Zero;
+            // v6.241 — EL RUGIDO DEL SELLO TAMBIÉN: los dos estáticos del
+            // rugido los escribe solo el motor del dios mientras pelea. Si se
+            // salía del mundo con el rugido a medias, quedaban congelados y la
+            // pantalla del mundo siguiente ondulaba hasta que el dios volvía
+            // a pelear (la válvula de seguridad de ModifyScreenPosition solo
+            // actúa si el reloj del rugido está en cero).
+            global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoActivo = 0;
+            global::AethonMod.Content.NPCs.AethonSellado.RugidoSelladoDistorsion = 0f;
         }
     }
 }

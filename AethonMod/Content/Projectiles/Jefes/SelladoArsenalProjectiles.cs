@@ -27,7 +27,18 @@ namespace AethonMod.Content.Projectiles.Jefes
     //  LibreriaDeLumen, LibreriaDeOndas, EfectoDeBruma, LibreriaDeSombras, RenderizadorDeSolRunico) y con las
     //  firmas de las armas del mod que el jugador NUNCA podrá activar.
     //
-    //  ── CONTRATO CON EL NPC (AethonSellado.cs SOLO llama a estos Spawn) ──
+    //  ── v6.241 — LA VERDAD DEL CONTRATO: ESTOS PROYECTILES NO SE USAN EN LA
+    //  PELEA. La cabecera decía «AethonSellado.cs SOLO llama a estos Spawn»:
+    //  desde la v6.195 nada los llama. Los quince proyectiles de este archivo
+    //  (y los dos de SelladoProjectiles.cs) existen y compilan, pero ningún
+    //  archivo del dios lanza ninguno. La pelea real usa la familia de runas
+    //  de ProyectilesDelSello.cs (el motor las pare con Parir<T>), la sombra
+    //  de la página (SombraDeLaPaginaJefeProyectil) y el ojo soldado
+    //  (SirvienteDeOjoSellado). De este archivo solo vive el ayudante
+    //  SelladoArsenalComun, que sí usa ArsenalDivinoProjectiles.cs.
+    //  La lista de abajo describe cómo se comporta CADA Spawn si se le
+    //  llama; no describe la pelea de hoy.
+    //  ── EL CONTRATO DE CADA SPAWN ──
     //  Cada Spawn lanza Projectile.NewProjectile(jefe.GetSource_FromAI(),
     //  origen, velocidad, Tipo, (int)daño, 4f, Main.myPlayer, ai0, ai1, ai2)
     //  con hostile = true / friendly = false en SetDefaults (R39: dueño

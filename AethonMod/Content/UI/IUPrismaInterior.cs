@@ -84,7 +84,9 @@ namespace AethonMod.Content.UI
             try
             {
                 Player yo = Main.LocalPlayer;
-                if (yo == null || !yo.active || !_abierta) return;
+                // v6.241 — el botón de Sellado ya no obedece a un jugador
+                // muerto: su `active` sigue en true en la pantalla de muerte.
+                if (yo == null || !yo.active || yo.dead || !_abierta) return;
                 if (!NPCs.AethonSellado.Invocar(yo))
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);
             }
@@ -155,7 +157,9 @@ namespace AethonMod.Content.UI
             try
             {
                 Player yo = Main.LocalPlayer;
-                if (yo == null || !yo.active || Main.gameMenu || Main.dedServ ||
+                // v6.241 — el panel también se cierra si el jugador muere
+                // (antes quedaba abierto sobre la pantalla de muerte).
+                if (yo == null || !yo.active || yo.dead || Main.gameMenu || Main.dedServ ||
                     !Systems.SubmundoGrimorio.Activo)
                 {
                     CerrarConElLibro();
@@ -241,7 +245,10 @@ namespace AethonMod.Content.UI
                 // tiles de distancia del lado del jugador — el jefe NACE
                 // lejos y CAMINA hacia la pelea.
                 int dirX = yo.Center.X < _tileX * 16f ? -1 : 1;
-                int tileX = _tileX + dirX * 100;
+                // v6.241 — la columna queda DENTRO del mapa: con el pilar a
+                // menos de 100 columnas de un borde, el índice se salía y
+                // WorldGen.SolidTile leía fuera de la matriz de tiles.
+                int tileX = Math.Clamp(_tileX + dirX * 100, 1, Main.maxTilesX - 2);
                 int tileY = _tileY - 2;
                 int suelo = -1;
                 for (int y = tileY; y < tileY + 60 && y < Main.maxTilesY - 10; y++)

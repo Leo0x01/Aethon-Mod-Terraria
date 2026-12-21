@@ -89,7 +89,12 @@ namespace AethonMod.Content.NPCs
             {
                 NPC.ai[1]++;
                 NPC.TargetClosest(true);
-                Player presa = Main.player[NPC.target];
+                // v6.241 — EL OBJETIVO QUEDA ACOTADO (la guarda de la sombra de
+                // la página): NPC.target nace en 255 y Main.player solo tiene
+                // Main.maxPlayers casillas; fuera de rango la presa es null y
+                // el ojo se disuelve en tinta, como ya hacía con una presa nula.
+                Player presa = NPC.target >= 0 && NPC.target < Main.maxPlayers
+                    ? Main.player[NPC.target] : null;
                 if (presa == null || !presa.active || presa.dead)
                 { MorirEnTinta(); return; }
 
@@ -178,7 +183,10 @@ namespace AethonMod.Content.NPCs
 
                 // ══ EL IRIS CLAVADO (la firma del escuadrón: viaja por la
                 //    almendra ±7,5 · ±2,5 — MIRA a la presa de verdad)
-                Player presa = Main.player[NPC.target];
+                // v6.241 — el objetivo queda acotado (la guarda de la sombra de
+                // la página): fuera de rango el iris no mira a nadie.
+                Player presa = NPC.target >= 0 && NPC.target < Main.maxPlayers
+                    ? Main.player[NPC.target] : null;
                 if (texOjo != null && presa != null && presa.active && fase <= 150)
                 {
                     Texture2D iris = ModContent.Request<Texture2D>(

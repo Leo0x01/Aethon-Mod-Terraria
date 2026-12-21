@@ -95,7 +95,7 @@
 //  15  (LIBRE — la página giratoria MURIÓ en la v6.210: la corona ya no se muestra)
 //  16  PORTAL TRÍO          tres portales de runas alrededor de la presa escupen letras cazadoras
 //                           (5 · 5 · 6 letras por portal; antes 3)
-//  17  HIJAS DE LA CORONA   3/4/5 estrellas de runas nacen de los ojos del dios, buscan y estallan
+//  17  HIJAS DE LA CORONA   3/4/6 estrellas de runas nacen de los ojos del dios, buscan y estallan
 //                           (18 · 21 · 24 letras por estrella; antes 12)
 //  18  JUICIO SOLAR         los soles del grimorio llueven sobre el FUTURO (v6.205)
 //                           (14 · 16 · 18 letras en el rocío del sol; antes 9)
@@ -570,7 +570,9 @@ namespace AethonMod.Content.NPCs
             int umbral = _mSentenciaPendiente;
             _mSentenciaPendiente = 0;
             if (presa == null || !presa.active || presa.dead) return false;
-            if (!EsHost || Main.netMode == NetmodeID.MultiplayerClient) return false;
+            // v6.241 — la segunda mitad repetía la primera: EsHost ya es
+            // «no soy un cliente de multijugador».
+            if (!EsHost) return false;
             // v6.217 — la bandera dice la verdad: la sentencia del umbral YA
             // se firmó (se firma al arrancar, no antes).
             _mSentenciaYaFirmada = true;
@@ -579,8 +581,9 @@ namespace AethonMod.Content.NPCs
                 Pantalla.Sacudir(3f, 0.4f, "Sellado-umbral");
                 Pantalla.Vineta(0.32f, 2.0f);
             }
-            // «No debe ser lanzado tan seguido»: como máximo DOS por pelea y
-            // nunca antes de ENFRIAMIENTO_DEL_DEFINITIVO ticks del anterior
+            // «No debe ser lanzado tan seguido»: como máximo UNO por pelea
+            // (v6.241 — el comentario decía «DOS»; MAXIMO_DE_DEFINITIVOS vale 1)
+            // y nunca antes de ENFRIAMIENTO_DEL_DEFINITIVO ticks del anterior
             if (_mDefUsos < MAXIMO_DE_DEFINITIVOS && EnfriamientoDelDefinitivoCumplido)
             {
                 // v6.234 — igual que la sentencia pendiente: la primera fase corre
@@ -697,16 +700,24 @@ namespace AethonMod.Content.NPCs
             if (_mTentaculos <= 0) return;
             // v6.210 — LA CORONA YA NO SE MUESTRA NI SE RENACE EN VIVO: las
             // sombras viven plegadas dentro del dios (invisibles) y solo
-            // existen para el ataque de LA TRAMPA; si el jugador las MATÓ en
-            // una trampa anterior, el dios pare una corona nueva PLEGADA.
+            // existen para el ataque de LA TRAMPA.
+            // v6.241 — el comentario seguía diciendo que el jugador podía
+            // MATAR las sombras en una trampa y que el dios volvía a parir la
+            // corona por eso. No puede: la sombra es un proyectil hostil (no
+            // amistoso) y nada del mod deja al jugador destruir uno; solo se
+            // apagan por orden del dios o cuando él desaparece. El renacimiento
+            // de abajo se queda como red de seguridad.
             int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProyectil>();
-            int vivos = 0;
+            // v6.241 — LA CORONA YA NO SE CUENTA ENTERA EN CADA TICK: el
+            // recuento solo se comparaba con cero, así que basta con
+            // encontrar la primera sombra viva y romper el bucle.
+            bool haySombraViva = false;
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile p = Main.projectile[i];
-                if (p != null && p.active && p.type == tipo && p.hostile) vivos++;
+                if (p != null && p.active && p.type == tipo && p.hostile) { haySombraViva = true; break; }
             }
-            if (vivos == 0 && _mRugido == 0 && NPC.life > NPC.lifeMax * 0.10f && EsHost
+            if (!haySombraViva && _mRugido == 0 && NPC.life > NPC.lifeMax * 0.10f && EsHost
                 && _mAtaque != A_TENTACULOS_CIERRAN)
                 NacerTentaculos(presa, _mTentaculos);
         }
@@ -1355,8 +1366,11 @@ namespace AethonMod.Content.NPCs
             if (_mTrampaT <= 0) { return; }
             _mTrampaT--;
             if (_mTrampaT % TRAMPA_MORDIDA != 0) return;
-            // ¿cuántas sombras siguen ENREDANDO? (el jugador puede MATARLAS
-            // a golpes: cada sombra muerta es un 2 % de vida que se salva)
+            // v6.241 — ¿cuántas sombras siguen ENREDANDO? El comentario antiguo
+            // decía que el jugador podía MATARLAS a golpes y ahorrarse así el
+            // 2 % de cada una. No puede: la sombra es un proyectil hostil (no
+            // amistoso) y nada del mod deja al jugador destruir uno. Aquí el
+            // recuento sí hace falta: ordena cuántas muerden en este bocado.
             int vivos = 0;
             int tipo = ModContent.ProjectileType<Sello.SombraDeLaPaginaJefeProyectil>();
             for (int i = 0; i < Main.maxProjectiles; i++)
@@ -1613,7 +1627,7 @@ namespace AethonMod.Content.NPCs
             if (_mPaso >= 190) SiguienteAtaque(presa);
         }
 
-        // ── LAS HIJAS DE LA CORONA (v6.203): 3/4/5 estrellas de runas nacen
+        // ── LAS HIJAS DE LA CORONA (v6.203): 3/4/6 estrellas de runas nacen
         //    de OTROS tantos ojos del dios, buscan a la presa y estallan ──
         private void PasoHijasDeLaCorona(Player presa)
         {

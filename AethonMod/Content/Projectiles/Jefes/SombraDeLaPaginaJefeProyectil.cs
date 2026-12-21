@@ -50,7 +50,10 @@
 //                 espiral (el telegrafo de 60 t — se las VE venir).
 //    6 ENREDAR    LA TRAMPA CERRÓ: la sombra ABRAZA a la presa (inevitable)
 //                 y DRENA su vida los 5 s (la mordida la firma el dios:
-//                 MorderLaTrampa en el motor). Se la puede MATAR a golpes.
+//                 MorderLaTrampa en el motor).
+//    (v6.241 — la cabecera decía «se la puede MATAR a golpes»: no se puede.
+//    La sombra es un proyectil hostil, no amistoso, y nada del mod deja al
+//    jugador destruir uno; el abrazo dura los 5 s de la carta.)
 //    7 PLEGARSE   la trampa acabó: la sombra se recoge en el dios y vuelve
 //                 al modo 4 (plegada).
 // ============================================================================
@@ -248,7 +251,12 @@ namespace AethonMod.Content.Projectiles.Jefes
             {
                 // LA ESPIRAL QUE BAJA: del dios a la presa girando en
                 // hélice cada vez más cerrada (el telegrafo honesto: 60 t
-                // de verlas venir — la ÚNICA ventana para alejarse).
+                // de verlas venir).
+                // v6.241 — el comentario llamaba a esta bajada «la ÚNICA
+                // ventana para alejarse»: no lo es. Al cerrar, la orden
+                // OrdenarEnredar abraza a la presa DONDE ESTÉ (el abrazo la
+                // sigue tick a tick), así que alejarse durante la espiral no
+                // libera del drenaje.
                 RelojLatigo++;
                 float avance = Math.Clamp(RelojLatigo / 60f, 0f, 1f);
                 float ang = fase + avance * 7.5f;   // ~1,2 vueltas al bajar
@@ -263,7 +271,11 @@ namespace AethonMod.Content.Projectiles.Jefes
                 // ESPIRALA alrededor de ella (la carta: «el ataque de
                 // tentaculos es en espiral») mientras el dios drena su vida
                 // (MorderLaTrampa, en el motor). NO HAY ESCAPE: la punta
-                // sigue a la presa; solo MATARLA la suelta.
+                // sigue a la presa.
+                // v6.241 — el comentario seguía con «solo MATARLA la suelta»:
+                // no se puede matar a golpes (proyectil hostil, no amistoso);
+                // la sombra solo se suelta cuando acaba el drenaje (5 s) o
+                // cuando el dios se apaga.
                 RelojLatigo++;
                 float ang = fase + tiempo * 2.6f;
                 float radio = 46f + 14f * MathF.Sin(tiempo * 3.1f + fase);
@@ -501,7 +513,10 @@ namespace AethonMod.Content.Projectiles.Jefes
 
             // === v6.210 — EL ABRAZO QUE DRENA: en la trampa la punta
             //     ESCONDE un corazón violáceo (la vida que sube por el hilo
-            //     hacia el dios): LA SEÑAL de que hay que MATARLA ===
+            //     hacia el dios).
+            //     v6.241 — el rótulo decía «LA SEÑAL de que hay que MATARLA»:
+            //     la sombra no se puede matar a golpes; el corazón solo
+            //     señala qué sombra está drenando ===
             if (ModoSombra == MODO_ENREDAR && !Main.dedServ)
             {
                 VFXCore.Begin();

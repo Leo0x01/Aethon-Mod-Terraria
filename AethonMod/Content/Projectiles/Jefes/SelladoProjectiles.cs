@@ -57,7 +57,10 @@ namespace AethonMod.Content.Projectiles.Jefes
                 if (Projectile.Center.X < 60f || Projectile.Center.X > (Main.maxTilesX - 4) * 16f ||
                     Projectile.Center.Y < 60f || Projectile.Center.Y > (Main.maxTilesY - 4) * 16f)
                     Projectile.Kill();
-                // LA CHISPA (determinista en el draw — R22 en el filo)
+                // v6.241 — LA CHISPA nace AL AZAR en la IA (un tercio de los
+                // ticks, Main.rand.NextBool(3)); el comentario decía
+                // «determinista en el draw», pero no es determinista ni vive
+                // en el draw.
                 if (!Main.dedServ && Main.rand.NextBool(3))
                 {
                     bool oro = Projectile.ai[0] < 0.5f;
