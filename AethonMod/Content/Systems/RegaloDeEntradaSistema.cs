@@ -159,9 +159,9 @@ namespace AethonMod.Content.Systems
                     Player p = quienEnvia >= 0 && quienEnvia < Main.player.Length
                         ? Main.player[quienEnvia] : null;
                     if (p == null || !p.active || string.IsNullOrEmpty(p.name)) return;
-                    bool leToca = !_tomoEntregado.Contains(p.name);
-                    if (leToca) EntregarTomoUnaVez(p);
-                    ResponderTomo(p, leToca);
+                    bool leTocaServidor = !_tomoEntregado.Contains(p.name);
+                    if (leTocaServidor) EntregarTomoUnaVez(p);
+                    ResponderTomo(p, leTocaServidor);
                     return;
                 }
 
