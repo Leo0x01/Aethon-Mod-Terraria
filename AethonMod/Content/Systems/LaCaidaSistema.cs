@@ -1083,18 +1083,28 @@ namespace AethonMod.Content.Systems
 
         /// <summary>v6.240 — LOS ANCLAJES QUE PRUEBA LA LLEGADA, del más
         /// cercano al más lejano: el de siempre (apoyado en el suelo, bajo
-        /// el punto) y sus vecinos — dos pasos a cada lado y hasta cuatro
+        /// el punto) y sus vecinos — tres pasos a cada lado y hasta cuatro
         /// filas arriba (las cuatro alturas que ya probaba la v6.238).</summary>
         private static readonly System.ValueTuple<int, int>[] AnclajesDelAltar = CrearAnclajesDelAltar();
 
         private static System.ValueTuple<int, int>[] CrearAnclajesDelAltar()
         {
             var lista = new List<System.ValueTuple<int, int>>();
-            for (int dx = -2; dx <= 2; dx++) // v6.242 — ±2 columnas: ±3 ponía el altar hasta 4 columnas del punto y se salía de la ventana que limpia el arnés entre casos
+            // v6.242 — TRES COLUMNAS, PERO POR DISTANCIA DE VERDAD: el orden
+            // antiguo (|dy|·10 + |dx|) probaba TODA la fila del suelo (hasta
+            // ±3 columnas del punto) antes de subir UNA sola fila: en un
+            // escalón ganaba un anclaje lejano y plano en vez del cercano y
+            // elevado, y el altar acababa hasta 4 columnas del punto (fuera
+            // de la ventana que limpia el mundo entre casos del arnés).
+            // Ahora gana el MÁS CERCANO: primero la distancia real (dx²+dy²),
+            // y en el empate el plano (|dy| menor) y la izquierda (dx menor).
+            for (int dx = -3; dx <= 3; dx++)
                    for (int dy = -4; dy <= 4; dy++)
                     lista.Add((dx, dy));
-            lista.Sort((a, b) => (Math.Abs(a.Item2) * 10 + Math.Abs(a.Item1))
-                .CompareTo(Math.Abs(b.Item2) * 10 + Math.Abs(b.Item1)));
+            lista.Sort((a, b) => ((a.Item1 * a.Item1 + a.Item2 * a.Item2) * 32
+                + Math.Abs(a.Item2) * 4 + a.Item1)
+                .CompareTo((b.Item1 * b.Item1 + b.Item2 * b.Item2) * 32
+                + Math.Abs(b.Item2) * 4 + b.Item1));
             return lista.ToArray();
         }
 
