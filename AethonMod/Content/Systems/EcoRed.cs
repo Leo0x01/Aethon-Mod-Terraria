@@ -430,7 +430,7 @@ namespace AethonMod.Content.Systems
                     Terraria.Chat.ChatHelper.BroadcastChatMessage(
                         NetworkText.FromKey(clave, args), color);
                 }
-                else if (Main.netMode != NetmodeID.MultiplayerClient)
+                else if (Main.netMode != NetmodeID.MultiplayerClient && !Main.dedServ)
                 {
                     Main.NewText(Language.GetTextValue(clave, args), color);
                 }
@@ -515,7 +515,7 @@ namespace AethonMod.Content.Systems
                     Terraria.Chat.ChatHelper.SendChatMessageToClient(
                         NetworkText.FromKey(clave, args), color, portador.whoAmI);
                 }
-                else if (Main.netMode != NetmodeID.MultiplayerClient &&
+                else if (Main.netMode != NetmodeID.MultiplayerClient && !Main.dedServ &&
                          portador.whoAmI == Main.myPlayer)
                 {
                     Main.NewText(Language.GetTextValue(clave, args), color);

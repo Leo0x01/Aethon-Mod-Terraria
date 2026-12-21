@@ -651,12 +651,14 @@ namespace AethonMod.Content.Systems
         }
 
         /// <summary>v6.242 — ¿PUEDE LA CASA FORZAR EL ALTAR AQUÍ? Las
-        /// seis celdas del 2×3 sin tile ni líquido, y
+        /// seis celdas del 2×3 sin tile ni líquido —o, en la segunda
+        /// pasada, con permiso de despejar los sólidos—, y
         /// suelo de verdad bajo las dos columnas de la base. Es la
         /// misma regla que promete la llegada; el ancla heredada del
         /// estilo a veces pide más (y hay terrenos honrados que la
         /// rechazan).</summary>
-        private static bool AltarPuedeForzarse(int anclaX, int anclaY, int tipoAltar)
+        private static bool AltarPuedeForzarse(int anclaX, int anclaY, int tipoAltar,
+            bool permitirSolidosEnCeldas = false)
         {
             for (int qx = 0; qx <= 1; qx++)
             {
@@ -664,7 +666,7 @@ namespace AethonMod.Content.Systems
                 {
                     Tile t = Framing.GetTileSafely(anclaX + qx, anclaY + qy);
                     if (t == null) return false;
-                    if (t.HasTile) return false;
+                    if (!permitirSolidosEnCeldas && t.HasTile) return false;
                     if (t.LiquidAmount > 0) return false;
                 }
                 Tile s = Framing.GetTileSafely(anclaX + qx, anclaY + 1);
@@ -979,7 +981,6 @@ namespace AethonMod.Content.Systems
                     if (EsSuelo(t)) { suelo = y; break; }
                 }
                 if (suelo < 0) return -1;
-                if (Main.dedServ) System.Console.WriteLine("[diag] La Llegada: tx=" + tx + " suelo=" + suelo);
 
                 // ¿YA HAY UN ALTAR AQUÍ? (no se apilan altares).
                 for (int dx = -4; dx <= 5; dx++)
@@ -987,11 +988,7 @@ namespace AethonMod.Content.Systems
                     for (int dy = -5; dy <= 1; dy++)
                     {
                         Tile t = Framing.GetTileSafely(tx + dx, suelo + dy);
-                        if (t.HasTile && t.TileType == (ushort)tipoAltar)
-                        {
-                            if (Main.dedServ) System.Console.WriteLine("[diag] ya hay un altar en (" + (tx + dx) + "," + (suelo + dy) + ")");
-                            return -1;
-                        }
+                        if (t.HasTile && t.TileType == (ushort)tipoAltar) return -1;
                     }
                 }
 
@@ -1005,6 +1002,13 @@ namespace AethonMod.Content.Systems
                 // VERIFICA que el altar haya quedado vivo antes de cantar
                 // victoria.
                 int ax = tx - 1;
+                // v6.242 — DOS PASADAS: la primera, como siempre (la
+                // tierra y la piedra no se tocan). Si NINGÚN anclaje
+                // prendió, la segunda despeja también los SÓLIDOS de
+                // las celdas del anclaje: EL ALTAR TIENE QUE LLEGAR (la
+                // letra de la llegada). Cofres, plataformas y puertas
+                // nunca se tocan: no son tiles sólidas.
+                for (int pasada = 0; pasada <= 1; pasada++)
                 foreach (var (pasoX, pasoY) in AnclajesDelAltar)
                 {
                     int anclaX = ax + pasoX;
@@ -1040,10 +1044,19 @@ namespace AethonMod.Content.Systems
                             }
                         }
                     }
-                    if (Main.dedServ)
-                        System.Console.WriteLine("[diag] anclaje (" + pasoX + "," + pasoY + ") en (" + anclaX + "," + anclaY + ") apoyo=(" +
-                            (Framing.GetTileSafely(anclaX, anclaY + 1).HasTile ? Framing.GetTileSafely(anclaX, anclaY + 1).TileType.ToString() : "aire") + "," +
-                            (Framing.GetTileSafely(anclaX + 1, anclaY + 1).HasTile ? Framing.GetTileSafely(anclaX + 1, anclaY + 1).TileType.ToString() : "aire") + ")");
+                    // v6.242 — LA SEGUNDA PASADA DESPEJA LOS SÓLIDOS (solo
+                    // cuando la primera ya fracasó en todos los anclajes
+                    // y el apoyo de este es de verdad).
+                    if (pasada == 1 && AltarPuedeForzarse(anclaX, anclaY, tipoAltar, true))
+                    {
+                        for (int kx = 0; kx <= 1; kx++)
+                            for (int ky = -2; ky <= 0; ky++)
+                            {
+                                Tile tS = Framing.GetTileSafely(anclaX + kx, anclaY + ky);
+                                if (tS.HasTile && Main.tileSolid[tS.TileType])
+                                    WorldGen.KillTile(anclaX + kx, anclaY + ky, false, false, true);
+                            }
+                    }
                     WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, false);
 
                     // ¿Quedó vivo? (escaneo ANCHO: la celda de origen y
@@ -1071,7 +1084,6 @@ namespace AethonMod.Content.Systems
                     // prende, el bucle sigue como siempre.
                     if (arriba < 0 && AltarPuedeForzarse(anclaX, anclaY, tipoAltar))
                     {
-                        if (Main.dedServ) System.Console.WriteLine("[diag] escritura directa (" + pasoX + "," + pasoY + ") en (" + anclaX + "," + anclaY + ")");
                         // v6.242 — LA ESCRITURA DIRECTA (el mismo mecanismo
                         // que TileObject.Place, sin su validación): el
                         // ancla heredada del estilo rechaza terrenos
@@ -1108,7 +1120,6 @@ namespace AethonMod.Content.Systems
 
                     if (arriba >= 0)
                     {
-                        if (Main.dedServ) System.Console.WriteLine("[diag] ALTAR VIVO en (" + anclaX + "," + arriba + ")");
                         xAncla = anclaX;
                         // EL ALTAR CAMINA POR EL CABLE (MP: la sección de
                         // tiles nueva se sincroniza a todas las pantallas).
@@ -1154,7 +1165,6 @@ namespace AethonMod.Content.Systems
                         return arriba;
                     }
                 }
-                if (Main.dedServ) System.Console.WriteLine("[diag] NINGÚN ANCLAJE prendió (tx=" + tx + " suelo=" + suelo + ")");
                 return -1;   // ningún anclaje prendió — sin altar
             }
             catch { return -1; }
