@@ -2298,8 +2298,17 @@ namespace AethonMod.Content.Weapons
                 0 => "[c/78788C:═══ Click der para ver PROGRESIÓN ═══]",
                 1 => "[c/78788C:═══ Click der para ver EL ARMA ═══]",
                 2 => "[c/78788C:═══ Click der para ver EL ESCUADRÓN ═══]",
-                _ => "[c/78788C:═══ Click der para vista básica ═══]",
+                _ => "[c/78788C:═══ Click der para ver vista básica ═══]",
             }));
+
+            // === v6.239 — EL SELLO DE LA EDICIÓN (la letra: «hagamos algo
+            //     para saber que siempre tengo el último commit descargado»):
+            //     la ÚLTIMA línea del grimorio dice SIEMPRE qué edición
+            //     carga — y cómo preguntarle al cielo si es la última
+            //     publicada (el /aethon de SelloDeVersionSistema). ===
+            tooltips.Add(new TooltipLine(Mod, "SelloVersion",
+                Language.GetTextValue("Mods.AethonMod.Sello.LineaTooltip",
+                    Mod.Version.ToString())));
         }
     }
 }

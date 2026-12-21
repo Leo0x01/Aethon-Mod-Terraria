@@ -4678,7 +4678,21 @@ Registro: {
 }
 
 Devorador.Pedacito: '''"This is disgusting, a little piece is enough. I will never devour this hideous thing again... I'd rather eat King Slime than this filth."'''
-Entrada.Tomo: ✦ The Chronicler leaves you a SPELL TOME: consecrate it at the Consecration Altar and the Eternal will turn it into the CONSECRATED BOOK.
+
+Entrada: {
+	Tomo: ✦ The Chronicler leaves you a SPELL TOME: consecrate it at the Consecration Altar and the Eternal will turn it into the CONSECRATED BOOK.
+	Tinta: ✦ THE COMET'S INK reaches your hand: break it whenever you want and the sky will remember — THE GRIMOIRE'S ARRIVAL, at your call.
+}
+
+Sello: {
+	Descripcion: Shows the grimoire's version and checks whether it is the latest published
+	Titulo: Aethon, the Eternal Grimoire — you carry v{0} (tModLoader {1})
+	Consultando: ✦ Asking GitHub's sky…
+	AlDia: ✦ YOU HAVE THE LATEST PUBLISHED: {0}
+	Nueva: ✦ A NEWER ONE EXISTS: {0} — update at {1}
+	Error: ✦ Could not check the latest version (offline?) — you carry {0}.
+	LineaTooltip: Edition seal: v{0} — type /aethon to check whether it is the latest published.
+}
 
 PilarInterior: {
 	YaDespierto: The seal is already awake — the grimoire waits.
