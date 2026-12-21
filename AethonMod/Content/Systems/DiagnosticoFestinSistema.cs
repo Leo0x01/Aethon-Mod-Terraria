@@ -126,7 +126,10 @@ namespace AethonMod.Content.Systems
                         yo.active = true;
                         yo.dead = false;
                         yo.position = new Vector2(Main.spawnTileX * 16f, (Main.spawnTileY - 6) * 16f);
-                        for (int k = 0; k < 59; k++) yo.inventory[k] = new Item();
+                        // v6.241 — solo las 50 ranuras de objetos: el
+                        // borrado llegaba hasta la 58 y se llevaba por
+                        // delante monedas, munición y la papelera.
+                        for (int k = 0; k < 50 && k < yo.inventory.Length; k++) yo.inventory[k] = new Item();
                         yo.inventory[0].SetDefaults(ModContent.ItemType
                             <global::AethonMod.Content.Weapons.GrimorioEterno>());
                         var sp = yo.GetModPlayer<Players.JugadorDeFragmentos>();

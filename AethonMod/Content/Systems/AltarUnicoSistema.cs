@@ -33,6 +33,12 @@ namespace AethonMod.Content.Systems
     //  ModifyMapEntryName(i, j, name, hoverColor)), y en el MUNDO el
     //  activo respira con su bruma de consagración (el apagado la
     //  pierde y su luz muere — la lectura visual inmediata).
+    //
+    //  v6.241 — corrección de lo anterior: el hook ModifyMapEntryName NO
+    //  existe en esta era del tML. La marca «(ACTIVO)» del mapa la
+    //  escribe la sobrecarga de AddMapEntry con nombre por celda (el
+    //  nombre por celda que AltarDeOfrendasBloque declara en su
+    //  SetStaticDefaults).
     // ======================================================================
     public class AltarUnicoSistema : ModSystem
     {
@@ -49,6 +55,29 @@ namespace AethonMod.Content.Systems
         /// celda del mueble 2×3 cuenta: se comparan los rectángulos).</summary>
         public static bool EsElActivo(int i, int j)
             => HayActivo && i >= ActivoX && i < ActivoX + 2 && j >= ActivoY && j < ActivoY + 3;
+
+        /// <summary>v6.241 — LA PROMOCIÓN DIFERIDA: «el altar ACTIVO acaba
+        /// de picarse; promociona en el próximo PostUpdateTime». CanDrop
+        /// del altar la enciende (PedirPromocion) en vez de re-escanear el
+        /// mundo dentro de la propia picada: allí las otras celdas del
+        /// mueble siguen puestas y el escaneo hallaba el MISMO altar.</summary>
+        private static bool _promocionPendiente;
+
+        /// <summary>v6.241 — la celda que se picó: al resolver se comprueba
+        /// que el altar registrado sigue siendo ese (si entretanto se
+        /// registró otro, no se le toca).</summary>
+        private static int _picadoX = -1;
+        private static int _picadoY = -1;
+
+        /// <summary>v6.241 — CanDrop del altar apunta aquí las coordenadas
+        /// de la celda picada y deja la promoción pendiente para el
+        /// PostUpdateTime siguiente.</summary>
+        public static void PedirPromocion(int i, int j)
+        {
+            _picadoX = i;
+            _picadoY = j;
+            _promocionPendiente = true;
+        }
 
         /// <summary>REGISTRA un altar recién colocado como EL ACTIVO (la
         /// colocación ya validó que no hubiera otro).</summary>
@@ -75,6 +104,21 @@ namespace AethonMod.Content.Systems
 
         public override void PostUpdateTime()
         {
+            // v6.241 — LA PROMOCIÓN DIFERIDA: se resuelve aquí, con el
+            // altar picado ya fuera del mundo. Si el registrado sigue
+            // siendo el que se picó, se apaga; y si no queda ningún
+            // activo, la autoridad promueve al primer altar vivo.
+            if (_promocionPendiente)
+            {
+                _promocionPendiente = false;
+                if (EsElActivo(_picadoX, _picadoY))
+                {
+                    ActivoX = -1;
+                    ActivoY = -1;
+                }
+                if (!HayActivo) PromoverSiHaceFalta();
+            }
+
             // v6.141 — EL LATIDO DEL FARO: una vez por segundo, el altar
             // reaprende el mapa (la cura de «no veo nada en el mapa»).
             if (++_tickFaro >= 60)
@@ -198,12 +242,17 @@ namespace AethonMod.Content.Systems
         {
             // v6.237 — al salir del mundo la voz del Arsenal vacío vuelve a nacer.
             global::AethonMod.Content.Weapons.Investigaciones.ArsenalDelGrimorio.OlvidarElAvisoDeVacio();
+            // v6.241 — una promoción pendiente no cruza de un mundo a otro.
+            _promocionPendiente = false;
         }
 
         public override void OnWorldLoad()
         {
             try
             {
+                // v6.241 — una promoción pendiente de otro mundo no se
+                // resuelve en este.
+                _promocionPendiente = false;
                 // v6.237 — la voz del Arsenal vacío se oye UNA vez por
                 // partida: al entrar al mundo el contador vuelve a cero (en
                 // todos los modos de red: la voz es del jugador local).

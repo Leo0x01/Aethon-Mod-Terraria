@@ -23,10 +23,15 @@ namespace AethonMod.Content.Items.Llamados
     //  RECUERDO COMPLETO la suelta SIEMPRE al morir — y el jefe de luz
     //  un 20% de las veces (su recuerdo vivo). Y la vía de pruebas de
     //  la casa: garantizada en cada ENTRADA AL MUNDO (dentro del
-    //  Cofre del Arsenal del probador, como sus veintitrés hermanas). Se abre con CLIC DERECHO
+    //  Cofre del Arsenal del probador, que trae veintinueve bolsas). Se abre con CLIC DERECHO
     //  (el patrón de la casa: la apertura corre SOLO en el cliente que
     //  clica — el inventario es client-authoritative y se sincroniza
     //  solo, la lección v6.50.2 de las 16 bolsas).
+    //
+    //  v6.241 — DOS ACLARACIONES: el kit del probador (con el Cofre del
+    //  Arsenal y esta bolsa dentro) llega en TODOS los modos de red al
+    //  jugador local — antes solo en un jugador —; y la bolsa entrega
+    //  SOLO LO QUE FALTE (ver RightClick).
     // ======================================================================
     public class BolsaDeLaCria : ModItem
     {
@@ -58,8 +63,8 @@ namespace AethonMod.Content.Items.Llamados
             // travesuras contra los vecinos). El patrón de Dar de la
             // casa: primera ranura libre; si el inventario no tiene
             // hueco, cae a sus pies — la bolsa nunca pierde a una cría.
-            Dar(player, ModContent.ItemType<AethonMenor>());
-            Dar(player, ModContent.ItemType<GrimorioMenor>());
+            DarSiFalta(player, ModContent.ItemType<AethonMenor>());
+            DarSiFalta(player, ModContent.ItemType<GrimorioMenor>());
 
             // v6.50.126 — LA TINTA DEL COMETA (la letra: «crea un item
             // para activar el evento… como activador obligatorio para
@@ -67,7 +72,7 @@ namespace AethonMod.Content.Items.Llamados
             // del cielo — el camino MANUAL a LA CAÍDA (la primera noche
             // y el primer vecino son los automáticos; la tinta JAMÁS
             // deja que el evento se pierda).
-            Dar(player, ModContent.ItemType<TintaDelCometa>());
+            DarSiFalta(player, ModContent.ItemType<TintaDelCometa>());
 
             // LA APERTURA DE LA CASA (el momento): la MITAD de las
             // chispas DORADAS (la cría de luz) y la MITAD MORADAS (la
@@ -97,12 +102,25 @@ namespace AethonMod.Content.Items.Llamados
                     new Color(230, 196, 255));
         }
 
+        /// <summary>v6.241 — SOLO LO QUE FALTE: la bolsa se vuelve a
+        /// obtener cada vez que se reabre el Cofre del Arsenal, y antes
+        /// entregaba los tres objetos SIEMPRE — cada apertura duplicaba
+        /// la Tinta (pila máxima 1) y las dos mascotas. Ahora cada objeto
+        /// sale solo si la regla única de «lo lleva»
+        /// (BolsaCategoria.Tiene) dice que el jugador no lo lleva.</summary>
+        private static void DarSiFalta(Player player, int tipo)
+        {
+            if (global::AethonMod.Content.Items.Bolsas.BolsaCategoria.Tiene(player, tipo)) return;
+            Dar(player, tipo);
+        }
+
         /// <summary>El patrón de Dar de la casa: primera ranura libre; si
         /// el inventario no tiene hueco, cae a sus pies — la bolsa nunca
-        /// pierde a una de sus crías.</summary>
+        /// pierde a una de sus crías. v6.241 — solo en las 50 ranuras de
+        /// objetos (antes llegaba hasta la 57: monedas y munición).</summary>
         private static void Dar(Player player, int tipo)
         {
-            for (int i = 0; i < 58; i++)
+            for (int i = 0; i < 50 && i < player.inventory.Length; i++)
             {
                 if (player.inventory[i] == null || player.inventory[i].type == ItemID.None)
                 {

@@ -411,13 +411,15 @@ Items: {
 		DisplayName: Bolsa de la Cría
 		Tooltip:
 			'''
-			Las DOS mascotas de la casa duermen dentro: la PAREJA
-			del recuerdo (la cría de LUZ y su gemela de OSCURIDAD
-			— la miniatura del JEFE) y el GRIMORIO MENOR (la
-			miniatura del LIBRO, con sus mini minions). Ábrela
-			(clic derecho) y despiertan las dos.
+			The TWO house pets sleep inside: the PAIR of the
+			memory (the LIGHT hatchling and her DARKNESS twin
+			— the miniature of the BOSS) and the MINOR GRIMOIRE
+			(the miniature of the BOOK, with its mini minions).
+			Open it (right click) and both wake up. It only
+			delivers what is missing, and it also carries the
+			Ink of the Arrival.
 			'''
-		Abierta: Las dos mascotas despiertan — la pareja del recuerdo y el mini grimorio te siguen.
+		Abierta: The two pets wake up — the memory pair and the mini grimoire follow you. The bag only delivers what you are missing (and the Ink of the Arrival, if you do not carry it).
 	}
 
 	VastagoDelEterno: {
@@ -449,7 +451,7 @@ Items: {
 		DisplayName: Tinta de la Llegada
 		Tooltip:
 			'''
-			EL ACTIVADOR DE LA LLEGADA (item de pruebas — la Bolsa de la Cría lo trae).
+			EL ACTIVADOR DE LA LLEGADA (item de pruebas — lo trae la Bolsa de la Cría y también se entrega al entrar al mundo si no lo llevas encima).
 			Rompe el frasco y el mundo RECUERDA: la bruma del Grimorio
 			del Eterno nace otra vez frente a ti — de día o de noche.
 			Los caminos automáticos siguen su ley (la primera noche de
@@ -2181,7 +2183,7 @@ Items: {
 		DisplayName: The Wings Bag
 		Tooltip:
 			'''
-			        The FIVE code wings of the house (v6.113 — the purge): the
+			        The FOURTEEN code wings of the house (v6.113 — the purge): the
 			        four runic pairs and the corollas of dawn, each with its
 			        own palette, tempo and noise. Flight 240, no fall damage.
 			        Right click to unfold them. Only delivers what is missing.
@@ -3214,7 +3216,7 @@ Despertar: {
 }
 
 JugadorDePruebas: {
-	Bolsas: El Cofre del Arsenal llega contigo (dentro van las veinticuatro bolsas de categoría): clic derecho para abrirlo, y a cada bolsa igual.
+	Bolsas: The Arsenal Chest arrives with you (inside are the twenty-nine category bags): right click to open it, and each bag the same way.
 	Dummies: Además: {0} dummies de prueba para el campo de entrenamiento.
 }
 

@@ -170,7 +170,10 @@ namespace AethonMod.Content.Items.Bolsas
         // que borres al agujero negro normal del paquete, solo deben
         // estar los agujeros negros runicos»): DIEZ formas, todas
         // rúnicas.
-        protected override string Nota => "Diez formas rúnicas de devorar la luz";
+        // v6.241 — la cifra real: la lista de abajo trae ONCE bastones
+        // rúnicos (el Agujero Absoluto y el Rúnico Puro entraron después
+        // de esta nota).
+        protected override string Nota => "Once formas rúnicas de devorar la luz";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -423,7 +426,8 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "La Bolsa de los Desgarros de Realidad";
         protected override string NombreCorto => "Bolsa de los Desgarros";
         protected override Color ColorFiesta => new(0, 229, 255);
-        protected override string Nota => "Nueve formas de romper el tejido del mundo";
+        // v6.241 — la cifra real: la lista de abajo trae OCHO bastones.
+        protected override string Nota => "Ocho formas de romper el tejido del mundo";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -752,7 +756,10 @@ namespace AethonMod.Content.Items.Bolsas
         // alas las puedes borrar»): LAS QUINCE del prisma, la Aurora de Tinta,
         // las Agujas del Vacío y las Cuchillas del Eclipse MURIERON — la bolsa
         // queda con LAS CINCO DE LA CASA.
-        protected override string Nota => "Once alas de código — las rúnicas de la casa, las corolas y las seis mitológicas";
+        // v6.241 — la cifra real: desde v6.135 la lista trae CATORCE alas
+        // (las cuatro rúnicas, las corolas del alba y las mitológicas que
+        // nacieron después de la purga).
+        protected override string Nota => "Catorce alas de código — las rúnicas de la casa, las corolas del alba y las mitológicas";
 
         protected override List<(int tipo, int pila)> Contenido()
         {
@@ -857,7 +864,8 @@ namespace AethonMod.Content.Items.Bolsas
         protected override string Titulo => "El Cofre del Arsenal — Todas las Bolsas";
         protected override string NombreCorto => "El Cofre del Arsenal";
         protected override Color ColorFiesta => new(255, 196, 107);
-        protected override string Nota => "Las veinticinco bolsas del arsenal, una dentro de la otra";
+        // v6.241 — la cifra real: la lista de abajo trae VEINTINUEVE bolsas.
+        protected override string Nota => "Las veintinueve bolsas del arsenal, una dentro de la otra";
 
         protected override List<(int tipo, int pila)> Contenido()
         {

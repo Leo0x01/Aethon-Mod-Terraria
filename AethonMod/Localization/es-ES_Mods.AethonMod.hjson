@@ -408,9 +408,10 @@ Items: {
 			del recuerdo (la cría de LUZ y su gemela de OSCURIDAD
 			— la miniatura del JEFE) y el GRIMORIO MENOR (la
 			miniatura del LIBRO, con sus mini minions). Ábrela
-			(clic derecho) y despiertan las dos.
+			(clic derecho) y despiertan las dos. Solo entrega lo
+			que falte, y trae también la Tinta de la Llegada.
 			'''
-		Abierta: Las dos mascotas despiertan — la pareja del recuerdo y el mini grimorio te siguen.
+		Abierta: Las dos mascotas despiertan — la pareja del recuerdo y el mini grimorio te siguen. La bolsa solo entrega lo que te falte (y la Tinta de la Llegada, si no la llevas).
 	}
 
 	VastagoDelEterno: {
@@ -432,7 +433,7 @@ Items: {
 		DisplayName: Tinta de la Llegada
 		Tooltip:
 			'''
-			EL ACTIVADOR DE LA LLEGADA (item de pruebas — la Bolsa de la Cría lo trae).
+			EL ACTIVADOR DE LA LLEGADA (item de pruebas — lo trae la Bolsa de la Cría y también se entrega al entrar al mundo si no lo llevas encima).
 			Rompe el frasco y el mundo RECUERDA: la bruma del Grimorio
 			del Eterno nace otra vez frente a ti — de día o de noche.
 			Los caminos automáticos siguen su ley (la primera noche de
@@ -2163,7 +2164,7 @@ Items: {
 		DisplayName: La Bolsa de las Alas
 		Tooltip:
 			'''
-			        Las CINCO alas de código de la casa (v6.113 — la purga): las
+			        Las CATORCE alas de código de la casa (v6.113 — la purga): las
 			        cuatro rúnicas y las corolas del alba, cada una con SU paleta,
 			        SU tempo y SU ruido. Vuelo 240, sin daño de caída.
 			        Clic derecho para desplegarlas. Solo entrega lo que falte.
@@ -3198,7 +3199,7 @@ Despertar: {
 }
 
 JugadorDePruebas: {
-	Bolsas: El Cofre del Arsenal llega contigo (dentro van las veinticuatro bolsas de categoría): clic derecho para abrirlo, y a cada bolsa igual.
+	Bolsas: El Cofre del Arsenal llega contigo (dentro van las veintinueve bolsas de categoría): clic derecho para abrirlo, y a cada bolsa igual.
 	Dummies: Además: {0} dummies de prueba para el campo de entrenamiento.
 }
 

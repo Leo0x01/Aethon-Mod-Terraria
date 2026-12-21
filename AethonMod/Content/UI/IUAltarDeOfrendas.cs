@@ -666,10 +666,13 @@ namespace AethonMod.Content.UI
         }
 
         /// <summary>¿Cabe en el inventario? (pila gemela del mismo tipo,
-        /// prefijo Y sello, o un hueco libre).</summary>
+        /// prefijo Y sello, o un hueco libre). v6.241 — mide lo mismo que
+        /// AdoptarItem: solo las 50 ranuras de objetos (la pila gemela se
+        /// buscaba hasta la 57 — monedas y munición — y podía decir «sí
+        /// cabe» donde la entrega no escribe).</summary>
         private static bool CabeEnLaBolsa(Player yo, Item it)
         {
-            for (int k = 0; k < 58; k++)
+            for (int k = 0; k < 50 && k < yo.inventory.Length; k++)
             {
                 Item inv = yo.inventory[k];
                 if (inv == null || inv.IsAir) continue;
@@ -684,11 +687,14 @@ namespace AethonMod.Content.UI
 
         /// <summary>METER al inventario SIN PASAR POR EL SUELO: primero la
         /// pila gemela (mismo tipo, prefijo y sello), luego el primer
-        /// hueco. Devuelve false si no cupo.</summary>
+        /// hueco. Devuelve false si no cupo. v6.241 — solo en las 50
+        /// ranuras de objetos: la pila gemela se buscaba hasta la 57 y un
+        /// inventario lleno fundía lo consagrado con una pila de MONEDAS o
+        /// de MUNICIÓN.</summary>
         private static bool AdoptarItem(Player yo, Item it)
         {
             if (yo == null || !yo.active || it == null || it.IsAir) return false;
-            for (int k = 0; k < 58; k++)
+            for (int k = 0; k < 50 && k < yo.inventory.Length; k++)
             {
                 Item inv = yo.inventory[k];
                 if (inv == null || inv.IsAir) continue;

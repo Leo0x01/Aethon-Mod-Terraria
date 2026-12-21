@@ -34,6 +34,10 @@ namespace AethonMod.Content.NPCs
     // libro debe decir «El Grimorio Dormido», no el nombre del jugador —
     // vanilla muestra GivenName si no está vacío: lo dejamos vacío para
     // siempre y el rótulo cae al nombre localizado del NPC).
+    // v6.241 — precisión: ai[1] NO lo refresca la IA de este libro (su
+    // AI no toca ai[1]); lo refresca el reconciliador de
+    // LaCaidaSistema (ReconciliarPendientes) cuando el destinatario
+    // vuelve a conectarse.
     //
     // v6.50.122 — LA DEVORACIÓN DEL DOBLE (la letra: «el grimorio siempre
     // cae, pero si tienes uno en el inventario, el del inventario hace
@@ -250,6 +254,19 @@ namespace AethonMod.Content.NPCs
 
             if (NPC.ai[2] <= 0f)
             {
+                // v6.241 — EL RELOJ DA LA VUELTA: ai[0] es un float, y a
+                // los 2^24 ticks (16 777 216 — unas 77 horas de mundo
+                // cargado; el libro guarda sus ai con el mundo) ya no puede
+                // sumar 1: el reloj se congelaba, el balanceo se paraba y
+                // el pulso de la devoración del doble dejaba de disparar.
+                // Mientras duerme, el reloj vuelve a 0 cada 20 944 ticks:
+                // casi un múltiplo exacto de las dos fases del muelle
+                // (100,0002 vueltas del balanceo, 70,0002 de la rotación —
+                // el salto al dar la vuelta es de menos de 0,05 px) y los
+                // pulsos % 15, % 30 y % 45 conservan su periodo. Durante
+                // el festín (ai[2] > 0) el reloj no se toca.
+                if (NPC.ai[0] >= 20944f) NPC.ai[0] %= 20944f;
+
                 // === EL BOBBING: Y ±6 px (sin(t·0.03)) — flota, no camina ===
                 NPC.position.Y = NPC.localAI[1] + MathF.Sin(NPC.ai[0] * 0.03f) * 6f;
 
@@ -312,20 +329,73 @@ namespace AethonMod.Content.NPCs
         {
             if (p == null) return false;
             // EL ÍNDICE (vivo en todas las máquinas por el cable).
-            if ((int)NPC.ai[1] == p.whoAmI && p.active) return true;
+            if ((int)NPC.ai[1] == p.whoAmI && p.active)
+            {
+                // v6.241 — EN LA AUTORIDAD EL ÍNDICE SE CONFIRMA: la ranura
+                // es un asiento y, al irse su dueño, la ocupa otro jugador.
+                // Si junto al libro viven pendientes que no lo nombran, el
+                // índice ya no es suyo.
+                if (IndiceVigente(p)) return true;
+                if (Main.netMode != NetmodeID.MultiplayerClient) return false;
+            }
             // EL RESPALDO (la pendiente del mundo — en la AUTORIDAD).
             return Systems.LaCaidaSistema.EsElDestinatario(NPC, p);
         }
 
+        /// <summary>v6.241 — ¿El jugador figura POR NOMBRE en una pendiente
+        /// de la caída que vive junto a este libro? La ventana es el radar
+        /// del reconciliador (±96/±140 px alrededor del centro del libro:
+        /// la medida con la que LaCaidaSistema empareja una pendiente con
+        /// su libro). No vale la ventana de ±64/±80 del respaldo de
+        /// DestinatarioVivo: el libro de una llegada reciente flota a
+        /// 130 px del punto de su pendiente y quedaría fuera.
+        /// <paramref name="hayPendiente"/> dice si hay alguna pendiente
+        /// junto al libro (sin ninguna — mundos antiguos — nada confirma
+        /// ni desmiente al índice).</summary>
+        private bool PendienteALaVista(Player p, out bool hayPendiente)
+        {
+            hayPendiente = false;
+            try
+            {
+                var sys = ModContent.GetInstance<Systems.LaCaidaSistema>();
+                if (sys == null) return false;
+                foreach (var c in sys.CaidasPendientes)
+                {
+                    if (c == null || string.IsNullOrEmpty(c.Jugador)) continue;
+                    if (System.Math.Abs(c.X - NPC.Center.X) > 96f ||
+                        System.Math.Abs(c.Y - NPC.Center.Y) > 140f) continue;
+                    hayPendiente = true;
+                    if (p != null && c.Jugador == p.name) return true;
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("GrimorioDormido", exRegistro); }
+            return false;
+        }
+
+        /// <summary>v6.241 — ¿La ranura de ai[1] sigue siendo del jugador que
+        /// la ocupa? En un cliente solo existe el índice del cable (la
+        /// lista de pendientes vive en la autoridad): ahí siempre es
+        /// vigente. En la autoridad, sí si el jugador figura por nombre en
+        /// una pendiente junto al libro, o si no hay ninguna junto al
+        /// libro; no, si las pendientes que viven junto al libro nombran a
+        /// otros jugadores.</summary>
+        private bool IndiceVigente(Player p)
+        {
+            if (PendienteALaVista(p, out bool hayPendiente)) return true;
+            return !hayPendiente;
+        }
+
         /// <summary>El destinatario VIVO de este libro (el índice de
-        /// ai[1] primero — el cable lo trae fresco; el respaldo pregunta
-        /// a LA CAÍDA por la pendiente).</summary>
+        /// ai[1] primero — el cable lo trae fresco, y en la autoridad se
+        /// confirma contra las pendientes que viven junto al libro; el
+        /// respaldo pregunta a LA CAÍDA por la pendiente).</summary>
         private Player DestinatarioVivo()
         {
             int idx = (int)NPC.ai[1];
             if (idx >= 0 && idx < Main.maxPlayers &&
                 Main.player[idx] != null && Main.player[idx].active &&
-                !string.IsNullOrEmpty(Main.player[idx].name))
+                !string.IsNullOrEmpty(Main.player[idx].name) &&
+                IndiceVigente(Main.player[idx]))   // v6.241 — la ranura puede ser ya de otro
                 return Main.player[idx];
             // EL RESPALDO: el nombre de la pendiente (solo AUTORIDAD).
             try

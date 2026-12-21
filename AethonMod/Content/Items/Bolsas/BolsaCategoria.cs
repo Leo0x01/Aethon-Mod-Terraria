@@ -138,24 +138,51 @@ namespace AethonMod.Content.Items.Bolsas
         //  LOS HELPERS (la semántica de "garantía" de la casa)
         // ==================================================================
 
-        /// <summary>¿El jugador tiene este ítem? (incluido el slot 58 del
-        /// cursor: si su ÚNICA copia va en la mano, la garantía no debe
-        /// duplicarla — v6.56.1).</summary>
-        protected static bool Tiene(Player player, int itemType)
+        /// <summary>¿El jugador lleva este ítem? LA REGLA ÚNICA de «lo lleva»
+        /// (la usan todas las bolsas y el kit de pruebas).
+        /// v6.241 — TRES CURAS: (1) la ranura 58 del inventario NO es el
+        /// cursor — es la PAPELERA; antes se contaba como «ya lo lleva» y
+        /// un objeto cuya única copia estaba en la basura dejaba la bolsa
+        /// en «ya está completa contigo». Ahora solo cuentan las 50 ranuras
+        /// de objetos. (2) El objeto EN LA MANO (Main.mouseItem — el
+        /// cursor de verdad) sí cuenta: si la única copia va en la mano, la
+        /// garantía no debe duplicarla (v6.56.1). (3) Lo EQUIPADO también
+        /// cuenta (player.armor: armadura, accesorios y sus versiones de
+        /// vestir): unas alas o un sello puestos se llevan encima, y
+        /// reabrir la bolsa no entrega otra copia.</summary>
+        public static bool Tiene(Player player, int itemType)
         {
-            for (int i = 0; i < player.inventory.Length; i++)
+            if (player == null || player.inventory == null) return false;
+            for (int i = 0; i < 50 && i < player.inventory.Length; i++)
             {
-                if (player.inventory[i] != null &&
-                    player.inventory[i].type == itemType)
+                Item ranura = player.inventory[i];
+                if (ranura != null && !ranura.IsAir && ranura.type == itemType)
                     return true;
+            }
+            Item mano = Main.mouseItem;
+            if (mano != null && !mano.IsAir && mano.type == itemType)
+                return true;
+            Item[] equipado = player.armor;
+            if (equipado != null)
+            {
+                for (int i = 0; i < equipado.Length; i++)
+                {
+                    Item puesta = equipado[i];
+                    if (puesta != null && !puesta.IsAir && puesta.type == itemType)
+                        return true;
+                }
             }
             return false;
         }
 
-        /// <summary>Entrega el ítem en la primera ranura libre (o al suelo).</summary>
+        /// <summary>Entrega el ítem en la primera ranura libre (o al suelo).
+        /// v6.241 — solo en las 50 ranuras de objetos: con el límite antiguo
+        /// (58), un inventario lleno mandaba la bolsa a las ranuras de
+        /// MONEDAS (50-53) o de MUNICIÓN (54-57), donde ni las búsquedas
+        /// correctas ni la recogida del juego la ven.</summary>
         protected static void Dar(Player player, int itemType, int stack)
         {
-            for (int i = 0; i < 58; i++)
+            for (int i = 0; i < 50 && i < player.inventory.Length; i++)
             {
                 if (player.inventory[i] == null ||
                     player.inventory[i].type == ItemID.None)

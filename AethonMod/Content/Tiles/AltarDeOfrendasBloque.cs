@@ -178,6 +178,32 @@ namespace AethonMod.Content.Tiles
             DustType = DustID.Enchanted_Gold;
         }
 
+        /// <summary>v6.241 — LA ESQUINA REAL DEL ALTAR: la celda superior
+        /// izquierda del mueble 2×3, medida desde cualquiera de sus celdas.
+        /// La colocación entrega a PlaceInWorld la celda DEL ANCLA (Origin
+        /// (0,2): la fila BAJA del mueble — PlaceTile y PlaceInWorld reciben
+        /// la misma celda), así que la esquina queda DOS filas más arriba;
+        /// el cálculo antiguo subía UNA sola y registraba la fila del medio
+        /// (la cima dejaba de ser «activa»: el clic en la parte alta
+        /// respondía «desactivado»). Sube hasta dos filas mientras la celda
+        /// de arriba sea del mismo altar — la misma fila superior que mide
+        /// la llegada al registrar el altar que levanta. Es estático: el
+        /// tipo del tile se pide a ModContent.</summary>
+        private static void EsquinaReal(int i, int j, out int ox, out int oy)
+        {
+            ushort tipo = (ushort)ModContent.TileType<AltarDeOfrendasBloque>();
+            ox = i;
+            oy = j;
+            Tile izq = Framing.GetTileSafely(ox - 1, oy);
+            if (izq != null && izq.HasTile && izq.TileType == tipo) ox--;
+            for (int sube = 0; sube < 2; sube++)
+            {
+                Tile arriba = Framing.GetTileSafely(ox, oy - 1);
+                if (arriba == null || !arriba.HasTile || arriba.TileType != tipo) break;
+                oy--;
+            }
+        }
+
         /// <summary>EL GESTO DEL ALTAR (el calco de §3.1): clic-derecho
         /// abre el panel de ofrendas Y el inventario (para que las manos
         /// puedan trabajar).
@@ -191,16 +217,14 @@ namespace AethonMod.Content.Tiles
         {
             // v6.137 — EL REGISTRO DEL ALTAR ÚNICO: recién colocado, es
             // EL ACTIVO del mundo (el ítem ya validó que no había otro).
-            // El ORIGEN del mueble desde la tile del cursor: PlaceInWorld
-            // recibe la tile DEL ANCLA (Origin (0,2)) — el origen queda
-            // en (i, j-2)… pero la casa VERIFICA mirando el marco real.
+            // v6.241 — LA FILA DE ARRIBA: la celda que llega es la del
+            // ANCLA (la fila BAJA del 2×3), así que el origen — la esquina
+            // superior izquierda — queda DOS filas más arriba. Antes solo
+            // subía UNA: quedaba registrada la fila del medio y la cima no
+            // era «activa». Lo mide EsquinaReal.
             try
             {
-                int ox = i, oy = j;
-                Tile izq = Framing.GetTileSafely(i - 1, j);
-                if (izq != null && izq.HasTile && izq.TileType == (ushort)Type) ox = i - 1;
-                Tile arriba = Framing.GetTileSafely(ox, j - 1);
-                if (arriba != null && arriba.HasTile && arriba.TileType == (ushort)Type) oy = j - 1;
+                EsquinaReal(i, j, out int ox, out int oy);
                 Systems.AltarUnicoSistema.Registrar(ox, oy);
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AltarDeOfrendasBloque", exRegistro); }
@@ -334,11 +358,11 @@ namespace AethonMod.Content.Tiles
                 // para que el jugador los recoja»): KillTile con
                 // noItem=true — el altar devorado NO suelta NADA (lo
                 // devorado se digiere, no se recoge).
-                int ox = i, oy = j;
-                Tile izq = Framing.GetTileSafely(i - 1, j);
-                Tile arriba = Framing.GetTileSafely(i, j - 1);
-                if (izq != null && izq.HasTile && izq.TileType == Type) ox = i - 1;
-                if (arriba != null && arriba.HasTile && arriba.TileType == Type) oy = j - 1;
+                // v6.241 — EL RECTÁNGULO DE VERDAD: la esquina la mide
+                // EsquinaReal. El cálculo antiguo subía una sola fila, así
+                // que desde la fila BAJA del mueble mataba el SUELO de
+                // debajo y dejaba viva la fila superior del altar.
+                EsquinaReal(i, j, out int ox, out int oy);
                 for (int dx = 0; dx < 2; dx++)
                     for (int dy = 0; dy < 3; dy++)
                         WorldGen.KillTile(ox + dx, oy + dy, false, false, true);
@@ -350,12 +374,17 @@ namespace AethonMod.Content.Tiles
 
         public override bool CanDrop(int i, int j)
         {
+            // v6.241 — LA PROMOCIÓN DIFERIDA: este método corre ANTES del
+            // bucle que mata las seis celdas del mueble, así que volver a
+            // escanear el mundo AQUÍ hallaba el PROPIO altar que se está
+            // picando (sus otras celdas seguían puestas) y lo registraba
+            // otra vez como activo: al terminar de romperlo, el activo
+            // apuntaba a aire y los demás altares quedaban «desactivados».
+            // Ahora solo se apunta qué altar se picó; la promoción se
+            // resuelve en el PostUpdateTime siguiente, con el altar ya
+            // fuera del mundo.
             if (global::AethonMod.Content.Systems.AltarUnicoSistema.EsElActivo(i, j))
-            {
-                global::AethonMod.Content.Systems.AltarUnicoSistema.ActivoX = -1;
-                global::AethonMod.Content.Systems.AltarUnicoSistema.ActivoY = -1;
-                global::AethonMod.Content.Systems.AltarUnicoSistema.PromoverSiHaceFalta();
-            }
+                global::AethonMod.Content.Systems.AltarUnicoSistema.PedirPromocion(i, j);
             return true;
         }
     }

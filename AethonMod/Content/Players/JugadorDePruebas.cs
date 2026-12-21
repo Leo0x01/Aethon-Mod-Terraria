@@ -9,14 +9,17 @@ namespace AethonMod.Content.Players
     /// JugadorDePruebas — el kit de pruebas del arsenal.
     ///
     /// v6.56.1 — EL MODELO ACTUAL (la purga v6.55.0 retiró la investigación
-    /// y su bolsa; v6.56.0 subió el arsenal): OnEnterWorld (SP + jugador
-    /// local) entrega:
+    /// y su bolsa; v6.56.0 subió el arsenal): OnEnterWorld entrega al
+    /// JUGADOR LOCAL, en TODOS los modos de red (v6.241 — antes el kit de
+    /// abajo solo salía en un jugador):
     ///
     ///   1. EL COFRE DEL ARSENAL (la Bolsa Maestra: dentro van las
-    ///      VEINTICUATRO bolsas de categoría — la de las alas incluida
-    ///      desde la v6.55.0; cada una con semántica de garantía: clic
-    ///      derecho y solo entrega lo que falte),
-    ///   2. LA BOLSA DE LAS ALAS aparte (las veintidós alas procedurales),
+    ///      VEINTINUEVE bolsas de categoría — v6.241, contadas sobre la
+    ///      lista real de BolsaMaestra; la de las alas incluida desde la
+    ///      v6.55.0; cada una con semántica de garantía: clic derecho y
+    ///      solo entrega lo que falte),
+    ///   2. LA BOLSA DE LAS ALAS aparte (las catorce alas procedurales —
+    ///      v6.241: son catorce, no veintidós),
     ///   3. LA BOLSA DE LAS ARMAS DEFINITIVAS aparte (la escalera del rayo:
     ///      Alba/Veredicto/Juicio/Prisma/RC2 · las cuatro sentencias · y
     ///      las tres del grimorio v6.56.0: Índice/Pluma/Ojo),
@@ -227,7 +230,12 @@ namespace AethonMod.Content.Players
             // SaveData/NetSend del FragmentoDeNivel).
             try
             {
-            if (Main.netMode != Terraria.ID.NetmodeID.SinglePlayer) return;
+            // v6.241 — EL KIT EN MULTIJUGADOR TAMBIÉN: aquí había un
+            // "si no es un jugador, return" que dejaba a anfitrión y
+            // clientes sin el Cofre del Arsenal (y sin la Bolsa de la Cría
+            // y el resto del arsenal) sin ninguna razón escrita. El kit lo
+            // recibe el JUGADOR LOCAL de cada máquina (en un servidor
+            // dedicado no hay jugador local: nadie lo recibe).
             if (Player.whoAmI != Main.myPlayer) return;
 
             // === v6.55.0 — LA BOLSA DE LA INVESTIGACIÓN RETIRADA (la
@@ -319,22 +327,18 @@ namespace AethonMod.Content.Players
             return 1;
         }
 
-        /// <summary>¿El jugador tiene este ítem? (incluido el slot del
-        /// cursor — v6.56.1, la misma cura de BolsaCategoria.Tiene).</summary>
+        /// <summary>¿El jugador lleva este ítem? v6.241 — delega en la regla
+        /// única de «lo lleva» (BolsaCategoria.Tiene: las 50 ranuras de
+        /// objetos, el objeto en la mano y lo equipado; la papelera —la
+        /// ranura 58— no cuenta).</summary>
         private bool HasItem(int itemType)
-        {
-            for (int i = 0; i < Player.inventory.Length; i++)
-            {
-                if (Player.inventory[i] != null &&
-                    Player.inventory[i].type == itemType)
-                    return true;
-            }
-            return false;
-        }
+            => BolsaCategoria.Tiene(Player, itemType);
 
+        /// <summary>v6.241 — escribe solo en las 50 ranuras de objetos
+        /// (antes llegaba hasta la 57: monedas y munición).</summary>
         private void GiveItem(int itemType, int stack)
         {
-            for (int i = 0; i < 58; i++)
+            for (int i = 0; i < 50 && i < Player.inventory.Length; i++)
             {
                 if (Player.inventory[i] == null ||
                     Player.inventory[i].type == Terraria.ID.ItemID.None)
