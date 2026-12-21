@@ -1071,8 +1071,28 @@ namespace AethonMod.Content.Systems
                     // prende, el bucle sigue como siempre.
                     if (arriba < 0 && AltarPuedeForzarse(anclaX, anclaY, tipoAltar))
                     {
-                        if (Main.dedServ) System.Console.WriteLine("[diag] forzando (" + pasoX + "," + pasoY + ") en (" + anclaX + "," + anclaY + ")");
-                        WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, true);
+                        if (Main.dedServ) System.Console.WriteLine("[diag] escritura directa (" + pasoX + "," + pasoY + ") en (" + anclaX + "," + anclaY + ")");
+                        // v6.242 — LA ESCRITURA DIRECTA (el mismo mecanismo
+                        // que TileObject.Place, sin su validación): el
+                        // ancla heredada del estilo rechaza terrenos
+                        // honrados y ni el PlaceTile forzado los acepta.
+                        // Las seis celdas del 2×3 con el marco del objeto
+                        // (estilo 0, marco 0: el marco vivo lo suma el
+                        // motor al dibujar — ver AnimateTile). Los offsets
+                        // locales salen de CoordinateWidth 17 y
+                        // CoordinateHeights {16, 16, 18}.
+                        int[] marcoX = new int[2] { 0, 17 };
+                        int[] marcoY = new int[3] { 0, 16, 32 };
+                        for (int fx = 0; fx <= 1; fx++)
+                            for (int fy = 0; fy <= 2; fy++)
+                            {
+                                Tile t = Main.tile[anclaX + fx, anclaY - 2 + fy];
+                                t.HasTile = true;
+                                t.TileType = (ushort)tipoAltar;
+                                t.TileFrameX = (short)marcoX[fx];
+                                t.TileFrameY = (short)marcoY[fy];
+                            }
+                        WorldGen.SquareTileFrame(anclaX, anclaY, true);
                         for (int dx2 = 0; dx2 <= 1; dx2++)
                             for (int dy2 = -4; dy2 <= 2; dy2++)
                             {
