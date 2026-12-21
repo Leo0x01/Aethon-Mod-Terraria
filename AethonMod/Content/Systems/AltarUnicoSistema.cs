@@ -125,6 +125,35 @@ namespace AethonMod.Content.Systems
             {
                 _tickFaro = 0;
                 RepintarEnMapa();
+
+                // v6.242 — EL ACTIVO TAMBIÉN MUERE SIN PICO: el altar
+                // activo podía desaparecer sin que nadie lo picara (una
+                // bomba, una edición del mundo, el propio devorador de
+                // RandomUpdate) y las coordenadas seguían apuntando a
+                // un altar FANTASMA: HayActivo seguía en true y TODOS
+                // los altares vivos quedaban «inactivos», a merced del
+                // devorador. Con el mismo latido se comprueban las seis
+                // tiles del activo (barato); si ya no está, la autoridad
+                // promueve al primer altar vivo.
+                try
+                {
+                    if (HayActivo && Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        int tipoAltar = ModContent.TileType
+                            <global::AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
+                        bool coordsVivas = false;
+                        for (int dx = 0; dx < 2 && !coordsVivas; dx++)
+                            for (int dy = 0; dy < 3 && !coordsVivas; dy++)
+                            {
+                                Tile t = Framing.GetTileSafely(ActivoX + dx, ActivoY + dy);
+                                if (t != null && t.HasTile &&
+                                    t.TileType == (ushort)tipoAltar) coordsVivas = true;
+                            }
+                        if (!coordsVivas) PromoverSiHaceFalta();
+                    }
+                }
+                catch (System.Exception exRegistro)
+                { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AltarUnicoSistema", exRegistro); }
             }
         }
 

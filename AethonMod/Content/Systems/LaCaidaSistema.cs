@@ -956,6 +956,7 @@ namespace AethonMod.Content.Systems
                     if (EsSuelo(t)) { suelo = y; break; }
                 }
                 if (suelo < 0) return -1;
+                if (Main.dedServ) System.Console.WriteLine("[diag] La Llegada: tx=" + tx + " suelo=" + suelo);
 
                 // ¿YA HAY UN ALTAR AQUÍ? (no se apilan altares).
                 for (int dx = -4; dx <= 5; dx++)
@@ -963,7 +964,11 @@ namespace AethonMod.Content.Systems
                     for (int dy = -5; dy <= 1; dy++)
                     {
                         Tile t = Framing.GetTileSafely(tx + dx, suelo + dy);
-                        if (t.HasTile && t.TileType == (ushort)tipoAltar) return -1;
+                        if (t.HasTile && t.TileType == (ushort)tipoAltar)
+                        {
+                            if (Main.dedServ) System.Console.WriteLine("[diag] ya hay un altar en (" + (tx + dx) + "," + (suelo + dy) + ")");
+                            return -1;
+                        }
                     }
                 }
 
@@ -1012,6 +1017,10 @@ namespace AethonMod.Content.Systems
                             }
                         }
                     }
+                    if (Main.dedServ)
+                        System.Console.WriteLine("[diag] anclaje (" + pasoX + "," + pasoY + ") en (" + anclaX + "," + anclaY + ") apoyo=(" +
+                            (Framing.GetTileSafely(anclaX, anclaY + 1).HasTile ? Framing.GetTileSafely(anclaX, anclaY + 1).TileType.ToString() : "aire") + "," +
+                            (Framing.GetTileSafely(anclaX + 1, anclaY + 1).HasTile ? Framing.GetTileSafely(anclaX + 1, anclaY + 1).TileType.ToString() : "aire") + ")");
                     WorldGen.PlaceTile(anclaX, anclaY, tipoAltar, true, false);
 
                     // ¿Quedó vivo? (escaneo ANCHO: la celda de origen y
@@ -1031,6 +1040,7 @@ namespace AethonMod.Content.Systems
                     }
                     if (arriba >= 0)
                     {
+                        if (Main.dedServ) System.Console.WriteLine("[diag] ALTAR VIVO en (" + anclaX + "," + arriba + ")");
                         xAncla = anclaX;
                         // EL ALTAR CAMINA POR EL CABLE (MP: la sección de
                         // tiles nueva se sincroniza a todas las pantallas).
@@ -1076,6 +1086,7 @@ namespace AethonMod.Content.Systems
                         return arriba;
                     }
                 }
+                if (Main.dedServ) System.Console.WriteLine("[diag] NINGÚN ANCLAJE prendió (tx=" + tx + " suelo=" + suelo + ")");
                 return -1;   // ningún anclaje prendió — sin altar
             }
             catch { return -1; }
