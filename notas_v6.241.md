@@ -1,8 +1,8 @@
 # v6.241 — LA LLEGADA QUE NO SE PIERDE Y LA PRIMERA GRAN CORRECCIÓN
 
 Versión cerrada el 21 de diciembre de 2026. Compilada con tModLoader 2026.09.3.1:
-0 errores, 0 warnings. Archivo `AethonMod_v6.241.tmod` · 40.295.694 bytes ·
-md5 `b6758c4fd00630bacfa2c97fc04e47b7`.
+0 errores, 0 warnings. Archivo `AethonMod_v6.241.tmod` · 40.295.693 bytes ·
+md5 `4dfc96845b7f42fa880ee69952d1a774`.
 
 Esta versión nace de la auditoría completa de la v6.238 (cuatro anexos: el
 jefe Aethon Sellado, el Grimorio del Eterno, la persistencia y los ítems) y de
