@@ -840,9 +840,11 @@ namespace AethonMod.Content.Systems
                 // mundo: el libro espera JUNTO a ella).
                 var sys = ModContent.GetInstance<LaCaidaSistema>();
                 if (sys == null) return false;
+                // v6.241 — la ventana del reconciliador (±96/±140 px): el libro flota sobre su
+                // altar, a unos 130 px de la pendiente que lo trajo.
                 return sys.CaidasPendientes.Exists(c => c != null && c.Jugador == p.name &&
-                    Math.Abs(c.X - libro.Center.X) <= 64f &&
-                    Math.Abs(c.Y - libro.Center.Y) <= 80f);
+                    Math.Abs(c.X - libro.Center.X) <= 96f &&
+                    Math.Abs(c.Y - libro.Center.Y) <= 140f);
             }
             catch { return false; }
         }
