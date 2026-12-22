@@ -339,6 +339,7 @@ namespace AethonArnes
             int tipoAltar = ModContent.TileType<AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
             int bx = (int)(elLibro.Center.X / 16f), by = (int)(elLibro.Center.Y / 16f);
             int altares = 0, axTop = -1, ayTop = -1;
+            float altarMasCerca = float.MaxValue;
             for (int dx = -14; dx <= 14; dx++)
                 for (int dy = -12; dy <= 12; dy++)
                 {
@@ -346,7 +347,11 @@ namespace AethonArnes
                     if (t.HasTile && t.TileType == (ushort)tipoAltar)
                     {
                         altares++;
-                        if (ayTop < 0 || by + dy < ayTop) { axTop = bx + dx; ayTop = by + dy; }
+                        // El altar que trajo el libro es el que queda MÁS CERCA en X del libro, no el más
+                        // alto de la ventana: con un mundo nuevo, el altar del caso anterior (el escalón
+                        // de al lado, más alto) puede asomar aquí y tapar al bueno.
+                        float distancia = Math.Abs(elLibro.Center.X - (bx + dx + 1) * 16f);
+                        if (distancia < altarMasCerca) { altarMasCerca = distancia; axTop = bx + dx; ayTop = by + dy; }
                     }
                 }
             C240(nombre + ": el Grimorio Dormido llega", true, "libro en (" + (int)elLibro.Center.X + ", " + (int)elLibro.Center.Y + ")");
