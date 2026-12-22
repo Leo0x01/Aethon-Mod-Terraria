@@ -430,6 +430,7 @@ namespace AethonArnes
             if (_modo == "figuras233") { PrepararSinJefeV6217(); return; }   // v6.233: la carta de las figuras, el Arsenal y el linaje
             if (_modo == "estelar224") { PrepararSinJefeV6217(); return; }     // v6.224: el Andar Estelar (daño +10 % en el grimorio y uso libre desde la montura)
             if (_modo == "llegada240") { PrepararSinJefeV6217(); return; }     // v6.240: la llegada sin jefe (la tinta al entrar, los tres caminos al cielo, el libro y el altar, la toma sin fantasma)
+            if (_modo == "cima244") { PrepararSinJefeV6217(); return; }         // v6.244: la cima del dios (la puerta 120, el crédito, el botín, el Recuerdo sin corona, los relojes por red y el encuentro de dos Eternos)
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -478,6 +479,7 @@ namespace AethonArnes
             if (_modo == "definitivo238") { PasoDefinitivo238(); return; }   // v6.238: el ataque definitivo de Aethon Sellado (el giro a la mitad, el techo de daño y la bruma congelada; sustituye a definitivo237)
             if (_modo == "estelar224") { PasoEstelar224c(); return; }       // v6.224: el Andar Estelar
             if (_modo == "llegada240") { PasoLlegada240(); return; }         // v6.240: la llegada sin jefe
+            if (_modo == "cima244") { PasoCima244(); return; }               // v6.244: la cima del dios
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);

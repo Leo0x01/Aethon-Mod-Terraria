@@ -176,22 +176,20 @@ namespace AethonMod.Content.NPCs
     /// el contrato MP (ai[0]/ai[1]/ai[2]/ai[3]), las runas, el volteo
     /// de gravedad, la predicción adaptativa y la paciencia dinámica.
     /// </summary>
-    [AutoloadBossHead]
+    // v6.244 — YA NO ES JEFE (la letra: «el jefe de Aethon Recuerdo quitalo
+    // de Jefe, el único jefe será Aethon Sellado; déjalo dentro del código
+    // que será usado para otra cosa más tarde»). Las tres formas pierden SU
+    // [AutoloadBossHead] y SU cabeza: sin cabeza registrada Terraria no pinta
+    // ni la barra de vida ni el icono (la barra común exige un índice de
+    // cabeza ≠ −1 — leído en el IL de este tModLoader: CommonBossBigProgressBar
+    // .ValidateAndCollectNecessaryInfo). TODO lo demás sigue vivo: la IA, la
+    // banda sonora, el botín, los llamados, la crónica y la puerta del 100.
     public partial class AethonRecuerdo : ModNPC
     {
-        // v6.51.1 — LA CABEZA GARANTIZADA (la letra: «al fusionarse su
-        // barra de vida se pierde»): LOS ATRIBUTOS NO SE HEREDAN — el
-        // fusionado y el gemelo oscuro NO llevan el suyo, así que su
-        // cabeza JAMÁS se registró (la barra de vanilla SOLO valida jefes
-        // con cabeza: CommonBossBigProgressBar exige un índice ≠ −1). Las
-        // tres clases llevan ahora SU [AutoloadBossHead] y esta override
-        // de slot es la garantía de la base (BossHeadTexture por
-        // convención: AethonBoss_CabezaDeJefe — el archivo existe).
-        public override void BossHeadSlot(ref int index)
-        {
-            index = NPCHeadLoader.GetBossHeadSlot("AethonMod/Content/NPCs/AethonRecuerdo_Head_Boss");
-            if (index < 0) index = 0;   // jamás −1: la barra siempre vive
-        }
+        // v6.51.1 — LA CABEZA GARANTIZADA (historia): las tres clases llevaron
+        // SU [AutoloadBossHead] y esta override de slot para que la barra de
+        // vanilla viviera en el fusionado y el gemelo oscuro. v6.244: la
+        // cabeza y la override se retiraron (arriba).
         // === LOS ESTADOS DE LA LUZ ===
         private const int EST_NACIENDO = 0;     // el cielo se enciende
         private const int EST_FLOTAR = 1;       // la órbita serena
@@ -561,6 +559,15 @@ public const int SUB_APARICION = 10;    // el sol en el centro: el pilar + el de
             NPC.knockBackResist = 0f;
             NPC.noGravity = true;
             NPC.noTileCollide = true;   // la luz atraviesa el mundo
+            // v6.244 — EL RECUERDO YA NO ES JEFE, pero «boss» se queda en true
+            // como ETIQUETA INTERNA de «entidad de clase jefe»: 32 reglas del
+            // mod la leen (la XP de jefe, la crónica del Testigo, el festín de
+            // las Fauces, el hambre que suelta su muerte y — la más importante
+            // — la inmunidad de los jefes a los efectos de ejecución y
+            // arrastre de los proyectiles). Ponerlo en false rompería la
+            // pelea; lo que ve el jugador (barra e icono) se quita con la
+            // cabeza, arriba. El texto AethonRecuerdo_Head_Boss.png se queda
+            // en el mod para cuando la forma vuelva a usarse.
             NPC.boss = true;
             NPC.npcSlots = 30f;
             NPC.aiStyle = -1;

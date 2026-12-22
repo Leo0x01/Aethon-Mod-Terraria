@@ -39,7 +39,7 @@ namespace AethonMod.Content.NPCs
     //  herencia — el pago entero es del recuerdo que se COMPLETA: el
     //  fusionado; o del hermano de luz si él es el que sobrevive).
     // ======================================================================
-    [AutoloadBossHead]   // v6.51.1 — los atributos NO se heredan: SU propia cabeza
+    // v6.244 — SIN CABEZA DE JEFE: el gemelo oscuro ya no es jefe (ver AethonRecuerdo).
     public class AethonRecuerdoOscuro : AethonRecuerdo
     {
 
@@ -47,9 +47,8 @@ namespace AethonMod.Content.NPCs
         // textura del jefe de luz como ancla del motor (jamás se ve).
         public override string Texture => "AethonMod/Content/NPCs/AethonRecuerdo";
 
-        // La cabeza de la barra de jefe: EL MISMO SOL del recuerdo (son el
-        // mismo recuerdo partido — la barra no los distingue, y así debe ser).
-        public override string BossHeadTexture => "AethonMod/Content/NPCs/AethonRecuerdo_Head_Boss";
+        // v6.244 — La override de la cabeza de la barra se retiró: el
+        // gemelo oscuro ya no es jefe (ver la nota de AethonRecuerdo).
 
         // === LAS TRES REGLAS DEL GEMELO (la letra, exacta) ===
 

@@ -1480,8 +1480,8 @@ namespace AethonMod.Content.Systems
         /// peldaño NO sube.</summary>
         public static int JefeDeLaForma(int nivel)
         {
-            // v6.241 — NOTA, SIN APLICAR (no está claro dónde debe mandar este
-            // método): hoy no tiene ningún llamador, contradice las filas
+            // v6.241 — NOTA HISTÓRICA (su plan se aplicó en v6.244, ver el
+            // párrafo siguiente): este método no tiene llamador y contradice las filas
             // 101-119 de LosJefesDelDespertar (las cuatro bestias del
             // finalgame en ronda: Señor de la Luna, Emperatriz, Duque y
             // Gólem) y su rama final (Aethon Sellado en el 120) no tiene ni
@@ -1492,6 +1492,12 @@ namespace AethonMod.Content.Systems
             // CazaJefesGlobalNPC.OnKill al morir el Aethon Sellado y leído
             // en el caso 3 de JefeYaCaido para el nivel 120 — con eso el
             // «Aethon ×2» de la fila 120 deja de ser decorativo.
+            // v6.244 — APLICADO (A5): el contador VecesAethonSellado vive en
+            // JugadorCazaJefes, lo paga CazaJefesGlobalNPC.OnKill al morir el
+            // dios y lo lee el caso 6 de JefeYaCaido para el nivel 120. La
+            // fila 120 cambió de clave (JefeAethonSellado) y de miniatura
+            // (Aethon Sellado); las filas 101-119 siguen mandando para los
+            // peldaños de la forma, así que este método sigue sin llamador.
             if (nivel < NivelFormaInicio || nivel > NivelMax) return -1;
             if (nivel >= NivelMax) return ModContent.NPCType<NPCs.AethonSellado>();
             int paso = (nivel - NivelFormaInicio) % 2;
@@ -1559,7 +1565,10 @@ namespace AethonMod.Content.Systems
             new JefeDelCamino(115,"Mods.AethonMod.Despertar.JefeDuqueFishron",    NPCID.DukeFishron, 1, 4),
             new JefeDelCamino(117,"Mods.AethonMod.Despertar.JefeEmperatrizDeLuz", NPCID.HallowBoss,   8, 2),
             new JefeDelCamino(119,"Mods.AethonMod.Despertar.JefeSenorDeLaLuna",   NPCID.MoonLordCore, 12, 1),
-            new JefeDelCamino(120,"Mods.AethonMod.Despertar.JefeAethon",          MiniAethon(),       2, 3),
+            // v6.244 — LA CIMA ES DEL DIOS (A5): la fila 120 ya no repite la
+            // puerta compuesta del 100 (Aethon Recuerdo ×1 + ML ×10 + EoL ×5):
+            // exige AETHON SELLADO ×2, con SU contador (el 6 de JefeYaCaido).
+            new JefeDelCamino(120,"Mods.AethonMod.Despertar.JefeAethonSellado",   MiniAethonSellado(), 2, 6),
         };
 
         /// <summary>v6.86 — LA MINIATURA DE AETHON (la ventana del Cielo
@@ -1570,6 +1579,17 @@ namespace AethonMod.Content.Systems
         private static int MiniAethon()
         {
             try { return ModContent.NPCType<global::AethonMod.Content.NPCs.AethonRecuerdo>(); }
+            catch { return NPCID.KingSlime; }
+        }
+
+        /// <summary>v6.244 — LA MINIATURA DEL DIOS (la ventana del Cielo pinta
+        /// el retrato de la puerta 120): AETHON SELLADO. Mismo resguardo que
+        /// MiniAethon — ModContent no está listo durante la inicialización
+        /// estática del array; la cara es cosmética, la PUERTA la pone el
+        /// contador del cazador.</summary>
+        private static int MiniAethonSellado()
+        {
+            try { return ModContent.NPCType<global::AethonMod.Content.NPCs.AethonSellado>(); }
             catch { return NPCID.KingSlime; }
         }
 
@@ -1652,6 +1672,9 @@ namespace AethonMod.Content.Systems
                         // el jefe (37 el Duque, 35 el Gólem) — una muerte.
                         case 4:  return cazador.Caido(37);
                         case 5:  return cazador.Caido(35);
+                        // v6.244 — LA CIMA DEL DIOS (120): Aethon Sellado ×2
+                        //     (VecesAethonSellado, pagado por OnKill).
+                        case 6:  return cazador.VecesAethonSellado >= j.Value.Veces;
                         default:
                             if (nivel == 100 && cazador.VecesAethon >= 1) return true;
                             if (cazador.Caido(nivel)) return true;

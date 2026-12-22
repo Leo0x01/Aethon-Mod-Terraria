@@ -96,7 +96,7 @@ namespace AethonMod.Content.NPCs
     //  (−640…−700) NO se toca: con hitbox 770 el borde inferior queda
     //  a −255 del jugador — cerca sin contacto injusto.
     // ======================================================================
-    [AutoloadBossHead]   // v6.51.1 — LA CURA DE LA BARRA: los atributos NO se heredan — el fusionado jamás registró SU cabeza
+    // v6.244 — SIN CABEZA DE JEFE: el Recuerdo completo ya no es jefe (ver AethonRecuerdo).
     public class AethonRecuerdoCompleto : AethonRecuerdo
     {
 
@@ -131,8 +131,8 @@ namespace AethonMod.Content.NPCs
         // como ancla del motor (jamás se ve — el PreDraw manda).
         public override string Texture => "AethonMod/Content/NPCs/AethonRecuerdo";
 
-        // La cabeza de la barra: EL SOL del recuerdo (el eclipse entero).
-        public override string BossHeadTexture => "AethonMod/Content/NPCs/AethonRecuerdo_Head_Boss";
+        // v6.244 — La override de la cabeza de la barra se retiró: el
+        // Recuerdo completo ya no es jefe (ver la nota de AethonRecuerdo).
 
         // === LOS ANCLAJES DE LA BASE (los tres que lo cambian todo) ===
 

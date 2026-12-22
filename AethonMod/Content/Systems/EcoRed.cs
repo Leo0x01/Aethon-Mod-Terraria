@@ -149,6 +149,7 @@ namespace AethonMod.Content.Systems
         /// primera vez; la marca ai[3] vive en la autoridad
         /// (hallazgo D11).</summary>
         public const byte MsgMarcarPresentacion = 20;
+        public const byte MsgRelojesDeCaza = 21;     // v6.244 — los relojes del cazador → SU dueño
         // (v6.50.130 — LA BRUMA COLOCADA no necesita paquete: la AUTORIDAD
         // la descubre sola con el escaneo periódico de LaCaidaSistema.
         // DescubrirBrumasColocadas — sin hook de colocación en ESTE tML,
@@ -530,8 +531,17 @@ namespace AethonMod.Content.Systems
                 if (portador == null || !portador.active) return;
                 if (Main.netMode == NetmodeID.Server)
                 {
+                    // v6.244 — SIN CONEXIÓN NO HAY A QUIÉN AVISAR: una ranura
+                    // que acaba de irse (o un proceso sin cabeza, sin
+                    // clientes) no tiene enchufe, y el motor soltaba una
+                    // excepción silenciosa al intentar entregarle el aviso.
+                    // El anfitrión (su ranura ES «mi jugador») no pasa por
+                    // aquí: el motor le muestra el aviso en su propia pantalla.
+                    int quien = portador.whoAmI;
+                    if (quien < 0 || quien >= Terraria.Netplay.Clients.Length) return;
+                    if (quien != Main.myPlayer && !Terraria.Netplay.Clients[quien].IsConnected()) return;
                     Terraria.Chat.ChatHelper.SendChatMessageToClient(
-                        NetworkText.FromKey(clave, args), color, portador.whoAmI);
+                        NetworkText.FromKey(clave, args), color, quien);
                 }
                 else if (Main.netMode != NetmodeID.MultiplayerClient && !Main.dedServ &&
                          portador.whoAmI == Main.myPlayer)
@@ -622,6 +632,28 @@ namespace AethonMod.Content.Systems
                     }
                     if (Main.netMode != NetmodeID.MultiplayerClient) return;
                     AltarUnicoSistema.RecibirAltarActivo(x, y);
+                    return;
+                }
+
+                // v6.244 — LOS RELOJES DE LA CAZA (servidor → SU dueño): la
+                // autoridad pagó una muerte de jefe y manda al dueño sus
+                // cuatro relojes (Señor de la Luna, Emperatriz, Aethon y
+                // Aethon Sellado). Llega solo al jugador al que va: quien
+                // no es el destinatario lee la carga y la descarta. El host
+                // no lo necesita (su copia ES la del servidor).
+                if (tipo == MsgRelojesDeCaza)
+                {
+                    byte quien = reader.ReadByte();
+                    int moonLord = reader.ReadInt32();
+                    int emperatriz = reader.ReadInt32();
+                    int aethon = reader.ReadInt32();
+                    int aethonSellado = reader.ReadInt32();
+                    if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                    if (quien != Main.myPlayer) return;
+                    Player dueno = Main.LocalPlayer;
+                    if (dueno == null || !dueno.active) return;
+                    dueno.GetModPlayer<Players.JugadorCazaJefes>()?.CopiarRelojes(
+                        moonLord, emperatriz, aethon, aethonSellado);
                     return;
                 }
 
@@ -1119,6 +1151,39 @@ namespace AethonMod.Content.Systems
                 p.Write((short)AltarUnicoSistema.ActivoX);
                 p.Write((short)AltarUnicoSistema.ActivoY);
                 p.Send(aQuien);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.244 — LOS RELOJES DEL CAZADOR VIAJAN A SU DUEÑO: el servidor
+        /// acaba de pagar una muerte de jefe y manda a ESE jugador sus cuatro
+        /// relojes (MsgRelojesDeCaza). Solo en servidor; el camino de
+        /// EnviarPaquete entrega en local al anfitrión de una partida
+        /// alojada. Llamado desde CazaJefesGlobalNPC.OnKill.
+        /// </summary>
+        public static void AvisarRelojesDeCaza(Player dueno)
+        {
+            try
+            {
+                if (Main.netMode != NetmodeID.Server) return;
+                if (dueno == null || !dueno.active) return;
+                var cazador = dueno.GetModPlayer<Players.JugadorCazaJefes>();
+                if (cazador == null) return;
+                int quien = dueno.whoAmI;
+                int moonLord = cazador.VecesMoonLord;
+                int emperatriz = cazador.VecesEmperatriz;
+                int aethon = cazador.VecesAethon;
+                int sellado = cazador.VecesAethonSellado;
+                EnviarPaquete(dueno, p =>
+                {
+                    p.Write(MsgRelojesDeCaza);
+                    p.Write((byte)quien);
+                    p.Write(moonLord);
+                    p.Write(emperatriz);
+                    p.Write(aethon);
+                    p.Write(sellado);
+                });
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
         }

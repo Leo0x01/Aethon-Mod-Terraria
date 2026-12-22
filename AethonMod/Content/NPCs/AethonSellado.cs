@@ -869,22 +869,9 @@ namespace AethonMod.Content.NPCs
                 // estelar dasela al jugador […] tras derrotar a Aethon
                 // sellado»): al morir el sello, la estrella cardinal nace
                 // de su ceniza.
-                // v6.241 — CÓMO SE ENTREGA DE VERDAD: UNA sola en total (no
-                // una por jugador), al JUGADOR QUE ERA EL OBJETIVO DEL DIOS en
-                // el instante del estallido (no al dueño del golpe final: el
-                // NPC no recuerda quién lo golpeó por última vez) y SOLO en la
-                // muerte por daño. Si el dios se apagó porque su presa cayó no
-                // hay montura: la derrota no es una victoria.
-                if (Main.netMode != NetmodeID.MultiplayerClient && !_cayoLaPresa)
-                {
-                    int tipoMontura = ModContent.ItemType
-                        <global::AethonMod.Content.Mounts.AndarEstelar>();
-                    // el objetivo vivo del dios ES el héroe (NPC.target de
-                    // esta versión — no hay lastHit en NPC)
-                    Player heroe = Main.player[System.Math.Clamp(NPC.target, 0, Main.maxPlayers - 1)];
-                    if (heroe != null && heroe.active)
-                        heroe.QuickSpawnItem(NPC.GetSource_Loot(), tipoMontura, 1);
-                }
+                // v6.244 — EL BOTÍN ENTERO DEL DIOS VIVE EN OnKill (A5): este
+                // cine solo mata; el reparto (las geometrías, la mascota y
+                // la montura) ocurre una sola vez, en la muerte de verdad.
             }
         }
 
@@ -1045,6 +1032,61 @@ namespace AethonMod.Content.NPCs
         }
 
         public override bool CheckActive() => false;   // el sello lo sostiene
+
+        /// <summary>
+        /// v6.244 — EL BOTÍN DEL DIOS (A5): la cima del despertar (120) se
+        /// paga con Aethon Sellado, y su botín son LAS GEOMETRÍAS (Cubo,
+        /// Icosaedro y Dodecaedro Solar), la mascota de luz PEQUEÑO
+        /// RECUERDO DE AETHON y la montura ANDAR ESTELAR.
+        /// Corre UNA vez, en la muerte por daño (OnKill no se llama si el
+        /// dios se disolvió porque su presa cayó). Reglas:
+        ///   · las geometrías y la mascota: a cada jugador activo, SOLO LO
+        ///     QUE FALTE (la regla de la casa de las bolsas — quien ya
+        ///     lleva su Cubo no recibe otro);
+        ///   · la montura: como desde v6.241, UNA sola en total, al
+        ///     jugador que era EL OBJETIVO del dios en el instante del
+        ///     estallido (no al dueño del golpe final) y solo si no la
+        ///     lleva ya.
+        /// </summary>
+        public override void OnKill()
+        {
+            try
+            {
+                if (Main.netMode == NetmodeID.MultiplayerClient) return;
+                if (_cayoLaPresa) return;   // la derrota no es una victoria
+                int cubo = ModContent.ItemType<global::AethonMod.Content.Weapons.Libreria.CuboSolar>();
+                int icosaedro = ModContent.ItemType<global::AethonMod.Content.Weapons.Libreria.IcosaedroSolar>();
+                int dodecaedro = ModContent.ItemType<global::AethonMod.Content.Weapons.Libreria.DodecaedroSolar>();
+                int mascota = ModContent.ItemType<global::AethonMod.Content.Items.Llamados.AethonMenor>();
+                int montura = ModContent.ItemType<global::AethonMod.Content.Mounts.AndarEstelar>();
+                for (int i = 0; i < Main.maxPlayers; i++)
+                {
+                    Player p = Main.player[i];
+                    if (p == null || !p.active) continue;
+                    EntregarSiFalta(p, cubo);
+                    EntregarSiFalta(p, icosaedro);
+                    EntregarSiFalta(p, dodecaedro);
+                    EntregarSiFalta(p, mascota);
+                }
+                // el objetivo del dios ES el héroe (NPC.target de esta
+                // versión — no hay lastHit en NPC)
+                Player heroe = Main.player[System.Math.Clamp(NPC.target, 0, Main.maxPlayers - 1)];
+                if (heroe != null && heroe.active && EntregarSiFalta(heroe, montura))
+                    global::AethonMod.Content.Systems.EcoRed.AnunciarAlPortador(heroe,
+                        "Mods.AethonMod.Items.AndarEstelar.Entregado", new Color(170, 110, 230));
+            }
+            catch (Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.OnKill", exRegistro); }
+        }
+
+        /// <summary>Entrega UNA copia de «tipo» si el jugador no la lleva ya
+        /// (la regla de la casa: «lo que falte»). Devuelve si la entregó.</summary>
+        private bool EntregarSiFalta(Player p, int tipo)
+        {
+            if (tipo <= 0 || p == null) return false;
+            if (global::AethonMod.Content.Items.Bolsas.BolsaCategoria.Tiene(p, tipo)) return false;
+            p.QuickSpawnItem(NPC.GetSource_Loot(), tipo, 1);
+            return true;
+        }
 
         // ════════════════════════════════════════════════════════════
         //  LA GEOMETRÍA DE LA CORONA (los once ojos alrededor)

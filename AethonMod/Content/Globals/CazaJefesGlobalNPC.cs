@@ -59,7 +59,10 @@ namespace AethonMod.Content.Globals
                         Player p = Main.player[i];
                         if (p == null || !p.active || p.dead) continue;
                         var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
-                        if (cazador != null) cazador.VecesMoonLord++;
+                        if (cazador == null) continue;
+                        cazador.VecesMoonLord++;
+                        // v6.244 — el dueño recibe la copia de la autoridad (su cliente no ve este OnKill)
+                        global::AethonMod.Content.Systems.EcoRed.AvisarRelojesDeCaza(p);
                     }
                 }
                 // v6.88 — EL CONTADOR DE LA EMPERATRIZ (la letra de la
@@ -72,7 +75,9 @@ namespace AethonMod.Content.Globals
                         Player p = Main.player[i];
                         if (p == null || !p.active || p.dead) continue;
                         var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
-                        if (cazador != null) cazador.VecesEmperatriz++;
+                        if (cazador == null) continue;
+                        cazador.VecesEmperatriz++;
+                        global::AethonMod.Content.Systems.EcoRed.AvisarRelojesDeCaza(p);   // v6.244
                     }
                 }
                 if (npc.type == ModContent.NPCType<NPCs.AethonRecuerdo>() ||
@@ -87,6 +92,24 @@ namespace AethonMod.Content.Globals
                         if (cazador == null) continue;
                         cazador.VecesAethon++;
                         cazador.Pagar(100);  // v6.88 — LA CIMA COMPUESTA (era la 59: Aethon sube a la CIEN)
+                        global::AethonMod.Content.Systems.EcoRed.AvisarRelojesDeCaza(p);   // v6.244
+                    }
+                }
+                // v6.244 — EL CONTADOR DEL DIOS (A5): la cima del despertar
+                //     (la puerta 120) se paga con AETHON SELLADO ×2 — «el
+                //     sello del dios se paga con el dios». Lo pagan las
+                //     pantallas vivas, como los demás relojes del cazador, y
+                //     cada dueño recibe la copia de la autoridad.
+                if (npc.type == ModContent.NPCType<NPCs.AethonSellado>())
+                {
+                    for (int i = 0; i < Main.maxPlayers; i++)
+                    {
+                        Player p = Main.player[i];
+                        if (p == null || !p.active || p.dead) continue;
+                        var cazador = p.GetModPlayer<Players.JugadorCazaJefes>();
+                        if (cazador == null) continue;
+                        cazador.VecesAethonSellado++;
+                        global::AethonMod.Content.Systems.EcoRed.AvisarRelojesDeCaza(p);
                     }
                 }
 

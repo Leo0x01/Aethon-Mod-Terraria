@@ -3150,6 +3150,7 @@ Despertar: {
 	JefeCultistaLunatico: el Cultista Lunático
 	JefeSenorDeLaLuna: el Señor de la Luna
 	JefeAethon: Aethon, el fragmento de un recuerdo lejano
+	JefeAethonSellado: Aethon Sellado, el dios del mundo interior
 	PuertaDeCaza: ✦ La mesa está completa… pero el grimorio exige su presa: {1} (nivel {0}). ¡CÁZALA!
 	ReqJefeCaido: "{0} — Devorado"
 	// v6.76 — LA PRESA DEL PELDAÑO (la letra: «en ningun momento me
@@ -4683,3 +4684,9 @@ Mapa: {
 }
 
 Dusts.PolvoRunaDelHaz.DisplayName: Runa del haz
+
+EncuentroEterno: {
+	Saludo: Dos Eternos se cruzan por primera vez: el de {0} y el de {1} se reconocen.
+	Linea: Eterno de {0}: «Mi portador lleva estas cuentas — jefes en la crónica: {1}; despertar: nivel {2}; recuerdos devorados: {3}.»
+	Curiosidad: Eterno de {0}: «Y por si te interesa, hermano: puertas de caza pagadas: {1}; derribos del dios sellado: {2}; hambre del libro: {3} %.»
+}

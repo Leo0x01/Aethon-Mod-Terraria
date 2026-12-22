@@ -66,6 +66,7 @@ namespace AethonMod.Content.Systems
                     case EcoRed.MsgTiro:   // v6.218 — el plato que el portador arrojó (lo marca el servidor)
                     case EcoRed.MsgAltarActivo:        // v6.243 — el altar activo camina a los clientes (D4)
                     case EcoRed.MsgMarcarPresentacion: // v6.243 — la presentación del dormido llega a la autoridad (D11)
+                    case EcoRed.MsgRelojesDeCaza:      // v6.244 — los relojes del cazador llegan a su dueño
                         // v6.50.1 — Rewind 1 byte: EcoRed lee el TIPO de
                         // nuevo (su propio switch lo necesita para el filtro).
                         // v6.50.2 — MsgPrepararOleadas (10) en el mismo grupo

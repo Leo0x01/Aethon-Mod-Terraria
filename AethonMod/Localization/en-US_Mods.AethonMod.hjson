@@ -3166,6 +3166,7 @@ Despertar: {
 	JefeCultistaLunatico: el Cultista Lunático
 	JefeSenorDeLaLuna: el Señor de la Luna
 	JefeAethon: Aethon, el fragmento de un recuerdo lejano
+	JefeAethonSellado: Aethon the Sealed, god of the inner world
 	PuertaDeCaza: ✦ La mesa está completa… pero el grimorio exige su presa: {1} (nivel {0}). ¡CÁZALA!
 	ReqJefeCaido: "{0} — Devorado"
 	// v6.76 — LA PRESA DEL PELDAÑO (la letra: «en ningun momento me
@@ -4699,3 +4700,9 @@ Mapa: {
 }
 
 Dusts.PolvoRunaDelHaz.DisplayName: Beam Rune
+
+EncuentroEterno: {
+	Saludo: Two Eternals meet for the first time: the one bound to {0} and the one bound to {1} recognise each other.
+	Linea: Eternal of {0}: “My bearer's ledger reads thus — bosses in the chronicle: {1}; awakening: level {2}; memories devoured: {3}.”
+	Curiosidad: Eternal of {0}: “And in case you wonder, brother: hunting gates paid: {1}; falls of the sealed god: {2}; hunger of the book: {3} %.”
+}

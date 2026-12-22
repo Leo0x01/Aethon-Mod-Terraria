@@ -78,6 +78,28 @@ namespace AethonMod.Content.Players
         /// 1 de las 5, una sola vez.</summary>
         public int VecesEmperatriz = 0;
 
+        /// <summary>v6.244 — CUÁNTAS VECES tiró ESTE cazador a AETHON SELLADO,
+        /// el dios del mundo interior (A5): la cima del despertar (la puerta
+        /// 120) lo exige ×2 — «el sello del dios se paga con el dios». Lo
+        /// paga CazaJefesGlobalNPC.OnKill al morir el dios (todas las
+        /// pantallas vivas, como los demás relojes) y viaja en el .plr.</summary>
+        public int VecesAethonSellado = 0;
+
+        /// <summary>v6.244 — LA COPIA DE LA AUTORIDAD: el servidor es el único
+        /// que ve morir a los jefes (OnKill no corre en los clientes de
+        /// multijugador) y manda al dueño sus cuatro relojes por EcoRed
+        /// (MsgRelojesDeCaza). El cliente los ASIGNA (no los suma): recibir el
+        /// aviso dos veces no cuenta dos veces, y la ventana del Cielo
+        /// despierto deja de mostrar «0/10» a quien ya pagó sus diez Señores
+        /// de la Luna en un servidor.</summary>
+        public void CopiarRelojes(int moonLord, int emperatriz, int aethon, int aethonSellado)
+        {
+            VecesMoonLord = Math.Max(0, Math.Min(999, moonLord));
+            VecesEmperatriz = Math.Max(0, Math.Min(999, emperatriz));
+            VecesAethon = Math.Max(0, Math.Min(999, aethon));
+            VecesAethonSellado = Math.Max(0, Math.Min(999, aethonSellado));
+        }
+
         // ================================================================
         //  v6.86 — EL LIBRO CORRUPTO (la letra del peldaño 20): «este
         //  solo se consigue... y solo se puede conseguir 1 por jugador,
@@ -237,6 +259,7 @@ namespace AethonMod.Content.Players
                 // al cambiar de mundo o de servidor.
                 tag["eolLegado"] = LegadoEmperatriz;
                 tag["aethonVeces"] = VecesAethon;
+                tag["aethonSelladoVeces"] = VecesAethonSellado;   // v6.244: el reloj del dios viaja con el cazador
                 tag["mlLegado"] = LegadoMoonLord;
                 tag["libroUno"] = YaTuvoLibro;
                 tag["libroUsado"] = LibroUsado;
@@ -261,6 +284,7 @@ namespace AethonMod.Content.Players
                 VecesMoonLord = Math.Max(0, Math.Min(999, tag.GetInt("mlVeces")));
                 VecesAethon = Math.Max(0, Math.Min(999, tag.GetInt("aethonVeces")));
                 VecesEmperatriz = Math.Max(0, Math.Min(999, tag.GetInt("eolVeces")));
+                VecesAethonSellado = Math.Max(0, Math.Min(999, tag.GetInt("aethonSelladoVeces")));   // v6.244
                 LegadoMoonLord = tag.GetBool("mlLegado");
                 LegadoEmperatriz = tag.GetBool("eolLegado");
                 YaTuvoLibro = tag.GetBool("libroUno");
