@@ -2,7 +2,7 @@
 
 Versión cerrada el 22 de diciembre de 2026. Compilada con tModLoader
 2026.09.3.1: 0 errores, 0 warnings. Archivo `AethonMod_v6.243.tmod` ·
-40.295.252 bytes · md5 `6847c2cf7c536cf166ce70c193454e4b`.
+40.295.366 bytes · md5 `83384ba7cefd4c42fcf131daed6c02cd`.
 
 Esta versión cierra los hallazgos pendientes de la auditoría que eran
 accionables, y verifica que otros ya estaban curados.
@@ -49,6 +49,19 @@ otra vez. Ahora el cliente se lo dice a la autoridad (mensaje nuevo
   el NPC sin llamar a `NPC.checkDead()` — se perdía el ciclo de muerte
   del motor. Es luz del dios, no carne: sin botín ni gore, pero con el
   ciclo completo.
+
+## 3½. La excepción que quedaba en cada corrida
+
+El banco de La Llegada contaba «1 excepción ajena a la sonda» corrida
+tras corrida: el arnés simula un jugador local DENTRO del servidor
+dedicado para probar el uso de los ítems (pone `netMode` 0 y `dedServ`
+false), y en esa ventana el aviso por chat de `AnunciarAlPortador`
+llamaba a `Main.NewText` con el chat del dedicado — sin contenedores —
+y reventaba. El arnés protege su propia cámara con un chat mudo, pero
+no esta ventana. Ahora los dos avisos por chat de EcoRed se intentan y,
+si el proceso no tiene chat de verdad, no pasa nada: sin chat no hay
+aviso, y eso no es un fallo del juego. El banco quedó en 0 excepciones
+ajenas.
 
 ## 4. Lo que resultó ya corregido (verificado en esta pasada)
 

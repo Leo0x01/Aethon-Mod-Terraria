@@ -10,6 +10,7 @@
 
 ## Higiene
 - Los estáticos de diagnóstico (cine de las brumas, familia del sello, haz) se reinician al salir del mundo (LimpiezaDeDiagnosticoSistema).
+- Los avisos por chat de EcoRed a prueba del proceso sin cabeza: sin chat no hay aviso, y eso no es un fallo del juego (la excepción que salía en cada corrida del banco de La Llegada).
 
 ## Verificado en esta pasada (ya estaba corregido)
 - A7 (NPC.target acotado) y D14 (comentarios y números de las bolsas).
