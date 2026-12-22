@@ -490,7 +490,18 @@ namespace AethonMod.Content.Players
         /// continuo): lee EL RELOJ DE VERDAD (Estado.Hambre del Grimorio
         /// del Eterno — la misma máquina del ojo rojo y la barra del
         /// tooltip). Sin libro visible: la cuenta de momentos de siempre
-        /// (MomentosHambre × 10 % — el respaldo que nunca miente).</summary>
+        /// (MomentosHambre × 10 % — el respaldo que nunca miente).
+        /// v6.245 — EL CERO ES UN CERO: mientras el portador tenga un libro
+        /// (nivel &gt; 0) manda su hambre, aunque sea 0 % (recién alimentado).
+        /// Antes un hambre de exactamente 0 caía al respaldo de los momentos
+        /// y el dado podía leer 90-100 % en un libro saciado: con los dos
+        /// relojes ligados al % eso sería una oleada sin hambre.
+        /// v6.245 — EL LIBRO GUARDADO DUERME, NO OLVIDA: con el libro fuera
+        /// de la bolsa la lectura sigue siendo la del reloj (la hambre
+        /// congelada que el libro retoma al volver), porque el respaldo de
+        /// los momentos no sabe lo que el libro comió. El respaldo solo
+        /// manda cuando el reloj no sabe nada (0 sin libro). Ningún dado ni
+        /// festín corre sin libro: la furia exige el libro en la bolsa.</summary>
         public int PorcientoHambreDelLibro()
         {
             try
@@ -502,7 +513,7 @@ namespace AethonMod.Content.Players
                     // PORTADOR (allí el estático del arma ya no es el reloj
                     // de nadie); en SP, anfitrión y cliente, el estático.
                     float hambre = global::AethonMod.Content.Weapons.GrimorioEterno.HambreDelPortador(Player);
-                    if (hambre > 0f)
+                    if (hambre > 0f || NivelLibro(false) > 0)
                         return (int)Math.Min(100f, MathF.Floor(hambre * 100f));
                 }
             }
@@ -543,23 +554,79 @@ namespace AethonMod.Content.Players
         /// 100% que directamente activa la oleada del nivel
         /// correspondiente»): LA TABLA — 0-89 %: 1 % · 90 %: 5 % ·
         /// 91 %: 10 % · … · 99 %: 50 % · 100 %: DIRECTA. Y el nivel es
-        /// EL DE SIEMPRE: victoria sube, derrota mantiene (FuriaNivel).</summary>
+        /// EL DE SIEMPRE: victoria sube, derrota mantiene (FuriaNivel).
+        /// v6.245 — ESTE UMBRAL YA NO ABRE NI CIERRA LA OLEADA: la furia la
+        /// decide EL % DEL LIBRO (el reloj interno de PostUpdate y
+        /// ProbabilidadOleada). Los momentos siguen siendo la VOZ del libro
+        /// (susurros, celos, diagnóstico) y la regla de los bocados de
+        /// RegistrarKill; la tabla nueva del dueño es 0-90 %: 1 % · 91-99 %:
+        /// 5 % … 45 % · 100 %: directa.</summary>
         public const int MomentosParaFuria = 9;
 
         /// <summary>v6.151 — LA PROBABILIDAD DE OLEADA según el % de
-        /// hambre del libro (0-100): la tabla de la letra — 1 % con
-        /// 89 o menos, 5 % al 90, +5 % por punto extra, DIRECTA al 100.
-        /// (La llama el chequeo de furia cada 5 s; el dado es de 100.)</summary>
+        /// hambre del libro (0-100).
+        /// v6.245 — LA LETRA DEL DUEÑO, LOS DOS RELOJES LIGADOS: «el primero
+        /// es el que ve el jugador, de 0% a 100% […] pero no necesariamente es
+        /// la probabilidad de causar una oleada de hambre; el segundo contador
+        /// está ligado al primero: cuando el primero va de 0% a 90% las
+        /// probabilidades marcadas en el segundo contador son inferiores a
+        /// 5%; cuando el primero va de 91% a 99%, por cada porcentaje de
+        /// subida del primero el segundo aumenta un 5%; y cuando el primero
+        /// llega a 100% el segundo también llega a 100% y dispara la oleada
+        /// justo en ese momento». LA TABLA: 0-90 %: 1 % · 91 %: 5 % ·
+        /// 92 %: 10 % · … · 99 %: 45 % · 100 %: DIRECTA.</summary>
         public static int ProbabilidadOleada(int porcentajeHambre)
         {
             if (porcentajeHambre >= 100) return 100;      // LA DIRECTA
-            if (porcentajeHambre < 90) return 1;          // el ruido de fondo
-            return 5 + (porcentajeHambre - 90) * 5;       // 90→5 · 91→10 · 99→50
+            if (porcentajeHambre <= 90) return 1;         // menos del 5 %: el ruido de fondo
+            return (porcentajeHambre - 90) * 5;           // 91→5 · 92→10 · 99→45
         }
         /// <summary>El libro hambriento habla "a nivel alto" (25 = el segundo peldaño del festín).</summary>
         public const int NivelMinimoHambre = 25;
         /// <summary>Tope de momentos de hambre (= tope de oleadas).</summary>
         public const int MomentosMax = 10;
+
+        /// <summary>v6.245 — EL ÚLTIMO PUNTO DE HAMBRE (0-100) QUE EL RELOJ
+        /// INTERNO YA VIO. Cada punto nuevo al que SUBE el libro tira el dado
+        /// de la tabla una sola vez; al bajar (alimentar el libro) solo se
+        /// apunta, sin tirar. -1 = todavía no lo ha visto (el primer punto
+        /// tras entrar al mundo se apunta sin tirar, salvo el 100 %, que es
+        /// la directa). No se guarda: es memoria de la sesión.</summary>
+        private int _puntoRodado = -1;
+
+        /// <summary>
+        /// v6.245 — LA DECISIÓN DEL FESTÍN NATURAL, EN UN SOLO SITIO (la
+        /// letra del dueño: el segundo reloj «cuando llega a 100 se dispara
+        /// el evento de oleadas de hambre»). Recibe el % de hambre del libro
+        /// (el primer reloj) y la tirada del dado de 100 (0-99) del segundo:
+        /// por debajo del 100 % el dado manda según la tabla
+        /// (<see cref="ProbabilidadOleada"/>); al 100 % la tirada no importa:
+        /// es la directa. Luego las compuertas de siempre: la autoridad
+        /// decide (nunca un cliente), la configuración del servidor permite
+        /// el evento, no hay otro festín en marcha y el mundo está libre.
+        /// Devuelve TRUE solo si el festín arrancó.
+        /// </summary>
+        internal bool DecidirFuria(int pctHambre, int tirada)
+        {
+            try
+            {
+                if (pctHambre < 100 && (tirada < 0 || tirada >= ProbabilidadOleada(pctHambre)))
+                    return false;                                  // el dado dijo que no
+                if (Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient) return false;
+                var config = ModContent.GetInstance<Content.ConfiguracionServidorDeAethon>();
+                if (config != null && !config.EventoHambreGrimorio) return false;
+                if (GrimorioFuriaSistema.Activo || !GrimorioFuriaSistema.MundoLibre()) return false;
+                // v6.50.59 — LA FURIA NATURAL ES DE NIVEL: el nivel persistente
+                // del portador (la primera vez 1: una oleada; vencer la sube).
+                GrimorioFuriaSistema.Provocar(Player, Math.Max(1, Math.Min(10, FuriaNivel)), natural: true);
+                return GrimorioFuriaSistema.Activo;
+            }
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("JugadorDeFragmentos.DecidirFuria", exRegistro);
+                return false;
+            }
+        }
 
         /// <summary>
         /// v6.50.2 — LA SELECCIÓN DE LA CARNADA DEL REMOTO, vista por la
@@ -1241,80 +1308,63 @@ namespace AethonMod.Content.Players
                                     new Microsoft.Xna.Framework.Color(176, 172, 168));
                             }
 
-                            // LA FURIA: al cuarto momento, el evento (si la config
-                            // lo permite y el mundo está libre — un jefe o una
-                            // invasión lo BLOQUEA y la hambre sigue subiendo hasta
-                            // 10: por eso existen las 10 oleadas naturales).
-                            if (MomentosHambre >= MomentosParaFuria)
-                            {
-                                // v6.50.2 — FIX (config ClientSide leída por la
-                                // AUTORIDAD): EventoHambreGrimorio es una
-                                // decisión del SERVER (el evento lo corre él) —
-                                // vive en ConfiguracionServidorDeAethon (ServerSide):
-                                // en dedicado manda la config del server, no
-                                // la ilusión del cliente.
-                                // v6.50.59 — LA FURIA NATURAL ES DE NIVEL: ya
-                                // NO son los momentos de hambre acumulados —
-                                // es EL NIVEL DEL PORTADOR (la primera vez 1:
-                                // una oleada; vencer la sube a 2: DOS oleadas;
-                                // y así hasta 10). Los momentos siguen siendo
-                                // EL RELOJ que decide CUÁNDO estalla.
-                                var config = ModContent.GetInstance<Content.ConfiguracionServidorDeAethon>();
-                                bool evento = config == null || config.EventoHambreGrimorio;
-                                // v6.151 — EL DADO DE LA LETRA: la probabilidad
-                                // la pone EL % DE HAMBRE DEL LIBRO (1 % ≤ 89 ·
-                                // 5 % al 90 · +5 % por punto · 100 % DIRECTA).
-                                // Este sitio (el instante del momento nuevo) y
-                                // el reloj de abajo tiran EL MISMO dado.
-                                int pctHambre = PorcientoHambreDelLibro();
-                                if (pctHambre >= 100)
-                                {
-                                    if (evento && !GrimorioFuriaSistema.Activo &&
-                                        GrimorioFuriaSistema.MundoLibre())
-                                        GrimorioFuriaSistema.Provocar(Player,
-                                            Math.Max(1, Math.Min(10, FuriaNivel)), natural: true);
-                                }
-                                else if (evento && !GrimorioFuriaSistema.Activo &&
-                                    GrimorioFuriaSistema.MundoLibre() &&
-                                    Main.rand.Next(100) < ProbabilidadOleada(pctHambre))
-                                    GrimorioFuriaSistema.Provocar(Player,
-                                        Math.Max(1, Math.Min(10, FuriaNivel)), natural: true);
-                            }
+                            // v6.245 — EL RUIDO DE FONDO (la banda baja de la
+                            // tabla del dueño: «de 0% a 90% las probabilidades
+                            // marcadas en el segundo contador son inferiores a
+                            // 5%»): con el libro al 90 % o menos, cada momento
+                            // nuevo tira UNA vez el dado con esa probabilidad
+                            // (1 %). Es el único dado por debajo del 91 %: un
+                            // libro saciado casi nunca estalla, pero puede.
+                            // ((Hasta la v6.244 este instante decidía toda la
+                            // furia por el RELOJ DE TIEMPO — ver el reloj interno, abajo.)
+                            int pctMomento = PorcientoHambreDelLibro();
+                            if (pctMomento <= 90)
+                                DecidirFuria(pctMomento, Main.rand.Next(100));
                         }
                     }
                     // guardado el libro: DUERME — la hambre se congela.
 
                     // ============================================================
-                    // v6.50.60 — EL RELOJ DE LA FURIA (la letra: «analisa
-                    // bien el codigo de la oleada para que se pueda activar
-                    // SIEMPRE que el libro tenga hambre»): el intento viejo
-                    // vivía SOLO en el instante de cada momento nuevo (una
-                    // ventana de 1 tick cada 75 s — y NINGUNA tras el
-                    // momento 10): si en ese instante había un jefe vivo o
-                    // una invasión, la furia esperaba otro momento
-                    // completo… o moría de hambre para siempre. AHORA: libro
-                    // FURIOSO + mundo libre = festín EN CADA CHEQUEO (cada
-                    // 5 s, día o noche, siempre) — la oleada sale SIEMPRE
-                    // que el libro tenga hambre y el mundo pueda recibirla.
+                    // v6.245 — EL RELOJ INTERNO DE PROBABILIDAD (la letra del
+                    // dueño: DOS relojes, ligados por el % del libro — «el
+                    // primero es el que ve el jugador […] pero no
+                    // necesariamente es la probabilidad de causar una oleada;
+                    // el segundo está ligado al primero»). Antes la furia
+                    // tenía además una PUERTA DE TIEMPO (los «momentos de
+                    // hambre» ≥ 9 = 54 min sin matar): cualquier muerte la
+                    // cerraba y el libro se quedaba al 100 % hasta 54 minutos
+                    // sin disparar NADA — el «al 100 % aparece sí o sí» era
+                    // falso después de cada kill. AHORA la puerta es el % del
+                    // propio libro, y nada más:
+                    //   · 0-90 %: 1 % por momento (arriba, en el momento nuevo);
+                    //   · 91-99 %: cada PUNTO NUEVO al que sube el libro tira el
+                    //     dado con la tabla (5 % … 45 %) — alimentar el libro lo
+                    //     baja y no tira nada;
+                    //   · 100 %: el reloj interno llega a 100 y el festín estalla
+                    //     EN ESE INSTANTE; si el mundo está ocupado (un jefe vivo
+                    //     o una invasión), lo reintenta cada 5 s.
+                    // (Los momentos siguen siendo la voz del libro: susurros,
+                    // celos y el diagnóstico. Ya no son la puerta de la furia.)
                     // ============================================================
-                    if (MomentosHambre >= MomentosParaFuria && !Player.dead &&
-                        nivel >= NivelMinimoHambre &&
-                        ((Main.GameUpdateCount + (ulong)Player.whoAmI * 61ul) % 300u) == 0u)
+                    if (!Player.dead && nivel >= NivelMinimoHambre)
                     {
-                        var configR = ModContent.GetInstance<Content.ConfiguracionServidorDeAethon>();
-                        bool eventoR = configR == null || configR.EventoHambreGrimorio;
-                        // v6.151 — EL MISMO DADO DE LA TABLA (la letra: el %
-                        // de hambre ES la probabilidad): el reloj de cada 5 s
-                        // consulta la tabla con el % CONTINUO del libro —
-                        // 100 % SIEMPRE dispara, 90 % falla 19 de 20 veces,
-                        // 1 % el ruido de fondo de la espera.
-                        int pctHambreR = PorcientoHambreDelLibro();
-                        if (eventoR && !GrimorioFuriaSistema.Activo &&
-                            GrimorioFuriaSistema.MundoLibre() &&
-                            (pctHambreR >= 100 ||
-                             Main.rand.Next(100) < ProbabilidadOleada(pctHambreR)))
-                            GrimorioFuriaSistema.Provocar(Player,
-                                Math.Max(1, Math.Min(10, FuriaNivel)), natural: true);
+                        int pct = PorcientoHambreDelLibro();
+                        if (_puntoRodado < 0)
+                        {
+                            // el primer punto visto tras entrar: se apunta sin
+                            // tirar — salvo el 100 %, que es la directa
+                            if (pct >= 100) DecidirFuria(pct, 0);
+                            _puntoRodado = pct;
+                        }
+                        else if (pct != _puntoRodado)
+                        {
+                            if (pct > _puntoRodado && pct >= 91)
+                                DecidirFuria(pct, pct >= 100 ? 0 : Main.rand.Next(100));
+                            _puntoRodado = pct;
+                        }
+                        if (pct >= 100 &&
+                            ((Main.GameUpdateCount + (ulong)Player.whoAmI * 61ul) % 300u) == 0u)
+                            DecidirFuria(100, 0);
                     }
                 }
 
@@ -1502,6 +1552,11 @@ namespace AethonMod.Content.Players
         /// oleada no toca el reloj (es SU festín, no una cena); (d) lo
         /// demás (la chusma del día, los monstruos de mazmorra/cuevas)
         /// alimenta como siempre: hambre a cero — el sabor de siempre.
+        /// v6.245 — ESTOS BOCADOS YA NO SON LA PUERTA DE LA OLEADA: la furia
+        /// la decide el % del libro (que la kill baja por su lado, con
+        /// CambioHambrePorPresa). Aquí los momentos solo gobiernan la VOZ
+        /// del libro (susurros y celos): por eso el libro «furioso» por
+        /// tiempo conserva su voz alta aunque coma.
         /// </summary>
         public void RegistrarKill(int npcType = -1, bool deOleada = false, bool esJefe = false)
         {
@@ -1562,11 +1617,25 @@ namespace AethonMod.Content.Players
         /// El festín terminó y el libro está saciado: la hambre del
         /// portador se perdona por completo (GrimorioFuriaSistema.Fin).
         /// v6.49: el estado viaja por EcoRed al portador.
+        /// v6.245 — LA SACIEDAD ES TAMBIÉN DEL RELOJ DEL HAMBRE: hasta la
+        /// v6.244 aquí solo se perdonaban los momentos (el reloj de tiempo) y
+        /// el porcentaje del libro se quedaba donde estaba. Con la puerta
+        /// nueva (el porcentaje, y al 100 % la directa), un libro que ganara
+        /// su festín sin bajar de 100 % — por ejemplo si las oleadas las
+        /// mató otro jugador, cuya cena llena SU libro — habría vuelto a
+        /// estallar a los 5 segundos, sin fin. Ahora el perdón pone el
+        /// hambre en 0 % en los dos relojes de esta máquina: el campo
+        /// guardado del portador (el que manda en el servidor dedicado) y el
+        /// estático del arma (el reloj de SP, anfitrión y cliente, y el
+        /// reflejo que lee el espíritu de la caza en el dedicado); EcoRed
+        /// lleva el cero al cliente del portador.
         /// </summary>
         public void PerdonarHambre()
         {
             TicksSinMatar = 0;
             MomentosHambre = 0;
+            HambreLibro = 0f;
+            global::AethonMod.Content.Weapons.GrimorioEterno.EstadoEterno.Hambre = 0f;
             EcoRed.SincronizarHambre(Player); // no-op fuera del servidor
         }
 

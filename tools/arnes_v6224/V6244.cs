@@ -5,9 +5,11 @@
 //        clave y SU miniatura; la puerta 100 no cambió.
 //     B) EL CRÉDITO: al morir el dios cobran las pantallas VIVAS (ni el
 //        muerto ni el ausente) y la puerta 120 se abre con la segunda muerte.
-//     C) EL BOTÍN (A5): las tres geometrías y la mascota para cada jugador
-//        activo que no las lleve; la montura, UNA, para el objetivo del dios;
-//        la derrota (la presa cayó) no entrega nada.
+//     C) EL BOTÍN (A5, regla de la v6.245): las tres geometrías, la mascota Y
+//        LA MONTURA para cada jugador activo que no las lleve (una copia
+//        independiente por jugador; hasta la v6.244 la montura era UNA sola,
+//        para el objetivo del dios); la derrota (la presa cayó) no entrega
+//        nada.
 //     D) EL RECUERDO SIN CORONA: sus tres formas ya no registran cabeza de
 //        jefe ni barra de vida, y conservan la etiqueta interna de clase jefe.
 //     E) LOS RELOJES del cazador viajan al dueño (EcoRed 21): el servidor los
@@ -221,23 +223,43 @@ namespace AethonArnes
             }
         }
 
-        /// <summary>¿A los pies de quién nació la montura?</summary>
-        private static Player DuenoDeLaMontura244(params Player[] candidatos)
+        /// <summary>¿Lleva el jugador las cinco piezas del botín?</summary>
+        private static bool LlevaLasCinco244(Player p)
         {
-            int montura = Montura244;
-            Player masCerca = null;
-            float mejor = float.MaxValue;
+            foreach (int t in TodoElBotin244())
+                if (!BolsaCategoria.Tiene(p, t)) return false;
+            return true;
+        }
+
+        /// <summary>El jugador «pierde» una pieza (la copia de una sola
+        /// bolsa): el banco comprueba que la muerte siguiente le devuelve
+        /// SOLO lo que le falta.</summary>
+        private static void QuitarDeLaBolsa244(Player p, int tipo)
+        {
+            for (int k = 0; k < 58; k++)
+                if (p.inventory[k] != null && p.inventory[k].type == tipo) p.inventory[k] = new Item();
+        }
+
+        /// <summary>Cuántas monturas nacidas en el suelo tienen a «dueño»
+        /// como el jugador más cercano de la lista (una copia nace a los
+        /// pies de su dueño, no donde mira el dios).</summary>
+        private static int MonturasPara244(Player dueno, params Player[] candidatos)
+        {
+            int montura = Montura244, n = 0;
             for (int i = 0; i < Main.maxItems; i++)
             {
                 Item it = Main.item[i];
                 if (it == null || !it.active || it.type != montura) continue;
+                Player masCerca = null;
+                float mejor = float.MaxValue;
                 foreach (Player p in candidatos)
                 {
                     float d = Vector2.Distance(it.position, p.position);
                     if (d < mejor) { mejor = d; masCerca = p; }
                 }
+                if (masCerca == dueno) n++;
             }
-            return masCerca;
+            return n;
         }
 
         // ── EL BANCO ────────────────────────────────────────────────────────────
@@ -357,7 +379,8 @@ namespace AethonArnes
                 C244("la muerte siguiente no duplica lo que ya se lleva", EnElSuelo244(cubo, ico, dode, mascota, montura) == 0,
                     "en el suelo " + EnElSuelo244(cubo, ico, dode, mascota, montura));
 
-                // CASO 2 — DOS JUGADORES: el dios mira a Beta, que está lejos
+                // CASO 2 — DOS JUGADORES: el dios mira a Beta, que está lejos.
+                //         Regla de la v6.245: cada jugador recibe SU copia.
                 beta.active = true; beta.dead = false;
                 gama.active = false;                       // Gama no está en la sala (su caso es el siguiente)
                 beta.position = new Vector2(Lejos244(alfa), alfa.position.Y);
@@ -368,23 +391,30 @@ namespace AethonArnes
                     EnElSuelo244(cubo) == 2 && EnElSuelo244(ico) == 2 && EnElSuelo244(dode) == 2,
                     "cubo " + EnElSuelo244(cubo) + " · icosaedro " + EnElSuelo244(ico) + " · dodecaedro " + EnElSuelo244(dode));
                 C244("dos jugadores: la mascota nace dos veces", EnElSuelo244(mascota) == 2, "en el suelo " + EnElSuelo244(mascota));
-                C244("dos jugadores: la montura nace UNA sola vez", EnElSuelo244(montura) == 1, "en el suelo " + EnElSuelo244(montura));
-                Player dueno = DuenoDeLaMontura244(alfa, beta);
-                C244("la montura nace a los pies del objetivo del dios (Beta)", dueno == beta, dueno == null ? "sin montura" : dueno.name);
-                RecogerElBotin244(alfa, beta);                    // la montura se queda con Alfa; Beta aún no la lleva
+                C244("dos jugadores: la montura nace dos veces (una copia por cabeza)", EnElSuelo244(montura) == 2, "en el suelo " + EnElSuelo244(montura));
+                C244("cada montura nace a los pies de su dueño (una para Alfa y otra para Beta)",
+                    MonturasPara244(alfa, alfa, beta) == 1 && MonturasPara244(beta, alfa, beta) == 1,
+                    "para Alfa " + MonturasPara244(alfa, alfa, beta) + " · para Beta " + MonturasPara244(beta, alfa, beta));
+                RecogerElBotin244(alfa, beta);
+                C244("tras recoger, los DOS jugadores llevan las cinco piezas cada uno",
+                    LlevaLasCinco244(alfa) && LlevaLasCinco244(beta),
+                    "Alfa " + LlevaLasCinco244(alfa) + " · Beta " + LlevaLasCinco244(beta));
                 NPC d2b = NacerDios244(1);
                 ((AethonSellado)d2b.ModNPC).OnKill();
-                C244("muerte siguiente con dos jugadores: solo nace lo que falta (la montura de Beta)",
-                    EnElSuelo244(cubo, ico, dode, mascota) == 0 && EnElSuelo244(montura) == 1,
-                    "geometrías y mascota " + EnElSuelo244(cubo, ico, dode, mascota) + " · montura " + EnElSuelo244(montura));
-                RecogerElBotin244(alfa, beta);
-                NPC d2c = NacerDios244(1);
-                ((AethonSellado)d2c.ModNPC).OnKill();
                 C244("cuando los dos lo llevan todo, la muerte no entrega nada",
                     EnElSuelo244(cubo, ico, dode, mascota, montura) == 0, "en el suelo " + EnElSuelo244(cubo, ico, dode, mascota, montura));
+                QuitarDeLaBolsa244(beta, montura);        // Beta perdió SOLO la montura
+                NPC d2c = NacerDios244(1);
+                ((AethonSellado)d2c.ModNPC).OnKill();
+                C244("a cada jugador solo lo que le falta: nace la montura de Beta, y solo la suya",
+                    EnElSuelo244(cubo, ico, dode, mascota) == 0 && EnElSuelo244(montura) == 1
+                    && MonturasPara244(beta, alfa, beta) == 1,
+                    "geometrías y mascota " + EnElSuelo244(cubo, ico, dode, mascota) + " · montura " + EnElSuelo244(montura)
+                    + " · para Beta " + MonturasPara244(beta, alfa, beta));
+                RecogerElBotin244(alfa, beta);
 
                 // CASO 3 — QUIEN CAYÓ EN LA PELEA TAMBIÉN RECIBE SU PARTE
-                //         (le espera donde cayó)
+                //         (le espera donde cayó, las cinco piezas)
                 gama.active = true;
                 gama.position = alfa.position;
                 LimpiarElSuelo244(); LimpiarLaBolsa244(gama);
@@ -393,21 +423,29 @@ namespace AethonArnes
                 C244("quien cayó en la pelea recibe las geometrías y la mascota",
                     EnElSuelo244(cubo) == 1 && EnElSuelo244(ico) == 1 && EnElSuelo244(dode) == 1 && EnElSuelo244(mascota) == 1,
                     "cubo " + EnElSuelo244(cubo) + " · mascota " + EnElSuelo244(mascota));
+                C244("quien cayó en la pelea también recibe SU montura", EnElSuelo244(montura) == 1, "en el suelo " + EnElSuelo244(montura));
                 RecogerElBotin244(gama);
+                C244("tras recoger, quien cayó lleva las cinco piezas", LlevaLasCinco244(gama), "Gama " + LlevaLasCinco244(gama));
 
-                // CASO 4 — LA MONTURA NO SE REPITE: el dios mira a quien ya la
-                //         lleva (Alfa) y luego a quien no (Gama, vivo ahora)
+                // CASO 4 — LA MONTURA ES UNA COPIA POR JUGADOR: va a quien NO
+                //         la lleva, aunque el dios mire a otro (Alfa ya la lleva;
+                //         Gama, lejos, perdió la suya)
                 beta.active = false;                        // Beta se va: quedan Alfa y Gama
-                LimpiarElSuelo244();
-                NPC d4 = NacerDios244(0);
-                ((AethonSellado)d4.ModNPC).OnKill();
-                C244("el objetivo que ya lleva la montura no recibe otra", EnElSuelo244(montura) == 0, "en el suelo " + EnElSuelo244(montura));
                 gama.dead = false;
+                gama.position = new Vector2(Lejos244(alfa), alfa.position.Y);
+                QuitarDeLaBolsa244(gama, montura);
                 LimpiarElSuelo244();
-                NPC d5 = NacerDios244(2);
-                ((AethonSellado)d5.ModNPC).OnKill();
-                C244("el dios mira a quien no la lleva: la montura nace para él", EnElSuelo244(montura) == 1, "en el suelo " + EnElSuelo244(montura));
+                NPC d4 = NacerDios244(0);                  // el dios mira a Alfa
+                ((AethonSellado)d4.ModNPC).OnKill();
+                C244("quien ya lleva la montura no recibe otra aunque el dios lo mire: la copia va a quien no la lleva",
+                    EnElSuelo244(montura) == 1 && MonturasPara244(gama, alfa, gama) == 1,
+                    "en el suelo " + EnElSuelo244(montura) + " · para Gama " + MonturasPara244(gama, alfa, gama));
+                C244("esa copia no repite las piezas que Gama ya lleva", EnElSuelo244(cubo, ico, dode, mascota) == 0,
+                    "geometrías y mascota " + EnElSuelo244(cubo, ico, dode, mascota));
                 RecogerElBotin244(alfa, gama);
+                NPC d5 = NacerDios244(2);                  // el dios mira a Gama
+                ((AethonSellado)d5.ModNPC).OnKill();
+                C244("cuando todos la llevan, la muerte no entrega montura", EnElSuelo244(montura) == 0, "en el suelo " + EnElSuelo244(montura));
 
                 // CASO 5 — LA DERROTA NO ES VICTORIA: la presa cayó y el dios se
                 //         disolvió sin morir por daño → sin botín

@@ -155,7 +155,7 @@ namespace AethonMod.Content.NPCs
         private const byte A_RAYO_GIGANTE = 12;
         private const byte A_REPOSO = 13;
         private const byte A_PALABRAS_CORTADAS = 14;
-        private const byte A_PAGINA_GIRATORIA = 15;    // v6.203
+        private const byte A_PAGINA_GIRATORIA = 15;    // v6.203 · GUARDADO SIN USO (A11, v6.245): el número está reservado pero ningún pool lo reparte y no hay «case» que lo ejecute — un hueco de ataque que nunca llegó a escribirse (la «página giratoria»). Se conserva para no renumerar los ataques siguientes: los números viajan por red y en los guardados.
         private const byte A_PORTAL_TRIO = 16;         // v6.203
         private const byte A_HIJAS_DE_LA_CORONA = 17;  // v6.203
         private const byte A_JUICIO_SOLAR = 18;        // v6.205: los soles del grimorio llueven
@@ -1695,7 +1695,19 @@ namespace AethonMod.Content.NPCs
         //    DETENIDO los ~9 s de la sentencia (carga encuadrada al golpe
         //    de la percusión + láser que se pasea): la ÚNICA forma de no
         //    morir es MOVERSE. El presagio (3 pulsos graves, 1,8 s) es el
-        //    aviso honesto. ──
+        //    aviso honesto.
+        //    GUARDADO SIN USO (A11, v6.245 — la letra del dueño: «consérvalo
+        //    en caso de que sea necesario y además documéntalo»): desde la
+        //    v6.234 ningún pool reparte A_SENTENCIA_RC2, así que este paso
+        //    NUNCA corre (la sentencia del umbral la firmó EL DEFINITIVO,
+        //    A_DEFINITIVO). El código está intacto y el «case» sigue en el
+        //    reparto del motor. PARA QUÉ SIRVE: es un ataque de fase alta ya
+        //    escrito — el dios se detiene, avisa con tres pulsos graves y
+        //    dispara por sí mismo el rayo concentrado del Grimorio del Eterno
+        //    (IraDelJefe.Disparar) durante unos 9 segundos mientras apunta a
+        //    la presa: el jugador ve el aviso, se aparta del rayo y golpea
+        //    al dios quieto. Para reactivarlo basta con devolver el número
+        //    20 a un pool de una fase. ──
         private void PasoSentenciaRC2(Player presa)
         {
             // EL DIOS DETENIDO (la carta): la carga lo ancla al suelo del aire

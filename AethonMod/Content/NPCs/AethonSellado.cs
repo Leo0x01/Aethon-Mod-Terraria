@@ -572,6 +572,21 @@ namespace AethonMod.Content.NPCs
         //     el primer tick en que Main.curMusic == NUESTRO slot ES el
         //     tick 0 de la pista. En servidor dedicado UpdateAudio no
         //     corre (return dedServ): el reloj nace con el dios ═══
+        //
+        //     GUARDADO SIN USO (A11, v6.245 — la letra del dueño: «consérvalo
+        //     en caso de que sea necesario y además documéntalo»): desde que
+        //     la pelea pasó al Motor Divino (v6.203) nadie lee estos cuatro
+        //     miembros. QUÉ HACEN: llevar la coreografía al compás de la
+        //     música del jefe — RelojMusical cuenta los ticks desde que la
+        //     pista «Music/AethonSellado» empezó a sonar (−1 mientras no
+        //     arranca), _musicaT0 apunta el tick de nacimiento del dios en
+        //     que sonó el tick 0 de la pista y _slotMusica cachea el número
+        //     de pista para no pedirlo cada frame. PARA QUÉ SIRVE: una fase
+        //     cinematográfica que quiera que un golpe caiga «en el redoble»
+        //     usa RelojCoreo en lugar del reloj del dios: si la música ya
+        //     suena, manda la música; si todavía no (el jugador entró con la
+        //     pantalla de menú, o es un servidor dedicado, que no oye nada),
+        //     manda el nacimiento del dios y la coreografía NUNCA se para.
         private int _musicaT0 = -1;          // el tick 0 de la pista (-1: sin reloj)
         private static int _slotMusica = -1; // el slot de Music/AethonSellado
 
@@ -742,6 +757,13 @@ namespace AethonMod.Content.NPCs
 
         // v6.199 — EL LIMPIADOR (antes en el FSM viejo): apaga los
         // proyectiles del Arsenal del dios (la familia entera).
+        // GUARDADO SIN USO (A11, v6.245): la muerte del dios y el fin de cada
+        // ataque ya recogen sus proyectiles por otro camino, así que hoy nadie
+        // lo llama. QUÉ HACE: recorre los proyectiles del mundo y apaga todos
+        // los de la clase ProyectilDivinoProyectil (el Arsenal: soles, runas y
+        // filos del dios) sin tocar los de nadie más. PARA QUÉ SIRVE: un cambio
+        // de fase — cuando el dios se repliega y el escenario tiene que quedar
+        // limpio de golpe — o una derrota con el escenario a medio llenar.
         private void LimpiarLosProyectilesDivinos()
         {
             try
@@ -1039,14 +1061,14 @@ namespace AethonMod.Content.NPCs
         /// Icosaedro y Dodecaedro Solar), la mascota de luz PEQUEÑO
         /// RECUERDO DE AETHON y la montura ANDAR ESTELAR.
         /// Corre UNA vez, en la muerte por daño (OnKill no se llama si el
-        /// dios se disolvió porque su presa cayó). Reglas:
-        ///   · las geometrías y la mascota: a cada jugador activo, SOLO LO
-        ///     QUE FALTE (la regla de la casa de las bolsas — quien ya
-        ///     lleva su Cubo no recibe otro);
-        ///   · la montura: como desde v6.241, UNA sola en total, al
-        ///     jugador que era EL OBJETIVO del dios en el instante del
-        ///     estallido (no al dueño del golpe final) y solo si no la
-        ///     lleva ya.
+        /// dios se disolvió porque su presa cayó). Regla (v6.245, la letra
+        /// del dueño: «todo el loot del jefe Aethon Sellado va a cada
+        /// jugador, cada jugador recibe una copia independiente del loot»):
+        /// cada jugador activo recibe SU copia de cada pieza, y solo lo que
+        /// le falte (la regla de la casa de las bolsas — quien ya lleva su
+        /// Cubo no recibe otro). La montura dejó de ser «una sola para el
+        /// objetivo del dios» (regla de la v6.241 a la v6.244): ahora es
+        /// una copia por jugador, como las demás.
         /// </summary>
         public override void OnKill()
         {
@@ -1067,13 +1089,10 @@ namespace AethonMod.Content.NPCs
                     EntregarSiFalta(p, icosaedro);
                     EntregarSiFalta(p, dodecaedro);
                     EntregarSiFalta(p, mascota);
+                    if (EntregarSiFalta(p, montura))
+                        global::AethonMod.Content.Systems.EcoRed.AnunciarAlPortador(p,
+                            "Mods.AethonMod.Items.AndarEstelar.Entregado", new Color(170, 110, 230));
                 }
-                // el objetivo del dios ES el héroe (NPC.target de esta
-                // versión — no hay lastHit en NPC)
-                Player heroe = Main.player[System.Math.Clamp(NPC.target, 0, Main.maxPlayers - 1)];
-                if (heroe != null && heroe.active && EntregarSiFalta(heroe, montura))
-                    global::AethonMod.Content.Systems.EcoRed.AnunciarAlPortador(heroe,
-                        "Mods.AethonMod.Items.AndarEstelar.Entregado", new Color(170, 110, 230));
             }
             catch (Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado.OnKill", exRegistro); }
         }
@@ -1665,6 +1684,16 @@ namespace AethonMod.Content.NPCs
     //  vértices de la casa (R1: CERO sprites de rayo) — una estocada
     //  radial de la rueda de la FASE 1, cola de filamento oro y núcleo
     //  blanco, chispa de GoldFlame a la cabeza.
+    //
+    //  GUARDADA SIN USO (A11, v6.245): el Motor Divino (v6.203) ya no crea
+    //  este proyectil — la rueda de la fase 1 dispara con otras clases — pero
+    //  la clase está completa y registrada. QUÉ HACE: un rayo hostil que vuela
+    //  recto en la dirección con la que nace (no persigue, no choca con el
+    //  terreno), vive 170 ticks (casi 3 segundos) y muere en los bordes del
+    //  mundo; su dibujo es un filamento de oro con núcleo blanco y una chispa
+    //  dorada en la cabeza. PARA QUÉ SIRVE: es la munición lista para «el
+    //  anillo gira y lanza rayos» — una fase nueva solo tiene que crearlo
+    //  desde un punto del anillo con la velocidad radial.
     // ======================================================================
     public class RayoSolarSelladoProyectil : ModProjectile
     {
@@ -1761,6 +1790,19 @@ namespace AethonMod.Content.NPCs
     //  él alrededor del dios), las TRES FUNDAS del Ira en ORO solar y
     //  el rastro lento de sentencia hacia la presa. En la fase 3 el
     //  dios CAZA mientras sus tres haces arden.
+    //
+    //  GUARDADA SIN USO (A11, v6.245): como el rayo, el Motor Divino ya no la
+    //  crea, pero está completa. QUÉ HACE: un haz hostil anclado a un punto
+    //  vivo de un anillo (ai[0] lleva al dios y ai[1] el número de anillo):
+    //  el punto gira alrededor del dios a su propio compás, el haz apunta a
+    //  la presa y la sigue DESPACIO (0,013 radianes por tick — se esquiva
+    //  caminando, no corriendo), dura 200 ticks (algo más de 3 segundos), se
+    //  enciende en 25 ticks y se apaga en los últimos 20; hace daño de línea
+    //  (el 30 % del daño del proyectil) a quien esté a menos de 26 píxeles de
+    //  su trayectoria, entre 30 y 780 píxeles del ancla. PARA QUÉ SIRVE: es el
+    //  ataque de «dos anillos lanzan energía concentrada; con tres, la lanzan
+    //  y además persigue» — la fase que quiera haces que bailen alrededor del
+    //  dios solo tiene que crear uno por anillo con ai[1] = 0, 1 y 2.
     // ======================================================================
     public class HazSolarSelladoProyectil : ModProjectile
     {
