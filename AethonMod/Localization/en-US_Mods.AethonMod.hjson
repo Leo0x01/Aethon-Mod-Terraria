@@ -2568,8 +2568,11 @@ NPCs: {
 		Bestiario: The grimoire itself, sealed inside its own interior: the book that was a god watches through its three sleeping eyes. Eleven eyes orbit its form — the eleven endings Aethon could not wholly devour — and each destroyed eye is reborn stronger: funerals don't close in a world where grief has already been eaten.
 	}
 
-	RecuerdoDelDios.DisplayName: Memory of the God
-	RecuerdoDelDios.Bestiary: "A splinter of Aethon Remembered, bent to the will of Aethon the Sealed. It circles its master and rains golden bolts on whoever defies him."
+	RecuerdoDelDios: {
+		DisplayName: Memory of the God
+		Bestiary: A splinter of Aethon Remembered, bent to the will of Aethon the Sealed. It circles its master and rains golden bolts on whoever defies him.
+	}
+
 	AethonSelladoOjo.DisplayName: Sealed Eye
 
 	SirvienteDeOjoSellado: {
@@ -4668,6 +4671,7 @@ Projectiles: {
 	FaroDePlasmaProyectil.DisplayName: Plasma Beacon
 	RunaOrbitanteDelSelloProyectil.DisplayName: Orbiting Seal Rune
 	HazDeLaSentenciaFinalProyectil.DisplayName: Final Sentence Beam
+	PernoDeRecuerdoProyectil.DisplayName: Memory Bolt
 }
 
 CuboSolar: {

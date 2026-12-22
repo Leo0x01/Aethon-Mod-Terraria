@@ -2552,8 +2552,11 @@ NPCs: {
 		Bestiario: El grimorio mismo, sellado en su propio interior: el libro que fue dios mira a través de sus tres ojos dormidos. Once ojos orbitan su forma — los once finales que Aethon no alcanzó a devorar del todo — y cada ojo destruido renace más fuerte: los funerales no cierran en un mundo donde el duelo ya fue comido.
 	}
 
-	RecuerdoDelDios.DisplayName: Recuerdo del dios
-	RecuerdoDelDios.Bestiary: "Una astilla de Aethon Recuerdo, doblada a la voluntad de Aethon Sellado. Gira alrededor de su amo y llueve pernos dorados sobre quien lo desafía."
+	RecuerdoDelDios: {
+		DisplayName: Recuerdo del dios
+		Bestiary: Una astilla de Aethon Recuerdo, doblada a la voluntad de Aethon Sellado. Gira alrededor de su amo y llueve pernos dorados sobre quien lo desafía.
+	}
+
 	AethonSelladoOjo.DisplayName: Ojo Sellado
 
 	SirvienteDeOjoSellado: {
@@ -4652,6 +4655,7 @@ Projectiles: {
 	FaroDePlasmaProyectil.DisplayName: Faro de Plasma
 	RunaOrbitanteDelSelloProyectil.DisplayName: Runa Orbitante del Sello
 	HazDeLaSentenciaFinalProyectil.DisplayName: Haz de la Sentencia Final
+	PernoDeRecuerdoProyectil.DisplayName: Perno del recuerdo
 }
 
 CuboSolar: {
