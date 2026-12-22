@@ -249,6 +249,8 @@ namespace AethonArnes
                     if (!Esperar247(() => V247(9) >= 1 && D247(9) >= 1, 150, "los marcianos")) break;
                     C247("los marcianos", V247(9) == 1 && D247(9) == 1, Cuadro247());
                     Main.invasionType = 0;
+                    NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(), (int)Main.player[_v247Presa].Center.X, (int)Main.player[_v247Presa].Center.Y - 320, NPCID.LunarTowerSolar);
+                    NPC.NewNPC(new Terraria.DataStructures.EntitySource_WorldEvent(), (int)Main.player[_v247Presa].Center.X, (int)Main.player[_v247Presa].Center.Y - 320, NPCID.LunarTowerSolar);
                     NPC.TowerActiveSolar = true;
                     NPC.LunarApocalypseIsUp = true;
                     Etapa247(17);
@@ -258,6 +260,8 @@ namespace AethonArnes
                 {
                     if (!Esperar247(() => V247(10) >= 1 && D247(10) >= 1, 150, "los pilares del Apocalipsis Lunar")) break;
                     C247("los cuatro pilares del Apocalipsis Lunar", V247(10) == 1 && D247(10) == 1, Cuadro247());
+                    for (int i = 0; i < Main.maxNPCs; i++) if (Main.npc[i].active && Main.npc[i].type == NPCID.LunarTowerSolar) Main.npc[i].active = false;
+                    for (int i = 0; i < Main.maxNPCs; i++) if (Main.npc[i].active && Main.npc[i].type == NPCID.LunarTowerSolar) Main.npc[i].active = false;
                     NPC.TowerActiveSolar = false;
                     NPC.LunarApocalypseIsUp = false;
                     Etapa247(18);
@@ -268,6 +272,7 @@ namespace AethonArnes
                     C247("doce eventos, doce frases: ni una más", TotalV247() == 12 && TotalD247() == 12
                         && VocesDeEventoSistema.VecesSinTexto == 0 && VocesDeEventoSistema.VecesSinLibro == 0, Cuadro247());
                     Main.player[_v247Presa].inventory[0].TurnToAir();
+                    Main.pumpkinMoon = false;
                     Main.bloodMoon = true;
                     Etapa247(19);
                     break;
