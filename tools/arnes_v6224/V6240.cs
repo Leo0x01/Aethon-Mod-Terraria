@@ -379,10 +379,43 @@ namespace AethonArnes
             }
             if (clase == 8)
             {
-                float diferencia = Math.Abs(elLibro.Center.Y - p.Center.Y) / 16f;
-                C240(nombre + ": el libro nace a la altura del jugador bajo tierra", diferencia <= 24f,
-                    "a " + diferencia.ToString("0.0") + " tiles de altura · jugador en la fila " + (int)(p.Center.Y / 16f)
-                    + " · libro en la fila " + by);
+                // EL CONTRATO DE LA v6.241, tal como lo implementa el mod: si el
+                // destinatario queda a más de 20 tiles bajo el PRIMER suelo de la
+                // columna del punto (desde el cielo), el punto baja al primer suelo
+                // con aire a su altura en esa columna (12 arriba, 24 abajo); si no
+                // hay tal cueva —o el destinatario no queda tan hondo—, se queda en
+                // la superficie de esa columna. El banco mide contra ESE contrato en
+                // el terreno real: con un mundo recién hecho, la columna del punto
+                // puede ser un saliente y la superficie del saliente es lo prometido
+                // (una distancia fija al jugador daba rojo con suelos ajenos).
+                int txD = bx;   // el libro flota sobre el punto que eligió el mod
+                int filaJ = (int)(p.Center.Y / 16f);
+                int filaSueloD = -1;
+                for (int y = 20; y < Main.maxTilesY - 200; y++)
+                {
+                    Tile t2 = Framing.GetTileSafely(txD, y);
+                    if (t2.HasTile && Main.tileSolid[t2.TileType] && t2.TileType != TileID.Trees) { filaSueloD = y; break; }
+                }
+                int filaEsperada = filaSueloD;
+                if (filaSueloD >= 0 && filaJ > filaSueloD + 20)
+                {
+                    int aire = 0;
+                    for (int y = Math.Max(25, filaJ - 12); y <= filaJ + 24; y++)
+                    {
+                        Tile t2 = Framing.GetTileSafely(txD, y);
+                        if (t2.HasTile && Main.tileSolid[t2.TileType] && t2.TileType != TileID.Trees)
+                        {
+                            if (aire >= 5) { filaEsperada = y; break; }
+                            aire = 0;
+                        }
+                        else aire++;
+                    }
+                }
+                float alza = Math.Abs(elLibro.Center.Y / 16f - filaEsperada);
+                C240(nombre + ": el libro nace en el sitio del contrato bajo tierra (la cueva a su altura o la superficie de esa columna)",
+                    filaEsperada >= 0 && alza <= 12f,   // el altar y el flotado del libro: ~8-9 tiles sobre el suelo
+                    "fila esperada " + filaEsperada + " · libro en la fila " + by + " · jugador en la fila " + filaJ
+                    + " · primer suelo de la columna " + filaSueloD + " · a " + alza.ToString("0.0") + " tiles de la fila esperada");
             }
             if (altares == 0 && clase == 0)
                 Registrar("v6.240 · caso " + nombre + ": el vecindario del punto (columnas -4..+4, filas suelo-6..suelo+2;"
