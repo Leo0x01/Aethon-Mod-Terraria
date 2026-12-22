@@ -2686,6 +2686,37 @@ Eco: {
 		Aethon3: Aethon se cierra como un aula al terminar la clase. El grimorio copia la última lección DE MEMORIA — la firma del alumno superó a la del maestro.
 	}
 
+	Evento: {
+		LunaDeSangre1: The moon tastes of iron tonight. So does something in you.
+		LunaDeSangre2: It is not the moon that watches: it is the ones who watch it. You, above all.
+		LunaDeSangre3: Red again. Drink up; I have already eaten.
+		Eclipse1: The sun has shut its eye. I never shut mine.
+		Eclipse2: A covered eye is not a dead eye. I speak from experience.
+		Eclipse3: Stay in the shade: what comes out today must not mistake you for me.
+		LunaDeCalabaza1: It smells of hollows and rotten laughter. Do not laugh.
+		LunaDeCalabaza2: Tonight's pumpkins have teeth. Like me.
+		LunaDeCalabaza3: They crawl out of the hollow earth. Come home with your hands full.
+		LunaGelida1: Tonight's cold does not belong to this world. Do not breathe it in.
+		LunaGelida2: The dead that come with the ice feel no hunger. How I envy them.
+		LunaGelida3: Frost on my pages. Someone wants me quiet.
+		LluviaDeSlime1: It is raining jelly. The sky is sick.
+		LluviaDeSlime2: A boneless king is born from that rain. I still have room.
+		LluviaDeSlime3: Do not stand still: what falls here piles up.
+		Lluvia1: Rain. Water does not erase ink: it spreads it.
+		Lluvia2: The sky is crying again. I cannot cry. I can wait.
+		Gobelinos1: The little green ones are coming. They smell of fear and cheap iron.
+		Gobelinos2: A whole army and not one of them can read. Sad.
+		LegionDeEscarcha1: Frost legions: they march, but they are already cold.
+		LegionDeEscarcha2: Winter has learned to form ranks.
+		Piratas1: Ships. Cannons. Gold. The gold interests me.
+		Piratas2: The pirates are looking for a map. I am a map. Such a temptation.
+		Marcianos1: Lights in the sky that are not stars. Company, at last.
+		Marcianos2: They come from above. So did I, though I no longer remember.
+		Pilares1: Four towers. Four tides. The moon is getting ready, and so are you.
+		Pilares2: Something enormous peeks out from behind the moon. I know it: it tastes ancient.
+		Pilares3: The towers sing in a language I almost remember.
+	}
+
 	VozCincoEstrellas: Lo más raro que ha comido jamás. El grimorio guarda la receta — por si vuelve a tener suerte.
 
 	Hambre: {

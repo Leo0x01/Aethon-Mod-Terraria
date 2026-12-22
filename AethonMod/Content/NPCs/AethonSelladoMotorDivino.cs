@@ -179,6 +179,8 @@ namespace AethonMod.Content.NPCs
         private int _mPaso;
         private int _mFaseVida = 1;        // 1 · 2 · 3
         private int _mRugido;
+        private int _mGritoFase;                      // v6.247 — la última fase cuyo grito ya sonó (0: ninguna)
+        private bool _mRedVisto;                      // v6.247 — este cliente ya recibió al dios por red (el grito suena solo en los cambios)
         private int _mTentaculos;
         private int _mGolpeActual;         // el contador de las 5 embestidas
         private Vector2 _mPuntoFuturo;
@@ -552,6 +554,18 @@ namespace AethonMod.Content.NPCs
         }
 
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// v6.247 — EL GRITO DEL CAMBIO DE FASE. Cada fase tiene UN grito (el de la
+        /// fase 1 suena con la mirada del nacimiento, en Nacer); pedir el de una fase ya
+        /// gritada no hace nada. Las ondas que ocupan todo el mapa viven en GritoDeFase.
+        /// </summary>
+        private void DetonarElGrito(int fase)
+        {
+            if (fase <= _mGritoFase) return;
+            _mGritoFase = fase;
+            global::AethonMod.Content.VFX.GritoDeFase.Detonar(NPC.Center, fase);
+        }
+
         //  LOS CINES DE FASE (la carta) — cámara, bruma, tentáculos, rugido
         // ════════════════════════════════════════════════════════════
         private void EntrarCineFase(Player presa, int fase)
@@ -560,6 +574,7 @@ namespace AethonMod.Content.NPCs
             NPC.velocity = Vector2.Zero;
             NPC.netUpdate = true;
             AnunciarFaseDivina(fase);
+            DetonarElGrito(fase);   // v6.247 — EL GRITO DEL CAMBIO DE FASE (las ondas que ocupan todo el mapa)
             if (!Main.dedServ)
             {
                 global::AethonMod.Content.Coreografia.CamaraCine.Enfocar(NPC.Center, fase == 2 ? 2.2f : 3.4f);
@@ -2197,6 +2212,7 @@ namespace AethonMod.Content.NPCs
         {
             _mAtaque = reader.ReadByte();
             _mPaso = reader.ReadInt32();
+            int faseAntes = _mFaseVida;   // v6.247 — para oír el grito del cambio de fase que llega por red
             _mFaseVida = reader.ReadInt32();
             _mTentaculos = reader.ReadInt32();
             _mRugido = reader.ReadInt32();
@@ -2225,6 +2241,11 @@ namespace AethonMod.Content.NPCs
                 _mDefReloj = defReloj;
             }
             AdoptarElDefinitivoDeLaRed();   // el hierro y el daño de contacto siguen a la fase aquí también
+            // v6.247 — EL GRITO EN RED: el cliente no recibe «el grito», lo deduce del
+            // cambio de fase. Solo si ya conocía a este dios: quien llega tarde a la pelea
+            // no oye un grito del pasado.
+            if (_mRedVisto && _mFaseVida > faseAntes) DetonarElGrito(_mFaseVida);
+            _mRedVisto = true;
         }
     }
 }

@@ -524,6 +524,11 @@ namespace AethonMod.Content.NPCs
                     Pantalla.Vineta(0.55f, 1.2f);
                 }
             }
+            // v6.247 — EL PRIMER GRITO: con la mirada abierta, y hasta que acaba el cine,
+            // el dios grita por primera vez y la onda ocupa todo el mapa. La ventana
+            // [T_MIRADA, DURACION) deja que un cliente que sincronice el reloj a saltos
+            // no se lo pierda; uno que llegue cuando el cine ya acabó no lo oye.
+            if (T >= CineDeBruma.T_MIRADA && T < CineDeBruma.DURACION) DetonarElGrito(1);
             if (T == CineDeBruma.T_MIRADA + 12f && Main.netMode != NetmodeID.MultiplayerClient)
             {
                 // LA PRIMERA SOMBRA sale con la mirada

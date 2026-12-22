@@ -2670,6 +2670,37 @@ Eco: {
 		Aethon3: Aethon se cierra como un aula al terminar la clase. El grimorio copia la última lección DE MEMORIA — la firma del alumno superó a la del maestro.
 	}
 
+	Evento: {
+		LunaDeSangre1: La luna sabe a hierro esta noche. Algo en ti también.
+		LunaDeSangre2: No es la luna la que mira: son los que la miran. Tú, sobre todo.
+		LunaDeSangre3: Roja otra vez. Bebe, que yo ya comí.
+		Eclipse1: El sol se ha cerrado. Yo nunca cierro.
+		Eclipse2: Un ojo tapado no es un ojo muerto. Lo digo por experiencia.
+		Eclipse3: Quédate a la sombra: lo que sale hoy no debe confundirte conmigo.
+		LunaDeCalabaza1: Huele a huecos y a risa podrida. No te rías.
+		LunaDeCalabaza2: Las calabazas de esta noche tienen dientes. Como yo.
+		LunaDeCalabaza3: Vienen de la tierra hueca. Vuelve a casa con las manos llenas.
+		LunaGelida1: El frío de esta noche no es de este mundo. No lo inspires.
+		LunaGelida2: Los muertos que llegan con el hielo no sienten hambre. Qué envidia.
+		LunaGelida3: Escarcha en mis páginas. Alguien quiere que me calle.
+		LluviaDeSlime1: Llueve gelatina. El cielo está enfermo.
+		LluviaDeSlime2: De esa lluvia nace un rey sin huesos. Yo aún tengo hueco.
+		LluviaDeSlime3: No te quedes quieto: aquí lo que cae se acumula.
+		Lluvia1: Llueve. El agua no borra la tinta: la corre.
+		Lluvia2: Otra vez el cielo llorando. Yo no sé llorar. Sé esperar.
+		Gobelinos1: Vienen los pequeños verdes. Huelen a miedo y a hierro barato.
+		Gobelinos2: Un ejército entero y ninguno sabe leer. Qué triste.
+		LegionDeEscarcha1: Legiones de escarcha: caminan, pero ya están frías.
+		LegionDeEscarcha2: El invierno ha aprendido a formar filas.
+		Piratas1: Barcos. Cañones. Oro. Lo del oro me interesa.
+		Piratas2: Los piratas buscan un mapa. Yo soy un mapa. Qué tentación.
+		Marcianos1: Luces en el cielo que no son estrellas. Al fin, compañía.
+		Marcianos2: Vienen de arriba. Yo también, aunque ya no me acuerde.
+		Pilares1: Cuatro torres. Cuatro mareas. La luna se prepara, y tú también.
+		Pilares2: Algo enorme se asoma detrás de la luna. Lo conozco: sabe a antiguo.
+		Pilares3: Las torres cantan en un idioma que casi recuerdo.
+	}
+
 	VozCincoEstrellas: Lo más raro que ha comido jamás. El grimorio guarda la receta — por si vuelve a tener suerte.
 
 	Hambre: {
