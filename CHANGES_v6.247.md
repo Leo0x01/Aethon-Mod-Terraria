@@ -23,4 +23,4 @@ Archivo entregado: 40.307.421 bytes, md5 `9ca039d38e99f950eca686d3ed036660`. Com
 
 ## Comprobaciones
 
-598 comprobaciones en 14 bancos, todas en verde. Texturas: 0 fallos. Localización: sin leer claves en inglés y sin leer en español, 0 fallos.
+598 comprobaciones en 14 bancos, todas en verde. Texturas: 0 fallos. Localización: 420 claves en inglés y 420 en español, 0 fallos.

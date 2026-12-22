@@ -2,7 +2,7 @@
 
 - Compilado con tModLoader 2026.09.3.1; código en la rama `wip/v6.240`, publicado en `main` con la etiqueta `v6.247`.
 - Archivo `AethonMod.tmod`: 40.307.421 bytes, md5 `9ca039d38e99f950eca686d3ed036660`.
-- Auditorías automáticas: texturas sin fallos y localización completa en inglés y español (sin leer claves literales en cada idioma).
+- Auditorías automáticas: texturas sin fallos y localización completa en inglés y español (420 claves literales en cada idioma).
 - Bancos de pruebas: 598 comprobaciones en 14 bancos, todas en verde.
 
 ## Qué cambia en la versión 6.247
