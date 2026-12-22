@@ -1384,9 +1384,13 @@ namespace AethonMod.Content.NPCs
             const int mordidas = TRAMPA_DURACION / TRAMPA_MORDIDA;   // 10 bocados
             int mordida = (int)System.Math.Max(1,
                 presa.statLifeMax2 * 0.02f / mordidas) * vivos;
+            // v6.243 — EL PLAZO DEL JEFE (hallazgo A9): el -1 usaba el
+            // plazo general de inmunidad (40 ticks) y el bocado de la
+            // trampa se peleaba con cualquier golpe del jefe; el plazo
+            // de los jefes es el suyo y la trampa muerde a su reloj.
             presa.Hurt(Terraria.DataStructures.PlayerDeathReason.ByNPC(NPC.whoAmI),
                 mordida, presa.Center.X < NPC.Center.X ? -1 : 1,
-                false, false, -1, false);   // el patrón de la casa: ni esquiva, ni empujón
+                false, false, Terraria.ID.ImmunityCooldownID.Bosses, false);   // el patrón de la casa: ni esquiva, ni empujón
             if (!Main.dedServ)
                 Terraria.Audio.SoundEngine.PlaySound(
                     new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Sellado_Drena")

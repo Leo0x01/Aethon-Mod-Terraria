@@ -66,6 +66,14 @@ namespace AethonMod.Content.Projectiles.Jefes
         public static int Nacidas, Llegadas, Disueltas;
         public static float PeorErrorDeLlegada;
 
+        /// <summary>v6.243 — EL CINE SE REINICIA (hallazgo A12): los
+        /// contadores del diagnóstico no cruzaban de un mundo a
+        /// otro.</summary>
+        public static void ReiniciarDiagnostico()
+        {
+            Nacidas = 0; Llegadas = 0; Disueltas = 0; PeorErrorDeLlegada = 0f;
+        }
+
         public int DueñoJefe = -1;
         /// <summary>El punto (respecto al centro del dios) donde vive pegada durante el llenado.</summary>
         public Vector2 Desface = Vector2.Zero;

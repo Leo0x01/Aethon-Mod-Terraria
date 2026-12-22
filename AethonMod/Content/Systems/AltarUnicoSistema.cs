@@ -79,6 +79,16 @@ namespace AethonMod.Content.Systems
             _promocionPendiente = true;
         }
 
+        /// <summary>v6.243 — LA COORDENADA QUE LLEGÓ POR RED: un cliente
+        /// recibe las coordenadas del altar activo de la autoridad (su
+        /// mundo local no las conocía: viven en el guardado del
+        /// servidor).</summary>
+        public static void RecibirAltarActivo(int x, int y)
+        {
+            ActivoX = x;
+            ActivoY = y;
+        }
+
         /// <summary>REGISTRA un altar recién colocado como EL ACTIVO (la
         /// colocación ya validó que no hubiera otro).</summary>
         /// <summary>v6.141 — EL FARO DEL ALTAR: repinta las 6 celdas del
@@ -163,6 +173,12 @@ namespace AethonMod.Content.Systems
         {
             ActivoX = i;
             ActivoY = j;
+            // v6.243 — LA COORDENADA CAMINA (hallazgo D4): la autoridad
+            // le cuenta a todas las pantallas cuál es el altar activo —
+            // cada máquina tenía coordenadas propias y el mapa del
+            // cliente marcaba «(ACTIVO)» la copia equivocada.
+            if (Main.netMode == NetmodeID.Server)
+                EcoRed.EnviarAltarActivo();
             // v6.140 — EL MAPA APRENDE EL ALTAR YA (la letra: «el altar
             // activo no aparece en el mapa»): la cadena del minimapa
             // (verificada en el decompile — WorldGen.UpdateMapTile →

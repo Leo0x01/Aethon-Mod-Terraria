@@ -1582,6 +1582,10 @@ namespace AethonMod.Content.Players
             // sincroniza el inventario, pero no los datos de GlobalItem ni
             // del ModPlayer. En SP no hay nada que pedir.
             EcoRed.PedirMisLibros();
+            // v6.243 — y también EL ALTAR ACTIVO (hallazgo D4): sus
+            // coordenadas viven en el guardado del servidor y el
+            // cliente recién llegado aún no las conoce.
+            EcoRed.PedirAltarActivo();
 
             // v6.50.50 — EL MODO PRUEBA (la petición literal: «esos item
             // nuevos no pongas recetas, daselos directamente al jugador,

@@ -138,6 +138,17 @@ namespace AethonMod.Content.Systems
         // Eterno se moriría de hambre otra vez (la marca del plato vive
         // en la AUTORIDAD: la huella + el lugar del tiro).
         public const byte MsgTiro = 17;
+        /// <summary>v6.243 — EL ALTAR ACTIVO → TODOS los clientes: las
+        /// coordenadas del altar registrado (cada máquina tenía las
+        /// suyas y el mapa del cliente marcaba «(ACTIVO)» la copia
+        /// equivocada — hallazgo D4). El cliente que entra lo PIDE
+        /// con el mismo código (carga vacía: dos -1).</summary>
+        public const byte MsgAltarActivo = 19;   // 18 ya es el Tomo de Entrada
+        /// <summary>v6.243 — LA PRESENTACIÓN DEL LIBRO (cliente →
+        /// server): el cliente abrió el diálogo del dormido por
+        /// primera vez; la marca ai[3] vive en la autoridad
+        /// (hallazgo D11).</summary>
+        public const byte MsgMarcarPresentacion = 20;
         // (v6.50.130 — LA BRUMA COLOCADA no necesita paquete: la AUTORIDAD
         // la descubre sola con el escaneo periódico de LaCaidaSistema.
         // DescubrirBrumasColocadas — sin hook de colocación en ESTE tML,
@@ -580,6 +591,48 @@ namespace AethonMod.Content.Systems
                     Main.dayTime = dia;
                     Main.time = tiempo;
                     Content.Items.RelojDeArenaDelEscriba.GiroLocal(dia, quien);
+                    return;
+                }
+
+                // v6.243 — EL ALTAR ACTIVO CAMINA (hallazgo D4): el
+                // broadcast del server con las coordenadas del altar
+                // registrado — llega a TODOS los clientes (el host no lo
+                // necesita por red: su mismo proceso es la autoridad que
+                // lo envió). Llega también como PEDIDO vacío del cliente
+                // que acaba de entrar: la autoridad le contesta a ÉL.
+                if (tipo == MsgAltarActivo)
+                {
+                    short x = reader.ReadInt16();
+                    short y = reader.ReadInt16();
+                    if (Main.netMode == NetmodeID.Server)
+                    {
+                        EnviarAltarActivo(quienEnvia);
+                        return;
+                    }
+                    if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                    AltarUnicoSistema.RecibirAltarActivo(x, y);
+                    return;
+                }
+
+                // v6.243 — LA PRESENTACIÓN DEL LIBRO (hallazgo D11, solo
+                // server): el cliente abrió el diálogo del dormido por
+                // primera vez. La marca ai[3] la fija la autoridad y su
+                // SyncNPC la reparte — sin esto, la réplica local se
+                // borraba en la siguiente sincronización y el libro se
+                // presentaba dos veces.
+                if (Main.netMode == NetmodeID.Server && tipo == MsgMarcarPresentacion)
+                {
+                    short libro = reader.ReadInt16();
+                    if (libro >= 0 && libro < Main.maxNPCs)
+                    {
+                        NPC n = Main.npc[libro];
+                        if (n != null && n.active &&
+                            n.type == ModContent.NPCType<Content.NPCs.GrimorioDormido>())
+                        {
+                            n.ai[3] = 1f;
+                            n.netUpdate = true;
+                        }
+                    }
                     return;
                 }
 
@@ -1033,6 +1086,67 @@ namespace AethonMod.Content.Systems
                 if (Main.netMode != NetmodeID.MultiplayerClient) return;
                 ModPacket p = AethonMod.Instance.GetPacket();
                 p.Write(MsgTomarCaida);
+                p.Send();
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.243 — EL ALTAR ACTIVO VIAJA (server → clientes): la
+        /// autoridad le cuenta a TODAS las pantallas qué altar está
+        /// registrado. Se llama al Registrar/promover el altar; con
+        /// aQuien se contesta SOLO al cliente que lo acaba de pedir.
+        /// </summary>
+        public static void EnviarAltarActivo(int aQuien = -1)
+        {
+            try
+            {
+                if (Main.netMode != NetmodeID.Server) return;
+                if (AltarUnicoSistema.ActivoX < -32000) return;
+                ModPacket p = AethonMod.Instance.GetPacket();
+                p.Write(MsgAltarActivo);
+                p.Write((short)AltarUnicoSistema.ActivoX);
+                p.Write((short)AltarUnicoSistema.ActivoY);
+                p.Send(aQuien);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.243 — EL CLIENTE PIDE SU ALTAR: al entrar al mundo, el
+        /// cliente aún no conoce las coordenadas del altar activo
+        /// (viven en el guardado del servidor). Llamado desde
+        /// JugadorDeFragmentos.OnEnterWorld (solo cliente MP).
+        /// </summary>
+        public static void PedirAltarActivo()
+        {
+            try
+            {
+                if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                ModPacket p = AethonMod.Instance.GetPacket();
+                p.Write(MsgAltarActivo);
+                p.Write((short)-1);   // la carga del pedido: el server la lee y la descarta
+                p.Write((short)-1);
+                p.Send();
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.243 — LA PRESENTACIÓN CAMINA (cliente → server): el
+        /// jugador abrió el diálogo del Grimorio Dormido por primera
+        /// vez — la marca ai[3] la fija la autoridad y su SyncNPC la
+        /// reparte (hallazgo D11). Llamado desde GrimorioDormido
+        /// (cliente MP).
+        /// </summary>
+        public static void PedirMarcarPresentacion(int npcIdx)
+        {
+            try
+            {
+                if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                ModPacket p = AethonMod.Instance.GetPacket();
+                p.Write(MsgMarcarPresentacion);
+                p.Write((short)npcIdx);
                 p.Send();
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }

@@ -152,6 +152,11 @@ namespace AethonMod.Content.NPCs
                 }
             }
             NPC.life = 0;
+            // v6.243 — LA MUERTE PASA POR LA MUERTE (hallazgo A14):
+            // sin checkDead() el ojo se apagaba sin pasar por el ciclo
+            // de muerte del motor. Es luz del dios, no carne: sin
+            // botín ni gore — solo el ciclo.
+            NPC.checkDead();
             NPC.active = false;
             NPC.netUpdate = true;
         }

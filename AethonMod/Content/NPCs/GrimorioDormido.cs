@@ -460,6 +460,12 @@ namespace AethonMod.Content.NPCs
             {
                 NPC.ai[3] = 1f;
                 if (Main.netMode != NetmodeID.MultiplayerClient) NPC.netUpdate = true;
+                // v6.243 — EL CLIENTE AVISA A LA AUTORIDAD (hallazgo D11):
+                // la marca ai[3] la fija el servidor y su SyncNPC la
+                // reparte — sin este aviso, la réplica local se borraba
+                // en la siguiente sincronización y el libro se presentaba
+                // dos veces.
+                else global::AethonMod.Content.Systems.EcoRed.PedirMarcarPresentacion(NPC.whoAmI);
                 return Language.GetTextValue("Mods.AethonMod.Caida.Presentacion");
             }
             return Language.GetTextValue(

@@ -414,6 +414,19 @@ namespace AethonMod.Content.Projectiles.Jefes
         /// <summary>Diagnóstico: récord de miembros pintados en un solo pase.</summary>
         public static int MaximoPintadosEnUnPase { get; private set; }
 
+        /// <summary>v6.243 — EL PINTEL SE REINICIA (hallazgo A12): los
+        /// contadores del diagnóstico y el líder del pintado no
+        /// cruzaban de un mundo a otro.</summary>
+        public static void ReiniciarDiagnostico()
+        {
+            LotesDelUltimoPase = 0; PintadosDelUltimoPase = 0;
+            PasesDeLaFamilia = 0; PasesRotos = 0; MaximoPintadosEnUnPase = 0;
+            _lider = -1; _liderTick = uint.MaxValue;
+            _liderCamara = new Vector2(float.NaN, float.NaN);
+            _liderTamano = new Vector2(float.NaN, float.NaN);
+            _pintandoLaFamilia = false;
+        }
+
         /// <summary>
         /// El rectángulo de lo que se ve, en coordenadas del mundo: el mismo
         /// con el que el juego decide si dibuja un proyectil (la cámara);
@@ -1681,6 +1694,14 @@ namespace AethonMod.Content.Projectiles.Jefes
 
         // ai[0] = reloj · ai[1] = giro por tick (rad, con signo) · ai[2] = largo (px)
         private static readonly int[] UltimoGolpe = new int[Main.maxPlayers];
+
+        /// <summary>v6.243 — el diagnóstico del haz también se
+        /// reinicia (hallazgo A12): los golpes por jugador no cruzan
+        /// de un mundo a otro.</summary>
+        public static void ReiniciarGolpes()
+        {
+            System.Array.Clear(UltimoGolpe, 0, UltimoGolpe.Length);
+        }
         /// <summary>v6.221 — el haz dibuja con primitivas de vértices y con tinta en mezcla alfa: conserva SU lote.</summary>
         protected override bool LotePropio => true;
         public override void SetStaticDefaults() { ProjectileID.Sets.DrawScreenCheckFluff[Type] = 3200; }
