@@ -432,6 +432,7 @@ namespace AethonArnes
             if (_modo == "llegada240") { PrepararSinJefeV6217(); return; }     // v6.240: la llegada sin jefe (la tinta al entrar, los tres caminos al cielo, el libro y el altar, la toma sin fantasma)
             if (_modo == "cima244") { PrepararSinJefeV6217(); return; }         // v6.244: la cima del dios (la puerta 120, el crédito, el botín, el Recuerdo sin corona, los relojes por red y el encuentro de dos Eternos)
             if (_modo == "hambre245") { PrepararSinJefeV6217(); return; }       // v6.245: los dos relojes del hambre (la tabla, la decisión, el reloj interno de PostUpdate, la saciedad y cada jugador con su reloj)
+            if (_modo == "fases246") { PrepararSinJefeV6217(); return; }         // v6.246: las tres fases y su coreografía (la rueda solar, el recuerdo convocado, el frenesí, el duelo)
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -482,6 +483,7 @@ namespace AethonArnes
             if (_modo == "llegada240") { PasoLlegada240(); return; }         // v6.240: la llegada sin jefe
             if (_modo == "cima244") { PasoCima244(); return; }               // v6.244: la cima del dios
             if (_modo == "hambre245") { PasoHambre245(); return; }           // v6.245: los dos relojes del hambre
+            if (_modo == "fases246") { PasoFases246(); return; }             // v6.246: las tres fases y su coreografía
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);

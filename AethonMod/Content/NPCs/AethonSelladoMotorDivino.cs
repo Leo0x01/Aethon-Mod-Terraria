@@ -162,6 +162,8 @@ namespace AethonMod.Content.NPCs
         private const byte A_FILO_QUE_PERSIGUE = 19;   // v6.210: quieto + la runa filo que caza 3 s
         private const byte A_SENTENCIA_RC2 = 20;       // v6.210: el RC2 del grimorio (MURIÓ en la v6.234: su estado ya no sale de ningún pool; la sentencia del umbral es EL DEFINITIVO)
         private const byte A_DEFINITIVO = 21;         // v6.234: EL ATAQUE DEFINITIVO (la Ira de un Ser Exterior con las tres figuras)
+        private const byte A_RUEDA_SOLAR = 22;        // v6.246: LA RUEDA SOLAR — el ataque de firma de la fase 1 (una vez por pelea, pedida al 83 % de vida)
+        private const byte A_RECUERDO_CONVOCADO = 24; // v6.246: EL RECUERDO CONVOCADO — la fase 2 abre convocando al Recuerdo del dios
 
         // ── EL RUNARIO (los tintes y los alfabetos de la familia de runas) ──
         private const byte RUNA_ORO = Sello.RunarioDelSello.TINTE_ORO;
@@ -207,6 +209,16 @@ namespace AethonMod.Content.NPCs
         /// al cambiar de ataque — antes solo se miraba en el paso 0 y la
         /// sentencia del umbral disparaba DOS rayos seguidos).</summary>
         private bool _mSentenciaYaFirmada;
+        // v6.246 — LAS TRES COREOGRAFÍAS: la rueda solar (se pide una vez por pelea
+        // y nace cuando termina el ataque en curso), el recuerdo convocado (el minion
+        // del dios) y el duelo que abre su muerte. Todo viaja por red: el cliente ve
+        // lo mismo que el servidor.
+        private bool _mRuedaPendiente;                 // true: la rueda espera su frontera de ataque
+        private bool _mRuedaDada;                      // true: la rueda ya salió (una vez por pelea)
+        private byte _mAtaqueInterrumpido = A_REPOSO;  // el ataque que la rueda cortó (vuelve a él al terminar)
+        private int _mDuelo;                           // los t que quedan de duelo (0: no hay duelo)
+        private int _mRecuerdoWho = -1;                // el hueco del Recuerdo del dios (-1: no vive)
+        private const int DUELO_DURACION = 180;        // tres segundos de duelo
         // v6.217 — LA LEY DEL RAYO CONCENTRADO: UN disparo por ciclo. Aquí
         // queda el tick en que nació el último RC2 del dios —el del umbral,
         // el de la piscina o el del ojo del sello—. Si otro nació hace menos
@@ -388,6 +400,19 @@ namespace AethonMod.Content.NPCs
             // (2) EL RUGIDO DEL 33% (la carta: 3 segundos exactos)
             if (_mRugido > 0) { PasoRugido(presa); return; }
 
+            // v6.246 — EL DUELO: el dios siente la muerte de su recuerdo y se
+            // detiene tres segundos. Espera al definitivo y al rugido: jamás rompe
+            // una coreografía que ya corría.
+            if (_mDuelo > 0) { PasoDuelo(presa); return; }
+
+            // v6.246 — LA RUEDA SOLAR SE PIDE: en fase 1, una sola vez por pelea,
+            // cuando la vida baja al 83 % (nace en la siguiente frontera de ataque).
+            if (_mFaseVida == 1 && !_mRuedaDada && !_mRuedaPendiente && frac <= 0.83f)
+            {
+                _mRuedaPendiente = true;
+                NPC.netUpdate = true;
+            }
+
             // (3) EL CUERPO
             NPC.dontTakeDamage = false;
             NPC.direction = NPC.spriteDirection = NPC.Center.X < presa.Center.X ? 1 : -1;
@@ -425,6 +450,8 @@ namespace AethonMod.Content.NPCs
                 case A_FILO_QUE_PERSIGUE: PasoFiloQuePersigue(presa); break;   // v6.210: quieto + la runa que caza
                 case A_SENTENCIA_RC2: PasoSentenciaRC2(presa); break;          // v6.210: EL DEVASTADOR
                 case A_REPOSO: PasoReposo(presa); break;
+                case A_RUEDA_SOLAR: PasoRuedaSolar(presa); break;                // v6.246: la rueda solar (fase 1)
+                case A_RECUERDO_CONVOCADO: PasoRecuerdoConvocado(presa); break;   // v6.246: la convocatoria (fase 2)
             }
             _mPaso++;
 
@@ -467,6 +494,15 @@ namespace AethonMod.Content.NPCs
                     A_JAULA_Y_HAZ => A_FILO_QUE_PERSIGUE,
                     _ => A_CINCO_EMBESTIDAS,
                 };
+                // v6.246 — LA RUEDA SOLAR TOMA ESTE TURNO: estaba pedida y el
+                // ataque anterior ya terminó. Guarda cuál era para volver a él.
+                if (_mRuedaPendiente && _mAtaque != A_RUEDA_SOLAR)
+                {
+                    _mRuedaPendiente = false;
+                    _mRuedaDada = true;
+                    _mAtaqueInterrumpido = _mAtaque;
+                    eleccion = A_RUEDA_SOLAR;
+                }
             }
             else
             {
@@ -541,6 +577,9 @@ namespace AethonMod.Content.NPCs
                 // presentación es el primer ataque de LA TRAMPA ESPIRAL)
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
+                // v6.246 — LA FASE 2 ABRE CON LA CONVOCATORIA DEL RECUERDO
+                _mAtaque = A_RECUERDO_CONVOCADO;
+                _mPaso = 0;
                 // v6.235 — LA CARTA: «toda la animación y coreografía del
                 // nuevo ataque cinematográfico debe ser con el jefe Aethon
                 // sellado en fase 3». El 66 % ya no sentencia nada: su cine
@@ -625,6 +664,9 @@ namespace AethonMod.Content.NPCs
                 // La corona COMPLETA nace del rugido: las viejas se pliegan.
                 RecogerLaCoronaViva();
                 NacerTentaculos(presa, _mTentaculos);
+                // v6.246 — EL RUGIDO DESATA AL RECUERDO: si vive, entra en frenesí;
+                // si cayó, vuelve a nacer ya desatado.
+                DesatarAlRecuerdo(presa);
                 // (v6.210 — la presentación estirada murió: la corona nueva
                 //  nace PLEGADA, escondida en el dios)
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
@@ -937,6 +979,162 @@ namespace AethonMod.Content.NPCs
         // ════════════════════════════════════════════════════════════
         //  LOS ATAQUES (la mezcla — cada uno con su referencia)
         // ════════════════════════════════════════════════════════════
+
+        // ════════════════════════════════════════════════════════════
+        //  v6.246 — LAS TRES COREOGRAFÍAS DE FASE
+        // ════════════════════════════════════════════════════════════
+        // LA RUEDA SOLAR (fase 1): el dios se planta, carga media (45 t) y
+        // desde entonces cada 12 t lanza un abanico de cinco rayos; cada
+        // abanico gira 0,13 radianes y vuela un poco más rápido que el anterior
+        // (ocho abanicos = cuarenta rayos). Al tick 75 enciende los dos haces
+        // anclados a sus anillos; al 200 devuelve el turno al ciclo fijo.
+        private const int RUEDA_CARGA = 45;
+        private const int RUEDA_CADA = 12;
+        private const int RUEDA_ANDANADAS = 8;
+        private const int RUEDA_HACES = 75;
+        private const int RUEDA_FIN = 200;
+
+        private void PasoRuedaSolar(Player presa)
+        {
+            NPC.velocity = Vector2.Zero;
+            if (_mPaso == 0)
+            {
+                SonarJefe("Sellado_SombrasNacen", 1.0f);
+                if (!Main.dedServ)
+                {
+                    Pantalla.Flash(new Color(255, 186, 84), 0.5f, 0.45f);
+                    Pantalla.Sacudir(2f, 0.3f, "Sellado-rueda");
+                }
+            }
+            if (_mPaso < RUEDA_CARGA && !Main.dedServ && Main.rand.NextBool(2))
+            {
+                // LA CARGA: polvo dorado que cae hacia el centro del dios
+                Vector2 borde = NPC.Center + Main.rand.NextVector2CircularEdge(130f, 130f);
+                Dust d = Dust.NewDustPerfect(borde, DustID.GoldFlame, (NPC.Center - borde) * 0.02f, 120, new Color(255, 200, 100), 0.8f);
+                d.noGravity = true;
+            }
+            int abanico = _mPaso - RUEDA_CARGA;
+            if (abanico >= 0 && abanico % RUEDA_CADA == 0 && abanico / RUEDA_CADA < RUEDA_ANDANADAS)
+            {
+                int n = abanico / RUEDA_CADA;
+                float angulo = (presa.Center - NPC.Center).ToRotation() + n * 0.13f;
+                for (int i = 0; i < 5; i++)
+                {
+                    LanzarRayoSolar(NPC.Center + angulo.ToRotationVector2() * 40f, angulo + (i - 2) * 0.17f, 9.5f + n * 0.35f);
+                }
+                SonarJefe("Sellado_TentaculoNace", 0.5f, 0.4f);
+            }
+            if (_mPaso == RUEDA_HACES)
+            {
+                LanzarHazSolar(presa, 0);
+                LanzarHazSolar(presa, 1);
+            }
+            if (_mPaso >= RUEDA_FIN)
+            {
+                _mAtaque = _mAtaqueInterrumpido;   // vuelve al ataque que cortó…
+                SiguienteAtaque(presa);            // …y el ciclo sigue con el que venía después
+            }
+        }
+
+        /// <summary>Un rayo solar recto (la munición guardada de la v6.183): nace solo en el lado que lleva la lógica.</summary>
+        private int LanzarRayoSolar(Vector2 desde, float angulo, float velocidad)
+        {
+            if (!EsHost) return -1;
+            return Projectile.NewProjectile(NPC.GetSource_FromThis(), desde, angulo.ToRotationVector2() * velocidad,
+                ModContent.ProjectileType<RayoSolarSelladoProyectil>(), DañoDivino(0.6f), 0f, Main.myPlayer);
+        }
+
+        /// <summary>Un haz solar anclado a un anillo del dios (el dueño es la presa: el haz la sigue despacio).</summary>
+        private int LanzarHazSolar(Player presa, int indice)
+        {
+            if (!EsHost) return -1;
+            return Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, Vector2.Zero,
+                ModContent.ProjectileType<HazSolarSelladoProyectil>(), DañoDivino(0.8f), 0f, presa.whoAmI, NPC.whoAmI, indice, 0f);
+        }
+
+        // EL RECUERDO CONVOCADO (fase 2): tres segundos de convocatoria; al
+        // tick 90 nace el Recuerdo del dios y al 180 la pelea sigue.
+        private const int CONVOCA_NACE = 90;
+        private const int CONVOCA_FIN = 180;
+
+        private void PasoRecuerdoConvocado(Player presa)
+        {
+            NPC.velocity *= 0.85f;
+            if (_mPaso == 0)
+            {
+                SonarJefe("Sellado_SombrasNacen", 0.9f, -0.3f);
+                if (!Main.dedServ) Pantalla.Vineta(0.25f, 1.5f);
+            }
+            if (!Main.dedServ && _mPaso % 3 == 0)
+            {
+                // LA COLUMNA: polvo dorado que sube desde el cuerpo del dios
+                Vector2 pie = NPC.Center + new Vector2(Main.rand.NextFloat(-40f, 40f), 60f);
+                Dust d = Dust.NewDustPerfect(pie, DustID.GoldFlame, new Vector2(0f, -2.4f - Main.rand.NextFloat(1.5f)), 130, new Color(255, 210, 110), 0.9f);
+                d.noGravity = true;
+            }
+            if (_mPaso == CONVOCA_NACE) NacerElRecuerdo(presa);
+            if (_mPaso >= CONVOCA_FIN) SiguienteAtaque(presa);
+        }
+
+        /// <summary>Hace nacer al Recuerdo del dios junto a este (en fase 3 nace ya en frenesí). Solo el lado que lleva la lógica.</summary>
+        private void NacerElRecuerdo(Player presa)
+        {
+            if (!EsHost) return;
+            Vector2 cuna = NPC.Center + new Vector2(0f, -170f);
+            int idx = NPC.NewNPC(NPC.GetSource_FromAI(), (int)cuna.X, (int)cuna.Y, ModContent.NPCType<RecuerdoDelDios>(), 0,
+                NPC.whoAmI, 0f, _mFaseVida >= 3 ? 1f : 0f);
+            if (idx < 0 || idx >= Main.maxNPCs) return;
+            NPC hijo = Main.npc[idx];
+            hijo.lifeMax = System.Math.Max(1, (int)(NPC.lifeMax * RecuerdoDelDios.FraccionDeVida));
+            hijo.life = hijo.lifeMax;
+            hijo.damage = DañoDivino(0.5f);
+            hijo.defDamage = hijo.damage;
+            _mRecuerdoWho = idx;
+            NPC.netUpdate = true;
+        }
+
+        /// <summary>El final del rugido de la fase 3: el recuerdo vivo entra en frenesí; si cayó, vuelve a nacer desatado.</summary>
+        private void DesatarAlRecuerdo(Player presa)
+        {
+            if (!EsHost) return;
+            NPC vivo = _mRecuerdoWho >= 0 && _mRecuerdoWho < Main.maxNPCs ? Main.npc[_mRecuerdoWho] : null;
+            if (vivo != null && vivo.active && vivo.type == ModContent.NPCType<RecuerdoDelDios>()) vivo.ai[2] = 1f;
+            else NacerElRecuerdo(presa);
+            NPC.netUpdate = true;
+        }
+
+        /// <summary>El duelo: el dios se detiene DUELO_DURACION t y puede ser herido mientras tanto.</summary>
+        private void PasoDuelo(Player presa)
+        {
+            NPC.velocity = Vector2.Zero;
+            NPC.dontTakeDamage = false;
+            if (_mDuelo == DUELO_DURACION)
+            {
+                SonarJefe("Sellado_Rugido", 0.6f, 0.5f);
+                if (!Main.dedServ)
+                {
+                    Pantalla.Sacudir(3f, 0.4f, "Sellado-duelo");
+                    Pantalla.Vineta(0.3f, 1.5f);
+                }
+            }
+            _mDuelo--;
+            if (_mDuelo <= 0) { _mDuelo = 0; NPC.netUpdate = true; }
+        }
+
+        /// <summary>Lo llama el Recuerdo del dios al caer: el dios lo siente (el definitivo no se interrumpe).</summary>
+        internal void PerdioElRecuerdo()
+        {
+            _mRecuerdoWho = -1;
+            if (_mAtaque != A_DEFINITIVO) { _mAtaque = A_REPOSO; _mPaso = 0; }
+            _mDuelo = DUELO_DURACION;
+            NPC.netUpdate = true;
+        }
+
+        internal static void AvisarPerdidaDelRecuerdo(int quien)
+        {
+            if (quien < 0 || quien >= Main.maxNPCs) return;
+            if (Main.npc[quien].ModNPC is AethonSellado motor) motor.PerdioElRecuerdo();
+        }
 
         // ── EL REPOSO ELEGANTE (la referencia 3): flota, respira, anuncia ──
         private void PasoReposo(Player presa)
@@ -1986,6 +2184,13 @@ namespace AethonMod.Content.NPCs
             writer.Write(_mDefAncla.X);
             writer.Write(_mDefAncla.Y);
             writer.Write(_mDefPendiente);
+            // v6.246 — las tres coreografías viajan: la rueda, el ataque que cortó,
+            // el duelo y el hueco del recuerdo
+            writer.Write((byte)(_mRuedaPendiente ? 1 : 0));
+            writer.Write((byte)(_mRuedaDada ? 1 : 0));
+            writer.Write(_mAtaqueInterrumpido);
+            writer.Write(_mDuelo);
+            writer.Write(_mRecuerdoWho);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -2007,6 +2212,11 @@ namespace AethonMod.Content.NPCs
             _mDefAncla.X = reader.ReadSingle();
             _mDefAncla.Y = reader.ReadSingle();
             _mDefPendiente = reader.ReadInt32();
+            _mRuedaPendiente = reader.ReadByte() == 1;
+            _mRuedaDada = reader.ReadByte() == 1;
+            _mAtaqueInterrumpido = reader.ReadByte();
+            _mDuelo = reader.ReadInt32();
+            _mRecuerdoWho = reader.ReadInt32();
             // El reloj del definitivo corre en el dibujo del cliente: solo se
             // adopta el del servidor al cambiar de fase o si se desvió mucho
             if (defFase != _mDefFase || System.Math.Abs(defReloj - _mDefReloj) > 12)

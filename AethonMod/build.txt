@@ -1,5 +1,5 @@
 author = AethonModTeam
-version = 6.245
+version = 6.246
 displayName = Aethon, the Eternal Grimoire
 homepage =
 modReferences =
