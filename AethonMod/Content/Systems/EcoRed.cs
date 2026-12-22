@@ -443,7 +443,14 @@ namespace AethonMod.Content.Systems
                 }
                 else if (Main.netMode != NetmodeID.MultiplayerClient && !Main.dedServ)
                 {
-                    Main.NewText(Language.GetTextValue(clave, args), color);
+                    // v6.243 — EL CHAT PUEDE FALTAR aunque el modo
+                    // diga que no: un servidor dedicado fingiendo un
+                    // jugador local (lo hace el arnés para probar los
+                    // ítems) deja el chat sin contenedores y
+                    // Main.NewText revienta. Sin chat no hay aviso —
+                    // y eso no es un fallo del juego.
+                    try { Main.NewText(Language.GetTextValue(clave, args), color); }
+                    catch (System.NullReferenceException) { }
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
@@ -529,7 +536,11 @@ namespace AethonMod.Content.Systems
                 else if (Main.netMode != NetmodeID.MultiplayerClient && !Main.dedServ &&
                          portador.whoAmI == Main.myPlayer)
                 {
-                    Main.NewText(Language.GetTextValue(clave, args), color);
+                    // v6.243 — EL CHAT PUEDE FALTAR aunque el modo
+                    // diga que no (ver el anuncio público): sin chat
+                    // no hay aviso — y eso no es un fallo del juego.
+                    try { Main.NewText(Language.GetTextValue(clave, args), color); }
+                    catch (System.NullReferenceException) { }
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
