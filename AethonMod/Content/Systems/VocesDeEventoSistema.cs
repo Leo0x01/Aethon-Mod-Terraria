@@ -162,7 +162,7 @@ namespace AethonMod.Content.Systems
                 }
                 if (_enfriamiento > 0) { _enfriamiento--; return; }
                 if (_cola.Count == 0) return;
-                if (SubmundoGrimorio.VozInteriorActiva) return;   // dentro del mundo interior habla SU voz
+                if (SubmundoGrimorio.VozInteriorActiva || SubmundoGrimorio.Aqui) return;   // dentro del mundo interior (o de un bolsillo) habla SU voz
                 int cual = _cola[0];
                 Suceso suceso = Sucesos[cual];
                 string clave = LibreriaDeEcos.ElegirClave(suceso.Clave, suceso.Variantes);

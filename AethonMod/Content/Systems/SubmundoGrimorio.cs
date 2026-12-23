@@ -162,6 +162,16 @@ namespace AethonMod.Content.Systems
         /// <summary>¿Estamos DENTRO del mundo interior?</summary>
         public static bool Activo;
 
+        /// <summary>v6.249 — ¿EL JUGADOR está dentro del mundo interior? En
+        /// la partida individual el mundo entero es el interior (Activo);
+        /// en multijugador cada jugador lleva su BOLSILLO (BolsillosInterior).</summary>
+        public static bool Dentro(Player jugador) => Activo || BolsillosInterior.EstaDentro(jugador);
+
+        /// <summary>v6.249 — ¿LA PANTALLA de esta máquina está dentro? Lo
+        /// que SOLO SE VE (el cielo de tentáculos, el velo, el tinte del
+        /// eclipse, las brumas) lo decide el bolsillo del jugador local.</summary>
+        public static bool Aqui => Activo || BolsillosInterior.LocalDentro;
+
         /// <summary>¿Hay una transición en marcha? (no se re-entra a mitad)</summary>
         public static bool Transicion;
 
@@ -389,6 +399,10 @@ namespace AethonMod.Content.Systems
         /// exclusivo de diálogos solo se activa aquí dentro).</summary>
         public static bool VozInteriorActiva => Activo && !Transicion;
 
+        /// <summary>v6.249 — LA VOZ DEL LIBRO DENTRO, POR JUGADOR: la
+        /// partida individual (la voz de siempre) o el bolsillo del jugador.</summary>
+        public static bool VozInteriorDe(Player jugador) => VozInteriorActiva || BolsillosInterior.EstaDentro(jugador);
+
         /// <summary>
         /// HABLA EL SET DEL INTERIOR: una línea del repertorio exclusivo
         /// del mundo interior (la voz morada del Eterno soñando su propia
@@ -409,12 +423,8 @@ namespace AethonMod.Content.Systems
         public static bool PuedeEntrar(Player player, out string razon)
         {
             razon = null;
-            if (Main.netMode != 0)
-            {
-                razon = Language.GetTextValue("Mods.AethonMod.Submundo.SoloSP");
-                return false;
-            }
-            if (Activo || Transicion)
+            if (player == null) return false;
+            if (Dentro(player) || Transicion)
             {
                 razon = Language.GetTextValue("Mods.AethonMod.Submundo.YaDentro");
                 return false;
@@ -433,6 +443,20 @@ namespace AethonMod.Content.Systems
             {
                 if (player != null && player.whoAmI == Main.myPlayer && razon != null)
                     Main.NewText(razon, new Color(196, 110, 228));   // v6.173 — la familia clara del libro
+                return;
+            }
+            // v6.249 — EL MULTIJUGADOR: cada jugador entra a SU BOLSILLO del
+            // cielo del servidor. Manda el servidor (reserva, estampa y
+            // teletransporta); el cliente no hace nada aquí: su estado
+            // llega por paquete y LlegadaAlBolsillo viste la pantalla.
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                BolsillosInterior.PedirEntrar();   // el servidor reserva y estampa SU bolsillo
+                return;
+            }
+            if (Main.netMode == NetmodeID.Server)
+            {
+                BolsillosInterior.Entrar(player);
                 return;
             }
             // v6.118 — EL FESTÍN NO CRUZA LA PUERTA: si una oleada corría en
@@ -618,9 +642,96 @@ namespace AethonMod.Content.Systems
             }
         }
 
+        /// <summary>v6.249 — LA LLEGADA AL BOLSILLO (el cliente): lo mismo
+        /// que la llegada de la partida individual, sin cambiar de mundo —
+        /// la bruma llena la pantalla, el sol del eclipse se viste y el
+        /// portador aparece junto al pilar de su bolsillo.</summary>
+        public static void LlegadaAlBolsillo(int ox, int oy)
+        {
+            try
+            {
+                if (Main.dedServ || Main.netMode == NetmodeID.SinglePlayer) return;   // también el anfitrión que juega
+                Revelado = ReveladoMax;
+                PedirSolEclipse();
+                BrumaFaro = 1f;
+                _tinteCedido = 0f;
+                _vents = VentsDelBolsillo(ox, oy);
+                Player yo = Main.LocalPlayer;
+                if (yo != null && yo.active)
+                {
+                    yo.fullRotation = 0f;
+                    Vector2 destino = BolsillosInterior.PuntoDeNacimiento(ox, oy);
+                    if (Vector2.DistanceSquared(yo.Center, destino) > 48f * 48f)
+                        yo.Teleport(destino - new Vector2(yo.width * 0.5f, yo.height * 0.5f), 1, 0);
+                    yo.velocity = Vector2.Zero;
+                }
+                global::AethonMod.Content.Projectiles.Definitivas.DevoracionEterna.Tragado = false;
+                EscenaInteriorGrimorio.AlEntrar();
+                Main.NewText(Language.GetTextValue("Mods.AethonMod.Submundo.Bienvenida"),
+                    new Color(200, 160, 255));
+                Terraria.Audio.SoundEngine.PlaySound(SoundID.Item74, Main.LocalPlayer.Center);
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
+        }
+
+        /// <summary>v6.249 — LA VUELTA DEL BOLSILLO (el cliente): el cielo de
+        /// siempre, los faros apagados y el portador en su punto de entrada.</summary>
+        public static void VueltaDelBolsillo(float rx, float ry)
+        {
+            try
+            {
+                if (Main.dedServ || Main.netMode == NetmodeID.SinglePlayer) return;   // también el anfitrión que juega
+                DevolverSolEclipse();
+                BrumaFaro = 0f;
+                Revelado = 0;
+                _tinteCedido = 0f;
+                _vents = null;
+                Player yo = Main.LocalPlayer;
+                if (yo != null && yo.active)
+                {
+                    yo.fullRotation = 0f;
+                    Vector2 destino = new Vector2(rx, ry);
+                    if (Vector2.DistanceSquared(yo.Center, destino) > 48f * 48f)
+                        yo.Teleport(destino - new Vector2(yo.width * 0.5f, yo.height * 0.5f), 1, 0);
+                    yo.velocity = Vector2.Zero;
+                }
+                global::AethonMod.Content.Projectiles.Definitivas.DevoracionEterna.Tragado = false;
+                Main.NewText(Language.GetTextValue("Mods.AethonMod.Submundo.Despedida"),
+                    new Color(240, 220, 180));
+            }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
+        }
+
+        /// <summary>v6.249 — LOS RESPIRADEROS DEL BOLSILLO: cinco bocas sobre su
+        /// llano (las motas de oro y las columnas de bruma nacen de ellas,
+        /// como en el interior de siempre).</summary>
+        private static Vector2[] VentsDelBolsillo(int ox, int oy)
+        {
+            Vector2[] vents = new Vector2[5];
+            for (int k = 0; k < vents.Length; k++)
+            {
+                int x = ox + 40 + k * 80;
+                if (Math.Abs(x - (ox + BolsillosInterior.PilarX)) < 30) x += 45;
+                vents[k] = new Vector2(x * 16f + 8f, (oy + BolsillosInterior.Llano) * 16f - 4f);
+            }
+            return vents;
+        }
+
         /// <summary>SALIR DEL INTERIOR — el altar de la plaza (o el gesto de entrada).</summary>
         public static void Salir(Player player)
         {
+            // v6.249 — EL MULTIJUGADOR: la salida del bolsillo. El cliente
+            // pide; el servidor devuelve el cielo y lo lleva a su punto de entrada.
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                BolsillosInterior.PedirSalir();
+                return;
+            }
+            if (Main.netMode == NetmodeID.Server)
+            {
+                BolsillosInterior.Salir(player);
+                return;
+            }
             if (!Activo || Transicion) return;
             // v6.118 — EL FESTÍN MUERE CON EL CUERPO: las oleadas del
             // interior NO persiguen al portador al mundo real (la furia
@@ -1074,6 +1185,11 @@ namespace AethonMod.Content.Systems
             // frame: si el mapa está roto, este frame lo cura.
             BlindarMapa();
 
+            // v6.249 — EL BOLSILLO: la niebla del eclipse también en la pantalla
+            // del jugador dentro (solo lo que se ve: el reloj del día es del servidor).
+            if (!Activo && Main.netMode == NetmodeID.MultiplayerClient && Aqui && Main.GraveyardVisualIntensity < 0.90f)
+                Main.GraveyardVisualIntensity = 0.90f;
+
             if (!Activo) return;
 
             // ==============================================================
@@ -1129,7 +1245,7 @@ namespace AethonMod.Content.Systems
         /// </summary>
         public override void ModifySunLightColor(ref Color tileColor, ref Color backgroundColor)
         {
-            if (Main.netMode == NetmodeID.Server || !Activo) return;
+            if (Main.netMode == NetmodeID.Server || !Aqui) return;
             float fuerza = 1f - _tinteCedido;
             if (fuerza <= 0.02f) return;
             backgroundColor = Color.Lerp(backgroundColor, new Color(92, 38, 120), 0.92f * fuerza);
@@ -1187,7 +1303,7 @@ namespace AethonMod.Content.Systems
                         <global::AethonMod.Content.Buffs.EstadoMundoInterior>(), 2, true);
             }
 
-            if (!Activo || Main.gameMenu || Main.dedServ) return;
+            if (!Aqui || Main.gameMenu || Main.dedServ) return;
 
             // v6.115 — LA REVELACIÓN CAMINA: la niebla de la llegada se
             // disipa un tick tras otro (los primeros ~4 s del interior
@@ -1214,7 +1330,10 @@ namespace AethonMod.Content.Systems
                 float fase = (Main.GlobalTimeWrappedHourly % 5f) / 5f;
                 float onda = MathF.Sin(fase * MathHelper.TwoPi);
                 PulsoCorazon = MathF.Pow(MathF.Max(0f, onda), 3f);
-                if (PulsoCorazon > 0.85f && fase > 0.1f && fase < 0.4f && Main.netMode != 2)
+                // v6.249 — mientras Aethon (Sellado) pelea, el corazón NO golpea la pantalla:
+                // el único temblor de la pelea es el del cambio de fase.
+                if (Activo && PulsoCorazon > 0.85f && fase > 0.1f && fase < 0.4f && Main.netMode != 2 &&
+                    !NPC.AnyNPCs(ModContent.NPCType<NPCs.AethonSellado>()))
                     LibreriaDeOndas.Kick(2);   // el golpe del corazón — suave, como manda la casa
             }
 
@@ -1232,7 +1351,7 @@ namespace AethonMod.Content.Systems
             // ==============================================================
             bool festinVivo;
             try { festinVivo = GrimorioFuriaSistema.Activo; } catch { festinVivo = false; }
-            if (!festinVivo)
+            if (Activo && !festinVivo)
             {
                 bool mundoLibre;
                 try { mundoLibre = GrimorioFuriaSistema.MundoLibre(); } catch { mundoLibre = false; }
@@ -1258,7 +1377,7 @@ namespace AethonMod.Content.Systems
                     }
                 }
             }
-            else
+            else if (Activo)
             {
                 _ticksCalma = 0;
             }
@@ -1325,7 +1444,7 @@ namespace AethonMod.Content.Systems
                 // vacío… y el vacío LO DEVUELVE al llano (nadie muere en
                 // el libro). v6.120 — al LADO DEL PILAR (el aire limpio
                 // sobre el llano, en el nacimiento: la salida a la vista).
-                if (p.position.Y > (Alto - 12) * 16f)
+                if (Activo && p.position.Y > (Alto - 12) * 16f)
                 {
                     p.Center = new Vector2(SpawnX * 16f + 8f, (LlanoY - 8) * 16f);
                     p.velocity = Vector2.Zero;
@@ -1521,7 +1640,7 @@ namespace AethonMod.Content.Systems
             // TAMBIÉN en el menú (la capa de interfaz NO corre en
             // gameMenu y la pantalla de carga quedaba EXPUESTA a mitad
             // del trago).
-            if (!Activo || Main.dedServ || Main.gameMenu) return;
+            if (!Aqui || Main.dedServ || Main.gameMenu) return;
             layers.Insert(0, new LegacyGameInterfaceLayer(
                 "AethonMod: VeloInterior", DibujarVelo, InterfaceScaleType.None));
         }
@@ -1569,7 +1688,7 @@ namespace AethonMod.Content.Systems
                 //  (endColor violeta) y se disipan al ritmo de la llegada
                 //  + EL IRIS DORADO respirando con el NovaBurst.
                 // ============================================================
-                float aRev = Activo ? (float)Revelado / ReveladoMax : 0f;
+                float aRev = Aqui ? (float)Revelado / ReveladoMax : 0f;
                 if (aRev > 0.003f)
                 {
                     float k = aRev * aRev;   // ease-out: lenta al final
@@ -1803,7 +1922,7 @@ namespace AethonMod.Content.Systems
         // ==================================================================
         public override void PostDrawTiles()
         {
-            if (!Activo || Main.gameMenu || Main.dedServ || Main.netMode == 2) return;
+            if (!Aqui || Main.gameMenu || Main.dedServ || Main.netMode == 2) return;
             if (_veloProbeFallos) return;
             try
             {
@@ -1914,7 +2033,8 @@ namespace AethonMod.Content.Systems
     {
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns)
         {
-            if (SubmundoGrimorio.Activo && !GrimorioFuriaSistema.Activo)
+            // v6.249 — POR JUGADOR: dentro de SU bolsillo callan las fieras, salvo el festín que el servidor sirva a SU portador.
+            if (SubmundoGrimorio.Dentro(player) && GrimorioFuriaSistema.Portador != player)
             {
                 spawnRate = 0;
                 maxSpawns = 0;
@@ -1924,7 +2044,7 @@ namespace AethonMod.Content.Systems
         public override void EditSpawnRange(Player player, ref int spawnRangeX, ref int spawnRangeY,
             ref int safeRangeX, ref int safeRangeY)
         {
-            if (SubmundoGrimorio.Activo)
+            if (SubmundoGrimorio.Dentro(player))
             {
                 // sin fieras que cazar, el radio da igual — pero quedará
                 // corto por si algo se cuela entre la niebla.
@@ -2015,7 +2135,7 @@ namespace AethonMod.Content.Systems
         }
 
         public override bool IsSceneEffectActive(Player player)
-            => SubmundoGrimorio.Activo;
+            => SubmundoGrimorio.Dentro(player);
 
         // La llegada del portador: la moneda NACE vírgen en cada visita.
         public static void AlEntrar()

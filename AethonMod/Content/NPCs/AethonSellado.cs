@@ -405,11 +405,41 @@ namespace AethonMod.Content.NPCs
         // ════════════════════════════════════════════════════════════
         //  LA INVOCACIÓN (el pilar la llama — solo el interior)
         // ════════════════════════════════════════════════════════════
+
+        /// <summary>v6.249 — EL ÚNICO TEMBLOR DE LA PELEA: la identidad con la
+        /// que el grito de fase pide su sacudida (rápida y corta).</summary>
+        public const string TemblorDeFase = "Sellado-cambio-de-fase";
+
+        /// <summary>v6.249 — ¿ESTÁ EL DIOS EN EL MUNDO? La pregunta que
+        /// gobierna el temblor de la pantalla (la carta: «el temblor de la
+        /// pantalla con la pelea del jefe quítalo; el temblor solo debe estar
+        /// en cada cambio de fase, y solo ahí»).</summary>
+        public static bool EnElMundo => NPC.AnyNPCs(ModContent.NPCType<AethonSellado>());
+
+        /// <summary>v6.249 — LA REGLA DEL TEMBLOR (la instala el grito de fase
+        /// en <see cref="VFX.Pantalla.FiltroDeSacudida"/>): sin el dios en el
+        /// mundo tiembla todo lo que siempre tembló; con él, solo el grito.</summary>
+        public static bool DejaTemblar(string id)
+            => !EnElMundo || id == TemblorDeFase;
+
+        /// <summary>v6.249 — LA INVOCACIÓN EN LA AUTORIDAD: el servidor recibe el pedido
+        /// del cliente y crea al dios junto a SU bolsillo.</summary>
+        public static void InvocarEnLaAutoridad(Player player)
+        {
+            Invocar(player);
+        }
+
         public static bool Invocar(Player player)
         {
             // SOLO EL INTERIOR (la letra: «solo aparece en el mundo
-            // interior a travez del pilar»)
-            if (!Systems.SubmundoGrimorio.Activo) return false;
+            // interior a travez del pilar»). v6.249: en multijugador el interior es
+            // el BOLSILLO del que invoca; el cliente no crea NPC: le pide al servidor.
+            if (player == null || !Systems.SubmundoGrimorio.Dentro(player)) return false;
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                Systems.BolsillosInterior.PedirInvocar();
+                return false;
+            }
             // v6.241 — LA INVOCACIÓN PIDE UN JUGADOR VIVO: el panel del pilar
             // aceptaba la orden de un jugador muerto (su `active` sigue en
             // true en la pantalla de muerte) y el dios nacía solo para
@@ -420,8 +450,9 @@ namespace AethonMod.Content.NPCs
                 NPC n = Main.npc[i];
                 if (n != null && n.active && n.type == ModContent.NPCType<AethonSellado>())
                 {
-                    Main.NewText(Language.GetTextValue("Mods.AethonMod.PilarInterior.YaDespierto"),
-                        new Color(185, 110, 250));
+                    if (Main.netMode != NetmodeID.Server)
+                        Main.NewText(Language.GetTextValue("Mods.AethonMod.PilarInterior.YaDespierto"),
+                            new Color(185, 110, 250));
                     return false;
                 }
             }
@@ -446,6 +477,14 @@ namespace AethonMod.Content.NPCs
                 NPC.ai[1]++;
                 if (Estado == EST_MUERTE) { Muerte(); return; }
                 NPC.TargetClosest(true);
+                // v6.249 — EN MULTIJUGADOR EL DIOS VIVE EN LOS BOLSILLOS: persigue a quien esté
+                // dentro de uno y, si ya no queda nadie dentro, se disuelve.
+                if (Main.netMode == NetmodeID.Server)
+                {
+                    if (!Systems.BolsillosInterior.HayAlguienDentro) { NPC.active = false; return; }
+                    Player presaDentro = Systems.BolsillosInterior.PresaDentroMasCercana(NPC);
+                    if (presaDentro != null) NPC.target = (byte)presaDentro.whoAmI;
+                }
                 // v6.241 — EL OBJETIVO QUEDA ACOTADO: NPC.target nace en 255
                 // (NPC.SetDefaults) y Main.player solo tiene Main.maxPlayers
                 // casillas; fuera de rango la presa es null y el dios entra
@@ -513,14 +552,12 @@ namespace AethonMod.Content.NPCs
                 {
                     // EL LIBRO ROMPE LA BRUMA
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.25f), NPC.Center);
-                    Pantalla.Sacudir(5f, 0.5f, "Sellado-emergencia");
                     Pantalla.Flash(new Color(120, 70, 190), 0.35f, 0.22f);
                 }
                 if (T == CineDeBruma.T_MIRADA)
                 {
                     // LA MIRADA: el ojo se abre
                     Terraria.Audio.SoundEngine.PlaySound(SoundID.Item122.WithPitchOffset(-0.30f), NPC.Center);
-                    Pantalla.Sacudir(6f, 0.6f, "Sellado-mirada");
                     Pantalla.Vineta(0.55f, 1.2f);
                 }
             }
@@ -676,7 +713,8 @@ namespace AethonMod.Content.NPCs
             _ojoArde = 90;
             if (!Main.dedServ)
             {
-                Pantalla.Sacudir(7f, 0.5f, "Sellado-cambio-de-fase");
+                // v6.249 — EL TEMBLOR DEL CAMBIO DE FASE VIVE EN EL GRITO
+                // (GritoDeFase.Detonar: rápido y corto, y el único de la pelea).
                 Terraria.Audio.SoundEngine.PlaySound(
                     new Terraria.Audio.SoundStyle(
                         "AethonMod/Content/Sounds/Sellado_Fase")
@@ -883,7 +921,6 @@ namespace AethonMod.Content.NPCs
                 // ══ EL ESTALLIDO ══ — la nube revienta y el dios muere de verdad
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(11f, 0.8f, "Sellado-estallido");
                     Pantalla.Flash(new Color(150, 95, 230), 0.35f, 0.45f);
                 }
                 // v6.241 — LA IRA Y LOS OJOS SE APAGAN CON SU DIOS (nada queda persiguiendo)

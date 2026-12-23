@@ -359,7 +359,7 @@ namespace AethonMod.Content.Effects
                             //     del grimorio a tope, el mundo real con el
                             //     filo suave.
                             PilaDePostproceso.ModoInterior(
-                                global::AethonMod.Content.Systems.SubmundoGrimorio.Activo);
+                                global::AethonMod.Content.Systems.SubmundoGrimorio.Aqui);
                             // v6.197 — LA CURA DE LA PANTALLA NEGRA: el
                             // stack dibuja a SU PROPIO buffer (dentro de
                             // Aplicar); antes le pasábamos screenTarget2 y

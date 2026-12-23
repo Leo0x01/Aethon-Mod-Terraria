@@ -106,7 +106,7 @@ namespace AethonMod.Content.Effects
         /// Devuelve true si quedó algo por hornear.</summary>
         public static bool Precalentar()
         {
-            if (Main.dedServ || Main.gameMenu || !SubmundoGrimorio.Activo) return false;
+            if (Main.dedServ || Main.gameMenu || !SubmundoGrimorio.Aqui) return false;
             try
             {
                 LeerTipos();

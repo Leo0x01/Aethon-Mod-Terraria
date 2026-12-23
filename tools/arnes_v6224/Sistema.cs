@@ -435,7 +435,8 @@ namespace AethonArnes
             if (_modo == "fases246") { PrepararSinJefeV6217(); return; }         // v6.246: las tres fases y su coreografía (la rueda solar, el recuerdo convocado, el frenesí, el duelo)
             if (_modo == "eventos247") { PrepararSinJefeV6217(); return; }       // v6.247: las frases del grimorio en los eventos de Terraria
             if (_modo == "grito247") { PrepararSinJefeV6217(); return; }         // v6.247: el grito de cambio de fase con ondas de mapa entero
-            if (_modo == "burla248") { PrepararSinJefeV6217(); return; }         // v6.248: la burla ante la muerte (una de cada diez muertes, por la voz, nunca por chat)
+            if (_modo == "burla248") { PrepararSinJefeV6217(); return; }
+            if (_modo == "bolsillo249") { PrepararSinJefeV6217(); return; }   // v6.249: el bolsillo por jugador         // v6.248: la burla ante la muerte (una de cada diez muertes, por la voz, nunca por chat)
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -489,7 +490,8 @@ namespace AethonArnes
             if (_modo == "fases246") { PasoFases246(); return; }             // v6.246: las tres fases y su coreografía
             if (_modo == "eventos247") { PasoEventos247(); return; }             // v6.247: las frases del grimorio en los eventos de Terraria
             if (_modo == "grito247") { PasoGrito247(); return; }                 // v6.247: el grito de cambio de fase con ondas de mapa entero
-            if (_modo == "burla248") { PasoBurla248(); return; }                 // v6.248: la burla ante la muerte
+            if (_modo == "burla248") { PasoBurla248(); return; }
+            if (_modo == "bolsillo249") { PasoBolsillo249(); return; }         // v6.249: el bolsillo por jugador                 // v6.248: la burla ante la muerte
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);

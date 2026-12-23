@@ -43,7 +43,7 @@ namespace AethonMod.Content.Items.Altar
         // ==============================================================
         public override bool CanUseItem(Player player)
         {
-            if (global::AethonMod.Content.Systems.SubmundoGrimorio.Activo)
+            if (global::AethonMod.Content.Systems.SubmundoGrimorio.Dentro(player))
             {
                 Main.NewText(Terraria.Localization.Language.GetTextValue(
                     "Mods.AethonMod.Altar.NoInterior"), new Microsoft.Xna.Framework.Color(190, 160, 220));

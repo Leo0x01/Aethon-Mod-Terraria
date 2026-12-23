@@ -145,8 +145,11 @@ namespace AethonMod.Content.VFX
             // PolvoBrasaDeHaz.png y PolvoEstrellaVacio.png»).
             Perfil.PolvoDeLaIra = true;
             Perfil.BajaLaMusica = false;
-            Perfil.SacudidaSostenida = 6.5f;
-            Perfil.SacudidaDeEncendido = 9f;
+            // v6.249 — SIN TEMBLOR (la carta: «el temblor de la pantalla con la
+            // pelea del jefe quítalo; el temblor solo debe estar en cada cambio
+            // de fase»): ni al encender ni mientras dispara.
+            Perfil.SacudidaSostenida = 0f;
+            Perfil.SacudidaDeEncendido = 0f;
             Perfil.SonidoDeEncendido = "AethonMod/Content/Sounds/Sellado_Rayo";
             Carga = 180f;
             Laser = 360f;
@@ -179,16 +182,11 @@ namespace AethonMod.Content.VFX
             float hacia = Boca.AngleTo(presa.Center);
             if (tiempo < Carga)
             {
-                // LA CARGA: persigue y tiembla cada vez más.
+                // LA CARGA: persigue a su presa (v6.249: sin temblor).
                 _rumboBase = _rumboBase.AngleLerp(hacia, 0.05f);
                 Rumbo = _rumboBase;
-                if (!Main.dedServ)
-                {
-                    float progreso = Utils.GetLerpValue(0f, Carga, tiempo, true);
-                    Pantalla.Sacudir(1.5f + progreso, 0.3f, "IraDelJefe-carga");
-                    if (tiempo % 36f == 0f)
-                        Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
-                }
+                if (!Main.dedServ && tiempo % 36f == 0f)
+                    Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
                 return;
             }
 

@@ -224,7 +224,6 @@ namespace AethonMod.Content.NPCs
             {
                 _defGritoVisto = true;
                 SonarJefe("Sellado_Rugido", 1.0f);
-                Pantalla.Sacudir(7f, 0.7f, "Sellado-grito");
                 Pantalla.Flash(new Color(255, 226, 150), 0.35f, 0.4f);
                 Pantalla.Vineta(0.5f, 2.5f);
             }

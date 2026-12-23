@@ -69,7 +69,7 @@ namespace AethonMod.Content.Items.Llamados
         {
             // DENTRO ya no hay nada que devorar: el libro no se traga a
             // quien ya está en su barriga.
-            if (SubmundoGrimorio.Activo || SubmundoGrimorio.Transicion)
+            if (SubmundoGrimorio.Dentro(player) || SubmundoGrimorio.Transicion)
                 return false;
             // v6.119 — UN FESTÍN A LA VEZ: si UNA devoración ya vive para
             // este portador, el ítem espera — el libro que ya está

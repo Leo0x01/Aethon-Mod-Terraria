@@ -872,7 +872,7 @@ namespace AethonMod.Content.Systems
                 // solo se activen los nuevos dialogos exclusivos del
                 // mundo interior»): la voz del despertar NO se activa
                 // dentro — habla el interior.
-                if (SubmundoGrimorio.VozInteriorActiva)
+                if (SubmundoGrimorio.VozInteriorDe(p))
                     SubmundoGrimorio.HablarInterior(p);
                 else
                     EcoRed.HablarVarianteAlPortador(p, "Mods.AethonMod.Despertar.Voz",

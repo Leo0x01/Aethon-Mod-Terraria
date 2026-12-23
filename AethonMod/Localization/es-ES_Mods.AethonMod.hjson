@@ -2554,7 +2554,7 @@ NPCs: {
 
 	RecuerdoDelDios: {
 		DisplayName: Recuerdo del dios
-		Bestiary: Una astilla de Aethon Recuerdo, doblada a la voluntad de Aethon Sellado. Gira alrededor de su amo y llueve pernos dorados sobre quien lo desafía.
+		Bestiary: Una astilla de Aethon Recuerdo, doblada a la voluntad de Aethon Sellado. Solo asoma cuando el dios despliega sus geometrías: sale de su cuerpo hecho sol de luz pura, cambia con cada figura (la luz, la oscuridad y el recuerdo completo) y llueve pernos dorados sobre quien lo desafía. Al estallar la última figura, el dios lo recoge y desaparece dentro de él.
 	}
 
 	AethonSelladoOjo.DisplayName: Ojo Sellado
@@ -3945,6 +3945,7 @@ Tiles: {
 	AltarPrismaBloque.MapEntry: El Prisma del Eterno
 	PilarPrismaBloque.MapEntry: El Pilar del Eterno
 	PaginaDelEternoBloque.MapEntry: La Página del Eterno
+	// BordeDelBolsilloBloque.MapEntry: Borde Del Bolsillo Bloque
 }
 
 Duende: {
@@ -3963,7 +3964,11 @@ Duende: {
 // full of mist, and for now you enter it using the altar").
 Submundo: {
 	Nombre: El Interior del Eterno
-	SoloSP: El interior del libro solo se abre en mundos de UN JUGADOR — por ahora.
+	AvisoEntrar: ✦ {0} entra en el mundo interior del libro.
+	AvisoSalir: ✦ {0} vuelve del mundo interior.
+	AvisoDesconexion: ✦ {0} se desconectó dentro del libro. Su mundo interior queda guardado y lo espera a la vuelta.
+	AvisoMuerte: ✦ {0} murió dentro del libro. El interior lo devuelve a su puerta de entrada.
+	AvisoSeFue: ✦ {0} dejó el mundo interior. Su bolsillo queda libre.
 	YaDentro: El libro ya está abierto — el interior te rodea.
 	Cargando: El libro se abre…
 	Cerrando: El libro se cierra…

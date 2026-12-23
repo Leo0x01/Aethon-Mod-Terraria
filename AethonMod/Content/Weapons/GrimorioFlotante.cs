@@ -58,7 +58,7 @@ namespace AethonMod.Content.Weapons
             // del CUERPO del dios, el libro que flota detrás del jugador
             // es un absurdo: estás DENTRO de él. AHÍ el libro no flota:
             // te envuelve. La capa muere mientras el interior viva.
-            if (global::AethonMod.Content.Systems.SubmundoGrimorio.Activo)
+            if (global::AethonMod.Content.Systems.SubmundoGrimorio.Dentro(p))
                 return false;
 
             // SOLO GUARDADO: si lo lleva en la mano, la mano manda (y el

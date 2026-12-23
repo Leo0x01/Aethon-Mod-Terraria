@@ -160,7 +160,7 @@ namespace AethonMod.Content.UI
                 // v6.241 — el panel también se cierra si el jugador muere
                 // (antes quedaba abierto sobre la pantalla de muerte).
                 if (yo == null || !yo.active || yo.dead || Main.gameMenu || Main.dedServ ||
-                    !Systems.SubmundoGrimorio.Activo)
+                    !Systems.SubmundoGrimorio.Aqui)
                 {
                     CerrarConElLibro();
                     return;

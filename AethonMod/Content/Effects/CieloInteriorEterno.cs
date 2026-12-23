@@ -494,7 +494,7 @@ namespace AethonMod.Content.Effects
         /// en vivo). Devuelve true si las postales quedaron al día.</summary>
         internal static bool HornearLasPostales()
         {
-            if (Main.dedServ || Main.gameMenu || !SubmundoGrimorio.Activo || !BrumaCongelada) return false;
+            if (Main.dedServ || Main.gameMenu || !SubmundoGrimorio.Aqui || !BrumaCongelada) return false;
             if (AlfaDelPaisaje <= 0.01f) return false;
             if (Main.GameUpdateCount < _noHornearHasta) return false;   // un fallo reciente: cinco segundos en vivo
             GraphicsDevice gd = Main.graphics?.GraphicsDevice;
@@ -1357,7 +1357,7 @@ namespace AethonMod.Content.Effects
                     _cielo != null ? _cielo.AlfaInterno : 0f);
                 CieloInteriorEterno.HornearLasPostales();
 
-                bool dentro = SubmundoGrimorio.Activo;
+                bool dentro = SubmundoGrimorio.Aqui;
                 if (dentro && (_cielo == null || !_cielo.ActivoInterno))
                 {
                     SkyManager.Instance.Activate("AethonMod:CieloInteriorEterno");
@@ -1392,7 +1392,7 @@ namespace AethonMod.Content.Effects
             Main.SceneArea sceneArea, Color moonColor, Color sunColor, float tempMushroomInfluence)
         {
             orig(self, sceneArea, moonColor, sunColor, tempMushroomInfluence);
-            if (!SubmundoGrimorio.Activo || Main.gameMenu || Main.netMode == NetmodeID.Server) return;
+            if (!SubmundoGrimorio.Aqui || Main.gameMenu || Main.netMode == NetmodeID.Server) return;
             // v6.238 — el viento congelado mientras el abrazo pinta su bruma
             float? vientoDeAntes = EfectoDeBruma.VientoCongelado;
             try

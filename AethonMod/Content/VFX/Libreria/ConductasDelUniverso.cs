@@ -25,6 +25,12 @@ namespace AethonMod.Content.VFX
     //  su contorno, el universo) que nace del ANCLA — el centro exacto de
     //  la geometría — y llega a 4560 px: más allá del aro de 2000.
     //
+    //  v6.249 — EL UNIVERSO EN TODO EL CONO, SIN COLOR (la carta: «el shader
+    //  de universo debe cubrir todo el cono del ataque, y el ataque debe usar
+    //  ese shader como textura; quita el color del ataque y deja su
+    //  contorno»). La ventana ya no son dos bandas al borde: cubre el cono
+    //  entero y la ciñen los dos filos de la Ira, con su rampa y su velo.
+    //
     //  TRES CONDUCTAS, cada una con su número del catálogo (el perfil viaja
     //  con el número: por eso lo que cambia de un disparo a otro — la
     //  duración del láser — vive en conductas DISTINTAS, no en campos).
@@ -94,8 +100,9 @@ namespace AethonMod.Content.VFX
                 // v6.235 — LA CARGA, IGUAL QUE LA IRA DE UN SER EXTERIOR:
                 // mientras la luz crece, la estela SIGUE a su presa despacio
                 // (lerp 0,05, apuntándole medio arco antes, como nacía) con
-                // el TEMBLOR creciente y la CAMPANILLA cada 36 ticks — la
-                // misma animación de carga de ConductaIraDelJefe.
+                // la CAMPANILLA cada 36 ticks — la misma animación de carga
+                // de ConductaIraDelJefe. v6.249: SIN temblor (la carta: «el
+                // temblor de la pantalla con la pelea del jefe quítalo»).
                 Player presa = Proyectil.owner >= 0 && Proyectil.owner < Main.maxPlayers
                     ? Main.player[Proyectil.owner] : null;
                 if (presa != null && presa.active && !presa.dead)
@@ -103,13 +110,8 @@ namespace AethonMod.Content.VFX
                     float objetivo = Boca.AngleTo(presa.Center) - Sentido * Velocidad * Laser * 0.5f;
                     Rumbo = Rumbo.AngleLerp(objetivo, 0.05f);
                 }
-                if (!Main.dedServ)
-                {
-                    float progreso = Utils.GetLerpValue(0f, Carga, Tiempo, true);
-                    Pantalla.Sacudir(1.5f + progreso, 0.3f, "BarridoDelUniverso-carga");
-                    if (Tiempo % 36f == 0f)
-                        Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
-                }
+                if (!Main.dedServ && Tiempo % 36f == 0f)
+                    Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
                 return;
             }
             // AL ENCENDER: el giro arranca desde donde quedó apuntando la carga.
@@ -193,8 +195,8 @@ namespace AethonMod.Content.VFX
             Perfil.Nombre = "Estallido del Universo";
             Perfil.Ancho = 0.30f;
             Perfil.Apertura = 60f;
-            Perfil.SacudidaSostenida = 4f;
-            Perfil.SacudidaDeEncendido = 8f;
+            Perfil.SacudidaSostenida = 0f;     // v6.249: la pelea no tiembla
+            Perfil.SacudidaDeEncendido = 0f;
             Carga = 0f;
             Laser = 90f;
             SincroniaCada = 4;

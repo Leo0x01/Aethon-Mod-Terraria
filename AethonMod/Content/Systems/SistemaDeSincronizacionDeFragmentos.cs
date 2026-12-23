@@ -85,6 +85,16 @@ namespace AethonMod.Content.Systems
                     case RegaloDeEntradaSistema.MsgTomoDeEntrada:
                         RegaloDeEntradaSistema.RecibirTomo(reader, whoAmI);
                         break;
+
+                    // v6.249 — EL BOLSILLO POR JUGADOR: la entrada y la salida pedidas por el
+                    // cliente (25 y 22), el estado que devuelve el servidor (23) y la
+                    // invocación del dios desde el bolsillo propio (24).
+                    case BolsillosInterior.MsgEntrar:
+                    case BolsillosInterior.MsgSalir:
+                    case BolsillosInterior.MsgInvocar:
+                    case BolsillosInterior.MsgEstado:
+                        BolsillosInterior.Recibir(msgType, reader, whoAmI);
+                        break;
                 }
             }
             catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SistemaDeSincronizacionDeFragmentos", exRegistro); }

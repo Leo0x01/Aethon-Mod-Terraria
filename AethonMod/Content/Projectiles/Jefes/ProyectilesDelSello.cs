@@ -1904,7 +1904,6 @@ namespace AethonMod.Content.Projectiles.Jefes
                 Terraria.Audio.SoundEngine.PlaySound(new Terraria.Audio.SoundStyle(
                     "AethonMod/Content/Sounds/Sellado_EstrellaSol")
                 { Volume = 0.85f, MaxInstances = 2 }, Projectile.Center);
-                global::AethonMod.Content.VFX.Pantalla.Sacudir(5f, 0.4f, "Sellado-juicio-solar");
             }
             // EL ROCÍO DEL JUICIO: runas solares en abanico (v6.221: 14 · 16 · 18 — antes 9)
             if (LlevaElReloj)

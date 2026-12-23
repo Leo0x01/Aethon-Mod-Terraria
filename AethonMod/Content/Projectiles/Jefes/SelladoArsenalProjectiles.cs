@@ -2170,7 +2170,6 @@ namespace AethonMod.Content.Projectiles.Jefes
                             Terraria.Audio.SoundEngine.PlaySound(
                                 new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Sellado_Rayo")
                                 { Volume = 0.85f, MaxInstances = 2 }, Projectile.Center);
-                            Pantalla.Sacudir(4f, 0.3f, "MiradaSellada-encendido");
                         }
                     }
                 }

@@ -108,7 +108,7 @@ namespace AethonMod.Content.Systems
                 // dialogos exclusivos del mundo interior»): DENTRO, la
                 // voz del festín NO se activa — habla SOLO el set
                 // exclusivo del interior (Eco.Interior1..8).
-                if (SubmundoGrimorio.VozInteriorActiva)
+                if (SubmundoGrimorio.VozInteriorDe(portador))
                 {
                     for (int i = 0; i < Main.player.Length; i++)
                     {

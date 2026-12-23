@@ -163,7 +163,7 @@ namespace AethonMod.Content.NPCs
         private const byte A_SENTENCIA_RC2 = 20;       // v6.210: el RC2 del grimorio (MURIÓ en la v6.234: su estado ya no sale de ningún pool; la sentencia del umbral es EL DEFINITIVO)
         private const byte A_DEFINITIVO = 21;         // v6.234: EL ATAQUE DEFINITIVO (la Ira de un Ser Exterior con las tres figuras)
         private const byte A_RUEDA_SOLAR = 22;        // v6.246: LA RUEDA SOLAR — el ataque de firma de la fase 1 (una vez por pelea, pedida al 83 % de vida)
-        private const byte A_RECUERDO_CONVOCADO = 24; // v6.246: EL RECUERDO CONVOCADO — la fase 2 abre convocando al Recuerdo del dios
+        private const byte A_RECUERDO_CONVOCADO = 24; // v6.246: EL RECUERDO CONVOCADO — MURIÓ en la v6.249 (la fase 2 ya no convoca al Recuerdo: el dios lo saca dentro de su definitivo, en la cinemática de las geometrías). El número queda reservado para que los relojes guardados no cambien de sitio.
 
         // ── EL RUNARIO (los tintes y los alfabetos de la familia de runas) ──
         private const byte RUNA_ORO = Sello.RunarioDelSello.TINTE_ORO;
@@ -453,7 +453,6 @@ namespace AethonMod.Content.NPCs
                 case A_SENTENCIA_RC2: PasoSentenciaRC2(presa); break;          // v6.210: EL DEVASTADOR
                 case A_REPOSO: PasoReposo(presa); break;
                 case A_RUEDA_SOLAR: PasoRuedaSolar(presa); break;                // v6.246: la rueda solar (fase 1)
-                case A_RECUERDO_CONVOCADO: PasoRecuerdoConvocado(presa); break;   // v6.246: la convocatoria (fase 2)
             }
             _mPaso++;
 
@@ -592,9 +591,10 @@ namespace AethonMod.Content.NPCs
                 // presentación es el primer ataque de LA TRAMPA ESPIRAL)
                 _mTentaculos = 5;
                 NacerTentaculos(presa, 5);
-                // v6.246 — LA FASE 2 ABRE CON LA CONVOCATORIA DEL RECUERDO
-                _mAtaque = A_RECUERDO_CONVOCADO;
-                _mPaso = 0;
+                // v6.249 — LA FASE 2 YA NO CONVOCA AL RECUERDO (la carta: «al
+                // usar a Aethon Recuerdo debe usarse en la cinemática de
+                // ataque de las geometrías»): el dios lo saca dentro de su
+                // definitivo (AethonSelladoDefinitivo.DefConvocarAlRecuerdo).
                 // v6.235 — LA CARTA: «toda la animación y coreografía del
                 // nuevo ataque cinematográfico debe ser con el jefe Aethon
                 // sellado en fase 3». El 66 % ya no sentencia nada: su cine
@@ -632,7 +632,6 @@ namespace AethonMod.Content.NPCs
             _mSentenciaYaFirmada = true;
             if (!Main.dedServ)
             {
-                Pantalla.Sacudir(3f, 0.4f, "Sellado-umbral");
                 Pantalla.Vineta(0.32f, 2.0f);
             }
             // «No debe ser lanzado tan seguido»: como máximo UNO por pelea
@@ -679,9 +678,8 @@ namespace AethonMod.Content.NPCs
                 // La corona COMPLETA nace del rugido: las viejas se pliegan.
                 RecogerLaCoronaViva();
                 NacerTentaculos(presa, _mTentaculos);
-                // v6.246 — EL RUGIDO DESATA AL RECUERDO: si vive, entra en frenesí;
-                // si cayó, vuelve a nacer ya desatado.
-                DesatarAlRecuerdo(presa);
+                // (v6.249 — el rugido ya no desata al Recuerdo: vive solo en
+                //  la cinemática de las geometrías del definitivo)
                 // (v6.210 — la presentación estirada murió: la corona nueva
                 //  nace PLEGADA, escondida en el dios)
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
@@ -1018,7 +1016,6 @@ namespace AethonMod.Content.NPCs
                 if (!Main.dedServ)
                 {
                     Pantalla.Flash(new Color(255, 186, 84), 0.5f, 0.45f);
-                    Pantalla.Sacudir(2f, 0.3f, "Sellado-rueda");
                 }
             }
             if (_mPaso < RUEDA_CARGA && !Main.dedServ && Main.rand.NextBool(2))
@@ -1067,56 +1064,11 @@ namespace AethonMod.Content.NPCs
                 ModContent.ProjectileType<HazSolarSelladoProyectil>(), DañoDivino(0.8f), 0f, presa.whoAmI, NPC.whoAmI, indice, 0f);
         }
 
-        // EL RECUERDO CONVOCADO (fase 2): tres segundos de convocatoria; al
-        // tick 90 nace el Recuerdo del dios y al 180 la pelea sigue.
-        private const int CONVOCA_NACE = 90;
-        private const int CONVOCA_FIN = 180;
-
-        private void PasoRecuerdoConvocado(Player presa)
-        {
-            NPC.velocity *= 0.85f;
-            if (_mPaso == 0)
-            {
-                SonarJefe("Sellado_SombrasNacen", 0.9f, -0.3f);
-                if (!Main.dedServ) Pantalla.Vineta(0.25f, 1.5f);
-            }
-            if (!Main.dedServ && _mPaso % 3 == 0)
-            {
-                // LA COLUMNA: polvo dorado que sube desde el cuerpo del dios
-                Vector2 pie = NPC.Center + new Vector2(Main.rand.NextFloat(-40f, 40f), 60f);
-                Dust d = Dust.NewDustPerfect(pie, DustID.GoldFlame, new Vector2(0f, -2.4f - Main.rand.NextFloat(1.5f)), 130, new Color(255, 210, 110), 0.9f);
-                d.noGravity = true;
-            }
-            if (_mPaso == CONVOCA_NACE) NacerElRecuerdo(presa);
-            if (_mPaso >= CONVOCA_FIN) SiguienteAtaque(presa);
-        }
-
-        /// <summary>Hace nacer al Recuerdo del dios junto a este (en fase 3 nace ya en frenesí). Solo el lado que lleva la lógica.</summary>
-        private void NacerElRecuerdo(Player presa)
-        {
-            if (!EsHost) return;
-            Vector2 cuna = NPC.Center + new Vector2(0f, -170f);
-            int idx = NPC.NewNPC(NPC.GetSource_FromAI(), (int)cuna.X, (int)cuna.Y, ModContent.NPCType<RecuerdoDelDios>(), 0,
-                NPC.whoAmI, 0f, _mFaseVida >= 3 ? 1f : 0f);
-            if (idx < 0 || idx >= Main.maxNPCs) return;
-            NPC hijo = Main.npc[idx];
-            hijo.lifeMax = System.Math.Max(1, (int)(NPC.lifeMax * RecuerdoDelDios.FraccionDeVida));
-            hijo.life = hijo.lifeMax;
-            hijo.damage = DañoDivino(0.5f);
-            hijo.defDamage = hijo.damage;
-            _mRecuerdoWho = idx;
-            NPC.netUpdate = true;
-        }
-
-        /// <summary>El final del rugido de la fase 3: el recuerdo vivo entra en frenesí; si cayó, vuelve a nacer desatado.</summary>
-        private void DesatarAlRecuerdo(Player presa)
-        {
-            if (!EsHost) return;
-            NPC vivo = _mRecuerdoWho >= 0 && _mRecuerdoWho < Main.maxNPCs ? Main.npc[_mRecuerdoWho] : null;
-            if (vivo != null && vivo.active && vivo.type == ModContent.NPCType<RecuerdoDelDios>()) vivo.ai[2] = 1f;
-            else NacerElRecuerdo(presa);
-            NPC.netUpdate = true;
-        }
+        // (v6.249 — LA CONVOCATORIA DE LA FASE 2 MURIÓ: PasoRecuerdoConvocado,
+        //  NacerElRecuerdo y DesatarAlRecuerdo vivían aquí. El Recuerdo del
+        //  dios nace ahora dentro de su definitivo, cuando el cubo ocupa el
+        //  centro de la cinemática de las geometrías, y se mete en el dios
+        //  cuando esta acaba: AethonSelladoDefinitivo.DefConvocarAlRecuerdo.)
 
         /// <summary>El duelo: el dios se detiene DUELO_DURACION t y puede ser herido mientras tanto.</summary>
         private void PasoDuelo(Player presa)
@@ -1128,7 +1080,6 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rugido", 0.6f, 0.5f);
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(3f, 0.4f, "Sellado-duelo");
                     Pantalla.Vineta(0.3f, 1.5f);
                 }
             }
@@ -1540,7 +1491,6 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_TentaculoAtrapa", 1.0f);
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(6f, 0.5f, "Sellado-trampa");
                     Pantalla.Flash(new Color(120, 40, 160), 0.30f, 0.20f);
                 }
                 NPC.netUpdate = true;
@@ -1930,7 +1880,6 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Presagio", 1.0f);
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(2.5f, 0.35f, "Sellado-presagio");
                     Pantalla.Vineta(0.30f, 1.8f);
                 }
             }

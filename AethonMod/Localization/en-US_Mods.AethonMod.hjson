@@ -2570,7 +2570,7 @@ NPCs: {
 
 	RecuerdoDelDios: {
 		DisplayName: Memory of the God
-		Bestiary: A splinter of Aethon Remembered, bent to the will of Aethon the Sealed. It circles its master and rains golden bolts on whoever defies him.
+		Bestiary: A splinter of Aethon Remembered, bent to the will of Aethon the Sealed. It only appears when the god unfolds his geometries: it leaves his body as a sun of pure light, changes with every figure (light, darkness and the whole memory) and rains golden bolts on whoever defies him. When the last figure bursts, the god takes it back and it vanishes inside him.
 	}
 
 	AethonSelladoOjo.DisplayName: Sealed Eye
@@ -3961,6 +3961,7 @@ Tiles: {
 	AltarPrismaBloque.MapEntry: The Prism of the Eternal
 	PilarPrismaBloque.MapEntry: The Eternal's Pillar
 	PaginaDelEternoBloque.MapEntry: The Page of the Eternal
+	BordeDelBolsilloBloque.MapEntry: Borde Del Bolsillo Bloque
 }
 
 Duende: {
@@ -3979,7 +3980,11 @@ Duende: {
 // full of mist, and for now you enter it using the altar").
 Submundo: {
 	Nombre: The Eternal's Interior
-	SoloSP: The book's interior only opens in SINGLE PLAYER worlds — for now.
+	AvisoEntrar: ✦ {0} enters the book's inner world.
+	AvisoSalir: ✦ {0} comes back from the inner world.
+	AvisoDesconexion: ✦ {0} disconnected inside the book. Their inner world is kept and waits for them.
+	AvisoMuerte: ✦ {0} died inside the book. The interior returns them to their door.
+	AvisoSeFue: ✦ {0} left the inner world. Their pocket is free again.
 	YaDentro: The book is already open — the interior surrounds you.
 	Cargando: The book opens…
 	Cerrando: The book closes…

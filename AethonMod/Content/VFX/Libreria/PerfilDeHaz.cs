@@ -211,15 +211,19 @@ namespace AethonMod.Content.VFX
         /// <summary>Si el haz baja la música al 70 % mientras vive.</summary>
         public bool BajaLaMusica = true;
 
-        /// <summary>EL UNIVERSO EN EL CONTORNO (v6.234 lo pintaba de fondo,
-        /// v6.236 debajo de la luz entera, v6.237 SOLO EN EL CONTORNO — la
-        /// carta: «tomas el ataque de ira y fusiones el shader para que solo
-        /// ocupe el contorno del ataque de ira»). El conducto lleva dos
-        /// bandas de universo — el espacio y las estrellas de las caras de
-        /// las figuras — pegadas a sus dos bordes, DEBAJO de la luz que
-        /// nace del eje y ENCIMA de las capas que ya se dibujaron: el
-        /// contorno estrellado se lee alrededor del cono de la Ira. Lo
-        /// pinta Efectos.Conducto.CapaUniverso.</summary>
+        /// <summary>LA IRA DE UNIVERSO (v6.234 la pintaba de fondo, v6.236
+        /// debajo de la luz entera, v6.237 SOLO en el contorno, v6.238 pegada
+        /// al filo). v6.249 — LA CARTA DE HOY: «el shader de universo debe
+        /// cubrir todo el cono del ataque, y el ataque debe usar ese shader
+        /// como textura; quita el color del ataque y deja su contorno; en el
+        /// espacio que queda es donde debe estar el shader, que usa el
+        /// contorno del ataque de ira, sus texturas y su forma». El conducto
+        /// NO pinta sus capas de color: pinta LA VENTANA del universo (el
+        /// espacio y las estrellas de las caras de las figuras) en todo el
+        /// cono, y encima SOLO LOS DOS FILOS de la Ira, con su rampa, su
+        /// velo de perlin y su paleta. Las capas del perfil quedan como
+        /// respaldo si las texturas del universo no cargan. Lo pinta
+        /// Efectos.Conducto.CapaUniverso y CapaDelContorno.</summary>
         public bool UniversoDeFondo = false;
 
         /// <summary>v6.236 — EL COLOR DEL PLASMA: el color que viaja por los
@@ -318,22 +322,27 @@ namespace AethonMod.Content.VFX
         /// <summary>v6.237 — LA IRA CON SHADER DE UNIVERSO (el ataque
         /// definitivo de Aethon Sellado). La carta: «el shader de universo
         /// debe estar aplicado sobre el ataque de ira no que sean dos
-        /// ataques, o sea tomas el ataque de ira y fusiones el shader para
-        /// que solo ocupe el contorno del ataque de ira, asi sera una ira
-        /// con shader de universo».
+        /// ataques, o sea tomas el ataque de ira y fusiones el shader».
         ///
-        /// ES LA IRA ENTERA con dos cosas del universo. Lo que es la Ira: el
-        /// cono del jefe (Ancho 0,85, sin aguja), el plasma que hierve, el
-        /// alma, el núcleo, el velo, los soles de la carga, las runas y el
-        /// polvo — y su golpe estrecho (el cono de 0,28 rad que se esquiva en
-        /// perpendicular). Lo que es del universo: la paleta dorada con su
-        /// plasma ámbar y EL CONTORNO DE UNIVERSO (las dos bandas de
-        /// estrellas en los bordes del conducto).
+        /// v6.249 — SIN COLOR, CON SU CONTORNO (la carta: «el shader de
+        /// universo debe cubrir todo el cono del ataque, y el ataque debe
+        /// usar ese shader como textura; quita el color del ataque y deja su
+        /// contorno»). La forma y el golpe siguen siendo los del cono del
+        /// jefe (Ancho 0,85, sin aguja, el cono de 0,28 rad que se esquiva en
+        /// perpendicular); las capas de la Ira (bruma, resplandores, plasma,
+        /// alma, núcleo y perlin) QUEDAN ESCRITAS en el perfil pero no se
+        /// pintan mientras el universo cargue: son el respaldo. Lo que se ve
+        /// es la ventana del universo en todo el cono y, ciñéndola, los dos
+        /// filos con la rampa, el velo y la paleta dorada de la Ira.
         ///
         /// Y llega MÁS ALLÁ del aro del definitivo (la carta: «el ataque de
         /// ira no llega hasta los bordes del muro, el ataque de ira debe ir
         /// mas alla de eso»): el conducto mide 6000 px y hiere hasta el
-        /// 76 % — 4560 px, más del doble del radio del aro (2000).</summary>
+        /// 76 % — 4560 px, más del doble del radio del aro (2000).
+        ///
+        /// v6.249 — SIN TEMBLOR (la carta: «el temblor de la pantalla con la
+        /// pelea del jefe quítalo; el temblor solo debe estar en cada cambio
+        /// de fase»): este haz no sacude ni al encender ni mientras dispara.</summary>
         public static PerfilDeHaz IraDelUniverso() => new PerfilDeHaz
         {
             Nombre = "Ira de un Ser Exterior: Universo",
@@ -360,7 +369,8 @@ namespace AethonMod.Content.VFX
             RunasDelConducto = 2,
             CadaCuantoRuna = 9,
             PolvoDeLaIra = true,
-            SacudidaDeEncendido = 5f,
+            SacudidaSostenida = 0f,
+            SacudidaDeEncendido = 0f,
             GolpeDeCine = false,
             BajaLaMusica = false,
             SonidoDeEncendido = "AethonMod/Content/Sounds/Sellado_Rayo",

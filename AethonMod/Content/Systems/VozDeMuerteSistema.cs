@@ -105,7 +105,7 @@ namespace AethonMod.Content.Systems
         private static void Muerte(Player p)
         {
             if (!EcoSistema.TieneLibroVisible(p)) { MuertesSinLibro++; return; }
-            if (SubmundoGrimorio.VozInteriorActiva) { MuertesEnElInterior++; return; }
+            if (SubmundoGrimorio.VozInteriorDe(p)) { MuertesEnElInterior++; return; }
 
             int quien = p.whoAmI;
             int numero = _muertes[quien] + 1;          // 1..10 dentro del bloque

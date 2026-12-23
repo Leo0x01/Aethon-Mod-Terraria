@@ -58,7 +58,7 @@ namespace AethonMod.Content.Globals
             //  festín (FaucesGlobalNPC.OnSpawn) — este ítem ya no marca
             //  nada; come tu gusano en paz, dentro o fuera.
             // SOLO dentro del Mundo Interior — afuera vanilla manda
-            if (!Systems.SubmundoGrimorio.Activo || Main.gameMenu) return true;
+            if (!Systems.SubmundoGrimorio.Dentro(player) || Main.gameMenu) return true;
             if (!Mapa.TryGetValue(item.type, out int tipoJefe)) return true;
             try
             {

@@ -40,11 +40,27 @@ namespace AethonMod.Content.VFX
     /// Todo el dibujo va en su propio lote aditivo, con try/catch y el sello
     /// _roto de la casa (SistemaDeEstelas): un fallo de dibujo se apaga a sí
     /// mismo y nunca arrastra el frame.
+    ///
+    /// v6.249 — DOS CARTAS MÁS. «Ese destello no es por código, usa texturas
+    /// rectangulares alargadas que se ve horrible; una regla de la casa es
+    /// no usar texturas cuadradas raras, siempre código»: las ondas ya no
+    /// son píxeles estirados; son UNA BANDA de triángulos por frente, con el
+    /// degradado pintado vértice a vértice y sin textura (DibujarLaOnda).
+    /// Y «el temblor de la pantalla con la pelea del jefe quítalo; el temblor
+    /// solo debe estar en cada cambio de fase, y debe ser un temblor rápido
+    /// y corto»: este sistema instala en Pantalla el filtro que deja temblar
+    /// SOLO al grito (Pantalla.SacudirRapida, 0,22 s), y la onda ya no
+    /// sacude la pantalla cuando alcanza al jugador.
     /// </summary>
     public class GritoDeFase : ModSystem
     {
         /// <summary>Píxeles por tick que corre cada frente (12 000 px por segundo).</summary>
         public const float VELOCIDAD = 200f;
+
+        /// <summary>v6.249 — EL ÚNICO TEMBLOR DE LA PELEA: cuánto dura, en
+        /// segundos (corto), con cuánta fuerza y con qué rapidez (veces las
+        /// frecuencias de la casa: rápido).</summary>
+        public const float DuracionDelTemblor = 0.22f, FuerzaDelTemblor = 7.5f, RapidezDelTemblor = 2f;
 
         private struct Frente
         {
@@ -105,6 +121,20 @@ namespace AethonMod.Content.VFX
             UltimaFase = 0;
         }
 
+        /// <summary>v6.249 — LA REGLA DEL TEMBLOR DE LA PELEA: mientras el
+        /// dios está en el mundo, la pantalla solo tiembla con el grito.</summary>
+        public override void OnModLoad()
+        {
+            Pantalla.FiltroDeSacudida = global::AethonMod.Content.NPCs.AethonSellado.DejaTemblar;
+        }
+
+        public override void OnModUnload()
+        {
+            Pantalla.FiltroDeSacudida = null;
+            _efectoDeLaOnda?.Dispose();
+            _efectoDeLaOnda = null;
+        }
+
         /// <summary>
         /// EL GRITO. Lo llama el dios una sola vez por fase (DetonarElGrito, en
         /// el motor del dios, es quien decide; esto solo obedece).
@@ -141,7 +171,10 @@ namespace AethonMod.Content.VFX
                     d.noLight = true;
                 }
                 Pantalla.Flash(Tintes[fase], 0.35f + 0.1f * fase, 0.5f + 0.12f * fase);
-                Pantalla.Sacudir(6f + 2f * fase, 0.6f + 0.15f * fase, "Sellado-grito-" + fase);
+                // v6.249 — EL ÚNICO TEMBLOR DE LA PELEA: rápido (el doble de
+                // frecuencia) y corto (0,22 s), y solo aquí, en el cambio de fase.
+                Pantalla.SacudirRapida(FuerzaDelTemblor, DuracionDelTemblor, RapidezDelTemblor,
+                    global::AethonMod.Content.NPCs.AethonSellado.TemblorDeFase);
                 Pantalla.Vineta(0.5f + 0.15f * fase, 1.6f + 0.3f * fase);
                 Terraria.Audio.SoundEngine.PlaySound(new Terraria.Audio.SoundStyle("AethonMod/Content/Sounds/Sellado_Rugido")
                 {
@@ -177,7 +210,8 @@ namespace AethonMod.Content.VFX
                     {
                         f.Pasada = true;
                         // EL IMPACTO: la onda alcanza a este jugador donde esté
-                        Pantalla.Sacudir(5f + 3f * f.Escala, 0.55f, "Sellado-grito-llega-" + f.Fase);
+                        // (v6.249: destello y viñeta, pero NINGÚN temblor — el
+                        // único de la pelea es el del cambio de fase)
                         Pantalla.Flash(Tintes[f.Fase], 0.22f, 0.25f + 0.25f * f.Escala);
                         Pantalla.Vineta(0.3f + 0.2f * f.Escala, 0.9f);
                         // Solo el frente principal trae el rugido a todo volumen
@@ -203,7 +237,6 @@ namespace AethonMod.Content.VFX
                 batch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None,
                     Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
                 Vector2 pantalla = Main.screenPosition;
-                Texture2D pixel = Terraria.GameContent.TextureAssets.MagicPixel.Value;
 
                 // LOS RAYOS que salen del dios en el primer medio segundo
                 if (_rayosTick >= 0 && _rayosTick <= 24)
@@ -220,7 +253,27 @@ namespace AethonMod.Content.VFX
                     }
                 }
 
-                // LAS ONDAS: anillos en el mundo, uno por frente vivo
+                batch.End();
+
+                // LAS ONDAS: una banda de luz por frente vivo, pintada por
+                // vértices (solo código: ni píxeles estirados ni texturas)
+                GraphicsDevice gd = Main.graphics.GraphicsDevice;
+                gd.BlendState = BlendState.Additive;
+                gd.DepthStencilState = DepthStencilState.None;
+                gd.RasterizerState = RasterizerState.CullNone;
+                if (_efectoDeLaOnda == null || _efectoDeLaOnda.IsDisposed)
+                    _efectoDeLaOnda = new BasicEffect(gd)
+                    {
+                        LightingEnabled = false,
+                        VertexColorEnabled = true,
+                        TextureEnabled = false,
+                    };
+                // La misma matriz con la que el plasma de los haces llega a pantalla
+                _efectoDeLaOnda.World = Efectos.Conducto.TransformacionAlPantalla;
+                _efectoDeLaOnda.View = Matrix.Identity;
+                _efectoDeLaOnda.Projection = Matrix.Identity;
+                foreach (EffectPass pase in _efectoDeLaOnda.CurrentTechnique.Passes) pase.Apply();
+
                 Vector2 centroPantalla = new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f;
                 float mediaDiagonal = (float)Math.Sqrt(centroPantalla.X * centroPantalla.X + centroPantalla.Y * centroPantalla.Y) + 80f;
                 float maximo = RadioMaximo();
@@ -250,36 +303,114 @@ namespace AethonMod.Content.VFX
                         if (medio < 0.02) continue;   // la pantalla quedó dentro del anillo: ya no se ve
                         a0 = rumbo - medio - 0.05; a1 = rumbo + medio + 0.05;
                     }
-                    int tramos = (int)MathHelper.Clamp((float)((a1 - a0) * radio / 36.0), 6f, 420f);
-                    float grosor = 9f * f.Escala + 3f;
-                    for (int i = 0; i < tramos; i++)
-                    {
-                        double t0 = a0 + (a1 - a0) * i / tramos, t1 = a0 + (a1 - a0) * (i + 1) / tramos;
-                        Vector2 p0 = f.Centro + radio * new Vector2((float)Math.Cos(t0), (float)Math.Sin(t0)) - pantalla;
-                        Vector2 p1 = f.Centro + radio * new Vector2((float)Math.Cos(t1), (float)Math.Sin(t1)) - pantalla;
-                        Vector2 mitad = (p0 + p1) * 0.5f;
-                        Vector2 eje = p1 - p0;
-                        float largo = eje.Length();
-                        if (largo < 0.5f) continue;
-                        float giro = (float)Math.Atan2(eje.Y, eje.X);
-                        Color nucleo = tinte * fuerza;
-                        Color halo = tinte * (fuerza * 0.28f);
-                        batch.Draw(pixel, mitad, null, halo, giro, new Vector2(0.5f, 0.5f), new Vector2(largo * 1.08f, grosor * 4.2f), SpriteEffects.None, 0f);
-                        batch.Draw(pixel, mitad, null, nucleo, giro, new Vector2(0.5f, 0.5f), new Vector2(largo * 1.08f, grosor), SpriteEffects.None, 0f);
-                        // EL RASTRO: dos hilos finos por detrás del frente
-                        batch.Draw(pixel, mitad + new Vector2(-(float)Math.Sin(giro), (float)Math.Cos(giro)) * grosor * 2.6f, null,
-                            tinte * (fuerza * 0.35f), giro, new Vector2(0.5f, 0.5f), new Vector2(largo * 1.08f, 1.6f), SpriteEffects.None, 0f);
-                        batch.Draw(pixel, mitad - new Vector2(-(float)Math.Sin(giro), (float)Math.Cos(giro)) * grosor * 2.6f, null,
-                            tinte * (fuerza * 0.35f), giro, new Vector2(0.5f, 0.5f), new Vector2(largo * 1.08f, 1.6f), SpriteEffects.None, 0f);
-                    }
+                    DibujarLaOnda(gd, f.Centro, radio, a0, a1, 9f * f.Escala + 3f, tinte, fuerza, pantalla);
                 }
-                batch.End();
+                gd.BlendState = BlendState.AlphaBlend;
             }
             catch (Exception ex)
             {
                 _roto = true;
                 RegistroSistema.Fallo("GritoDeFase.Dibujo", ex);
             }
+        }
+
+        // ── v6.249 — LA ONDA DE LUZ, SOLO CÓDIGO ──────────────────────────
+        //  Hasta la v6.248 cada tramo del anillo era UN PÍXEL ESTIRADO cuatro
+        //  veces (halo, núcleo y dos hilos): cuatro rectángulos duros, con
+        //  esquinas. Ahora cada frente es UNA BANDA de triángulos con color
+        //  por vértice y SIN textura: trece estaciones de perfil a lo ancho —
+        //  dos hilos finos por fuera, un halo ancho y suave y una campana en
+        //  el centro — y un fundido a cero en los dos extremos del arco. El
+        //  degradado lo interpola la tarjeta entre vértice y vértice.
+        private const int EstacionesDeLaOnda = 13;
+        private const int TramosDeLaOnda = 420;
+
+        /// <summary>El perfil de la onda, por parejas (desplazamiento radial
+        /// en veces el grosor · fuerza): hilo · halo · campana · halo · hilo.</summary>
+        private static readonly float[] PerfilDeLaOnda =
+        {
+            -2.90f, 0f,   -2.60f, 0.35f,   -2.30f, 0f,   -2.10f, 0f,
+            -1.05f, 0.14f,   -0.50f, 0.55f,   0f, 1f,   0.50f, 0.55f,   1.05f, 0.14f,
+            2.10f, 0f,   2.30f, 0f,   2.60f, 0.35f,   2.90f, 0f,
+        };
+
+        /// <summary>Los vértices del frente mayor (420 tramos × 13 estaciones × 2 filas), reservados una vez.</summary>
+        private static readonly VertexPositionColor[] _verticesDeLaOnda =
+            new VertexPositionColor[TramosDeLaOnda * EstacionesDeLaOnda * 2];
+
+        private static BasicEffect _efectoDeLaOnda;
+
+        /// <summary>Cuántos vértices usa un arco de tantos tramos (para el arnés).</summary>
+        public static int VerticesDeLaOnda(int tramos) => TramosEntreSeisYElTope(tramos) * EstacionesDeLaOnda * 2;
+
+        /// <summary>Cuántos triángulos dibuja un arco de tantos tramos (para el arnés).</summary>
+        public static int TriangulosDeLaOnda(int tramos) => TramosEntreSeisYElTope(tramos) * EstacionesDeLaOnda * 2 - 2;
+
+        /// <summary>De cuántos tramos se compone un arco de tanto radianes a ese radio
+        /// (uno cada 36 px de cuerda, entre 6 y 420), para el arnés.</summary>
+        public static int TramosDelArco(double radianes, float radio)
+            => TramosEntreSeisYElTope((int)(radianes * radio / 36.0));
+
+        private static int TramosEntreSeisYElTope(int tramos)
+            => tramos < 6 ? 6 : tramos > TramosDeLaOnda ? TramosDeLaOnda : tramos;
+
+        /// <summary>La fuerza del perfil en una estación (0 a 12), para el arnés.</summary>
+        public static float FuerzaDelPerfil(int estacion) => PerfilDeLaOnda[estacion * 2 + 1];
+
+        /// <summary>El desplazamiento radial de una estación (0 a 12), en veces el grosor, para el arnés.</summary>
+        public static float DesplazamientoDelPerfil(int estacion) => PerfilDeLaOnda[estacion * 2];
+
+        /// <summary>El color de un vértice: el tinte por su fuerza, con el alfa entero
+        /// (el alfa escala dos veces en la mezcla aditiva: el degradado va en el color).</summary>
+        public static Color ColorDeLaOnda(Color tinte, float fuerza)
+        {
+            float f = MathHelper.Clamp(fuerza, 0f, 1f);
+            return new Color((int)(tinte.R * f), (int)(tinte.G * f), (int)(tinte.B * f), 255);
+        }
+
+        /// <summary>
+        /// UN FRENTE: la banda de triángulos del arco [a0, a1] a distancia
+        /// <paramref name="radio"/> del centro. Cada tramo aporta sus dos filas
+        /// (la de su ángulo y la del siguiente) ENTRELAZADAS estación a
+        /// estación, y el sentido de recorrido se alterna de tramo en tramo
+        /// (de fuera a dentro y de dentro a fuera) para que la tira sea
+        /// continua sin cortes. En los dos extremos del arco el color se funde
+        /// a cero en dos tramos, para que un arco recortado no termine en un
+        /// corte; el anillo entero no se funde y cierra sobre sí mismo.
+        /// </summary>
+        private static void DibujarLaOnda(GraphicsDevice gd, Vector2 centro, float radio, double a0, double a1,
+            float grosor, Color tinte, float fuerza, Vector2 pantalla)
+        {
+            bool entera = a1 - a0 >= Math.PI * 2.0 - 0.0001;
+            int tramos = entera ? TramosDeLaOnda : TramosDelArco(a1 - a0, radio);
+            double paso = (a1 - a0) / tramos;
+            int v = 0;
+            for (int i = 0; i < tramos; i++)
+            {
+                // El fundido de los extremos: dos tramos a cada lado del arco recortado.
+                float puntaA = entera ? 1f : MathHelper.Clamp(Math.Min(i, tramos - i) / 2f, 0f, 1f);
+                float puntaB = entera ? 1f : MathHelper.Clamp(Math.Min(i + 1, tramos - i - 1) / 2f, 0f, 1f);
+                Vector2 dirA = DirDelArco(a0 + paso * i);
+                Vector2 dirB = DirDelArco(a0 + paso * (i + 1));
+                bool alReves = (i & 1) == 1;
+                for (int c = 0; c < EstacionesDeLaOnda; c++)
+                {
+                    int k = alReves ? EstacionesDeLaOnda - 1 - c : c;
+                    _verticesDeLaOnda[v++] = VerticeDeLaOnda(centro, dirA, radio, k, puntaA, grosor, tinte, fuerza, pantalla);
+                    _verticesDeLaOnda[v++] = VerticeDeLaOnda(centro, dirB, radio, k, puntaB, grosor, tinte, fuerza, pantalla);
+                }
+            }
+            gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, _verticesDeLaOnda, 0, v - 2);
+        }
+
+        private static Vector2 DirDelArco(double angulo)
+            => new Vector2((float)Math.Cos(angulo), (float)Math.Sin(angulo));
+
+        private static VertexPositionColor VerticeDeLaOnda(Vector2 centro, Vector2 dir, float radio, int estacion,
+            float punta, float grosor, Color tinte, float fuerza, Vector2 pantalla)
+        {
+            Vector2 pos = centro + dir * (radio + PerfilDeLaOnda[estacion * 2] * grosor) - pantalla;
+            return new VertexPositionColor(new Vector3(pos, 0f), ColorDeLaOnda(tinte, PerfilDeLaOnda[estacion * 2 + 1] * fuerza * punta));
         }
     }
 }

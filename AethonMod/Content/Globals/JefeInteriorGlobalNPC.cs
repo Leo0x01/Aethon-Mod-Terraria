@@ -648,7 +648,7 @@ namespace AethonMod.Content.Globals
             //     viva: dentro, NADIE ve el amanecer y todos pelean.
             //     (La v6.152 la prestaba solo a SkeletronHead — la cabeza
             //     era el único cliente; ahora el EoC del usuario también.)
-            if (Systems.SubmundoGrimorio.Activo && Main.dayTime)
+            if (Systems.SubmundoGrimorio.Activo || Systems.BolsillosInterior.CercaDeAlguienDentro(npc))
             {
                 Main.dayTime = false;
                 _prestaNocheInterior = true;

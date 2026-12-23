@@ -277,7 +277,6 @@ namespace AethonMod.Content.Players
         {
             _frioDeLasChispas = FrioDeLasChispas;
             if (Main.dedServ || Main.netMode == 2 || Player.whoAmI != Main.myPlayer) return;
-            Pantalla.Sacudir(3f, 0.4f, "Aro-del-universo");
             for (int i = 0; i < 5; i++)
             {
                 Dust d = Dust.NewDustPerfect(contacto + new Vector2(Main.rand.Next(-12, 13), Main.rand.Next(-16, 17)),

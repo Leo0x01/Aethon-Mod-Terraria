@@ -25,7 +25,7 @@ namespace AethonMod.Content.Players
     {
         public override void PostUpdate()
         {
-            if (!global::AethonMod.Content.Systems.SubmundoGrimorio.Activo)
+            if (!global::AethonMod.Content.Systems.SubmundoGrimorio.Dentro(Player))
                 return;
 
             // TODAS las zonas, ACTIVAS: selva, nieve, corrupción,

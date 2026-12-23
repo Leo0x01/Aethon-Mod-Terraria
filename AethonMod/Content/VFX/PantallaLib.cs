@@ -73,9 +73,13 @@ namespace AethonMod.Content.VFX
             public double TraumaInicial;
             /// <summary>Ventana de decaimiento completa, en segundos.</summary>
             public double DuracionSeg;
-            /// <summary>GameUpdateCount del nacimiento/último refresco.</summary>
-            public double FrameInicio;
-        }
+        /// <summary>GameUpdateCount del nacimiento/último refresco.</summary>
+        public double FrameInicio;
+        /// <summary>v6.249 — LA RAPIDEZ: por cuánto se multiplican las dos
+        /// frecuencias de la casa (1 = el temblor de siempre; el del cambio
+        /// de fase lleva 2: «un temblor rápido y corto»).</summary>
+        public float Rapidez;
+    }
 
         /// <summary>LA VIÑETA (única: la nueva reemplaza a la vieja).</summary>
         private struct VinetaSlot
@@ -161,8 +165,51 @@ namespace AethonMod.Content.VFX
         /// <param name="id">Identidad lógica (mismo id → refrescar, no apilar).</param>
         public static void Sacudir(float intensidad, float duracionSeg = 0.35f, string id = null)
         {
+            if (!DejaSacudir(id)) return;
+            SacudirEn(intensidad, duracionSeg, id, 1f);
+        }
+
+        /// <summary>
+        /// v6.249 — LA SACUDIDA RÁPIDA: la misma del modelo trauma, con sus dos
+        /// senos multiplicados por <paramref name="rapidez"/> (la carta: «el
+        /// temblor solo debe estar en cada cambio de fase […], y debe ser un
+        /// temblor rápido y corto»). La usa el grito de fase de Aethon Sellado.
+        /// </summary>
+        /// <param name="intensidad">Magnitud en píxeles (10 = trauma 1.0, tope 14).</param>
+        /// <param name="duracionSeg">Ventana completa del decaído lineal (0.05..8).</param>
+        /// <param name="rapidez">Veces las frecuencias de la casa (1 = normal; 2 = el doble de rápido).</param>
+        /// <param name="id">Identidad lógica (mismo id → refrescar, no apilar).</param>
+        public static void SacudirRapida(float intensidad, float duracionSeg, float rapidez, string id = null)
+        {
+            if (!DejaSacudir(id)) return;
+            SacudirEn(intensidad, duracionSeg, id, MathHelper.Clamp(rapidez, 0.25f, 4f));
+        }
+
+        /// <summary>
+        /// v6.249 — EL FILTRO DEL TEMBLOR: quien diga que un id NO puede temblar
+        /// (null = nadie: tiembla todo, como siempre). Lo instala el grito de
+        /// fase (<see cref="GritoDeFase"/>): mientras Aethon Sellado está en el
+        /// mundo la pantalla no tiembla, salvo en el cambio de fase.
+        /// </summary>
+        public static Func<string, bool> FiltroDeSacudida;
+
+        private static bool DejaSacudir(string id)
+        {
             // El servidor no tiene cámara que temblar.
-            if (Main.netMode == NetmodeID.Server) return;
+            if (Main.netMode == NetmodeID.Server) return false;
+            Func<string, bool> filtro = FiltroDeSacudida;
+            try
+            {
+                return filtro == null || filtro(id);
+            }
+            catch
+            {
+                return true;   // un filtro roto nunca deja mudo el resto del mod
+            }
+        }
+
+        private static void SacudirEn(float intensidad, float duracionSeg, string id, float rapidez)
+        {
             if (intensidad <= 0f) return;
             duracionSeg = MathHelper.Clamp(duracionSeg, 0.05f, 8f);
 
@@ -204,6 +251,7 @@ namespace AethonMod.Content.VFX
             s.TraumaInicial = trauma;
             s.DuracionSeg = duracionSeg;
             s.FrameInicio = Main.GameUpdateCount;
+            s.Rapidez = rapidez;
 
             // --- 3. ENGANCHAR EL PROXY con el motor (una sola vez por
             //        vida: el Add del motor deduplica por identidad —
@@ -772,9 +820,12 @@ namespace AethonMod.Content.VFX
             // SUMA a CameraPosition — la semántica EXACTA del
             // PunchCameraModifier del motor (op_Addition sobre el campo,
             // medido en su IL): paridad de gesto con lo que sustituye.
+            // v6.249 — LA RAPIDEZ del slot multiplica las dos frecuencias
+            // (determinista igual: la misma cuenta en todas las máquinas).
+            float rapidez = s.Rapidez > 0f ? s.Rapidez : 1f;
             info.CameraPosition += new Vector2(
-                (float)Math.Sin(t * 17.13) * amp,
-                (float)Math.Sin(t * 29.7) * amp);
+                (float)Math.Sin(t * 17.13 * rapidez) * amp,
+                (float)Math.Sin(t * 29.7 * rapidez) * amp);
         }
     }
 

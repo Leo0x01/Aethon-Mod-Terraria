@@ -90,6 +90,20 @@ namespace AethonMod.Content.NPCs
     //  como máximo UNO por pelea (el enfriamiento de 1500 ticks queda de
     //  válvula por si algo raro llegara a nacer antes).
     //
+    //  v6.249 — EL DIOS USA A AETHON RECUERDO EN LAS GEOMETRÍAS (la carta:
+    //  «al usar a Aethon Recuerdo debe usarse en la cinemática de ataque de
+    //  las geometrías, y deben usarse las versiones creadas de luz sin
+    //  texturas, solo código; además, una vez termine la cinemática de
+    //  geometrías, Aethon Recuerdo desaparece dentro del jefe»). En cuanto
+    //  el cubo ocupa el centro nace EL RECUERDO DEL DIOS (RecuerdoDelDios):
+    //  sale del cuerpo del dios y se pone sobre la figura, con el sol de
+    //  código de las tres versiones — la LUZ con el cubo, la OSCURIDAD con
+    //  el dodecaedro y el RECUERDO COMPLETO con el icosaedro — y llueve
+    //  pernos sobre la presa. Cuando el icosaedro estalla, el Recuerdo se
+    //  hunde en el dios y desaparece dentro (DefConvocarAlRecuerdo lo
+    //  saca; el Recuerdo lee el reloj de esta coreografía para vivir y
+    //  morir con ella).
+    //
     //  El dibujo vive en AethonSelladoDefinitivoDibujo.cs; la Ira con shader
     //  de universo, en VFX/Libreria/ConductasDelUniverso.cs; la ley que
     //  sujeta al jugador, en Players/JugadorPresoDelDefinitivo.cs.
@@ -550,7 +564,6 @@ namespace AethonMod.Content.NPCs
             {
                 CamaraCine.Cancelar();
                 CamaraCine.Fijar(_mDefAncla, DURACION_DEL_DEFINITIVO + 120);
-                Pantalla.Sacudir(4f, 0.5f, "Sellado-definitivo");
                 Pantalla.Vineta(0.5f, 2f);
             }
             SonarJefe("Sellado_Presagio", 1.0f);
@@ -689,7 +702,6 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rugido", 1.0f);
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(7f, 0.7f, "Sellado-grito");
                     Pantalla.Flash(new Color(255, 226, 150), 0.35f, 0.4f);
                     Pantalla.Vineta(0.5f, 2.5f);
                 }
@@ -752,7 +764,6 @@ namespace AethonMod.Content.NPCs
             }
             if (Main.dedServ) return;
             CombatText.NewText(jugador.Hitbox, daño > 0 ? new Color(235, 70, 55) : new Color(170, 170, 180), daño);
-            if (jugador.whoAmI == Main.myPlayer) Pantalla.Sacudir(4f, 0.35f, "Sellado-onda-del-grito");
         }
 
         private void DefOjos(Player presa)
@@ -795,6 +806,15 @@ namespace AethonMod.Content.NPCs
 
             if (r == 0 && fase != D_CUBO) SonarJefe("Sellado_EstrellaSol", 0.9f);
 
+            // v6.249 — EL CUBO OCUPA EL CENTRO: EL DIOS SACA A SU RECUERDO
+            // (la cinemática de las geometrías es su sitio). Solo en la
+            // máquina que lleva la lógica; las demás lo reciben por red.
+            if (r == 0 && fase == D_CUBO)
+            {
+                SonarJefe("Sellado_SombrasNacen", 0.9f, -0.3f);
+                DefConvocarAlRecuerdo();
+            }
+
             // LA LLUVIA: «lanza proyectiles en grandes cantidades; giran en
             // sentido de las agujas del reloj durante toda la animación»
             if (r >= 20 && r % LLUVIA_CADA == 0) DefSembrarLaLluvia();
@@ -823,6 +843,26 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rayo", 0.95f);
 
             if (r >= DuracionDeLaFigura(fase) - 1) DefIrA((byte)(fase + 1));
+        }
+
+        /// <summary>v6.249 — HACE NACER AL RECUERDO DEL DIOS sobre el ancla
+        /// (su AI lo sube del cuerpo del dios a su puesto y lo devuelve
+        /// dentro cuando la cinemática acaba). Solo el lado que lleva la
+        /// lógica. La vida del recuerdo no viaja entera por la red: las demás
+        /// máquinas la deducen de la del dios en su primer tick.</summary>
+        private void DefConvocarAlRecuerdo()
+        {
+            if (!EsHost) return;
+            int idx = NPC.NewNPC(NPC.GetSource_FromAI(), (int)_mDefAncla.X, (int)_mDefAncla.Y,
+                ModContent.NPCType<RecuerdoDelDios>(), 0, NPC.whoAmI, 0f, 0f);
+            if (idx < 0 || idx >= Main.maxNPCs) return;
+            NPC hijo = Main.npc[idx];
+            hijo.lifeMax = System.Math.Max(1, (int)(NPC.lifeMax * RecuerdoDelDios.FraccionDeVida));
+            hijo.life = hijo.lifeMax;
+            hijo.damage = DañoDivino(0.5f);
+            hijo.defDamage = hijo.damage;
+            _mRecuerdoWho = idx;
+            NPC.netUpdate = true;
         }
 
         private void DefSembrarLaLluvia()
@@ -895,7 +935,6 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rugido", 1.0f);
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(13f, 0.9f, "Sellado-definitivo");
                     Pantalla.Flash(new Color(255, 214, 130), 0.6f, 0.5f);
                     Pantalla.Vineta(0.45f, 1.5f);
                     // «una onda expansiva»: dos frentes de la casa (el dorado
@@ -965,7 +1004,6 @@ namespace AethonMod.Content.NPCs
                 SonarJefe("Sellado_Rugido", 0.8f);
                 if (!Main.dedServ)
                 {
-                    Pantalla.Sacudir(10f, 0.8f, "Sellado-definitivo-ira");
                     Pantalla.Flash(new Color(255, 236, 170), 0.55f, 0.45f);
                 }
             }

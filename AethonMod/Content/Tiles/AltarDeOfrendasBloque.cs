@@ -263,7 +263,7 @@ namespace AethonMod.Content.Tiles
 
             // DENTRO DEL LIBRO: cualquier altar de la casa sigue siendo
             // salida (la red de seguridad — el prisma es la puerta buena).
-            if (Systems.SubmundoGrimorio.Activo)
+            if (Systems.SubmundoGrimorio.Aqui)
             {
                 Systems.SubmundoGrimorio.Salir(Main.LocalPlayer);
                 return true;
