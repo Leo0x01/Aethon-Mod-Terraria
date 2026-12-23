@@ -2701,6 +2701,15 @@ Eco: {
 		Pilares3: Las torres cantan en un idioma que casi recuerdo.
 	}
 
+	Burla: {
+		Muerte1: Otra vez en el suelo. Te levantas tan rápido que ya ni me impresiona.
+		Muerte2: Has muerto. Descansa un poco: yo he esperado cosas mucho más largas que tu siesta.
+		Muerte3: ¿Otra? Confundes romperte con terminarte. Aún no has aprendido la diferencia.
+		Muerte4: Te has caído. El mundo te escupe y tú vuelves a entrar caminando. Qué obstinación tan deliciosa.
+		Muerte5: Muerto. Yo llevo la cuenta por los dos: ni tú ni yo sabemos cómo se siente acabar de verdad.
+		Muerte6: Quédate un momento ahí abajo. A mí también me gustó la oscuridad, antes de tener ojos.
+	}
+
 	VozCincoEstrellas: Lo más raro que ha comido jamás. El grimorio guarda la receta — por si vuelve a tener suerte.
 
 	Hambre: {

@@ -367,6 +367,10 @@ namespace AethonArnes
                 C240(nombre + ": el libro flota centrado sobre el altar que trajo",
                     Math.Abs(elLibro.Center.X - centroPropio) <= 8f,
                     "libro a " + (elLibro.Center.X - centroPropio).ToString("0") + " px del centro de su altar · cima (" + axTop + ", " + ayTop + ")");
+                // v6.248 — el caso que salió rojo por azar (un terreno natural con el
+                // altar de la llegada anterior al lado) medido ahora SIEMPRE, sobre el
+                // terreno plano de control.
+                if (_v240Caso == CASO_TOMA) AltarQueYaEstaba240(axTop, ayTop);
                 // La ley del altar único: SOLO el primero que trae la llegada es el ACTIVO del mundo.
                 if (!_v240PrimerAltar)
                 {
@@ -436,6 +440,57 @@ namespace AethonArnes
             _v240Sub = 0;
             _v240Destino = Vector2.Zero;
             if (_v240Caso >= Nombres240.Length) Cerrar240();
+        }
+
+        private static bool EsAltar240(int x, int y, int tipoAltar)
+        {
+            Tile t = Framing.GetTileSafely(x, y);
+            return t.HasTile && t.TileType == (ushort)tipoAltar;
+        }
+
+        private static int ContarAltares240(int x, int y, int tipoAltar)
+        {
+            int n = 0;
+            for (int dx = -14; dx <= 14; dx++)
+                for (int dy = -8; dy <= 8; dy++)
+                    if (EsAltar240(x + dx, y + dy, tipoAltar)) n++;
+            return n;
+        }
+
+        /// <summary>v6.248 — LA LLEGADA AL LADO DE UN ALTAR QUE YA ESTÁ: no se coloca
+        /// otro y el libro nace centrado sobre el viejo. Se le pregunta a la propia
+        /// función de la casa, con el terreno plano de control: un punto tres
+        /// columnas a la izquierda del altar (lo acepta) y uno cinco columnas a
+        /// la izquierda (demasiado lejos: no se coloca otro ni el libro salta
+        /// hasta el viejo; se queda en el punto de la bruma, como hasta ahora).</summary>
+        private static void AltarQueYaEstaba240(int axTop, int ayTop)
+        {
+            int tipoAltar = ModContent.TileType<AethonMod.Content.Tiles.AltarDeOfrendasBloque>();
+            int izquierda = axTop;
+            while (izquierda > 1 && EsAltar240(izquierda - 1, ayTop, tipoAltar)) izquierda--;
+            MethodInfo colocar = typeof(LaCaidaSistema).GetMethod("ColocarElAltarDeLaLlegada", Banderas240);
+            if (colocar == null)
+            {
+                C240("la llegada sabe colocar su altar", false, "ColocarElAltarDeLaLlegada no encontrada");
+                return;
+            }
+            float sueloY = (ayTop + 3) * 16f;   // la fila en que descansa el mueble (2×3: cima + 3)
+            int antes = ContarAltares240(izquierda, ayTop, tipoAltar);
+
+            object[] cerca = { new Vector2((izquierda - 3) * 16f + 4f, sueloY), 0, false };
+            object rCerca = colocar.Invoke(null, cerca);
+            int despues = ContarAltares240(izquierda, ayTop, tipoAltar);
+            C240("la llegada que cae al lado de un altar que ya está no coloca otro y deja el libro centrado sobre el viejo",
+                (int)rCerca == ayTop && (int)cerca[1] == izquierda && (bool)cerca[2] && despues == antes,
+                "punto a 3 columnas · devuelve la fila " + rCerca + " (cima " + ayTop + ") · ancla " + cerca[1] + " (izquierda " + izquierda
+                + ") · ya estaba " + cerca[2] + " · celdas de altar en la ventana " + antes + " → " + despues);
+
+            object[] lejos = { new Vector2((izquierda - 5) * 16f + 4f, sueloY), 0, false };
+            object rLejos = colocar.Invoke(null, lejos);
+            bool viejoEntero = EsAltar240(izquierda, ayTop, tipoAltar) && EsAltar240(izquierda + 1, ayTop + 2, tipoAltar);
+            C240("a cinco columnas el altar viejo ya no alcanza: no se coloca otro, no se salta hasta él y el viejo queda intacto",
+                (int)rLejos == -1 && !(bool)lejos[2] && ContarAltares240(izquierda, ayTop, tipoAltar) == antes && viejoEntero,
+                "punto a 5 columnas · devuelve la fila " + rLejos + " · ancla " + lejos[1] + " (izquierda " + izquierda + ") · ya estaba " + lejos[2]);
         }
 
         private static void MoverAlAzar240(Player p)

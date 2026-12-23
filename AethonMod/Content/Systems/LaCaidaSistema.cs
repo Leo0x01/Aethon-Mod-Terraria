@@ -809,7 +809,7 @@ namespace AethonMod.Content.Systems
                 // actualmente»): el libro nace con SU BASE ~40 px por
                 // encima de la CIMA del altar recién colocado — flotando
                 // sobre su trono, jamás clavado dentro de las velas.
-                int cimaAltar = ColocarElAltarDeLaLlegada(destino, out int xAncla);
+                int cimaAltar = ColocarElAltarDeLaLlegada(destino, out int xAncla, out bool altarYaEstaba);
                 // v6.137 — y el altar de la llegada ES EL ACTIVO del
                 // mundo (la ley del altar único: el primero que trae el
                 // cometa).
@@ -822,10 +822,13 @@ namespace AethonMod.Content.Systems
                     // PRENDIÓ (si el terreno pidió un anclaje vecino, el
                     // mueble ya no está bajo el punto exacto).
                     xLibro = (xAncla + 1) * 16f;
-                    // EL REGISTRO: la cima es la fila 0 del mueble; el
-                    // origen (0,2) del altar está en cimaAltar (la tile
-                    // superior-izquierda del 2×3 es su origen mismo).
-                    global::AethonMod.Content.Systems.AltarUnicoSistema.Registrar(xAncla, cimaAltar);
+                    // v6.248 — y también sobre el altar QUE YA ESTABA (la
+                    // llegada que cae al lado de un altar no coloca otro:
+                    // hasta hoy su libro flotaba sobre el punto de la bruma,
+                    // a un lado del mueble). El altar viejo no se registra
+                    // otra vez: el activo del mundo no cambia de dueño.
+                    if (!altarYaEstaba)
+                        global::AethonMod.Content.Systems.AltarUnicoSistema.Registrar(xAncla, cimaAltar);
                 }
                 else
                 {
@@ -959,10 +962,13 @@ namespace AethonMod.Content.Systems
         /// el libro POR ENCIMA de la cima — jamás solapado. v6.240 —
         /// <paramref name="xAncla"/> es la columna del ancla que prendió
         /// (-1 si no prendió ninguna): el libro nace centrado sobre ESE
-        /// altar.</summary>
-        private static int ColocarElAltarDeLaLlegada(Vector2 destino, out int xAncla)
+        /// altar. v6.248 — <paramref name="altarYaEstaba"/> dice que el
+        /// altar no se colocó: ya había uno al lado del punto y el libro
+        /// nace centrado sobre él.</summary>
+        private static int ColocarElAltarDeLaLlegada(Vector2 destino, out int xAncla, out bool altarYaEstaba)
         {
             xAncla = -1;
+            altarYaEstaba = false;
             try
             {
                 if (Main.netMode == NetmodeID.MultiplayerClient) return -1;
@@ -988,7 +994,25 @@ namespace AethonMod.Content.Systems
                     for (int dy = -5; dy <= 1; dy++)
                     {
                         Tile t = Framing.GetTileSafely(tx + dx, suelo + dy);
-                        if (t.HasTile && t.TileType == (ushort)tipoAltar) return -1;
+                        if (t.HasTile && t.TileType == (ushort)tipoAltar)
+                        {
+                            // v6.248 — EL ALTAR QUE YA ESTABA: el libro nace
+                            // centrado sobre ÉL (la letra: «aparece encima del
+                            // altar»), igual que sobre el que acaba de llegar.
+                            // Se busca la esquina superior izquierda del mueble
+                            // caminando por sus propias celdas.
+                            int hx = tx + dx, hy = suelo + dy;
+                            while (hy > 0 && EsCeldaDelAltar(hx, hy - 1, tipoAltar)) hy--;
+                            while (hx > 0 && EsCeldaDelAltar(hx - 1, hy, tipoAltar)) hx--;
+                            // Solo si queda a la vista del punto (cuatro tiles
+                            // o menos): la ventana de la toma en multijugador
+                            // (±96 px alrededor del libro) sigue abrazando al
+                            // punto de la bruma. Más lejos, como siempre.
+                            if (Math.Abs((hx + 1) * 16f - destino.X) > 64f) return -1;
+                            xAncla = hx;
+                            altarYaEstaba = true;
+                            return hy;
+                        }
                     }
                 }
 
@@ -1168,6 +1192,13 @@ namespace AethonMod.Content.Systems
                 return -1;   // ningún anclaje prendió — sin altar
             }
             catch { return -1; }
+        }
+
+        /// <summary>v6.248 — ¿Esta celda es del altar de la consagración?</summary>
+        private static bool EsCeldaDelAltar(int x, int y, int tipoAltar)
+        {
+            Tile t = Framing.GetTileSafely(x, y);
+            return t.HasTile && t.TileType == (ushort)tipoAltar;
         }
 
         /// <summary>v6.240 — LOS ANCLAJES QUE PRUEBA LA LLEGADA, del más
