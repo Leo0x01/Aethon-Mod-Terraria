@@ -508,8 +508,13 @@ namespace AethonMod.Content.Systems
             }
             if (Main.netMode == NetmodeID.Server)
             {
-                // v6.249 — en un servidor la puerta llama al dios al mundo de Terraria (sin bolsillos).
-                NPCs.AethonSellado.InvocarDesdeLaPuerta(player);
+                // v6.249 — en un servidor la puerta llama al dios con toda la escena:
+                // el tiempo corre hasta la mañana del día nuevo (si es de noche se hace de
+                // día; si es de día transcurre una noche completa), el sol se pone en el
+                // centro de la pantalla, el ambiente de las oleadas de hambre viste el
+                // mundo y Aethon Sellado nace entre nubes de bruma. LlegadaDelDiosSistema
+                // lleva la secuencia y la cierra con la invocación.
+                LlegadaDelDiosSistema.PedirLlegada(player);
                 return;
             }
             // v6.118 — EL FESTÍN NO CRUZA LA PUERTA: si una oleada corría en

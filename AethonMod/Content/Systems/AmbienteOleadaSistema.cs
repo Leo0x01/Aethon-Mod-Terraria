@@ -108,7 +108,8 @@ namespace AethonMod.Content.Systems
         // resplandor con (255, sunColor.G, sunColor.B) — con el canal B
         // alto el halo respira magenta y el núcleo violeta (y el alpha
         // del núcleo ES sunColor.B en vanilla: B=255 lo deja opaco).
-        private static readonly Color TinteSolEclipse = new Color(196, 112, 255);
+        // v6.249 — internal: el sol del centro de la llegada del dios lo reutiliza.
+        internal static readonly Color TinteSolEclipse = new Color(196, 112, 255);
         // LA LUNA DE SANGRE con el toque morado: «y luego teñirla de
         // morado lo mismo con el sol» — EL MISMO morado del sol (la
         // base roja la aporta el color de luna de sangre vanilla).
@@ -134,7 +135,7 @@ namespace AethonMod.Content.Systems
         public static bool FestinVisible =>
             Main.netMode == NetmodeID.MultiplayerClient
                 ? _clienteFestin
-                : GrimorioFuriaSistema.Activo;
+                : GrimorioFuriaSistema.Activo || LlegadaDelDiosSistema.Ambientada;
 
         // ================================================================
         //  LA RED — el festín es del mundo
@@ -145,7 +146,10 @@ namespace AethonMod.Content.Systems
         public override void PostUpdateWorld()
         {
             if (Main.netMode != NetmodeID.Server) return; // SP: mismo proceso
-            bool activo = GrimorioFuriaSistema.Activo;
+            // v6.249 — EL BIOMA DE LAS OLEADAS TAMBIÉN VISTE LA LLEGADA DEL DIOS EN
+            // MULTIJUGADOR (el ambiente corre durante la secuencia de la puerta y mientras
+            // viva el dios que llegó: LlegadaDelDiosSistema lo decide).
+            bool activo = GrimorioFuriaSistema.Activo || LlegadaDelDiosSistema.Ambientada;
             if (activo != _ultimoEnviado || (activo && Main.GameUpdateCount % 300u == 0u))
             {
                 _ultimoEnviado = activo;
@@ -169,7 +173,11 @@ namespace AethonMod.Content.Systems
 
         public override void PostUpdateEverything()
         {
-            if (Main.netMode == NetmodeID.Server) return; // el server no dibuja
+            // v6.249 — «Sin pantalla» es Main.dedServ, no netMode: el ANFITRIÓN de un
+            // Host & Play corre con netMode de servidor CON pantalla — el viejo guardia
+            // (netMode != Server) se saltaba su fade y el ambiente jamás le vestía el
+            // cielo. La llegada del dios en multijugador lo necesita en todas las pantallas.
+            if (Main.dedServ) return; // el servidor sin pantalla no dibuja
 
             // EL FADE DEL CIELO: ~3 s para vestirse / desvestirse (nada de cortes)
             float objetivo = FestinVisible ? 1f : 0f;
@@ -457,7 +465,9 @@ namespace AethonMod.Content.Systems
         /// desgarra y vuelve a juntarse) sobre el sol eclipse y la luna
         /// de sangre.
         /// </summary>
-        private static void DibujarBrumaDelAstro(Vector2 centro, float radio, float t)
+        /// v6.249 — internal: la llegada del dios en multijugador tapa su sol del
+        /// centro con ESTA misma masa.
+        internal static void DibujarBrumaDelAstro(Vector2 centro, float radio, float t)
         {
             float tiempo = Main.GlobalTimeWrappedHourly;
 

@@ -150,6 +150,18 @@ namespace AethonMod.Content.Systems
         /// (hallazgo D11).</summary>
         public const byte MsgMarcarPresentacion = 20;
         public const byte MsgRelojesDeCaza = 21;     // v6.244 — los relojes del cazador → SU dueño
+        // v6.249 — LA LLEGADA DEL DIOS EN MULTIJUGADOR: la Autoridad difunde y las
+        // pantallas dibujan. (El 22–25 vive en BolsillosInterior: MsgSalir,
+        // MsgEstado, MsgInvocar y MsgEntrar.)
+        /// <summary>v6.249 — LA HORA QUE CORRE: el broadcast de la Autoridad mientras
+        /// el reloj del mundo avanza a saltos hacia la mañana del día nuevo (la puerta
+        /// de multijugador) → TODAS las pantallas ven el tiempo correr de verdad.</summary>
+        public const byte MsgCorrerTiempo = 26;
+        /// <summary>v6.249 — EL ESTADO DE LA LLEGADA: la fase de la escena del dios
+        /// (corriendo / amanecer) → TODAS las pantallas (el sol del centro, el
+        /// ambiente). El anfitrión no lo necesita por red: corre la máquina en su
+        /// propio proceso.</summary>
+        public const byte MsgLlegadaDelDios = 27;
         // (v6.50.130 — LA BRUMA COLOCADA no necesita paquete: la AUTORIDAD
         // la descubre sola con el escaneo periódico de LaCaidaSistema.
         // DescubrirBrumasColocadas — sin hook de colocación en ESTE tML,
@@ -590,6 +602,41 @@ namespace AethonMod.Content.Systems
                     // se lee la carga y se descarta.
                     if (Main.netMode != NetmodeID.MultiplayerClient) return;
                     AmbienteOleadaSistema.Recibir(festinActivo);
+                    return;
+                }
+
+                // v6.249 — LA HORA QUE CORRE (la puerta del dios en multijugador):
+                // el broadcast de la Autoridad con el reloj del mundo mientras corre
+                // hacia la mañana del día nuevo — TODAS las pantallas aplican la hora
+                // (día/noche, la luna madura, la sangre se lava) y ven el cielo
+                // barriéndose. En cualquier proceso que no sea cliente se lee la
+                // carga y se descarta (la hora del mundo solo la toca la Autoridad).
+                if (tipo == MsgCorrerTiempo)
+                {
+                    bool dia = reader.ReadBoolean();
+                    double tiempo = reader.ReadDouble();
+                    byte faseLuna = reader.ReadByte();
+                    bool lunaDeSangre = reader.ReadBoolean();
+                    bool eclipse = reader.ReadBoolean();
+                    if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                    Main.dayTime = dia;
+                    Main.time = tiempo;
+                    Main.moonPhase = faseLuna;
+                    Main.bloodMoon = lunaDeSangre;
+                    Main.eclipse = eclipse;
+                    return;
+                }
+
+                // v6.249 — EL ESTADO DE LA LLEGADA DEL DIOS: el broadcast de la
+                // Autoridad con la fase de la escena — los clientes remotos dibujan
+                // el sol del centro y visten el ambiente. (El anfitrión corre la
+                // máquina en su propio proceso: no lo necesita por red.)
+                if (tipo == MsgLlegadaDelDios)
+                {
+                    bool activa = reader.ReadBoolean();
+                    byte fase = reader.ReadByte();
+                    if (Main.netMode != NetmodeID.MultiplayerClient) return;
+                    LlegadaDelDiosSistema.Recibir(activa, fase);
                     return;
                 }
 
@@ -1146,6 +1193,9 @@ namespace AethonMod.Content.Systems
             {
                 if (Main.netMode != NetmodeID.Server) return;
                 if (AltarUnicoSistema.ActivoX < -32000) return;
+                // v6.249 — SIN CABLE NO HAY PAQUETE (el destinatario suelto puede ser un
+                // jugador sin conexión: el mismo guardia de EnviarPaquete).
+                if (aQuien >= 0 && !ClienteConectado(aQuien)) return;
                 ModPacket p = AethonMod.Instance.GetPacket();
                 p.Write(MsgAltarActivo);
                 p.Write((short)AltarUnicoSistema.ActivoX);
@@ -1349,9 +1399,25 @@ namespace AethonMod.Content.Systems
                 }
                 return;
             }
+            // v6.249 — SIN CABLE NO HAY PAQUETE: un jugador activo sin conexión de
+            // verdad (el muñeco del banco de pruebas) no tiene socket y
+            // ModPacket.Send(whoAmI) reventaba con una referencia nula DENTRO del
+            // propio tML. Mismo guardia que ya usaba el bolsillo: sin cliente
+            // conectado, el paquete se queda en casa (el destinatario de verdad
+            // está en este proceso o todavía no se conectó).
+            if (Main.netMode == NetmodeID.Server && !ClienteConectado(portador.whoAmI)) return;
             ModPacket p = AethonMod.Instance.GetPacket();
             escribir(p);
             p.Send(portador.whoAmI);
+        }
+
+        /// <summary>v6.249 — ¿ESTE hueco de jugador es un cliente conectado de verdad? (Sin
+        /// socket no se le puede enviar nada: Send(idx) revienta dentro de tML.)</summary>
+        internal static bool ClienteConectado(int quien)
+        {
+            return quien >= 0 && quien < Netplay.Clients.Length
+                && Netplay.Clients[quien] != null
+                && Netplay.Clients[quien].IsConnected();
         }
     }
 }

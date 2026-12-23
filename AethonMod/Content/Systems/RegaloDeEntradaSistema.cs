@@ -200,6 +200,9 @@ namespace AethonMod.Content.Systems
         /// + acto + ranura del destinatario + sí/no, en ese orden.</summary>
         private static void ResponderTomo(Player portador, bool leToca)
         {
+            // v6.249 — SIN CABLE NO HAY PAQUETE: un jugador activo sin conexión de
+            // verdad no tiene socket y Send(whoAmI) revienta dentro de tML.
+            if (Main.netMode == NetmodeID.Server && !EcoRed.ClienteConectado(portador.whoAmI)) return;
             ModPacket paquete = AethonMod.Instance.GetPacket();
             paquete.Write(MsgTomoDeEntrada);
             paquete.Write(TomoRespuesta);

@@ -475,9 +475,12 @@ namespace AethonMod.Content.NPCs
 
         /// <summary>v6.249 — LA PUERTA EN MULTIJUGADOR: el libro no abre otro mundo (un
         /// servidor de Terraria solo tiene uno); despierta a Aethon Sellado junto al jugador
-        /// que abrió la puerta, en el mundo de Terraria. Los requisitos (las 1000 esencias
-        /// del altar y el despertar 119) los comprueba la puerta en el lado del jugador:
-        /// <see cref="Systems.SubmundoGrimorio.RequisitosDeLlamada"/>.</summary>
+        /// que abrió la puerta, en el mundo de Terraria, ENTRE NUBES DE BRUMA: la escena la
+        /// arma LlegadaDelDiosSistema (el tiempo corre hasta la mañana del día nuevo, el sol
+        /// se pone en el centro de la pantalla y el ambiente de las oleadas de hambre viste
+        /// el mundo) y este método es el REMATE — el nacimiento en el pico de la bruma.
+        /// Los requisitos (las 1000 esencias del altar y el despertar 119) los comprueba la
+        /// puerta en el lado del jugador: <see cref="Systems.SubmundoGrimorio.RequisitosDeLlamada"/>.</summary>
         public static bool InvocarDesdeLaPuerta(Player player)
         {
             // v6.241 — LA INVOCACIÓN PIDE UN JUGADOR VIVO.

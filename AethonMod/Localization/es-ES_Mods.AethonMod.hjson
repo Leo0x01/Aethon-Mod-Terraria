@@ -3977,6 +3977,8 @@ Submundo: {
 	Despedida: El libro se cierra — el mundo real te devuelve.
 	FalloPuerta: EL LIBRO NO PUDO ABRIRSE — el intento se perdió en la bruma. Vuelve a intentarlo: la puerta sigue viva.
 	AvisoLlamadaMundo: ✦ {0} abrió el libro: Aethon Sellado despierta en el mundo de Terraria.
+	AvisoTiempoCorriendo: ✦ El libro pasa la página: el tiempo corre hacia la mañana del día nuevo.
+	AvisoLlegadaRota: ✦ La llamada se apaga: quien abrió el libro ya no está entre los vivos.
 	FaltaPuerta: EL LIBRO NO ABRE — primero consagra las 1000 esencias del Eterno en el altar (o lleva contigo la puerta del mundo interior).
 	FaltaDespertar: EL LIBRO NO ABRE — el despertar del grimorio debe llegar a {0} (ahora: {1}).
 	RedCaida: EL VACÍO TE DEVUELVE A LA PLAZA — nadie cae dentro del libro.
@@ -4705,6 +4707,7 @@ Projectiles: {
 	RunaOrbitanteDelSelloProyectil.DisplayName: Runa Orbitante del Sello
 	HazDeLaSentenciaFinalProyectil.DisplayName: Haz de la Sentencia Final
 	PernoDeRecuerdoProyectil.DisplayName: Perno del recuerdo
+	BrumaDeLaInvocacionProyectil.DisplayName: Bruma de la Invocación
 }
 
 CuboSolar: {

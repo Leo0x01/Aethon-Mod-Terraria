@@ -3993,6 +3993,8 @@ Submundo: {
 	Despedida: The book closes — the real world takes you back.
 	FalloPuerta: THE BOOK COULD NOT OPEN — the attempt was lost in the mist. Try again: the door still lives.
 	AvisoLlamadaMundo: ✦ {0} opened the book: Aethon Sellado awakens in the world of Terraria.
+	AvisoTiempoCorriendo: ✦ The book turns the page: time runs toward the new day's morning.
+	AvisoLlegadaRota: ✦ The call fades: whoever opened the book is no longer among the living.
 	FaltaPuerta: THE BOOK DOES NOT OPEN — first consecrate the Eternal's 1000 essences at the altar (or carry the inner world's door).
 	FaltaDespertar: THE BOOK DOES NOT OPEN — the grimoire's awakening must reach {0} (now: {1}).
 	RedCaida: THE VOID RETURNS YOU TO THE PLAZA — no one falls inside the book.
@@ -4721,6 +4723,7 @@ Projectiles: {
 	RunaOrbitanteDelSelloProyectil.DisplayName: Orbiting Seal Rune
 	HazDeLaSentenciaFinalProyectil.DisplayName: Final Sentence Beam
 	PernoDeRecuerdoProyectil.DisplayName: Memory Bolt
+	BrumaDeLaInvocacionProyectil.DisplayName: Bruma De La Invocacion Proyectil
 }
 
 CuboSolar: {
