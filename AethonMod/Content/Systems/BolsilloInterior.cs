@@ -381,8 +381,28 @@ namespace AethonMod.Content.Systems
         {
             if (b.Foto == null) return;
             for (int x = 0; x < Ancho; x++)
+            {
                 for (int y = 0; y < Alto; y++)
-                    Main.tile[b.X + x, b.Y + y].CopyFrom(b.Foto[x * Alto + y]);
+                {
+                    Tile vivo = Main.tile[b.X + x, b.Y + y];
+                    Tile foto = b.Foto[x * Alto + y];
+                    // EL CIELO TAL CUAL ESTABA: nada de lo estampado, y lo que había
+                    // (una nube, un muro de nube, su líquido) de vuelta en su sitio.
+                    if (foto == null || !foto.HasTile) vivo.ClearEverything();
+                    else
+                    {
+                        vivo.HasTile = true;
+                        vivo.TileType = foto.TileType;
+                        vivo.TileFrameX = foto.TileFrameX;
+                        vivo.TileFrameY = foto.TileFrameY;
+                    }
+                    if (foto != null)
+                    {
+                        vivo.WallType = foto.WallType;
+                        vivo.LiquidAmount = foto.LiquidAmount;
+                    }
+                }
+            }
             b.Foto = null;
             EnviarRectangulo(b.X, b.Y);
         }

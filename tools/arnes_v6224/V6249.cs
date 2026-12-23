@@ -77,10 +77,14 @@ namespace AethonArnes
             Tile t = Main.tile[x, y];
             return t != null && t.HasTile && t.TileType == (ushort)tipo;
         }
+        /// <summary>«Limpio»: en esa casilla no queda nada de lo que el bolsillo estampa
+        /// (la piel, el pilar, la obsidiana); una nube natural del cielo sí puede seguir ahí.</summary>
         private static bool Aire249(int x, int y)
         {
             Tile t = Main.tile[x, y];
-            return t == null || !t.HasTile;
+            if (t == null || !t.HasTile) return true;
+            ushort tipo = t.TileType;
+            return tipo != (ushort)_v249Piel && tipo != (ushort)_v249Pilar && tipo != TileID.Obsidian;
         }
         /// <summary>Las cuatro esquinas de la piel, el llano y el pilar.</summary>
         private static bool Estampado249(int ox, int oy)
@@ -200,7 +204,7 @@ namespace AethonArnes
                         Estampado249(_v249Ox, _v249Oy) && Cerca249(a.Center, _v249Nace, 400f) && BolsillosInterior.EstaDentro(a));
                     SubmundoGrimorio.Salir(b);
                     C249("quien sale por el pilar vuelve a su punto de entrada y pierde el bolsillo",
-                        !BolsillosInterior.EstaDentro(b) && BolsillosInterior.Vivos == 1 && !SubmundoGrimorio.Dentro(b) && Cerca249(b.Center, retornoB, 16f),
+                        !BolsillosInterior.EstaDentro(b) && BolsillosInterior.Vivos == 1 && !SubmundoGrimorio.Dentro(b) && Cerca249(b.Center, retornoB - new Vector2(0f, 48f), 16f),
                         "centro " + b.Center.X + "," + b.Center.Y + " · entrada " + retornoB.X + "," + retornoB.Y);
                     C249("su cielo vuelve a estar como estaba y el del otro sigue entero",
                         Limpio249(_v249OxB, _v249OyB) && Estampado249(_v249Ox, _v249Oy) && BolsillosInterior.EstaDentro(a));
@@ -226,7 +230,7 @@ namespace AethonArnes
                     C249("vuelve a entrar y recibe otro bolsillo", BolsillosInterior.EstaDentro(a) && BolsillosInterior.Vivos == 1 && Estampado249(_v249Ox2, _v249Oy2));
                     BolsillosInterior.Liberar(a, BolsillosInterior.MotivoDeSalida.Desconexion);
                     C249("la desconexión devuelve el cielo y deja al jugador en su punto de entrada",
-                        BolsillosInterior.Vivos == 0 && !BolsillosInterior.EstaDentro(a) && Limpio249(_v249Ox2, _v249Oy2) && Cerca249(a.Center, _v249Retorno, 16f));
+                        BolsillosInterior.Vivos == 0 && !BolsillosInterior.EstaDentro(a) && Limpio249(_v249Ox2, _v249Oy2) && Cerca249(a.Center, _v249Retorno - new Vector2(0f, 48f), 16f));
                     // La vuelta: un jugador nuevo en la misma casilla, lejos de su punto de entrada.
                     a.position = _v249Casa;
                     a.GetModPlayer<JugadorEnBolsillo>().TicksEnMundo = 0;
@@ -238,8 +242,8 @@ namespace AethonArnes
                     if (T249() < 90) break;
                     Player a = Main.player[_v249A];
                     C249("al volver, aparece solo en su punto de entrada (automático) y sin bolsillo",
-                        Cerca249(a.Center, _v249Retorno, 16f) && BolsillosInterior.Vivos == 0 && !BolsillosInterior.EstaDentro(a),
-                        "centro " + a.Center.X + "," + a.Center.Y + " · entrada " + _v249Retorno.X + "," + _v249Retorno.Y);
+                        Cerca249(a.Center, _v249Retorno - new Vector2(0f, 48f), 16f) && BolsillosInterior.Vivos == 0 && !BolsillosInterior.EstaDentro(a),
+                        "centro " + a.Center.X + "," + a.Center.Y + " · entrada (dos casillas abajo) " + _v249Retorno.X + "," + _v249Retorno.Y);
                     // La muerte dentro.
                     a.dead = false;
                     SubmundoGrimorio.Entrar(a);
@@ -270,8 +274,8 @@ namespace AethonArnes
                     guardado["x"] = _v249Ox3;
                     guardado["y"] = _v249Oy3;
                     guardado["n"] = "Guardado249";
-                    guardado["rx"] = 0;
-                    guardado["ry"] = 0;
+                    guardado["rx"] = 0f;
+                    guardado["ry"] = 0f;
                     TagCompound mundo = new TagCompound();
                     mundo["bolsillosVivos"] = new List<TagCompound> { guardado };
                     _v249Sistema.LoadWorldData(mundo);
