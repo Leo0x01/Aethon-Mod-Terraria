@@ -158,12 +158,26 @@ namespace AethonMod.Content.Systems
         //  QUIÉN ESTÁ DENTRO
         // ==================================================================
 
+        /// <summary>Los jugadores de huecos que nunca recibieron a un cliente de verdad no traen los
+        /// ModPlayer de los mods: el juego crea esos jugadores al arrancar y los vuelve a crear cuando
+        /// alguien se conecta. Se recuerda el que falló para no volver a preguntarle.</summary>
+        private static readonly HashSet<Player> _sinModPlayers = new HashSet<Player>();
+
+        /// <summary>El estado de bolsillo del jugador, o null si su jugador no trae los datos de los mods.</summary>
+        private static JugadorEnBolsillo EstadoDe(Player jugador)
+        {
+            if (jugador == null || _sinModPlayers.Contains(jugador)) return null;
+            try { return jugador.GetModPlayer<JugadorEnBolsillo>(); }
+            catch (IndexOutOfRangeException) { _sinModPlayers.Add(jugador); return null; }
+        }
+
         /// <summary>¿El jugador está dentro de un bolsillo? (la partida individual no usa bolsillos: su mundo entero ES el interior.)</summary>
         public static bool EstaDentro(Player jugador)
         {
             if (Main.netMode != NetmodeID.Server && Main.netMode != NetmodeID.MultiplayerClient) return false;
             if (jugador == null || !jugador.active) return false;
-            return jugador.GetModPlayer<JugadorEnBolsillo>().Dentro;
+            JugadorEnBolsillo jp = EstadoDe(jugador);
+            return jp != null && jp.Dentro;
         }
 
         /// <summary>¿La pantalla de ESTA máquina está dentro de un bolsillo? (el cliente: su LocalPlayer.)</summary>
@@ -697,7 +711,8 @@ namespace AethonMod.Content.Systems
                 {
                     Player p = Main.player[i];
                     if (p == null || !p.active) continue;
-                    JugadorEnBolsillo jp = p.GetModPlayer<JugadorEnBolsillo>();
+                    JugadorEnBolsillo jp = EstadoDe(p);
+                    if (jp == null) continue;   // un hueco sin cliente de verdad no trae sus datos
                     jp.TicksEnMundo++;
                     if (!jp.Dentro)
                     {
@@ -852,6 +867,7 @@ namespace AethonMod.Content.Systems
             _vivos.Clear();
             _pendientes.Clear();
             _cargados.Clear();
+            _sinModPlayers.Clear();
         }
     }
 }

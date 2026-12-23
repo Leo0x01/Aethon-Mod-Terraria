@@ -2390,6 +2390,7 @@ Items: {
 	MundoInteriorEterno: {
 		DisplayName: Puerta del Mundo Interior
 		Tooltip: ""
+		Linea5: En multijugador el libro no abre otro mundo: despierta a Aethon Sellado en tu mundo (pide, además, el despertar 119 del grimorio).
 	}
 
 	ElOjoQueMira: {
@@ -3945,7 +3946,7 @@ Tiles: {
 	AltarPrismaBloque.MapEntry: El Prisma del Eterno
 	PilarPrismaBloque.MapEntry: El Pilar del Eterno
 	PaginaDelEternoBloque.MapEntry: La Página del Eterno
-	// BordeDelBolsilloBloque.MapEntry: Borde Del Bolsillo Bloque
+	BordeDelBolsilloBloque.MapEntry: Borde del bolsillo
 }
 
 Duende: {
@@ -3975,6 +3976,9 @@ Submundo: {
 	Bienvenida: EL INTERIOR DEL ETERNO — la bruma lo es todo. El altar de la plaza es la vuelta a casa.
 	Despedida: El libro se cierra — el mundo real te devuelve.
 	FalloPuerta: EL LIBRO NO PUDO ABRIRSE — el intento se perdió en la bruma. Vuelve a intentarlo: la puerta sigue viva.
+	AvisoLlamadaMundo: ✦ {0} abrió el libro: Aethon Sellado despierta en el mundo de Terraria.
+	FaltaPuerta: EL LIBRO NO ABRE — primero consagra las 1000 esencias del Eterno en el altar (o lleva contigo la puerta del mundo interior).
+	FaltaDespertar: EL LIBRO NO ABRE — el despertar del grimorio debe llegar a {0} (ahora: {1}).
 	RedCaida: EL VACÍO TE DEVUELVE A LA PLAZA — nadie cae dentro del libro.
 	Devorado: EL GRIMORIO TE DEVORA — la bruma lo inunda todo…
 	PuertaAbiertaAnuncio: EL ALTAR HA PAGADO LAS MIL ESENCIAS — el MUNDO INTERIOR queda fijado entre tus BUFFS: clic derecho en su icono y el libro te devora.

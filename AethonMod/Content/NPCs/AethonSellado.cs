@@ -432,8 +432,8 @@ namespace AethonMod.Content.NPCs
         public static bool Invocar(Player player)
         {
             // SOLO EL INTERIOR (la letra: «solo aparece en el mundo
-            // interior a travez del pilar»). v6.249: en multijugador el interior es
-            // el BOLSILLO del que invoca; el cliente no crea NPC: le pide al servidor.
+            // interior a travez del pilar»). v6.249: en multijugador el cliente
+            // no crea NPC: le pide al servidor.
             if (player == null || !Systems.SubmundoGrimorio.Dentro(player)) return false;
             if (Main.netMode == NetmodeID.MultiplayerClient)
             {
@@ -456,6 +456,12 @@ namespace AethonMod.Content.NPCs
                     return false;
                 }
             }
+            return NacerEnElMundo(player);
+        }
+
+        /// <summary>El dios nace 300 píxeles sobre el jugador (la única cuna de las dos puertas).</summary>
+        private static bool NacerEnElMundo(Player player)
+        {
             int idx = NPC.NewNPC(player.GetSource_FromThis(),
                 (int)player.Center.X, (int)player.Center.Y - 300,
                 ModContent.NPCType<AethonSellado>(), 0, 0f, 0f, 0f, player.whoAmI);
@@ -465,6 +471,29 @@ namespace AethonMod.Content.NPCs
                 return true;
             }
             return false;
+        }
+
+        /// <summary>v6.249 — LA PUERTA EN MULTIJUGADOR: el libro no abre otro mundo (un
+        /// servidor de Terraria solo tiene uno); despierta a Aethon Sellado junto al jugador
+        /// que abrió la puerta, en el mundo de Terraria. Los requisitos (las 1000 esencias
+        /// del altar y el despertar 119) los comprueba la puerta en el lado del jugador:
+        /// <see cref="Systems.SubmundoGrimorio.RequisitosDeLlamada"/>.</summary>
+        public static bool InvocarDesdeLaPuerta(Player player)
+        {
+            // v6.241 — LA INVOCACIÓN PIDE UN JUGADOR VIVO.
+            if (player == null || !player.active || player.dead) return false;
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n != null && n.active && n.type == ModContent.NPCType<AethonSellado>())
+                {
+                    Systems.EcoRed.AnunciarMundo("Mods.AethonMod.PilarInterior.YaDespierto", new Color(185, 110, 250));
+                    return false;
+                }
+            }
+            if (!NacerEnElMundo(player)) return false;
+            Systems.EcoRed.AnunciarMundo("Mods.AethonMod.Submundo.AvisoLlamadaMundo", new Color(200, 160, 255), player.name);
+            return true;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -477,9 +506,10 @@ namespace AethonMod.Content.NPCs
                 NPC.ai[1]++;
                 if (Estado == EST_MUERTE) { Muerte(); return; }
                 NPC.TargetClosest(true);
-                // v6.249 — EN MULTIJUGADOR EL DIOS VIVE EN LOS BOLSILLOS: persigue a quien esté
-                // dentro de uno y, si ya no queda nadie dentro, se disuelve.
-                if (Main.netMode == NetmodeID.Server)
+                // v6.249 — MIENTRAS QUEDE ALGÚN BOLSILLO ABIERTO el dios persigue a quien esté
+                // dentro de uno; sin bolsillos (el multijugador de esta versión: el dios
+                // vive en el mundo de Terraria) esta rama no corre y manda TargetClosest.
+                if (Main.netMode == NetmodeID.Server && Systems.BolsillosInterior.Vivos > 0)
                 {
                     if (!Systems.BolsillosInterior.HayAlguienDentro) { NPC.active = false; return; }
                     Player presaDentro = Systems.BolsillosInterior.PresaDentroMasCercana(NPC);

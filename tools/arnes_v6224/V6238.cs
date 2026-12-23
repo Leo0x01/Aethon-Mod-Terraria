@@ -489,48 +489,48 @@ namespace AethonArnes
             C238("«no debe ser lanzado tan seguido»: 1500 t de enfriamiento y como máximo UNO por pelea",
                 Const238("ENFRIAMIENTO_DEL_DEFINITIVO") == 1500 && Const238("MAXIMO_DE_DEFINITIVOS") == 1, "");
 
-            // v6.238 — EL CONTORNO DE UNIVERSO, CONTADO A MANO
+            // v6.249 — EL UNIVERSO SOBRE EL CONO ENTERO, CON SOLO EL CONTORNO.
+            //     Sustituye a las dos bandas gemelas de la v6.238 (nacían al 42 %
+            //     del semiancho, fuera del plasma): la carta de esta versión pide
+            //     quitar el color del ataque, dejar su contorno y llenar con el
+            //     shader el espacio que queda.
             Type conducto = typeof(Efectos.Conducto);
             float kDelPlasma = ConstF238(conducto, "KDelPlasma"), filoDelCuerpo = ConstF238(conducto, "FiloDelCuerpo");
-            float naceLaBanda = ConstF238(conducto, "NaceLaBanda"), muereLaBanda = ConstF238(conducto, "MuereLaBanda");
-            float[] estacion = new float[10], fuerza = new float[10];
+            float muereLaVentana = ConstF238(conducto, "MuereLaBanda"), grosorDelFilo = ConstF238(conducto, "GrosorDelFilo");
+            float[] estacion = new float[4], fuerza = new float[4];
             bool estacionesLeidas = true;
-            for (int k = 0; k < 10; k++)
+            for (int k = 0; k < 4; k++)
             {
-                object e = EstaticaDe238(conducto, "EstacionDelContorno", k), f = EstaticaDe238(conducto, "FuerzaDelContorno", k);
+                object e = EstaticaDe238(conducto, "EstacionDelUniverso", k), f = EstaticaDe238(conducto, "FuerzaDelUniverso", k);
                 estacionesLeidas &= e != null && f != null;
                 estacion[k] = Convert.ToSingle(e);
                 fuerza[k] = Convert.ToSingle(f);
             }
-            bool forma = estacionesLeidas && kDelPlasma == 1.8f && Math.Abs(filoDelCuerpo - 1f / 1.8f) < 1e-6f
-                && estacion[0] == -0.42f && Math.Abs(estacion[1] + (0.42f + filoDelCuerpo) * 0.5f) < 1e-6f
-                && Math.Abs(estacion[2] + filoDelCuerpo) < 1e-6f && Math.Abs(estacion[3] + (filoDelCuerpo + 0.75f) * 0.5f) < 1e-6f
-                && estacion[4] == -0.75f && naceLaBanda == 0.42f && muereLaBanda == 0.75f && naceLaBanda < filoDelCuerpo && filoDelCuerpo < muereLaBanda;
-            bool simetria = estacionesLeidas;
-            string paresDeLaSimetria = "";
-            for (int k = 0; k < 5; k++)
-            {
-                bool par = estacion[k] == -estacion[k + 5];   // la banda gemela recorre sus estaciones en el mismo orden
-                paresDeLaSimetria += par + "·";
-                simetria &= par;
-            }
+            int estacionesDeLaVentana = Const238De(conducto, "EstacionesDelUniverso");
+            bool forma = estacionesLeidas && estacionesDeLaVentana == 4 && kDelPlasma == 1.8f && Math.Abs(filoDelCuerpo - 1f / 1.8f) < 1e-6f
+                && muereLaVentana == 0.75f && filoDelCuerpo < muereLaVentana
+                && estacion[0] == -muereLaVentana && estacion[1] == -filoDelCuerpo && estacion[2] == filoDelCuerpo && estacion[3] == muereLaVentana
+                // las tres franjas van seguidas, del borde de un lado al del otro, SIN hueco
+                && estacion[0] < estacion[1] && estacion[1] < estacion[2] && estacion[2] < estacion[3];
+            bool simetria = estacionesLeidas && estacion[0] == -estacion[3] && estacion[1] == -estacion[2];
             string detalleForma = "leídas " + estacionesLeidas + " · K " + (kDelPlasma == 1.8f) + " · filo " + (Math.Abs(filoDelCuerpo - 1f / 1.8f) < 1e-6f)
-                + " · e0 " + (estacion[0] == -0.42f) + " · e1 " + (Math.Abs(estacion[1] + (0.42f + filoDelCuerpo) * 0.5f) < 1e-6f)
-                + " · e2 " + (Math.Abs(estacion[2] + filoDelCuerpo) < 1e-6f) + " · e3 " + (Math.Abs(estacion[3] + (filoDelCuerpo + 0.75f) * 0.5f) < 1e-6f)
-                + " · e4 " + (estacion[4] == -0.75f) + " · nace " + (naceLaBanda == 0.42f) + " · muere " + (muereLaBanda == 0.75f)
-                + " · orden " + (naceLaBanda < filoDelCuerpo && filoDelCuerpo < muereLaBanda) + " · simetría " + simetria + " (pares " + paresDeLaSimetria + ")"
-                + " · crudas " + string.Join("·", Array.ConvertAll(estacion, x => x.ToString("R")))
-                + " · por banda " + Const238De(conducto, "EstacionesPorBanda") + " · del contorno " + Const238De(conducto, "EstacionesDelContorno");
-            C238("«el shader de universo … no esta justamente en los bordes de la textura del ataque de ira»: el contorno son dos bandas gemelas (una a cada lado) que nacen dentro del plasma, al 42 % del semiancho, y mueren en su falda, al 75 %",
-                forma && simetria && Const238De(conducto, "EstacionesPorBanda") == 5 && Const238De(conducto, "EstacionesDelContorno") == 10,
+                + " · e0 " + (estacion[0] == -muereLaVentana) + " · e1 " + (estacion[1] == -filoDelCuerpo) + " · e2 " + (estacion[2] == filoDelCuerpo)
+                + " · e3 " + (estacion[3] == muereLaVentana) + " · muere " + (muereLaVentana == 0.75f) + " · orden " + (filoDelCuerpo < muereLaVentana)
+                + " · simetría " + simetria + " · crudas " + string.Join("·", Array.ConvertAll(estacion, x => x.ToString("R")))
+                + " · estaciones de la ventana " + estacionesDeLaVentana;
+            C238("«el shader de universo debe cubrir todo el cono del ataque»: UNA sola ventana por sección, de falda a falda (del −75 % al +75 % del semiancho) pasando por los dos filos, con sus tres franjas seguidas y sin hueco",
+                forma && simetria,
                 "K " + kDelPlasma + " · filo " + filoDelCuerpo.ToString("0.0000") + " · estaciones "
                 + string.Join("·", Array.ConvertAll(estacion, x => x.ToString("0.0000"))) + " · " + detalleForma);
-            bool plena = estacionesLeidas && fuerza[2] == 1f && fuerza[7] == 1f
-                && Math.Abs(Math.Abs(estacion[2]) - filoDelCuerpo) < 1e-6f && Math.Abs(estacion[7] - filoDelCuerpo) < 1e-6f
-                && fuerza[0] == 0f && fuerza[4] == 0f && fuerza[5] == 0f && fuerza[9] == 0f
-                && fuerza[1] == 0.75f && fuerza[3] == 0.75f && fuerza[6] == 0.75f && fuerza[8] == 0.75f;
-            C238("«el shader y el ataque de ira calcen perfecto»: la fuerza máxima del contorno cae EXACTAMENTE en el filo de la textura (1/K = 55,6 % del semiancho, donde el plasma se apaga), igual arriba que abajo, y se apaga al nacer y al morir",
-                plena, "fuerzas " + string.Join("·", Array.ConvertAll(fuerza, x => x.ToString("0.00"))));
+            bool contorno = conducto.GetMethod("CapaDelContorno", Banderas238) != null
+                && grosorDelFilo > 0f && grosorDelFilo < 1f
+                // y las dos bandas gemelas de la v6.238 ya no existen
+                && conducto.GetMethod("EstacionDelContorno", Banderas238) == null && conducto.GetMethod("FuerzaDelContorno", Banderas238) == null
+                && Const238De(conducto, "EstacionesPorBanda") == int.MinValue && Const238De(conducto, "EstacionesDelContorno") == int.MinValue
+                && Const238De(conducto, "NaceLaBanda") == int.MinValue;
+            bool plena = estacionesLeidas && fuerza[1] == 1f && fuerza[2] == 1f && fuerza[0] == 0f && fuerza[3] == 0f;
+            C238("«quita el color del ataque y deja su contorno; en el espacio que queda va el shader»: la ventana cubre el cono entero (fuerza plena en los dos filos, donde se apagaba el plasma) y se funde a cero en las dos faldas; el contorno son dos filos finos en ese mismo sitio y las bandas gemelas de la v6.238 ya no existen",
+                plena && contorno, "fuerzas " + string.Join("·", Array.ConvertAll(fuerza, x => x.ToString("0.00"))) + " · grosor del filo " + grosorDelFilo + " · contorno " + contorno);
             // La vista de vanilla no existe en un servidor sin ventana (Main.GameViewMatrix
             // es nulo): la matriz no se puede evaluar aquí. Lo que sí se puede leer es el
             // CUERPO de la propiedad, instrucción a instrucción: debe ser, y solo ser, una

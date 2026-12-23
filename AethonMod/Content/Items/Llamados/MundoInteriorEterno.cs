@@ -130,6 +130,8 @@ namespace AethonMod.Content.Items.Llamados
             // v6.119 — LA LETRA: «que se pueda seguir usando siempre» —
             // la línea del contrato: la puerta NO se gasta.
             Linea("Linea4", "");
+            // v6.249 — LA REGLA DE MULTIJUGADOR (un servidor solo tiene un mundo).
+            Linea("Linea5", "");
         }
 
         public override void AddRecipes()

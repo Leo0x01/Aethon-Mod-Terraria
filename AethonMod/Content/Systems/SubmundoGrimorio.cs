@@ -429,6 +429,11 @@ namespace AethonMod.Content.Systems
                 razon = Language.GetTextValue("Mods.AethonMod.Submundo.YaDentro");
                 return false;
             }
+            // v6.249 — EN MULTIJUGADOR EL LIBRO NO ABRE OTRO MUNDO (un servidor de
+            // Terraria solo tiene uno): la puerta despierta a Aethon Sellado en el mundo
+            // de Terraria, y pide las 1000 esencias del altar y el despertar 119.
+            if (Main.netMode == NetmodeID.MultiplayerClient && !RequisitosDeLlamada(player, out razon))
+                return false;
             return true;
         }
 
@@ -436,6 +441,47 @@ namespace AethonMod.Content.Systems
         /// ENTRAR AL INTERIOR — llamada desde el altar (con el Grimorio del
         /// Eterno en la mano) o donde la casa lo decida.
         /// </summary>
+        /// <summary>El despertar del grimorio que pide la puerta de multijugador.</summary>
+        public const int DespertarDeLlamada = 119;
+
+        /// <summary>v6.249 — LO QUE PIDE LA PUERTA EN MULTIJUGADOR: las 1000 esencias del Eterno
+        /// consagradas en el altar (o la puerta hecha con ellas, llevada en la mano) y el
+        /// despertar <see cref="DespertarDeLlamada"/> del grimorio. Lo comprueba el lado del
+        /// jugador, que es quien sabe cuánto consagró y hasta dónde despertó.</summary>
+        public static bool RequisitosDeLlamada(Player player, out string razon)
+        {
+            razon = null;
+            if (player == null) return false;
+            if (!PuertaAbierta && !TieneLaPuerta(player))
+            {
+                razon = Language.GetTextValue("Mods.AethonMod.Submundo.FaltaPuerta");
+                return false;
+            }
+            // v6.51.6 — EL DESPERTAR VIVE EN EL GRIMORIO (el item), no en el jugador:
+            // NivelDe resuelve el libro activo del portador (la mano primero; si no,
+            // el primero del inventario) y lee su alma. Sin grimorio no hay despertar.
+            int despertar = 0;
+            try { despertar = DespertarGrimorio.NivelDe(player); }
+            catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("SubmundoGrimorio", exRegistro); }
+            if (despertar < DespertarDeLlamada)
+            {
+                razon = Language.GetTextValue("Mods.AethonMod.Submundo.FaltaDespertar", DespertarDeLlamada, despertar);
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>¿El jugador lleva la puerta del mundo interior (el ítem hecho con 1000 esencias)?</summary>
+        private static bool TieneLaPuerta(Player player)
+        {
+            int tipo = ModContent.ItemType<Items.Llamados.MundoInteriorEterno>();
+            for (int i = 0; i < player.inventory.Length; i++)
+            {
+                if (player.inventory[i] != null && !player.inventory[i].IsAir && player.inventory[i].type == tipo) return true;
+            }
+            return false;
+        }
+
         public static void Entrar(Player player)
         {
             string razon;
@@ -445,18 +491,25 @@ namespace AethonMod.Content.Systems
                     Main.NewText(razon, new Color(196, 110, 228));   // v6.173 — la familia clara del libro
                 return;
             }
-            // v6.249 — EL MULTIJUGADOR: cada jugador entra a SU BOLSILLO del
-            // cielo del servidor. Manda el servidor (reserva, estampa y
-            // teletransporta); el cliente no hace nada aquí: su estado
-            // llega por paquete y LlegadaAlBolsillo viste la pantalla.
+            // v6.249 — EL MULTIJUGADOR: UN SERVIDOR DE TERRARIA SOLO TIENE UN MUNDO.
+            // Cambiar de mundo de verdad (la biblioteca Subworld Library, la que usa
+            // Wrath of the Gods) abre OTRO proceso de servidor por cada submundo y
+            // reconecta a cada jugador que entra. El bolsillo por jugador dentro del
+            // mismo servidor (BolsillosInterior) quedó apagado: no devolvía el cielo
+            // al salir. Así que aquí el libro no abre otro mundo: el cliente le pide
+            // al servidor y este despierta a Aethon Sellado en el mundo de Terraria.
+            // Los requisitos (las 1000 esencias y el despertar 119) los pone
+            // PuedeEntrar, en el lado del jugador. El bolsillo sigue compilado, pero
+            // ningún camino lo enciende.
             if (Main.netMode == NetmodeID.MultiplayerClient)
             {
-                BolsillosInterior.PedirEntrar();   // el servidor reserva y estampa SU bolsillo
+                BolsillosInterior.PedirEntrar();   // el mismo paquete de entrada: el servidor llama al dios
                 return;
             }
             if (Main.netMode == NetmodeID.Server)
             {
-                BolsillosInterior.Entrar(player);
+                // v6.249 — en un servidor la puerta llama al dios al mundo de Terraria (sin bolsillos).
+                NPCs.AethonSellado.InvocarDesdeLaPuerta(player);
                 return;
             }
             // v6.118 — EL FESTÍN NO CRUZA LA PUERTA: si una oleada corría en

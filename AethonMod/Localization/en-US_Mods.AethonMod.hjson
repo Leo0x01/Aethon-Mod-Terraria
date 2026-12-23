@@ -2406,6 +2406,7 @@ Items: {
 	MundoInteriorEterno: {
 		DisplayName: Mundo Interior Eterno Item
 		Tooltip: ""
+		Linea5: In multiplayer the book opens no other world: it awakens Aethon Sellado in your world (it also asks for the grimoire's awakening 119).
 	}
 
 	ElOjoQueMira: {
@@ -3991,6 +3992,9 @@ Submundo: {
 	Bienvenida: THE ETERNAL'S INTERIOR — the mist is everything. The plaza's altar is the way home.
 	Despedida: The book closes — the real world takes you back.
 	FalloPuerta: THE BOOK COULD NOT OPEN — the attempt was lost in the mist. Try again: the door still lives.
+	AvisoLlamadaMundo: ✦ {0} opened the book: Aethon Sellado awakens in the world of Terraria.
+	FaltaPuerta: THE BOOK DOES NOT OPEN — first consecrate the Eternal's 1000 essences at the altar (or carry the inner world's door).
+	FaltaDespertar: THE BOOK DOES NOT OPEN — the grimoire's awakening must reach {0} (now: {1}).
 	RedCaida: THE VOID RETURNS YOU TO THE PLAZA — no one falls inside the book.
 	Devorado: THE GRIMOIRE DEVOURS YOU — the mist floods everything…
 	PuertaAbiertaAnuncio: THE ALTAR HAS PAID THE THOUSAND ESSENCES — the INNER WORLD is now fixed among your BUFFS: right-click its icon and the book devours you.

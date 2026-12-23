@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # repite_bancos_v6249.sh — corre los DIECISÉIS bancos de la casa sobre el .tmod
 # FINAL de la v6.249 (el que se entrega), uno detrás de otro. El resumen queda
-# en arnes/salida/bancos_finales_v6248.txt.
+# en arnes/salida/bancos_finales_v6249.txt.
 #
-# Los quince de la v6.248 más el nuevo de esta versión: bolsillo249 (el bolsillo por jugador:
-entrada, salida, aislamiento entre jugadores, salida por su cuenta, desconexión, vuelta,
-muerte dentro y limpieza de un bolsillo enterrado).
+# Los quince de la v6.248 más el nuevo de esta versión: altar249 (la puerta del mundo
+# interior en un servidor: pide las 1000 esencias y el despertar 119, y despierta a un
+# solo Aethon Sellado en el mundo de Terraria, sin bolsillos).
 set -u
 REPO=/home/z/my-project/Aethon-Mod-Terraria
 SALIDA=/home/z/my-project/arnes/salida
-RESUMEN=$SALIDA/bancos_finales_v6248.txt
+RESUMEN=$SALIDA/bancos_finales_v6249.txt
 cd "$REPO" || exit 2
 mkdir -p "$SALIDA"
 : > "$RESUMEN"
@@ -40,7 +40,7 @@ fases246 fases246 170
 eventos247 eventos247 60
 grito247 grito247 150
 burla248 burla248 60
-bolsillo249 bolsillo249 60
+altar249 altar249 60
 LISTA
 echo "bancos en rojo: $ROJOS" >> "$RESUMEN"
 echo LISTO >> "$RESUMEN"
