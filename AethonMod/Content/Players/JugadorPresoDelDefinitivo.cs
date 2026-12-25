@@ -64,6 +64,13 @@ namespace AethonMod.Content.Players
     ///     el barrido corto y los cuatro haces del estallido) hiere con su
     ///     daño de siempre, sin techo.
     ///
+    /// v6.250 — EL FINAL DEL ATAQUE. El aro ya no se apaga en el estallido de
+    /// la figura: vive hasta la implosión, y en ella se contrae hasta el
+    /// centro (la ley de arriba no cambia: el radio que recibe es el del
+    /// reloj del dios, así que el jugador es arrastrado con él). El agujero
+    /// rúnico tira del jugador mientras absorbe, y cada una de las diez ondas
+    /// del estallido final lo empuja una vez hacia fuera.
+    ///
     /// Mover a un jugador es cosa de SU máquina (el precedente de la casa es
     /// JugadorDeTraccionDelRecuerdo): por eso vive aquí y no en el NPC, y
     /// corre en PreUpdateMovement, antes del movimiento del tick.
@@ -173,8 +180,27 @@ namespace AethonMod.Content.Players
                     Player.velocity *= 0.08f;
                     if (Player.velocity.Length() > 2.5f) Player.velocity = Player.velocity.SafeNormalize(Vector2.Zero) * 2.5f;
                 }
+
+                // v6.250 — EL AGUJERO TIRA DE ÉL (la carta: «este agujero
+                // intentará absorber al jugador»): mientras absorbe y mientras
+                // implota, una fuerza hacia el ancla, fuerte junto al núcleo.
+                float tiron = dios.TirónDelAgujeroDelFinal(Player.Center);
+                if (tiron > 0f)
+                {
+                    Vector2 haciaElAgujero = dios.DefinitivoAncla - Player.Center;
+                    float d = haciaElAgujero.Length();
+                    if (d > 1f) Player.velocity += haciaElAgujero / d * tiron;
+                }
+
+                // v6.250 — LAS ONDAS DEL ESTALLIDO LO EMPUJAN hacia fuera, una
+                // vez cada una, cuando su frente lo alcanza.
+                dios.EmpujarConElEstallido(Player, ref _ondasFinalesDios, ref _ondasFinalesPuestas);
             }
         }
+
+        /// <summary>v6.250 — De qué dios son las ondas que ya empujaron a
+        /// este jugador (una por bit) y cuántas lo hicieron.</summary>
+        private int _ondasFinalesDios = -1, _ondasFinalesPuestas;
 
         /// <summary>¿El jugador vive DENTRO del aro? (la quinta ley): hay un
         /// dios con el aro vivo y el jugador está dentro de su alcance.</summary>
@@ -240,7 +266,7 @@ namespace AethonMod.Content.Players
             Vector2 centro = Player.Center;
             Vector2 desde = centro - ancla;
             float lejos = desde.Length();
-            float clavo = radio - RespiroDelAro;
+            float clavo = Math.Max(0f, radio - RespiroDelAro);
             if (lejos <= clavo) return;
 
             // HACIA EL CENTRO: la dirección de la ley

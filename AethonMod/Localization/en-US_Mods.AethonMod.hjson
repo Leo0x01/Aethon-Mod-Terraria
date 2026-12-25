@@ -4724,6 +4724,8 @@ Projectiles: {
 	HazDeLaSentenciaFinalProyectil.DisplayName: Final Sentence Beam
 	PernoDeRecuerdoProyectil.DisplayName: Memory Bolt
 	BrumaDeLaInvocacionProyectil.DisplayName: Bruma De La Invocacion Proyectil
+	AgujeroRunicoDelFinalProyectil.DisplayName: Agujero Runico Del Final Proyectil
+	ParticulaAbsorbidaProyectil.DisplayName: Particula Absorbida Proyectil
 }
 
 CuboSolar: {

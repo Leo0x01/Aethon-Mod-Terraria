@@ -66,7 +66,9 @@ namespace AethonMod.Content.NPCs
             }
 
             if (!DefinitivoActivo) return;
-            if (_mDefFase == D_CAMARA || _mDefFase == D_GRIMORIO || _mDefFase == D_ATURDIDO) return;
+            // v6.250 — desde la entrada de los recuerdos ya no hay figura
+            // (el número 8 fue el grimorio que perseguía al jugador: se fue)
+            if (_mDefFase == D_CAMARA || _mDefFase >= D_ENTRADA || _mDefFase == D_ATURDIDO) return;
             GraphicsDevice gd = Main.graphics?.GraphicsDevice;
             if (gd == null || gd.IsDisposed) return;
             DibujarLaFiguraDelDefinitivo(screenPos, gd);

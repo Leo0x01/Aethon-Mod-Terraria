@@ -123,6 +123,30 @@ namespace AethonMod.Content.Effects
             return Math.Clamp(n, 1, MAXIMO_DE_SOMBRAS);
         }
 
+        /// <summary>v6.250 — LA REGLA DEL MENÚ: UNA SOMBRA POR CADA 10 NIVELES
+        /// DE DESPERTAR (la letra: «a mayor nivel de despertar del grimorio
+        /// del eterno del jugador la pantalla del menú y fondo del mismo
+        /// cambian … aquí sí sería 1 sombra de la página por cada 10 niveles
+        /// de despertar»). El mundo interior conserva su regla de siempre
+        /// (<see cref="SombrasDelDespertar"/>: una por cada 20).</summary>
+        internal const int CADA_DESPERTAR_DEL_MENU_SALE_UNA_SOMBRA = 10;
+
+        /// <summary>v6.250 — LA POBLACIÓN DEL TELÓN EN EL MENÚ: UNA sombra por
+        /// cada jefe devorado (cada tipo cuenta una vez) y UNA por cada 10
+        /// niveles de despertar completos: con el despertar 120 y ningún jefe
+        /// devorado salen DOCE; con el 120 y cuatro jefes devorados,
+        /// dieciséis. Nunca baja de una (el paisaje del despertar 0 tiene su
+        /// sombra, igual que en el mundo interior) ni sube del techo
+        /// <see cref="MAXIMO_DE_SOMBRAS"/>: con 120 y 21 jefes devorados o
+        /// más, treinta y tres. Función pura: el arnés la comprueba peldaño
+        /// a peldaño.</summary>
+        internal static int SombrasDelMenu(int despertar, int jefesDevorados)
+        {
+            int delDespertar = Math.Clamp(despertar, 0, 120) / CADA_DESPERTAR_DEL_MENU_SALE_UNA_SOMBRA;
+            int n = Math.Max(0, jefesDevorados) + delDespertar;
+            return Math.Clamp(n, 1, MAXIMO_DE_SOMBRAS);
+        }
+
         /// <summary>Los jefes que el grimorio del jugador local ha devorado
         /// (los tipos canónicos, cada uno UNA vez, en el orden de la
         /// cena). Lista vacía si no hay jugador o hay cualquier fallo.</summary>
@@ -158,31 +182,18 @@ namespace AethonMod.Content.Effects
             return capa == "lejos" ? lejos : (capa == "medio" ? medio : cerca);
         }
 
-        /// <summary>LA POBLACIÓN leída UNA vez por fotograma (las tres capas
-        /// pintan con el mismo reparto y el mismo orden de jefes).</summary>
-        private sealed class PoblacionDelTelon
-        {
-            public int Total, Lejos, Medio, Cerca;
-            public int[] Jefes = Array.Empty<int>();
-        }
-
         /// <summary>Lee la población del jugador local: los jefes devorados,
         /// el despertar y el reparto por capas. Con cualquier fallo, la
         /// población mínima (una sombra en el lejos).</summary>
         private static PoblacionDelTelon LeerLaPoblacion()
         {
-            var p = new PoblacionDelTelon { Total = 1, Lejos = 1 };
             try
             {
-                p.Jefes = JefesDevoradosDelJugador();
+                int[] jefes = JefesDevoradosDelJugador();
                 int despertar = global::AethonMod.Content.Systems.DespertarGrimorio.NivelDe(Main.LocalPlayer);
-                p.Total = SombrasDelDespertar(despertar, p.Jefes.Length);
-                p.Lejos = CapaDeSombras("lejos", p.Total);
-                p.Medio = CapaDeSombras("medio", p.Total);
-                p.Cerca = CapaDeSombras("cerca", p.Total);
+                return RepartirLaPoblacion(SombrasDelDespertar(despertar, jefes.Length), jefes);
             }
-            catch { p.Total = 1; p.Lejos = 1; p.Medio = 0; p.Cerca = 0; }
-            return p;
+            catch { return RepartirLaPoblacion(1, Array.Empty<int>()); }
         }
 
         /// <summary>v6.237 — LA SEMILLA DE CADA SOMBRA DEL TELÓN. Las sombras
@@ -716,13 +727,11 @@ namespace AethonMod.Content.Effects
             // v6.238 — EL RELOJ DE LA BRUMA: la bruma del paisaje lee el suyo
             // (se detiene mientras hay combate); lo que no es bruma sigue
             // leyendo el del mundo.
-            float tb = RelojDeLaBruma;
             float w = Main.screenWidth;
             float h = Main.screenHeight;
             // EL LATIDO DEL CORAZÓN (vive en SubmundoGrimorio): el cielo
             // entero se hincha a cada golpe del dios.
             float latido = SubmundoGrimorio.PulsoCorazon;
-            float hincha = 1f + 0.30f * latido;
             float a = _alpha;
 
             // v6.237 — LA POBLACIÓN DEL TELÓN, LEÍDA UNA VEZ POR FOTOGRAMA:
@@ -738,7 +747,138 @@ namespace AethonMod.Content.Effects
             // el paralaje propio de cada capa (la cámara separa las
             // profundidades: el lejano apenas se mueve, el cercano vive)
             float camX = Main.screenPosition.X - w * 0.5f;
-            float camY = Main.screenPosition.Y - h * 0.5f;
+
+            // v6.250 — EL TELÓN COMÚN: el mundo interior y el menú pintan el
+            // MISMO cuerpo del dios (PintarElTelon); cada uno trae su marco.
+            // El del mundo interior: la matriz del paisaje también es la del
+            // lote que se devuelve abierto, la postal de las bandas si es la
+            // de este instante, las siluetas del jugador local y sin disco
+            // del eclipse (el sol de vanilla, prestado, ya está en el cenit).
+            PintarElTelon(sb, new MarcoDelTelon(w, h, camX, t, RelojDeLaBruma, latido, a, m, m,
+                poblacion, PostalDeLasBandas, null, solDelEclipse: false));
+        }
+
+        /// <summary>LA POBLACIÓN leída UNA vez por fotograma (las tres capas
+        /// pintan con el mismo reparto y el mismo orden de jefes).</summary>
+        internal sealed class PoblacionDelTelon
+        {
+            public int Total, Lejos, Medio, Cerca;
+            public int[] Jefes = Array.Empty<int>();
+        }
+
+        /// <summary>EL REPARTO de una población ya contada: las tres capas
+        /// con la forma de la casa (seis · tres · dos para once).</summary>
+        private static PoblacionDelTelon RepartirLaPoblacion(int total, int[] jefes)
+        {
+            var p = new PoblacionDelTelon
+            {
+                Total = Math.Clamp(total, 1, MAXIMO_DE_SOMBRAS),
+                Jefes = jefes ?? Array.Empty<int>(),
+            };
+            p.Lejos = CapaDeSombras("lejos", p.Total);
+            p.Medio = CapaDeSombras("medio", p.Total);
+            p.Cerca = CapaDeSombras("cerca", p.Total);
+            return p;
+        }
+
+        /// <summary>v6.250 — LA POBLACIÓN DEL MENÚ: la regla del menú
+        /// (<see cref="SombrasDelMenu"/>) sobre el despertar y los jefes que
+        /// le pasa el lector de personajes guardados. Función pura.</summary>
+        internal static PoblacionDelTelon PoblacionDelMenu(int despertar, int[] jefes)
+            => RepartirLaPoblacion(SombrasDelMenu(despertar, jefes?.Length ?? 0), jefes);
+
+        /// <summary>v6.250 — EL MARCO DEL TELÓN: todo lo que el cuerpo pintado
+        /// necesita del fuera. El mundo interior lo llena con su cámara, su
+        /// latido y la población del jugador local; el menú, con su cámara
+        /// lenta, la misma onda del corazón y la población de los personajes
+        /// guardados que poseen el grimorio.</summary>
+        internal readonly struct MarcoDelTelon
+        {
+            /// <summary>El ancho y el alto del telón (píxeles de pantalla).</summary>
+            public readonly float Ancho, Alto;
+
+            /// <summary>La cámara (px): separa las profundidades de las capas.</summary>
+            public readonly float CamaraX;
+
+            /// <summary>El reloj de lo que vive (tentáculos, motas, recuerdos).</summary>
+            public readonly float Tiempo;
+
+            /// <summary>El reloj de la bruma (se detiene mientras hay combate).</summary>
+            public readonly float Reloj;
+
+            /// <summary>El latido del corazón (0…1).</summary>
+            public readonly float Latido;
+
+            /// <summary>La opacidad de todo el telón.</summary>
+            public readonly float Alfa;
+
+            /// <summary>La matriz de TODOS los lotes del telón.</summary>
+            public readonly Matrix Matriz;
+
+            /// <summary>La matriz del lote que se devuelve ABIERTO al llamador
+            /// (el contrato del cielo de jefe: el End de vanilla lo cierra).</summary>
+            public readonly Matrix MatrizAlDevolver;
+
+            /// <summary>Las sombras de cada capa y los jefes que representan.</summary>
+            public readonly PoblacionDelTelon Poblacion;
+
+            /// <summary>La postal de las bandas de paralaje si es la de este
+            /// instante; si es null, la bruma se dibuja en vivo.</summary>
+            public readonly Texture2D Postal;
+
+            /// <summary>Los jefes cuyas siluetas viajan a lo lejos; si es
+            /// null, las del jugador local.</summary>
+            public readonly int[] Recuerdos;
+
+            /// <summary>Si hay que dibujar el disco negro del eclipse: en el
+            /// mundo interior lo pone vanilla (el sol prestado, en el cenit);
+            /// en el menú no hay sol de vanilla y lo pone el telón.</summary>
+            public readonly bool SolDelEclipse;
+
+            internal MarcoDelTelon(float ancho, float alto, float camaraX, float tiempo, float reloj,
+                float latido, float alfa, Matrix matriz, Matrix matrizAlDevolver, PoblacionDelTelon poblacion,
+                Texture2D postal, int[] recuerdos, bool solDelEclipse)
+            {
+                Ancho = ancho;
+                Alto = alto;
+                CamaraX = camaraX;
+                Tiempo = tiempo;
+                Reloj = reloj;
+                Latido = latido;
+                Alfa = alfa;
+                Matriz = matriz;
+                MatrizAlDevolver = matrizAlDevolver;
+                Poblacion = poblacion;
+                Postal = postal;
+                Recuerdos = recuerdos;
+                SolDelEclipse = solDelEclipse;
+            }
+        }
+
+        /// <summary>v6.250 — EL TELÓN COMÚN: el cuerpo del dios de borde a
+        /// borde — la página, las tres capas de sombras, las motas de tinta,
+        /// los recuerdos del libro, las brumas de paralaje, el abrazo del
+        /// eclipse, el brillo húmedo y las volutas — con el marco que traiga
+        /// el llamador. LO PINTA IGUAL el cielo del mundo interior (desde
+        /// PintarElCuerpo) y el fondo del menú (desde MenuDelEternoSistema).
+        ///
+        /// EL CONTRATO DEL LOTE del cielo de jefe, byte a byte con
+        /// ColaSierpeSky: End del fondo → propios con SU matriz → devolver
+        /// el fondo ABIERTO con la matriz del llamador.</summary>
+        internal static void PintarElTelon(SpriteBatch sb, MarcoDelTelon marco)
+        {
+            if (sb == null || marco.Poblacion == null || marco.Alfa <= 0.01f) return;
+            float t = marco.Tiempo;
+            float tb = marco.Reloj;
+            float w = marco.Ancho;
+            float h = marco.Alto;
+            // EL LATIDO DEL CORAZÓN: todo el cielo se hincha a cada golpe.
+            float latido = marco.Latido;
+            float hincha = 1f + 0.30f * latido;
+            float a = marco.Alfa;
+            PoblacionDelTelon poblacion = marco.Poblacion;
+            Matrix m = marco.Matriz;
+            float camX = marco.CamaraX;
 
             // v6.238 — EL VIENTO DE LA BRUMA: congelado mientras hay combate
             // (y solo para este paisaje: al salir se devuelve el del mundo).
@@ -887,7 +1027,10 @@ namespace AethonMod.Content.Effects
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
                     SamplerState.LinearClamp, DepthStencilState.None,
                     Main.Rasterizer, null, m);
-                try { RecuerdosDelLibro.Dibujar(sb, w, h, camX, t, a); }
+                // v6.250 — el marco dice CUYAS siluetas viajan (el mundo
+                // interior: las del jugador local; el menú: las de los
+                // personajes guardados que poseen el grimorio).
+                try { RecuerdosDelLibro.Dibujar(sb, w, h, camX, t, a, marco.Recuerdos); }
                 catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("RecuerdosDelLibro", exRegistro); }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
@@ -915,7 +1058,7 @@ namespace AethonMod.Content.Effects
                     Main.Rasterizer, null, m);
                 try
                 {
-                    Texture2D postal = PostalDeLasBandas;
+                    Texture2D postal = marco.Postal;
                     if (postal != null)
                     {
                         // v6.238 — LA POSTAL DE LAS BANDAS: la bruma quieta ya
@@ -1000,6 +1143,25 @@ namespace AethonMod.Content.Effects
                 try
                 {
                     Vector2 sol = new Vector2(w * 0.5f, h * 0.16f);  // el cenit (time 27000)
+                    // v6.250 — EL DISCO DEL ECLIPSE (solo el menú lo pide):
+                    // en el mundo interior el disco negro es el sol de
+                    // vanilla (Sun3, el préstamo) clavado en el cenit; en el
+                    // menú no hay un sol del interior y el telón lo pone en
+                    // el mismo sitio y al mismo tamaño — el tamaño EXACTO de
+                    // vanilla en el cenit (el decompile de DrawSunAndMoon:
+                    // (1,2 − 0,4·parábola) × ForcedMinimumZoom × 1,1, con la
+                    // parábola en cero), con sus dos pasadas (resplandor y
+                    // núcleo) y el tinte morado de las oleadas.
+                    if (marco.SolDelEclipse)
+                    {
+                        Texture2D disco = Terraria.GameContent.TextureAssets.Sun3.Value;
+                        float escalaDelDisco = 1.2f * Main.ForcedMinimumZoom * 1.1f;
+                        Color tinte = global::AethonMod.Content.Systems.AmbienteOleadaSistema.TinteSolEclipse;
+                        Color resplandor = new Color(255, tinte.G, tinte.B, 255) * a;
+                        Color nucleo = new Color(tinte.R, tinte.G, tinte.B, tinte.B) * a;
+                        sb.Draw(disco, sol, null, resplandor, 0f, disco.Size() * 0.5f, escalaDelDisco, SpriteEffects.None, 0f);
+                        sb.Draw(disco, sol, null, nucleo, 0f, disco.Size() * 0.5f, escalaDelDisco, SpriteEffects.None, 0f);
+                    }
                     float radio = 92f;
                     EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, tb,
                         alpha: 0.34f * a, quality: 0.7f);
@@ -1137,13 +1299,15 @@ namespace AethonMod.Content.Effects
                 EfectoDeBruma.VientoCongelado = vientoDeAntes;
                 // === DEVOLVER EL LOTE DEL FONDO ABIERTO (el patrón del cielo
                 //     de jefe — el End de vanilla lo cierra con naturalidad) ===
+                // v6.250 — con la matriz DEL LLAMADOR: el mundo interior
+                //     devuelve la del paisaje y el menú la de su interfaz.
                 if (!VFXCore.LoteAbierto)
                 {
                     try
                     {
                         sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
                             SamplerState.LinearClamp, DepthStencilState.None,
-                            Main.Rasterizer, null, m);
+                            Main.Rasterizer, null, marco.MatrizAlDevolver);
                     }
                     catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
                 }
@@ -1246,7 +1410,9 @@ namespace AethonMod.Content.Effects
         // ==================================================================
         //  LAS TEXTURAS (lazy + null-safe — la armadura de la casa)
         // ==================================================================
-        private static bool AsegurarTexturas()
+        /// <summary>v6.250 — internas: el telón del menú viste la misma piel
+        /// y la misma chispa que el cielo del mundo interior.</summary>
+        internal static bool AsegurarTexturas()
         {
             if (_texturasProbadas && _piel == null) return false;
             if (_piel != null && _chispa != null) return true;

@@ -436,7 +436,9 @@ namespace AethonArnes
             if (_modo == "eventos247") { PrepararSinJefeV6217(); return; }       // v6.247: las frases del grimorio en los eventos de Terraria
             if (_modo == "grito247") { PrepararSinJefeV6217(); return; }         // v6.247: el grito de cambio de fase con ondas de mapa entero
             if (_modo == "burla248") { PrepararSinJefeV6217(); return; }
-            if (_modo == "altar249") { PrepararSinJefeV6217(); return; }   // v6.249: la puerta en multijugador         // v6.248: la burla ante la muerte (una de cada diez muertes, por la voz, nunca por chat)
+            if (_modo == "altar249") { PrepararSinJefeV6217(); return; }
+            if (_modo == "menu250") { PrepararSinJefeV6217(); return; }   // v6.250: el telón del menú sobre los personajes guardados (el banco no pelea)
+            if (_modo == "final250") { PrepararSinJefeV6217(); return; }   // v6.250: el final del definitivo y los pernos que persiguen   // v6.249: la puerta en multijugador   // v6.248: la burla ante la muerte (una de cada diez muertes, por la voz, nunca por chat)
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -491,7 +493,9 @@ namespace AethonArnes
             if (_modo == "eventos247") { PasoEventos247(); return; }             // v6.247: las frases del grimorio en los eventos de Terraria
             if (_modo == "grito247") { PasoGrito247(); return; }                 // v6.247: el grito de cambio de fase con ondas de mapa entero
             if (_modo == "burla248") { PasoBurla248(); return; }
-            if (_modo == "altar249") { PasoAltar249(); return; }         // v6.249: la puerta en multijugador                 // v6.248: la burla ante la muerte
+            if (_modo == "altar249") { PasoAltar249(); return; }
+            if (_modo == "menu250") { PasoMenu250(); return; }   // v6.250: el telón del menú
+            if (_modo == "final250") { PasoFinal250(); return; }   // v6.250: el final del definitivo   // v6.249: la puerta en multijugador   // v6.248: la burla ante la muerte
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);

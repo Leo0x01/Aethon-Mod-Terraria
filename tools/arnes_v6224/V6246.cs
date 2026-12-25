@@ -8,16 +8,18 @@
 //        sigue y la rueda ya no se repite.
 //     B) FASE 2 · YA NO HAY CONVOCATORIA (v6.249): tras el cine no nace ningún
 //        recuerdo —ya no es un jefe aparte— y la pelea sigue su curso.
-//     C) FASE 3 · LA CINEMÁTICA DE LAS GEOMETRÍAS: tras el rugido llega el
-//        ataque definitivo; cuando el cubo ocupa el centro el dios saca de su
-//        cuerpo UN recuerdo (sin corona ni barra, sin botín, con el 8 % de la
-//        vida del dios y obediente a él); lo mantiene en su puesto mientras
-//        duran el cubo, el dodecaedro y el icosaedro, lanzando pernos; y al
-//        estallar el icosaedro lo hunde en su cuerpo y se apaga dentro: sin
-//        duelo, sin cobrarlo como jefe, sin botín, y la pelea sigue.
+//     C) FASE 3 · LA CINEMÁTICA (v6.250): tras el rugido llega el ataque
+//        definitivo y AL ARRANCAR el dios saca de su cuerpo DOS recuerdos (el
+//        de luz y el oscuro: sin corona ni barra, sin botín, con el 8 % de la
+//        vida del dios y obedientes a él). El de luz persigue a la presa y se
+//        queda SIEMPRE A SU ESPALDA; el oscuro da vueltas alrededor del dios;
+//        los dos lanzan pernos que persiguen a la presa, pero solo desde que
+//        el dios la soltó; los dos sobreviven a cada cambio de fase; y en la
+//        fase ENTRADA se meten en el cuerpo del dios y se apagan dentro: sin
+//        duelo, sin cobrarlos como jefe, sin botín, y la pelea sigue.
 //     D) SI EL DIOS CAE EN MEDIO DE LA CINEMÁTICA: un segundo dios repite la
-//        entrada a la cinemática, cae con su recuerdo en el puesto, y el
-//        recuerdo se desvanece en lugar de quedar huérfano.
+//        entrada a la cinemática, cae con sus dos recuerdos en su puesto, y
+//        los recuerdos se desvanecen en lugar de quedar huérfanos.
 using System;
 using System.Reflection;
 using Microsoft.Xna.Framework;
@@ -30,20 +32,44 @@ namespace AethonArnes
     public partial class ArnesSistema
     {
         private const BindingFlags B246 = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
-        // las fases de la cinemática de las geometrías (AethonSellado.D_*): son internas del mod y aquí van por su número
-        private const byte D246_CUBO = 3, D246_DODECAEDRO = 4, D246_ICOSAEDRO = 5, D246_EXPLOSION = 6, D246_CAMARA = 7;
+        private const BindingFlags S246 = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
+        // las fases de la cinemática (AethonSellado.D_*): son internas del mod y aquí van por su número (no van por orden)
+        private const byte D246_GRITO = 0, D246_OJOS = 2, D246_CUBO = 3, D246_DODECAEDRO = 4, D246_ICOSAEDRO = 5,
+            D246_EXPLOSION = 6, D246_CAMARA = 7, D246_ATURDIDO = 9, D246_ATRACCION = 10, D246_ENTRADA = 11,
+            D246_GRITO_FINAL = 12, D246_BRUMA = 13, D246_AGUJERO = 14, D246_IMPLOSION = 15, D246_COLAPSO = 16, D246_ESTALLIDO = 17;
         private const int A246_DEFINITIVO = 21;   // el ataque de la cinemática (MotorDivino.A_DEFINITIVO)
+        // la cuenta a mano de las andanadas (cuenta_andanadas.py): el dios suelta a la presa en el tick 270 de la escena
+        private const int V246_PRIMERA_ANDANADA = 270;
+        private const int V246_PERNOS_EN_EL_CUBO = 36, V246_PERNOS_EN_EL_DODECAEDRO = 15, V246_PERNOS_EN_EL_ICOSAEDRO = 29;
+        private const int V246_PERNOS_HASTA_LA_CAMARA = 103, V246_PERNOS_DE_LA_LUZ = 72, V246_PERNOS_DEL_OSCURO = 34;
         private static bool _v246Cerrado, _v246DiosVivo, _v246Quieto;
-        private static int _v246Bien, _v246Mal, _v246Tick, _v246Etapa, _v246Desde, _v246Dios = -1, _v246Hijo = -1, _v246Presa = -1;
+        private static int _v246Bien, _v246Mal, _v246Tick, _v246Etapa, _v246Desde, _v246Dios = -1, _v246Presa = -1;
         private static int _v246NacidosRayos, _v246MaxRayos, _v246NacidosHaces, _v246MaxHaces, _v246PrevRayos, _v246PrevHaces;
         private static int _v246Rayo, _v246Haz, _v246Perno, _v246Recuerdo;
-        // la coreografía nueva del recuerdo (v6.249): vive dentro de la cinemática de las geometrías
-        private static bool _v246VioRecuerdo, _v246RecuerdoAntesDelCubo, _v246Fase3Vista;
-        private static bool _v246HierroAlNacer, _v246HierroEnPuesto, _v246HierroAlEntrar, _v246SeFueAntes, _v246SeApago, _v246DueloVisto, _v246Botin;
-        private static int _v246AtaqueAnterior = -1, _v246AtaquesVistos, _v246FaseAlApagarse = -1, _v246VecesSellado, _v246Items, _v246CuboEn = -1;
-        private static float _v246DistanciaAlNacer = -1f, _v246MinAlAncla = float.MaxValue, _v246MaxAlAncla, _v246MinAlDios = float.MaxValue;
-        private static int[] _v246MaxPernosDe = new int[16];
-        private static bool[] _v246VivoEn = new bool[16];
+        // el arranque de la cinemática
+        private static bool _v246VioRecuerdo, _v246Fase3Vista;
+        private static bool _v246DueloVisto, _v246Botin, _v246SeFueAntes;
+        private static int _v246AtaqueAnterior = -1, _v246AtaquesVistos, _v246VecesSellado, _v246Items;
+        // la tabla de fases del mod (leída por reflexión) y lo que el banco cuenta con ella
+        private static byte[] _v246Fases = new byte[0];
+        private static int[] _v246Duraciones = new int[0];
+        // el seguimiento tick a tick de los dos recuerdos
+        private static bool[] _v246VivoEn = new bool[16];        // las fases en que el banco vio a los DOS vivos
+        private static int[] _v246PernosDe = new int[16];        // los pernos nacidos en cada fase
+        private static bool[] _v246FinalVisto = new bool[16];   // las fases del final que la cinemática recorrió
+        private static int[] _v246VidaDelPerno = new int[Main.maxProjectiles];
+        private static bool[] _v246VistoPerno = new bool[Main.maxProjectiles];
+        private static int _v246CambiosVistos, _v246CambiosConLosDos, _v246PernosNacidos, _v246PernosDeLaLuz, _v246PernosDelOscuro;
+        private static int _v246PernosAntesDeSoltar, _v246PernosMalos;
+        private static int _v246TicksAsentado, _v246TicksDetras, _v246AsentadoSinVuelta, _v246TicksDetrasSinVuelta;
+        private static int _v246TickDeLaVuelta = -1000, _v246DireccionAnterior = 1, _v246VueltasDeLaPresa;
+        private static int _v246FinalUltimo = -1, _v246RelojAlApagarse = -1;
+        private static float _v246MaxAlPuestoLuz, _v246MaxAlPuestoLuzSinVuelta, _v246MaxAlPuestoOscuro;
+        private static float _v246MinAlAnclaOscuro = float.MaxValue, _v246MaxAlAnclaOscuro, _v246GiroDelOscuro, _v246AnguloAnterior;
+        private static float _v246MinAlDiosLuz = float.MaxValue, _v246MinAlDiosOscuro = float.MaxValue;
+        private static bool _v246HabiaAngulo, _v246FinalEnOrden = true;
+        private static bool _v246HierroAlNacer, _v246MuerdeAlNacer, _v246HierroEnPuesto, _v246SinDienteEnPuesto,
+            _v246HierroAlEntrar, _v246MuerdeAlEntrar;
 
         private static void C246(string que, bool bien, string detalle = "")
         {
@@ -60,15 +86,72 @@ namespace AethonArnes
         private static int T246() { return _v246Tick - _v246Desde; }
         private static bool Vencio246(int ticks) { return T246() > ticks; }
         private static NPC Dios246() { return _v246Dios >= 0 && _v246Dios < Main.maxNPCs ? Main.npc[_v246Dios] : null; }
-        private static NPC Hijo246() { return _v246Hijo >= 0 && _v246Hijo < Main.maxNPCs ? Main.npc[_v246Hijo] : null; }
         // la cinemática de las geometrías: su fase, su reloj y el ancla sobre la que se monta
         private static byte Cine246(NPC dios) { return (byte)Entero246(dios.ModNPC, "_mDefFase"); }
         private static int Reloj246(NPC dios) { return Entero246(dios.ModNPC, "_mDefReloj"); }
         private static Vector2 Ancla246(NPC dios) { return (Vector2)dios.ModNPC.GetType().GetField("_mDefAncla", B246).GetValue(dios.ModNPC); }
         private static string Cine246Texto(NPC dios) { return "cine " + Cine246(dios) + " · reloj " + Reloj246(dios); }
-        // el recuerdo del hueco guardado, si sigue vivo y es un recuerdo
-        private static bool Vivo246(NPC hijo) { return hijo != null && hijo.active && hijo.type == _v246Recuerdo; }
-        // los objetos del mod caídos cerca del ancla: el recuerdo no debe soltar ninguno
+
+        // LA TABLA DE FASES DEL MOD, leída al arrancar: el orden de la cinemática
+        // y cuánto dura cada fase. Con ella el banco cuenta por su cuenta el
+        // reloj de la escena y el puesto de cada recuerdo.
+        private static void LeerLaEscena246()
+        {
+            Type tipo = typeof(global::AethonMod.Content.NPCs.AethonSellado);
+            _v246Fases = (byte[])tipo.GetField("FasesDelDefinitivo", S246).GetValue(null);
+            MethodInfo duracion = tipo.GetMethod("DuracionDeLaFaseDelDefinitivo", S246);
+            _v246Duraciones = new int[_v246Fases.Length];
+            for (int i = 0; i < _v246Fases.Length; i++)
+                _v246Duraciones[i] = Convert.ToInt32(duracion.Invoke(null, new object[] { _v246Fases[i] }));
+        }
+        /// <summary>El puesto de una fase dentro de la cinemática (−1 si no está en ella).</summary>
+        private static int Lugar246(byte fase) { return Array.IndexOf(_v246Fases, fase); }
+        /// <summary>El reloj de la escena contado a mano: los ticks que han pasado desde que arrancó la cinemática.</summary>
+        private static int Escena246(byte fase, int reloj)
+        {
+            int lugar = Lugar246(fase);
+            if (lugar < 0) return -1;
+            int antes = 0;
+            for (int i = 0; i < lugar; i++) antes += _v246Duraciones[i];
+            return antes + Math.Max(0, reloj);
+        }
+        /// <summary>El puesto de un recuerdo, contado a mano con las constantes
+        /// públicas del mod: el de luz, a la espalda de la presa; el oscuro,
+        /// dando vueltas alrededor del ancla.</summary>
+        private static Vector2 Puesto246(Player presa, Vector2 ancla, int escena, int version)
+        {
+            if (version == 0 && presa != null)
+            {
+                float lado = presa.direction < 0 ? -1f : 1f;
+                return presa.Center + new Vector2(-lado * global::AethonMod.Content.NPCs.RecuerdoDelDios.DetrasDelJugador,
+                    -46f + MathF.Sin(escena * 0.05f) * global::AethonMod.Content.NPCs.RecuerdoDelDios.VaivenDelSol);
+            }
+            float angulo = escena * global::AethonMod.Content.NPCs.RecuerdoDelDios.GiroDelOrbitante;
+            return ancla + new Vector2(MathF.Cos(angulo) * global::AethonMod.Content.NPCs.RecuerdoDelDios.RadioDelOrbitaX,
+                MathF.Sin(angulo) * global::AethonMod.Content.NPCs.RecuerdoDelDios.RadioDelOrbitaY);
+        }
+        /// <summary>Lo nacido que está un recuerdo (0 → 1 durante sus primeros 40 ticks de la escena).</summary>
+        private static float Nacio246(int escena)
+            => MathHelper.Clamp((escena + 1f) / global::AethonMod.Content.NPCs.RecuerdoDelDios.NaceEn, 0f, 1f);
+
+        // el recuerdo de una versión (0: luz · 1: oscuro) si sigue vivo
+        private static NPC Recuerdo246(int version)
+        {
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n.active && n.type == _v246Recuerdo && ((int)n.ai[2] == 1 ? 1 : 0) == version) return n;
+            }
+            return null;
+        }
+        // el duelo y el botín: el dios recoge a sus recuerdos sin abrir el duelo ni soltar nada
+        private static void Vigilar246(NPC dios)
+        {
+            if (dios == null) return;
+            if (Entero246(dios.ModNPC, "_mDuelo") > 0) _v246DueloVisto = true;
+            if (Items246(Ancla246(dios)) > _v246Items) _v246Botin = true;
+        }
+        // los objetos del mod caídos cerca del ancla: los recuerdos no deben soltar ninguno
         private static int Items246(Vector2 ancla)
         {
             int n = 0;
@@ -91,11 +174,6 @@ namespace AethonArnes
             int n = 0;
             for (int i = 0; i < Main.maxNPCs; i++) if (Main.npc[i].active && Main.npc[i].type == tipo) n++;
             return n;
-        }
-        private static NPC Buscar246(int tipo)
-        {
-            for (int i = 0; i < Main.maxNPCs; i++) if (Main.npc[i].active && Main.npc[i].type == tipo) return Main.npc[i];
-            return null;
         }
         private static int TipoProyectil246(string nombre)
         {
@@ -130,7 +208,94 @@ namespace AethonArnes
                 C246("el banco de las fases corre sin caerse", false, ex.GetType().Name + ": " + ex.Message);
                 _v246Etapa = 99;
             }
-            if (_v246Etapa == 99 || _v246Tick > 60 * 60 * 7) { CerrarFases246(); }
+            if (_v246Etapa == 99 || _v246Tick > 60 * 60 * 8) { CerrarFases246(); }
+        }
+
+        /// <summary>EL SEGUIMIENTO DE LOS DOS RECUERDOS en un tick de la
+        /// cinemática: de hierro y sin morder mientras nacen; en su puesto
+        /// cuando ya nacieron; y hundirse en el dios mientras entran.</summary>
+        private static void Seguir246(NPC dios, Player presa, int escena, bool entrando)
+        {
+            NPC luz = Recuerdo246(0), oscuro = Recuerdo246(1);
+            if (luz == null || oscuro == null) return;
+            if (entrando)
+            {
+                _v246MinAlDiosLuz = Math.Min(_v246MinAlDiosLuz, Vector2.Distance(luz.Center, dios.Center));
+                _v246MinAlDiosOscuro = Math.Min(_v246MinAlDiosOscuro, Vector2.Distance(oscuro.Center, dios.Center));
+                if (luz.dontTakeDamage || oscuro.dontTakeDamage) _v246HierroAlEntrar = true;
+                if (luz.damage > 0 || oscuro.damage > 0) _v246MuerdeAlEntrar = true;
+                return;
+            }
+            bool asentado = Nacio246(escena) >= 1f;
+            Vector2 ancla = Ancla246(dios);
+
+            // EL DE LUZ: a la espalda de la presa
+            if (luz.dontTakeDamage) { if (asentado) _v246HierroEnPuesto = true; else _v246HierroAlNacer = true; }
+            if (asentado) { if (luz.damage <= 0) _v246SinDienteEnPuesto = true; }
+            else if (luz.damage > 0) _v246MuerdeAlNacer = true;
+            if (asentado)
+            {
+                float alPuesto = Vector2.Distance(luz.Center, Puesto246(presa, ancla, escena, 0));
+                _v246MaxAlPuestoLuz = Math.Max(_v246MaxAlPuestoLuz, alPuesto);
+                // «siempre detrás del jugador»: del lado contrario a donde mira
+                bool detras = (luz.Center - presa.Center).X * presa.direction < 0f;
+                _v246TicksAsentado++;
+                if (detras) _v246TicksDetras++;
+                // cuando la presa da la vuelta, el puesto salta al otro lado y el
+                // recuerdo tiene que rodearla: esos ticks se cuentan aparte
+                if (_v246Tick - _v246TickDeLaVuelta > 45)
+                {
+                    _v246AsentadoSinVuelta++;
+                    if (detras) _v246TicksDetrasSinVuelta++;
+                    _v246MaxAlPuestoLuzSinVuelta = Math.Max(_v246MaxAlPuestoLuzSinVuelta, alPuesto);
+                }
+            }
+
+            // EL OSCURO: dando vueltas alrededor del dios
+            if (oscuro.dontTakeDamage) { if (asentado) _v246HierroEnPuesto = true; else _v246HierroAlNacer = true; }
+            if (asentado) { if (oscuro.damage <= 0) _v246SinDienteEnPuesto = true; }
+            else if (oscuro.damage > 0) _v246MuerdeAlNacer = true;
+            if (asentado)
+            {
+                _v246MaxAlPuestoOscuro = Math.Max(_v246MaxAlPuestoOscuro, Vector2.Distance(oscuro.Center, Puesto246(presa, ancla, escena, 1)));
+                float alAncla = Vector2.Distance(oscuro.Center, ancla);
+                _v246MinAlAnclaOscuro = Math.Min(_v246MinAlAnclaOscuro, alAncla);
+                _v246MaxAlAnclaOscuro = Math.Max(_v246MaxAlAnclaOscuro, alAncla);
+                // el ángulo alrededor del ancla, tick a tick: el giro total es la suma
+                float angulo = MathF.Atan2(oscuro.Center.Y - ancla.Y, oscuro.Center.X - ancla.X);
+                if (_v246HabiaAngulo)
+                {
+                    float delta = angulo - _v246AnguloAnterior;
+                    if (delta > MathHelper.Pi) delta -= MathHelper.TwoPi;
+                    if (delta < -MathHelper.Pi) delta += MathHelper.TwoPi;
+                    _v246GiroDelOscuro += Math.Abs(delta);
+                }
+                _v246AnguloAnterior = angulo;
+                _v246HabiaAngulo = true;
+            }
+        }
+
+        /// <summary>LOS PERNOS que nacen en este tick (por el hueco: otro
+        /// proyectil en el mismo hueco con más tiempo de vida acaba de nacer).</summary>
+        private static void ContarPernos246(NPC dios, Player presa, int lugar, int escena)
+        {
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile pr = Main.projectile[i];
+                if (pr == null || !pr.active || pr.type != _v246Perno) continue;
+                bool nace = !_v246VistoPerno[i] || pr.timeLeft > _v246VidaDelPerno[i];
+                _v246VistoPerno[i] = true;
+                _v246VidaDelPerno[i] = pr.timeLeft;
+                if (!nace) continue;
+                _v246PernosNacidos++;
+                if (lugar >= 0 && lugar < _v246PernosDe.Length) _v246PernosDe[lugar]++;
+                if (escena < V246_PRIMERA_ANDANADA) _v246PernosAntesDeSoltar++;
+                NPC dueno = pr.ai[0] >= 0 && pr.ai[0] < Main.maxNPCs ? Main.npc[(int)pr.ai[0]] : null;
+                bool suyo = dueno != null && dueno.active && dueno.type == _v246Recuerdo && (int)dueno.ai[0] == dios.whoAmI;
+                if (!suyo || pr.ai[2] != 1f || (int)pr.ai[1] != presa.whoAmI || pr.damage <= 0 || !pr.hostile) _v246PernosMalos++;
+                else if ((int)dueno.ai[2] == 1) _v246PernosDelOscuro++;
+                else _v246PernosDeLaLuz++;
+            }
         }
 
         private static void BancoFases246()
@@ -142,10 +307,18 @@ namespace AethonArnes
                 _v246Perno = TipoProyectil246("PernoDeRecuerdoProyectil");
                 _v246Recuerdo = TipoNpc246("RecuerdoDelDios");
                 for (int i = 0; i < Main.maxPlayers; i++) if (Main.player[i].active) { _v246Presa = i; break; }
-                C246("los cuatro tipos del banco existen y hay un muñeco activo",
-                    _v246Rayo >= 0 && _v246Haz >= 0 && _v246Perno >= 0 && _v246Recuerdo >= 0 && _v246Presa >= 0,
-                    "rayo " + _v246Rayo + " · haz " + _v246Haz + " · perno " + _v246Perno + " · recuerdo " + _v246Recuerdo + " · presa " + _v246Presa);
-                if (_v246Rayo < 0 || _v246Haz < 0 || _v246Perno < 0 || _v246Recuerdo < 0 || _v246Presa < 0) { _v246Etapa = 99; return; }
+                LeerLaEscena246();
+                int total = 0;
+                for (int i = 0; i < _v246Duraciones.Length; i++) total += _v246Duraciones[i];
+                C246("los cuatro tipos del banco existen, hay un muñeco activo y la tabla de fases del mod es la de esta versión (16 fases, 2910 t)",
+                    _v246Rayo >= 0 && _v246Haz >= 0 && _v246Perno >= 0 && _v246Recuerdo >= 0 && _v246Presa >= 0
+                    && _v246Fases.Length == 16 && total == 2910 && _v246Fases[0] == D246_ATRACCION && _v246Fases[8] == D246_ENTRADA
+                    && Escena246(D246_GRITO, 120) == V246_PRIMERA_ANDANADA,
+                    "rayo " + _v246Rayo + " · haz " + _v246Haz + " · perno " + _v246Perno + " · recuerdo " + _v246Recuerdo
+                    + " · presa " + _v246Presa + " · fases " + _v246Fases.Length + " · " + total + " t");
+                if (_v246Rayo < 0 || _v246Haz < 0 || _v246Perno < 0 || _v246Recuerdo < 0 || _v246Presa < 0
+                    || _v246Fases.Length != 16 || total != 2910 || Escena246(D246_GRITO, 120) != V246_PRIMERA_ANDANADA)
+                { _v246Etapa = 99; return; }
                 Player p0 = Main.player[_v246Presa];
                 p0.statLifeMax2 = Math.Max(p0.statLifeMax2, 20000);
                 p0.statLife = p0.statLifeMax2;
@@ -155,8 +328,15 @@ namespace AethonArnes
             }
             Player presa = Main.player[_v246Presa];
             if (presa.active) { presa.dead = false; presa.statLife = presa.statLifeMax2; }
+            // la vuelta de la presa: su puesto (a la espalda) salta al otro lado
+            if (presa.direction != _v246DireccionAnterior)
+            {
+                _v246DireccionAnterior = presa.direction;
+                _v246TickDeLaVuelta = _v246Tick;
+                _v246VueltasDeLaPresa++;
+            }
             NPC dios = Dios246();
-            // el banco mata a sus dios a propósito en las etapas 13 y 16: desde ahí ya no se exige que viva
+            // el banco mata a sus dioses a propósito en las etapas 13 y 16: desde ahí ya no se exige que viva
             if (_v246DiosVivo && (dios == null || !dios.active))
             {
                 Fallar246("el dios sigue en pelea durante todo el banco", Estado246(dios));
@@ -239,7 +419,7 @@ namespace AethonArnes
                         _v246AtaqueAnterior = ataque;
                     }
                     if (T246() < 900) break;
-                    C246("tras el cine de la fase 2 no nace ningún recuerdo (ya no es un jefe aparte: vive dentro de la cinemática de las geometrías)",
+                    C246("tras el cine de la fase 2 no nace ningún recuerdo (ya no es un jefe aparte: nacen dentro de la cinemática de las geometrías)",
                         !_v246VioRecuerdo, "900 t de pelea mirando · recuerdos vivos " + Vivos246(_v246Recuerdo) + " · " + Estado246(dios));
                     C246("tras el cine de la fase 2 la pelea sigue (el dios cambia de ataque)", _v246AtaquesVistos >= 1,
                         "cambios de ataque " + _v246AtaquesVistos + " · " + Estado246(dios));
@@ -254,8 +434,10 @@ namespace AethonArnes
                         _v246Fase3Vista = true;
                         C246("al 30 % el dios entra en la fase 3", true, "t+" + T246());
                     }
-                    if (Vivos246(_v246Recuerdo) > 0) _v246VioRecuerdo = true;
-                    if (Entero246(dios.ModNPC, "_mAtaque") == A246_DEFINITIVO)
+                    int ataque = Entero246(dios.ModNPC, "_mAtaque");
+                    // solo cuentan los nacidos ANTES del definitivo: dentro de la cinemática nacen los dos
+                    if (ataque != A246_DEFINITIVO && Vivos246(_v246Recuerdo) > 0) _v246VioRecuerdo = true;
+                    if (ataque == A246_DEFINITIVO)
                     {
                         C246("tras el rugido de la fase 3 llega la cinemática de las geometrías", _v246Fase3Vista, "t+" + T246() + " · " + Estado246(dios));
                         C246("el rugido de la fase 3 ya no desata al recuerdo (no nace ninguno fuera de la cinemática)",
@@ -265,128 +447,185 @@ namespace AethonArnes
                     else if (Vencio246(2400)) Fallar246("tras el rugido de la fase 3 llega la cinemática de las geometrías (≤ 40 s)", Estado246(dios));
                     break;
                 }
-                case 8:   // EL CUBO OCUPA EL CENTRO Y EL DIOS SACA A SU RECUERDO
+                case 8:   // AL ARRANCAR LA CINEMÁTICA EL DIOS SACA DE SU CUERPO A SUS DOS RECUERDOS
                 {
+                    Vigilar246(dios);
                     byte cine = Cine246(dios);
-                    NPC hijo = Buscar246(_v246Recuerdo);
-                    // la cinemática no va por orden de número: empieza en la atracción (10) y luego pasa al grito (0)
-                    if (hijo != null && cine != D246_CUBO) _v246RecuerdoAntesDelCubo = true;
-                    if (hijo == null)
+                    int vivos = Vivos246(_v246Recuerdo);
+                    NPC luz = Recuerdo246(0), oscuro = Recuerdo246(1);
+                    if (luz == null || oscuro == null)
                     {
-                        if (cine == D246_CUBO)
-                        {
-                            // el cubo entra con el reloj en −1 y el recuerdo nace en su primer tic (reloj 0)
-                            if (_v246CuboEn < 0) _v246CuboEn = _v246Tick;
-                            if (_v246Tick - _v246CuboEn > 30) Fallar246("en cuanto el cubo ocupa el centro nace el recuerdo", Cine246Texto(dios));
-                        }
-                        else if (Vencio246(900)) Fallar246("la cinemática llega a la fase del cubo", Cine246Texto(dios));
+                        if (Vencio246(60)) Fallar246("al arrancar la cinemática nacen los dos recuerdos (≤ 60 t)",
+                            Cine246Texto(dios) + " · vivos " + vivos);
                         break;
                     }
-                    _v246Hijo = hijo.whoAmI;
-                    _v246DistanciaAlNacer = Vector2.Distance(hijo.Center, dios.Center);
                     int esperada = Math.Max(1, (int)(dios.lifeMax * global::AethonMod.Content.NPCs.RecuerdoDelDios.FraccionDeVida));
-                    C246("en cuanto el cubo ocupa el centro nace UN recuerdo del dios (y no antes)",
-                        cine == D246_CUBO && Vivos246(_v246Recuerdo) == 1 && !_v246RecuerdoAntesDelCubo,
-                        Cine246Texto(dios) + " · vivos " + Vivos246(_v246Recuerdo) + " · visto antes del cubo " + _v246RecuerdoAntesDelCubo);
-                    C246("el recuerdo nace del cuerpo del dios", _v246DistanciaAlNacer < 160f,
-                        "a " + _v246DistanciaAlNacer.ToString("F0") + " px del dios la primera vez que se le ve · t+" + T246());
-                    C246("el recuerdo tiene el 8 % de la vida del dios", hijo.lifeMax == esperada && hijo.life == esperada,
-                        hijo.life + "/" + hijo.lifeMax + " de un dios con " + dios.lifeMax + " (esperada " + esperada + ")");
-                    C246("el recuerdo obedece a este dios", (int)hijo.ai[0] == dios.whoAmI, "amo " + (int)hijo.ai[0] + " · dios " + dios.whoAmI);
-                    C246("el recuerdo no es jefe (sin corona ni barra de jefe) y no lleva botín", !hijo.boss && hijo.value == 0f,
-                        "boss " + hijo.boss + " · botín " + hijo.value + " · daño " + hijo.damage);
+                    float alNacer = Math.Max(Vector2.Distance(luz.Center, dios.Center), Vector2.Distance(oscuro.Center, dios.Center));
+                    C246("al arrancar la cinemática (la atracción) nacen los DOS recuerdos del dios: el de luz y el oscuro (y no antes)",
+                        cine == D246_ATRACCION && vivos == 2 && !_v246VioRecuerdo,
+                        Cine246Texto(dios) + " · vivos " + vivos + " · visto antes del definitivo " + _v246VioRecuerdo);
+                    C246("los dos recuerdos nacen del cuerpo del dios", alNacer < 160f,
+                        "a " + alNacer.ToString("F0") + " px del dios la primera vez que se les ve · t+" + T246());
+                    C246("cada recuerdo tiene el 8 % de la vida del dios",
+                        luz.lifeMax == esperada && oscuro.lifeMax == esperada && luz.life == esperada && oscuro.life == esperada,
+                        "luz " + luz.life + "/" + luz.lifeMax + " · oscuro " + oscuro.life + "/" + oscuro.lifeMax
+                        + " de un dios con " + dios.lifeMax + " (esperada " + esperada + ")");
+                    C246("los dos recuerdos obedecen a este dios", (int)luz.ai[0] == dios.whoAmI && (int)oscuro.ai[0] == dios.whoAmI,
+                        "amos " + (int)luz.ai[0] + " y " + (int)oscuro.ai[0] + " · dios " + dios.whoAmI);
+                    C246("ninguno de los dos es jefe (sin corona ni barra de jefe) ni lleva botín",
+                        !luz.boss && !oscuro.boss && luz.value == 0f && oscuro.value == 0f,
+                        "boss " + luz.boss + "/" + oscuro.boss + " · botín " + luz.value + "/" + oscuro.value);
                     _v246VecesSellado = presa.GetModPlayer<JugadorCazaJefes>().VecesAethonSellado;
-                    for (int i = 0; i < _v246MaxPernosDe.Length; i++) { _v246MaxPernosDe[i] = 0; _v246VivoEn[i] = false; }
+                    for (int i = 0; i < _v246VivoEn.Length; i++) { _v246VivoEn[i] = false; _v246PernosDe[i] = 0; _v246FinalVisto[i] = false; }
+                    // este es el arranque de la cinemática: la primera vez que el banco ve a los dos
+                    _v246CambiosVistos = 1;
+                    _v246CambiosConLosDos = 1;
                     Etapa246(9);
                     break;
                 }
-                case 9:   // SOBRE LAS TRES FIGURAS: EN SU PUESTO, LANZA PERNOS, SIN PERSEGUIR AL JUGADOR
+                case 9:   // DURANTE LA CINEMÁTICA: EL DE LUZ A LA ESPALDA DE LA PRESA, EL OSCURO RODEANDO AL DIOS, LOS DOS LANZANDO PERNOS
                 {
+                    Vigilar246(dios);
                     byte cine = Cine246(dios);
-                    NPC hijo = Hijo246();
-                    _v246MaxPernosDe[cine] = Math.Max(_v246MaxPernosDe[cine], Activos246(_v246Perno));
-                    if (Vivo246(hijo))
+                    int reloj = Reloj246(dios);
+                    int lugar = Lugar246(cine);
+                    // el reloj −1 es el tick en que arranca una fase (la IA del dios aún no corrió): ahí también deben
+                    // seguir los dos, el arranque de la ENTRADA incluido — el noveno y último cambio que los recuerdos ven
+                    if (reloj < 0) { _v246CambiosVistos++; if (Vivos246(_v246Recuerdo) == 2) _v246CambiosConLosDos++; }
+                    if (lugar == Lugar246(D246_ENTRADA))
                     {
-                        _v246VivoEn[cine] = true;
-                        float alAncla = Vector2.Distance(hijo.Center, Ancla246(dios));
-                        // los primeros 40 t del cubo el recuerdo nace (es de hierro y sube desde el dios); después ya está en su puesto
-                        bool asentado = cine != D246_CUBO || Reloj246(dios) >= global::AethonMod.Content.NPCs.RecuerdoDelDios.NaceEn;
-                        if (asentado)
-                        {
-                            _v246MinAlAncla = Math.Min(_v246MinAlAncla, alAncla);
-                            _v246MaxAlAncla = Math.Max(_v246MaxAlAncla, alAncla);
-                            if (hijo.dontTakeDamage) _v246HierroEnPuesto = true;
-                        }
-                        else if (hijo.dontTakeDamage) _v246HierroAlNacer = true;
-                    }
-                    else _v246SeFueAntes = true;
-                    if (cine < D246_EXPLOSION)
-                    {
-                        if (Vencio246(1500)) Fallar246("la cinemática recorre el cubo, el dodecaedro y el icosaedro y llega a la explosión", Cine246Texto(dios));
+                        int vivos = Vivos246(_v246Recuerdo);
+                        float detras = _v246TicksAsentado > 0 ? (float)_v246TicksDetras / _v246TicksAsentado : 0f;
+                        int figuras = _v246PernosDe[Lugar246(D246_CUBO)] + _v246PernosDe[Lugar246(D246_DODECAEDRO)] + _v246PernosDe[Lugar246(D246_ICOSAEDRO)];
+                        bool enTodas = true;
+                        for (int i = 0; i <= Lugar246(D246_CAMARA); i++) enTodas &= _v246VivoEn[i];
+                        C246("los dos recuerdos viven toda la cinemática hasta la entrada al grimorio (en cada fase y en cada cambio de fase)",
+                            enTodas && !_v246SeFueAntes && vivos == 2 && _v246CambiosVistos == 9 && _v246CambiosConLosDos == _v246CambiosVistos,
+                            "vivos en todas las fases hasta la toma " + enTodas + " · vivos " + vivos + " · se fue antes " + _v246SeFueAntes
+                            + " · cambios de fase vistos " + _v246CambiosVistos
+                            + " · con los dos vivos " + _v246CambiosConLosDos + " · " + Cine246Texto(dios));
+                        C246("el recuerdo de luz persigue a la presa y se queda detrás de ella (del lado contrario a donde mira)",
+                            _v246TicksAsentado > 1500 && detras >= 0.85f && _v246TicksDetrasSinVuelta == _v246AsentadoSinVuelta,
+                            "a la espalda en " + _v246TicksDetras + " de " + _v246TicksAsentado + " ticks (" + (detras * 100f).ToString("F1")
+                            + " %) · sin contar las vueltas de la presa: " + _v246TicksDetrasSinVuelta + " de " + _v246AsentadoSinVuelta
+                            + " · la presa dio " + _v246VueltasDeLaPresa + " vueltas");
+                        C246("el recuerdo de luz está en su puesto (a 170 px de la presa, por encima y a su espalda)",
+                            _v246MaxAlPuestoLuzSinVuelta <= 90f,
+                            "lo más lejos que estuvo de su puesto: " + _v246MaxAlPuestoLuzSinVuelta.ToString("F0")
+                            + " px sin contar las vueltas de la presa · " + _v246MaxAlPuestoLuz.ToString("F0") + " px contándolas");
+                        C246("el recuerdo oscuro rodea al dios (una vuelta cada 300 t, entre 270 y 350 px del ancla)",
+                            _v246GiroDelOscuro >= MathHelper.TwoPi * 5f && _v246MinAlAnclaOscuro >= 270f - 50f && _v246MaxAlAnclaOscuro <= 350f + 50f
+                            && _v246MaxAlPuestoOscuro <= 90f,
+                            "vueltas " + (_v246GiroDelOscuro / MathHelper.TwoPi).ToString("F2") + " · a " + _v246MinAlAnclaOscuro.ToString("F0")
+                            + "–" + _v246MaxAlAnclaOscuro.ToString("F0") + " px del ancla · lo más lejos de su puesto "
+                            + _v246MaxAlPuestoOscuro.ToString("F0") + " px");
+                        C246("los recuerdos son de hierro y no muerden mientras nacen, y ya pueden ser heridos y muerden en su puesto",
+                            _v246HierroAlNacer && !_v246MuerdeAlNacer && !_v246HierroEnPuesto && !_v246SinDienteEnPuesto,
+                            "de hierro al nacer " + _v246HierroAlNacer + " · mordió al nacer " + _v246MuerdeAlNacer
+                            + " · de hierro en su puesto " + _v246HierroEnPuesto + " · sin daño en su puesto " + _v246SinDienteEnPuesto);
+                        C246("los recuerdos no lanzan ningún perno antes de que el dios suelte a la presa (tick 270 de la escena)",
+                            _v246PernosAntesDeSoltar == 0, "pernos nacidos antes " + _v246PernosAntesDeSoltar);
+                        C246("los dos recuerdos lanzan 80 pernos sobre las tres figuras (36, 15 y 29)",
+                            _v246PernosDe[Lugar246(D246_CUBO)] == V246_PERNOS_EN_EL_CUBO && _v246PernosDe[Lugar246(D246_DODECAEDRO)] == V246_PERNOS_EN_EL_DODECAEDRO
+                            && _v246PernosDe[Lugar246(D246_ICOSAEDRO)] == V246_PERNOS_EN_EL_ICOSAEDRO && figuras == 80,
+                            "cubo " + _v246PernosDe[Lugar246(D246_CUBO)] + " · dodecaedro " + _v246PernosDe[Lugar246(D246_DODECAEDRO)]
+                            + " · icosaedro " + _v246PernosDe[Lugar246(D246_ICOSAEDRO)] + " = " + figuras);
+                        C246("hasta la toma siguiente nacen 103 pernos: 69 del de luz y 34 del oscuro",
+                            _v246PernosNacidos == V246_PERNOS_HASTA_LA_CAMARA && _v246PernosDeLaLuz == 69 && _v246PernosDelOscuro == 34,
+                            "nacidos " + _v246PernosNacidos + " · del de luz " + _v246PernosDeLaLuz + " · del oscuro " + _v246PernosDelOscuro);
+                        C246("cada perno sale de un recuerdo vivo de este dios, es hostil y persigue a la presa", _v246PernosMalos == 0,
+                            "pernos mal nacidos " + _v246PernosMalos + " de " + _v246PernosNacidos);
+                        Etapa246(10);
                         break;
                     }
-                    float altura = global::AethonMod.Content.NPCs.RecuerdoDelDios.AlturaDelSol, vaiven = global::AethonMod.Content.NPCs.RecuerdoDelDios.VaivenDelSol;
-                    C246("el recuerdo vive sobre las tres figuras (cubo, dodecaedro e icosaedro)",
-                        _v246VivoEn[D246_CUBO] && _v246VivoEn[D246_DODECAEDRO] && _v246VivoEn[D246_ICOSAEDRO] && !_v246SeFueAntes,
-                        "cubo " + _v246VivoEn[D246_CUBO] + " · dodecaedro " + _v246VivoEn[D246_DODECAEDRO] + " · icosaedro " + _v246VivoEn[D246_ICOSAEDRO]
-                        + " · se fue antes " + _v246SeFueAntes + " · " + Cine246Texto(dios));
-                    C246("el recuerdo está en su puesto sobre la figura y no persigue al jugador",
-                        _v246MinAlAncla >= altura - vaiven - 30f && _v246MaxAlAncla <= altura + vaiven + 30f,
-                        "a " + _v246MinAlAncla.ToString("F0") + "–" + _v246MaxAlAncla.ToString("F0") + " px del ancla (su puesto: " + altura + " px encima, con " + vaiven + " px de vaivén)");
-                    C246("el recuerdo lanza sus pernos en cada figura (5, 5 y 7 a la vez)",
-                        _v246MaxPernosDe[D246_CUBO] >= 5 && _v246MaxPernosDe[D246_DODECAEDRO] >= 5 && _v246MaxPernosDe[D246_ICOSAEDRO] >= 7,
-                        "máximo a la vez · cubo " + _v246MaxPernosDe[D246_CUBO] + " · dodecaedro " + _v246MaxPernosDe[D246_DODECAEDRO] + " · icosaedro " + _v246MaxPernosDe[D246_ICOSAEDRO]);
-                    C246("el recuerdo es de hierro mientras nace y ya puede ser herido en su puesto", _v246HierroAlNacer && !_v246HierroEnPuesto,
-                        "de hierro al nacer " + _v246HierroAlNacer + " · de hierro en su puesto " + _v246HierroEnPuesto);
-                    _v246Items = Items246(Ancla246(dios));
-                    Etapa246(10);
+                    if (lugar < 0 || lugar > Lugar246(D246_CAMARA) || Vencio246(2100))
+                    {
+                        Fallar246("la cinemática recorre sus fases y llega a la entrada al grimorio (≤ 35 s)", Cine246Texto(dios));
+                        break;
+                    }
+                    int escena = Escena246(cine, reloj);
+                    Seguir246(dios, presa, escena, false);
+                    ContarPernos246(dios, presa, lugar, escena);
+                    int vivosAhora = Vivos246(_v246Recuerdo);
+                    if (vivosAhora != 2) _v246SeFueAntes = true;
+                    _v246VivoEn[lugar] |= vivosAhora == 2;
+                    // el reloj −1 es el tick en que arranca una fase: ahí también deben seguir los dos
+                    // (el cambio de fase ya se contó al entrar en el caso)
                     break;
                 }
-                case 10:   // AL ESTALLAR EL ICOSAEDRO SE HUNDE EN EL DIOS Y SE APAGA DENTRO
+                case 10:   // LA ENTRADA AL GRIMORIO: SE HUNDEN EN EL DIOS Y SE APAGAN DENTRO
                 {
+                    Vigilar246(dios);
                     byte cine = Cine246(dios);
-                    NPC hijo = Hijo246();
-                    if (Vivo246(hijo))
+                    int reloj = Reloj246(dios);
+                    // (el cambio de fase ya se contó al entrar en el caso anterior)
+                    if (cine == D246_ENTRADA)
                     {
-                        _v246MinAlDios = Math.Min(_v246MinAlDios, Vector2.Distance(hijo.Center, dios.Center));
-                        if (hijo.dontTakeDamage) _v246HierroAlEntrar = true;
-                        if (cine > D246_EXPLOSION && Vencio246(300)) Fallar246("al estallar el icosaedro el recuerdo se apaga dentro del dios (≤ 150 t)", Cine246Texto(dios));
+                        Seguir246(dios, presa, Escena246(cine, reloj), true);
+                        ContarPernos246(dios, presa, Lugar246(cine), Escena246(cine, reloj));
+                        if (Vivos246(_v246Recuerdo) == 0 && _v246RelojAlApagarse < 0) _v246RelojAlApagarse = reloj;
+                        if (Vivos246(_v246Recuerdo) > 0 && Vencio246(150))
+                        {
+                            Fallar246("los dos recuerdos se apagan dentro del dios durante la entrada (≤ 150 t)", Cine246Texto(dios));
+                        }
+                        break;
                     }
-                    else if (!_v246SeApago)
-                    {
-                        _v246SeApago = true;
-                        _v246FaseAlApagarse = cine;
-                    }
-                    if (!_v246SeApago) break;
-                    // se apaga en el último tick de la explosión: si el arnés lo ve un tick después, la cinemática ya pasó a la toma siguiente
-                    C246("al estallar el icosaedro el recuerdo deja su puesto y se hunde en el cuerpo del dios", _v246MinAlDios < 80f,
-                        "lo más cerca que estuvo del dios: " + _v246MinAlDios.ToString("F0") + " px · " + Cine246Texto(dios));
-                    C246("el recuerdo se apaga dentro del dios al terminar la explosión (no queda ninguno vivo)",
-                        _v246FaseAlApagarse <= D246_CAMARA && Vivos246(_v246Recuerdo) == 0,
-                        "visto apagarse en la fase " + _v246FaseAlApagarse + " (la explosión es la " + D246_EXPLOSION + ") · vivos " + Vivos246(_v246Recuerdo));
-                    _v246Hijo = -1;
+                    // la entrada terminó (o se saltó): ya no puede quedar ninguno vivo
+                    if (_v246RelojAlApagarse < 0 && Vivos246(_v246Recuerdo) == 0) _v246RelojAlApagarse = reloj;
+                    C246("al empezar la entrada al grimorio los dos recuerdos dejan su puesto y se hunden en el cuerpo del dios",
+                        _v246MinAlDiosLuz < 40f && _v246MinAlDiosOscuro < 40f,
+                        "lo más cerca que estuvieron del dios: luz " + _v246MinAlDiosLuz.ToString("F0") + " px · oscuro "
+                        + _v246MinAlDiosOscuro.ToString("F0") + " px · " + Cine246Texto(dios));
+                    C246("los recuerdos se apagan dentro del dios (no queda ninguno vivo) como muy tarde en el tick 61 de la entrada",
+                        _v246RelojAlApagarse >= 0 && _v246RelojAlApagarse <= 61 && Vivos246(_v246Recuerdo) == 0,
+                        "vistos apagarse en el reloj " + _v246RelojAlApagarse + " de la entrada · vivos " + Vivos246(_v246Recuerdo));
+                    C246("los recuerdos son de hierro y no muerden mientras se meten en el dios",
+                        _v246HierroAlEntrar && !_v246MuerdeAlEntrar,
+                        "de hierro al entrar " + _v246HierroAlEntrar + " · mordió al entrar " + _v246MuerdeAlEntrar);
+                    C246("los dos recuerdos siguen vivos en todos los cambios de fase de la cinemática (ninguno se desvanece al saltar de fase)",
+                        _v246CambiosVistos == 9 && _v246CambiosConLosDos == _v246CambiosVistos,
+                        "cambios vistos " + _v246CambiosVistos + " · con los dos vivos " + _v246CambiosConLosDos);
+                    C246("hasta la entrada nacen 103 pernos: 69 del de luz y 34 del oscuro, y ninguno más (al empezar a meterse en el dios dejan de disparar)",
+                        _v246PernosNacidos == 103 && _v246PernosDeLaLuz == 69 && _v246PernosDelOscuro == 34,
+                        "nacidos " + _v246PernosNacidos + " · del de luz " + _v246PernosDeLaLuz + " · del oscuro " + _v246PernosDelOscuro);
                     Etapa246(11);
                     break;
                 }
-                case 11:   // LA CINEMÁTICA TERMINA
+                case 11:   // LA CINEMÁTICA TERMINA: EL GRITO, LA BRUMA, EL AGUJERO, LA IMPLOSIÓN, EL COLAPSO Y EL ESTALLIDO
                 {
-                    if (Entero246(dios.ModNPC, "_mDuelo") > 0) _v246DueloVisto = true;
-                    if (Items246(Ancla246(dios)) > _v246Items) _v246Botin = true;
+                    Vigilar246(dios);
+                    int lugar = Lugar246(Cine246(dios));
+                    if (lugar >= Lugar246(D246_GRITO_FINAL) && lugar < _v246FinalVisto.Length)
+                    {
+                        if (lugar != _v246FinalUltimo)
+                        {
+                            if (_v246FinalUltimo >= 0 && lugar != _v246FinalUltimo + 1) _v246FinalEnOrden = false;
+                            _v246FinalUltimo = lugar;
+                        }
+                        _v246FinalVisto[lugar] = true;
+                    }
+                    ContarPernos246(dios, presa, lugar, Escena246(Cine246(dios), Reloj246(dios)));
                     if (Entero246(dios.ModNPC, "_mAtaque") != A246_DEFINITIVO) Etapa246(12);
-                    else if (Vencio246(600)) Fallar246("la cinemática de las geometrías termina (≤ 10 s tras la explosión)", Estado246(dios));
+                    else if (Vencio246(1500)) Fallar246("la cinemática termina (≤ 25 s tras la entrada)", Estado246(dios) + " · " + Cine246Texto(dios));
                     break;
                 }
                 case 12:   // TRAS LA CINEMÁTICA: SIN RECUERDO, SIN DUELO, SIN BOTÍN Y LA PELEA SIGUE
                 {
-                    if (Entero246(dios.ModNPC, "_mDuelo") > 0) _v246DueloVisto = true;
-                    if (Items246(Ancla246(dios)) > _v246Items) _v246Botin = true;
+                    Vigilar246(dios);
                     if (T246() < 180) break;
                     int veces = presa.GetModPlayer<JugadorCazaJefes>().VecesAethonSellado;
+                    bool todoElFinal = _v246FinalVisto[Lugar246(D246_GRITO_FINAL)] && _v246FinalVisto[Lugar246(D246_BRUMA)]
+                        && _v246FinalVisto[Lugar246(D246_AGUJERO)] && _v246FinalVisto[Lugar246(D246_IMPLOSION)]
+                        && _v246FinalVisto[Lugar246(D246_COLAPSO)] && _v246FinalVisto[Lugar246(D246_ESTALLIDO)]
+                        && _v246FinalVisto[Lugar246(D246_ATURDIDO)];
+                    C246("tras la entrada la cinemática recorre el grito final, la bruma, el agujero, la implosión, el colapso, el estallido y el aturdimiento, en orden",
+                        todoElFinal && _v246FinalEnOrden && _v246FinalUltimo == Lugar246(D246_ATURDIDO),
+                        "última fase vista " + _v246FinalUltimo + " (el aturdimiento es la " + Lugar246(D246_ATURDIDO) + ") · en orden " + _v246FinalEnOrden);
                     C246("tras la cinemática no queda ningún recuerdo vivo", Vivos246(_v246Recuerdo) == 0, "vivos " + Vivos246(_v246Recuerdo));
-                    C246("el dios recoge a su recuerdo sin abrir el duelo", !_v246DueloVisto, Estado246(dios));
-                    C246("recoger al recuerdo no le cobra al cazador como jefe", veces == _v246VecesSellado,
+                    C246("el dios recoge a sus recuerdos sin abrir el duelo", !_v246DueloVisto, Estado246(dios));
+                    C246("recoger a los recuerdos no le cobra al cazador como jefe", veces == _v246VecesSellado,
                         "Aethon Sellado " + _v246VecesSellado + " → " + veces);
-                    C246("el recuerdo no suelta botín al apagarse", !_v246Botin, "objetos del mod cerca del ancla: " + _v246Items + " → " + Items246(Ancla246(dios)));
+                    C246("los recuerdos no sueltan botín al apagarse", !_v246Botin, "objetos del mod cerca del ancla: " + _v246Items + " → " + Items246(Ancla246(dios)));
                     C246("tras la cinemática la pelea sigue", dios.active && Entero246(dios.ModNPC, "_mAtaque") != A246_DEFINITIVO, Estado246(dios));
                     Etapa246(13);
                     break;
@@ -422,32 +661,32 @@ namespace AethonArnes
                     Etapa246(16);
                     break;
                 }
-                case 16:   // EL SEGUNDO DIOS SACA A SU RECUERDO Y CAE
+                case 16:   // EL SEGUNDO DIOS SACA A SUS DOS RECUERDOS Y CAE
                 {
-                    NPC hijo = Buscar246(_v246Recuerdo);
-                    if (Entero246(dios.ModNPC, "_mAtaque") == A246_DEFINITIVO && Cine246(dios) >= D246_CUBO && Cine246(dios) <= D246_ICOSAEDRO && hijo != null)
+                    NPC luz = Recuerdo246(0), oscuro = Recuerdo246(1);
+                    byte cine = Cine246(dios);
+                    if (Entero246(dios.ModNPC, "_mAtaque") == A246_DEFINITIVO && cine == D246_CUBO && luz != null && oscuro != null)
                     {
-                        _v246Hijo = hijo.whoAmI;
-                        C246("el segundo dios también saca su recuerdo cuando el cubo ocupa el centro", true, Cine246Texto(dios) + " · " + Estado246(dios));
+                        C246("el segundo dios también saca a sus dos recuerdos (luz y oscuro) y siguen vivos cuando el cubo ocupa el centro",
+                            (int)luz.ai[0] == dios.whoAmI && (int)oscuro.ai[0] == dios.whoAmI, Cine246Texto(dios) + " · " + Estado246(dios));
                         _v246DiosVivo = false;
                         dios.life = 0;
                         dios.checkDead();
                         Etapa246(17);
                     }
-                    else if (Vencio246(2400 + 900)) Fallar246("el segundo dios llega al cubo de la cinemática con su recuerdo (≤ 55 s)",
+                    else if (Vencio246(2400 + 1200)) Fallar246("el segundo dios llega al cubo de la cinemática con sus dos recuerdos (≤ 60 s)",
                         Estado246(dios) + " · " + Cine246Texto(dios));
                     break;
                 }
-                case 17:   // EL RECUERDO SE DESVANECE
+                case 17:   // LOS RECUERDOS SE DESVANECEN
                 {
                     if (Vivos246(_v246Recuerdo) == 0)
                     {
-                        C246("si el dios cae en medio de la cinemática el recuerdo se desvanece (no queda huérfano)", true,
+                        C246("si el dios cae en medio de la cinemática sus dos recuerdos se desvanecen (no quedan huérfanos)", true,
                             "t+" + T246() + " · " + Estado246(dios));
-                        _v246Hijo = -1;
                         _v246Etapa = 99;
                     }
-                    else if (Vencio246(120)) Fallar246("si el dios cae en medio de la cinemática el recuerdo se desvanece (≤ 120 t)",
+                    else if (Vencio246(120)) Fallar246("si el dios cae en medio de la cinemática sus recuerdos se desvanecen (≤ 120 t)",
                         Estado246(dios) + " · recuerdos vivos " + Vivos246(_v246Recuerdo));
                     break;
                 }

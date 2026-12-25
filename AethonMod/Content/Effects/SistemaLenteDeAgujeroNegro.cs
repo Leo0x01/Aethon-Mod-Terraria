@@ -7,6 +7,7 @@ using Terraria;
 using Terraria.ModLoader;
 using AethonMod.Content.SistemaDeParticulas;
 using AethonMod.Content.Projectiles.Cosmic;
+using AethonMod.Content.Projectiles.Jefes;
 using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Effects
@@ -217,6 +218,9 @@ namespace AethonMod.Content.Effects
                     // v6.89 — EL ABSOLUTO MURIÓ (borrado con las armas
                     // nuevas de la sesión): IdxOnda=11 e IdxSol=12 siguen
                     // siendo POSICIONES FIJAS — no mover de aquí.
+                    // v6.250 — el agujero rúnico del final de Aethon Sellado
+                    // (va DESPUÉS del sol, justo por eso).
+                    ModContent.ProjectileType<AgujeroRunicoDelFinalProyectil>(),
                 };
             }
 
@@ -895,6 +899,7 @@ namespace AethonMod.Content.Effects
             int brumaAscType = ModContent.ProjectileType<BrumaAscendidoAgujeroNegroProyectil>();
             int cosmicAscType = ModContent.ProjectileType<CosmicoAscendidoAgujeroNegroProyectil>();
             int olvidoAscType = ModContent.ProjectileType<OlvidoAscendidoAgujeroNegroProyectil>();
+            int finalHoleType = ModContent.ProjectileType<AgujeroRunicoDelFinalProyectil>();
             int waveType = ModContent.ProjectileType<OndaDeChoqueCosmicaProyectil>();
             int sunType = ModContent.ProjectileType<SolProyectil>();
             int jellyType = ModContent.ProjectileType<SirvienteDeMedusaNebular>();
@@ -921,7 +926,7 @@ namespace AethonMod.Content.Effects
                     p.type == eclipseType ||
                     p.type == umbralAscType ||
                     p.type == brumaAscType || p.type == cosmicAscType ||
-                    p.type == olvidoAscType)
+                    p.type == olvidoAscType || p.type == finalHoleType)
                 {
                     if (count >= MaxSources) continue;
                     Vector2 screenPos = p.Center - Main.screenPosition;
@@ -952,9 +957,15 @@ namespace AethonMod.Content.Effects
                         radiusMult = CosmicoAscendidoAgujeroNegroProyectil.LensRadiusMult;
                     else if (p.type == olvidoAscType)
                         radiusMult = OlvidoAscendidoAgujeroNegroProyectil.LensRadiusMult;
+                    else if (p.type == finalHoleType)
+                        radiusMult = AgujeroRunicoDelFinalProyectil.LensRadiusMult;
                     float radius = p.width * p.scale / screenSize.X * radiusMult;
 
                     float strength = MathHelper.Clamp(p.scale * 1.1f, 0f, 1f);
+                    // v6.250 — la lente del final se APAGA en el colapso
+                    // mientras el agujero aún se encoge (la lee el proyectil).
+                    if (p.type == finalHoleType)
+                        strength *= AgujeroRunicoDelFinalProyectil.FuerzaDeLaLente(p);
 
                     _sourcePositions[count] = uv;
                     _sourceRadii[count] = Math.Max(radius, 0.0001f);
@@ -1250,6 +1261,7 @@ namespace AethonMod.Content.Effects
             int brumaAscType = ModContent.ProjectileType<BrumaAscendidoAgujeroNegroProyectil>();
             int cosmicAscType = ModContent.ProjectileType<CosmicoAscendidoAgujeroNegroProyectil>();
             int olvidoAscType = ModContent.ProjectileType<OlvidoAscendidoAgujeroNegroProyectil>();
+            int finalHoleType = ModContent.ProjectileType<AgujeroRunicoDelFinalProyectil>();
 
             for (int i = 0; i < _blackHoleCount; i++)
             {
@@ -1278,8 +1290,8 @@ namespace AethonMod.Content.Effects
                         CosmicoAscendidoAgujeroNegroProyectil.DrawCoreVisuals(bh);
                     else if (bh.type == olvidoAscType)
                         OlvidoAscendidoAgujeroNegroProyectil.DrawCoreVisuals(bh);
-
-
+                    else if (bh.type == finalHoleType)
+                        AgujeroRunicoDelFinalProyectil.DrawCoreVisuals(bh);
                 }
             }
 

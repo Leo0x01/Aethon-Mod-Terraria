@@ -12,28 +12,28 @@ namespace AethonMod.Content.NPCs
     //  archivo RecuerdoDelDios.cs).
     //
     //  LA CARTA: «deben usarse las versiones creadas de luz sin texturas,
-    //  solo código». El sol que el dios saca en la cinemática de las
-    //  geometrías es EL MISMO sol de código de Aethon Recuerdo (los tramos
-    //  1 a 6 de su PreDraw: velo, halo, rayos, las dos coronas de perlas,
-    //  chispas y núcleo), copiado aquí palabra por palabra y parametrizado
-    //  por la paleta, el tamaño del cuerpo y la fase de luz. Nada de él
-    //  sale de un PNG de cuerpo: las únicas imágenes que toca son las dos
-    //  herramientas radiales de la casa (el resplandor suave y el aro), que
-    //  no se ven como rectángulos.
+    //  solo código». El sol que el dios saca en la cinemática es EL MISMO sol
+    //  de código de Aethon Recuerdo (los tramos 1 a 6 de su PreDraw: velo,
+    //  halo, rayos, las dos coronas de perlas, chispas y núcleo), copiado
+    //  aquí palabra por palabra y parametrizado por la paleta y el tamaño
+    //  del cuerpo. Nada de él sale de un PNG de cuerpo: las únicas imágenes
+    //  que toca son las dos herramientas radiales de la casa (el resplandor
+    //  suave y el aro), que no se ven como rectángulos.
     //
-    //  LAS TRES VERSIONES, UNA POR FIGURA (con un fundido de 30 ticks al
-    //  cambiar: no hay un salto de color):
+    //  LAS DOS VERSIONES (v6.250: cada recuerdo es UNA versión fija, la que
+    //  trae en su ai[2] — ya no cambia con las figuras):
     //
-    //    · EL CUBO        → el dios de LUZ          (AethonRecuerdo: oro,
-    //                        violeta y núcleo blanco; cuerpo 2,50)
-    //    · EL DODECAEDRO  → el gemelo de OSCURIDAD  (AethonRecuerdoOscuro:
-    //                        sus tres paletas oscuras; cuerpo 2,50)
-    //    · EL ICOSAEDRO   → el RECUERDO COMPLETO    (AethonRecuerdoCompleto:
-    //                        el coloso 3,40, la fase 5 y el disco del eclipse)
+    //    · EL DE LUZ   → el dios de LUZ          (AethonRecuerdo: oro,
+    //                     violeta y núcleo blanco; cuerpo 2,50). Persigue.
+    //    · EL OSCURO   → el gemelo de OSCURIDAD  (AethonRecuerdoOscuro: sus
+    //                     tres paletas oscuras; cuerpo 2,50). Rodea al dios.
     //
     //  El tamaño del sol es el de cada versión multiplicado por
-    //  EscalaDelSol (el sol cabe en la pantalla de la cinemática, sobre la
-    //  figura). El sol del JEFE (AethonRecuerdoDibujo.cs) no se toca.
+    //  EscalaDelSol. El sol del JEFE (AethonRecuerdoDibujo.cs) no se toca.
+    //
+    //  NACER Y ENTRAR SE CUENTAN AQUÍ, con el reloj del dios (que viaja por
+    //  red): la IA del recuerdo no corre en los clientes, y el sol debe
+    //  crecer al salir del dios y apagarse al volver en TODAS las máquinas.
     // ======================================================================
     public partial class RecuerdoDelDios
     {
@@ -41,7 +41,7 @@ namespace AethonMod.Content.NPCs
         /// sol de la cinemática mide el 36 % del de los jefes).</summary>
         internal const float EscalaDelSol = 0.36f;
 
-        /// <summary>Las tres versiones de luz (el orden de los fundidos).</summary>
+        /// <summary>Las tres versiones de luz que conoce el sol.</summary>
         internal const int VersionLuz = 0;
         internal const int VersionOscuridad = 1;
         internal const int VersionCompleta = 2;
@@ -59,44 +59,15 @@ namespace AethonMod.Content.NPCs
         /// <summary>El cuerpo de los dos gemelos (AethonRecuerdo.EscalaCuerpo).</summary>
         internal const float CuerpoDeLosGemelos = 2.50f;
 
-        /// <summary>El cuerpo del coloso (AethonRecuerdoCompleto.EscalaCuerpo).</summary>
+        /// <summary>El cuerpo del coloso (AethonRecuerdoCompleto.EscalaCuerpo).
+        /// (La versión completa ya no sale en la cinemática: quedó para el
+        /// que la quiera volver a usar.)</summary>
         internal const float CuerpoDelColoso = 3.40f;
 
         /// <summary>La fase de luz de cada versión (los rayos y las perlas
-        /// del jefe crecen con su fase: la luz y la oscuridad nacen en la 1,
-        /// el coloso en la 5 — sus 18 rayos y su mezcla al violeta).</summary>
+        /// del jefe crecen con su fase).</summary>
         internal const int FaseDeLosGemelos = 1;
         internal const int FaseDelColoso = 5;
-
-        /// <summary>Las dos versiones entre las que está el sol en una fase
-        /// y un reloj del dios dados, y lo fundido que está (0: todavía es
-        /// <paramref name="desde"/>; 1: ya es <paramref name="hasta"/>).</summary>
-        internal static void MezclaEn(byte fase, int reloj, out int desde, out int hasta, out float fundido)
-        {
-            switch (fase)
-            {
-                case AethonSellado.D_DODECAEDRO:
-                    desde = VersionLuz;
-                    hasta = VersionOscuridad;
-                    fundido = Suave(MathHelper.Clamp(reloj / (float)FundeEn, 0f, 1f));
-                    break;
-                case AethonSellado.D_ICOSAEDRO:
-                    desde = VersionOscuridad;
-                    hasta = VersionCompleta;
-                    fundido = Suave(MathHelper.Clamp(reloj / (float)FundeEn, 0f, 1f));
-                    break;
-                case AethonSellado.D_EXPLOSION:
-                    desde = VersionCompleta;
-                    hasta = VersionCompleta;
-                    fundido = 1f;
-                    break;
-                default:
-                    desde = VersionLuz;
-                    hasta = VersionLuz;
-                    fundido = 1f;
-                    break;
-            }
-        }
 
         /// <summary>Los parámetros de una versión: sus tres paletas, el
         /// tamaño de su cuerpo, su fase de luz y si lleva el eclipse.</summary>
@@ -132,23 +103,19 @@ namespace AethonMod.Content.NPCs
             }
         }
 
-        /// <summary>El cuerpo del sol (ya con <see cref="EscalaDelSol"/>) en
-        /// una fase y un reloj del dios dados.</summary>
-        internal static float CuerpoEn(byte fase, int reloj)
+        /// <summary>El cuerpo del sol de una versión (ya con
+        /// <see cref="EscalaDelSol"/>).</summary>
+        internal static float CuerpoDe(int version)
         {
-            MezclaEn(fase, reloj, out int desde, out int hasta, out float fundido);
-            ParametrosDe(desde, out _, out _, out _, out float cuerpoA, out _, out _);
-            ParametrosDe(hasta, out _, out _, out _, out float cuerpoB, out _, out _);
-            return MathHelper.Lerp(cuerpoA, cuerpoB, fundido) * EscalaDelSol;
+            ParametrosDe(version, out _, out _, out _, out float cuerpo, out _, out _);
+            return cuerpo * EscalaDelSol;
         }
 
-        /// <summary>Si el sol lleva el disco del eclipse (la versión completa
-        /// del todo).</summary>
-        internal static bool EsEclipseEn(byte fase, int reloj)
+        /// <summary>Si una versión lleva el disco del eclipse.</summary>
+        internal static bool LlevaEclipse(int version)
         {
-            MezclaEn(fase, reloj, out int _, out int hasta, out float fundido);
-            ParametrosDe(hasta, out _, out _, out _, out _, out _, out bool eclipse);
-            return eclipse && fundido >= 1f;
+            ParametrosDe(version, out _, out _, out _, out _, out _, out bool eclipse);
+            return eclipse;
         }
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
@@ -156,9 +123,6 @@ namespace AethonMod.Content.NPCs
             // EL SERVIDOR Y EL CATÁLOGO no dibujan (la pose del catálogo
             // vive en su propia imagen: SetStaticDefaults).
             if (Main.dedServ || NPC.IsABestiaryIconDummy) return false;
-            // AÚN DENTRO DEL DIOS: en red el reloj del dios llega unos ticks
-            // tarde y el recuerdo todavía está por nacer.
-            if (_nacio <= 0.02f) return false;
             NPC dios = Dios;
             AethonSellado sellado = dios != null && DiosVivo ? dios.ModNPC as AethonSellado : null;
             if (sellado == null) return false;
@@ -172,23 +136,22 @@ namespace AethonMod.Content.NPCs
                 float t = Main.GlobalTimeWrappedHourly;
                 Vector2 posC = NPC.Center - Main.screenPosition;
 
-                // LA VERSIÓN (con su fundido entre figuras)
-                MezclaEn(sellado.DefinitivoFase, sellado.DefinitivoReloj, out int desde, out int hasta, out float fundido);
-                ParametrosDe(desde, out Color oroA, out Color violetaA, out Color nucleoA, out float cuerpoA, out int faseA, out bool _);
-                ParametrosDe(hasta, out Color oroB, out Color violetaB, out Color nucleoB, out float cuerpoB, out int faseB, out bool eclipse);
-                Color oro = Color.Lerp(oroA, oroB, fundido);
-                Color violeta = Color.Lerp(violetaA, violetaB, fundido);
-                Color nucleo = Color.Lerp(nucleoA, nucleoB, fundido);
-                float cuerpo = MathHelper.Lerp(cuerpoA, cuerpoB, fundido) * EscalaDelSol;
-                int fase = (int)MathF.Round(MathHelper.Lerp(faseA, faseB, fundido));
-                if (fundido < 1f) eclipse = false;
+                // LA VERSIÓN (la suya propia: luz u oscuridad)
+                ParametrosDe(Version, out Color oro, out Color violeta, out Color nucleo,
+                    out float cuerpo, out int fase, out bool eclipse);
 
-                // NACE Y SE METE EN EL DIOS: crece y se enciende al salir del
-                // cuerpo del dios; al volver se recoge, se apaga y se apaga
-                // dentro. El apagón al entrar es lo que lee el jugador como
-                // «el dios se lo tragó».
-                float nacio = MathHelper.Clamp(_nacio, 0f, 1f);
-                float entra = MathHelper.Clamp(_entra, 0f, 1f);
+                // NACE Y SE METE EN EL DIOS — con el RELOJ DEL DIOS, para que
+                // sea lo mismo en todas las máquinas: crece y se enciende al
+                // salir del cuerpo del dios; al volver se recoge, se apaga y
+                // se apaga dentro. El apagón al entrar es lo que lee el
+                // jugador como «el dios se lo tragó».
+                byte faseDelDios = sellado.DefinitivoFase;
+                int relojDelDios = sellado.DefinitivoReloj;
+                // el reloj −1 es el arranque de una fase: se dibuja con su primer tick (no a tamaño pleno un instante)
+                int escena = EscenaEn(faseDelDios, Math.Max(0, relojDelDios));
+                float nacio = escena >= 0 ? NacimientoEn(escena) : 1f;
+                float entra = EntradaEn(faseDelDios, relojDelDios);
+                if (nacio <= 0.02f && entra <= 0f) return false;
                 float brillo = nacio * (1f - 0.85f * entra);
                 float colapso = (0.35f + 0.65f * nacio) * (1f - 0.6f * entra);
 
@@ -210,7 +173,7 @@ namespace AethonMod.Content.NPCs
                         LibreriaDeLumen.Flare(spriteBatch, posC, (150f + 190f * chispazo) * cuerpo,
                             nucleo, 0.55f * chispazo, t * 0.4f);
 
-                    // EL GOLPE DE LA ANDANADA: el núcleo respira cuando llueven los pernos.
+                    // EL GOLPE DE LA ANDANADA: el núcleo respira cuando salen los pernos.
                     if (NPC.ai[1] < 12f && entra <= 0f)
                         LibreriaDeLumen.Bloom(spriteBatch, posC, 210f * cuerpo, nucleo,
                             0.35f * (1f - NPC.ai[1] / 12f) * brillo, 3);

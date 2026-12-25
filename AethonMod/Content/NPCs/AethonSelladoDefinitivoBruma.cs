@@ -35,8 +35,9 @@ namespace AethonMod.Content.NPCs
     //     (la implosión), y la bruma de una muerte es la del nacimiento
     //     siguiente: el cambio de figura nunca se ve en seco.
     //   · EL ESTALLIDO — la nube violenta del final de la explosión.
-    //   · EL REGRESO — la bruma entrega al dios en la fase CÁMARA y lo
-    //     acompaña unos ticks en el grimorio.
+    //   · EL REGRESO — la bruma entrega al dios en la fase CÁMARA.
+    //     (La bruma del final nuevo —la que se traga al dios y se contrae
+    //     en un punto— vive en AethonSelladoDefinitivoFinalDibujo.)
     //
     //  UN SOLO LOTE DE MASA para todas (EfectoDeBruma.BeginMass): sale con
     //  el lote del juego CERRADO — el PreDraw lo devuelve al final.
@@ -92,8 +93,8 @@ namespace AethonMod.Content.NPCs
                 }
                 case D_CAMARA:
                     return MathHelper.Lerp(1f, 0.45f, Suave01(reloj / 30f));
-                case D_GRIMORIO:
-                    return reloj < 30 ? 0.45f * (1f - Suave01(reloj / 30f)) : 0f;
+                // v6.250 — la bruma del grimorio (la vieja fase 8) se fue con
+                // ella; la del final nuevo vive en AethonSelladoDefinitivoFinalDibujo
                 default:
                     return 0f;
             }
@@ -121,8 +122,7 @@ namespace AethonMod.Content.NPCs
 
             Vector2 pantalla = Main.screenPosition;
             Vector2 ancla = _mDefAncla - pantalla;
-            // en el grimorio el dios ya persigue a su presa: su bruma lo sigue
-            Vector2 nudo = _mDefFase == D_GRIMORIO ? NPC.Center - pantalla : ancla;
+            Vector2 nudo = ancla;
             Vector2 cuadro = new Vector2(Main.screenWidth, Main.screenHeight);
 
             VFXCore.CerrarLoteSiAbierto();

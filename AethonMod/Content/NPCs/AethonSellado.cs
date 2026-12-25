@@ -1345,6 +1345,10 @@ namespace AethonMod.Content.NPCs
                 // dios que se funde, las figuras que nacen y mueren entre
                 // brumas y el regreso del dios (un solo lote de masa)
                 DibujarLaBrumaDelDefinitivo(t);
+                // v6.250 — EL FINAL: la bruma que se traga al dios y se
+                // contrae en un punto, las motas que traga el agujero y los
+                // anillos del estallido (sale con el lote cerrado)
+                DibujarElFinalDelDefinitivo(t);
             }
             catch (System.Exception exRegistro)
             { global::AethonMod.Content.Systems.RegistroSistema.Fallo("AethonSellado", exRegistro); }
@@ -1367,7 +1371,7 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < OJOS; i++)
                 {
                     bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
-                    float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t));   // v6.203: bajo la bruma de la muerte se apaga
+                    float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t)) * DefinitivoApagaLosOjos;   // v6.203: bajo la bruma de la muerte se apaga
                     if (nac <= 0.02f) continue;
                     Vector2 po = PosicionDelOjo(i, t) - screenPos;
                     float arde = habla ? 1f + 0.25f * MathF.Sin(t * 9f) : 0f;   // el hablante ARDE
@@ -1398,7 +1402,7 @@ namespace AethonMod.Content.NPCs
                 for (int i = 0; i < OJOS; i++)
                 {
                     bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;
-                    float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t));
+                    float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t)) * DefinitivoApagaLosOjos;
                     if (nac <= 0.02f) continue;
                     Vector2 c = PosicionDelOjo(i, t);
                     float mult = habla ? 1.2f : 1f;
@@ -1430,7 +1434,7 @@ namespace AethonMod.Content.NPCs
                 "AethonMod/Content/Weapons/GrimorioHambriento_Iris").Value;
             for (int i = 0; i < OJOS; i++)
             {
-                float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t));
+                float nac = NacimientoDelOjo(i) * (1f - ApagadoDelOjo(i, t)) * DefinitivoApagaLosOjos;
                 if (nac <= 0.02f) continue;
                 Vector2 po = PosicionDelOjo(i, t) - screenPos;
                 bool habla = Estado == EST_PELEA && i == _ojoHablante && _ojoArde > 0;

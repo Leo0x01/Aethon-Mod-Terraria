@@ -110,22 +110,46 @@ namespace AethonMod.Content.Effects
             try
             {
                 LeerTipos();
-                for (int i = 0; i < _tipos.Count; i++)
-                {
-                    int tipo = _tipos[i];
-                    if (_fallidos.Contains(tipo)) continue;
-                    if (_siluetas.TryGetValue(tipo, out Texture2D vieja) && vieja != null && !vieja.IsDisposed)
-                        continue;
-                    Texture2D silueta = Hornear(tipo);
-                    if (silueta == null) { _fallidos.Add(tipo); continue; }
-                    if (vieja != null) { try { vieja.Dispose(); } catch { } }
-                    _siluetas[tipo] = silueta;
-                    return true;             // UNO por tick: el tirón se reparte
-                }
+                return HornearUno(_tipos);
             }
             catch (System.Exception exRegistro)
             {
                 global::AethonMod.Content.Systems.RegistroSistema.Fallo("RecuerdosDelLibro", exRegistro);
+            }
+            return false;
+        }
+
+        /// <summary>v6.250 — EL PRECALENTADO DEL MENÚ: hornea la silueta de UN
+        /// tipo pendiente de la lista que traiga el llamador (los jefes
+        /// devorados por los personajes guardados que poseen el grimorio —
+        /// en el menú no hay jugador local que leer). Mismo hilo principal,
+        /// mismo uno por llamada.</summary>
+        internal static bool Precalentar(IList<int> tipos)
+        {
+            if (Main.dedServ || tipos == null) return false;
+            try { return HornearUno(tipos); }
+            catch (System.Exception exRegistro)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("RecuerdosDelLibro", exRegistro);
+            }
+            return false;
+        }
+
+        /// <summary>Hornea la silueta del primer tipo de la lista que aún no
+        /// la tenga. Devuelve true si quedó algo por hornear.</summary>
+        private static bool HornearUno(IList<int> tipos)
+        {
+            for (int i = 0; i < tipos.Count; i++)
+            {
+                int tipo = tipos[i];
+                if (tipo <= 0 || _fallidos.Contains(tipo)) continue;
+                if (_siluetas.TryGetValue(tipo, out Texture2D vieja) && vieja != null && !vieja.IsDisposed)
+                    continue;
+                Texture2D silueta = Hornear(tipo);
+                if (silueta == null) { _fallidos.Add(tipo); continue; }
+                if (vieja != null) { try { vieja.Dispose(); } catch { } }
+                _siluetas[tipo] = silueta;
+                return true;             // UNO por tick: el tirón se reparte
             }
             return false;
         }
@@ -135,9 +159,17 @@ namespace AethonMod.Content.Effects
         /// lección v6.122 de este mismo archivo: el que dibuja, abre su lote).</summary>
         public static void Dibujar(SpriteBatch sb, float w, float h, float camX, float t, float alfa)
         {
-            if (sb == null || alfa <= 0.01f) return;
             LeerTipos();
-            int vivos = Math.Min(Carriles, _tipos.Count);
+            Dibujar(sb, w, h, camX, t, alfa, _tipos);
+        }
+
+        /// <summary>v6.250 — EL DIBUJO CON LA LISTA DEL LLAMADOR: el mundo
+        /// interior pasa las del jugador local y el menú las de sus
+        /// personajes guardados.</summary>
+        internal static void Dibujar(SpriteBatch sb, float w, float h, float camX, float t, float alfa, IList<int> tipos)
+        {
+            if (sb == null || alfa <= 0.01f || tipos == null) return;
+            int vivos = Math.Min(Carriles, tipos.Count);
             if (vivos <= 0) return;
 
             float recorrido = w + Margen * 2f;
@@ -155,9 +187,9 @@ namespace AethonMod.Content.Effects
                 // QUÉ recuerdo viaja en este carril en este turno (con dos
                 // carriles o más la lista entera desfila)
                 int turno = (int)turnoF;
-                int indice = (int)(((long)turno * vivos + carril) % _tipos.Count);
-                if (indice < 0) indice += _tipos.Count;
-                int tipo = _tipos[indice];
+                int indice = (int)(((long)turno * vivos + carril) % tipos.Count);
+                if (indice < 0) indice += tipos.Count;
+                int tipo = tipos[indice];
                 if (!_siluetas.TryGetValue(tipo, out Texture2D sil) || sil == null || sil.IsDisposed)
                     continue;                                  // aún sin hornear: este frame no viaja
 

@@ -219,7 +219,8 @@ namespace AethonMod.Content.NPCs
         private bool _mRuedaDada;                      // true: la rueda ya salió (una vez por pelea)
         private byte _mAtaqueInterrumpido = A_REPOSO;  // el ataque que la rueda cortó (vuelve a él al terminar)
         private int _mDuelo;                           // los t que quedan de duelo (0: no hay duelo)
-        private int _mRecuerdoWho = -1;                // el hueco del Recuerdo del dios (-1: no vive)
+        private int _mRecuerdoWho = -1;                // el hueco del Recuerdo de LUZ del dios (-1: no vive)
+        private int _mRecuerdoOscuroWho = -1;          // v6.250 — el hueco del Recuerdo OSCURO (-1: no vive)
         private const int DUELO_DURACION = 180;        // tres segundos de duelo
         // v6.217 — LA LEY DEL RAYO CONCENTRADO: UN disparo por ciclo. Aquí
         // queda el tick en que nació el último RC2 del dios —el del umbral,
@@ -593,8 +594,9 @@ namespace AethonMod.Content.NPCs
                 NacerTentaculos(presa, 5);
                 // v6.249 — LA FASE 2 YA NO CONVOCA AL RECUERDO (la carta: «al
                 // usar a Aethon Recuerdo debe usarse en la cinemática de
-                // ataque de las geometrías»): el dios lo saca dentro de su
-                // definitivo (AethonSelladoDefinitivo.DefConvocarAlRecuerdo).
+                // ataque de las geometrías»): el dios los saca al arrancar su
+                // definitivo (AethonSelladoDefinitivo.DefConvocarALosRecuerdos;
+                // desde la v6.250 son dos: el de luz y el oscuro).
                 // v6.235 — LA CARTA: «toda la animación y coreografía del
                 // nuevo ataque cinematográfico debe ser con el jefe Aethon
                 // sellado en fase 3». El 66 % ya no sentencia nada: su cine
@@ -1065,10 +1067,9 @@ namespace AethonMod.Content.NPCs
         }
 
         // (v6.249 — LA CONVOCATORIA DE LA FASE 2 MURIÓ: PasoRecuerdoConvocado,
-        //  NacerElRecuerdo y DesatarAlRecuerdo vivían aquí. El Recuerdo del
-        //  dios nace ahora dentro de su definitivo, cuando el cubo ocupa el
-        //  centro de la cinemática de las geometrías, y se mete en el dios
-        //  cuando esta acaba: AethonSelladoDefinitivo.DefConvocarAlRecuerdo.)
+        //  NacerElRecuerdo y DesatarAlRecuerdo vivían aquí. Los Recuerdos del
+        //  dios nacen ahora al arrancar su definitivo y se meten en el dios
+        //  justo antes del final: AethonSelladoDefinitivo.DefConvocarALosRecuerdos.)
 
         /// <summary>El duelo: el dios se detiene DUELO_DURACION t y puede ser herido mientras tanto.</summary>
         private void PasoDuelo(Player presa)
@@ -1087,19 +1088,21 @@ namespace AethonMod.Content.NPCs
             if (_mDuelo <= 0) { _mDuelo = 0; NPC.netUpdate = true; }
         }
 
-        /// <summary>Lo llama el Recuerdo del dios al caer: el dios lo siente (el definitivo no se interrumpe).</summary>
-        internal void PerdioElRecuerdo()
+        /// <summary>Lo llama un Recuerdo del dios al caer: el dios lo siente (el definitivo no se interrumpe).
+        /// <paramref name="quien"/> es el hueco del recuerdo que murió (v6.250: hay dos).</summary>
+        internal void PerdioElRecuerdo(int quien)
         {
-            _mRecuerdoWho = -1;
+            if (quien == _mRecuerdoWho) _mRecuerdoWho = -1;
+            else if (quien == _mRecuerdoOscuroWho) _mRecuerdoOscuroWho = -1;
             if (_mAtaque != A_DEFINITIVO) { _mAtaque = A_REPOSO; _mPaso = 0; }
             _mDuelo = DUELO_DURACION;
             NPC.netUpdate = true;
         }
 
-        internal static void AvisarPerdidaDelRecuerdo(int quien)
+        internal static void AvisarPerdidaDelRecuerdo(int quien, int recuerdo)
         {
             if (quien < 0 || quien >= Main.maxNPCs) return;
-            if (Main.npc[quien].ModNPC is AethonSellado motor) motor.PerdioElRecuerdo();
+            if (Main.npc[quien].ModNPC is AethonSellado motor) motor.PerdioElRecuerdo(recuerdo);
         }
 
         // ── EL REPOSO ELEGANTE (la referencia 3): flota, respira, anuncia ──
@@ -2155,6 +2158,7 @@ namespace AethonMod.Content.NPCs
             writer.Write(_mAtaqueInterrumpido);
             writer.Write(_mDuelo);
             writer.Write(_mRecuerdoWho);
+            writer.Write(_mRecuerdoOscuroWho);   // v6.250 — el segundo recuerdo (al final: los campos viejos no se mueven)
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -2182,6 +2186,7 @@ namespace AethonMod.Content.NPCs
             _mAtaqueInterrumpido = reader.ReadByte();
             _mDuelo = reader.ReadInt32();
             _mRecuerdoWho = reader.ReadInt32();
+            _mRecuerdoOscuroWho = reader.ReadInt32();
             // El reloj del definitivo corre en el dibujo del cliente: solo se
             // adopta el del servidor al cambiar de fase o si se desvió mucho
             if (defFase != _mDefFase || System.Math.Abs(defReloj - _mDefReloj) > 12)

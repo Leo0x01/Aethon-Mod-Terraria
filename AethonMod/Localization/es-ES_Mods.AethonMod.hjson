@@ -4708,6 +4708,8 @@ Projectiles: {
 	HazDeLaSentenciaFinalProyectil.DisplayName: Haz de la Sentencia Final
 	PernoDeRecuerdoProyectil.DisplayName: Perno del recuerdo
 	BrumaDeLaInvocacionProyectil.DisplayName: Bruma de la Invocación
+	// AgujeroRunicoDelFinalProyectil.DisplayName: Agujero Runico Del Final Proyectil
+	// ParticulaAbsorbidaProyectil.DisplayName: Particula Absorbida Proyectil
 }
 
 CuboSolar: {

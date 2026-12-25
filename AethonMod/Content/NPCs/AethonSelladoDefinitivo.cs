@@ -19,13 +19,16 @@ namespace AethonMod.Content.NPCs
     //   lanzado tan seguido, además que también tenga las geometrías como
     //   ataque definitivo, en este caso tendría una animación».
     //
-    //  LA COREOGRAFÍA (diez fases, 2220 ticks = 37 s):
+    //  LA COREOGRAFÍA (dieciséis fases, 2910 ticks = 48,5 s):
     //  10 · ATRACCIÓN   (150 t) — v6.235, la carta: «justo antes de iniciar
     //                            el ataque cinematográfico el jefe debe usar
     //                            sus sombras de la página para atraer al
     //                            jugador justo debajo de él». Las sombras
     //                            asoman, abrazan y ARRASTRAN al jugador hasta
-    //                            debajo del dios.
+    //                            debajo del dios. Aquí nacen LOS DOS RECUERDOS
+    //                            del dios (v6.250): el de luz, que persigue a
+    //                            la presa siempre por detrás, y el oscuro, que
+    //                            rodea al dios.
     //   0 · GRITO       (150 t) — v6.237, LA CREACIÓN DEL ARO. El dios,
     //                            clavado en su ancla, GRITA: de él salen
     //                            tres ondas expansivas (11 de daño cada una,
@@ -36,30 +39,59 @@ namespace AethonMod.Content.NPCs
     //                            circular de la pelea. Durante todo el
     //                            proceso la cámara está sujeta al dios y las
     //                            sombras aprisionan al jugador; al tick 120
-    //                            el dios lo suelta y devuelve la cámara.
+    //                            el dios lo suelta y devuelve la cámara. Desde
+    //                            ese suelta los recuerdos disparan (v6.250).
     //   2 · OJOS        (150 t) — el dios se funde en bruma; los once ojos
     //                            miran hacia abajo, lanzan sus rayos y crean
     //                            el cubo; la bruma se va y solo queda la
     //                            geometría rodeada por los ojos.
-    //   3 · CUBO        (565 t) — el cubo rota en el centro; el dios, oculto
-    //                            en la bruma, lanza runas en órbita horaria.
-    //                            Los ojos cargan y el cubo barre 360° con la
-    //                            Ira de universo (horaria) y luego 90° al revés.
+    //   3 · CUBO        (565 t) — el cubo rota en el centro. Los ojos cargan
+    //                            y el cubo barre 360° con la Ira de universo
+    //                            (horaria) y luego 90° al revés. Los pernos
+    //                            son de los RECUERDOS (v6.250): el dios ya no
+    //                            siembra su lluvia de runas.
     //   4 · DODECAEDRO  (235 t) — el cubo implosiona y nace el dodecaedro
     //                            entre brumas: brilla, hace SOLO el barrido
     //                            corto al revés y implosiona.
     //   5 · ICOSAEDRO   (445 t) — nace el icosaedro entre brumas: brilla,
     //                            barre 360° en sentido horario e implosiona.
     //   6 · EXPLOSIÓN   (150 t) — el icosaedro implosiona; nacen cuatro
-    //                            Iras de universo; estalla en bruma y el aro
-    //                            se apaga.
+    //                            Iras de universo y estalla en bruma. El aro
+    //                            NO se apaga: vive hasta la implosión final
+    //                            (v6.250).
     //   7 · CÁMARA       (45 t) — el dios vuelve: la bruma lo entrega en su
     //                            ancla y los ojos regresan a su órbita.
-    //   8 · GRIMORIO    (210 t) — el grimorio persigue al jugador, lo
-    //                            aprisiona con las sombras de la página y le
-    //                            lanza una Ira que lo deja en 1 de vida.
+    //  11 · ENTRADA     (90 t) — v6.250: los recuerdos que siguen VIVOS
+    //                            dejan su puesto, se meten en el grimorio
+    //                            (el cuerpo del dios) y se apagan dentro. Si
+    //                            no vive ninguno, la fase se salta.
+    //  12 · GRITO FINAL  (75 t) — v6.250: «Aethon pega un grito y
+    //                            desaparece en bruma»: el dios se deshace en
+    //                            una bruma densa.
+    //  13 · BRUMA        (60 t) — v6.250: la bruma densa se contrae en un
+    //                            punto, justo en su centro.
+    //  14 · AGUJERO    (300 t) — v6.250: del punto nace el AGUJERO RÚNICO
+    //                            SUPREMO con su lente gravitacional. Cinco
+    //                            segundos absorbiendo: tira del jugador,
+    //                            traga partículas (algunas hieren).
+    //  15 · IMPLOSIÓN    (60 t) — v6.250: el agujero implota; el límite del
+    //                            campo —el aro con el shader de universo— se
+    //                            contrae hacia su centro y el jugador pierde
+    //                            100 de vida en el camino. Al llegar el aro
+    //                            al centro, desaparece.
+    //  16 · COLAPSO      (45 t) — v6.250: el agujero se contrae mientras
+    //                            su lente gravitacional desaparece.
+    //  17 · ESTALLIDO   (270 t) — v6.250: el agujero, contraído al máximo y
+    //                            sin lente, estalla: diez ondas expansivas
+    //                            que empujan al jugador y hacen 11 de daño
+    //                            cada una (cuatro rápidas, tres más lentas y
+    //                            tres todavía más lentas). Nunca matan.
     //   9 · ATURDIDO    (120 t) — los 2 segundos de la carta; luego la
     //                            coreografía normal sigue.
+    //
+    //  El número 8 fue la fase del GRIMORIO que perseguía al jugador y lo
+    //  dejaba en 1 de vida: se fue en la v6.250, cuando el final de la
+    //  cinemática pasó a ser el grito, el agujero y el estallido.
     //
     //  v6.238 — EL GIRO DE LA IRA, A LA MITAD. La carta: «el ataque de ira
     //  hace un giro muy rápido, debe ser más lento, así le da tiempo al
@@ -94,18 +126,46 @@ namespace AethonMod.Content.NPCs
     //  «al usar a Aethon Recuerdo debe usarse en la cinemática de ataque de
     //  las geometrías, y deben usarse las versiones creadas de luz sin
     //  texturas, solo código; además, una vez termine la cinemática de
-    //  geometrías, Aethon Recuerdo desaparece dentro del jefe»). En cuanto
-    //  el cubo ocupa el centro nace EL RECUERDO DEL DIOS (RecuerdoDelDios):
-    //  sale del cuerpo del dios y se pone sobre la figura, con el sol de
-    //  código de las tres versiones — la LUZ con el cubo, la OSCURIDAD con
-    //  el dodecaedro y el RECUERDO COMPLETO con el icosaedro — y llueve
-    //  pernos sobre la presa. Cuando el icosaedro estalla, el Recuerdo se
-    //  hunde en el dios y desaparece dentro (DefConvocarAlRecuerdo lo
-    //  saca; el Recuerdo lee el reloj de esta coreografía para vivir y
-    //  morir con ella).
+    //  geometrías, Aethon Recuerdo desaparece dentro del jefe»). Nació EL
+    //  RECUERDO DEL DIOS (RecuerdoDelDios): un sol de código que se ponía
+    //  sobre la figura y cambiaba de versión con cada una. (Su sitio y su
+    //  oficio los cambió la v6.250: ver abajo.)
     //
-    //  El dibujo vive en AethonSelladoDefinitivoDibujo.cs; la Ira con shader
-    //  de universo, en VFX/Libreria/ConductasDelUniverso.cs; la ley que
+    //  v6.250 — LOS RECUERDOS PELEAN Y EL FINAL ES UN AGUJERO (la carta:
+    //  «Aethon Recuerdo, ese jefe durante toda la cinemática se queda sin
+    //  hacer nada, él es quien debe lanzar proyectiles y perseguir al
+    //  jugador, siempre detrás del jugador, así que los proyectiles que
+    //  lanza Aethon Sellado quitarlos … Aethon Recuerdo oscuro debe estar
+    //  rodeando a Aethon Sellado lanzando también proyectiles que persiguen
+    //  al jugador»). Ahora nacen DOS recuerdos en cuanto arranca la
+    //  cinemática y viven hasta el final: el de LUZ persigue a la presa
+    //  siempre por detrás y el OSCURO rodea al dios; los dos lanzan pernos
+    //  que buscan al jugador. La LLUVIA DE RUNAS del dios se fue (ni una
+    //  runa queda: los únicos proyectiles del dios son sus Iras con shader
+    //  de universo y los rayos de sus ojos, que no se tocan).
+    //
+    //  Y EL FINAL: «para finalizar la cinemática Aethon Recuerdo luz y
+    //  oscuro se meten dentro del grimorio y se apagan desapareciendo, claro
+    //  eso si es que están vivos … Aethon pega un grito y desaparece en
+    //  bruma, pero esta bruma densa se empieza a contraer en un punto justo
+    //  en el centro de la bruma y de ahí aparece un potente agujero rúnico
+    //  supremo con un fuerte lente gravitacional, este agujero intentará
+    //  absorber al jugador … durante 5 segundos ese agujero se mantendrá
+    //  absorbiendo para luego implosionar haciendo que el límite del campo
+    //  se contraiga también hacia su centro y dañando al jugador durante
+    //  ese momento quitando 100 puntos de vida, en el momento en el que el
+    //  límite del campo con el shader de universo llega al centro este
+    //  desaparece y el agujero negro se contrae mientras su lente
+    //  gravitacional se desaparece y en el momento en el que el lente
+    //  desaparece y el agujero se contrae a su máximo explota con ondas
+    //  expansivas que empujan al jugador haciendo 11 de daño cada uno, un
+    //  total de 4 ondas expansivas rápidas, 3 ondas con una velocidad menor
+    //  y 3 ondas un poco más lentas».
+    //
+    //  El dibujo vive en AethonSelladoDefinitivoDibujo.cs (las figuras) y
+    //  en AethonSelladoDefinitivoFinalDibujo.cs (el final); la lógica del
+    //  final, en AethonSelladoDefinitivoFinal.cs; la Ira con shader de
+    //  universo, en VFX/Libreria/ConductasDelUniverso.cs; la ley que
     //  sujeta al jugador, en Players/JugadorPresoDelDefinitivo.cs.
     // ======================================================================
     public partial class AethonSellado
@@ -121,19 +181,37 @@ namespace AethonMod.Content.NPCs
         internal const byte D_ICOSAEDRO = 5;
         internal const byte D_EXPLOSION = 6;
         internal const byte D_CAMARA = 7;
-        internal const byte D_GRIMORIO = 8;
+        // (El 8 fue el grimorio que perseguía al jugador: se fue en la v6.250
+        // y su número queda sin usar.)
         internal const byte D_ATURDIDO = 9;
         // v6.235 — LA FASE NUEVA QUE ABRE EL DEFINITIVO (la carta: las sombras
         // de la página atraen al jugador justo debajo del dios). Va al final
         // de la numeración para no mover las fases viejas: el orden real lo
         // manda FasesDelDefinitivo, que la pone la primera.
         internal const byte D_ATRACCION = 10;
+        // v6.250 — EL FINAL NUEVO (van después de las fases viejas: los
+        // números de antes no se mueven — viajan por red).
+        /// <summary>Los recuerdos vivos se meten en el grimorio y se apagan.</summary>
+        internal const byte D_ENTRADA = 11;
+        /// <summary>El grito: el dios se deshace en bruma densa.</summary>
+        internal const byte D_GRITO_FINAL = 12;
+        /// <summary>La bruma densa se contrae en un punto.</summary>
+        internal const byte D_BRUMA = 13;
+        /// <summary>El agujero rúnico supremo absorbe durante cinco segundos.</summary>
+        internal const byte D_AGUJERO = 14;
+        /// <summary>El agujero implota y el aro se contrae al centro.</summary>
+        internal const byte D_IMPLOSION = 15;
+        /// <summary>El agujero se contrae mientras su lente desaparece.</summary>
+        internal const byte D_COLAPSO = 16;
+        /// <summary>El estallido: diez ondas que empujan al jugador.</summary>
+        internal const byte D_ESTALLIDO = 17;
 
-        /// <summary>Las diez fases, en orden (el arnés las recorre).</summary>
+        /// <summary>Las dieciséis fases, en orden (el arnés las recorre).</summary>
         internal static readonly byte[] FasesDelDefinitivo =
         {
             D_ATRACCION, D_GRITO, D_OJOS, D_CUBO, D_DODECAEDRO, D_ICOSAEDRO,
-            D_EXPLOSION, D_CAMARA, D_GRIMORIO, D_ATURDIDO,
+            D_EXPLOSION, D_CAMARA, D_ENTRADA, D_GRITO_FINAL, D_BRUMA, D_AGUJERO,
+            D_IMPLOSION, D_COLAPSO, D_ESTALLIDO, D_ATURDIDO,
         };
 
         /// <summary>v6.235 — LA ATRACCIÓN: lo que tardan las sombras en
@@ -162,13 +240,22 @@ namespace AethonMod.Content.NPCs
         internal const int DURACION_DE_LAS_FIGURAS = DURACION_DEL_CUBO + DURACION_DEL_DODECAEDRO + DURACION_DEL_ICOSAEDRO;   // 1245
         internal const int DURACION_EXPLOSION = 150;
         internal const int DURACION_CAMARA = 45;
-        internal const int DURACION_GRIMORIO = 210;
+        // v6.250 — EL FINAL NUEVO
+        internal const int DURACION_ENTRADA = 90;        // los recuerdos vivos se meten en el grimorio y se apagan
+        internal const int DURACION_GRITO_FINAL = 75;    // el grito: el dios se deshace en bruma
+        internal const int DURACION_BRUMA = 60;          // la bruma densa se contrae en un punto
+        internal const int DURACION_AGUJERO = 300;       // «durante 5 segundos ese agujero se mantendrá absorbiendo»
+        internal const int DURACION_IMPLOSION = 60;      // el aro se contrae al centro: el jugador pierde 100 de vida
+        internal const int DURACION_COLAPSO = 45;        // el agujero se contrae mientras su lente desaparece
+        internal const int DURACION_ESTALLIDO = 270;     // las diez ondas del estallido (la última llega a su alcance en el tick 260)
         internal const int DURACION_ATURDIDO = 120;   // los 2 segundos de la carta
 
-        /// <summary>La suma de las diez fases (2220 ticks = 37 s).</summary>
+        /// <summary>La suma de las dieciséis fases (2910 ticks = 48,5 s).</summary>
         internal const int DURACION_DEL_DEFINITIVO = DURACION_ATRACCION + DURACION_DEL_GRITO + DURACION_OJOS
             + DURACION_DE_LAS_FIGURAS + DURACION_EXPLOSION
-            + DURACION_CAMARA + DURACION_GRIMORIO + DURACION_ATURDIDO;
+            + DURACION_CAMARA + DURACION_ENTRADA + DURACION_GRITO_FINAL + DURACION_BRUMA
+            + DURACION_AGUJERO + DURACION_IMPLOSION + DURACION_COLAPSO + DURACION_ESTALLIDO
+            + DURACION_ATURDIDO;
 
         /// <summary>«No debe ser lanzado tan seguido»: ticks de pelea (el reloj
         /// ai[1] del dios) que pasan entre el final de un definitivo y el
@@ -219,9 +306,10 @@ namespace AethonMod.Content.NPCs
         /// de la camara»: el aro ya está entero y las ondas han pasado.</summary>
         internal const int GRITO_SUELTA = 120;
 
-        /// <summary>Tras el estallido de la explosión el aro se funde en
-        /// tantos ticks.</summary>
-        internal const int ARO_SE_APAGA_EN = 30;
+        /// <summary>El final de la implosión: en los últimos ticks de esa fase
+        /// el aro, ya encogido casi a un punto, se apaga (v6.250: hasta la
+        /// v6.249 era el fundido tras el estallido de la explosión).</summary>
+        internal const int ARO_SE_APAGA_EN = 6;
 
         // ── LA LÍNEA DE CADA FIGURA (el cubo, el dodecaedro y el icosaedro) ──
         internal const int FIG_NACE = 40;             // la figura crece hasta su tamaño
@@ -263,7 +351,13 @@ namespace AethonMod.Content.NPCs
             D_ICOSAEDRO => DURACION_DEL_ICOSAEDRO,
             D_EXPLOSION => DURACION_EXPLOSION,
             D_CAMARA => DURACION_CAMARA,
-            D_GRIMORIO => DURACION_GRIMORIO,
+            D_ENTRADA => DURACION_ENTRADA,
+            D_GRITO_FINAL => DURACION_GRITO_FINAL,
+            D_BRUMA => DURACION_BRUMA,
+            D_AGUJERO => DURACION_AGUJERO,
+            D_IMPLOSION => DURACION_IMPLOSION,
+            D_COLAPSO => DURACION_COLAPSO,
+            D_ESTALLIDO => DURACION_ESTALLIDO,
             D_ATURDIDO => DURACION_ATURDIDO,
             _ => 0,
         };
@@ -282,23 +376,10 @@ namespace AethonMod.Content.NPCs
         internal const float ORBITA_DE_LOS_OJOS = 92f;
         internal const float ORBITA_DE_LA_GEOMETRIA = 180f;
 
-        // ── LA LLUVIA (la carta: «lanza proyectiles en grandes cantidades;
-        //    giran en sentido de las agujas del reloj») ──
-        internal const int LLUVIA_CADA = 6;               // una tanda cada 6 t
-        internal const int LLUVIA_RUNAS = 3;              // tres brazos
-        internal const float LLUVIA_VUELTAS = 0.022f;     // radianes por tick (horario)
-        internal const float LLUVIA_RADIO0 = 130f;        // nacen junto a la figura
-        internal const float LLUVIA_RADIO1 = 760f;        // y salen hasta el borde
-        internal const int LLUVIA_VIDA = 150;
-
-        // ── EL GRIMORIO FINAL ──
-        internal const int GRIM_ENREDA = 60;        // las sombras abrazan a la presa
-        internal const int GRIM_IRA_NACE = 75;
-        internal const float GRIM_IRA_CARGA = 45f;
-        internal const float GRIM_IRA_LASER = 75f;
-        internal const int GRIM_IRA_ENCIENDE = GRIM_IRA_NACE + (int)GRIM_IRA_CARGA;   // 120
-        internal const int GRIM_SUELTA = 170;
-        internal const int GRIM_PLEGA = 180;
+        // (v6.250 — LA LLUVIA DE RUNAS DEL DIOS SE FUE: la carta pidió quitar
+        // los proyectiles que lanzaba Aethon Sellado en la cinemática. Los
+        // pernos los lanzan ahora sus dos recuerdos; las Iras con shader de
+        // universo y los rayos de los ojos siguen como estaban.)
 
         // ── EL ESTADO ──
         private byte _mDefFase = D_GRITO;
@@ -309,7 +390,6 @@ namespace AethonMod.Content.NPCs
         private int _mDefDanio;             // el daño de contacto que se guarda
         private Vector2 _mDefAncla;         // el centro de la coreografía (mundo)
         private int _mDefPendiente;         // el umbral que espera su enfriamiento (0: nadie)
-        private int _mDefLluvia;            // el brazo de la lluvia (determinista en la red)
         private bool _mDefVistoEnRed;       // (los clientes) el definitivo ya llegó por la red
 
         // ── LAS CONSULTAS (el dibujo, el jugador preso y el arnés) ──
@@ -320,27 +400,64 @@ namespace AethonMod.Content.NPCs
         internal Vector2 DefinitivoAncla => _mDefAncla;
 
         // ── v6.237 · EL ARO ──────────────────────────────────────────────
+        /// <summary>El puesto de una fase dentro de la cinemática (0: la
+        /// atracción … 15: el aturdido; −1 si no es una fase del definitivo).
+        /// LOS NÚMEROS DE FASE NO VAN EN ORDEN (el aturdido es el 9 y la
+        /// atracción el 10): todo lo que pregunte «¿estamos entre esta y
+        /// esta?» debe mirar este puesto, no el número.</summary>
+        internal static int LugarEnLaEscena(byte fase) => Array.IndexOf(FasesDelDefinitivo, fase);
+
+        /// <summary>Las fases en cuyo ORDEN vive el aro: desde los ojos (ya
+        /// lo creó el grito) hasta la implosión (donde muere).</summary>
+        internal static bool ElAroViveEn(byte fase)
+        {
+            int lugar = LugarEnLaEscena(fase);
+            return lugar >= LugarEnLaEscena(D_OJOS) && lugar <= LugarEnLaEscena(D_IMPLOSION);
+        }
+
         /// <summary>LA PRESENCIA DEL ARO (0..1) según la fase y su reloj: nace
         /// fundido cuando el frente de bruma del grito pasa por su radio
-        /// (del tick 85 al 115), vive entero desde los ojos hasta el
-        /// icosaedro, y muere fundido en los 30 ticks que siguen al estallido
-        /// de la explosión. El reloj es el de CADA fase: el −1 es el tick en
-        /// que ARRANCA la fase (acaba de morir la anterior), y ahí el aro
-        /// conserva la presencia con la que terminó esa fase — no parpadea
-        /// ni un solo tick entre el grito y el estallido.</summary>
+        /// (del tick 85 al 115), vive entero desde los ojos hasta el final
+        /// del agujero y, en la implosión (v6.250), se encoge hasta el centro
+        /// y se apaga en sus últimos ticks (RadioDelAroEn manda el tamaño).
+        /// El reloj es el de CADA fase: el −1 es el tick en que ARRANCA la
+        /// fase (acaba de morir la anterior), y ahí el aro conserva la
+        /// presencia con la que terminó esa fase — no parpadea ni un solo
+        /// tick entre el grito y la implosión.</summary>
         internal static float AlfaDelAroEn(byte fase, int reloj)
         {
-            if (reloj < 0) return fase >= D_OJOS && fase <= D_EXPLOSION ? 1f : 0f;
+            if (reloj < 0) return ElAroViveEn(fase) ? 1f : 0f;
             if (fase == D_GRITO)
                 return Suave01(MathHelper.Clamp((reloj - GRITO_ARO_NACE) / (float)(GRITO_ARO_ENTERO - GRITO_ARO_NACE), 0f, 1f));
-            if (fase >= D_OJOS && fase <= D_ICOSAEDRO) return 1f;
-            if (fase == D_EXPLOSION)
-                return reloj < DEF_ESTALLA_EN ? 1f
-                    : 1f - Suave01(MathHelper.Clamp((reloj - DEF_ESTALLA_EN) / (float)ARO_SE_APAGA_EN, 0f, 1f));
+            if (ElAroViveEn(fase) && fase != D_IMPLOSION) return 1f;
+            if (fase == D_IMPLOSION)
+            {
+                int seApaga = DURACION_IMPLOSION - 1 - ARO_SE_APAGA_EN;
+                return reloj < seApaga ? 1f
+                    : 1f - Suave01(MathHelper.Clamp((reloj - seApaga) / (float)ARO_SE_APAGA_EN, 0f, 1f));
+            }
             return 0f;
         }
 
+        /// <summary>EL RADIO DEL ARO en cada fase y tick (v6.250): los 2000 px
+        /// de siempre, salvo en la IMPLOSIÓN, donde el límite del campo se
+        /// contrae hacia su centro y llega a un punto en el último tick
+        /// («haciendo que el límite del campo se contraiga también hacia su
+        /// centro … en el momento en el que el límite del campo con el shader
+        /// de universo llega al centro este desaparece»). La curva es
+        /// suavizada: arranca despacio, corre en medio y frena al llegar.</summary>
+        internal static float RadioDelAroEn(byte fase, int reloj)
+        {
+            if (fase != D_IMPLOSION || reloj < 0) return RADIO_DEL_ARO;
+            float encoge = Suave01(MathHelper.Clamp(reloj / (float)(DURACION_IMPLOSION - 1), 0f, 1f));
+            return RADIO_DEL_ARO * (1f - encoge);
+        }
+
         internal float AlfaDelAro => DefinitivoActivo ? AlfaDelAroEn(_mDefFase, _mDefReloj) : 0f;
+
+        /// <summary>El radio del aro de este dios en este tick (lo lee el
+        /// pintor del aro y la ley del jugador preso).</summary>
+        internal float RadioDelAro => DefinitivoActivo ? RadioDelAroEn(_mDefFase, _mDefReloj) : RADIO_DEL_ARO;
 
         /// <summary>El ARO está vivo: la ley del jugador preso lo hace valer.</summary>
         internal bool DefinitivoEncierra => AlfaDelAro > 0.01f;
@@ -355,6 +472,7 @@ namespace AethonMod.Content.NPCs
             if (dios == null || !dios.active || dios.ModNPC is not AethonSellado sellado) return false;
             alfa = sellado.AlfaDelAro;
             centro = sellado._mDefAncla;
+            radio = sellado.RadioDelAro;
             return alfa > 0.01f;
         }
 
@@ -369,11 +487,9 @@ namespace AethonMod.Content.NPCs
                 || (_mDefFase == D_GRITO && _mDefReloj < GRITO_SUELTA));
 
         /// <summary>La ventana en que las sombras de la página APRISIONAN al
-        /// jugador: durante la creación del aro (hasta que el dios lo suelta)
-        /// y en el grimorio final.</summary>
+        /// jugador: durante la creación del aro, hasta que el dios lo suelta.</summary>
         internal bool DefinitivoAprisiona
-            => DefinitivoActivo && ((_mDefFase == D_GRITO && _mDefReloj < GRITO_SUELTA)
-                || (_mDefFase == D_GRIMORIO && _mDefReloj >= GRIM_ENREDA && _mDefReloj < GRIM_SUELTA));
+            => DefinitivoActivo && _mDefFase == D_GRITO && _mDefReloj < GRITO_SUELTA;
 
         /// <summary>v6.235 — LA ATRACCIÓN: la ventana en que las sombras de la
         /// página ARRASTRAN al jugador hasta debajo del dios. v6.237: el
@@ -400,7 +516,10 @@ namespace AethonMod.Content.NPCs
         /// funde cuando los ojos crean el cubo (del tick 30 al 60 de OJOS),
         /// permanece hundido mientras vive la geometría y la bruma lo
         /// entrega de nuevo en la fase CÁMARA. La bruma que lo tapa la
-        /// dibuja DibujarLaBrumaDelDefinitivo.</summary>
+        /// dibuja DibujarLaBrumaDelDefinitivo. v6.250: en el final vuelve a
+        /// hundirse — se deshace en la bruma densa del grito final, no está
+        /// mientras viven el agujero y su colapso, y el estallido se lo
+        /// devuelve (el cuerpo renace con las ondas).</summary>
         internal float DefinitivoCubreAlDios
         {
             get
@@ -411,6 +530,11 @@ namespace AethonMod.Content.NPCs
                 if (_mDefFase >= D_CUBO && _mDefFase <= D_EXPLOSION) return 1f;
                 if (_mDefFase == D_CAMARA)
                     return 1f - Suave01(MathHelper.Clamp((_mDefReloj - 20) / 20f, 0f, 1f));
+                if (_mDefFase == D_GRITO_FINAL)
+                    return Suave01(MathHelper.Clamp((_mDefReloj - FINAL_EL_CUERPO_SE_PARTE) / 30f, 0f, 1f));
+                if (_mDefFase >= D_BRUMA && _mDefFase <= D_COLAPSO) return 1f;
+                if (_mDefFase == D_ESTALLIDO)
+                    return 1f - Suave01(MathHelper.Clamp((_mDefReloj - FINAL_EL_DIOS_VUELVE) / 60f, 0f, 1f));
                 return 0f;
             }
         }
@@ -529,6 +653,10 @@ namespace AethonMod.Content.NPCs
         // ── EL ARRANQUE ──
         private void IniciarElDefinitivo(Player presa, int umbral)
         {
+            // (umbral es el cruce de vida que pidió este definitivo: desde la
+            // v6.250 ya no siembra ninguna lluvia — se guarda por si el arnés
+            // o una coreografía futura quieren saber de dónde nació.)
+            _ = umbral;
             _mSentenciaPendiente = 0;
             _mDefPendiente = 0;
             _mAtaque = A_DEFINITIVO;
@@ -538,7 +666,6 @@ namespace AethonMod.Content.NPCs
             _mDefUsos++;
             _mDefHubo = true;
             _mDefDanio = NPC.damage;
-            _mDefLluvia = umbral;   // el brazo de la lluvia empieza distinto en cada umbral
             NPC.dontTakeDamage = true;
             NPC.damage = 0;         // el hierro y el daño de contacto se ponen en el MISMO tick
 
@@ -559,6 +686,11 @@ namespace AethonMod.Content.NPCs
             DefDespedirALosOjosColosales();
             LimpiarLaFamiliaDelSello();
             DefApagarLosHaces();
+
+            // v6.250 — LOS DOS RECUERDOS NACEN CON LA CINEMÁTICA: el de luz
+            // (que perseguirá a la presa por detrás) y el oscuro (que rodeará
+            // al dios). Solo en la máquina que lleva la lógica.
+            DefConvocarALosRecuerdos();
 
             if (!Main.dedServ)
             {
@@ -599,6 +731,7 @@ namespace AethonMod.Content.NPCs
                 // LA VÁLVULA: sin presa viva el definitivo se apaga entero
                 DefApagarLosHaces();
                 LimpiarLaFamiliaDelSello();
+                DefApagarElFinal();
                 CamaraCine.Soltar();
                 _mDefFase = D_ATURDIDO;
                 _mDefReloj = DURACION_ATURDIDO;
@@ -623,7 +756,14 @@ namespace AethonMod.Content.NPCs
                 case D_ICOSAEDRO: DefFigura(presa); break;
                 case D_EXPLOSION: DefExplosion(presa); break;
                 case D_CAMARA: DefCamara(presa); break;
-                case D_GRIMORIO: DefGrimorio(presa); break;
+                // v6.250 — EL FINAL
+                case D_ENTRADA: DefEntrada(presa); break;
+                case D_GRITO_FINAL: DefGritoFinal(presa); break;
+                case D_BRUMA: DefBruma(presa); break;
+                case D_AGUJERO: DefAgujero(presa); break;
+                case D_IMPLOSION: DefImplosion(presa); break;
+                case D_COLAPSO: DefColapso(presa); break;
+                case D_ESTALLIDO: DefEstallido(presa); break;
                 case D_ATURDIDO: DefAturdido(presa); break;
                 default: DefAcabarElDefinitivo(presa); break;
             }
@@ -729,24 +869,73 @@ namespace AethonMod.Content.NPCs
             if (r >= DURACION_DEL_GRITO - 1) DefIrA(D_OJOS);
         }
 
+        /// <summary>Las ondas de este grito que ya pasaron por cada jugador
+        /// (un bit por onda; sólo lo mira la máquina que manda).</summary>
+        private readonly int[] _gritoOndasQuePasaron = new int[Main.maxPlayers];
+        /// <summary>A qué distancia del ancla está cada jugador en este tick y
+        /// en el anterior (−1: sin dato): lo que cada frente barrió se cruza
+        /// con lo que cada jugador recorrió.</summary>
+        private readonly float[] _gritoLejos = new float[Main.maxPlayers];
+        private readonly float[] _gritoLejosAntes = new float[Main.maxPlayers];
+
         /// <summary>Las ondas del grito hieren: cada frente pasa UNA vez por
-        /// cada jugador — el que está entre dónde estuvo el frente en el tick
-        /// anterior y dónde está ahora (solo en la máquina que manda).</summary>
+        /// cada jugador — cruza el trozo que el frente acaba de barrer con el
+        /// trozo que el jugador acaba de recorrer (sólo en la máquina que
+        /// manda, que recuerda cuáles frentes ya pasaron).</summary>
         private void GolpearConLasOndas()
         {
+            int reloj = _mDefReloj;
+            // Un grito nuevo empieza limpio: antes de que nazca la primera
+            // onda ninguna puede haber pasado por nadie, y nadie tiene todavía
+            // un sitio anterior
+            if (reloj < GRITO_ONDA_PRIMERA)
+            {
+                Array.Clear(_gritoOndasQuePasaron, 0, _gritoOndasQuePasaron.Length);
+                for (int j = 0; j < Main.maxPlayers; j++) _gritoLejosAntes[j] = -1f;
+            }
+            for (int j = 0; j < Main.maxPlayers; j++)
+            {
+                Player jugador = Main.player[j];
+                _gritoLejos[j] = jugador != null && jugador.active && !jugador.dead
+                    ? Vector2.Distance(jugador.Center, _mDefAncla) : -1f;
+            }
             for (int onda = 0; onda < GRITO_ONDAS; onda++)
             {
-                float radio = RadioDeLaOnda(_mDefReloj, onda);
+                float radio = RadioDeLaOnda(reloj, onda);
                 if (radio < 0f || radio > GRITO_ONDA_ALCANCE + GRITO_ONDA_POR_TICK) continue;
+                float radioAntes = Math.Max(0f, RadioDeLaOnda(reloj - 1, onda));
                 for (int j = 0; j < Main.maxPlayers; j++)
                 {
                     Player jugador = Main.player[j];
                     if (jugador == null || !jugador.active || jugador.dead) continue;
-                    float lejos = Vector2.Distance(jugador.Center, _mDefAncla);
-                    if (lejos > radio || lejos <= radio - GRITO_ONDA_POR_TICK || lejos > GRITO_ONDA_ALCANCE) continue;
+                    // UNA vez por onda: quien corre hacia fuera puede quedarse
+                    // otro tick bajo el mismo frente
+                    if ((_gritoOndasQuePasaron[j] & (1 << onda)) != 0) continue;
+                    float lejos = _gritoLejos[j];
+                    float lejosAntes = _gritoLejosAntes[j] >= 0f ? _gritoLejosAntes[j] : lejos;
+                    if (lejos > GRITO_ONDA_ALCANCE && lejosAntes > GRITO_ONDA_ALCANCE) continue;
+                    if (!ElFrentePasoPor(lejos, lejosAntes, radioAntes, radio)) continue;
+                    _gritoOndasQuePasaron[j] |= 1 << onda;
                     HerirConLaOnda(jugador);
                 }
             }
+            // lo de ahora pasa a ser lo de antes
+            Array.Copy(_gritoLejos, _gritoLejosAntes, Main.maxPlayers);
+        }
+
+        /// <summary>¿EL FRENTE DE LA ONDA PASÓ POR EL JUGADOR en este tick? El
+        /// frente barrió desde dónde estuvo el tick anterior
+        /// (<paramref name="radioAntes"/>) hasta dónde está ahora
+        /// (<paramref name="radio"/>); el jugador estuvo entre dónde estaba
+        /// entonces (<paramref name="lejosAntes"/>) y dónde está ahora
+        /// (<paramref name="lejos"/>). Se cruzan los dos recorridos: así ni
+        /// quien corre hacia fuera queda dos ticks bajo el mismo frente, ni
+        /// quien corre hacia dentro cruza el frente sin ser tocado.</summary>
+        private static bool ElFrentePasoPor(float lejos, float lejosAntes, float radioAntes, float radio)
+        {
+            float alto = Math.Max(lejos, lejosAntes);
+            float bajo = Math.Min(lejos, lejosAntes);
+            return alto > radioAntes && bajo <= radio;
         }
 
         /// <summary>El golpe de una onda: NUNCA mata. Con 12 o más de vida
@@ -806,18 +995,9 @@ namespace AethonMod.Content.NPCs
 
             if (r == 0 && fase != D_CUBO) SonarJefe("Sellado_EstrellaSol", 0.9f);
 
-            // v6.249 — EL CUBO OCUPA EL CENTRO: EL DIOS SACA A SU RECUERDO
-            // (la cinemática de las geometrías es su sitio). Solo en la
-            // máquina que lleva la lógica; las demás lo reciben por red.
-            if (r == 0 && fase == D_CUBO)
-            {
-                SonarJefe("Sellado_SombrasNacen", 0.9f, -0.3f);
-                DefConvocarAlRecuerdo();
-            }
-
-            // LA LLUVIA: «lanza proyectiles en grandes cantidades; giran en
-            // sentido de las agujas del reloj durante toda la animación»
-            if (r >= 20 && r % LLUVIA_CADA == 0) DefSembrarLaLluvia();
+            // (v6.250 — LA LLUVIA DE RUNAS SE FUE: los proyectiles de la
+            // cinemática los lanzan los dos recuerdos del dios, que nacieron
+            // al arrancar la cinemática y persiguen a la presa.)
 
             // LOS BARRIDOS (la especificación de la v6.234): el cubo barre una
             // vuelta entera en sentido horario y otra corta al revés; el
@@ -845,45 +1025,31 @@ namespace AethonMod.Content.NPCs
             if (r >= DuracionDeLaFigura(fase) - 1) DefIrA((byte)(fase + 1));
         }
 
-        /// <summary>v6.249 — HACE NACER AL RECUERDO DEL DIOS sobre el ancla
-        /// (su AI lo sube del cuerpo del dios a su puesto y lo devuelve
-        /// dentro cuando la cinemática acaba). Solo el lado que lleva la
-        /// lógica. La vida del recuerdo no viaja entera por la red: las demás
-        /// máquinas la deducen de la del dios en su primer tick.</summary>
-        private void DefConvocarAlRecuerdo()
+        /// <summary>v6.250 — HACE NACER A LOS DOS RECUERDOS DEL DIOS al
+        /// arrancar la cinemática: el de LUZ y el OSCURO (su AI los saca del
+        /// cuerpo del dios y los lleva a su puesto). Solo el lado que lleva
+        /// la lógica. La vida de cada recuerdo no viaja entera por la red:
+        /// las demás máquinas la deducen de la del dios en su primer tick.</summary>
+        private void DefConvocarALosRecuerdos()
+        {
+            DefConvocarUnRecuerdo(RecuerdoDelDios.VersionLuz);
+            DefConvocarUnRecuerdo(RecuerdoDelDios.VersionOscuridad);
+            NPC.netUpdate = true;
+        }
+
+        private void DefConvocarUnRecuerdo(int version)
         {
             if (!EsHost) return;
             int idx = NPC.NewNPC(NPC.GetSource_FromAI(), (int)_mDefAncla.X, (int)_mDefAncla.Y,
-                ModContent.NPCType<RecuerdoDelDios>(), 0, NPC.whoAmI, 0f, 0f);
+                ModContent.NPCType<RecuerdoDelDios>(), 0, NPC.whoAmI, 0f, version);
             if (idx < 0 || idx >= Main.maxNPCs) return;
             NPC hijo = Main.npc[idx];
             hijo.lifeMax = System.Math.Max(1, (int)(NPC.lifeMax * RecuerdoDelDios.FraccionDeVida));
             hijo.life = hijo.lifeMax;
             hijo.damage = DañoDivino(0.5f);
             hijo.defDamage = hijo.damage;
-            _mRecuerdoWho = idx;
-            NPC.netUpdate = true;
-        }
-
-        private void DefSembrarLaLluvia()
-        {
-            float brazo = _mDefLluvia * 0.62f;
-            _mDefLluvia++;
-            int daño = DañoDivino(0.45f);
-            for (int k = 0; k < LLUVIA_RUNAS; k++)
-            {
-                float ang = brazo + k * MathHelper.TwoPi / LLUVIA_RUNAS;
-                Vector2 pos = _mDefAncla + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.8f) * LLUVIA_RADIO0;
-                float a = ang;
-                Parir<Sello.RunaOrbitanteDelSelloProyectil>(pos, Vector2.Zero, daño, 0f, 0f, 0f, runa =>
-                {
-                    runa.Angulo0 = a;
-                    runa.Vueltas = LLUVIA_VUELTAS;
-                    runa.Radio0 = LLUVIA_RADIO0;
-                    runa.Radio1 = LLUVIA_RADIO1;
-                    runa.Vida = LLUVIA_VIDA;
-                });
-            }
+            if (version == RecuerdoDelDios.VersionLuz) _mRecuerdoWho = idx;
+            else _mRecuerdoOscuroWho = idx;
         }
 
         /// <summary>Un barrido de la Ira con shader de universo: <paramref name="sentido"/>
@@ -982,33 +1148,10 @@ namespace AethonMod.Content.NPCs
             // crear el aro; también la sueltan los clientes en PreDraw, que no
             // corren esta IA)
             if (_mDefReloj == 0) CamaraCine.Soltar();
-            if (SeAcabo(DURACION_CAMARA)) DefIrA(D_GRIMORIO);
-        }
-
-        private void DefGrimorio(Player presa)
-        {
-            int r = _mDefReloj;
-            // «El grimorio persigue al jugador»
-            FlotarHacia(presa.Center + new Vector2(0f, -110f), 0.09f, 0.20f);
-            if (r == 0) DefAsomarLasSombras(presa);
-            if (r == GRIM_ENREDA)
-            {
-                Sello.SombraDeLaPaginaJefeProyectil.OrdenarEnredar(NPC, presa);
-                SonarJefe("Sellado_LatigazoDoble", 0.9f);
-            }
-            if (r == GRIM_IRA_NACE) DefLanzarLaIraFinal(presa);
-            if (r == GRIM_IRA_ENCIENDE)
-            {
-                // «dejando al jugador en 1 de vida»: NUNCA lo mata.
-                DefDejarEnUnoDeVida(presa);
-                SonarJefe("Sellado_Rugido", 0.8f);
-                if (!Main.dedServ)
-                {
-                    Pantalla.Flash(new Color(255, 236, 170), 0.55f, 0.45f);
-                }
-            }
-            if (r == GRIM_PLEGA) Sello.SombraDeLaPaginaJefeProyectil.OrdenarPlegarse(NPC);
-            if (r >= DURACION_GRIMORIO - 1) DefIrA(D_ATURDIDO);
+            // v6.250 — tras el regreso empieza EL FINAL: primero los
+            // recuerdos vivos se meten en el grimorio (si no vive ninguno, la
+            // propia fase se salta en su primer tick)
+            if (SeAcabo(DURACION_CAMARA)) DefIrA(D_ENTRADA);
         }
 
         /// <summary>La corona del rebaño, viva otra vez si el jugador la mató
@@ -1027,27 +1170,6 @@ namespace AethonMod.Content.NPCs
             Sello.SombraDeLaPaginaJefeProyectil.OrdenarAsomar(NPC, presa);
         }
 
-        /// <summary>«Le lanza una Ira del ser exterior mientras lo aprisiona».
-        /// El haz es el de siempre (ConductaIraDelJefe) pero SIN daño: al
-        /// jugador ya lo dejó en 1 de vida el encendido (DefDejarEnUnoDeVida)
-        /// y un golpe más lo mataría.</summary>
-        private void DefLanzarLaIraFinal(Player presa)
-        {
-            float rumbo = NPC.Center.AngleTo(presa.Center);
-            Libreria.HazDeLaLibreria.Nacer<Libreria.HazDeLaSentenciaFinalProyectil>(NPC.GetSource_FromThis(),
-                NPC.Center, rumbo, 0, 0f, NPC.target,
-                new ConductaIraDelJefe { Carga = GRIM_IRA_CARGA, Laser = GRIM_IRA_LASER }, NPC.whoAmI);
-            AnotarRC2();
-        }
-
-        private void DefDejarEnUnoDeVida(Player presa)
-        {
-            if (!EsHost || presa == null || !presa.active || presa.dead || presa.statLife <= 1) return;
-            presa.statLife = 1;
-            if (Main.netMode == NetmodeID.Server)
-                NetMessage.SendData(MessageID.SyncPlayer, -1, -1, null, presa.whoAmI);
-        }
-
         private void DefAturdido(Player presa)
         {
             // «Aethon Sellado queda aturdido 2 segundos»: ni se mueve ni
@@ -1064,6 +1186,9 @@ namespace AethonMod.Content.NPCs
             NPC.dontTakeDamage = false;
             _mDefFinReloj = (int)NPC.ai[1];
             DefApagarLosHaces();
+            // v6.250 — el final deja el campo limpio (defensivo: el agujero y
+            // sus partículas ya debían morir con el estallido)
+            DefApagarElFinal();
             if (presa != null && presa.active && !presa.dead) SiguienteAtaque(presa);
             else
             {
