@@ -55,4 +55,4 @@ fi
 echo "[hecho] Fuente de la VERSIÓN DE PRUEBA actualizada en ModSources/AethonModPrueba"
 echo "Ahora en el juego:  Mods -> Develop Mods -> AethonModPrueba -> Build + Reload"
 echo "Comprueba en la lista de Mods que aparece «Aethon, el Grimorio Eterno — Prueba»"
-echo "con el número de versión de la prueba (0.6.252, ...)."
+echo "con el número de versión de la prueba (0.6.253, ...)."

@@ -34,6 +34,15 @@ sus datos los personajes y los mundos: no chocan con los de `AethonMod`.
 **Lo que se cambie en esta carpeta no toca a `AethonMod/`, y al revés.** Las
 dos se compilan por separado y ninguna lee los archivos de la otra.
 
+## Lo que la versión de prueba corrige por su cuenta
+
+| Versión | Qué cambió |
+|---|---|
+| `0.6.253` | **El menú espera a que los mods terminen de cargar.** El fondo del menú (el paisaje con las sombras según el despertar de los personajes guardados) leía los personajes en cuanto arrancaba el juego, mientras los mods todavía se cargaban en otro hilo. Si un personaje llevaba objetos de otros mods que aún no existían, tModLoader anotaba una «Excepción silenciosa» por cada intento (seis en el registro del primer jugador real), y encima ese personaje quedaba marcado como leído sin datos: el menú se quedaba en su paisaje mínimo hasta salir de un mundo. Ahora el lector no abre ningún personaje hasta que termina la carga. Vive en `Content/Effects/MenuDelEterno.cs` (`GrimoriosGuardados.Leer`). |
+
+La versión real (`AethonMod/`) conserva este comportamiento hasta que se pida
+llevar allí el mismo arreglo.
+
 ## Cómo se compila
 
 - **En el juego:** copia esta carpeta dentro de `ModSources` con su nombre

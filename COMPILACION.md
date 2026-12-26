@@ -99,7 +99,7 @@ sus archivos propios.
 | Carpeta | Qué es | Nombre interno | Versión | Nombre en el juego |
 |---|---|---|---|---|
 | `AethonMod/` | **La versión real**: la que se desarrolla y se publica como release | `AethonMod` | `6.251` | Aethon, el Grimorio Eterno |
-| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.252` | Aethon, el Grimorio Eterno — Prueba |
+| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.253` | Aethon, el Grimorio Eterno — Prueba |
 
 Las reglas de las dos carpetas:
 
@@ -301,7 +301,7 @@ Aethon-Mod-Terraria/      <- raíz del repo (docs y herramientas FUERA del mod)
 │   ├── Content/            # 296 .cs: Items, Weapons, NPCs, Projectiles, VFX, Systems…
 │   └── Localization/       # es-MX (PRIMARIO) / en-US / es-ES espejo generado (~2300 líneas c/u)
 ├── AethonModPrueba/       <- LA VERSIÓN DE PRUEBA: otro mod, independiente de AethonMod
-│   ├── build.txt           # Su propia versión (0.6.252)
+│   ├── build.txt           # Su propia versión (0.6.253)
 │   ├── AethonModPrueba.cs  # Punto de entrada + guardián de identidad propios
 │   ├── Content/            # El contenido de la versión real, sin regalos de entrada y con dos recetas
 │   ├── Localization/       # Los mismos textos, con las claves Mods.AethonModPrueba.*

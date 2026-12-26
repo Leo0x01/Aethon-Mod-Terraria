@@ -115,6 +115,82 @@ namespace AethonModPrueba.Content.Effects
         private static readonly List<KeyValuePair<string, bool>> _rutas = new List<KeyValuePair<string, bool>>();
         private static uint _tickDelListado = uint.MaxValue;
 
+        // ── LA PUERTA DE LA CARGA (versión de prueba 0.6.253) ─────────────
+        //  EL REGISTRO DEL JUGADOR (client.log del 25/12/2026): seis
+        //  «Excepción silenciosa» seguidas mientras los mods cargaban —
+        //  IndexOutOfRange en Item.SetDefaults, KeyNotFound en
+        //  UnloadedGlobalItem y un nulo en Main.LoadItem — y todas nacían
+        //  aquí. El menú se dibuja EN PARALELO a la carga (tModLoader carga
+        //  los mods en otro hilo y el principal sigue pintando), y este
+        //  lector intentaba abrir los personajes guardados antes de que los
+        //  objetos de los mods existieran. El catch de siempre las recogía
+        //  (el juego nunca se cayó), pero tModLoader registra toda excepción
+        //  que se lanza, y encima el personaje quedaba marcado como leído
+        //  SIN datos: el menú pintaba el mínimo hasta salir de un mundo.
+        //  LA CURA: no abrir ningún personaje hasta que termine la carga.
+        //  tModLoader no ofrece ninguna señal pública de «carga terminada»
+        //  (ni ModContent ni ModLoader traen una, visto en su código); la
+        //  que hay es el campo interno ModLoader.isLoading, verdadero desde
+        //  el arranque de ModLoader.Load hasta su finally, ya con el
+        //  contenido entero montado. Se lee por reflexión, cacheado una sola
+        //  vez — la misma clase de sonda que la casa usa para el lote del
+        //  SpriteBatch. Si un tModLoader futuro cambia el nombre del campo,
+        //  manda la red de la casa (_contenidoPreparado): la puerta no se
+        //  abre hasta el PostSetupRecipes del sistema, el ÚLTIMO enganche de
+        //  los mods en toda la carga (tModLoader lo llama después de
+        //  ItemLoader.FinishSetup, que es donde se montan los datos que
+        //  guardan los objetos de los mods, y después de las recetas).
+
+        /// <summary>El campo interno «isLoading» de tModLoader (null si este
+        /// tModLoader no lo tiene con ese nombre).</summary>
+        private static System.Reflection.FieldInfo _sondaDeCarga;
+        private static bool _sondaBuscada;
+
+        /// <summary>La red de la casa: el PostSetupRecipes del sistema ya
+        /// corrió (la carga entera de los mods terminó). La sonda de
+        /// tModLoader manda; esto sólo cuenta si un tModLoader futuro no
+        /// trae el campo que ella mira.</summary>
+        private static volatile bool _contenidoPreparado;
+
+        /// <summary>¿Encontró la sonda el campo de tModLoader? El arnés de la
+        /// versión de prueba lo exige: sin él mandaría la red de la casa.</summary>
+        internal static bool SondaDeCargaEncontrada => _sondaDeCarga != null;
+
+        /// <summary>La red de la casa: la llama el PostSetupRecipes del
+        /// sistema del menú.</summary>
+        internal static void ContenidoPreparado() { _contenidoPreparado = true; }
+
+        /// <summary>Se apaga todo (el sistema se descarga): la puerta vuelve
+        /// a empezar.</summary>
+        internal static void ReiniciarLaPuertaDeCarga()
+        {
+            _contenidoPreparado = false;
+            _sondaBuscada = false;
+            _sondaDeCarga = null;
+        }
+
+        /// <summary>¿Los mods se están cargando todavía? Mientras tanto un
+        /// personaje guardado no se puede abrir: sus objetos de otros mods
+        /// aún no existen. La sonda es el campo interno de tModLoader; si
+        /// este tModLoader no lo trae, la red de la casa.</summary>
+        internal static bool LosModsEstanCargando()
+        {
+            try
+            {
+                if (!_sondaBuscada)
+                {
+                    _sondaBuscada = true;
+                    _sondaDeCarga = typeof(ModLoader).GetField("isLoading",
+                        System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic
+                        | System.Reflection.BindingFlags.Public);
+                }
+                if (_sondaDeCarga != null)
+                    return _sondaDeCarga.GetValue(null) is bool cargando && cargando;
+            }
+            catch (Exception exRegistro) { RegistroSistema.Fallo("MenuDelEterno", exRegistro); }
+            return !_contenidoPreparado;
+        }
+
         /// <summary>Las estadísticas combinadas de los personajes guardados
         /// que poseen el grimorio. Lee A LO SUMO UN personaje por llamada
         /// (el resto de la lista queda para los fotogramas siguientes: el
@@ -123,6 +199,10 @@ namespace AethonModPrueba.Content.Effects
         {
             try
             {
+                // LA PUERTA DE LA CARGA: mientras los mods se cargan no se
+                // lista ni se lee a nadie (los personajes se leen en cuanto
+                // la carga termina, y nada queda marcado como leído sin datos)
+                if (LosModsEstanCargando()) return _combinadas;
                 if (Main.GameUpdateCount != _tickDelListado)
                 {
                     _tickDelListado = Main.GameUpdateCount;
@@ -408,9 +488,24 @@ namespace AethonModPrueba.Content.Effects
         {
             try { Terraria.On_Main.DrawMenu -= AntesDelMenu; } catch { }
             GrimoriosGuardados.Olvidar();
+            GrimoriosGuardados.ReiniciarLaPuertaDeCarga();
             _alfa = 0f;
             _fallosSeguidos = 0;
             Desistio = false;
+        }
+
+        public override void PostSetupRecipes()
+        {
+            // LA RED DE LA CASA de la puerta de la carga. Se engancha al
+            // último enganche de los mods en toda la carga y no al
+            // PostSetupContent a propósito: en este tModLoader los datos que
+            // guardan los objetos de los mods se montan en
+            // ItemLoader.FinishSetup, DESPUÉS de los PostSetupContent (lo
+            // enseñó la sonda del arnés: un personaje guardado en ese
+            // momento sale sin el nivel de despertar). Aquí ya están montados
+            // y las recetas también. La sonda de tModLoader manda; esto sólo
+            // cuenta si un tModLoader futuro no trae el campo que ella mira.
+            GrimoriosGuardados.ContenidoPreparado();
         }
 
         public override void OnWorldUnload()
