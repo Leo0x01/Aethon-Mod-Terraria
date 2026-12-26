@@ -110,6 +110,7 @@ namespace AethonArnes
         private static Vector2 _v238DondeEstaba;
         private static int _v238Etapa;            // 0 la pelea · 1 el 66 % no nace nada · 2 muestrea · 3 pasado el enfriamiento no nace un segundo
         private static int _v238Numero, _v238Daño0, _v238FinReloj, _v238EsperaDesde, _v238Tope, _v238NacioSolo;
+        private static int _v238Ira1Reloj;   // v6.251: el reloj del dios al arrancar su primera ira de fase 2
         private static int _v238IrasSuetas, _v238OjosColosales;
         private static Corrida238 _v238Corrida;
         private static byte[] _v238Fases;
@@ -260,7 +261,11 @@ namespace AethonArnes
                 _muñecoSuelto = activo && ((fase == _dAtr && reloj >= _enreda) || (fase == _dGrito && reloj < _gritoSuelta));
                 Muñeco();
 
-                if (activo && _v238Etapa == 2 && _v238Corrida == null)
+                // v6.251 — la corrida nace EL MISMO TICK en que el cine arranca
+                // (también desde la etapa 1: la primera ira de la fase 2 se
+                // detecta ahí, y nacer un tick tarde le robaba a la ATRACCIÓN
+                // su reloj 0 — la fase medía 149 en vez de 150)
+                if (activo && (_v238Etapa == 1 || _v238Etapa == 2) && _v238Corrida == null)
                 {
                     Registrar("[v6.238] DEFINITIVO238 · vida del muñeco al nacer el definitivo, antes de curarlo: " + p.statLife + "/" + p.statLifeMax2);
                     CurarAlMuñeco238(p);
@@ -292,53 +297,104 @@ namespace AethonArnes
                         Registrar("[v6.238] DEFINITIVO238 · la pelea empezó (tick " + _tick + "): el banco baja la vida del dios al 66 % · daño de contacto " + _v238Daño0);
                         return;
                     case 1:
-                        // EL 66 % YA NO NACE NADA: todo el cinematográfico es con el dios en fase 3
-                        if (activo)
+                    {
+                        // v6.251 — EL 66 % ARRANCA LA IRA DE LA FASE 2 (la carta: «al
+                        // llegar a segunda fase Aethon sellado debe lanzar un ataque
+                        // de ira de un ser exterior cada 60 segundos, y el primero lo
+                        // debe lanzar 5 segundos después de entrar a segunda fase»):
+                        // la primera nace IRA_FASE2_PRIMERA ticks (5 s) después del
+                        // cruce. (La regla de la v6.235 —nada en el 66 %— murió con
+                        // esta carta.) Si no nace en 900 t, mal.
+                        if (!activo)
                         {
-                            C238("el cruce del 66 % ya no arranca el cinematográfico (todo el cinematográfico es con el dios en fase 3)", false, "nació uno");
-                            Cerrar238();
+                            if (_tick - _v238EsperaDesde > 900)
+                            {
+                                C238("el cruce del 66 % arranca la primera ira de la fase 2", false, "no nació en 900 t");
+                                Cerrar238();
+                            }
                             return;
                         }
-                        _v238Daño0 = jefe.damage;
-                        if (_tick - _v238EsperaDesde > 900)
-                        {
-                            C238("el cruce del 66 % ya no arranca el cinematográfico (todo el cinematográfico es con el dios en fase 3)", true, "900 t sin nacer nada");
-                            p.statLife = 1000000;
-                            jefe.life = (int)(jefe.lifeMax * 0.33f) - 1;
-                            _jefeTocado = true;
-                            _v238EsperaDesde = _tick;
-                            _v238Etapa = 2;
-                            Registrar("[v6.238] DEFINITIVO238 · 900 t sin nacer nada tras el 66 %: el banco baja la vida al 33 % (la fase 3)");
-                        }
+                        int demora = (int)jefe.ai[1] - Num238(m, "_mIraFase2Arranque");
+                        C238("el cruce del 66 % arranca la primera ira a los 5 s (300 t) de entrar en fase 2",
+                            demora >= Const238("IRA_FASE2_PRIMERA") - 10 && demora <= Const238("IRA_FASE2_PRIMERA") + 90,
+                            "la ira nació " + demora + " t después del cruce (el dios en fase "
+                            + Num238(m, "_mFaseVida") + ")");
+                        _v238Ira1Reloj = (int)jefe.ai[1];
+                        _v238Etapa = 2;
                         return;
+                    }
                     case 2:
-                        // EL 33 %: el definitivo nace solo (tras su rugido) y el banco muestrea
-                        if (_v238Corrida != null && !activo) TerminaLaCorrida238(jefe, p);
-                        else if (_v238Corrida == null && _tick - _v238EsperaDesde > 900)
+                        // LA PRIMERA IRA CORRE (la corrida la muestrea entera); al
+                        // acabar, el banco espera la segunda (la de los 60 s)
+                        if (_v238Corrida != null && !activo)
                         {
-                            C238("el cruce del 33 % arranca el cinematográfico por sí solo (el banco no lo fuerza)", false, "no nació en 900 t");
-                            Cerrar238();
+                            TerminaLaCorrida238(jefe, p);
+                            _v238EsperaDesde = _tick;
+                            _v238Estados.Clear();
+                            _v238Etapa = 3;
                         }
                         return;
                     case 3:
-                        // PASADO EL ENFRIAMIENTO no nace un segundo (máximo UNO) y la coreografía normal sigue
-                        if (activo)
+                    {
+                        // LA IRA DE LOS 60 s (la carta): la segunda nace IRA_FASE2_CADA
+                        // ticks (60 s) después del ARRANQUE de la primera. Mientras
+                        // se espera, la coreografía normal sigue (el estado divino
+                        // deja de ser el definitivo).
+                        if (!activo)
                         {
-                            C238("como máximo UNO por pelea: pasado el enfriamiento no nace un segundo", false, "nació un segundo");
+                            _v238Estados.Add(AethonSellado.EstadoDivino);
+                            if (_tick - _v238EsperaDesde > Const238("IRA_FASE2_CADA") + 900)
+                            {
+                                C238("la segunda ira de la fase 2 nace a los 60 s de la primera", false,
+                                    "no nació en " + (_tick - _v238EsperaDesde) + " t");
+                                Cerrar238();
+                            }
+                            return;
+                        }
+                        int entre = (int)jefe.ai[1] - _v238Ira1Reloj;
+                        bool otro238 = false;
+                        foreach (int e in _v238Estados) if (e != 21) otro238 = true;
+                        C238("entre ira e ira la coreografía normal sigue (el estado divino deja de ser el definitivo)",
+                            otro238 && !_v238Estados.Contains(21),
+                            "estados vistos: " + string.Join(",", _v238Estados));
+                        C238("la segunda ira de la fase 2 nace a los 60 s (3600 t) del ARRANQUE de la primera",
+                            entre >= Const238("IRA_FASE2_CADA") - 10 && entre <= Const238("IRA_FASE2_CADA") + 120
+                            && Num238(m, "DefinitivoUsos") == 2,
+                            "entre las dos: " + entre + " t · usos " + Num238(m, "DefinitivoUsos"));
+                        // el banco baja la vida al 33 % DURANTE la segunda ira: el cruce
+                        // de fase espera a que acabe (el dios es de hierro en su cine)
+                        _jefeTocado = true;
+                        jefe.life = (int)(jefe.lifeMax * 0.33f) - 1;
+                        _v238EsperaDesde = _tick;
+                        _v238Estados.Clear();
+                        _v238Etapa = 4;
+                        return;
+                    }
+                    case 4:
+                        // LA SEGUNDA IRA ACABA y el cruce del 33 % (fase 3) dispara la
+                        // suya de siempre: el rugido y su sentencia (más el
+                        // enfriamiento de la casa)
+                        if (activo) return;   // la segunda ira aún corre
+                        if (_v238Estados.Count > 0 || _tick - _v238EsperaDesde > 60)
+                        {
+                            // (la vida ya cruzó el 33 %: la fase cambia al tick
+                            // siguiente de acabar la ira — el rugido primero)
+                        }
+                        _v238Estados.Add(AethonSellado.EstadoDivino);
+                        if (!activo && Num238(m, "DefinitivoUsos") >= 3)
+                        {
+                            C238("el cruce del 33 % dispara su ira de siempre (el rugido y su sentencia), con la fase ya en 3",
+                                Num238(m, "_mFaseVida") == 3 && Num238(m, "DefinitivoUsos") == 3,
+                                "usos " + Num238(m, "DefinitivoUsos") + " · fase " + Num238(m, "_mFaseVida"));
                             Cerrar238();
                             return;
                         }
-                        _v238Estados.Add(AethonSellado.EstadoDivino);
-                        bool otro = false;
-                        foreach (int e in _v238Estados) if (e != 21) otro = true;
-                        if ((int)jefe.ai[1] - _v238FinReloj < 1500 + 600) return;
-                        if (!(otro && _tick - _v238EsperaDesde >= 120) && _tick - _v238EsperaDesde < 600) return;
-                        bool sigue = otro && !_v238Estados.Contains(21);
-                        C238("tras el definitivo la coreografía normal sigue (el estado divino deja de ser el definitivo)", sigue,
-                            "estados vistos: " + string.Join(",", _v238Estados));
-                        C238("como máximo UNO por pelea: pasado el enfriamiento no nace un segundo", Num238(m, "DefinitivoUsos") == 1 && !activo,
-                            "usos=" + Num238(m, "DefinitivoUsos"));
-                        Cerrar238();
+                        if (_tick - _v238EsperaDesde > Const238("IRA_FASE2_CADA") + 1500 + 180 + 900)
+                        {
+                            C238("el cruce del 33 % dispara su ira de siempre (el rugido y su sentencia)", false,
+                                "no nació en " + (_tick - _v238EsperaDesde) + " t · usos " + Num238(m, "DefinitivoUsos"));
+                            Cerrar238();
+                        }
                         return;
                 }
             }
@@ -526,8 +582,10 @@ namespace AethonArnes
             C238("la lluvia es horaria: la runa orbitante gira en sentido horario y se aleja",
                 runa.Vueltas > 0f && runa.Radio1 > runa.Radio0 && runa.Vida > 0, "");
             C238("el jugador lleva la regla del preso del definitivo", Main.player[0].GetModPlayer<JugadorPresoDelDefinitivo>() != null, "");
-            C238("«no debe ser lanzado tan seguido»: 1500 t de enfriamiento y como máximo UNO por pelea",
-                Const238("ENFRIAMIENTO_DEL_DEFINITIVO") == 1500 && Const238("MAXIMO_DE_DEFINITIVOS") == 1, "");
+            C238("«no debe ser lanzado tan seguido» (1500 t de enfriamiento) y la carta de la v6.251: la primera ira de la fase 2 a los 300 t (5 s) y luego una cada 3600 t (60 s)",
+                Const238("ENFRIAMIENTO_DEL_DEFINITIVO") == 1500
+                && Const238("IRA_FASE2_PRIMERA") == 300 && Const238("IRA_FASE2_CADA") == 3600,
+                "primera " + Const238("IRA_FASE2_PRIMERA") + " · cada " + Const238("IRA_FASE2_CADA"));
 
             // v6.249 — EL UNIVERSO SOBRE EL CONO ENTERO, CON SOLO EL CONTORNO.
             //     Sustituye a las dos bandas gemelas de la v6.238 (nacían al 42 %
@@ -736,7 +794,11 @@ namespace AethonArnes
         private static void Pasear238(NPC jefe, Player p, bool activo, byte fase, int reloj)
         {
             Corrida238 c = _v238Corrida;
-            bool muestrea = activo && c != null && _v238Etapa == 2;
+            // v6.251 — la primera muestra es EL TICK EN QUE NACE el cine (la
+            // corrida nace en la etapa 1 con la primera ira de la fase 2: si
+            // sólo se muestreara en la 2, el reloj 0 se perdería y la ATRACCIÓN
+            // mediría 149 en vez de 150)
+            bool muestrea = activo && c != null && (_v238Etapa == 1 || _v238Etapa == 2);
             Vector2 ancla = muestrea ? Vec238(jefe.ModNPC, "_mDefAncla") : Vector2.Zero;
             int estallidos = 0, runas = 0, sombras = 0, iras = 0, agujeros = 0, particulas = 0, particulasQueHieren = 0, barridos = 0;
             for (int i = 0; i < Main.maxProjectiles; i++)

@@ -21,10 +21,12 @@ namespace AethonMod.Content.NPCs
     //  (RecuerdoDelDiosDibujo.cs: sin una sola textura de cuerpo) en sus dos
     //  versiones:
     //
-    //    · EL DE LUZ    — el que PERSEGUIE a la presa: su puesto es siempre
-    //                      a espaldas del jugador (del lado contrario a donde
-    //                      mira), y corre más que él para no quedarse atrás.
-    //                      Rodea al jugador en vez de atravesarlo.
+    //    · EL DE LUZ    — el que DEAMBULA por el aro (v6.251): su puesto
+    //                      ya no es la espalda del jugador (170 px — muy
+    //                      pegado a él); recorre el círculo con shader de
+    //                      lado a lado, sin salirse de sus límites y sin
+    //                      repetir camino, y sus pernos le siguen
+    //                      apuntando: el sol deambula, el hambre no.
     //    · EL OSCURO    — el que RODEA al dios: da una vuelta a su alrededor
     //                      cada cinco segundos.
     //
@@ -56,12 +58,32 @@ namespace AethonMod.Content.NPCs
         /// <summary>La vida del recuerdo como fracción de la vida del dios (el 8 %).</summary>
         public const float FraccionDeVida = 0.08f;
 
-        /// <summary>A cuántos píxeles, a espaldas del jugador, está el puesto
-        /// del recuerdo de luz.</summary>
-        public const float DetrasDelJugador = 170f;
+        /// <summary>A cuántos píxeles, a espaldas del jugador, estaba el
+        /// puesto del recuerdo de luz hasta la v6.250 (170 px — la carta lo
+        /// llamó «muy pegado al jugador»: MURIÓ con el puesto de la espalda;
+        /// se conserva documentado porque el arnés de la v6.246 lo midió).</summary>
+        // public const float DetrasDelJugador = 170f;
 
-        /// <summary>El vaivén del puesto, en píxeles.</summary>
-        public const float VaivenDelSol = 12f;
+        /// <summary>v6.251 — LA FRONTERA DEL DEAMBULAR: hasta dónde puede
+        /// acercarse el puesto del recuerdo de luz al borde del aro (nunca
+        /// lo toca: vive holgado dentro del círculo con shader).</summary>
+        public const float MargenDelDeambular = 240f;
+
+        /// <summary>v6.251 — EL ANCHO Y EL ALTO DEL DEAMBULAR: la parte del
+        /// radio útil que recorre el puesto de lado a lado (el alto, algo
+        /// menor: el paisaje del aro es más ancho que alto).</summary>
+        public const float AnchoDelDeambular = 0.72f;
+        public const float AltoDelDeambular = 0.52f;
+
+        /// <summary>v6.251 — EL PASO DEL DEAMBULAR (rad por tick de
+        /// escena): dos senos desacompasados —un Lissajous— hacen que el
+        /// sol RECORRA el aro sin repetir una vuelta a la siguiente.</summary>
+        public const float PasoDelDeambular = 0.0121f;
+
+        /// <summary>El vaivén del puesto de la espalda (12 px): murió con el
+        /// puesto de la espalda en la v6.251; se conserva documentado porque
+        /// el arnés de la v6.246 lo midió.</summary>
+        // public const float VaivenDelSol = 12f;
 
         /// <summary>La órbita del recuerdo oscuro alrededor del dios: una
         /// elipse (algo más ancha que alta, para no tapar las figuras).</summary>
@@ -149,6 +171,16 @@ namespace AethonMod.Content.NPCs
             NPC.HitSound = SoundID.NPCHit54;
             NPC.DeathSound = SoundID.NPCDeath52;
             NPC.scale = 1f;               // nada se dibuja con la escala: el sol la lleva en su código
+            // v6.251 — NINGÚN AETHON ARDE CON LA FORMA ETERNA (la carta:
+            // «además ninguno de los Aethon deben ser afectados por La Forma
+            // Eterna»): la inmunidad que ya declaraban Aethon Sellado y
+            // Aethon Recuerdo (la quemadura del vacío del aura, v6.217)
+            // llega a SUS RECUERDOS — el ancla del vacío no los marca, no
+            // los frena ni los viste. Es la inmunidad de vanilla
+            // (NPC.buffImmune: AddBuff la respeta), nacida aquí, después
+            // de que vanilla pobló su tabla (el IL de NPC.SetDefaults:
+            // la tabla se escribe y DESPUÉS corre NPCLoader.SetDefaults).
+            NPC.buffImmune[ModContent.BuffType<global::AethonMod.Content.Buffs.QuemaduraVacioExterior>()] = true;
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
@@ -208,7 +240,7 @@ namespace AethonMod.Content.NPCs
             NPC.netUpdate = true;   // su puesto cambia cada tick: las demás máquinas lo ven moverse
 
             Player presa = PresaDe(dios);
-            Vector2 puesto = PuestoDe(presa, sellado.DefinitivoAncla, escena);
+            Vector2 puesto = PuestoDe(sellado.DefinitivoAncla, escena);
 
             // AL GRIMORIO: deja su puesto y se hunde en el cuerpo del dios
             if (metiéndose)
@@ -347,14 +379,24 @@ namespace AethonMod.Content.NPCs
                 ? MathHelper.Clamp(reloj / (float)AethonSellado.FINAL_ENTRADA_TRAGA, 0f, 1f)
                 : 0f;
 
-        /// <summary>El puesto del recuerdo de luz: SIEMPRE A LA ESPALDA de la
-        /// presa —del lado contrario a donde mira— y algo por encima, con un
-        /// vaivén despacio.</summary>
-        internal static Vector2 PuestoDelPerseguidor(Vector2 centroDeLaPresa, int haciaDondeMira, int escena)
+        /// <summary>v6.251 — EL PUESTO DEL DEAMBULANTE (la carta: «Aethon
+        /// recuerdo luz está muy pegado al jugador, debes hacer que deambule
+        /// dentro de los límites del círculo con shader pero siempre
+        /// concentrado y atacando al jugador»). El de luz YA NO vive a la
+        /// espalda de la presa (los 170 px de siempre): DEAMBULA por el aro —
+        /// un Lissajous lento y desacompasado alrededor del ancla que lo
+        /// lleva de lado a lado del círculo sin salirse de sus límites y sin
+        /// repetir camino. La semilla es el dios que lo convocó: la misma
+        /// cuenta en todas las máquinas y un paseo distinto por pelea. Sus
+        /// pernos le siguen apuntando a la presa (allí vive el «siempre
+        /// concentrado y atacando»).</summary>
+        internal static Vector2 PuestoDelDeambulante(Vector2 ancla, int escena, int semilla)
         {
-            float lado = haciaDondeMira < 0 ? -1f : 1f;
-            float vaiven = MathF.Sin(escena * 0.05f) * VaivenDelSol;
-            return centroDeLaPresa + new Vector2(-lado * DetrasDelJugador, -46f + vaiven);
+            float paso = escena * PasoDelDeambular + semilla * 0.017f;
+            float radio = AethonSellado.RADIO_DEL_ARO - MargenDelDeambular;
+            return ancla + new Vector2(
+                MathF.Sin(paso * 0.83f) * radio * AnchoDelDeambular,
+                MathF.Sin(paso * 1.31f + 1.7f) * radio * AltoDelDeambular);
         }
 
         /// <summary>El puesto del recuerdo oscuro: dando vueltas alrededor
@@ -365,12 +407,13 @@ namespace AethonMod.Content.NPCs
             return ancla + new Vector2(MathF.Cos(angulo) * RadioDelOrbitaX, MathF.Sin(angulo) * RadioDelOrbitaY);
         }
 
-        /// <summary>El puesto de este recuerdo en este tick de la escena (sin
-        /// presa viva, el de luz también rodea al dios).</summary>
-        internal Vector2 PuestoDe(Player presa, Vector2 ancla, int escena)
+        /// <summary>El puesto de este recuerdo en este tick de la escena (el
+        /// de luz deambula por el aro con la semilla de su dios; el oscuro
+        /// sigue orbitando al ancla).</summary>
+        internal Vector2 PuestoDe(Vector2 ancla, int escena)
         {
-            if (Version == VersionLuz && presa != null)
-                return PuestoDelPerseguidor(presa.Center, presa.direction, escena);
+            if (Version == VersionLuz)
+                return PuestoDelDeambulante(ancla, escena, (int)NPC.ai[0]);
             return PuestoDelOrbitante(ancla, escena);
         }
 

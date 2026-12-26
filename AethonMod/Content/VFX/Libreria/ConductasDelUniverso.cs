@@ -208,4 +208,156 @@ namespace AethonMod.Content.VFX
             jugador.velocity += Rumbo.ToRotationVector2() * 8f;
         }
     }
+
+    // ======================================================================
+    //  v6.251 — LOS DOS HACES DE FUERA DEL DEFINITIVO (la carta de hoy).
+    //  Ninguno de los dos pide el definitivo del dios: el JUICIO vive en su
+    //  pelea normal y la TOMA, en el grimorio del jugador.
+    // ======================================================================
+
+    /// <summary>v6.251 — EL JUICIO DEL EXTERIOR: la Ira con shader de
+    /// universo con la que Aethon Sellado castiga a la criatura que pelea
+    /// contra él sin ser jugador (otro jefe traído por otro mod, cualquier
+    /// bestia). Nace del DIOS (buscado por su tipo: en la pelea sólo hay
+    /// uno), carga APUNTANDO a la criatura —el ancla, en ai[2], es SU
+    /// whoAmI— y arde SOBRE ella mientras el Juez cobra su 11 % de vida
+    /// por tick. El haz es PURA ESCENA (nace con daño 0): la cuenta la
+    /// firma el dios con su golpe verdadero, sin crédito para jugador
+    /// alguno.</summary>
+    public class ConductaJuicioExterior : ConductaDeHaz
+    {
+        public ConductaJuicioExterior()
+        {
+            Perfil = PerfilDeHaz.IraDelUniverso();
+            Perfil.Nombre = "Juicio del Exterior";
+            Perfil.SacudidaSostenida = 0f;      // v6.249: la pelea no tiembla
+            Perfil.SacudidaDeEncendido = 0f;
+            Carga = 20f;
+            Laser = 120f;
+            SincroniaCada = 2;
+        }
+
+        private NPC Dios()
+        {
+            int tipo = ModContent.NPCType<global::AethonMod.Content.NPCs.AethonSellado>();
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n != null && n.active && n.type == tipo) return n;
+            }
+            return null;
+        }
+
+        private NPC Criatura()
+        {
+            int quien = (int)Proyectil.ai[2];
+            NPC n = quien >= 0 && quien < Main.maxNPCs ? Main.npc[quien] : null;
+            return n != null && n.active ? n : null;
+        }
+
+        public override bool SigueVivo => Dios() != null && Criatura() != null;
+
+        public override void CadaTick()
+        {
+            NPC dios = Dios();
+            NPC criatura = Criatura();
+            if (dios == null || criatura == null) return;
+            Boca = dios.Center;
+            float objetivo = Boca.AngleTo(criatura.Center);
+            if (Carga > 0f && Tiempo < Carga)
+            {
+                // LA CARGA, IGUAL QUE LA IRA DEL DIOS: persigue despacio con
+                // su campanilla cada 36 ticks
+                Rumbo = Rumbo.AngleLerp(objetivo, 0.08f);
+                if (!Main.dedServ && Tiempo % 36f == 0f)
+                    Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
+                return;
+            }
+            // ARDIENDO: clavada sobre la criatura
+            Rumbo = Rumbo.AngleLerp(objetivo, 0.30f);
+        }
+    }
+
+    /// <summary>v6.251 — LA TOMA DEL GRIMORIO (la carta: «un 1 % de que
+    /// Aethon tome el control del grimorio del eterno en una lucha contra
+    /// un jefe y lance su ataque de ira de un ser exterior que usa siendo
+    /// Aethon Sellado, sería ese ataque de ira con shader de universo»):
+    /// la MISMA Ira de universo del dios, disparada DESDE EL GRIMORIO del
+    /// portador — la boca viaja con su libro (o su pecho) y la carga
+    /// persigue al JEFE (el ancla, en ai[2], es su whoAmI). Es AMISTOSA:
+    /// el haz es del jugador, y el jefe cae con SU botín.</summary>
+    public class ConductaTomaDelGrimorio : ConductaDeHaz
+    {
+        public ConductaTomaDelGrimorio()
+        {
+            Perfil = PerfilDeHaz.IraDelUniverso();
+            Perfil.Nombre = "La Toma del Grimorio";
+            Perfil.SacudidaSostenida = 0f;      // v6.249: la pelea no tiembla
+            Perfil.SacudidaDeEncendido = 0f;
+            Carga = 60f;      // la carga de la Ira del dios: el aviso honesto
+            Laser = 150f;
+            SincroniaCada = 2;
+        }
+
+        private NPC Jefe()
+        {
+            int quien = (int)Proyectil.ai[2];
+            NPC n = quien >= 0 && quien < Main.maxNPCs ? Main.npc[quien] : null;
+            return n != null && n.active ? n : null;
+        }
+
+        public override bool SigueVivo
+        {
+            get
+            {
+                Player dueno = Dueño;
+                return dueno != null && dueno.active && !dueno.dead && Jefe() != null;
+            }
+        }
+
+        public override void CadaTick()
+        {
+            // LA BOCA VIAJA CON EL LIBRO del portador (como la Ira del
+            // grimorio de siempre)
+            Player dueno = Dueño;
+            if (dueno != null && dueno.active && !dueno.dead)
+            {
+                Vector2? libro = global::AethonMod.Content.Projectiles.SirvienteDeOjoEterno.PosicionDelLibro(dueno);
+                Boca = Vector2.Lerp(Boca, libro is Vector2 c ? c : dueno.MountedCenter + new Vector2(0f, -100f), 0.18f);
+            }
+            NPC jefe = Jefe();
+            if (jefe == null) return;
+            float objetivo = Boca.AngleTo(jefe.Center);
+            if (Carga > 0f && Tiempo < Carga)
+            {
+                // LA CARGA DE LA IRA DEL DIOS: persigue despacio con su
+                // campanilla cada 36 ticks
+                Rumbo = Rumbo.AngleLerp(objetivo, 0.05f);
+                if (!Main.dedServ && Tiempo % 36f == 0f)
+                    Sonar(SoundID.Item122.WithPitchOffset(-0.5f));
+                return;
+            }
+            // ARDIENDO: clavada sobre el jefe
+            Rumbo = Rumbo.AngleLerp(objetivo, 0.30f);
+        }
+
+        public override void DibujarExtra(Efectos.Trazo trazo)
+        {
+            // LA LÍNEA DEL RADAR de la carga (la misma de los barridos del
+            // dios: el faro dorado delante del encendido)
+            if (Main.dedServ || Carga <= 0f || trazo.Tiempo >= Carga) return;
+            Vector2 punta = trazo.Boca + trazo.Rumbo.ToRotationVector2() * 1500f;
+            Vector2[] linea = { trazo.Boca, punta };
+            try
+            {
+                Efectos.Cintas.Filamento(linea, 1.5f,
+                    new Color(255, 232, 150) * 0.55f, new Color(255, 246, 214), 0.8f,
+                    AfiladoDeTormenta.Center, 0, flick: 2);
+            }
+            catch (Exception ex)
+            {
+                global::AethonMod.Content.Systems.RegistroSistema.Fallo("TomaDelGrimorio.radar", ex);
+            }
+        }
+    }
 }

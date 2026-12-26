@@ -78,8 +78,11 @@ namespace AethonMod.Content.Effects
         public static bool Descargado = false;
 
         // === LAS TEXTURAS (lazy, null-safe ante recargas calientes) ===
-        private static Texture2D _piel;          // PielDelEterno (la Forja v6.118)
-        private static Texture2D _chispa;        // SparkleStar (el polvo estelar)
+        // (v6.251 — LA PIEL DEL ETERNO MURIÓ AQUÍ: el telón ya no viste sus
+        //  sombras con la piel violeta de vetas doradas — son la masa de
+        //  página del arma (VFXCore.Carne, horneada por la librería) y sólo
+        //  queda la chispa de las motas de tinta.)
+        private static Texture2D _chispa;        // SparkleStar (las motas de tinta)
         private static bool _texturasProbadas;
 
         // v6.236 — LA POBLACIÓN YA NO SE REPITE: cada sombra del telón vive en
@@ -909,17 +912,34 @@ namespace AethonMod.Content.Effects
                     Main.Rasterizer, null, m);
                 try
                 {
-                    int franjas = 10;
+                    // v6.251 — LA CARNE ES OPACA Y CONTINUA (la carta: «hay
+                    // como líneas horizontales, es como si estuviera creado en
+                    // tiras y esas tiras estén mal puestas»). Antes eran DIEZ
+                    // franjas PLANAS — el salto de color entre una y la
+                    // siguiente se leía como líneas horizontales — y además
+                    // medio transparentes (un alfa de 0,88…0,98), con lo que
+                    // el panorama de Terraria asomaba por debajo: en el menú
+                    // se leía el fondo del juego CON su sol y su luna. Ahora
+                    // el degradado nace en franjas FINAS (una cada ~6 px: el
+                    // escalón entre dos vecinas ya no lo ve ningún ojo) y la
+                    // página es OPACA — sólo el fundido de nacimiento (alfa)
+                    // la vuelve transparente. El latido del corazón respira en
+                    // el COLOR (la carne brilla), no en la opacidad.
+                    int franjas = Math.Max(40, (int)(h / 6f));
                     float y0 = -120f, y1 = h + 120f;
+                    float brillo = 0.88f + 0.10f * latido;
                     for (int f = 0; f < franjas; f++)
                     {
-                        float u0 = (float)f / franjas;
-                        float u1 = (float)(f + 1) / franjas;
+                        float uMedio = (f + 0.5f) / franjas;
                         // la carne del vacío: 34,20,58 arriba → 12,6,22 abajo
-                        Color franja = Color.Lerp(new Color(34, 20, 58), new Color(12, 6, 22), 0.5f + 0.5f * (u0 + u1) * 0.5f);
-                        franja *= (0.88f + 0.10f * latido) * a;
-                        float ya = y0 + (y1 - y0) * u0;
-                        float yb = y0 + (y1 - y0) * u1 + 2f;
+                        Color carne = Color.Lerp(new Color(34, 20, 58), new Color(12, 6, 22), 0.5f + 0.5f * uMedio);
+                        Color franja = new Color(
+                            (byte)(carne.R * brillo * a),
+                            (byte)(carne.G * brillo * a),
+                            (byte)(carne.B * brillo * a),
+                            (byte)(255f * a));
+                        float ya = y0 + (y1 - y0) * f / franjas;
+                        float yb = y0 + (y1 - y0) * (f + 1) / franjas + 1f;
                         sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value,
                             new Rectangle(-120, (int)ya, (int)w + 240, (int)(yb - ya) + 2),
                             franja);
@@ -969,28 +989,25 @@ namespace AethonMod.Content.Effects
                             (VFXCore.Hash01(sem, 3, 917) - 0.5f) * 320f + MathF.Sin(t * 0.11f + k) * 46f,
                             h * (0.42f + 0.40f * VFXCore.Hash01(sem, 4, 919)) + 720f);
                         // v6.154 — LA FASE DE LA MANADA: cada tinta
-                        // ondea en SU momento (k·0.31 + su semilla):
+                        // ondea en SU momento (k·0,31 + su semilla):
                         // el fondo respira como una manada, no como
                         // una sola onda (la letra de la manada).
                         float tK = t * (0.36f + 0.05f * (k % 4)) + k * 0.31f
                             + VFXCore.Hash01(sem, 7, 943) * 6.2f;
                         Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 16, 0.16f);
-                        Color tintaLejos = new Color(30, 18, 52);
-                        DibujarTira(sb, espina, 22f, 46f, tintaLejos,
-                            (0.60f + 0.20f * latido) * a, flujo: tK * 0.026f + k * 0.19f);
-                        // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (la
-                        // letra: «los tentaculos que aparecen en el
-                        // fondo en el paisaje tengan una pequeña
-                        // bruma en la base» — y la LECCIÓN de la 5 fps:
-                        // el cielo del interior es un DECORADO de
-                        // pantalla completa en GPUs integradas — la
-                        // bruma de la base es PEQUEÑA (radio al ras
-                        // del ancho de la punta, calidad mínima) y
-                        // UNA por tentáculo: se apaga, no tapa.
-                        EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
-                            52f + 20f * VFXCore.Hash01(sem, 5, 178),
-                            tintaLejos, sem * 3, tb,
-                            alpha: 0.34f * a, quality: 0.16f);
+                        // v6.251 — LA SOMBRA DE PÁGINA DE VERDAD (la carta:
+                        // «no son verdaderas sombras de la página, lo que se
+                        // ve en el fondo son solo tentaculos… deben ser
+                        // sombras de las paginas reales iguales a las del
+                        // grimorio del eterno o a las de Aethon sellado»):
+                        // la piel del Eterno (violeta con vetas DORADAS — un
+                        // TENTÁCULO) se jubila del telón; el cuerpo de cada
+                        // sombra es AHORA el del arma — la MASA LISA de tinta
+                        // del SombraPaginaEterno (VFXCore.Carne: negro de
+                        // vacío con vetas carmesí), su velo y sus brumas.
+                        DibujarSombraDeLaPagina(sb, espina, 20f, 44f,
+                            (0.60f + 0.20f * latido) * a, flujo: tK * 0.026f + k * 0.19f,
+                            grosorCentroAlt: 78f);
                     }
 
                     // v6.151 — EL POLVO ESTELAR MURIÓ (la letra: el fondo
@@ -1116,14 +1133,12 @@ namespace AethonMod.Content.Effects
                         float tK = t * (0.44f + 0.06f * (k % 3)) + k * 0.27f
                             + VFXCore.Hash01(sem, 7, 953) * 5.1f;
                         Vector2[] espina = LibreriaDeSombras.Columna(raiz, cabeza, tK, sem, 18, 0.19f);
-                        DibujarTira(sb, espina, 22f, 52f, new Color(38, 24, 66),
-                            (0.50f + 0.16f * latido) * a, flujo: tK * 0.020f + k * 0.21f);
-                        // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
-                        // letra): una sola, al ras de la punta.
-                        EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
-                            62f + 22f * VFXCore.Hash01(sem, 5, 278),
-                            new Color(38, 24, 66), sem * 3, tb,
-                            alpha: 0.36f * a, quality: 0.16f);
+                        // v6.251 — LA MASA DE PÁGINA DEL ARMA (la carta: el
+                        // fondo SON sombras de la página de verdad): la
+                        // tinta lisa con sus vetas, su velo y sus brumas.
+                        DibujarSombraDeLaPagina(sb, espina, 22f, 50f,
+                            (0.50f + 0.16f * latido) * a, flujo: tK * 0.020f + k * 0.21f,
+                            grosorCentroAlt: 92f);
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
@@ -1161,6 +1176,32 @@ namespace AethonMod.Content.Effects
                         Color nucleo = new Color(tinte.R, tinte.G, tinte.B, tinte.B) * a;
                         sb.Draw(disco, sol, null, resplandor, 0f, disco.Size() * 0.5f, escalaDelDisco, SpriteEffects.None, 0f);
                         sb.Draw(disco, sol, null, nucleo, 0f, disco.Size() * 0.5f, escalaDelDisco, SpriteEffects.None, 0f);
+
+                        // v6.251 — NUESTRA LUNA (la carta: «debes desactivar el
+                        // sol y la luna y en su lugar debes colocar nuestro sol y
+                        // nuestra luna»). Con la matriz del menú y la carne
+                        // OPACA, el sol y la luna de Terraria ya no se ven; los
+                        // sustituye el cielo del cuerpo del dios con SUS dos
+                        // astros: el disco negro del eclipse (arriba) y la luna
+                        // del eterno — el disco prestado de vanilla (Moon[0], la
+                        // fase llena) teñido con la paleta fría del interior y
+                        // abrazado por su bruma. En el menú no hay noche ni
+                        // fase: la luna vive SIEMPRE entera, fija en su sitio
+                        // con un vaivén apenas perceptible.
+                        Texture2D lunaTex = Terraria.GameContent.TextureAssets.Moon[0].Value;
+                        int lado = lunaTex.Width;
+                        var faseLlena = new Rectangle(0, 0, lado, lado);
+                        Vector2 luna = new Vector2(w * 0.78f, h * 0.24f)
+                            + new Vector2(0f, MathF.Sin(t * 0.05f) * 7f);
+                        float escalaLuna = 0.85f * Main.ForcedMinimumZoom * 1.1f;
+                        Color cuerpo = new Color(196, 178, 235);
+                        Color velo = new Color(126, 96, 186);
+                        sb.Draw(lunaTex, luna, faseLlena, cuerpo * (0.88f * a), 0f,
+                            new Vector2(lado * 0.5f, lado * 0.5f), escalaLuna, SpriteEffects.None, 0f);
+                        sb.Draw(lunaTex, luna, faseLlena, velo * (0.30f * a), 0f,
+                            new Vector2(lado * 0.5f, lado * 0.5f), escalaLuna * 1.22f, SpriteEffects.None, 0f);
+                        EfectoDeBruma.Bocanilla(luna, 78f, new Color(84, 58, 132), 8411, tb,
+                            alpha: 0.24f * a, quality: 0.45f);
                     }
                     float radio = 92f;
                     EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, tb,
@@ -1228,54 +1269,28 @@ namespace AethonMod.Content.Effects
                             + VFXCore.Hash01(sem, 7, 963) * 4.7f;
                         Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
 
-                        // EL CUERPO (fusiforme: raíz 34 → vientre 104 → cabeza 66)
-                        DibujarTira(sb, espina, 34f, 104f, new Color(58, 36, 96),
+                        // v6.251 — EL TITÁN, MASA DE PÁGINA (la carta: sombras
+                        // de página REALES como las del arma y el jefe): la
+                        // carne lisa con su panza — el fusiforme de siempre
+                        // (raíz fina → vientre → cabeza), ahora en TINTA.
+                        DibujarSombraDeLaPagina(sb, espina, 34f, 96f,
                             (0.78f + 0.14f * latido) * a, flujo: tK * 0.030f + k * 0.29f,
-                            grosorCentroAlt: 66f);
-                        // v6.178 — LA BRUMA PEQUEÑA DE LA BASE (misma
-                        // letra): el titán es TINTA GRUESA — su bruma
-                        // es apenas más ancha que su punta y YA.
-                        EfectoDeBruma.Bocanilla(espina[espina.Length - 1],
-                            104f + 34f * VFXCore.Hash01(sem, 5, 378),
-                            new Color(58, 36, 96), sem * 3, tb,
-                            alpha: 0.38f * a, quality: 0.18f);
+                            grosorCentroAlt: 120f);
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
-                // EL BRILLO HÚMEDO de los titanes (lote aditivo: las VETAS
-                // DORADAS de la piel ARDEN — la misma tira ×1.35 de ancho,
-                // sobre los MISMOS titanes de la capa: mismo sitio, misma fase)
+                // v6.251 — EL BRILLO HÚMEDO DE LA PIEL MURIÓ CON LA PIEL: la
+                // tira aditiva que hacía ARDER las vetas doradas del Eterno ya
+                // no tiene cuerpo que vestir (los titanes son AHORA la masa de
+                // página del arma, y SUS vetas carmesí viven en la propia
+                // textura de la carne). Del lote aditivo sólo quedan LAS
+                // VOLUTAS — la niebla que serpentea entre los cuerpos del dios.
                 sb.Begin(SpriteSortMode.Deferred, BlendState.Additive,
                     SamplerState.LinearClamp, DepthStencilState.None,
                     Main.Rasterizer, null, m);
                 try
                 {
-                    // v6.236 — el MISMO cupo y el MISMO sitio de la capa cercana
-                    // (mismo frame, mismo camX: las vetas caen EXACTAS sobre sus
-                    // cuerpos), y su misma fase de manada (tK) — antes las vetas
-                    // iban con el reloj suelto y se despegaban del cuerpo.
-                    int cupoCerca = poblacion.Cerca;
-                    for (int k = 0; k < cupoCerca; k++)
-                    {
-                        int sem = SemillaDelTelon(2, k, 0, poblacion.Jefes);
-                        float fx = SitioDeLaSombra(k, cupoCerca, VFXCore.Hash01(sem, 1, 951));
-                        Vector2 raiz = new Vector2(w * fx + DerivaDelTelon(camX, k + 6), -520f - 120f * VFXCore.Hash01(sem, 2, 953));
-                        Vector2 cabeza = raiz + new Vector2(
-                            MathF.Sin(t * 0.14f + k * 2.2f) * 150f * hincha,
-                            h * (0.38f + 0.24f * VFXCore.Hash01(sem, 4, 957)) +
-                            MathF.Cos(t * 0.10f + k * 1.3f) * 70f * hincha);
-                        float tK = t * (0.92f + 0.08f * (k % 2)) + k * 0.33f
-                            + VFXCore.Hash01(sem, 7, 963) * 4.7f;
-                        Vector2[] espina = LibreriaDeSombras.ColumnaViva(raiz, cabeza, tK, sem, 22, 0.24f, gancho: 0.42f);
-                        // v6.154 — EL BRILLO HÚMEDO DE LA TINTA: las
-                        // vetas de los titanes arden en el violeta
-                        // PROFUNDO de la página (el cuerpo es tinta —
-                        // su humedad es bruma violeta oscura)
-                        DibujarTira(sb, espina, 46f, 140f, new Color(110, 62, 180),
-                            (0.10f + 0.10f * latido) * a, flujo: t * 0.030f + k * 0.29f,
-                            grosorCentroAlt: 88f);
-                    }
                     // LAS VOLUTAS entre titanes (EfectoDeBruma.Tendril — la niebla
                     // serpentea entre los cuerpos del dios)
                     for (int k = 0; k < 2; k++)
@@ -1315,14 +1330,83 @@ namespace AethonMod.Content.Effects
         }
 
         // ==================================================================
-        //  LA TIRA DE PIEL — el cuerpo del tentáculo del cielo: segmentos
-        //  rotados solapados muestreando BANDAS DE V de la piel (la carne
-        //  FLUYE: la textura es periódica y las bandas avanzan con el
-        //  flujo) con perfil fusiforme (raíz → vientre → cabeza)
+        //  v6.251 — LA SOMBRA DE LA PÁGINA DEL TELÓN: el cuerpo del ARMA
+        //  (SombraPaginaEterno — y el de las sombras del jefe,
+        //  SombraDeLaPaginaJefeProyectil, que es su copia) traído al cielo.
+        //
+        //  Hasta la v6.250 el telón vestía sus sombras con la PIEL DEL
+        //  ETERNO (violeta con vetas DORADAS): a la distancia se leía como
+        //  lo que era — un TENTÁCULO — y la carta pidió «sombras de las
+        //  paginas reales iguales a las del grimorio del eterno o a las de
+        //  Aethon sellado». LA COPIA FIEL del arma (LibreriaDeSombras.Masa
+        //  con lisa: true), en COORDENADAS DE PANTALLA y en el LOTE ABIERTO
+        //  del llamador (la lección v6.149: Masa dibuja por VFXCore en
+        //  coordenadas de MUNDO con la matriz del juego, y el cielo vive en
+        //  la pantalla): la MASA LISA de tinta (VFXCore.Carne — el negro
+        //  de vacío con vetas carmesí del arma), su VELO (la misma cinta
+        //  ×1,7 de ancho, tenue) y sus BRUMAS (la columna y la cabeza de
+        //  bruma de la punta — el hilo que se LEE, el vaho que acompaña).
         // ==================================================================
-        private static void DibujarTira(SpriteBatch sb, Vector2[] espina, float grosorRaiz,
-            float grosorPunta, Color tinte, float alfa = 1f, float flujo = 0f,
-            float grosorCentroAlt = -1f)
+        private static void DibujarSombraDeLaPagina(SpriteBatch sb, Vector2[] espina, float grosorRaiz,
+            float grosorPunta, float alfa, float flujo, float grosorCentroAlt = -1f)
+        {
+            Texture2D carne = VFXCore.Carne;
+            if (espina == null || espina.Length < 3 || alfa <= 0.01f || carne == null) return;
+            float tb = RelojDeLaBruma;
+            int n = espina.Length;
+
+            // (1) LA MASA LISA — la carne del arma con SU tinte blanco × alfa
+            //     (la textura trae el negro de vacío y las vetas carmesí)
+            TiraDeCarne(sb, espina, grosorRaiz, grosorPunta, new Color(255, 255, 255) * alfa,
+                flujo, grosorCentroAlt, carne);
+            // (2) EL VELO — la misma cinta ×1,7 de ancho, tinta negra tenue
+            //     (el borde que respira: el halo de la página del arma)
+            TiraDeCarne(sb, espina, grosorRaiz * 1.7f, grosorPunta * 1.7f,
+                new Color(0, 0, 0) * (0.35f * alfa), flujo,
+                grosorCentroAlt > 0f ? grosorCentroAlt * 1.7f : -1f, carne);
+            // (3) LA BRUMA DE LA COLUMNA — dos bocanillas a lo largo del hilo
+            //     (la BrumaColumna del arma, al alcance del cielo)
+            for (int m = 1; m <= 2; m++)
+            {
+                int idx = n * m / 3;
+                EfectoDeBruma.Bocanilla(espina[idx], 34f + 18f * m,
+                    m == 1 ? new Color(20, 10, 34) : new Color(84, 54, 140),
+                    9300 + m * 17, tb + m * 2.3f,
+                    alpha: 0.30f * alfa, quality: 0.35f);
+            }
+            // (4) LA CABEZA DE BRUMA — el racimo de la punta (la
+            //     CabezaDeBruma del arma: el humo que reemplaza la boca)
+            Vector2 punta = espina[n - 1];
+            Vector2 rumbo = (espina[n - 1] - espina[Math.Max(n - 4, 0)]).SafeNormalize(-Vector2.UnitY);
+            float late = 0.85f + 0.15f * MathF.Sin(tb * 3.1f);
+            EfectoDeBruma.Bocanilla(punta, 46f * late, new Color(20, 10, 34), 9210, tb,
+                alpha: 0.42f * alfa, quality: 0.5f);
+            EfectoDeBruma.Bocanilla(punta + rumbo * 14f, 30f, new Color(84, 54, 140), 9211, tb * 0.9f,
+                alpha: 0.26f * alfa, quality: 0.4f);
+            // LOS ORBITANTES: dos puffs menores girando alrededor de la punta
+            // (la cabeza es una NUBE, no una bola — v6.50.69 del arma)
+            for (int k = 0; k < 2; k++)
+            {
+                float ang = tb * (1.2f + 0.3f * k) + k * MathHelper.Pi;
+                EfectoDeBruma.Bocanilla(
+                    punta + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.8f) * 26f,
+                    22f, k == 0 ? new Color(20, 10, 34) : new Color(84, 54, 140),
+                    9212 + k, tb * 1.1f + k,
+                    alpha: 0.30f * alfa, quality: 0.4f);
+            }
+        }
+
+        // ==================================================================
+        //  LA CINTA DE CARNE — el trazo de siempre (segmentos rotados
+        //  solapados muestreando BANDAS de la textura — la tinta FLUYE:
+        //  la textura es periódica y las bandas avanzan con el flujo — con
+        //  perfil fusiforme: raíz → vientre → cabeza), vestido con la
+        //  textura que le pasen (la CARNE del arma en el telón de la v6.251;
+        //  antes era la piel del Eterno y se llamaba DibujarTira).
+        // ==================================================================
+        private static void TiraDeCarne(SpriteBatch sb, Vector2[] espina, float grosorRaiz,
+            float grosorPunta, Color tinte, float flujo, float grosorCentroAlt,
+            Texture2D piel)
         {
             // v6.149 — LA CURA DEL CIELO MUERTO (la letra: «creo que el
             // problema con el mundo interior es que los tentaculos de
@@ -1335,13 +1419,10 @@ namespace AethonMod.Content.Effects
             // polvo estelar lanzaba «Draw was called, but Begin has not
             // yet been called» CADA FRAME → el catch apagaba el cielo a
             // los 60 fallos → el interior quedaba NEGRO. LA CURA: el
-            // contrato ORIGINAL de la v6.123 — la tira se dibuja DIRECTO
+            // contrato ORIGINAL de la v6.123 — la cinta se dibuja DIRECTO
             // con el sb del cielo (EN PANTALLA, en el lote del llamador:
-            // NI UN Begin NI UN End aquí dentro), vistiendo la
-            // PielDelEterno con bandas de V que fluyen. El fusiforme
-            // (raíz fina → vientre → cabeza) y el vientre declarado de
-            // los titanes viven igual que siempre.
-            if (espina == null || espina.Length < 3 || alfa <= 0.01f || _piel == null) return;
+            // NI UN Begin NI UN End aquí dentro).
+            if (espina == null || espina.Length < 3 || tinte.A == 0 || piel == null || piel.IsDisposed) return;
             int n = espina.Length;
             for (int i = 0; i < n - 1; i++)
             {
@@ -1366,20 +1447,19 @@ namespace AethonMod.Content.Effects
                     grosor1 = MathHelper.Lerp(grosor1, grosorCentroAlt, PerfilFusiforme(u1) * 0.6f);
                 }
 
-                // LAS BANDAS DE V (la carne fluye raíz→cabeza) — v6.205: la
-                // PielDelEterno de SIEMPRE vuelve (128×512); el muestreo al
-                // tamaño REAL de la textura viva se conserva (sin hardcode
-                // del formato): si la piel cambia de tamaño, sigue viva.
+                // LAS BANDAS (la carne fluye raíz→cabeza): el muestreo se
+                // hace al tamaño REAL de la textura viva (sin hardcode del
+                // formato): si la carne cambia de tamaño, sigue viva.
                 float v0 = Frac01(u * 2.6f + flujo);
                 float v1 = Frac01(u1 * 2.6f + flujo);
                 if (v1 <= v0) v1 = v0 + 0.02f;                  // nunca hacia atrás
-                int texW = _piel.Width, texH = _piel.Height;
+                int texW = piel.Width, texH = piel.Height;
                 int y0 = (int)(v0 * (texH - 2));
                 int alto = Math.Max(2, (int)((v1 - v0) * (texH - 2)));
                 if (y0 + alto > texH) { y0 = texH - alto; }
                 var src = new Rectangle(0, y0, texW, alto);
 
-                sb.Draw(_piel, mid, src, tinte * alfa, rot,
+                sb.Draw(piel, mid, src, tinte, rot,
                     new Vector2(texW * 0.5f, alto * 0.5f),
                     new Vector2(grosor / texW, len / alto),
                     SpriteEffects.None, 0f);
@@ -1410,33 +1490,18 @@ namespace AethonMod.Content.Effects
         // ==================================================================
         //  LAS TEXTURAS (lazy + null-safe — la armadura de la casa)
         // ==================================================================
-        /// <summary>v6.250 — internas: el telón del menú viste la misma piel
-        /// y la misma chispa que el cielo del mundo interior.</summary>
+        /// <summary>v6.250 — internas: el telón del menú enciende las motas de
+        /// tinta del paisaje (las sombras de página traen SU carne de la
+        /// librería, VFXCore.Carne, que se hornea sola).</summary>
         internal static bool AsegurarTexturas()
         {
-            if (_texturasProbadas && _piel == null) return false;
-            if (_piel != null && _chispa != null) return true;
+            if (_texturasProbadas && _chispa == null) return false;
+            if (_chispa != null) return true;
             try
             {
-                if (_piel == null)
-                    // v6.205 — LA PIEL DEL ETERNO VUELVE (la carta: «los
-                    // tentáculos sombra de la página del fondo ahora son
-                    // solo rectángulos blancos, arregla eso poniendo otra
-                    // vez el proyectil sombra de la página como tentáculos
-                    // en el fondo»). LA CAUSA: la v6.202 la jubiló y vistió
-                    // la tira con el SoftGlow procedural (un glow BLANCO
-                    // 64×64): las bandas de V recortan rectángulos BLANCOS
-                    // en vez de carne. LA CURA: PielDelEterno.png vuelve a
-                    // nacer de su generador (tools/piel_eterno_v6118.py,
-                    // regenerada IDÉNTICA al original de la v6.118) y la
-                    // tira se viste OTRA VEZ con su carne violeta-negra y
-                    // sus vetas doradas.
-                    _piel = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/PielDelEterno", (AssetRequestMode)1).Value;
-                if (_chispa == null)
-                    _chispa = ModContent.Request<Texture2D>(
-                        "AethonMod/Content/Effects/DestelloDeEstrella", (AssetRequestMode)1).Value;
-                return _piel != null && _chispa != null;
+                _chispa = ModContent.Request<Texture2D>(
+                    "AethonMod/Content/Effects/DestelloDeEstrella", (AssetRequestMode)1).Value;
+                return _chispa != null;
             }
             catch
             {

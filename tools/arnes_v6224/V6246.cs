@@ -48,6 +48,8 @@ namespace AethonArnes
         private static int _v246Rayo, _v246Haz, _v246Perno, _v246Recuerdo;
         // el arranque de la cinemática
         private static bool _v246VioRecuerdo, _v246Fase3Vista;
+        // v6.251 — la ira de la fase 2 (el cine cada 60 s trae recuerdos a la fase 2)
+        private static bool _v246VioPrimeraIra, _v246VioRecuerdoEnCine, _v246VioLosDosEnCine;
         private static bool _v246DueloVisto, _v246Botin, _v246SeFueAntes;
         private static int _v246AtaqueAnterior = -1, _v246AtaquesVistos, _v246VecesSellado, _v246Items;
         // la tabla de fases del mod (leída por reflexión) y lo que el banco cuenta con ella
@@ -61,10 +63,11 @@ namespace AethonArnes
         private static bool[] _v246VistoPerno = new bool[Main.maxProjectiles];
         private static int _v246CambiosVistos, _v246CambiosConLosDos, _v246PernosNacidos, _v246PernosDeLaLuz, _v246PernosDelOscuro;
         private static int _v246PernosAntesDeSoltar, _v246PernosMalos;
-        private static int _v246TicksAsentado, _v246TicksDetras, _v246AsentadoSinVuelta, _v246TicksDetrasSinVuelta;
-        private static int _v246TickDeLaVuelta = -1000, _v246DireccionAnterior = 1, _v246VueltasDeLaPresa;
+        private static int _v246TicksAsentado, _v246TicksPegado;   // v6.251: los asentados y los pegados a la presa
         private static int _v246FinalUltimo = -1, _v246RelojAlApagarse = -1;
-        private static float _v246MaxAlPuestoLuz, _v246MaxAlPuestoLuzSinVuelta, _v246MaxAlPuestoOscuro;
+        private static float _v246MaxAlPuestoLuz, _v246MaxAlPuestoOscuro;
+        private static float _v246MaxAlAnclaLuz, _v246SumaALaPresa;   // v6.251: el deambular y su distancia a la presa
+        private static float _v246RadioDelAro = 2000f;                  // v6.251: el radio del aro (interno: por reflexión)
         private static float _v246MinAlAnclaOscuro = float.MaxValue, _v246MaxAlAnclaOscuro, _v246GiroDelOscuro, _v246AnguloAnterior;
         private static float _v246MinAlDiosLuz = float.MaxValue, _v246MinAlDiosOscuro = float.MaxValue;
         private static bool _v246HabiaAngulo, _v246FinalEnOrden = true;
@@ -103,6 +106,10 @@ namespace AethonArnes
             _v246Duraciones = new int[_v246Fases.Length];
             for (int i = 0; i < _v246Fases.Length; i++)
                 _v246Duraciones[i] = Convert.ToInt32(duracion.Invoke(null, new object[] { _v246Fases[i] }));
+            // v6.251 — EL RADIO DEL ARO (constante interna del dios: por
+            // reflexión, como todo lo suyo que el banco mira)
+            object aro = tipo.GetField("RADIO_DEL_ARO", S246)?.GetValue(null);
+            if (aro is float elAro) _v246RadioDelAro = elAro;
         }
         /// <summary>El puesto de una fase dentro de la cinemática (−1 si no está en ella).</summary>
         private static int Lugar246(byte fase) { return Array.IndexOf(_v246Fases, fase); }
@@ -116,15 +123,22 @@ namespace AethonArnes
             return antes + Math.Max(0, reloj);
         }
         /// <summary>El puesto de un recuerdo, contado a mano con las constantes
-        /// públicas del mod: el de luz, a la espalda de la presa; el oscuro,
-        /// dando vueltas alrededor del ancla.</summary>
+        /// públicas del mod: el de luz DEAMBULA por el aro (v6.251 — un
+        /// Lissajous lento alrededor del ancla, con la semilla del dios); el
+        /// oscuro, dando vueltas alrededor del ancla.</summary>
         private static Vector2 Puesto246(Player presa, Vector2 ancla, int escena, int version)
         {
-            if (version == 0 && presa != null)
+            if (version == 0)
             {
-                float lado = presa.direction < 0 ? -1f : 1f;
-                return presa.Center + new Vector2(-lado * global::AethonMod.Content.NPCs.RecuerdoDelDios.DetrasDelJugador,
-                    -46f + MathF.Sin(escena * 0.05f) * global::AethonMod.Content.NPCs.RecuerdoDelDios.VaivenDelSol);
+                // v6.251 — EL DEAMBULAR (la carta: «debe deambular dentro de
+                // los límites del círculo con shader»): la misma cuenta del
+                // mod, con sus constantes públicas y el radio del aro (que es
+                // interno: se lee por reflexión al arrancar el banco).
+                float paso = escena * global::AethonMod.Content.NPCs.RecuerdoDelDios.PasoDelDeambular + _v246Dios * 0.017f;
+                float radio = _v246RadioDelAro - global::AethonMod.Content.NPCs.RecuerdoDelDios.MargenDelDeambular;
+                return ancla + new Vector2(
+                    MathF.Sin(paso * 0.83f) * radio * global::AethonMod.Content.NPCs.RecuerdoDelDios.AnchoDelDeambular,
+                    MathF.Sin(paso * 1.31f + 1.7f) * radio * global::AethonMod.Content.NPCs.RecuerdoDelDios.AltoDelDeambular);
             }
             float angulo = escena * global::AethonMod.Content.NPCs.RecuerdoDelDios.GiroDelOrbitante;
             return ancla + new Vector2(MathF.Cos(angulo) * global::AethonMod.Content.NPCs.RecuerdoDelDios.RadioDelOrbitaX,
@@ -227,34 +241,41 @@ namespace AethonArnes
                 return;
             }
             bool asentado = Nacio246(escena) >= 1f;
+            // v6.251 — EL HIERRO Y EL MORDISCO SE MIRAN LEJOS DE LA FRONTERA DEL
+            // NACIMIENTO: si el hueco del recuerdo es MENOR que el del dios se
+            // actualiza antes y lee el reloj del tick anterior (hierro un tick
+            // más tarde); si es MAYOR, lee el reloj nuevo (muerde un tick antes).
+            // Los ticks de la frontera son la carrera del orden de actualización
+            // — no una rotura de la letra — y no se muestrean.
+            bool naciendoDeVeras = escena <= global::AethonMod.Content.NPCs.RecuerdoDelDios.NaceEn - 2;
+            bool asentadoDeVeras = escena >= global::AethonMod.Content.NPCs.RecuerdoDelDios.NaceEn + 2;
             Vector2 ancla = Ancla246(dios);
 
-            // EL DE LUZ: a la espalda de la presa
-            if (luz.dontTakeDamage) { if (asentado) _v246HierroEnPuesto = true; else _v246HierroAlNacer = true; }
-            if (asentado) { if (luz.damage <= 0) _v246SinDienteEnPuesto = true; }
-            else if (luz.damage > 0) _v246MuerdeAlNacer = true;
+            // EL DE LUZ: DEAMBULA POR EL ARO (v6.251 — la carta: «debe
+            // deambular dentro de los límites del círculo con shader pero
+            // siempre concentrado y atacando al jugador»)
+            if (luz.dontTakeDamage) { if (asentadoDeVeras) _v246HierroEnPuesto = true; else if (naciendoDeVeras) _v246HierroAlNacer = true; }
+            if (asentadoDeVeras) { if (luz.damage <= 0) _v246SinDienteEnPuesto = true; }
+            else if (naciendoDeVeras && luz.damage > 0) _v246MuerdeAlNacer = true;
             if (asentado)
             {
                 float alPuesto = Vector2.Distance(luz.Center, Puesto246(presa, ancla, escena, 0));
                 _v246MaxAlPuestoLuz = Math.Max(_v246MaxAlPuestoLuz, alPuesto);
-                // «siempre detrás del jugador»: del lado contrario a donde mira
-                bool detras = (luz.Center - presa.Center).X * presa.direction < 0f;
+                float alAncla = Vector2.Distance(luz.Center, ancla);
+                _v246MaxAlAnclaLuz = Math.Max(_v246MaxAlAnclaLuz, alAncla);
+                // «sin pegarse al jugador»: la cuenta de los ticks que pasó
+                // cerca de la presa (menos de Rodeo px) y la distancia media
+                float aLaPresa = Vector2.Distance(luz.Center, presa.Center);
+                _v246SumaALaPresa += aLaPresa;
                 _v246TicksAsentado++;
-                if (detras) _v246TicksDetras++;
-                // cuando la presa da la vuelta, el puesto salta al otro lado y el
-                // recuerdo tiene que rodearla: esos ticks se cuentan aparte
-                if (_v246Tick - _v246TickDeLaVuelta > 45)
-                {
-                    _v246AsentadoSinVuelta++;
-                    if (detras) _v246TicksDetrasSinVuelta++;
-                    _v246MaxAlPuestoLuzSinVuelta = Math.Max(_v246MaxAlPuestoLuzSinVuelta, alPuesto);
-                }
+                if (aLaPresa < global::AethonMod.Content.NPCs.RecuerdoDelDios.Rodeo) _v246TicksPegado++;
             }
 
-            // EL OSCURO: dando vueltas alrededor del dios
-            if (oscuro.dontTakeDamage) { if (asentado) _v246HierroEnPuesto = true; else _v246HierroAlNacer = true; }
-            if (asentado) { if (oscuro.damage <= 0) _v246SinDienteEnPuesto = true; }
-            else if (oscuro.damage > 0) _v246MuerdeAlNacer = true;
+            // EL OSCURO: dando vueltas alrededor del dios (el hierro y el
+            // mordisco, lejos de la frontera del nacimiento igual que el de luz)
+            if (oscuro.dontTakeDamage) { if (asentadoDeVeras) _v246HierroEnPuesto = true; else if (naciendoDeVeras) _v246HierroAlNacer = true; }
+            if (asentadoDeVeras) { if (oscuro.damage <= 0) _v246SinDienteEnPuesto = true; }
+            else if (naciendoDeVeras && oscuro.damage > 0) _v246MuerdeAlNacer = true;
             if (asentado)
             {
                 _v246MaxAlPuestoOscuro = Math.Max(_v246MaxAlPuestoOscuro, Vector2.Distance(oscuro.Center, Puesto246(presa, ancla, escena, 1)));
@@ -328,13 +349,9 @@ namespace AethonArnes
             }
             Player presa = Main.player[_v246Presa];
             if (presa.active) { presa.dead = false; presa.statLife = presa.statLifeMax2; }
-            // la vuelta de la presa: su puesto (a la espalda) salta al otro lado
-            if (presa.direction != _v246DireccionAnterior)
-            {
-                _v246DireccionAnterior = presa.direction;
-                _v246TickDeLaVuelta = _v246Tick;
-                _v246VueltasDeLaPresa++;
-            }
+            // (v6.251 — LA VUELTA DE LA PRESA MURIÓ: contaba los ticks en los
+            //  que el puesto de la ESPALDA saltaba de lado al girar la presa;
+            //  el de luz ya no vive a su espalda — DEAMBULA por el aro.)
             NPC dios = Dios246();
             // el banco mata a sus dioses a propósito en las etapas 13 y 16: desde ahí ya no se exige que viva
             if (_v246DiosVivo && (dios == null || !dios.active))
@@ -409,21 +426,45 @@ namespace AethonArnes
                     else if (Vencio246(240)) Fallar246("al 60 % el dios entra en la fase 2", Estado246(dios));
                     break;
                 }
-                case 6:   // LA FASE 2 YA NO CONVOCA AL RECUERDO: 15 s de pelea sin que nazca ninguno
+                case 6:   // v6.251 — LA FASE 2 YA TIENE SU IRA CADA 60 s: EL CINE NACE, TRAE RECUERDOS Y SE LOS LLEVA
                 {
-                    if (Vivos246(_v246Recuerdo) > 0) _v246VioRecuerdo = true;
+                    bool cineDeGeometrias = Entero246(dios.ModNPC, "_mAtaque") == A246_DEFINITIVO;
+                    int vivos = Vivos246(_v246Recuerdo);
+                    if (cineDeGeometrias)
+                    {
+                        if (!_v246VioPrimeraIra)
+                        {
+                            _v246VioPrimeraIra = true;
+                            C246("la fase 2 trae su ira a los 5 s (el cine de las geometrías de la v6.251)", true,
+                                "t+" + T246() + " · " + Cine246Texto(dios));
+                        }
+                        if (vivos > 0) _v246VioRecuerdoEnCine = true;
+                        if (vivos == 2) _v246VioLosDosEnCine = true;
+                    }
                     int ataque = Entero246(dios.ModNPC, "_mAtaque");
                     if (ataque != _v246AtaqueAnterior)
                     {
                         if (_v246AtaqueAnterior >= 0) _v246AtaquesVistos++;
                         _v246AtaqueAnterior = ataque;
                     }
-                    if (T246() < 900) break;
-                    C246("tras el cine de la fase 2 no nace ningún recuerdo (ya no es un jefe aparte: nacen dentro de la cinemática de las geometrías)",
-                        !_v246VioRecuerdo, "900 t de pelea mirando · recuerdos vivos " + Vivos246(_v246Recuerdo) + " · " + Estado246(dios));
-                    C246("tras el cine de la fase 2 la pelea sigue (el dios cambia de ataque)", _v246AtaquesVistos >= 1,
+                    if (!_v246VioPrimeraIra)
+                    {
+                        // 900 t de margen: la primera ira nace a los 300 t de la fase,
+                        // pero el cine de tentáculos del cruce puede retrasar el arranque
+                        if (Vencio246(900)) Fallar246("la fase 2 trae su ira a los 5 s (el cine de las geometrías de la v6.251)", Estado246(dios));
+                        break;
+                    }
+                    if (cineDeGeometrias) break;   // se espera a que el cine entero acabe
+                    C246("con la ira de la fase 2 nacen los dos recuerdos DENTRO del cine (la carta de la v6.251)",
+                        _v246VioLosDosEnCine, "recuerdos vistos en el cine " + _v246VioRecuerdoEnCine
+                        + " · los dos a la vez " + _v246VioLosDosEnCine);
+                    C246("al acabar el cine de la ira los recuerdos se van con la entrada al grimorio (fuera quedan cero)",
+                        vivos == 0, "recuerdos vivos " + vivos + " · " + Estado246(dios));
+                    C246("tras el cine de la ira la pelea sigue (el dios cambia de ataque)", _v246AtaquesVistos >= 1,
                         "cambios de ataque " + _v246AtaquesVistos + " · " + Estado246(dios));
+                    // la vida baja con el cine ya acabado: el cruce del 30 % no puede caer en medio de uno
                     dios.life = (int)(dios.lifeMax * 0.30f);
+                    _v246VioRecuerdo = false;   // la cuenta de la fase 3 empieza limpia (su sentencia traerá a los suyos)
                     Etapa246(7);
                     break;
                 }
@@ -495,7 +536,6 @@ namespace AethonArnes
                     if (lugar == Lugar246(D246_ENTRADA))
                     {
                         int vivos = Vivos246(_v246Recuerdo);
-                        float detras = _v246TicksAsentado > 0 ? (float)_v246TicksDetras / _v246TicksAsentado : 0f;
                         int figuras = _v246PernosDe[Lugar246(D246_CUBO)] + _v246PernosDe[Lugar246(D246_DODECAEDRO)] + _v246PernosDe[Lugar246(D246_ICOSAEDRO)];
                         bool enTodas = true;
                         for (int i = 0; i <= Lugar246(D246_CAMARA); i++) enTodas &= _v246VivoEn[i];
@@ -504,15 +544,24 @@ namespace AethonArnes
                             "vivos en todas las fases hasta la toma " + enTodas + " · vivos " + vivos + " · se fue antes " + _v246SeFueAntes
                             + " · cambios de fase vistos " + _v246CambiosVistos
                             + " · con los dos vivos " + _v246CambiosConLosDos + " · " + Cine246Texto(dios));
-                        C246("el recuerdo de luz persigue a la presa y se queda detrás de ella (del lado contrario a donde mira)",
-                            _v246TicksAsentado > 1500 && detras >= 0.85f && _v246TicksDetrasSinVuelta == _v246AsentadoSinVuelta,
-                            "a la espalda en " + _v246TicksDetras + " de " + _v246TicksAsentado + " ticks (" + (detras * 100f).ToString("F1")
-                            + " %) · sin contar las vueltas de la presa: " + _v246TicksDetrasSinVuelta + " de " + _v246AsentadoSinVuelta
-                            + " · la presa dio " + _v246VueltasDeLaPresa + " vueltas");
-                        C246("el recuerdo de luz está en su puesto (a 170 px de la presa, por encima y a su espalda)",
-                            _v246MaxAlPuestoLuzSinVuelta <= 90f,
-                            "lo más lejos que estuvo de su puesto: " + _v246MaxAlPuestoLuzSinVuelta.ToString("F0")
-                            + " px sin contar las vueltas de la presa · " + _v246MaxAlPuestoLuz.ToString("F0") + " px contándolas");
+                        C246("el recuerdo de luz DEAMBULA por el aro siguiendo su puesto (el Lissajous de la casa)",
+                            // v6.251 — la tolerancia es 260: el puesto del deambular corre a ~19 px/t
+                            // y el recuerdo vuela a 30, pero en los giros cerrados del Lissajous el
+                            // rastro se estira (se midió 211) antes de que el alcance lo recoja
+                            _v246TicksAsentado > 1500 && _v246MaxAlPuestoLuz <= 260f,
+                            "lo más lejos que estuvo de su puesto: " + _v246MaxAlPuestoLuz.ToString("F0")
+                            + " px en " + _v246TicksAsentado + " ticks asentado (el puesto corre a ~19 px/t y el sol le sigue a 30)");
+                        C246("y el deambular vive DENTRO de los límites del círculo con shader (nunca pasa de la frontera del aro)",
+                            _v246MaxAlAnclaLuz <= _v246RadioDelAro - 100f,
+                            "lo más lejos que estuvo del ancla: " + _v246MaxAlAnclaLuz.ToString("F0")
+                            + " px de un aro de " + _v246RadioDelAro.ToString("F0"));
+                        float pegado = _v246TicksAsentado > 0 ? (float)_v246TicksPegado / _v246TicksAsentado : 1f;
+                        float media = _v246TicksAsentado > 0 ? _v246SumaALaPresa / _v246TicksAsentado : 0f;
+                        C246("el deambular lo DESCUELGA del jugador (ya no vive a 170 px de su espalda) y sigue concentrado en ella",
+                            _v246TicksAsentado > 1500 && pegado <= 0.5f && media > 200f,
+                            "pegado a la presa (menos de " + global::AethonMod.Content.NPCs.RecuerdoDelDios.Rodeo
+                            + " px) en " + (pegado * 100f).ToString("F1") + " % de " + _v246TicksAsentado
+                            + " ticks · distancia media " + media.ToString("F0") + " px");
                         C246("el recuerdo oscuro rodea al dios (una vuelta cada 300 t, entre 270 y 350 px del ancla)",
                             _v246GiroDelOscuro >= MathHelper.TwoPi * 5f && _v246MinAlAnclaOscuro >= 270f - 50f && _v246MaxAlAnclaOscuro <= 350f + 50f
                             && _v246MaxAlPuestoOscuro <= 90f,

@@ -4726,6 +4726,7 @@ Projectiles: {
 	BrumaDeLaInvocacionProyectil.DisplayName: Bruma De La Invocacion Proyectil
 	AgujeroRunicoDelFinalProyectil.DisplayName: Agujero Runico Del Final Proyectil
 	ParticulaAbsorbidaProyectil.DisplayName: Particula Absorbida Proyectil
+	DevoracionExteriorProyectil.DisplayName: Devoracion Exterior Proyectil
 }
 
 CuboSolar: {
@@ -4765,4 +4766,18 @@ EncuentroEterno: {
 	Saludo: Two Eternals meet for the first time: the one bound to {0} and the one bound to {1} recognise each other.
 	Linea: Eternal of {0}: “My bearer's ledger reads thus — bosses in the chronicle: {1}; awakening: level {2}; memories devoured: {3}.”
 	Curiosidad: Eternal of {0}: “And in case you wonder, brother: hunting gates paid: {1}; falls of the sealed god: {2}; hunger of the book: {3} %.”
+}
+
+TomaDelGrimorio: {
+	Aviso: The eternal grimoire trembles in your hand… something is taking it from within.
+	Comentario1: The Eternal Grimoire: “That was it? I was a little bored, honestly.”
+	Comentario2: The Eternal Grimoire: “One boss less. You strike it, I finish it: we work well together.”
+	Comentario3: The Eternal Grimoire: “Nothing personal. Well… a little.”
+	Comentario4: The Eternal Grimoire: “Aethon says he was stretching his pages. His own business.”
+	Comentario5: The Eternal Grimoire: “A quick cleanup. I like it this way, without so much theatre.”
+	Comentario6: The Eternal Grimoire: “Warn me before the next fight: I was getting truly bored.”
+	Comentario7: The Eternal Grimoire: “It slipped out of my hand… well, the beam. Aethon insists it was the hand.”
+	Comentario8: The Eternal Grimoire: “See? It didn't take that much effort on your part either.”
+	Comentario9: The Eternal Grimoire: “The one outside wanted out. I merely opened the page for him.”
+	Comentario10: The Eternal Grimoire: “…I was a little bored, yes? Don't look at me like that.”
 }

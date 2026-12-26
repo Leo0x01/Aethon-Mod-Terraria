@@ -392,12 +392,37 @@ namespace AethonMod.Content.NPCs
 
             // v6.234 — LA SENTENCIA QUE ESPERÓ: el definitivo que no pudo
             // nacer en su umbral (el enfriamiento no se había cumplido) nace
-            // en cuanto se cumple.
-            if (_mDefPendiente > 0 && _mDefUsos < MAXIMO_DE_DEFINITIVOS && EnfriamientoDelDefinitivoCumplido)
+            // en cuanto se cumple. (v6.251 — el TOPE de un uso por pelea
+            // murió con MAXIMO_DE_DEFINITIVOS: la carta manda una ira cada
+            // 60 s en la fase 2 y el cruce del 33 % sigue disparando la suya.)
+            if (_mDefPendiente > 0 && EnfriamientoDelDefinitivoCumplido)
             {
                 IniciarElDefinitivo(presa, _mDefPendiente);
                 PasoDelDefinitivo(presa);
                 return;
+            }
+
+            // v6.251 — LA IRA DE UN SER EXTERIOR, CADA 60 s EN FASE 2 (la
+            // carta: «al llegar a segunda fase Aethon sellado debe lanzar un
+            // ataque de ira de un ser exterior cada 60 segundos, y el primero
+            // lo debe lanzar 5 segundos después de entrar a segunda fase»).
+            // La cadencia corre de ARRANQUE a ARRANQUE: la primera a los 300
+            // ticks de la fase (5 s) y luego una cada 3600 (60 s) — la
+            // cinemática mide 2910 t, así que entre ira e ira la pelea
+            // respira 690 t de coreografía normal. Al cruzar el 33 % (la fase
+            // 3) la cadencia SE APAGA: el cruce dispara su cine de siempre
+            // (el rugido y su sentencia), como siempre lo hizo.
+            if (_mFaseVida == 2 && _mIraFase2Proxima > 0 && EsHost
+                && presa != null && presa.active && !presa.dead)
+            {
+                int desde = (int)NPC.ai[1] - _mIraFase2Arranque;
+                if (desde >= _mIraFase2Proxima)
+                {
+                    _mIraFase2Proxima = desde + IRA_FASE2_CADA;
+                    IniciarElDefinitivo(presa, 2);
+                    PasoDelDefinitivo(presa);
+                    return;
+                }
             }
 
             // (2) EL RUGIDO DEL 33% (la carta: 3 segundos exactos)
@@ -598,9 +623,13 @@ namespace AethonMod.Content.NPCs
                 // definitivo (AethonSelladoDefinitivo.DefConvocarALosRecuerdos;
                 // desde la v6.250 son dos: el de luz y el oscuro).
                 // v6.235 — LA CARTA: «toda la animación y coreografía del
-                // nuevo ataque cinematográfico debe ser con el jefe Aethon
-                // sellado en fase 3». El 66 % ya no sentencia nada: su cine
-                // es solo el de los tentáculos; el definitivo vive en fase 3.
+                // nuevo ataque cinematográfico debe ser con el jefe
+                // sellado en fase 3» MURIÓ con la v6.251: la carta de hoy
+                // manda su ira cada 60 s DURANTE la fase 2 — la primera a
+                // los 5 s de cruzar el 66 % y luego una por minuto. El
+                // reloj arranca AQUÍ, con la fase.
+                _mIraFase2Arranque = (int)NPC.ai[1];
+                _mIraFase2Proxima = IRA_FASE2_PRIMERA;
             }
             else
             {
@@ -636,10 +665,12 @@ namespace AethonMod.Content.NPCs
             {
                 Pantalla.Vineta(0.32f, 2.0f);
             }
-            // «No debe ser lanzado tan seguido»: como máximo UNO por pelea
-            // (v6.241 — el comentario decía «DOS»; MAXIMO_DE_DEFINITIVOS vale 1)
-            // y nunca antes de ENFRIAMIENTO_DEL_DEFINITIVO ticks del anterior
-            if (_mDefUsos < MAXIMO_DE_DEFINITIVOS && EnfriamientoDelDefinitivoCumplido)
+            // «No debe ser lanzado tan seguido»: nunca antes de
+            // ENFRIAMIENTO_DEL_DEFINITIVO ticks del anterior. (v6.251 — el
+            // TOPE de un uso por pelea murió con MAXIMO_DE_DEFINITIVOS: la
+            // carta manda una ira cada 60 s en la fase 2; este es el otro
+            // disparador, el cruce del 33 % de siempre.)
+            if (EnfriamientoDelDefinitivoCumplido)
             {
                 // v6.234 — igual que la sentencia pendiente: la primera fase corre
                 // en este mismo tick (el reloj nace en 0, no en −1)

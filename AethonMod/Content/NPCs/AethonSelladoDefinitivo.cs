@@ -262,10 +262,25 @@ namespace AethonMod.Content.NPCs
         /// siguiente.</summary>
         internal const int ENFRIAMIENTO_DEL_DEFINITIVO = 1500;
 
-        /// <summary>v6.235 — como máximo UNO por pelea: la carta pide que toda
-        /// la animación y coreografía del definitivo sea con el dios en fase 3,
-        /// así que solo sale la del cruce del 33 %.</summary>
-        internal const int MAXIMO_DE_DEFINITIVOS = 1;
+        // (v6.251 — MAXIMO_DE_DEFINITIVOS MURIÓ: la carta de la v6.235 pedía
+        //  «como máximo UNO por pelea» — el definitivo sólo al cruzar el
+        //  33 %. La carta de hoy manda UNA IRA CADA 60 s durante TODA la
+        //  fase 2, y con ella el tope pierde el sentido: el disparador es
+        //  ahora EL RELOJ de la fase, no una cuenta de usos. El cruce del
+        //  33 % sigue lanzando la suya de siempre, por el rugido y su
+        //  sentencia — FirmarLaSentenciaDelUmbral.)
+
+        /// <summary>v6.251 — LA IRA DE LA FASE 2 (la carta: «al llegar a
+        /// segunda fase Aethon sellado debe lanzar un ataque de ira de un
+        /// ser exterior cada 60 segundos, y el primero lo debe lanzar 5
+        /// segundos después de entrar a segunda fase»): los ticks de pelea
+        /// que pasan desde la entrada a la fase 2 hasta la PRIMERA ira.</summary>
+        internal const int IRA_FASE2_PRIMERA = 300;
+
+        /// <summary>v6.251 — …y los que pasan de un arranque de ira al
+        /// siguiente (60 s de ARRANQUE a ARRANQUE: la cinemática mide
+        /// 2910 t y la pelea respira los 690 t que quedan de cada minuto).</summary>
+        internal const int IRA_FASE2_CADA = 3600;
 
         // ── v6.237 · EL ARO Y EL GRITO ────────────────────────────────────
         /// <summary>EL RADIO DEL ARO: 2000 px alrededor del ancla. La pantalla
@@ -391,6 +406,16 @@ namespace AethonMod.Content.NPCs
         private Vector2 _mDefAncla;         // el centro de la coreografía (mundo)
         private int _mDefPendiente;         // el umbral que espera su enfriamiento (0: nadie)
         private bool _mDefVistoEnRed;       // (los clientes) el definitivo ya llegó por la red
+
+        // ── v6.251 · LA IRA CADA 60 s DE LA FASE 2 (la carta) ──
+        /// <summary>El reloj del dios (ai[1]) en el tick en que ENTRÓ en
+        /// fase 2 (−1: todavía no llegó): el punto de partida del reloj
+        /// de la ira.</summary>
+        private int _mIraFase2Arranque = -1;
+        /// <summary>Los ticks de fase 2 en que nace la PRÓXIMA ira (−1: sin
+        /// agendar). Se agenda al entrar en fase 2 y se avanza un paso con
+        /// cada lanzamiento: la cadencia es de ARRANQUE a ARRANQUE.</summary>
+        private int _mIraFase2Proxima = -1;
 
         // ── LAS CONSULTAS (el dibujo, el jugador preso y el arnés) ──
         internal bool DefinitivoActivo => _mAtaque == A_DEFINITIVO;

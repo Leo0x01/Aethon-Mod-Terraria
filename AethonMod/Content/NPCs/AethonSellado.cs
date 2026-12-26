@@ -727,6 +727,15 @@ namespace AethonMod.Content.NPCs
             // ── EL ANILLO VISUAL DE LA CASA (el arranque de la espada) ──
             MoverElAnillo(presa);
 
+            // v6.251 — EL JUEZ DEL EXTERIOR (la carta: la medida de
+            //     seguridad): lo que pelee con el dios SIN ser jugador —otro
+            //     jefe traído por otro mod, cualquier criatura— recibe al
+            //     instante su Ira de un Ser Exterior: el 11 % de su vida por
+            //     tick en daño verdadero, y si no se deja aniquilar, sus
+            //     sombras de la página se la comen (AethonSelladoJuezExterior.cs).
+            //     Jamás interrumpe su propia cinemática del definitivo.
+            if (_mAtaque != A_DEFINITIVO) PasoDelJuezExterior();
+
             // ── EL MOTOR DEL DIVINO (la copia exacta — el resto de la
             //     pelea es SUYA: los 59 estados, las tres fases, el hyper
             //     de la semilla y el drenaje de la desesperación) ──

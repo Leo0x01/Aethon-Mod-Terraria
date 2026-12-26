@@ -46,14 +46,19 @@ namespace AethonMod.Content.Effects
     //    · Sin ningún personaje con el grimorio, el paisaje sale en su mínimo
     //      (una sombra): el menú ya es el cuerpo del dios.
     //
-    //  CÓMO SE PINTA (el camino comprobado en el IL del tModLoader): Main.DoDraw
-    //  abre el lote del menú (Deferred · AlphaBlend · LinearClamp · None ·
-    //  Main.Rasterizer · Main.UIScaleMatrix) y llama a Main.DrawMenu; ahí se
-    //  dibujan el logo, los botones y los textos. Un gancho de PREFIJO sobre
-    //  Main.DrawMenu pinta el telón ANTES de todo eso: cierra el lote de
-    //  vanilla, pinta con sus propios lotes (píxel por píxel: Matrix.Identity,
-    //  de borde a borde) y devuelve el lote ABIERTO con la matriz de vanilla
-    //  — el mismo contrato de lote del cielo del mundo interior.
+//  CÓMO SE PINTA (el camino comprobado en el IL del tModLoader): Main.DoDraw
+//  abre el lote del menú (Deferred · AlphaBlend · LinearClamp · None ·
+//  Main.Rasterizer · Main.UIScaleMatrix) y llama a Main.DrawMenu; ahí se
+//  dibujan el logo, los botones y los textos. Un gancho de PREFIJO sobre
+//  Main.DrawMenu pinta el telón ANTES de todo eso: cierra el lote de
+//  vanilla, pinta con sus propios lotes EN LA MATRIZ DE LA INTERFAZ
+//  (Main.UIScaleMatrix — la misma del lote del menú: la pantalla lógica del
+//  menú es la ventana dividida por UIScale, y esa matriz la vuelve a poner
+//  entera) y devuelve el lote ABIERTO con esa misma matriz — el contrato de
+//  lote del cielo del mundo interior. v6.251: pintar aquí con otra matriz
+//  (la Identity de las primeras versiones) dejaba el telón en un CUADRADO
+//  anclado arriba a la izquierda, con el panorama y el sol y la luna de
+//  Terraria asomando alrededor.
     //
     //  EL TELÓN ES EL MISMO (CieloInteriorEterno.PintarElTelon): ni una línea
     //  de dibujo duplicada — el menú sólo cambia el marco (su cámara lenta,
@@ -458,13 +463,23 @@ namespace AethonMod.Content.Effects
                 {
                     global::AethonMod.Content.Effects.Bruma.EfectoDeBruma.VientoCongelado = VientoDelMenu;
 
-                    // EL MARCO DEL MENÚ: píxel por píxel (Matrix.Identity: el
-                    // telón cubre la ventana de borde a borde) y el lote se
-                    // devuelve a vanilla ABIERTO con SU matriz (la de la
-                    // interfaz), tal y como lo encontró.
+                    // EL MARCO DEL MENÚ: el telón cubre la ventana de borde a
+                    // borde y EN LA ESCALA DEL MENÚ. v6.251 — LA MATRIZ DEL MENÚ
+                    // ES LA DE LA INTERFAZ (la cura del cuadrado corrido): antes
+                    // el telón se pintaba con Matrix.Identity mientras
+                    // Main.screenWidth/Height valían el TAMAÑO LÓGICO del menú —
+                    // PreDrawMenu acaba de dividirlos por UIScale
+                    // (PlayerInput.SetZoom_UI → SetZoom_Scaled(1/UIScale)) y el
+                    // lote del menú dibuja con Main.UIScaleMatrix (una escala
+                    // pura desde arriba-izquierda: CreateScale(UIScale)). El
+                    // telón pintaba sólo el cuadrado lógico (ventana/UIScale) en
+                    // la esquina de arriba a la izquierda — el resto seguía siendo
+                    // el panorama de Terraria, con su sol y su luna. Con la
+                    // matriz de la interfaz el telón ocupa EXACTAMENTE lo que
+                    // ocupan el logo y los botones: la ventana entera, alineada.
                     var marco = new CieloInteriorEterno.MarcoDelTelon(
                         Main.screenWidth, Main.screenHeight, CamaraDe(t), t, t,
-                        LatidoDelMenu(t), _alfa, Matrix.Identity, Main.UIScaleMatrix,
+                        LatidoDelMenu(t), _alfa, Main.UIScaleMatrix, Main.UIScaleMatrix,
                         CieloInteriorEterno.PoblacionDelMenu(stats.Despertar, stats.Jefes),
                         null, stats.Jefes, solDelEclipse: true);
                     CieloInteriorEterno.PintarElTelon(sb, marco);

@@ -4710,6 +4710,7 @@ Projectiles: {
 	BrumaDeLaInvocacionProyectil.DisplayName: Bruma de la Invocación
 	// AgujeroRunicoDelFinalProyectil.DisplayName: Agujero Runico Del Final Proyectil
 	// ParticulaAbsorbidaProyectil.DisplayName: Particula Absorbida Proyectil
+	// DevoracionExteriorProyectil.DisplayName: Devoracion Exterior Proyectil
 }
 
 CuboSolar: {
@@ -4749,4 +4750,18 @@ EncuentroEterno: {
 	Saludo: Dos Eternos se cruzan por primera vez: el de {0} y el de {1} se reconocen.
 	Linea: Eterno de {0}: «Mi portador lleva estas cuentas — jefes en la crónica: {1}; despertar: nivel {2}; recuerdos devorados: {3}.»
 	Curiosidad: Eterno de {0}: «Y por si te interesa, hermano: puertas de caza pagadas: {1}; derribos del dios sellado: {2}; hambre del libro: {3} %.»
+}
+
+TomaDelGrimorio: {
+	Aviso: El grimorio del eterno tiembla en tu mano… algo lo está tomando desde dentro.
+	Comentario1: El Grimorio del Eterno: «¿Eso era todo? Estaba un poco aburrido, la verdad.»
+	Comentario2: El Grimorio del Eterno: «Un jefe menos. Tú golpéale, yo remato: así trabajamos bien.»
+	Comentario3: El Grimorio del Eterno: «No era personal. Bueno… sí, un poco.»
+	Comentario4: El Grimorio del Eterno: «Aethon dice que estaba estirando las páginas. Cosas suyas.»
+	Comentario5: El Grimorio del Eterno: «Limpieza rápida. Me gusta cuando se hace así, sin tanto teatro.»
+	Comentario6: El Grimorio del Eterno: «Avisame antes de la próxima pelea: me estaba aburriendo de verdad.»
+	Comentario7: El Grimorio del Eterno: «Se me escapó la mano… bueno, el haz. Aethon insiste en que fue la mano.»
+	Comentario8: El Grimorio del Eterno: «¿Viste? Tampoco hacía falta tanto esfuerzo de tu parte.»
+	Comentario9: El Grimorio del Eterno: «El de afuera tenía ganas de salir. Yo sólo le abrí la página.»
+	Comentario10: El Grimorio del Eterno: «…Estaba un poco aburrido, ¿sí? No me mires así.»
 }
