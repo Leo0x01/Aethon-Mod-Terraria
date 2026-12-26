@@ -1080,18 +1080,13 @@ namespace AethonModPrueba.Content.Projectiles.Sombras
             //     lineas rojas, quitalas tambien dejando un tentaculo
             //     negro completo»): la Masa en modo liso (sin espinas
             //     de hueso, sin ventosas) — tinta negra que fluye.
-            LibreriaDeSombras.Masa(col, 9f, 13f, 0.95f * disipa, semilla, tiempo,
-                grosorCentro: 44f, lisa: true);
+            LibreriaDeSombras.Masa(col, 7f, 11f, 0.92f * disipa, semilla, tiempo,
+                grosorCentro: 34f, lisa: true);
 
-            // === LA BRUMA NEGRA DEL CUERPO (v6.50.64): el tentáculo
-            // 100% código también EXHALA — puﬀs vivos a lo largo ===
-            // v6.50.69 — MÁS BRUMA (la letra: «la cantidad de bruma en el
-            // tentáculo no es suficiente, necesita más»): DOS CAPAS (16
-            // puffs gruesos + 12 finos desfasados — antes una sola de 10)
-            // y cada puff nace más gordo y crece más (BrumaColumna v2:
-            // ×1.6 de crecimiento, 7 halos de aliento)
-            LibreriaDeSombras.BrumaColumna(col, 46f, 0.62f * disipa, tiempo, semilla, 16);
-            LibreriaDeSombras.BrumaColumna(col, 30f, 0.46f * disipa, tiempo, semilla + 97, 12);
+            // === LA BRUMA NEGRA DEL CUERPO — la misma de la caza del Eterno ===
+            LibreriaDeSombras.BrumaColumna(col, 40f, 0.50f * disipa, tiempo, semilla, 12);
+            LibreriaDeSombras.BrumaColumna(col, 26f, 0.38f * disipa, tiempo, semilla + 97, 8);
+            LibreriaDeSombras.BrumaColumna(col, 32f, 0.52f * disipa, tiempo, semilla + 41, 8);
 
             // === LOS OJOS (más ojos que el arma 1: la página es TODA ojos) ===
             // v6.146 — LA TINTA NO MIRA (la letra: «al arma quitale los
@@ -1104,13 +1099,10 @@ namespace AethonModPrueba.Content.Projectiles.Sombras
                 ? presa.Center
                 : dueño.MountedCenter + Projectile.velocity * 30f;
             float presencia = fase == FASE_EMERGER ? LibreriaDeSombras.DeGolpe(t / 26f) : 1f;
-            // v6.152 — LOS OJOS MURIERON EN LA SOMBRA ORIGINAL (la
-            //     letra: «quita los ojo y colmillos… dejando un
-            //     tentaculo negro completo»): ya NO hay ojos en NINGÚN
-            //     modo — la sombra es TINTA CIEGA de punta a punta.
-            //     En su lugar: la bruma densa que respiraba la tinta
-            //     (ahora es de TODOS los modos — la página exhala).
-            LibreriaDeSombras.BrumaColumna(col, 40f, 0.50f * disipa, tiempo, semilla + 41, 10);
+            // v6.252 — la cuarta BrumaColumna MURIÓ con la unificación de la
+            //     caza (la carta: TODAS las sombras de la página son la misma
+            //     que usa el grimorio del eterno al salir a cazar): la caza
+            //     respira con TRES columnas y nada más.
 
             // === v6.50.68 — LA CABEZA ES BRUMA (la boca procedural RETIRADA
             // por la letra del usuario): TODO lo que era boca ahora vive EN LA
@@ -1183,10 +1175,12 @@ namespace AethonModPrueba.Content.Projectiles.Sombras
             }
         }
 
-        /// <summary>Los puntos con que se viste la tira de página (16 tramos:
-        /// en una caza larga la banda de papel no se estira).</summary>
-        private const int NodosTira = 17;
-        private readonly Vector2[] _tira = new Vector2[NodosTira];
+        // v6.252 — LA TIRA DE PÁGINA MURIÓ (la carta: «las sombras de la
+        //     pagina no deben tener texturas extras, deben ser lisas, por
+        //     algo son las sombras de la pagina»): los NodosTira puntos y el
+        //     búfer _tira que vestían al brazo del despertar con el papel
+        //     rasgado de la v6.192 (TiraPagina.png) ya no existen — la
+        //     sombra del portador es AHORA la masa lisa de la caza.
 
         /// <summary>La edad de dibujo de la sombra del portador, en PASOS de
         /// IA (3 por tick): las fases de la caza ponen ai[2] a cero y no
@@ -1195,14 +1189,12 @@ namespace AethonModPrueba.Content.Projectiles.Sombras
 
         /// <summary>v6.195 (T2) — LA SOMBRA DEL PORTADOR (la letra: salen del
         /// jugador, es algo especial, distinto de las sombras de página del
-        /// grimorio). Se dibuja como lo que ES: el cuerpo de tinta del arma
-        /// (la columna viva que caza desde el cuerpo del portador) vestido
-        /// con LA TIRA DE PÁGINA de la v6.192 — la sombra de página de
-        /// verdad, con su sombra de tinta, su filo violeta que ARDE al
-        /// morder y su garra de tres picos de papel. La disciplina de lotes
-        /// es la de la casa: los cuerpos abren y cierran los suyos, la tira
-        /// termina con RestaurarLoteVanilla y el PreDraw reabrirá el lote
-        /// vanilla.</summary>
+        /// grimorio). v6.252 — LA MISMA QUE LA CAZA (la carta de hoy: «todas
+        /// las sombras de la pagina deben ser la misma que las sombras de la
+        /// pagina que usa el grimorio del eterno al salir a cazar»): la masa
+        /// lisa del arma de la caza con sus tres columnas de bruma, su cabeza
+        /// de bruma y su punta que humea — sin tira de papel, sin garra:
+        /// lisa, como toda sombra de página de verdad.</summary>
         private void DibujarSombraDelPortador(float tiempo, int semilla, Vector2 raiz, NPC presa, byte fase, float t)
         {
             _edadDibujo++;
@@ -1218,15 +1210,20 @@ namespace AethonModPrueba.Content.Projectiles.Sombras
             Vector2[] col = LibreriaDeSombras.ColumnaViva(raiz, Projectile.Center, tiempoPropio, semilla, 20, 0.24f, gancho: 0.5f);
             int ultimo = col.Length - 1;
 
-            // === (1) EL CUERPO DE TINTA — el mismo del arma (la referencia) ===
-            LibreriaDeSombras.Masa(col, 9f, 13f, 0.95f * alfa, semilla, tiempo, grosorCentro: 44f, lisa: true);
-            LibreriaDeSombras.BrumaColumna(col, 46f, 0.62f * alfa, tiempo, semilla, 16);
-            LibreriaDeSombras.BrumaColumna(col, 30f, 0.46f * alfa, tiempo, semilla + 97, 12);
-
-            // === (2) LA PÁGINA QUE LA VISTE — muestreada sobre la columna ===
-            for (int k = 0; k < NodosTira; k++)
-                _tira[k] = col[k * ultimo / (NodosTira - 1)];
-            DibujarTiraDePagina(_tira, alfa, fase == FASE_MORDISCO ? 1f : 0f, _edadDibujo / 3f, tiempo, semilla);
+            // === (1) EL CUERPO — LA MISMA SOMBRA DE LA CAZA DEL ETERNO (la
+            //     carta de la v6.252: «todas las sombras de la pagina deben
+            //     ser la misma que las sombras de la pagina que usa el
+            //     grimorio del eterno al salir a cazar […] no deben tener
+            //     texturas extras, deben ser lisas, por algo son las
+            //     sombras de la pagina»): la masa lisa del arma de la caza
+            //     y SUS tres columnas de bruma — ni papel, ni garras, ni
+            //     tinta distinta: la del despertar ES la de la caza.
+            //     (La TIRA DE PAPEL de la v6.192 y su sombra MURIERON aquí.)
+            LibreriaDeSombras.Masa(col, 7f, 11f, 0.92f * alfa, semilla, tiempo,
+                grosorCentro: 34f, lisa: true);
+            LibreriaDeSombras.BrumaColumna(col, 40f, 0.50f * alfa, tiempo, semilla, 12);
+            LibreriaDeSombras.BrumaColumna(col, 26f, 0.38f * alfa, tiempo, semilla + 97, 8);
+            LibreriaDeSombras.BrumaColumna(col, 32f, 0.52f * alfa, tiempo, semilla + 41, 8);
 
             // === (3) LA PUNTA — la cabeza de bruma (y el devorador en la mordida) ===
             Vector2 punta = col[ultimo];
@@ -1244,153 +1241,13 @@ namespace AethonModPrueba.Content.Projectiles.Sombras
                 new Vector2(MathF.Sin(tiempo * 0.9f) * 10f, -14f));
         }
 
-        /// <summary>v6.192 (T1) — EL BRAZO ES UNA PÁGINA (la letra: «esas
-        /// Sombras 119/120, deben ser sombras de la pagina»). No es tinta
-        /// genérica de cápsulas: es LA TIRA DE PÁGINA arrancada del grimorio
-        /// — papel pergamino con su borde RASGADO (TiraPagina.png: 8 bandas
-        /// con su desgarro propio, la escritura violeta del libro y manchas
-        /// de haber vivido), la SOMBRA de tinta que el papel proyecta (lote
-        /// alfa: el papel y su sombra son EL MISMO brazo — por eso es una
-        /// SOMBRA de página) y la punta rasgada en TRES PICOS de papel (la
-        /// garra es el desgarro, no hueso). La escritura CORRE por la tira.
-        /// v6.195 (T2) — recibe los PUNTOS ya resueltos (la columna de caza
-        /// de la sombra del portador): ya no lee la cadena del
-        /// brazo-octopus.</summary>
-        private void DibujarTiraDePagina(Vector2[] nodo, float alfa, float latigo, float edadTicks, float tiempo, int semilla)
-        {
-            int nodos = nodo.Length;
-            Vector2 punta = nodo[nodos - 1];
-            Vector2 rumbo = (nodo[nodos - 1] - nodo[Math.Max(nodos - 3, 0)]).SafeNormalize(Vector2.UnitX);
-
-            // LA TEXTURA DE LA PÁGINA (cacheada por Efectos.Recursos.Tex)
-            Texture2D papel = Efectos.Recursos.Tex("AethonModPrueba/Content/Effects/Procedural/TiraPagina");
-            // v6.197 — LA SOMBRA DEL DESPERTAR ES NEGRA (la letra: «no
-            // deben ser blancas, deben ser negras iguales al arma sombra
-            // de la pagina»): la TiraPagina es clara (171,164,183 — se lee
-            // BLANCA); cuando la sombra nace del JUGADOR (DeDespertar,
-            // 119/120) el tinte del papel pasa por el NEGRO de tinta de la
-            // casa — la página se vuelve TINTA: la humanidad ya no está.
-            Color tintePagina = DeDespertar
-                ? new Color(16, 10, 22)      // el negro-violeta de la tinta
-                : Color.White;               // el pergamino de siempre
-            if (papel == null)
-            {
-                DibujarBrazoTintaVieja(nodo, alfa, latigo);
-                return;
-            }
-
-            // === (1) LA SOMBRA DE LA PÁGINA — lote ALFA: la tinta que el
-            //     papel PROYECTA, desplazada del cuerpo (una página tiene
-            //     sombra — es lo que la lee como papel y no como tira plana)
-            Color sombraTinta = LibreriaDeSombras.Alfa(LibreriaDeSombras.HumoNegro, 0.62f * alfa);
-            Vector2 despl = new Vector2(5f, 7f);   // la sombra cae abajo-derecha (la luz del mundo interior)
-            VFXCore.Begin();
-            for (int k = 1; k < nodos; k++)
-            {
-                float f = k / (float)(nodos - 1);
-                float grosor = MathHelper.Lerp(15f, 5f, f) + 5f;
-                VFXCore.Line(nodo[k - 1] + despl, nodo[k] + despl, sombraTinta, grosor * 1.5f);
-            }
-            VFXCore.FlushAlpha();
-
-            // === (2) LA TIRA DE PAPEL — lote ALFA con QuadSrc: cada
-            //     segmento muestrea SU banda de TiraPagina (8 bandas: el
-            //     desgarro es DISTINTO en cada tramo). El renglón VIAJA:
-            //     la banda avanza 1/8 cada 40 t (la escritura CORRE por la
-            //     tira, como si la página se leyera sola). ===
-            int correrBanda = (int)(edadTicks / 40f) % 8;
-            VFXCore.Begin();
-            for (int k = 1; k < nodos; k++)
-            {
-                Vector2 a = nodo[k - 1], b = nodo[k];
-                float lenSeg = Vector2.Distance(a, b);
-                float f = k / (float)(nodos - 1);
-                float ancho = MathHelper.Lerp(26f, 13f, f) * (1f + 0.18f * latigo);
-                int banda = ((k + correrBanda) % 8 + 8) % 8;
-                Rectangle src = new Rectangle(banda * 32, 0, 32, 64);
-                Color tintePapel = LibreriaDeSombras.Alfa(tintePagina, alfa);
-                VFXCore.QuadSrc((a + b) * 0.5f, tintePapel, new Vector2(lenSeg, ancho),
-                    (b - a).ToRotation(), papel, src);
-                // LA JUNTA: un parche de la MISMA banda tapa la costura
-                VFXCore.Quad(b, tintePapel, new Vector2(ancho * 0.7f, ancho),
-                    (b - a).ToRotation(), papel);
-            }
-            VFXCore.FlushAlpha();
-
-            // === (3) EL FILO DE TINTA — lote ADITIVO: el borde violeta fino
-            //     del papel que ARDE al morder (la letra del grimorio se
-            //     enciende cuando la sombra muerde) ===
-            float brillo = 1f + 0.8f * latigo;
-            Color halo = LibreriaDeSombras.Alfa(LibreriaDeSombras.Violeta, 0.24f * brillo * alfa);
-            Color viva = LibreriaDeSombras.Alfa(LibreriaDeSombras.Violeta, 0.62f * brillo * alfa);
-            VFXCore.Begin();
-            for (int k = 1; k < nodos; k++)
-            {
-                float f = k / (float)(nodos - 1);
-                VFXCore.Line(nodo[k - 1], nodo[k], halo, MathHelper.Lerp(30f, 14f, f) * (1f + 0.35f * latigo));
-                VFXCore.Line(nodo[k - 1], nodo[k], viva, MathHelper.Lerp(3f, 1.6f, f));
-            }
-            VFXCore.FlushAdditive();
-
-            // === (4) LA GARRA DE PAPEL RASGADO — el desgarro de la punta:
-            //     TRES picos de papel (no hueso) que se abren y cierran
-            //     (la página se rasga al morder) ===
-            float abre = 0.5f + 0.12f * MathF.Sin(tiempo * 3.1f + VFXCore.Hash01(semilla, 1, 9) * 6.28f);
-            float[] largoPua = { 20f, 30f, 20f };
-            VFXCore.Begin();
-            for (int p = 0; p < 3; p++)
-            {
-                Vector2 pua = punta + rumbo.RotatedBy((p - 1) * abre) * largoPua[p];
-                Vector2 mid = (punta + pua) * 0.5f;
-                float len = Vector2.Distance(punta, pua);
-                Rectangle srcP = new Rectangle((((p * 3 + 2) % 8) + 8) % 8 * 32, 0, 32, 64);
-                VFXCore.QuadSrc(mid, LibreriaDeSombras.Alfa(tintePagina, 0.95f * alfa),
-                    new Vector2(len * 1.15f, 7f), (pua - punta).ToRotation(), papel, srcP);
-            }
-            VFXCore.FlushAlpha();
-
-            // === (5) LOS ADITIVOS DE LA PUNTA — lote aditivo directo: el
-            //     filo de las púas y la salpicadura de tinta del desgarro ===
-            VFXCore.AbrirAdditive();
-            for (int p = 0; p < 3; p++)
-            {
-                Vector2 pua = punta + rumbo.RotatedBy((p - 1) * abre) * largoPua[p];
-                VFXCore.Line(punta, pua, halo, 9f);
-                VFXCore.Line(punta, pua, viva, 1.8f);
-            }
-            VFXCore.RestaurarLoteVanilla();   // R49: Cerrar + Reabrir — jamás un End a mano
-        }
-
-        /// <summary>v6.192 (T1) — EL RESPALDO DE TINTA: si la textura de la
-        /// página no cargara (vive en el .tmod: no debería pasar), el brazo
-        /// cae al dibujo de tinta de la v6.191 — el brazo NUNCA desaparece.
-        /// Mismo lote alfa + aditivo, sin textura. v6.195 (T2): dibuja los
-        /// puntos que recibe (la columna de caza).</summary>
-        private void DibujarBrazoTintaVieja(Vector2[] nodo, float alfa, float latigo)
-        {
-            int nodos = nodo.Length;
-            Color tinta = LibreriaDeSombras.Alfa(LibreriaDeSombras.HumoNegro, 0.95f * alfa);
-            VFXCore.Begin();
-            for (int k = 1; k < nodos; k++)
-            {
-                float f = k / (float)(nodos - 1);
-                float grosor = MathHelper.Lerp(15f, 5f, f) + 5f;
-                VFXCore.Line(nodo[k - 1], nodo[k], tinta, grosor);
-                VFXCore.Quad(nodo[k], tinta, grosor);
-            }
-            VFXCore.FlushAlpha();
-            float brillo = 1f + 0.8f * latigo;
-            Color halo = LibreriaDeSombras.Alfa(LibreriaDeSombras.Violeta, 0.24f * brillo * alfa);
-            Color viva = LibreriaDeSombras.Alfa(LibreriaDeSombras.Violeta, 0.62f * brillo * alfa);
-            VFXCore.Begin();
-            for (int k = 1; k < nodos; k++)
-            {
-                float f = k / (float)(nodos - 1);
-                VFXCore.Line(nodo[k - 1], nodo[k], halo, MathHelper.Lerp(28f, 12f, f) * (1f + 0.35f * latigo));
-                VFXCore.Line(nodo[k - 1], nodo[k], viva, MathHelper.Lerp(4f, 2f, f));
-            }
-            VFXCore.FlushAdditive();
-        }
+        // v6.252 — LA TIRA DE PÁGINA Y SU RESPALDO DE TINTA MURIERON (la
+        //     carta: «las sombras de la pagina no deben tener texturas
+        //     extras, deben ser lisas, por algo son las sombras de la
+        //     pagina»): el brazo del despertar ya no viste papel rasgado
+        //     (DibujarTiraDePagina — TiraPagina.png, su sombra, su filo y
+        //     su garra de tres picos) ni lleva el respaldo de tinta vieja
+        //     (DibujarBrazoTintaVieja). Es la masa lisa de la caza, punto.
 
         private static void Sonar(Terraria.Audio.SoundStyle estilo, Vector2 pos)
         {

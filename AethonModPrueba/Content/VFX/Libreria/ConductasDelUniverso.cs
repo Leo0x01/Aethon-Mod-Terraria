@@ -71,12 +71,23 @@ namespace AethonModPrueba.Content.VFX
         private bool _encendida;
         private bool _apagada;
 
+        // v6.252 — LA BRUMA DEL NACIMIENTO (la carta: «al lanzar siempre su
+        // ataque de ira este ataque en su lugar de nacimiento debe tener
+        // bruma»): el sitio exacto donde nació el haz se guarda al nacer y
+        // su nube respira ahí los primeros dos segundos del ataque.
+        private Vector2 _nacioEn;
+        private bool _guardoElNacimiento;
+        internal const float BRUMA_DEL_NACIMIENTO_T = 120f;
+
         public override bool SigueVivo => !_apagada;
 
         public override void AlNacer()
         {
             _rumbo0 = Rumbo;
             _nacio = true;
+            // v6.252 — EL LUGAR DE NACIMIENTO queda marcado con su bruma.
+            _nacioEn = Proyectil.Center;
+            _guardoElNacimiento = true;
         }
 
         public override void CadaTick()
@@ -127,6 +138,28 @@ namespace AethonModPrueba.Content.VFX
         /// fina dorada del faro del Recuerdo, delante del encendido.</summary>
         public override void DibujarExtra(Efectos.Trazo trazo)
         {
+            // v6.252 — LA BRUMA DEL NACIMIENTO (la carta: «al lanzar siempre
+            // su ataque de ira este ataque en su lugar de nacimiento debe
+            // tener bruma»): la nube violeta y negra que nace con el haz,
+            // respira en SU sitio de nacimiento y se deshace en dos segundos
+            // (la marca del lugar de donde salió la ira).
+            if (!Main.dedServ && _guardoElNacimiento && trazo.Tiempo < BRUMA_DEL_NACIMIENTO_T)
+            {
+                float f = 1f - trazo.Tiempo / BRUMA_DEL_NACIMIENTO_T;
+                try
+                {
+                    global::AethonModPrueba.Content.Effects.Bruma.EfectoDeBruma.Bocanilla(_nacioEn,
+                        58f + 40f * (1f - f), new Color(96, 62, 158), 4711,
+                        trazo.Tiempo * 0.020f, alpha: 0.50f * f, quality: 0.6f);
+                    global::AethonModPrueba.Content.Effects.Bruma.EfectoDeBruma.Bocanilla(
+                        _nacioEn + new Vector2(20f, -14f), 40f, new Color(20, 10, 34), 8231,
+                        trazo.Tiempo * 0.017f, alpha: 0.40f * f, quality: 0.5f);
+                }
+                catch (Exception ex)
+                {
+                    global::AethonModPrueba.Content.Systems.RegistroSistema.Fallo("IraDelUniverso.BrumaDelNacimiento", ex);
+                }
+            }
             if (Main.dedServ || Carga <= 0f || trazo.Tiempo >= Carga) return;
             Vector2 punta = trazo.Boca + trazo.Rumbo.ToRotationVector2() * 1500f;
             Vector2[] linea = { trazo.Boca, punta };
@@ -237,6 +270,40 @@ namespace AethonModPrueba.Content.VFX
             SincroniaCada = 2;
         }
 
+        // v6.252 — LA BRUMA DEL NACIMIENTO (la carta: «al lanzar siempre su
+        // ataque de ira este ataque en su lugar de nacimiento debe tener
+        // bruma»): igual que los barridos del definitivo, la ira del juez
+        // deja su nube violeta y negra en el sitio exacto de donde salió.
+        private Vector2 _nacioEn;
+        private bool _guardoElNacimiento;
+
+        public override void AlNacer()
+        {
+            base.AlNacer();
+            _nacioEn = Proyectil.Center;
+            _guardoElNacimiento = true;
+        }
+
+        public override void DibujarExtra(Efectos.Trazo trazo)
+        {
+            if (Main.dedServ || !_guardoElNacimiento
+                || trazo.Tiempo >= ConductaDelUniverso.BRUMA_DEL_NACIMIENTO_T) return;
+            float f = 1f - trazo.Tiempo / ConductaDelUniverso.BRUMA_DEL_NACIMIENTO_T;
+            try
+            {
+                global::AethonModPrueba.Content.Effects.Bruma.EfectoDeBruma.Bocanilla(_nacioEn,
+                    58f + 40f * (1f - f), new Color(96, 62, 158), 4711,
+                    trazo.Tiempo * 0.020f, alpha: 0.50f * f, quality: 0.6f);
+                global::AethonModPrueba.Content.Effects.Bruma.EfectoDeBruma.Bocanilla(
+                    _nacioEn + new Vector2(20f, -14f), 40f, new Color(20, 10, 34), 8231,
+                    trazo.Tiempo * 0.017f, alpha: 0.40f * f, quality: 0.5f);
+            }
+            catch (Exception ex)
+            {
+                global::AethonModPrueba.Content.Systems.RegistroSistema.Fallo("JuicioExterior.BrumaDelNacimiento", ex);
+            }
+        }
+
         private NPC Dios()
         {
             int tipo = ModContent.NPCType<global::AethonModPrueba.Content.NPCs.AethonSellado>();
@@ -285,7 +352,15 @@ namespace AethonModPrueba.Content.VFX
     /// la MISMA Ira de universo del dios, disparada DESDE EL GRIMORIO del
     /// portador — la boca viaja con su libro (o su pecho) y la carga
     /// persigue al JEFE (el ancla, en ai[2], es su whoAmI). Es AMISTOSA:
-    /// el haz es del jugador, y el jefe cae con SU botín.</summary>
+    /// el haz es del jugador, y el jefe cae con SU botín.
+    /// v6.252 — GUARDADA SIN USO (la carta de hoy: «Aethon Sellado
+    /// aparezca enfrente de un jefe y lo elimine con su ataque de ira con
+    /// shader de universo haciendo 11% de daño por cada tick»): quien
+    /// aparece ahora es EL DIOS EN PERSONA (la visita del juez —
+    /// AethonSelladoVisitaDelJuez.cs, con el juez del exterior cobrando el
+    /// 11 % por tick), y este haz del libro ya no nace de ningún camino.
+    /// La clase queda completa y registrada: es la munición lista para
+    /// cualquier futuro que vuelva a querer la ira desde el grimorio.</summary>
     public class ConductaTomaDelGrimorio : ConductaDeHaz
     {
         public ConductaTomaDelGrimorio()

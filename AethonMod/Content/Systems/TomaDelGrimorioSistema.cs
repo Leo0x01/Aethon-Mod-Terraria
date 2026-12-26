@@ -6,9 +6,6 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using AethonMod.Content.Globals;
 using AethonMod.Content.NPCs;
-using AethonMod.Content.Projectiles;
-using AethonMod.Content.Projectiles.Libreria;
-using AethonMod.Content.VFX;
 
 namespace AethonMod.Content.Systems
 {
@@ -18,22 +15,37 @@ namespace AethonMod.Content.Systems
     //  activo pelea cerca de otro jefe, el grimorio se lo toma: lo devora
     //  él, y la muerte es del portador — con botín»).
     //
+    //  v6.252 — LA CARTA DE HOY la convierte en LA VISITA DEL JUEZ:
+    //  «recuerda que existe una probabilidad de 1% de que Aethon Sellado
+    //  aparezca enfrente de un jefe y lo elimine con su ataque de ira con
+    //  shader de universo haciendo 11% de daño por cada tick y luego
+    //  dejar un comentario sobre el tema, estos comentarios deben ir a la
+    //  mente del jugador con la libreria que usa el grimorio del eterno
+    //  para hablar, nada de usar el chat». Quien aparece es EL DIOS EN
+    //  PERSONA (una APARICIÓN: AethonSelladoVisitaDelJuez.cs — nace
+    //  ENFRENTE del jefe, sin cine y sin pelea con el jugador), y su
+    //  JUEZ DEL EXTERIOR hace el trabajo: la ira de universo (con SU
+    //  bruma de nacimiento) y el cobro del 11 % de la vida máxima por
+    //  tick (y si el impío no cae, sus sombras se lo comen). El haz de la
+    //  v6.251 (ConductaTomaDelGrimorio: nacía del libro del portador)
+    //  queda GUARDADO SIN USO.
+    //
     //  LAS REGLAS DE LA TOMA:
     //   · LA OPORTUNIDAD (Probabilidad 0.01): una tirada por encuentro
     //     (jugador × jefe): un 1 % de las veces que un portador con el
     //     grimorio ACTIVO está a menos de Alcance (4000 px) de un jefe que
-    //     no sea de la familia de Aethon.
-    //   · EL HAZ (ConductaTomaDelGrimorio): nace del libro del portador
-    //     (o de su espalda si el libro no está desplegado) y lo apunta.
-    //   · EL COBRO: a partir de T_ENCIENDE (72 t) el haz quema al jefe
-    //     marcándolo como del portador (playerInteraction: el botín es
-    //     SUYO); a T_OMEGA (240 t) el remate lo mata de un golpe.
-    //   · EL COMENTARIO: cuando el jefe cae, el libro suelta uno de sus
-    //     DIEZ comentarios al portador (Comentario1..10 del hjson).
+    //     no sea de la familia de Aethon (y sin que ya viva un dios: la
+    //     aparición jamás convive con el jefe del pilar).
+    //   · EL BOTÍN ES DEL PORTADOR: mientras la visita vive, el jefe
+    //     queda marcado como suyo (playerInteraction).
+    //   · EL COMENTARIO: cuando el jefe cae, el dios suelta uno de sus
+    //     DIEZ comentarios A LA MENTE del portador (la voz del grimorio —
+    //     EcoRed.HablarAlPortador; NADA de chat).
     //   · LA RENUNCIA (T_RENUNCIA 600 t): si el jefe no cae en diez
-    //     segundos, la toma se rinde y se olvida.
+    //     segundos, la visita se disuelve en bruma y se olvida.
     //  Todo corre en la AUTORIDAD (PostUpdateWorld del servidor); la red
-    //  ve los golpes por StrikeNPC y el aviso por EcoRed.
+    //  ve los golpes por StrikeNPC, al dios por sus netUpdate y el aviso
+    //  por EcoRed.
     // ======================================================================
     public class TomaDelGrimorioSistema : ModSystem
     {
@@ -41,9 +53,7 @@ namespace AethonMod.Content.Systems
         public const float Alcance = 4000f;       // la mirada del libro
         public const int Comentarios = 10;        // los diez comentarios del hjson
 
-        internal const int T_OMEGA = 240;         // el remate (el trago final)
-        internal const int T_ENCIENDE = 72;       // el haz empieza a cobrar
-        internal const int T_RENUNCIA = 600;      // la toma se rinde
+        internal const int T_RENUNCIA = 600;      // la visita se disuelve
 
         // los encuentros ya tirados (jugador << 16 | jefe): una tirada por pareja
         private static readonly HashSet<long> _tirados = new HashSet<long>();
@@ -124,28 +134,36 @@ namespace AethonMod.Content.Systems
             return false;
         }
 
-        /// <summary>LA TOMA ARRANCA: el aviso al portador y el haz que nace del libro.</summary>
+        /// <summary>LA VISITA ARRANCA: el aviso A LA MENTE del portador y
+        /// la aparición del dios, ENFRENTE del jefe (v6.252: ya no es un haz
+        /// del libro — el dios viene en persona y su juez hace el trabajo).</summary>
         private static void IniciarLaToma(Player p, NPC jefe)
         {
+            // LA APARICIÓN JAMÁS CONVIVE CON EL DIOS DEL PILAR: si ya hay un
+            // Aethon Sellado vivo (la pelea de verdad, o una visita que no
+            // acabó de irse), la oportunidad se pierde sin gastar el aviso.
+            if (NPC.AnyNPCs(ModContent.NPCType<AethonSellado>()))
+            {
+                _tirados.RemoveWhere(EstaMuertoElJefe);   // el dado se volverá a tirar con el próximo
+                return;
+            }
             _tomaJugador = p.whoAmI;
             _tomaJefe = jefe.whoAmI;
             _tomaReloj = 0;
             _tomaComentario = false;
-            EcoRed.AnunciarAlPortador(p, "Mods.AethonMod.TomaDelGrimorio.Aviso", new Color(170, 110, 235));
-            try
-            {
-                Vector2 boca = SirvienteDeOjoEterno.PosicionDelLibro(p)
-                    ?? (p.MountedCenter + new Vector2(0f, -100f));
-                float rumbo = boca.AngleTo(jefe.Center);
-                int daño = (int)Math.Min(500000000L, (long)jefe.lifeMax * 2L + 1000);
-                HazDeLaLibreria.Nacer<HazDeEfectosProyectil>(
-                    p.GetSource_FromThis(), boca, rumbo, daño, 0f, p.whoAmI,
-                    new ConductaTomaDelGrimorio(), jefe.whoAmI);
-            }
-            catch (Exception exRegistro) { RegistroSistema.Fallo("TomaDelGrimorio.Haz", exRegistro); }
+            // v6.252 — A LA MENTE, NADA DE CHAT (la carta): el aviso de la
+            // visita es la voz del grimorio en la cabeza del portador.
+            EcoRed.HablarAlPortador(p, "Mods.AethonMod.TomaDelGrimorio.Aviso",
+                new Color(170, 110, 235), escala: 0.66f, prioridad: true);
+            try { AethonSellado.AparecerAnteElJefe(p, jefe); }
+            catch (Exception exRegistro) { RegistroSistema.Fallo("TomaDelGrimorio.Visita", exRegistro); }
         }
 
-        /// <summary>EL PASO DE LA TOMA: el haz cobra, remata y comenta.</summary>
+        /// <summary>EL PASO DE LA VISITA: mientras el dios juzga (su juez
+        /// cobra el 11 % por tick y devora al que no caiga), el jefe queda
+        /// marcado como DEL PORTADOR (el botín es suyo — la carta de la
+        /// v6.251); cuando cae, el comentario A LA MENTE; si pasa el tiempo
+        /// o el portador se va, la aparición se disuelve.</summary>
         private static void PasoDeLaToma()
         {
             if (_tomaJugador < 0 || _tomaJefe < 0) return;
@@ -155,46 +173,18 @@ namespace AethonMod.Content.Systems
             _tomaReloj++;
             bool cayo = jefe == null || !jefe.active || jefe.life <= 0;
 
-            // EL COBRO: el jefe es del portador (playerInteraction) y el haz lo quema
-            if (!cayo && jefe != null && _tomaReloj >= T_ENCIENDE && _tomaReloj < T_OMEGA
-                && portador != null && portador.active)
-            {
-                try
-                {
-                    jefe.playerInteraction[portador.whoAmI] = true;
-                    int quemadura = (int)Math.Min(500000000L, (long)jefe.lifeMax * 2L + 1000);
-                    NPC.HitInfo golpe = new NPC.HitInfo
-                    {
-                        SourceDamage = quemadura,
-                        Damage = quemadura,
-                        HitDirection = 0,
-                        Knockback = 0f
-                    };
-                    jefe.StrikeNPC(golpe, false, false);
-                    jefe.netUpdate = true;
-                    cayo = jefe.life <= 0 || !jefe.active;
-                }
-                catch (Exception exRegistro) { RegistroSistema.Fallo("TomaDelGrimorio.HazQuemando", exRegistro); }
-            }
+            // EL BOTÍN ES DEL PORTADOR (la carta: «la muerte es del
+            // portador — con botín»): la visita dura poco, pero mientras
+            // viva el jefe lleva su marca.
+            if (!cayo && portador != null && portador.active)
+                jefe.playerInteraction[portador.whoAmI] = true;
 
-            // EL REMATE (T_OMEGA): de un golpe, lo que quede de vida
-            if (!cayo && _tomaReloj == T_OMEGA)
+            // LA APARICIÓN SE FUE SIN AVISO (un camino raro la disolvió):
+            // la toma termina sin comentario.
+            if (!NPC.AnyNPCs(ModContent.NPCType<AethonSellado>()))
             {
-                try
-                {
-                    NPC.HitInfo remate = new NPC.HitInfo
-                    {
-                        SourceDamage = Math.Max(1, jefe.life),
-                        Damage = Math.Max(1, jefe.life),
-                        InstantKill = true,
-                        HitDirection = 0,
-                        Knockback = 0f
-                    };
-                    jefe.StrikeNPC(remate, false, false);
-                    jefe.netUpdate = true;
-                }
-                catch (Exception exRegistro) { RegistroSistema.Fallo("TomaDelGrimorio.Remate", exRegistro); }
-                cayo = jefe.life <= 0 || !jefe.active;
+                _tomaJugador = -1; _tomaJefe = -1; _tomaReloj = 0;
+                return;
             }
 
             if (cayo)
@@ -202,14 +192,21 @@ namespace AethonMod.Content.Systems
                 if (!_tomaComentario && portador != null && portador.active)
                 {
                     _tomaComentario = true;
-                    EcoRed.AnunciarAlPortador(portador,
+                    // v6.252 — A LA MENTE, NADA DE CHAT (la carta: «estos
+                    // comentarios deben ir a la mente del jugador con la
+                    // libreria que usa el grimorio del eterno para hablar»).
+                    EcoRed.HablarAlPortador(portador,
                         "Mods.AethonMod.TomaDelGrimorio.Comentario" + Main.rand.Next(1, Comentarios + 1),
-                        new Color(196, 150, 255));
+                        new Color(196, 150, 255), escala: 0.66f, prioridad: true);
                 }
+                try { AethonSellado.DesvanecerLaVisita(); }
+                catch (Exception exRegistro) { RegistroSistema.Fallo("TomaDelGrimorio.Despedida", exRegistro); }
                 _tomaJugador = -1; _tomaJefe = -1; _tomaReloj = 0;
             }
             else if (_tomaReloj >= T_RENUNCIA || portador == null || !portador.active || portador.dead)
             {
+                try { AethonSellado.DesvanecerLaVisita(); }
+                catch (Exception exRegistro) { RegistroSistema.Fallo("TomaDelGrimorio.Renuncia", exRegistro); }
                 _tomaJugador = -1; _tomaJefe = -1; _tomaReloj = 0;
             }
         }

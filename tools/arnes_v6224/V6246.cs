@@ -123,27 +123,40 @@ namespace AethonArnes
             return antes + Math.Max(0, reloj);
         }
         /// <summary>El puesto de un recuerdo, contado a mano con las constantes
-        /// públicas del mod: el de luz DEAMBULA por el aro (v6.251 — un
-        /// Lissajous lento alrededor del ancla, con la semilla del dios); el
-        /// oscuro, dando vueltas alrededor del ancla.</summary>
+        /// públicas del mod. v6.252 — LOS DOS CAZAN (la carta: «ambos Aethon
+        /// recuerdo luz y oscuridad deben [deambular y perseguir al jugador]
+        /// a partir de ahora»): el deambular rodea a LA PRESA (el de luz,
+        /// ancho y vivo; el oscuro, más ceñido y perezoso), sin salirse del
+        /// aro de la pelea. (La órbita del oscuro alrededor del dios murió con
+        /// esta carta.)</summary>
         private static Vector2 Puesto246(Player presa, Vector2 ancla, int escena, int version)
         {
-            if (version == 0)
-            {
-                // v6.251 — EL DEAMBULAR (la carta: «debe deambular dentro de
-                // los límites del círculo con shader»): la misma cuenta del
-                // mod, con sus constantes públicas y el radio del aro (que es
-                // interno: se lee por reflexión al arrancar el banco).
-                float paso = escena * global::AethonMod.Content.NPCs.RecuerdoDelDios.PasoDelDeambular + _v246Dios * 0.017f;
-                float radio = _v246RadioDelAro - global::AethonMod.Content.NPCs.RecuerdoDelDios.MargenDelDeambular;
-                return ancla + new Vector2(
-                    MathF.Sin(paso * 0.83f) * radio * global::AethonMod.Content.NPCs.RecuerdoDelDios.AnchoDelDeambular,
-                    MathF.Sin(paso * 1.31f + 1.7f) * radio * global::AethonMod.Content.NPCs.RecuerdoDelDios.AltoDelDeambular);
-            }
-            float angulo = escena * global::AethonMod.Content.NPCs.RecuerdoDelDios.GiroDelOrbitante;
-            return ancla + new Vector2(MathF.Cos(angulo) * global::AethonMod.Content.NPCs.RecuerdoDelDios.RadioDelOrbitaX,
-                MathF.Sin(angulo) * global::AethonMod.Content.NPCs.RecuerdoDelDios.RadioDelOrbitaY);
+            // v6.252 — LOS DOS CAZAN (la carta: «ambos Aethon recuerdo luz y
+            // oscuridad deben [deambular y perseguir al jugador] a partir de
+            // ahora»): el deambular rodea a LA PRESA (el de luz, ancho y
+            // vivo; el oscuro, más ceñido y perezoso), sin salirse del aro.
+            var recuerdo246 = typeof(global::AethonMod.Content.NPCs.RecuerdoDelDios);
+            bool oscuro = version == 1;
+            float paso = escena * (oscuro ? Recuerdo246F(recuerdo246, "PasoDelDeambularOscuro") : Recuerdo246F(recuerdo246, "PasoDelDeambular"))
+                + _v246Dios * 0.017f + (oscuro ? 2.6f : 0f);
+            float radio = oscuro ? Recuerdo246F(recuerdo246, "RadioDelRodeoOscuro") : Recuerdo246F(recuerdo246, "RadioDelRodeoLuz");
+            float ancho = oscuro ? Recuerdo246F(recuerdo246, "AnchoDelDeambularOscuro") : Recuerdo246F(recuerdo246, "AnchoDelDeambular");
+            float alto = oscuro ? Recuerdo246F(recuerdo246, "AltoDelDeambularOscuro") : Recuerdo246F(recuerdo246, "AltoDelDeambular");
+            Vector2 puesto = (presa != null && presa.active ? presa.Center : ancla) + new Vector2(
+                MathF.Sin(paso * 0.83f) * radio * ancho,
+                MathF.Sin(paso * 1.31f + 1.7f) * radio * alto);
+            float limite = _v246RadioDelAro - Recuerdo246F(recuerdo246, "MargenDelDeambular");
+            Vector2 desde = puesto - ancla;
+            float lejos = desde.Length();
+            if (lejos > limite && lejos > 1f) puesto = ancla + desde * (limite / lejos);
+            return puesto;
         }
+
+        /// <summary>Una constante float pública del recuerdo (las de la
+        /// carta de la v6.252, leídas por reflexión para no copiar números).</summary>
+        private static float Recuerdo246F(Type tipo, string nombre)
+            => (float)(tipo.GetField(nombre, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                ?.GetValue(null) ?? 0f);
         /// <summary>Lo nacido que está un recuerdo (0 → 1 durante sus primeros 40 ticks de la escena).</summary>
         private static float Nacio246(int escena)
             => MathHelper.Clamp((escena + 1f) / global::AethonMod.Content.NPCs.RecuerdoDelDios.NaceEn, 0f, 1f);
@@ -426,45 +439,24 @@ namespace AethonArnes
                     else if (Vencio246(240)) Fallar246("al 60 % el dios entra en la fase 2", Estado246(dios));
                     break;
                 }
-                case 6:   // v6.251 — LA FASE 2 YA TIENE SU IRA CADA 60 s: EL CINE NACE, TRAE RECUERDOS Y SE LOS LLEVA
+                case 6:   // v6.252 — LA FASE 2 YA NO TRAE CINE: LA ÚNICA IRA VIVE EN LA FASE 3
                 {
-                    bool cineDeGeometrias = Entero246(dios.ModNPC, "_mAtaque") == A246_DEFINITIVO;
-                    int vivos = Vivos246(_v246Recuerdo);
-                    if (cineDeGeometrias)
+                    // (la carta de hoy: «hace la cinematica de ataque 2 veces,
+                    // esta solo la debe hacer una vez y 10 segundos despues de
+                    // llegar a la fase 3» — la cadencia de 60 s de la v6.251
+                    // MURIÓ con esta carta. El cine de los recuerdos y su
+                    // entrada los mide la etapa 8, ya con la única ira.)
+                    if (Entero246(dios.ModNPC, "_mAtaque") == A246_DEFINITIVO)
                     {
-                        if (!_v246VioPrimeraIra)
-                        {
-                            _v246VioPrimeraIra = true;
-                            C246("la fase 2 trae su ira a los 5 s (el cine de las geometrías de la v6.251)", true,
-                                "t+" + T246() + " · " + Cine246Texto(dios));
-                        }
-                        if (vivos > 0) _v246VioRecuerdoEnCine = true;
-                        if (vivos == 2) _v246VioLosDosEnCine = true;
-                    }
-                    int ataque = Entero246(dios.ModNPC, "_mAtaque");
-                    if (ataque != _v246AtaqueAnterior)
-                    {
-                        if (_v246AtaqueAnterior >= 0) _v246AtaquesVistos++;
-                        _v246AtaqueAnterior = ataque;
-                    }
-                    if (!_v246VioPrimeraIra)
-                    {
-                        // 900 t de margen: la primera ira nace a los 300 t de la fase,
-                        // pero el cine de tentáculos del cruce puede retrasar el arranque
-                        if (Vencio246(900)) Fallar246("la fase 2 trae su ira a los 5 s (el cine de las geometrías de la v6.251)", Estado246(dios));
+                        Fallar246("la fase 2 ya no trae su cinematográfica de ataque (la única ira llega 10 s después de la fase 3)", Estado246(dios));
                         break;
                     }
-                    if (cineDeGeometrias) break;   // se espera a que el cine entero acabe
-                    C246("con la ira de la fase 2 nacen los dos recuerdos DENTRO del cine (la carta de la v6.251)",
-                        _v246VioLosDosEnCine, "recuerdos vistos en el cine " + _v246VioRecuerdoEnCine
-                        + " · los dos a la vez " + _v246VioLosDosEnCine);
-                    C246("al acabar el cine de la ira los recuerdos se van con la entrada al grimorio (fuera quedan cero)",
-                        vivos == 0, "recuerdos vivos " + vivos + " · " + Estado246(dios));
-                    C246("tras el cine de la ira la pelea sigue (el dios cambia de ataque)", _v246AtaquesVistos >= 1,
-                        "cambios de ataque " + _v246AtaquesVistos + " · " + Estado246(dios));
-                    // la vida baja con el cine ya acabado: el cruce del 30 % no puede caer en medio de uno
+                    if (!Vencio246(900)) break;   // la fase 2 respira: quince segundos de coreografía normal
+                    C246("la fase 2 ya no trae la cinematográfica de ataque: quince segundos de coreografía normal y NINGUNA (la carta de la v6.252)",
+                        true, "t+" + T246() + " · " + Estado246(dios));
+                    // la vida baja con la fase respirada: el cruce del 30 % no puede caer en medio de un cine
                     dios.life = (int)(dios.lifeMax * 0.30f);
-                    _v246VioRecuerdo = false;   // la cuenta de la fase 3 empieza limpia (su sentencia traerá a los suyos)
+                    _v246VioRecuerdo = false;   // la cuenta de la fase 3 empieza limpia (la única ira traerá a los suyos)
                     Etapa246(7);
                     break;
                 }
@@ -562,12 +554,14 @@ namespace AethonArnes
                             "pegado a la presa (menos de " + global::AethonMod.Content.NPCs.RecuerdoDelDios.Rodeo
                             + " px) en " + (pegado * 100f).ToString("F1") + " % de " + _v246TicksAsentado
                             + " ticks · distancia media " + media.ToString("F0") + " px");
-                        C246("el recuerdo oscuro rodea al dios (una vuelta cada 300 t, entre 270 y 350 px del ancla)",
-                            _v246GiroDelOscuro >= MathHelper.TwoPi * 5f && _v246MinAlAnclaOscuro >= 270f - 50f && _v246MaxAlAnclaOscuro <= 350f + 50f
-                            && _v246MaxAlPuestoOscuro <= 90f,
-                            "vueltas " + (_v246GiroDelOscuro / MathHelper.TwoPi).ToString("F2") + " · a " + _v246MinAlAnclaOscuro.ToString("F0")
-                            + "–" + _v246MaxAlAnclaOscuro.ToString("F0") + " px del ancla · lo más lejos de su puesto "
-                            + _v246MaxAlPuestoOscuro.ToString("F0") + " px");
+                        C246("v6.252 — el recuerdo oscuro TAMBIÉN CAZA (la carta: «ambos Aethon recuerdo luz y oscuridad deben [deambular y perseguir al jugador] a partir de ahora»): sigue su puesto ceñido alrededor de la presa, sin salirse del aro",
+                            _v246MaxAlPuestoOscuro <= 90f
+                            && _v246MaxAlAnclaOscuro <= _v246RadioDelAro
+                                - global::AethonMod.Content.NPCs.RecuerdoDelDios.MargenDelDeambular,
+                            "lo más lejos de su puesto " + _v246MaxAlPuestoOscuro.ToString("F0")
+                            + " px · a " + _v246MinAlAnclaOscuro.ToString("F0")
+                            + "–" + _v246MaxAlAnclaOscuro.ToString("F0") + " px del ancla de un aro de "
+                            + ((int)_v246RadioDelAro) + " · (la órbita alrededor del dios murió con la carta)");
                         C246("los recuerdos son de hierro y no muerden mientras nacen, y ya pueden ser heridos y muerden en su puesto",
                             _v246HierroAlNacer && !_v246MuerdeAlNacer && !_v246HierroEnPuesto && !_v246SinDienteEnPuesto,
                             "de hierro al nacer " + _v246HierroAlNacer + " · mordió al nacer " + _v246MuerdeAlNacer

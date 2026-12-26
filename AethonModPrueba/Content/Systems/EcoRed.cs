@@ -75,6 +75,11 @@ namespace AethonModPrueba.Content.Systems
     {
         // === LOS TIPOS DE MENSAJE (continúan la serie de SistemaDeSincronizacionDeFragmentos) ===
         public const byte MsgVoz = 3;      // la voz del libro → SU portador
+        // v6.252 — LA VOZ CON TEXTO YA RESUELTO → SU portador: para las
+        // líneas que llevan ARGUMENTOS (como el aviso de la llamada del
+        // sello, que nombra al jugador que abrió el libro): no hay clave
+        // que resolver en el cliente, el texto viaja cerrado.
+        public const byte MsgVozTexto = 28;
         public const byte MsgHambre = 4;   // el estado del hambre → SU portador
         public const byte MsgLatidoXp = 5; // el pulso de la barra dorada → SU portador
         // v6.50 — LOS LIBROS CAMINAN (la deuda nº1 de la auditoría MP):
@@ -213,6 +218,54 @@ namespace AethonModPrueba.Content.Systems
                     default: // SP: el portador ES el jugador local
                         if (portador.whoAmI == Main.myPlayer)
                             LibreriaDeEcos.Hablar(Language.GetTextValue(clave), tinte, rugido, escala, prioridad);
+                        return;
+                }
+            }
+            catch (System.Exception exRegistro) { global::AethonModPrueba.Content.Systems.RegistroSistema.Fallo("EcoRed", exRegistro); }
+        }
+
+        /// <summary>
+        /// v6.252 — LA VOZ CON TEXTO CERRADO (la carta: «todos los mensajes
+        /// que dice el grimorio sellado deben mostrarse con los mensajes
+        /// que usa a la mente del jugador, nada de usar el chat»). Igual que
+        /// <see cref="HablarAlPortador"/> pero con el texto YA RESUELTO —
+        /// para las líneas con argumentos (p. ej. el aviso de la llamada del
+        /// sello, que nombra a quien abrió el libro). En SP habla directo;
+        /// en MP el servidor empaqueta el TEXTO (no la clave) y sólo el
+        /// cliente del portador lo encola en su LibreriaDeEcos.
+        /// </summary>
+        public static void HablarTextoAlPortador(Player portador, string texto, Color tinte,
+            bool rugido = true, float escala = 0.62f, bool prioridad = false)
+        {
+            try
+            {
+                if (portador == null || !portador.active || string.IsNullOrEmpty(texto))
+                    return;
+
+                switch (Main.netMode)
+                {
+                    case NetmodeID.MultiplayerClient:
+                        if (portador.whoAmI == Main.myPlayer)
+                            LibreriaDeEcos.Hablar(texto, tinte, rugido, escala, prioridad);
+                        return;
+
+                    case NetmodeID.Server:
+                        EnviarPaquete(portador, p =>
+                        {
+                            p.Write(MsgVozTexto);
+                            p.Write((byte)portador.whoAmI);
+                            p.Write(texto);
+                            p.Write(tinte.R);
+                            p.Write(tinte.G);
+                            p.Write(tinte.B);
+                            p.Write(escala);
+                            p.Write((byte)((prioridad ? 1 : 0) | (rugido ? 2 : 0)));
+                        });
+                        return;
+
+                    default: // SP: el portador ES el jugador local
+                        if (portador.whoAmI == Main.myPlayer)
+                            LibreriaDeEcos.Hablar(texto, tinte, rugido, escala, prioridad);
                         return;
                 }
             }
@@ -850,6 +903,18 @@ namespace AethonModPrueba.Content.Systems
                         float escala = reader.ReadSingle();
                         byte flags = reader.ReadByte();
                         LibreriaDeEcos.Hablar(Language.GetTextValue(clave),
+                            new Color(r, g, b), (flags & 2) != 0,
+                            escala, (flags & 1) != 0);
+                        break;
+                    }
+
+                    case MsgVozTexto:   // v6.252 — la voz con el texto ya resuelto (líneas con argumentos)
+                    {
+                        string texto = reader.ReadString();
+                        byte r = reader.ReadByte(), g = reader.ReadByte(), b = reader.ReadByte();
+                        float escala = reader.ReadSingle();
+                        byte flags = reader.ReadByte();
+                        LibreriaDeEcos.Hablar(texto,
                             new Color(r, g, b), (flags & 2) != 0,
                             escala, (flags & 1) != 0);
                         break;

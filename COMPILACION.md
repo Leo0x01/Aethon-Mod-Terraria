@@ -98,8 +98,8 @@ sus archivos propios.
 
 | Carpeta | Qué es | Nombre interno | Versión | Nombre en el juego |
 |---|---|---|---|---|
-| `AethonMod/` | **La versión real**: la que se desarrolla y se publica como release | `AethonMod` | `6.251` | Aethon, el Grimorio Eterno |
-| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.253` | Aethon, el Grimorio Eterno — Prueba |
+| `AethonMod/` | **La versión real**: la que se desarrolla y se publica como release | `AethonMod` | `6.252` | Aethon, el Grimorio Eterno |
+| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.254` | Aethon, el Grimorio Eterno — Prueba |
 
 Las reglas de las dos carpetas:
 

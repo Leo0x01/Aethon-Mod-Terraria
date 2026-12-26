@@ -887,6 +887,15 @@ namespace AethonMod.Content.Effects
             // (y solo para este paisaje: al salir se devuelve el del mundo).
             float? vientoDeAntes = EfectoDeBruma.VientoCongelado;
 
+            // v6.252 — EL MARCO DICE QUIÉN MANDA: el MENÚ (SolDelEclipse,
+            // su única marca desde siempre) tiene SU propio cielo ahora —
+            // el ciclo día/noche de Terraria con sus dos astros en la
+            // PRIMERA capa, luego las sombras, el paisaje de superficie y
+            // la bruma con el filtro. El mundo interior conserva su
+            // composición de siempre (la carne del dios, el eclipse en el
+            // cenit y sus brumas entre capas).
+            bool esMenu = marco.SolDelEclipse;
+
             // === 0. CERRAR el lote del fondo de vanilla (llega ABIERTO) ===
             VFXCore.CerrarLoteSiAbierto();
             try
@@ -894,55 +903,57 @@ namespace AethonMod.Content.Effects
                 EfectoDeBruma.VientoCongelado = CieloInteriorEterno.BrumaCongelada
                     ? CieloInteriorEterno.VientoDeLaBruma : vientoDeAntes;
                 // ============================================================
-                //  v6.121 — (0) LA PÁGINA DEL CUERPO: LA BASE QUE LLENA LA
-                //      PANTALLA ENTERA (la letra: «el fondo es una pantalla
-                //      negra… debería ser un fondo lejano lleno de
-                //      tentáculos»). Antes el cuerpo vivía SOLO en la banda
-                //      de montañas y el resto era el cielo de vanilla, NEGRO
-                //      bajo el eclipse — el interior parecía una pantalla
-                //      negra CORTADA. Ahora la CARNE DEL VACÍO (el gradiente
-                //      profundo de la paleta de la casa) cubre TODA la
-                //      pantalla DE BORDE A BORDE con un sobregiro de 120 px
-                //      por lado que mata el corte en el borde aunque la
-                //      matriz desplace unos píxeles — y encima nace el
-                //      cuerpo entero de tentáculos.
+                //  (0) EL FONDO MÁS PROFUNDO. v6.252 — DOS CIELOS (la carta
+                //      de hoy): el MENÚ es ahora EL CIELO DE TERRARIA con
+                //      sus dos astros cumpliendo el ciclo día/noche — la
+                //      primera capa del fondo — (antes era la carne del
+                //      vacío y, encima, el disco del eclipse y la luna
+                //      FIJOS a la vez: la carta los mandó a su arco). El
+                //      mundo interior sigue siendo LA CARNE DEL DIOS.
                 // ============================================================
                 sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
                     SamplerState.LinearClamp, DepthStencilState.None,
                     Main.Rasterizer, null, m);
                 try
                 {
-                    // v6.251 — LA CARNE ES OPACA Y CONTINUA (la carta: «hay
-                    // como líneas horizontales, es como si estuviera creado en
-                    // tiras y esas tiras estén mal puestas»). Antes eran DIEZ
-                    // franjas PLANAS — el salto de color entre una y la
-                    // siguiente se leía como líneas horizontales — y además
-                    // medio transparentes (un alfa de 0,88…0,98), con lo que
-                    // el panorama de Terraria asomaba por debajo: en el menú
-                    // se leía el fondo del juego CON su sol y su luna. Ahora
-                    // el degradado nace en franjas FINAS (una cada ~6 px: el
-                    // escalón entre dos vecinas ya no lo ve ningún ojo) y la
-                    // página es OPACA — sólo el fundido de nacimiento (alfa)
-                    // la vuelve transparente. El latido del corazón respira en
-                    // el COLOR (la carne brilla), no en la opacidad.
-                    int franjas = Math.Max(40, (int)(h / 6f));
-                    float y0 = -120f, y1 = h + 120f;
-                    float brillo = 0.88f + 0.10f * latido;
-                    for (int f = 0; f < franjas; f++)
+                    if (esMenu)
                     {
-                        float uMedio = (f + 0.5f) / franjas;
-                        // la carne del vacío: 34,20,58 arriba → 12,6,22 abajo
-                        Color carne = Color.Lerp(new Color(34, 20, 58), new Color(12, 6, 22), 0.5f + 0.5f * uMedio);
-                        Color franja = new Color(
-                            (byte)(carne.R * brillo * a),
-                            (byte)(carne.G * brillo * a),
-                            (byte)(carne.B * brillo * a),
-                            (byte)(255f * a));
-                        float ya = y0 + (y1 - y0) * f / franjas;
-                        float yb = y0 + (y1 - y0) * (f + 1) / franjas + 1f;
-                        sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value,
-                            new Rectangle(-120, (int)ya, (int)w + 240, (int)(yb - ya) + 2),
-                            franja);
+                        PintarElCieloDelMenu(sb, w, h, t, a);
+                    }
+                    else
+                    {
+                        // v6.251 — LA CARNE ES OPACA Y CONTINUA (la carta: «hay
+                        // como líneas horizontales, es como si estuviera creado en
+                        // tiras y esas tiras estén mal puestas»). Antes eran DIEZ
+                        // franjas PLANAS — el salto de color entre una y la
+                        // siguiente se leía como líneas horizontales — y además
+                        // medio transparentes (un alfa de 0,88…0,98), con lo que
+                        // el panorama de Terraria asomaba por debajo: en el menú
+                        // se leía el fondo del juego CON su sol y su luna. Ahora
+                        // el degradado nace en franjas FINAS (una cada ~6 px: el
+                        // escalón entre dos vecinas ya no lo ve ningún ojo) y la
+                        // página es OPACA — sólo el fundido de nacimiento (alfa)
+                        // la vuelve transparente. El latido del corazón respira en
+                        // el COLOR (la carne brilla), no en la opacidad.
+                        int franjas = Math.Max(40, (int)(h / 6f));
+                        float y0 = -120f, y1 = h + 120f;
+                        float brillo = 0.88f + 0.10f * latido;
+                        for (int f = 0; f < franjas; f++)
+                        {
+                            float uMedio = (f + 0.5f) / franjas;
+                            // la carne del vacío: 34,20,58 arriba → 12,6,22 abajo
+                            Color carne = Color.Lerp(new Color(34, 20, 58), new Color(12, 6, 22), 0.5f + 0.5f * uMedio);
+                            Color franja = new Color(
+                                (byte)(carne.R * brillo * a),
+                                (byte)(carne.G * brillo * a),
+                                (byte)(carne.B * brillo * a),
+                                (byte)(255f * a));
+                            float ya = y0 + (y1 - y0) * f / franjas;
+                            float yb = y0 + (y1 - y0) * (f + 1) / franjas + 1f;
+                            sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value,
+                                new Rectangle(-120, (int)ya, (int)w + 240, (int)(yb - ya) + 2),
+                                franja);
+                        }
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
@@ -1056,43 +1067,37 @@ namespace AethonMod.Content.Effects
                 //      receta textual de la librería: capas 0/1/2 con
                 //      vientos distintos = PROFUNDIDAD) — entre lo lejano y
                 //      lo medio, la niebla del cuerpo del dios.
-                //
-                //      v6.122 — LA CURA DEL FONDO NEGRO: el contrato de
-                //      EfectoDeBruma es «dibuja en el lote ABIERTO del llamador»
-                //      y estas brumas corrían con el lote CERRADO (entre
-                //      el finally de la capa lejana y el Begin de la capa
-                //      media) → la primera QuadFrame lanzaba «Draw was
-                //      called, but Begin has not yet been called» (el
-                //      crash silencioso del client.log al ENTRAR al
-                //      interior), el catch de Draw apagaba el cielo para
-                //      siempre (_activo = false) y el mundo interior
-                //      quedaba NEGRO de por vida. SU PROPIO LOTE con la
-                //      matriz del paisaje — la lección v6.119 de Efectos.Rayos:
-                //      el que dibuja, abre su lote.
+                //      v6.252 — EL MENÚ LAS PIDE AL FINAL (la carta: «luego
+                //      … toda la bruma del mundo interior así como el
+                //      filtro de color», DESPUÉS del paisaje de superficie):
+                //      aquí sólo el mundo interior.
                 // ============================================================
-                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
-                    SamplerState.LinearClamp, DepthStencilState.None,
-                    Main.Rasterizer, null, m);
-                try
+                if (!esMenu)
                 {
-                    Texture2D postal = marco.Postal;
-                    if (postal != null)
+                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                        SamplerState.LinearClamp, DepthStencilState.None,
+                        Main.Rasterizer, null, m);
+                    try
                     {
-                        // v6.238 — LA POSTAL DE LAS BANDAS: la bruma quieta ya
-                        // está dibujada; se pega en el sitio exacto de la
-                        // pantalla (una sola copia por fotograma).
-                        VFXCore.CerrarLoteSiAbierto();
-                        sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
-                            SamplerState.LinearClamp, DepthStencilState.None,
-                            RasterizerState.CullNone, null, Matrix.Identity);
-                        sb.Draw(postal, new Rectangle(0, 0, (int)w, (int)h), Color.White);
+                        Texture2D postal = marco.Postal;
+                        if (postal != null)
+                        {
+                            // v6.238 — LA POSTAL DE LAS BANDAS: la bruma quieta ya
+                            // está dibujada; se pega en el sitio exacto de la
+                            // pantalla (una sola copia por fotograma).
+                            VFXCore.CerrarLoteSiAbierto();
+                            sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                                SamplerState.LinearClamp, DepthStencilState.None,
+                                RasterizerState.CullNone, null, Matrix.Identity);
+                            sb.Draw(postal, new Rectangle(0, 0, (int)w, (int)h), Color.White);
+                        }
+                        else
+                        {
+                            PintarLasBandas(w, h, a);
+                        }
                     }
-                    else
-                    {
-                        PintarLasBandas(w, h, a);
-                    }
+                    finally { VFXCore.CerrarLoteSiAbierto(); }
                 }
-                finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
                 //  (3) LA CAPA MEDIA — los brazos de tinta de la página
@@ -1144,6 +1149,25 @@ namespace AethonMod.Content.Effects
                 finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
+                //  (3b) v6.252 — EL PAISAJE DE SUPERFICIE (sólo el menú — la
+                //      carta: «en la siguiente capa de fondo debe estar un
+                //      paisaje aleatorio de terraria de la superficie»):
+                //      las tres capas lejanas de UN set de vanilla al azar,
+                //      ancladas al suelo, con su paralaje suave y su luz
+                //      siguiendo el ciclo — DESPUÉS de las sombras de página
+                //      y ANTES de la bruma del interior.
+                // ============================================================
+                if (esMenu)
+                {
+                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                        SamplerState.LinearClamp, DepthStencilState.None,
+                        Main.Rasterizer, null, m);
+                    try { PintarElPaisajeDelMenu(sb, w, h, camX, t, a); }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno.Paisaje", exRegistro); }
+                    finally { VFXCore.CerrarLoteSiAbierto(); }
+                }
+
+                // ============================================================
                 //  (4) EL SOL DEL ECLIPSE «EN CAPAS»: el disco negro de
                 //      vanilla (Sun3 prestado, clavado en el cenit) BRILLA
                 //      entre las capas — aquí su ARO DE BRUMA (el abrazo);
@@ -1151,76 +1175,41 @@ namespace AethonMod.Content.Effects
                 //      v6.122 — SU PROPIO LOTE (mismo contrato de EfectoDeBruma:
                 //      el catch local tragaba el disparo del lote cerrado,
                 //      pero el halo JAMÁS se dibujaba — ni crash ni sol).
+                //      v6.252 — SÓLO EL MUNDO INTERIOR: el menú ya tiene SU
+                //      cielo con el sol y la luna cumpliendo el ciclo (la
+                //      carta: «ellos deben cumplir con el ciclo dia y noche
+                //      normal de terraria») — el disco fijo del eclipse y la
+                //      luna clavada MURIERON para el menú (viven en el
+                //      interior, donde el sol prestado de vanilla sigue en
+                //      el cenit).
                 // ============================================================
-                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
-                    SamplerState.LinearClamp, DepthStencilState.None,
-                    Main.Rasterizer, null, m);
-                try
+                if (!esMenu)
                 {
-                    Vector2 sol = new Vector2(w * 0.5f, h * 0.16f);  // el cenit (time 27000)
-                    // v6.250 — EL DISCO DEL ECLIPSE (solo el menú lo pide):
-                    // en el mundo interior el disco negro es el sol de
-                    // vanilla (Sun3, el préstamo) clavado en el cenit; en el
-                    // menú no hay un sol del interior y el telón lo pone en
-                    // el mismo sitio y al mismo tamaño — el tamaño EXACTO de
-                    // vanilla en el cenit (el decompile de DrawSunAndMoon:
-                    // (1,2 − 0,4·parábola) × ForcedMinimumZoom × 1,1, con la
-                    // parábola en cero), con sus dos pasadas (resplandor y
-                    // núcleo) y el tinte morado de las oleadas.
-                    if (marco.SolDelEclipse)
+                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                        SamplerState.LinearClamp, DepthStencilState.None,
+                        Main.Rasterizer, null, m);
+                    try
                     {
-                        Texture2D disco = Terraria.GameContent.TextureAssets.Sun3.Value;
-                        float escalaDelDisco = 1.2f * Main.ForcedMinimumZoom * 1.1f;
-                        Color tinte = global::AethonMod.Content.Systems.AmbienteOleadaSistema.TinteSolEclipse;
-                        Color resplandor = new Color(255, tinte.G, tinte.B, 255) * a;
-                        Color nucleo = new Color(tinte.R, tinte.G, tinte.B, tinte.B) * a;
-                        sb.Draw(disco, sol, null, resplandor, 0f, disco.Size() * 0.5f, escalaDelDisco, SpriteEffects.None, 0f);
-                        sb.Draw(disco, sol, null, nucleo, 0f, disco.Size() * 0.5f, escalaDelDisco, SpriteEffects.None, 0f);
-
-                        // v6.251 — NUESTRA LUNA (la carta: «debes desactivar el
-                        // sol y la luna y en su lugar debes colocar nuestro sol y
-                        // nuestra luna»). Con la matriz del menú y la carne
-                        // OPACA, el sol y la luna de Terraria ya no se ven; los
-                        // sustituye el cielo del cuerpo del dios con SUS dos
-                        // astros: el disco negro del eclipse (arriba) y la luna
-                        // del eterno — el disco prestado de vanilla (Moon[0], la
-                        // fase llena) teñido con la paleta fría del interior y
-                        // abrazado por su bruma. En el menú no hay noche ni
-                        // fase: la luna vive SIEMPRE entera, fija en su sitio
-                        // con un vaivén apenas perceptible.
-                        Texture2D lunaTex = Terraria.GameContent.TextureAssets.Moon[0].Value;
-                        int lado = lunaTex.Width;
-                        var faseLlena = new Rectangle(0, 0, lado, lado);
-                        Vector2 luna = new Vector2(w * 0.78f, h * 0.24f)
-                            + new Vector2(0f, MathF.Sin(t * 0.05f) * 7f);
-                        float escalaLuna = 0.85f * Main.ForcedMinimumZoom * 1.1f;
-                        Color cuerpo = new Color(196, 178, 235);
-                        Color velo = new Color(126, 96, 186);
-                        sb.Draw(lunaTex, luna, faseLlena, cuerpo * (0.88f * a), 0f,
-                            new Vector2(lado * 0.5f, lado * 0.5f), escalaLuna, SpriteEffects.None, 0f);
-                        sb.Draw(lunaTex, luna, faseLlena, velo * (0.30f * a), 0f,
-                            new Vector2(lado * 0.5f, lado * 0.5f), escalaLuna * 1.22f, SpriteEffects.None, 0f);
-                        EfectoDeBruma.Bocanilla(luna, 78f, new Color(84, 58, 132), 8411, tb,
-                            alpha: 0.24f * a, quality: 0.45f);
+                        Vector2 sol = new Vector2(w * 0.5f, h * 0.16f);  // el cenit (time 27000)
+                        float radio = 92f;
+                        EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, tb,
+                            alpha: 0.34f * a, quality: 0.7f);
+                        EfectoDeBruma.Bocanilla(sol + new Vector2(radio * 0.32f, -radio * 0.2f),
+                            radio * 0.8f, new Color(20, 10, 34), 8231, tb + 37f,
+                            alpha: 0.30f * a, quality: 0.6f);
+                        for (int i = 0; i < 5; i++)
+                        {
+                            float ang = tb * 0.09f + i * MathHelper.TwoPi / 5f;
+                            float r = radio * (1.12f + 0.30f * MathF.Sin(tb * 0.4f + i * 2.1f));
+                            Vector2 pos = sol + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.75f) * r;
+                            EfectoDeBruma.Bocanilla(pos, radio * 0.55f, (i & 1) == 0
+                                ? new Color(96, 62, 158) : new Color(20, 10, 34),
+                                9100 + i * 13, tb + i * 2.3f, alpha: 0.24f * a, quality: 0.5f);
+                        }
                     }
-                    float radio = 92f;
-                    EfectoDeBruma.Bocanilla(sol, radio * 1.05f, new Color(96, 62, 158), 4711, tb,
-                        alpha: 0.34f * a, quality: 0.7f);
-                    EfectoDeBruma.Bocanilla(sol + new Vector2(radio * 0.32f, -radio * 0.2f),
-                        radio * 0.8f, new Color(20, 10, 34), 8231, tb + 37f,
-                        alpha: 0.30f * a, quality: 0.6f);
-                    for (int i = 0; i < 5; i++)
-                    {
-                        float ang = tb * 0.09f + i * MathHelper.TwoPi / 5f;
-                        float r = radio * (1.12f + 0.30f * MathF.Sin(tb * 0.4f + i * 2.1f));
-                        Vector2 pos = sol + new Vector2(MathF.Cos(ang), MathF.Sin(ang) * 0.75f) * r;
-                        EfectoDeBruma.Bocanilla(pos, radio * 0.55f, (i & 1) == 0
-                            ? new Color(96, 62, 158) : new Color(20, 10, 34),
-                            9100 + i * 13, tb + i * 2.3f, alpha: 0.24f * a, quality: 0.5f);
-                    }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
+                    finally { VFXCore.CerrarLoteSiAbierto(); }
                 }
-                catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno", exRegistro); }
-                finally { VFXCore.CerrarLoteSiAbierto(); }
 
                 // ============================================================
                 //  (5) LA CAPA CERCANA — los TITANES verlet de tinta
@@ -1308,6 +1297,32 @@ namespace AethonMod.Content.Effects
                     }
                 }
                 finally { VFXCore.CerrarLoteSiAbierto(); }
+
+                // ============================================================
+                //  (7) v6.252 — EL CIERRE DEL MENÚ (la carta: «…y luego toda
+                //      la bruma del mundo interior así como el filtro de
+                //      color»): DESPUÉS del paisaje y de las sombras, las
+                //      TRES BANDAS de bruma del interior (las de siempre,
+                //      en vivo — el menú no hornea postales) y encima el
+                //      VELO DE COLOR de la casa (el mismo violeta del
+                //      interior, tenue: el paisaje de Terraria visto desde
+                //      dentro del dios).
+                // ============================================================
+                if (esMenu)
+                {
+                    sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+                        SamplerState.LinearClamp, DepthStencilState.None,
+                        Main.Rasterizer, null, m);
+                    try
+                    {
+                        PintarLasBandas(w, h, a);
+                        sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value,
+                            new Rectangle(-120, -120, (int)w + 240, (int)h + 240),
+                            new Color(92, 38, 120) * (0.16f * a));
+                    }
+                    catch (System.Exception exRegistro) { global::AethonMod.Content.Systems.RegistroSistema.Fallo("CieloInteriorEterno.FiltroDelMenu", exRegistro); }
+                    finally { VFXCore.CerrarLoteSiAbierto(); }
+                }
             }
             finally
             {
@@ -1355,16 +1370,58 @@ namespace AethonMod.Content.Effects
             float tb = RelojDeLaBruma;
             int n = espina.Length;
 
+            // v6.252 — EL CUERPO ES EL DE AETHON SELLADO, PALABRA POR
+            // PALABRA (la carta: «todas las sombras de la pagina deben ser
+            // la misma que las sombras de la pagina que usa el grimorio del
+            // eterno al salir a cazar […] creo que lo mejor es que todas
+            // tengan la misma textura que usa Aethon Sellado»): la misma
+            // MASA LISA del arma y de la caza (LibreriaDeSombras.Masa con
+            // lisa: true) traída al cielo en COORDENADAS DE PANTALLA (la
+            // lección v6.149: Masa dibuja por VFXCore con la matriz del
+            // juego, y el cielo vive en la pantalla). LA COPIA A MANO DE
+            // LA v6.251 TENÍA LA TEXTURA TRASPUESTA (la carta: «su textura
+            // esta al revez, o sea esta vertical cuando la textura debe
+            // ser horizontal»): rotaba cada tramo +90° y estiraba el eje
+            // LARGO de la textura A LO ANCHO del cuerpo. La cinta del
+            // modelo (VFXCore.Ribbon) mapea el ANCHO de la textura A LO
+            // LARGO del cuerpo — las vetas FLUYEN raíz→punta — y además
+            // trae las TRES PASADAS de la masa que la copia ni tenía: la
+            // CARNE, el VELO ×1,7 y el BORDE DE ENERGÍA que viaja.
+            float[] anchos = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float f = i / (float)(n - 1);
+                // EL PERFIL: fusiforme (panza) o muscular (bulbo + S-taper)
+                float g = grosorCentroAlt > 0f
+                    ? MathHelper.Lerp(MathHelper.Lerp(grosorRaiz, grosorPunta, f),
+                        grosorCentroAlt, MathF.Sin(MathF.PI * f))
+                    : MathHelper.Lerp(grosorRaiz, grosorPunta, f * f * (3f - 2f * f));
+                // la respiración a lo largo (la ondulación de energía viva)
+                g *= 0.9f + 0.1f * MathF.Sin(tb * 6.2f + f * 7f + flujo * 0.7f);
+                anchos[i] = g;
+            }
+
             // (1) LA MASA LISA — la carne del arma con SU tinte blanco × alfa
             //     (la textura trae el negro de vacío y las vetas carmesí)
-            TiraDeCarne(sb, espina, grosorRaiz, grosorPunta, new Color(255, 255, 255) * alfa,
-                flujo, grosorCentroAlt, carne);
+            CintaDePagina(sb, espina, anchos, new Color(255, 255, 255) * alfa, flujo, carne, 0f, 0f);
             // (2) EL VELO — la misma cinta ×1,7 de ancho, tinta negra tenue
             //     (el borde que respira: el halo de la página del arma)
-            TiraDeCarne(sb, espina, grosorRaiz * 1.7f, grosorPunta * 1.7f,
-                new Color(0, 0, 0) * (0.35f * alfa), flujo,
-                grosorCentroAlt > 0f ? grosorCentroAlt * 1.7f : -1f, carne);
-            // (3) LA BRUMA DE LA COLUMNA — dos bocanillas a lo largo del hilo
+            CintaDePagina(sb, espina, anchos, new Color(0, 0, 0) * (0.35f * alfa), flujo, carne, 0f, 0.35f);
+            // (3) EL BORDE DE ENERGÍA — violeta en la raíz → ROJO en la
+            //     punta + el PULSO que VIAJA (la pasada del modelo; su lote
+            //     aditivo vive aquí en el lote del cielo, con SU tinte)
+            Color[] bordes = new Color[n];
+            for (int i = 0; i < n; i++)
+            {
+                float f = i / (float)(n - 1);
+                Color c = Color.Lerp(LibreriaDeSombras.Violeta, LibreriaDeSombras.Rojo, MathF.Pow(f, 1.3f));
+                float pulso = 0.55f + 0.45f * MathF.Sin(tb * 4.2f - f * 9f + flujo * 0.9f);
+                bordes[i] = new Color(c.R, c.G, c.B)
+                    * ((0.10f + 0.16f * f) * alfa * pulso);
+            }
+            CintaDePagina(sb, espina, anchos, bordes, flujo, carne, 0.40f, 0f);
+
+            // (4) LA BRUMA DE LA COLUMNA — dos bocanillas a lo largo del hilo
             //     (la BrumaColumna del arma, al alcance del cielo)
             for (int m = 1; m <= 2; m++)
             {
@@ -1374,7 +1431,7 @@ namespace AethonMod.Content.Effects
                     9300 + m * 17, tb + m * 2.3f,
                     alpha: 0.30f * alfa, quality: 0.35f);
             }
-            // (4) LA CABEZA DE BRUMA — el racimo de la punta (la
+            // (5) LA CABEZA DE BRUMA — el racimo de la punta (la
             //     CabezaDeBruma del arma: el humo que reemplaza la boca)
             Vector2 punta = espina[n - 1];
             Vector2 rumbo = (espina[n - 1] - espina[Math.Max(n - 4, 0)]).SafeNormalize(-Vector2.UnitY);
@@ -1397,81 +1454,95 @@ namespace AethonMod.Content.Effects
         }
 
         // ==================================================================
-        //  LA CINTA DE CARNE — el trazo de siempre (segmentos rotados
-        //  solapados muestreando BANDAS de la textura — la tinta FLUYE:
-        //  la textura es periódica y las bandas avanzan con el flujo — con
-        //  perfil fusiforme: raíz → vientre → cabeza), vestido con la
-        //  textura que le pasen (la CARNE del arma en el telón de la v6.251;
-        //  antes era la piel del Eterno y se llamaba DibujarTira).
+        //  v6.252 — LA CINTA DEL MODELO EN LA PANTALLA: el Ribbon de
+        //  VFXCore (el que viste a Aethon Sellado y a la caza del Eterno)
+        //  dibujado DIRECTO en el lote del cielo — quads TANGENTES que se
+        //  solapan en las juntas, cada uno muestreando su BANDA de la
+        //  textura con el eje ANCHO de la textura A LO LARGO del cuerpo
+        //  (así fluyen las vetas raíz→punta: HORIZONTAL) y el flujo
+        //  AVANZANDO con <paramref name="flujo"/>. El perfil de anchos lo
+        //  trae ya calculado el llamador (la misma cuenta de la Masa).
+        //  <paramref name="edgeInset"/> encoge la cinta (el borde fino);
+        //  <paramref name="edgeOutset"/> la ensancha (el velo que respira).
         // ==================================================================
-        private static void TiraDeCarne(SpriteBatch sb, Vector2[] espina, float grosorRaiz,
-            float grosorPunta, Color tinte, float flujo, float grosorCentroAlt,
-            Texture2D piel)
+        private static void CintaDePagina(SpriteBatch sb, Vector2[] espina, float[] anchos, Color tinte,
+            float flujo, Texture2D piel, float edgeInset, float edgeOutset)
         {
-            // v6.149 — LA CURA DEL CIELO MUERTO (la letra: «creo que el
-            // problema con el mundo interior es que los tentaculos de
-            // sombra de tinta al fondo no se muestran»): la v6.145 vistió
-            // la tira con LibreriaDeSombras.Masa, que dibuja por los lotes de
-            // VFXCore en COORDENADAS DE MUNDO con la matriz del juego —
-            // el cielo vive en COORDENADAS DE PANTALLA con la matriz del
-            // paisaje: los tentáculos nacían fuera de pantalla
-            // (INVISIBLES) y cada Masa CERRABA el lote del cielo → el
-            // polvo estelar lanzaba «Draw was called, but Begin has not
-            // yet been called» CADA FRAME → el catch apagaba el cielo a
-            // los 60 fallos → el interior quedaba NEGRO. LA CURA: el
-            // contrato ORIGINAL de la v6.123 — la cinta se dibuja DIRECTO
-            // con el sb del cielo (EN PANTALLA, en el lote del llamador:
-            // NI UN Begin NI UN End aquí dentro).
-            if (espina == null || espina.Length < 3 || tinte.A == 0 || piel == null || piel.IsDisposed) return;
+            if (espina == null || espina.Length < 2 || tinte.A == 0 || piel == null || piel.IsDisposed) return;
             int n = espina.Length;
-            for (int i = 0; i < n - 1; i++)
+            int bandas = Math.Min(piel.Height, 64);
+            for (int i = 1; i < n; i++)
             {
-                float u = i / (float)(n - 1);
-                float u1 = (i + 1) / (float)(n - 1);
-                Vector2 a = espina[i];
-                Vector2 b = espina[i + 1];
-                Vector2 mid = (a + b) * 0.5f;
-                float len = Vector2.Distance(a, b) + 2.5f;      // el solape mata las juntas
-                if (len < 2f) continue;
-                float rot = (b - a).ToRotation() + MathHelper.PiOver2;
-
-                // EL PERFIL FUSIFORME (fina → gorda → fina, como Masa)
-                float wU = PerfilFusiforme(u);
-                float wU1 = PerfilFusiforme(u1);
-                float grosor = MathHelper.Lerp(grosorRaiz, grosorPunta, wU);
-                float grosor1 = MathHelper.Lerp(grosorRaiz, grosorPunta, wU1);
-                if (grosorCentroAlt > 0f)
-                {
-                    // el grosor del CENTRO declarado aparte (el vientre del titán)
-                    grosor = MathHelper.Lerp(grosor, grosorCentroAlt, PerfilFusiforme(u) * 0.6f);
-                    grosor1 = MathHelper.Lerp(grosor1, grosorCentroAlt, PerfilFusiforme(u1) * 0.6f);
-                }
-
-                // LAS BANDAS (la carne fluye raíz→cabeza): el muestreo se
-                // hace al tamaño REAL de la textura viva (sin hardcode del
-                // formato): si la carne cambia de tamaño, sigue viva.
-                float v0 = Frac01(u * 2.6f + flujo);
-                float v1 = Frac01(u1 * 2.6f + flujo);
-                if (v1 <= v0) v1 = v0 + 0.02f;                  // nunca hacia atrás
-                int texW = piel.Width, texH = piel.Height;
-                int y0 = (int)(v0 * (texH - 2));
-                int alto = Math.Max(2, (int)((v1 - v0) * (texH - 2)));
-                if (y0 + alto > texH) { y0 = texH - alto; }
-                var src = new Rectangle(0, y0, texW, alto);
-
-                sb.Draw(piel, mid, src, tinte, rot,
-                    new Vector2(texW * 0.5f, alto * 0.5f),
-                    new Vector2(grosor / texW, len / alto),
+                Vector2 a = espina[i - 1], b = espina[i];
+                Vector2 delta = b - a;
+                float len = delta.Length();
+                if (len < 0.1f) continue;
+                float wIzq = i - 1 < anchos.Length ? anchos[i - 1] : anchos[anchos.Length - 1];
+                float wDer = i < anchos.Length ? anchos[i] : anchos[anchos.Length - 1];
+                float w = (wIzq + wDer) * 0.5f * (1f + edgeOutset * 2f) * (1f - edgeInset * 2f);
+                if (w < 1.5f) continue;
+                // LA EXTENSIÓN: medio ancho por extremo — las curvas quedan tapadas
+                float ext = MathHelper.Clamp(w * 0.55f, 5f, 30f);
+                Vector2 tang = delta * (1f / len);
+                Vector2 centro = (a + b) * 0.5f;
+                // LA BANDA: el flujo AVANZA raíz→punta (Frac01 de u + flujo)
+                float v01 = Frac01((i - 1) / (float)(n - 1) + flujo);
+                if (v01 > 0.98f) v01 = 0.98f;
+                int y0 = (int)(v01 * (piel.Height - bandas));
+                var src = new Rectangle(0, y0, piel.Width, bandas);
+                sb.Draw(piel, centro, src, tinte, tang.ToRotation(),
+                    new Vector2(piel.Width * 0.5f, bandas * 0.5f),
+                    new Vector2((len + ext * 2f) / piel.Width, w / bandas),
                     SpriteEffects.None, 0f);
             }
         }
 
-        /// <summary>El perfil fusiforme suave (0 en los extremos, 1 al centro).</summary>
-        private static float PerfilFusiforme(float u)
+        /// <summary>La cinta de BORDE: igual que la de arriba pero con el
+        /// tinte de CADA punto (el borde de energía que se aviva hacia la
+        /// punta) — la copia de RibbonTinted del modelo.</summary>
+        private static void CintaDePagina(SpriteBatch sb, Vector2[] espina, float[] anchos, Color[] tintes,
+            float flujo, Texture2D piel, float edgeInset, float edgeOutset)
         {
-            float f = MathF.Sin(u * MathHelper.Pi);
-            return f * f * (0.55f + 0.45f * f);
+            if (espina == null || espina.Length < 2 || tintes == null || piel == null || piel.IsDisposed) return;
+            int n = espina.Length;
+            int bandas = Math.Min(piel.Height, 64);
+            for (int i = 1; i < n; i++)
+            {
+                Vector2 a = espina[i - 1], b = espina[i];
+                Vector2 delta = b - a;
+                float len = delta.Length();
+                if (len < 0.1f) continue;
+                Color tinte = tintes[Math.Min(i, tintes.Length - 1)];
+                if (tinte.A == 0) continue;
+                float wIzq = i - 1 < anchos.Length ? anchos[i - 1] : anchos[anchos.Length - 1];
+                float wDer = i < anchos.Length ? anchos[i] : anchos[anchos.Length - 1];
+                float w = (wIzq + wDer) * 0.5f * (1f + edgeOutset * 2f) * (1f - edgeInset * 2f);
+                if (w < 1.5f) continue;
+                float ext = MathHelper.Clamp(w * 0.55f, 5f, 30f);
+                Vector2 tang = delta * (1f / len);
+                Vector2 centro = (a + b) * 0.5f;
+                float v01 = Frac01((i - 1) / (float)(n - 1) + flujo);
+                if (v01 > 0.98f) v01 = 0.98f;
+                int y0 = (int)(v01 * (piel.Height - bandas));
+                var src = new Rectangle(0, y0, piel.Width, bandas);
+                sb.Draw(piel, centro, src, tinte, tang.ToRotation(),
+                    new Vector2(piel.Width * 0.5f, bandas * 0.5f),
+                    new Vector2((len + ext * 2f) / piel.Width, w / bandas),
+                    SpriteEffects.None, 0f);
+            }
         }
+
+        // ==================================================================
+        // v6.252 — LA CINTA DE CARNE DE LA v6.251 MURIÓ (la carta: «su
+        //     textura esta al revez, o sea esta vertical cuando la textura
+        //     debe ser horizontal»): sus tramos rotados +90° estiraban el
+        //     eje LARGO de la textura A LO ANCHO del cuerpo (la textura
+        //     quedaba TRASPUESTA) y no traían ni el velo ni el borde de la
+        //     masa del modelo. La viste ahora CintaDePagina (la copia fiel
+        //     del Ribbon de VFXCore, con las vetas fluyendo A LO LARGO del
+        //     cuerpo, raíz→punta) y su PerfilFusiforme murió con ella (el
+        //     perfil de anchos lo calcula DibujarSombraDeLaPagina con la
+        //     MISMA cuenta de LibreriaDeSombras.Masa).
 
         private static float Frac01(float x)
         {
@@ -1481,6 +1552,217 @@ namespace AethonMod.Content.Effects
 
         // v6.236 — EL MÓDULO DEL LOOP (v6.120) MURIÓ con los periodos: el
         // telón ya no repite su población a lo ancho del cielo.
+
+        // ==================================================================
+        //  v6.252 — EL CIELO DEL MENÚ (la carta: «en el menu tanto la luna
+        //  como el sol estan fijos en el cielo al mismo tiempo, eso esta
+        //  mal, ellos deben cumplir con el ciclo dia y noche normal de
+        //  terraria, ademas estan mal colocados, en la primera capa del
+        //  fondo deben estar el sol y la luna haciendo su respectivo ciclo
+        //  dia y noche»). El menú no tiene mundo: su reloj nace del TIEMPO
+        //  REAL al compás del ciclo de Terraria (15 min de día y 9 de
+        //  noche — 24 minutos por vuelta entera) y sus DOS astros recorren
+        //  el arco de vanilla: el SOL de día (nace a la izquierda, muere a
+        //  la derecha, cenit al mediodía) y la LUNA de noche — NUNCA los
+        //  dos a la vez. Las cuentas son puras y las mide el arnés.
+        // ==================================================================
+        internal const float DIA_DEL_MENU = 54000f;       // el día de Terraria (ticks)
+        internal const float NOCHE_DEL_MENU = 32400f;     // la noche de Terraria
+        internal const float CICLO_DEL_MENU = DIA_DEL_MENU + NOCHE_DEL_MENU;  // 86400 t
+        internal const float SEGUNDOS_DEL_CICLO_DEL_MENU = 1440f;  // el ciclo, en segundos (24 min)
+
+        /// <summary>EL RELOJ DEL CICLO del menú (ticks de Terraria,
+        /// 0..86400) para un tiempo real dado: 0..54000 es el día y
+        /// 54000..86400 la noche, como en el juego.</summary>
+        internal static float RelojDelCicloDelMenu(float segundos)
+            => Frac01(segundos / SEGUNDOS_DEL_CICLO_DEL_MENU) * CICLO_DEL_MENU;
+
+        /// <summary>¿Es DE DÍA en el reloj del menú? (el día de Terraria va
+        /// del amanecer al atardecer: 0..54000; la noche, 54000..86400).</summary>
+        internal static bool EsDeDiaEnElMenu(float reloj) => reloj < DIA_DEL_MENU;
+
+        /// <summary>LA PARÁBOLA DEL ARCO de un astro (0 en el cenit, 1 al
+        /// nacer y al morir): el mismo mapeo del decompile de
+        /// DrawSunAndMoon.</summary>
+        internal static float ParabolaDelMenu(float u)
+        {
+            float p = MathHelper.Clamp(u, 0f, 1f) * 2f - 1f;
+            return p * p;
+        }
+
+        /// <summary>EL RECORRIDO HORIZONTAL de un astro (0..1 de su mitad
+        /// del ciclo → píxeles de pantalla): nace FUERA por la izquierda y
+        /// muere FUERA por la derecha, como vanilla (num3 del decompile).</summary>
+        private static float XDelAstroDelMenu(float u, float ancho, float margen)
+            => -margen + MathHelper.Clamp(u, 0f, 1f) * (ancho + margen * 2f);
+
+        /// <summary>EL ALTO del arco: alto en el cenit, pegado al horizonte
+        /// al nacer y al morir (num4 del decompile: bgTopY + parábola).</summary>
+        private static float YDelAstroDelMenu(float parabola, float alto)
+            => alto * (0.16f + 0.38f * parabola);
+
+        /// <summary>LA POSICIÓN DEL SOL en el ciclo (sólo tiene sentido de
+        /// día): nace a la izquierda, muere a la derecha, cenit al mediodía.</summary>
+        internal static Vector2 PosicionDelSolDelMenu(float reloj, float ancho, float alto)
+        {
+            float u = MathHelper.Clamp(reloj / DIA_DEL_MENU, 0f, 1f);
+            return new Vector2(XDelAstroDelMenu(u, ancho, alto * 0.9f),
+                YDelAstroDelMenu(ParabolaDelMenu(u), alto));
+        }
+
+        /// <summary>LA POSICIÓN DE LA LUNA en el ciclo (sólo tiene sentido
+        /// de noche): el mismo arco, con su mitad propia de la noche.</summary>
+        internal static Vector2 PosicionDeLaLunaDelMenu(float reloj, float ancho, float alto)
+        {
+            float u = MathHelper.Clamp((reloj - DIA_DEL_MENU) / NOCHE_DEL_MENU, 0f, 1f);
+            return new Vector2(XDelAstroDelMenu(u, ancho, alto * 0.9f),
+                YDelAstroDelMenu(ParabolaDelMenu(u), alto));
+        }
+
+        /// <summary>LA ESCALA de un astro en su arco (la de vanilla en el
+        /// cenit: 1,2 − 0,4·parábola — grande al nacer, menor al mediodía;
+        /// la de DrawSunAndMoon sin el zoom del mundo).</summary>
+        internal static float EscalaDelAstroDelMenu(float reloj, bool luna)
+        {
+            float u = MathHelper.Clamp((reloj - (luna ? DIA_DEL_MENU : 0f))
+                / (luna ? NOCHE_DEL_MENU : DIA_DEL_MENU), 0f, 1f);
+            return 1.2f - 0.4f * ParabolaDelMenu(u);
+        }
+
+        /// <summary>LOS PAISAJES DE SUPERFICIE de vanilla (los índices del
+        /// decompile de Main.DrawBackground: los sets de capas de cada
+        /// estilo de superficie). La carta: «luego en la siguiente capa de
+        /// fondo debe estar un paisaje aleatorio de terraria de la
+        /// superficie». Uno AL AZAR por sesión y sus TRES CAPAS LEJANAS
+        /// (las de paralaje suave — las que hacen el paisaje).</summary>
+        internal static readonly int[][] PaisajesDeSuperficie =
+        {
+            new[] { 1, 2, 4, 3 },        // el bosque de siempre
+            new[] { 40, 33, 34, 32 },    // la nieve
+            new[] { 62, 63, 64, 65 },    // el desierto
+            new[] { 73, 74, 75, 76 },    // la jungla
+            new[] { 77, 78, 79, 80 },    // el sagrado
+        };
+
+        /// <summary>El paisaje de una semilla (uno de los sets de
+        /// superficie — la misma cuenta para cualquier máquina: el arnés
+        /// la mide).</summary>
+        internal static int[] PaisajeDelMenu(int semilla)
+            => PaisajesDeSuperficie[((semilla % PaisajesDeSuperficie.Length)
+                + PaisajesDeSuperficie.Length) % PaisajesDeSuperficie.Length];
+
+        /// <summary>La semilla del paisaje de ESTA sesión (−1 hasta el
+        /// primer dibujo: se tira UNA vez y vive hasta descargar).</summary>
+        private static int _paisajeSemilla = -1;
+
+        /// <summary>LA LUZ DEL CIELO según el ciclo: de día el azul claro
+        /// de Terraria; de noche su azul profundo; y en los crepúsculos el
+        /// cruce suave (atardecer en el último cuarto del día, alba en el
+        /// primero).</summary>
+        private static void LuzDelCieloDelMenu(float reloj, ref Color arriba, ref Color abajo)
+        {
+            Color arribaDia = new Color(92, 142, 202), abajoDia = new Color(178, 212, 236);
+            Color arribaNoche = new Color(9, 7, 24), abajoNoche = new Color(46, 32, 80);
+            float atardecer = MathHelper.Clamp((reloj - DIA_DEL_MENU * 0.80f)
+                / (DIA_DEL_MENU * 0.20f), 0f, 1f);
+            float alba = reloj < DIA_DEL_MENU
+                ? 1f - MathHelper.Clamp(reloj / (DIA_DEL_MENU * 0.15f), 0f, 1f)
+                : 0f;
+            float noche = MathHelper.Clamp(atardecer + alba, 0f, 1f);
+            arriba = Color.Lerp(arribaDia, arribaNoche, noche);
+            abajo = Color.Lerp(abajoDia, abajoNoche, noche);
+        }
+
+        /// <summary>¿Cuánta noche lleva el paisaje? (0: la luz de día de
+        /// vanilla; 1: el azul profundo — para apagar el paisaje de
+        /// superficie con el ciclo).</summary>
+        private static float NocheDelPaisajeDelMenu(float reloj)
+        {
+            float atardecer = MathHelper.Clamp((reloj - DIA_DEL_MENU * 0.80f)
+                / (DIA_DEL_MENU * 0.20f), 0f, 1f);
+            float alba = reloj >= DIA_DEL_MENU
+                ? 1f - MathHelper.Clamp((reloj - DIA_DEL_MENU) / (NOCHE_DEL_MENU * 0.70f), 0f, 1f)
+                : 0f;
+            return MathHelper.Clamp(atardecer * 0.55f + alba * 0.45f, 0f, 1f);
+        }
+
+        /// <summary>EL CIELO DEL MENÚ — la primera capa del fondo (la
+        /// carta): el degradado de Terraria con la luz del ciclo y sus DOS
+        /// astros recorriendo su arco (el sol de día, la luna de noche —
+        /// nunca los dos: la cura de los astros fijos de la v6.251).</summary>
+        private static void PintarElCieloDelMenu(SpriteBatch sb, float w, float h, float t, float a)
+        {
+            float reloj = RelojDelCicloDelMenu(t);
+            bool dia = EsDeDiaEnElMenu(reloj);
+
+            // (0a) EL DEGRADADO DEL CIELO (las franjas finas de siempre —
+            //      el escalón entre dos vecinas ya no lo ve ningún ojo)
+            Color arriba = Color.White, abajo = Color.White;
+            LuzDelCieloDelMenu(reloj, ref arriba, ref abajo);
+            int franjas = Math.Max(40, (int)(h / 6f));
+            for (int f = 0; f < franjas; f++)
+            {
+                float uMedio = (f + 0.5f) / franjas;
+                Color franja = Color.Lerp(arriba, abajo, uMedio) * a;
+                float ya = h * f / franjas - 120f;
+                float yb = h * (f + 1) / franjas + 122f;
+                sb.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value,
+                    new Rectangle(-120, (int)ya, (int)w + 240, (int)(yb - ya) + 2),
+                    franja);
+            }
+
+            // (0b) LOS ASTROS DE VANILLA EN SU CICLO: el sol de día, la
+            //      luna de noche — el mismo arco y la misma escala del
+            //      decompile de DrawSunAndMoon, con su resplandor.
+            if (dia)
+            {
+                Texture2D sol = Terraria.GameContent.TextureAssets.Sun.Value;
+                Vector2 pos = PosicionDelSolDelMenu(reloj, w, h);
+                float escala = EscalaDelAstroDelMenu(reloj, luna: false) * 1.1f;
+                Color brillo = new Color(255, 240, 200) * (0.35f * a);
+                Color cuerpo = Color.White * a;
+                sb.Draw(sol, pos, null, brillo, 0f, sol.Size() * 0.5f, escala * 1.5f, SpriteEffects.None, 0f);
+                sb.Draw(sol, pos, null, cuerpo, 0f, sol.Size() * 0.5f, escala, SpriteEffects.None, 0f);
+            }
+            else
+            {
+                Texture2D luna = Terraria.GameContent.TextureAssets.Moon[0].Value;
+                Vector2 pos = PosicionDeLaLunaDelMenu(reloj, w, h);
+                float escala = EscalaDelAstroDelMenu(reloj, luna: true) * 0.9f;
+                Color brillo = new Color(150, 160, 220) * (0.22f * a);
+                Color cuerpo = new Color(206, 210, 240) * a;
+                sb.Draw(luna, pos, null, brillo, 0f, luna.Size() * 0.5f, escala * 1.45f, SpriteEffects.None, 0f);
+                sb.Draw(luna, pos, null, cuerpo, 0f, luna.Size() * 0.5f, escala, SpriteEffects.None, 0f);
+            }
+        }
+
+        /// <summary>EL PAISAJE DE SUPERFICIE del menú (la carta: «luego en
+        /// la siguiente capa de fondo debe estar un paisaje aleatorio de
+        /// terraria de la superficie»): las tres capas lejanas del set
+        /// elegido al azar, ancladas al suelo, con su paralaje suave y su
+        /// luz según el ciclo.</summary>
+        private static void PintarElPaisajeDelMenu(SpriteBatch sb, float w, float h,
+            float camX, float t, float a)
+        {
+            if (_paisajeSemilla < 0) _paisajeSemilla = Main.rand.Next(1000000);
+            int[] set = PaisajeDelMenu(_paisajeSemilla);
+            float noche = NocheDelPaisajeDelMenu(RelojDelCicloDelMenu(t));
+            Color luz = Color.Lerp(Color.White, new Color(128, 118, 172), 0.62f * noche);
+            for (int capa = 0; capa < 3; capa++)
+            {
+                Texture2D tex = Terraria.GameContent.TextureAssets.Background[set[capa]].Value;
+                if (tex == null) continue;
+                float escala = (h * 1.30f) / tex.Height;          // el paisaje llena el fondo
+                float anchoDibujado = tex.Width * escala;
+                float parallax = 0.012f + capa * 0.010f;         // muy lejos: apenas se mueve
+                float desplazamiento = -camX * parallax;
+                float x0 = ((desplazamiento % anchoDibujado) - anchoDibujado) % anchoDibujado;
+                Color tinte = luz * ((0.92f - 0.05f * capa) * a);
+                for (float x = x0; x < w + anchoDibujado; x += anchoDibujado)
+                    sb.Draw(tex, new Vector2(x, h), null, tinte, 0f,
+                        new Vector2(0f, tex.Height), escala, SpriteEffects.None, 0f);
+            }
+        }
 
         // v6.150 — DibujarOjo MURIÓ (la letra: «sin ojos ni colmillos en
         // el fondo»): el telón del cuerpo del dios es PURA SOMBRA DE

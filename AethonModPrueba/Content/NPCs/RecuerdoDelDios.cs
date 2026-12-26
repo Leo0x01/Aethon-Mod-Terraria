@@ -19,16 +19,21 @@ namespace AethonModPrueba.Content.NPCs
     //  NACEN LOS DOS en cuanto arranca la cinemática, del cuerpo del dios, y
     //  viven hasta su final. Son el mismo sol de código de Aethon Recuerdo
     //  (RecuerdoDelDiosDibujo.cs: sin una sola textura de cuerpo) en sus dos
-    //  versiones:
+    //  versiones.
     //
-    //    · EL DE LUZ    — el que DEAMBULA por el aro (v6.251): su puesto
-    //                      ya no es la espalda del jugador (170 px — muy
-    //                      pegado a él); recorre el círculo con shader de
-    //                      lado a lado, sin salirse de sus límites y sin
-    //                      repetir camino, y sus pernos le siguen
-    //                      apuntando: el sol deambula, el hambre no.
-    //    · EL OSCURO    — el que RODEA al dios: da una vuelta a su alrededor
-    //                      cada cinco segundos.
+    //  v6.252 — LOS DOS CAZAN (la carta de hoy: «los Aethon Recuerdo no se
+    //  ven bien, hagamos que estos esten deambulando y persiguiendo al
+    //  jugador, ambos Aethon recuerdo luz y oscuridad deben hacerlo a partir
+    //  de ahora y atacar al jugador mientras lo hacen»). Hasta aquí el de
+    //  luz deambulaba por el aro (un Lissajous alrededor del ANCLA del dios,
+    //  v6.251) y el oscuro orbitaba al dios (v6.250): ninguno de los dos
+    //  PERSIGUIA a nadie. Ahora LOS DOS son cazadores que deambulan
+    //  ALREDEDOR DEL JUGADOR — el mismo Lissajous desacompasado de siempre,
+    //  pero centrado en la presa (el de luz, más ancho y más rápido; el
+    //  oscuro, más ceñido y perezoso) y SIN SALIRSE del aro de la pelea:
+    //  deambulan PERSIGUIENDO, sin pegarse a él y sin repetir camino. Y los
+    //  dos siguen lanzando sus pernos que buscan al jugador mientras lo
+    //  hacen — ahora de verdad, desde el cielo que lo acosa.
     //
     //  LOS DOS LANZAN PERNOS QUE BUSCAN AL JUGADOR (PernoDeRecuerdoProyectil
     //  en su modo que persigue): el de luz, tres cada 70 ticks; el oscuro,
@@ -65,34 +70,41 @@ namespace AethonModPrueba.Content.NPCs
         // public const float DetrasDelJugador = 170f;
 
         /// <summary>v6.251 — LA FRONTERA DEL DEAMBULAR: hasta dónde puede
-        /// acercarse el puesto del recuerdo de luz al borde del aro (nunca
-        /// lo toca: vive holgado dentro del círculo con shader).</summary>
+        /// acercarse el puesto de un recuerdo al borde del aro (nunca lo
+        /// toca: vive holgado dentro del círculo con shader).</summary>
         public const float MargenDelDeambular = 240f;
 
-        /// <summary>v6.251 — EL ANCHO Y EL ALTO DEL DEAMBULAR: la parte del
-        /// radio útil que recorre el puesto de lado a lado (el alto, algo
-        /// menor: el paisaje del aro es más ancho que alto).</summary>
+        /// <summary>v6.252 — EL ANCHO Y EL ALTO DEL DEAMBULAR DE CADA
+        /// CAZADOR (la parte del rodeo que recorre alrededor del JUGADOR: el
+        /// de luz, más ancho y alto — acosa con vuelo; el oscuro, más
+        /// ceñido — ronda cerca).</summary>
         public const float AnchoDelDeambular = 0.72f;
         public const float AltoDelDeambular = 0.52f;
+        public const float AnchoDelDeambularOscuro = 0.46f;
+        public const float AltoDelDeambularOscuro = 0.34f;
 
-        /// <summary>v6.251 — EL PASO DEL DEAMBULAR (rad por tick de
-        /// escena): dos senos desacompasados —un Lissajous— hacen que el
-        /// sol RECORRA el aro sin repetir una vuelta a la siguiente.</summary>
+        /// <summary>v6.252 — EL PASO DEL DEAMBULAR de cada cazador (rad por
+        /// tick de escena): dos senos desacompasados —un Lissajous— hacen
+        /// que el sol RECORRA su rodeo del jugador sin repetir una vuelta a
+        /// la siguiente (el de luz va algo más rápido que el oscuro).</summary>
         public const float PasoDelDeambular = 0.0121f;
+        public const float PasoDelDeambularOscuro = 0.0097f;
 
-        /// <summary>El vaivén del puesto de la espalda (12 px): murió con el
-        /// puesto de la espalda en la v6.251; se conserva documentado porque
-        /// el arnés de la v6.246 lo midió.</summary>
-        // public const float VaivenDelSol = 12f;
+        /// <summary>v6.252 — EL RADIO DEL RODEO (px): el tamaño del círculo
+        /// alrededor del JUGADOR en que vive el deambular de cada cazador
+        /// (viven ALREDEDOR de la presa, no encima de ella: el de luz, a
+        /// 420 px; el oscuro, a 320).</summary>
+        public const float RadioDelRodeoLuz = 420f;
+        public const float RadioDelRodeoOscuro = 320f;
 
-        /// <summary>La órbita del recuerdo oscuro alrededor del dios: una
-        /// elipse (algo más ancha que alta, para no tapar las figuras).</summary>
-        public const float RadioDelOrbitaX = 350f;
-        public const float RadioDelOrbitaY = 270f;
-
-        /// <summary>El giro del oscuro: una vuelta entera cada 300 ticks
-        /// (cinco segundos).</summary>
-        public const float GiroDelOrbitante = MathHelper.TwoPi / 300f;
+        /// <summary>La órbita del recuerdo oscuro alrededor del dios (una
+        /// vuelta cada 300 t) MURIÓ con la carta de la v6.252 («ambos Aethon
+        /// recuerdo luz y oscuridad deben [deambular y perseguir al jugador]
+        /// a partir de ahora»): el oscuro YA NO rodea al dios — ahora CAZA.
+        /// Se conserva documentado porque el arnés de la v6.250 lo midió.</summary>
+        // public const float RadioDelOrbitaX = 350f;
+        // public const float RadioDelOrbitaY = 270f;
+        // public const float GiroDelOrbitante = MathHelper.TwoPi / 300f;
 
         /// <summary>Cuántos ticks tarda en nacer: sale del cuerpo del dios
         /// creciendo, y de hierro mientras lo hace.</summary>
@@ -240,7 +252,11 @@ namespace AethonModPrueba.Content.NPCs
             NPC.netUpdate = true;   // su puesto cambia cada tick: las demás máquinas lo ven moverse
 
             Player presa = PresaDe(dios);
-            Vector2 puesto = PuestoDe(sellado.DefinitivoAncla, escena);
+            // v6.252 — LOS DOS CAZAN: el puesto deambula ALREDEDOR DE LA
+            // PRESA (si el dios no ve presa, el rodeo cae alrededor suyo:
+            // el recuerdo nunca se queda sin patrulla).
+            Vector2 puesto = PuestoDe(sellado.DefinitivoAncla,
+                presa != null ? presa.Center : dios.Center, escena);
 
             // AL GRIMORIO: deja su puesto y se hunde en el cuerpo del dios
             if (metiéndose)
@@ -379,43 +395,46 @@ namespace AethonModPrueba.Content.NPCs
                 ? MathHelper.Clamp(reloj / (float)AethonSellado.FINAL_ENTRADA_TRAGA, 0f, 1f)
                 : 0f;
 
-        /// <summary>v6.251 — EL PUESTO DEL DEAMBULANTE (la carta: «Aethon
-        /// recuerdo luz está muy pegado al jugador, debes hacer que deambule
-        /// dentro de los límites del círculo con shader pero siempre
-        /// concentrado y atacando al jugador»). El de luz YA NO vive a la
-        /// espalda de la presa (los 170 px de siempre): DEAMBULA por el aro —
-        /// un Lissajous lento y desacompasado alrededor del ancla que lo
-        /// lleva de lado a lado del círculo sin salirse de sus límites y sin
-        /// repetir camino. La semilla es el dios que lo convocó: la misma
-        /// cuenta en todas las máquinas y un paseo distinto por pelea. Sus
-        /// pernos le siguen apuntando a la presa (allí vive el «siempre
-        /// concentrado y atacando»).</summary>
-        internal static Vector2 PuestoDelDeambulante(Vector2 ancla, int escena, int semilla)
+        /// <summary>v6.252 — EL PUESTO DEL CAZADOR (la carta de hoy: «hagamos
+        /// que estos esten deambulando y persiguiendo al jugador, ambos
+        /// Aethon recuerdo luz y oscuridad deben hacerlo a partir de ahora y
+        /// atacar al jugador mientras lo hacen»). LOS DOS recuerdos son
+        /// ahora cazadores: el mismo Lissajous lento y desacompasado de
+        /// siempre, pero centrado en LA PRESA — deambulan ALREDEDOR del
+        /// jugador (el de luz, con el rodeo ancho y vivo; el oscuro, más
+        /// ceñido y perezoso), cada uno con SU paso y SU fase de nacimiento
+        /// (la semilla del dios + su versión): nunca ondean a la vez ni
+        /// repiten camino, y JAMÁS salen del aro de la pelea (si el rodeo
+        /// cae fuera del límite, se aprieta hacia el ancla hasta caber).
+        /// Deambular PERSIGUIENDO: el puesto sigue al jugador a donde vaya.
+        /// Sus pernos siguen apuntándole desde el cielo que lo acosan.</summary>
+        internal static Vector2 PuestoDelCazador(Vector2 ancla, Vector2 centroDeLaPresa,
+            int escena, int semilla, int version)
         {
-            float paso = escena * PasoDelDeambular + semilla * 0.017f;
-            float radio = AethonSellado.RADIO_DEL_ARO - MargenDelDeambular;
-            return ancla + new Vector2(
-                MathF.Sin(paso * 0.83f) * radio * AnchoDelDeambular,
-                MathF.Sin(paso * 1.31f + 1.7f) * radio * AltoDelDeambular);
+            bool oscuro = version == VersionOscuridad;
+            float paso = escena * (oscuro ? PasoDelDeambularOscuro : PasoDelDeambular)
+                + semilla * 0.017f + (oscuro ? 2.6f : 0f);
+            float radio = oscuro ? RadioDelRodeoOscuro : RadioDelRodeoLuz;
+            float ancho = oscuro ? AnchoDelDeambularOscuro : AnchoDelDeambular;
+            float alto = oscuro ? AltoDelDeambularOscuro : AltoDelDeambular;
+            Vector2 puesto = centroDeLaPresa + new Vector2(
+                MathF.Sin(paso * 0.83f) * radio * ancho,
+                MathF.Sin(paso * 1.31f + 1.7f) * radio * alto);
+            // SIN SALIRSE DEL ARO: el rodeo vive donde viva la presa, pero
+            // el límite de la pelea manda (se aprieta hacia el ancla).
+            float limite = AethonSellado.RADIO_DEL_ARO - MargenDelDeambular;
+            Vector2 desdeElAncla = puesto - ancla;
+            float lejos = desdeElAncla.Length();
+            if (lejos > limite && lejos > 1f)
+                puesto = ancla + desdeElAncla * (limite / lejos);
+            return puesto;
         }
 
-        /// <summary>El puesto del recuerdo oscuro: dando vueltas alrededor
-        /// del dios, una cada 300 ticks.</summary>
-        internal static Vector2 PuestoDelOrbitante(Vector2 ancla, int escena)
-        {
-            float angulo = escena * GiroDelOrbitante;
-            return ancla + new Vector2(MathF.Cos(angulo) * RadioDelOrbitaX, MathF.Sin(angulo) * RadioDelOrbitaY);
-        }
-
-        /// <summary>El puesto de este recuerdo en este tick de la escena (el
-        /// de luz deambula por el aro con la semilla de su dios; el oscuro
-        /// sigue orbitando al ancla).</summary>
-        internal Vector2 PuestoDe(Vector2 ancla, int escena)
-        {
-            if (Version == VersionLuz)
-                return PuestoDelDeambulante(ancla, escena, (int)NPC.ai[0]);
-            return PuestoDelOrbitante(ancla, escena);
-        }
+        /// <summary>El puesto de este recuerdo en este tick de la escena:
+        /// los dos son cazadores que deambulan ALREDEDOR de la presa (la
+        /// semilla es su dios; la versión elige su rodeo).</summary>
+        internal Vector2 PuestoDe(Vector2 ancla, Vector2 centroDeLaPresa, int escena)
+            => PuestoDelCazador(ancla, centroDeLaPresa, escena, (int)NPC.ai[0], Version);
 
         /// <summary>¿A este recuerdo le toca andanada en este tick de la
         /// escena? Nunca antes de que el dios suelte al jugador.</summary>

@@ -402,24 +402,22 @@ namespace AethonMod.Content.NPCs
                 return;
             }
 
-            // v6.251 — LA IRA DE UN SER EXTERIOR, CADA 60 s EN FASE 2 (la
-            // carta: «al llegar a segunda fase Aethon sellado debe lanzar un
-            // ataque de ira de un ser exterior cada 60 segundos, y el primero
-            // lo debe lanzar 5 segundos después de entrar a segunda fase»).
-            // La cadencia corre de ARRANQUE a ARRANQUE: la primera a los 300
-            // ticks de la fase (5 s) y luego una cada 3600 (60 s) — la
-            // cinemática mide 2910 t, así que entre ira e ira la pelea
-            // respira 690 t de coreografía normal. Al cruzar el 33 % (la fase
-            // 3) la cadencia SE APAGA: el cruce dispara su cine de siempre
-            // (el rugido y su sentencia), como siempre lo hizo.
-            if (_mFaseVida == 2 && _mIraFase2Proxima > 0 && EsHost
+            // v6.252 — LA IRA DE UN SER EXTERIOR, UNA SOLA VEZ (la carta de
+            // hoy: «hace la cinematica de ataque 2 veces, esta solo la debe
+            // hacer una vez y 10 segundos despues de llegar a la fase 3»).
+            // La cadencia de la v6.251 (una ira cada 60 s durante TODA la
+            // fase 2, la primera a los 5 s) MUERE: el definitivo ya no sale
+            // en la fase 2. Al cruzar el 33 % (EntrarCineFase(3)) arranca
+            // el reloj de LA ÚNICA: IRA_FASE3_DESPUES ticks (10 s) después
+            // de llegar a la fase 3 — con su rugido de 3 s dentro de los
+            // primeros 180 t — y nunca más en toda la pelea.
+            if (_mFaseVida == 3 && !_mIraFase3Dada && _mIraFase3Arranque >= 0 && EsHost
                 && presa != null && presa.active && !presa.dead)
             {
-                int desde = (int)NPC.ai[1] - _mIraFase2Arranque;
-                if (desde >= _mIraFase2Proxima)
+                if ((int)NPC.ai[1] - _mIraFase3Arranque >= IRA_FASE3_DESPUES)
                 {
-                    _mIraFase2Proxima = desde + IRA_FASE2_CADA;
-                    IniciarElDefinitivo(presa, 2);
+                    _mIraFase3Dada = true;
+                    IniciarElDefinitivo(presa, 3);
                     PasoDelDefinitivo(presa);
                     return;
                 }
@@ -598,7 +596,7 @@ namespace AethonMod.Content.NPCs
             _mAtaque = A_REPOSO; _mPaso = 0;
             NPC.velocity = Vector2.Zero;
             NPC.netUpdate = true;
-            AnunciarFaseDivina(fase);
+            AnunciarFaseDivina(presa, fase);
             DetonarElGrito(fase);   // v6.247 — EL GRITO DEL CAMBIO DE FASE (las ondas que ocupan todo el mapa)
             if (!Main.dedServ)
             {
@@ -622,21 +620,23 @@ namespace AethonMod.Content.NPCs
                 // ataque de las geometrías»): el dios los saca al arrancar su
                 // definitivo (AethonSelladoDefinitivo.DefConvocarALosRecuerdos;
                 // desde la v6.250 son dos: el de luz y el oscuro).
-                // v6.235 — LA CARTA: «toda la animación y coreografía del
-                // nuevo ataque cinematográfico debe ser con el jefe
-                // sellado en fase 3» MURIÓ con la v6.251: la carta de hoy
-                // manda su ira cada 60 s DURANTE la fase 2 — la primera a
-                // los 5 s de cruzar el 66 % y luego una por minuto. El
-                // reloj arranca AQUÍ, con la fase.
-                _mIraFase2Arranque = (int)NPC.ai[1];
-                _mIraFase2Proxima = IRA_FASE2_PRIMERA;
+                // v6.252 — LA IRA DE LA FASE 2 MURIÓ (la carta de hoy: el cine
+                // de ataque se hace UNA sola vez y 10 s después de llegar a la
+                // FASE 3): aquí ya no arranca ningún reloj de iras.
             }
             else
             {
                 // EL 33%: EL RUGIDO (3 s) — al terminar nacen TODOS
                 _mRugido = 180;
-                _mSentenciaPendiente = 3;   // v6.211: la sentencia del umbral (al acabar el rugido)
                 SonarJefe("Sellado_Rugido", 1.0f);   // v6.205: el rugido del sello con SU SFX
+                // v6.252 — LA ÚNICA IRA ARRANCA AQUÍ (la carta de hoy: 10 s
+                // después de llegar a la fase 3). El reloj nace con la fase:
+                // el rugido de 3 s vive DENTRO de la espera y, al cumplirse
+                // IRA_FASE3_DESPUES ticks del cruce, EL DEFINITIVO (una sola
+                // vez por pelea). La sentencia inmediata del umbral (la que
+                // disparaba el definitivo al acabar el rugido) MURIÓ con ella.
+                _mIraFase3Arranque = (int)NPC.ai[1];
+                _mIraFase3Dada = false;
             }
         }
 
@@ -716,12 +716,13 @@ namespace AethonMod.Content.NPCs
                 // (v6.210 — la presentación estirada murió: la corona nueva
                 //  nace PLEGADA, escondida en el dios)
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
-                // v6.211 — LA SENTENCIA DEL UMBRAL: al terminar el rugido de
-                // la fase 3, EL RC2 GARANTIZADO (la carta: «que si o si lance
-                // uno siempre al cambiar cada fase») — la MISMA animación del
-                // grimorio del eterno, con el dios DETENIDO mientras sentencia.
-                // v6.234 — la sentencia del umbral es EL DEFINITIVO; si espera
-                // al enfriamiento, el ataque que siga hace compañía
+                // v6.252 — LA SENTENCIA INMEDIATA MURIÓ (la carta de hoy: la
+                // cinematográfica de ataque se hace UNA sola vez y 10 s
+                // después de LLEGAR a la fase 3 — no al acabar el rugido).
+                // El rugido acaba y la coreografía sigue; el reloj de la
+                // única ira (armado en EntrarCineFase(3)) la dispara. La
+                // firma queda de válvula: si algo raro llegara a pedir una
+                // sentencia, se comporta como siempre.
                 if (FirmarLaSentenciaDelUmbral(presa)) _mAtaque = A_DEFINITIVO;
                 else SiguienteAtaque(presa);
                 _mPaso = -1;
@@ -1142,10 +1143,10 @@ namespace AethonMod.Content.NPCs
             Vector2 puesto = presa.Center + new Vector2(
                 System.MathF.Sin(Main.GlobalTimeWrappedHourly * 0.6f) * 180f, -280f);
             FlotarHacia(puesto, 0.06f, 0.15f);   // v6.205: el paso acotado (esquivable)
-            // v6.211 — LA SENTENCIA DEL UMBRAL: el cine de la fase 2 termina
-            // y EL RC2 GARANTIZADO sale (la carta: «que si o si lance uno
-            // siempre al cambiar cada fase») — la MISMA animación del
-            // grimorio, con el dios DETENIDO mientras sentencia.
+            // v6.252 — LA SENTENCIA DEL UMBRAL YA NO SE PIDE (la carta de hoy:
+            // el definitivo sale UNA vez, 10 s después de llegar a la fase 3,
+            // por el reloj de EntrarCineFase(3)). El bloque queda de válvula:
+            // si algo raro volviera a pedir una sentencia, se firmaría igual.
             if (_mPaso == (_mFaseVida >= 3 ? 20 : 30) && _mSentenciaPendiente > 0)
             {
                 // v6.234 — la sentencia del umbral es EL DEFINITIVO; si espera

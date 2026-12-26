@@ -262,25 +262,20 @@ namespace AethonModPrueba.Content.NPCs
         /// siguiente.</summary>
         internal const int ENFRIAMIENTO_DEL_DEFINITIVO = 1500;
 
-        // (v6.251 — MAXIMO_DE_DEFINITIVOS MURIÓ: la carta de la v6.235 pedía
-        //  «como máximo UNO por pelea» — el definitivo sólo al cruzar el
-        //  33 %. La carta de hoy manda UNA IRA CADA 60 s durante TODA la
-        //  fase 2, y con ella el tope pierde el sentido: el disparador es
-        //  ahora EL RELOJ de la fase, no una cuenta de usos. El cruce del
-        //  33 % sigue lanzando la suya de siempre, por el rugido y su
-        //  sentencia — FirmarLaSentenciaDelUmbral.)
+        // (v6.251 — MAXIMO_DE_DEFINITIVOS MURIÓ. v6.252 — LA CADENCIA DE LA
+        //  FASE 2 MURIÓ CON LA CARTA DE HOY: «hace la cinematica de ataque
+        //  2 veces, esta solo la debe hacer una vez y 10 segundos despues
+        //  de llegar a la fase 3». El disparador único es EL RELOJ DE LA
+        //  FASE 3 (IRA_FASE3_DESPUES ticks tras cruzar el 33 %) y no hay
+        //  segunda ira en toda la pelea: una cuenta de usos volvería a
+        //  sobrar, pero el reloj se queda por la cuenta del arnés.)
 
-        /// <summary>v6.251 — LA IRA DE LA FASE 2 (la carta: «al llegar a
-        /// segunda fase Aethon sellado debe lanzar un ataque de ira de un
-        /// ser exterior cada 60 segundos, y el primero lo debe lanzar 5
-        /// segundos después de entrar a segunda fase»): los ticks de pelea
-        /// que pasan desde la entrada a la fase 2 hasta la PRIMERA ira.</summary>
-        internal const int IRA_FASE2_PRIMERA = 300;
-
-        /// <summary>v6.251 — …y los que pasan de un arranque de ira al
-        /// siguiente (60 s de ARRANQUE a ARRANQUE: la cinemática mide
-        /// 2910 t y la pelea respira los 690 t que quedan de cada minuto).</summary>
-        internal const int IRA_FASE2_CADA = 3600;
+        /// <summary>v6.252 — LA ÚNICA IRA DE LA PELEA (la carta de hoy: «esta
+        /// solo la debe hacer una vez y 10 segundos despues de llegar a la
+        /// fase 3»): los ticks de pelea (el reloj ai[1] del dios) que pasan
+        /// desde la ENTRADA a la fase 3 (el cruce del 33 %, con su rugido
+        /// de 3 s dentro) hasta que nace EL DEFINITIVO.</summary>
+        internal const int IRA_FASE3_DESPUES = 600;
 
         // ── v6.237 · EL ARO Y EL GRITO ────────────────────────────────────
         /// <summary>EL RADIO DEL ARO: 2000 px alrededor del ancla. La pantalla
@@ -407,15 +402,15 @@ namespace AethonModPrueba.Content.NPCs
         private int _mDefPendiente;         // el umbral que espera su enfriamiento (0: nadie)
         private bool _mDefVistoEnRed;       // (los clientes) el definitivo ya llegó por la red
 
-        // ── v6.251 · LA IRA CADA 60 s DE LA FASE 2 (la carta) ──
+        // ── v6.252 · LA ÚNICA IRA (10 s después de la fase 3 — la carta) ──
         /// <summary>El reloj del dios (ai[1]) en el tick en que ENTRÓ en
-        /// fase 2 (−1: todavía no llegó): el punto de partida del reloj
-        /// de la ira.</summary>
-        private int _mIraFase2Arranque = -1;
-        /// <summary>Los ticks de fase 2 en que nace la PRÓXIMA ira (−1: sin
-        /// agendar). Se agenda al entrar en fase 2 y se avanza un paso con
-        /// cada lanzamiento: la cadencia es de ARRANQUE a ARRANQUE.</summary>
-        private int _mIraFase2Proxima = -1;
+        /// fase 3 (−1: todavía no llegó): el punto de partida de la ÚNICA
+        /// ira de la pelea.</summary>
+        private int _mIraFase3Arranque = -1;
+        /// <summary>¿Ya salió la única ira de la fase 3? (false: todavía la
+        /// espera). Viaja con el propio _mAtaque: el servidor decide el
+        /// arranque y los clientes ven el definitivo llegar por red.</summary>
+        private bool _mIraFase3Dada;
 
         // ── LAS CONSULTAS (el dibujo, el jugador preso y el arnés) ──
         internal bool DefinitivoActivo => _mAtaque == A_DEFINITIVO;

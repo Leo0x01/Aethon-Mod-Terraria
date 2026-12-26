@@ -442,6 +442,7 @@ namespace AethonArnes
             if (_modo == "pelea251") { PrepararSinJefeV6217(); return; }   // v6.251: el juez del exterior, la toma del grimorio y el deambular del recuerdo de luz
             if (_modo == "llegada251") { PrepararSinJefeV6217(); return; }   // v6.251: la llegada del dios al mundo normal en multijugador (la escena entera)
             if (_modo == "prueba06251") { PrepararSinJefeV6217(); return; }   // v6.251: la versión de prueba 0.6.251 (cero regalos, sólo La Llegada)
+            if (_modo == "carta252") { PrepararSinJefeV6217(); return; }   // v6.252: la carta del menú y del sello (todo estático)
             SondaDelMotorDeHaces();   // v6.222 — la medida del GetLerpValue del juego y del semiancho del haz del jefe (una vez por corrida)
             InstalarContadorRC2();   // v6.217: cada RC2 que nace queda anotado
             // EL JEFE: nace 300 px sobre el punto de aparición en estado NACER (lo
@@ -502,6 +503,7 @@ namespace AethonArnes
             if (_modo == "pelea251") { PasoPelea251(); return; }   // v6.251: el juez del exterior, la toma del grimorio y el deambular
             if (_modo == "llegada251") { PasoLlegada251(); return; }   // v6.251: la llegada del dios al mundo normal en multijugador
             if (_modo == "prueba06251") { PasoPrueba06251(); return; }   // v6.251: la versión de prueba 0.6.251 (cero regalos)
+            if (_modo == "carta252") { PasoCarta252(); return; }   // v6.252: la carta del menú y del sello (todo estático)
             if (_tick >= _total)
             {
                 Informe(_idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null);

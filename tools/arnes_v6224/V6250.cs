@@ -529,7 +529,15 @@ namespace AethonArnes
                     // el aro ya es un punto y el jugador tarda un tick más en llegar al centro.
                     float pasoDelAro = Math.Max(0f, EstF250("RadioDelAroEn", fase, reloj - 1) - aro);
                     _v250SobraDelAro = Math.Max(_v250SobraDelAro, lejos - clavo);
-                    if (lejos > clavo + pasoDelAro + 6f) _v250AroBien = false;
+                    // v6.252 — la carta mandó a los DOS recuerdos a deambular
+                    // PERSIGUIENDO al jugador: ahora vuelan a su lado y sus
+                    // roces lo empujan (hasta ~70 px medidos) — el aro lo
+                    // devuelve al tick siguiente (la distancia FINAL al
+                    // centro, ≤ 8 px, sigue siendo la prueba dura de la
+                    // contención). El margen viejo de 6 px era de cuando
+                    // NADA volaba junto al jugador, y hacía el banco
+                    // intermitente.
+                    if (lejos > clavo + pasoDelAro + 80f) _v250AroBien = false;
                 }
             }
             else if (lugar == colapso)

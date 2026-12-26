@@ -39,6 +39,7 @@ dos se compilan por separado y ninguna lee los archivos de la otra.
 | Versión | Qué cambió |
 |---|---|
 | `0.6.253` | **El menú espera a que los mods terminen de cargar.** El fondo del menú (el paisaje con las sombras según el despertar de los personajes guardados) leía los personajes en cuanto arrancaba el juego, mientras los mods todavía se cargaban en otro hilo. Si un personaje llevaba objetos de otros mods que aún no existían, tModLoader anotaba una «Excepción silenciosa» por cada intento (seis en el registro del primer jugador real), y encima ese personaje quedaba marcado como leído sin datos: el menú se quedaba en su paisaje mínimo hasta salir de un mundo. Ahora el lector no abre ningún personaje hasta que termina la carga. Vive en `Content/Effects/MenuDelEterno.cs` (`GrimoriosGuardados.Leer`). |
+| `0.6.254` | Hereda la **6.252**: el ciclo día/noche del menú con su paisaje de superficie al azar, las sombras de página de la caza (lisas, con la textura horizontal), el filtro de la pantalla de carga centrado, la cinematográfica de ataque una sola vez 10 s tras la fase 3, la bruma en el nacimiento de cada ira, los dos recuerdos deambulando y persiguiendo al jugador, la visita del juez del 1 % (el dios en persona, 11 % por tick) y todos los mensajes del sello a la mente del jugador. |
 
 La versión real (`AethonMod/`) conserva este comportamiento hasta que se pida
 llevar allí el mismo arreglo.

@@ -1906,8 +1906,23 @@ namespace AethonMod.Content.Systems
                 try
                 {
                     float a = BrumaFaro;
-                    float w = Main.screenWidth;
-                    float h = Main.screenHeight;
+                    // v6.252 — EL TAMAÑO DE LA VENTANA DE VERDAD (la carta:
+                    // «en la pantalla de carga del mundo interior el filtro
+                    // que usas para el mundo interior esta corrido hacia
+                    // arriba a la izquierda»). El cuadro usaba
+                    // Main.screenWidth/Height — el tamaño LÓGICO de la vista
+                    // del mundo — y en la pantalla de carga de un submundo
+                    // tModLoader cambia el zoom de la carga (el mismo cuadro
+                    // corrido del menú de la v6.251): la inundación cubría
+                    // sólo el pedacito arriba a la izquierda. Con el VIEWPORT
+                    // del dispositivo (los píxeles reales del objetivo que
+                    // estamos pintando, Matrix.Identity manda) el velo cubre
+                    // la ventana ENTERA siempre — en el juego, en la pantalla
+                    // de carga y donde sea.
+                    Microsoft.Xna.Framework.Graphics.Viewport vista =
+                        Main.graphics.GraphicsDevice.Viewport;
+                    float w = vista.Width;
+                    float h = vista.Height;
                     float t = Main.GlobalTimeWrappedHourly;
 
                     // ========================================================

@@ -398,9 +398,9 @@ namespace AethonModPrueba.Content.NPCs
         }
 
         public override bool? CanBeHitByProjectile(Projectile projectile)
-            => Estado == EST_MUERTE ? false : base.CanBeHitByProjectile(projectile);
+            => Estado == EST_MUERTE || EnVisitaDelJuez ? false : base.CanBeHitByProjectile(projectile);
         public override bool? CanBeHitByItem(Player player, Item item)
-            => Estado == EST_MUERTE ? false : base.CanBeHitByItem(player, item);
+            => Estado == EST_MUERTE || EnVisitaDelJuez ? false : base.CanBeHitByItem(player, item);
 
         // ════════════════════════════════════════════════════════════
         //  LA INVOCACIÓN (el pilar la llama — solo el interior)
@@ -450,9 +450,13 @@ namespace AethonModPrueba.Content.NPCs
                 NPC n = Main.npc[i];
                 if (n != null && n.active && n.type == ModContent.NPCType<AethonSellado>())
                 {
-                    if (Main.netMode != NetmodeID.Server)
-                        Main.NewText(Language.GetTextValue("Mods.AethonModPrueba.PilarInterior.YaDespierto"),
-                            new Color(185, 110, 250));
+                    // v6.252 — A LA MENTE, NADA DE CHAT (la carta: «todos los
+                    // mensajes que dice el grimorio sellado deben mostrarse
+                    // con los mensajes que usa a la mente del jugador»): el
+                    // sello ya despierto se lo dice a quien lo llamó, con la
+                    // voz del grimorio del eterno (EcoRed → LibreriaDeEcos).
+                    Systems.EcoRed.HablarAlPortador(player,
+                        "Mods.AethonModPrueba.PilarInterior.YaDespierto", new Color(185, 110, 250));
                     return false;
                 }
             }
@@ -490,12 +494,19 @@ namespace AethonModPrueba.Content.NPCs
                 NPC n = Main.npc[i];
                 if (n != null && n.active && n.type == ModContent.NPCType<AethonSellado>())
                 {
-                    Systems.EcoRed.AnunciarMundo("Mods.AethonModPrueba.PilarInterior.YaDespierto", new Color(185, 110, 250));
+                    // v6.252 — A LA MENTE, NADA DE CHAT: el sello ya
+                    // despierto se lo dice a quien abrió el libro.
+                    Systems.EcoRed.HablarAlPortador(player,
+                        "Mods.AethonModPrueba.PilarInterior.YaDespierto", new Color(185, 110, 250));
                     return false;
                 }
             }
             if (!NacerEnElMundo(player)) return false;
-            Systems.EcoRed.AnunciarMundo("Mods.AethonModPrueba.Submundo.AvisoLlamadaMundo", new Color(200, 160, 255), player.name);
+            // v6.252 — El aviso de la llamada también a la mente (nombra a
+            // quien abrió el libro: viaja con el texto ya resuelto).
+            Systems.EcoRed.HablarTextoAlPortador(player,
+                Language.GetTextValue("Mods.AethonModPrueba.Submundo.AvisoLlamadaMundo", player.name),
+                new Color(200, 160, 255));
             return true;
         }
 
@@ -535,6 +546,11 @@ namespace AethonModPrueba.Content.NPCs
                 }
 
                 if (Estado == EST_NACER) { Nacer(presa); return; }
+
+                // v6.252 — LA VISITA DEL JUEZ (el 1 % de la toma): una
+                // APARICIÓN del dios no pelea — flota ENFRENTE del jefe que
+                // la trajo mientras su juez lo elimina (AethonSelladoVisitaDelJuez.cs).
+                if (Estado == EST_PELEA && EnVisitaDelJuez) { PasoDeLaVisita(presa); return; }
 
                 // v6.203 — LA RED DE SEGURIDAD: si por cualquier camino la vida
                 // quedó en 1 (o menos) con la presa viva, el dios ENTRA aquí
@@ -749,7 +765,11 @@ namespace AethonModPrueba.Content.NPCs
         // ── v6.195 (T12) — EL ANUNCIO DE FASE DEL DIVINO: el número de la
         //    Deidad de la casa (el texto + el rugido Sellado_Fase + el
         //    telón de 90 t que el dibujo lee en _transicionT) ──
-        private void AnunciarFaseDivina(int fase)
+        // v6.252 — A LA MENTE, NADA DE CHAT (la carta: «todos los mensajes
+        // que dice el grimorio sellado deben mostrarse con los mensajes
+        // que usa a la mente del jugador»): la palabra de cada fase se la
+        // dice el sello A LA MENTE de su presa con la voz del grimorio.
+        private void AnunciarFaseDivina(Player presa, int fase)
         {
             _transicionT = 90;
             _ojoArde = 90;
@@ -762,9 +782,10 @@ namespace AethonModPrueba.Content.NPCs
                         "AethonModPrueba/Content/Sounds/Sellado_Fase")
                     { Volume = 0.9f, MaxInstances = 1 }, NPC.Center);
             }
-            Main.NewText(Language.GetTextValue(
-                "Mods.AethonModPrueba.PilarInterior.FaseDivina" + fase),
-                new Color(200, 150, 255));
+            if (presa != null && presa.active)
+                Systems.EcoRed.HablarAlPortador(presa,
+                    "Mods.AethonModPrueba.PilarInterior.FaseDivina" + fase,
+                    new Color(200, 150, 255), escala: 0.70f, prioridad: true);
             NPC.netUpdate = true;
         }
 
@@ -2049,8 +2070,13 @@ namespace AethonModPrueba.Content.NPCs
             if (info.npcIndexToAimAt < 0 || info.npcIndexToAimAt >= Main.maxNPCs)
                 return false;
             NPC n = Main.npc[info.npcIndexToAimAt];
-            return n != null && n.active && n.type == ModContent.NPCType<AethonSellado>()
-                ? (bool?)null : false;
+            if (n == null || !n.active || n.type != ModContent.NPCType<AethonSellado>())
+                return false;
+            // v6.252 — LA VISITA DEL JUEZ NO LLEVA BARRA: una aparición del
+            // 1 % no es la pelea del pilar (viene, ajusticia y se disuelve).
+            if (n.ModNPC is AethonSellado dios && dios.EnVisitaDelJuez)
+                return false;
+            return (bool?)null;
         }
     }
 }

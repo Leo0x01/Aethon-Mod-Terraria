@@ -43,6 +43,8 @@ namespace AethonArnes
         private static bool _v251PasoBien, _v251DevoracionVista, _v251VioHaz, _v251VioInteraccion;
         private static int _v251NacioImpio, _v251NacioInmortal, _v251SeFueEn = -1, _v251TomaEn = -1, _v251CayoEn = -1;
         private static int _v251BotinAntes = -1;
+        private static int _v251Visita = -1;   // v6.252: el hueco de la APARICIÓN del dios (la visita del juez)
+        private static bool _v251DiosDespedido;   // v6.252: el dios de la pelea se fue con la visita (esperado)
         private static Vector2 _v251PuntoImpio, _v251PuntoInmortal, _v251PuntoJefe;
 
         private static void C251(string que, bool bien, string detalle = "")
@@ -121,9 +123,24 @@ namespace AethonArnes
                 NPC dios = _idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null;
                 if (dios == null || !dios.active || !(dios.ModNPC is global::AethonMod.Content.NPCs.AethonSellado))
                 {
-                    C251("el dios vive todo el banco", false, "el jefe desapareció en el tick " + _tick);
-                    Cerrar251();
-                    return;
+                    // v6.252 — la etapa 3 DESPIDE al dios de la pelea a
+                    // propósito (la visita del juez no convive con él): su
+                    // muerte cuenta como BIEN desde ahí; antes de esa etapa,
+                    // que el dios viva sigue siendo ley del banco.
+                    if (_v251Etapa >= 3)
+                    {
+                        if (!_v251DiosDespedido)
+                        {
+                            _v251DiosDespedido = true;
+                            Registrar("[v6.251] PELEA251 · el dios de la pelea se fue con la visita (esperado en la etapa " + _v251Etapa + ")");
+                        }
+                    }
+                    else
+                    {
+                        C251("el dios vive todo el banco", false, "el jefe desapareció en el tick " + _tick);
+                        Cerrar251();
+                        return;
+                    }
                 }
                 Player p = Main.player[0];
                 Muñeco();
@@ -232,19 +249,46 @@ namespace AethonArnes
                         Etapa251(3);
                         break;
                     }
-                    case 3:   // LA TOMA ARRANCA: el sistema la reconoce
+                    case 3:   // LA VISITA DEL JUEZ ARRANCA (la toma de la v6.252)
                     {
                         NPC jefe = _v251Jefe >= 0 ? Main.npc[_v251Jefe] : null;
                         if (jefe == null || !jefe.active) { C251("la toma tiene a su jefe", false, "no vive"); Cerrar251(); return; }
                         jefe.Center = _v251PuntoJefe;
                         jefe.velocity = Vector2.Zero;
                         jefe.netUpdate = true;
+                        // v6.252 — LA APARICIÓN JAMÁS CONVIVE CON EL DIOS DEL PILAR
+                        // (la regla de la casa en IniciarLaToma): el dios de la pelea
+                        // se despide — el banco ya midió su juez — antes de pedir la visita.
+                        NPC diosPelea = _idxJefe >= 0 && _idxJefe < Main.maxNPCs ? Main.npc[_idxJefe] : null;
+                        if (diosPelea != null && diosPelea.active
+                            && diosPelea.ModNPC is global::AethonMod.Content.NPCs.AethonSellado)
+                        {
+                            diosPelea.active = false;
+                            Registrar("[v6.251] PELEA251 · el dios de la pelea se despide (la visita no convive con él)");
+                        }
                         Estatica251(typeof(global::AethonMod.Content.Systems.TomaDelGrimorioSistema),
                             "IniciarLaToma", p, jefe);
                         bool tomando = global::AethonMod.Content.Systems.TomaDelGrimorioSistema.Tomando;
-                        C251("la toma arranca: el sistema la reconoce", tomando,
-                            "Tomando " + tomando + " · jefe en el hueco " + jefe.whoAmI + " · a "
-                            + ((int)Vector2.Distance(jefe.Center, dios.Center)) + " px del dios");
+                        // ¿NACIÓ LA APARICIÓN? (un Aethon Sellado con la marca de la
+                        // visita en ai[3], ENFRENTE del jefe)
+                        _v251Visita = -1;
+                        for (int i = 0; i < Main.maxNPCs; i++)
+                        {
+                            NPC n = Main.npc[i];
+                            if (n != null && n.active
+                                && n.ModNPC is global::AethonMod.Content.NPCs.AethonSellado && (int)n.ai[3] == 1)
+                            { _v251Visita = i; break; }
+                        }
+                        NPC visita = _v251Visita >= 0 ? Main.npc[_v251Visita] : null;
+                        float delante = visita != null
+                            ? Vector2.Distance(visita.Center, jefe.Center) : -1f;
+                        bool delLadoDelPortador = visita != null
+                            && (visita.Center.X - jefe.Center.X) * (p.Center.X - jefe.Center.X) > 0f;
+                        C251("la visita arranca: EL DIOS EN PERSONA nace ENFRENTE del jefe (la carta de la v6.252) y el sistema la reconoce",
+                            tomando && visita != null
+                            && delante >= 280f && delante <= 560f && delLadoDelPortador,
+                            "Tomando " + tomando + " · la aparición " + (visita == null ? "NO nació" : "en el hueco " + visita.whoAmI)
+                            + (visita == null ? "" : " a " + ((int)delante) + " px del jefe, del lado del portador " + delLadoDelPortador));
                         _v251TomaEn = _tick;
                         _v251BotinAntes = CuentaItems251();
                         _v251VioInteraccion = false;
@@ -260,15 +304,27 @@ namespace AethonArnes
                         if (jefe == null || !jefe.active)
                         {
                             int tardo = _tick - _v251TomaEn;
-                            C251("el haz de LA TOMA nace del grimorio del portador y AJUSTICIA al jefe",
-                                _v251VioHaz && tardo >= 68 && tardo <= 80,
-                                "el haz se vio " + _v251VioHaz + " · el jefe cayó a los " + tardo + " t");
+                            C251("la ira de universo de la VISITA AJUSTICIA al jefe (el cobro del 11 % por tick)",
+                                _v251VioHaz && tardo >= 6 && tardo <= 90,
+                                "la ira se vio " + _v251VioHaz + " · el jefe cayó a los " + tardo + " t");
                             int botin = CuentaItems251() - _v251BotinAntes;
                             C251("…y el jefe cae CON BOTÍN para el portador (la muerte es del jugador: su marca en el jefe)",
                                 _v251VioInteraccion && botin > 0,
                                 "playerInteraction[0] " + _v251VioInteraccion + " · botín " + _v251BotinAntes + " → " + (_v251BotinAntes + botin));
-                            Cerrar251();
-                            return;
+                            // LA DESPEDIDA: la aparición se disuelve y la toma termina
+                            // (el comentario fue dicho A LA MENTE del portador)
+                            if (_tick - _v251TomaEn > 90
+                                || !global::AethonMod.Content.Systems.TomaDelGrimorioSistema.Tomando)
+                            {
+                                bool seDisolvio = _v251Visita < 0
+                                    || Main.npc[_v251Visita] == null || !Main.npc[_v251Visita].active;
+                                bool termino = !global::AethonMod.Content.Systems.TomaDelGrimorioSistema.Tomando;
+                                C251("tras la caída, la aparición SE DISUELVE en bruma y la visita termina (con su comentario dicho a la mente)",
+                                    seDisolvio && termino,
+                                    "la aparición se disolvió " + seDisolvio + " · la toma terminó " + termino);
+                                Cerrar251();
+                            }
+                            break;
                         }
                         jefe.Center = _v251PuntoJefe;
                         jefe.velocity = Vector2.Zero;
@@ -281,12 +337,15 @@ namespace AethonArnes
                             for (int i = 0; i < Main.maxProjectiles; i++)
                             {
                                 Projectile pr = Main.projectile[i];
+                                // v6.252 — la ira de la visita es la del JUEZ (la de
+                                // universo, PURA ESCENA: daño 0 — la cuenta la firma
+                                // el cobro del 11 % por tick)
                                 if (pr != null && pr.active && pr.type == haz
-                                    && pr.owner == p.whoAmI && (int)pr.ai[2] == jefe.whoAmI)
+                                    && (int)pr.ai[2] == jefe.whoAmI)
                                 {
                                     _v251VioHaz = true;
-                                    Registrar("[v6.251] HAZ · t+" + (_tick - _v251TomaEn) + " · daño " + pr.damage
-                                        + " · rumbo→jefe " + ((int)(pr.rotation * 57.3f) % 360) + "° · friendly " + pr.friendly
+                                    Registrar("[v6.251] HAZ DE LA VISITA · t+" + (_tick - _v251TomaEn)
+                                        + " · daño " + pr.damage + " (escena: el 11 % lo cobra el juez)"
                                         + " · vida del jefe " + jefe.life);
                                     break;
                                 }
@@ -294,7 +353,7 @@ namespace AethonArnes
                         }
                         if (_tick - _v251TomaEn > 240)   // la renuncia son 600: al jefe no se llega
                         {
-                            C251("el haz de LA TOMA nace del grimorio del portador y AJUSTICIA al jefe", false,
+                            C251("la ira de universo de la VISITA AJUSTICIA al jefe", false,
                                 "el jefe no cayó en " + (_tick - _v251TomaEn) + " t");
                             Cerrar251();
                         }
@@ -346,31 +405,48 @@ namespace AethonArnes
             NPC dios = Main.npc[_idxJefe];
             Registrar("[v6.251] PELEA251 · el dios nace en el hueco " + _idxJefe + " con " + dios.lifeMax + " de vida");
 
-            // ── EL DEAMBULAR (la cuenta del puesto de luz) ──
+            // ── v6.252 · EL DEAMBULAR DEL CAZADOR (la carta de hoy: «hagamos
+            //    que estos esten deambulando y persiguiendo al jugador, ambos
+            //    Aethon recuerdo luz y oscuridad deben hacerlo») ──
             Type recuerdo = typeof(global::AethonMod.Content.NPCs.RecuerdoDelDios);
             float radioAro = ConstF251(typeof(global::AethonMod.Content.NPCs.AethonSellado), "RADIO_DEL_ARO");
             float margen = global::AethonMod.Content.NPCs.RecuerdoDelDios.MargenDelDeambular;
             Vector2 ancla = Vector2.Zero;
-            float maxAlAncla = 0f, minX = float.MaxValue, maxX = float.MinValue;
+            Vector2 presa = new Vector2(600f, -300f);
+            float maxAlAncla = 0f, maxAlPresa = 0f, minX = float.MaxValue, maxX = float.MinValue;
             for (int escena = 0; escena < 3600; escena++)   // un minuto entero de escena
             {
-                if (Estatica251(recuerdo, "PuestoDelDeambulante", ancla, escena, 7) is Vector2 puesto)
+                // el de luz (versión 0) y el oscuro (versión 1): LOS DOS cazan
+                for (int version = 0; version <= 1; version++)
                 {
-                    float d = Vector2.Distance(puesto, ancla);
-                    if (d > maxAlAncla) maxAlAncla = d;
-                    if (puesto.X < minX) minX = puesto.X;
-                    if (puesto.X > maxX) maxX = puesto.X;
+                    if (Estatica251(recuerdo, "PuestoDelCazador", ancla, presa, escena, 7, version) is Vector2 luz)
+                    {
+                        float dA = Vector2.Distance(luz, ancla);
+                        float dP = Vector2.Distance(luz, presa);
+                        if (dA > maxAlAncla) maxAlAncla = dA;
+                        if (dP > maxAlPresa) maxAlPresa = dP;
+                        if (luz.X < minX) minX = luz.X;
+                        if (luz.X > maxX) maxX = luz.X;
+                    }
                 }
             }
-            C251("el puesto del recuerdo de luz DEAMBULA dentro de los límites del círculo con shader (nunca pasa de la frontera del aro)",
+            C251("los DOS recuerdos (luz y oscuridad) deambulan PERSIGUIENDO al jugador: su puesto rodea a la presa sin pegársele",
+                maxAlPresa >= 160f && maxAlPresa <= 700f,
+                "lo más lejos de la presa en un minuto de escena: " + ((int)maxAlPresa) + " px (el rodeo del cazador)");
+            C251("…y sin salirse del círculo con shader (nunca pasan la frontera del aro)",
                 maxAlAncla <= radioAro - margen,
-                "lo más lejos del ancla en un minuto entero de escena: " + ((int)maxAlAncla)
-                + " px de un aro de " + ((int)radioAro) + " (margen " + ((int)margen) + ")");
-            bool determinista = Estatica251(recuerdo, "PuestoDelDeambulante", ancla, 1234, 7) is Vector2 a
-                && Estatica251(recuerdo, "PuestoDelDeambulante", ancla, 1234, 7) is Vector2 b && a == b;
-            C251("el deambular es determinista (la misma cuenta en todas las máquinas) y de verdad RECORRE el aro",
-                determinista && maxX - minX >= 2400f,
-                "determinista " + determinista + " · de lado a lado " + ((int)(maxX - minX)) + " px");
+                "lo más lejos del ancla: " + ((int)maxAlAncla) + " px de un aro de " + ((int)radioAro)
+                + " (margen " + ((int)margen) + ")");
+            bool determinista = Estatica251(recuerdo, "PuestoDelCazador", ancla, presa, 1234, 7, 0) is Vector2 a
+                && Estatica251(recuerdo, "PuestoDelCazador", ancla, presa, 1234, 7, 0) is Vector2 b && a == b;
+            // el rodeo del de luz: su ancho TEÓRICO (2 · radio · ancho del
+            // Lissajous) es el techo — el deambular tiene que RECORRERLO casi entero
+            float techoLuz = 2f * global::AethonMod.Content.NPCs.RecuerdoDelDios.RadioDelRodeoLuz
+                * global::AethonMod.Content.NPCs.RecuerdoDelDios.AnchoDelDeambular;
+            C251("el deambular es determinista (la misma cuenta en todas las máquinas) y de verdad RECORRE su rodeo",
+                determinista && maxX - minX >= techoLuz * 0.9f,
+                "determinista " + determinista + " · de lado a lado " + ((int)(maxX - minX))
+                + " px de un rodeo de " + ((int)techoLuz) + " (el de luz, el más ancho)");
 
             // ── LAS CONSTANTES DEL JUEZ ──
             float alcance = ConstF251(typeof(global::AethonMod.Content.NPCs.AethonSellado), "JUEZ_ALCANCE");
@@ -434,6 +510,15 @@ namespace AethonArnes
             C251("los DIEZ comentarios del grimorio existen (y el aviso de la toma)",
                 existen && !string.IsNullOrEmpty(aviso) && !aviso.StartsWith("Mods."),
                 "las diez dichas " + existen + " · el aviso «" + aviso + "»");
+            // v6.252 — NADA DE CHAT (la carta: «todos los mensajes que dice el
+            // grimorio sellado deben mostrarse con los mensajes que usa a la
+            // mente del jugador, nada de usar el chat»)
+            string fuenteToma = Fuente251("TomaDelGrimorioSistema.cs");
+            int menteToma = Veces251(fuenteToma, "HablarAlPortador") + Veces251(fuenteToma, "HablarTextoAlPortador");
+            C251("el aviso y el comentario de la visita van A LA MENTE del portador (la voz del grimorio), nada de chat",
+                menteToma >= 3 && Veces251(fuenteToma, "Anunciar") == 0 && Veces251(fuenteToma, "NewText") == 0,
+                "voces a la mente " + menteToma + " · anuncios de chat " + Veces251(fuenteToma, "Anunciar")
+                + " · NewText " + Veces251(fuenteToma, "NewText"));
 
             // ── EL TELÓN DEL MENÚ (contado sobre el fuente del mod) ──
             string fuenteMenu = Fuente251("MenuDelEterno.cs");
@@ -445,15 +530,16 @@ namespace AethonArnes
             int vecesSombra = Veces251(fuenteCielo, "DibujarSombraDeLaPagina");
             int vecesPiel = Veces251(fuenteCielo, "PielDelEterno");
             C251("las sombras del fondo son la MASA DE PÁGINA del arma (la carne lisa del SombraPaginaEterno), no la piel del tentáculo",
-                vecesSombra == 4 && vecesPiel == 0,
-                "DibujarSombraDeLaPagina " + vecesSombra + " veces · la piel del Eterno murió en el telón (" + (vecesPiel == 0) + ")");
+                vecesSombra >= 4 && vecesPiel == 0,
+                "DibujarSombraDeLaPagina " + vecesSombra + " veces (sus tres capas del telón y su defunción documentada) · la piel del Eterno murió en el telón (" + (vecesPiel == 0) + ")");
             C251("la página del telón es OPACA (el sol y la luna de Terraria ya no asoman por debajo)",
                 fuenteCielo != null && fuenteCielo.Contains("(byte)(255f * a)") && fuenteCielo.Contains("OPACA"),
                 "el alfa de la base nace sólo del fundido de entrada");
-            C251("el menú pone NUESTRA luna (el disco prestado teñido con la paleta del interior) junto a su sol de eclipse",
-                fuenteCielo != null && fuenteCielo.Contains("TextureAssets.Moon[0]")
-                && fuenteCielo.Contains("new Color(196, 178, 235)") && fuenteCielo.Contains("NUESTRA LUNA"),
-                "la luna llena, teñida de violeta frío");
+            C251("v6.252 — el menú ya NO pone su luna fija: el SOL y la LUNA cumplen el ciclo día/noche de Terraria (el sol de día, la luna de noche, nunca los dos a la vez)",
+                fuenteCielo != null && fuenteCielo.Contains("PosicionDelSolDelMenu")
+                && fuenteCielo.Contains("PosicionDeLaLunaDelMenu") && fuenteCielo.Contains("EsDeDiaEnElMenu")
+                && fuenteCielo.Contains("PintarElCieloDelMenu") && fuenteCielo.Contains("PintarElPaisajeDelMenu"),
+                "el ciclo: 15 min de día y 9 de noche · el paisaje de superficie al azar · el telón ya no dibuja la luna clavada en su sitio");
 
             // ── LA PREPARACIÓN DE LA PELEA: el portador con su grimorio ──
             Item grimorio = new Item();

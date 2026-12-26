@@ -128,7 +128,11 @@ namespace AethonMod.Content.Systems
             if (_fase != FQuieta) return false;   // ya hay una llegada: el mundo ya está cambiando
             if (HayUnDiosVivo())
             {
-                EcoRed.AnunciarMundo("Mods.AethonMod.PilarInterior.YaDespierto", new Color(185, 110, 250));
+                // v6.252 — A LA MENTE, NADA DE CHAT (la carta: los mensajes
+                // del grimorio sellado van a la mente del jugador): el sello
+                // ya despierto se lo dice a quien abrió el libro.
+                EcoRed.HablarAlPortador(player,
+                    "Mods.AethonMod.PilarInterior.YaDespierto", new Color(185, 110, 250));
                 return false;
             }
             _jugador = player.whoAmI;
