@@ -1,8 +1,8 @@
 // AethonArnes/SondaDeCarga06253.cs — LA SONDA DE LA CARGA DEL LECTOR DE PERSONAJES
-// (versión de prueba 0.6.253). SOLO EN EL ARNÉS DE LA VERSIÓN DE PRUEBA: este
-// archivo vive en tools/arnes_prueba/ y lo copia el guion que construye la
-// variante del arnés (scripts/arnes_prueba.sh); el arnés de la versión real
-// (tools/arnes_v6224) no lo lleva y no se toca.
+// (versión de prueba 0.6.253). Nació en tools/arnes_prueba (sólo la versión de
+// prueba tenía la puerta); desde la 6.253 la puerta vive en las DOS versiones
+// y esta sonda también: el archivo pasó a tools/arnes_v6224, el arnés común,
+// y el guion de la variante de prueba lo arrastra igual que al resto.
 //
 //   EL MOTIVO: el registro del jugador (client.log del 25/12/2026) enseñó
 //   que el lector del fondo del menú abría los personajes guardados mientras
@@ -43,7 +43,7 @@ namespace AethonArnes
 {
     public partial class ArnesSistema
     {
-        private const string Marca253 = "[prueba 0.6.253] SONDA DE CARGA · ";
+        private const string Marca253 = "[carga 253] SONDA DE CARGA · ";
         private const string Carpeta253 = "carga253_personajes";
         private const string Archivo253 = "Carga253.plr";
         private const int Despertar253 = 57;

@@ -48,7 +48,8 @@ echo.
 echo [OK] Fuente actualizada: %COPIADOS% archivos copiados en:
 echo      %DEST%
 echo Ahora en el juego:  Mods -^> Develop Mods -^> AethonMod -^> Build + Reload
-echo Comprueba que el numero de VERSION del menu Mods suba (6.50.92, ...).
+echo Comprueba que el numero de VERSION del menu Mods sea el del build.txt
+echo del repo (6.253, ...): si dice otra cosa, tu copia no es la del repo.
 echo.
 pause
 exit /b 0

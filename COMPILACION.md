@@ -98,8 +98,8 @@ sus archivos propios.
 
 | Carpeta | Qué es | Nombre interno | Versión | Nombre en el juego |
 |---|---|---|---|---|
-| `AethonMod/` | **La versión real**: la que se desarrolla y se publica como release | `AethonMod` | `6.252` | Aethon, el Grimorio Eterno |
-| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.254` | Aethon, el Grimorio Eterno — Prueba |
+| `AethonMod/` | **La versión real**: la que se desarrolla y se publica como release | `AethonMod` | `6.253` | Aethon, el Grimorio Eterno |
+| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.255` | Aethon, el Grimorio Eterno — Prueba |
 
 Las reglas de las dos carpetas:
 
@@ -272,6 +272,7 @@ y el worklog del entorno de desarrollo):
 | Error al cargar con mensaje de "carpeta debe llamarse AethonMod" | El guardián de identidad: la carpeta del mod debe llamarse EXACTAMENTE `AethonMod` (la subcarpeta del repo). Renombra/re-copia y Build & Reload. |
 | No encuentro la versión de prueba | Es la carpeta `AethonModPrueba/` del repo: un mod aparte de `AethonMod/`, con su propio `build.txt` y su `LEEME.md`. Su `.tmod` está en la publicación «AethonModPrueba — versión de prueba» de la página de releases, marcada como *pre-release*. |
 | Error al cargar con mensaje de "carpeta debe llamarse AethonModPrueba" | El guardián de identidad de la versión de prueba: su carpeta de fuentes debe llamarse EXACTAMENTE `AethonModPrueba` y su archivo compilado, `AethonModPrueba.tmod`. Usa `ACTUALIZAR-PRUEBA.bat` / `actualizar-prueba.sh`, o descarga el `.tmod` oficial sin renombrarlo. |
+| **"El espacio de nombres y el nombre de la carpeta no coinciden"** (visto como «AethonMod v1.0») | La carpeta `ModSources\AethonMod` de tu equipo tiene una fuente que NO es la del repo (p. ej. una vieja v1.0 o una plantilla por defecto), y tModLoader rechaza compilarla/cargarla — al fallar, **desactiva los mods** y puede marcar la instalación como corrupta en Steam (se arregla con *Verificar archivos*). La cura: ejecuta `ACTUALIZAR-FUENTE.bat` (borra esa carpeta y copia la del repo) o bórrala a mano y vuelve a compilar. Y recuerda: **para jugar no hace falta compilar nada** — instala el `AethonMod.tmod` de la publicación y activa ese en la lista de mods. |
 
 ---
 

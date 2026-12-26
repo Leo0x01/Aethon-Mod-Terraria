@@ -1657,7 +1657,12 @@ namespace AethonArnes
             C238("cada fase dura exactamente su constante" + n, duraciones, vistas);
             C238("cada fase empieza con el reloj en 0" + n, c.RelojBien, "");
             C238("las sombras de la página atraen al jugador hasta justo debajo del dios antes del cinematográfico" + n,
-                c.AtraccionBien && c.AtraccionTicks == 89 && c.AtraccionConSombras == 89 && c.DistanciaALaMeta <= 80f,
+                // v6.253 — el margen era de 80 px, de cuando NADA volaba junto al
+                // jugador: desde la carta de la 6.252 los DOS recuerdos deambulan
+                // PERSIGUIÉNDOLO y sus roces lo empujan (medido: hasta ~85 px de
+                // desvío). Lo que prueba de verdad este punto son los 89 ticks de
+                // arrastre CON sombras; la meta sigue siendo «debajo del dios».
+                c.AtraccionBien && c.AtraccionTicks == 89 && c.AtraccionConSombras == 89 && c.DistanciaALaMeta <= 160f,
                 "ticks de arrastre " + c.AtraccionTicks + " · con sombras " + c.AtraccionConSombras + " · sombras máximas " + c.AtraccionSombrasMax
                 + " · quedó a " + c.DistanciaALaMeta.ToString("0") + " px del punto bajo el dios");
             C238("«la camara solo debe centrarse al momento de iniciar la cinematica»: sujeta al dios desde el arranque hasta que el grito crea el aro, y del jugador después" + n,
