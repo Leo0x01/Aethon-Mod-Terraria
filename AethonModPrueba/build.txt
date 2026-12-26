@@ -1,0 +1,7 @@
+author = AethonModTeam
+version = 0.6.252
+displayName = Aethon, the Eternal Grimoire — Playtest
+homepage =
+modReferences =
+buildIgnore = *.csproj, *.csproj.user, obj/*, bin/*, *.bak, *.md, *.py, *.sh, *.bat, *.mjs, *.ps1, *.cmd, research/*, tools/*, tests, _masters/*, *.fx
+side = Both

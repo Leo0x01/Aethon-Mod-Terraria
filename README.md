@@ -14,6 +14,14 @@
 > Para saber qué versión tienes delante, mira `AethonMod/build.txt`
 > (`version = 6.238`).
 >
+> **Dos carpetas, dos mods.** `AethonMod/` es la versión real y
+> `AethonModPrueba/` es la **versión de prueba**: otro mod, independiente, para
+> que lo pruebe un jugador real desde cero (sin regalos de entrada y con sólo
+> dos recetas: el muñeco negro y el altar de ofrendas). Lo que se cambia en una
+> carpeta no toca a la otra. Su `.tmod` (`AethonModPrueba.tmod`, sin renombrar)
+> está en la publicación «AethonModPrueba — versión de prueba» de la página de
+> Releases; cómo se instala y se compila está en `COMPILACION.md`.
+>
 > **⚠️ PRIMER LECTOR — IA O HUMANO: empieza por [`MAESTRO.md`](MAESTRO.md).**
 > Es el documento único de verdad: las reglas de la casa, el protocolo de
 > trabajo, el entorno, los gates, las técnicas, las librerías, los recursos,
@@ -110,9 +118,11 @@ Aethon-Mod-Terraria/           ← raíz del repo (docs y herramientas, FUERA de
 │   ├── Content/               # 462 .cs: VFX (78 librerías), Weapons, Items, Systems…
 │   │   └── Effects/           # Texturas procedurales (66) + Bruma + 4 shaders (.fx+.fxc)
 │   └── Localization/          # es-MX (primario) / es-ES / en-US (hjson simétricos)
+├── AethonModPrueba/           ← LA VERSIÓN DE PRUEBA (otro mod, independiente de AethonMod; véase su LEEME.md)
 ├── BandaSonoraV1/             ← las 5 bandas originales pre-v6.121 (no viajan)
 ├── SPRINTES-FAVORITOS/        ← sprites maestros de referencia (no viajan)
-├── ACTUALIZAR-FUENTE.bat / .sh ← repo → ModSources (usuario final)
+├── ACTUALIZAR-FUENTE.bat / .sh ← repo → ModSources/AethonMod (versión real)
+├── ACTUALIZAR-PRUEBA.bat / .sh ← repo → ModSources/AethonModPrueba (versión de prueba)
 ├── tools/                     ← 436 herramientas: audits, publicadores, forja, sims…
 └── *.md                       ← la documentación (mapa arriba)
 ```

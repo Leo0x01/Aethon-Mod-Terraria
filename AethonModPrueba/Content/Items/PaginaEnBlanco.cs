@@ -1,0 +1,146 @@
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.Localization;
+using AethonModPrueba.Content.Systems;
+
+namespace AethonModPrueba.Content.Items
+{
+    /// <summary>
+    /// PÁGINA EN BLANCO (ÍTEM DE PRUEBA) — v6.50.112.
+    ///
+    /// La letra del usuario: «necesito un item que reinicie el contador
+    /// de los jefes para verificar como devora los jefes, este iten no
+    /// debe ser consumible».
+    ///
+    /// · EL CONTADOR: LA PRIMERA CENA de la v6.50.110 marca cada tipo de
+    ///   jefe en JugadorDeFragmentos.JefesDevorados («que esto suceda la primera
+    ///   vez que se mate un jefe y solo la primera vez») — ESTE ítem
+    ///   BORRA esa lista: la página donde el grimorio escribió sus
+    ///   festines queda EN BLANCO y cada jefe vuelve a estrenar su cena
+    ///   completa (el jefe se detiene a 100, los sellos lo llevan al
+    ///   centro, LA SOMBRA DE LA PÁGINA lo devora, el loot cae igual).
+    /// · NO CONSUMIBLE (la letra): pila 1, no se gasta — el probador de
+    ///   la devoración, las veces que haga falta.
+    /// · v6.50.121 — TAMBIÉN BORRA LA MARCA DE LA CAÍDA: la página en
+    ///   blanco borra TODO lo escrito del pasado del portador — los
+    ///   festines (.110), el pacto del guardián (.115) y ahora la marca
+    ///   del cometa (CaidaRecibida): con el cielo en blanco, LA CAÍDA
+    ///   vuelve a cruzar la primera noche del portador (la cura para
+    ///   probar el evento las veces que haga falta — si ya hay un libro
+    ///   dormido esperándolo en un cráter, ESO no se borra: el evento ya
+    ///   está servido, solo hay que ir por él).
+    /// · v6.185 — EL CIELO DEL MUNDO YA NO SE BORRA: la memoria del mundo
+    ///   (_cayoEnEsteMundo) queda intacta — La Llegada es UNA por mundo por
+    ///   jugador (la letra) y la página ya no la re-estrena. Para probarla
+    ///   de nuevo: otro mundo (o la Tinta del Cometa, si aún no se porta el
+    ///   grimorio).
+    /// · Sin receta: llega con la Bolsa Probador (el kit de pruebas).
+    /// </summary>
+    public class PaginaEnBlanco : ModItem
+    {
+        public override string Texture => "AethonModPrueba/Content/Items/PaginaEnBlanco";
+
+        public override void SetStaticDefaults() { }
+
+        public override void SetDefaults()
+        {
+            Item.width = 24;
+            Item.height = 24;
+            Item.maxStack = 1;
+            // NO CONSUMIBLE (la letra): cada uso borra la memoria y el
+            // ítem QUEDA en la mano — herramienta de pruebas reutilizable.
+            Item.consumable = false;
+            Item.useStyle = ItemUseStyleID.HoldUp;
+            Item.useTime = 15;
+            Item.useAnimation = 15;
+            Item.UseSound = SoundID.Item122;
+            Item.rare = ItemRarityID.Quest;
+            Item.value = Item.buyPrice(0, 0, 0, 0);
+        }
+
+        public override bool CanUseItem(Player player)
+        {
+            // la lección de la Carnada: CanUseItem corre en local, server
+            // Y clientes remotos — NUNCA devolver false por guards de máquina.
+            return true;
+        }
+
+        public override bool? UseItem(Player player)
+        {
+            // LA AUTORIDAD DE LA MEMORIA (SP / server): el cliente MP no
+            // toca la lista — el gatillo de LA PRIMERA CENA corre en la
+            // autoridad y lee SU copia del portador.
+            if (Main.netMode == NetmodeID.MultiplayerClient) return null;
+
+            // EL OLVIDO: la lista de jefes devorados queda VACÍA — cada
+            // tipo de jefe vuelve a estrenar su primera cena.
+            var sp = player.GetModPlayer<Players.JugadorDeFragmentos>();
+            int olvidados = sp != null ? sp.JefesDevorados.Count : 0;
+            bool borraCaida = false;
+            if (sp != null)
+            {
+                sp.JefesDevorados.Clear();
+                // v6.50.115 — EL PACTO DEL GUARDIÁN también se borra: el
+                // easter egg de la Mazmorra vuelve a poder ocurrir (el
+                // probador de PRIMERAS VECES las borra TODAS)
+                sp.GuardianMazmorraDevorado = false;
+                // v6.180 — EL FESTÍN DEL DEVORAMUNDOS SE REINICIA (la
+                //     letra: «al igual que los demas jefes su festin se
+                //     reinicie con la pagina en blanco»): el festín del Devoramundo
+                //     vuelve a la mesa — la PRÓXIMA vez que el
+                //     Devoramundos aparezca, el grimorio vuelve a
+                //     comerse UNA sección y a decir su pensamiento.
+                // v6.50.121 — LA MARCA DE LA CAÍDA también se borra: el
+                //     cielo vuelve a estar en blanco y el cometa cruzará
+                //     la primera noche del portador otra vez (las
+                //     PENDIENTES del mundo NO se tocan: si un libro
+                //     duerme en su cráter esperándolo, el evento ya está
+                //     servido — solo hay que ir por él).
+                if (sp.CaidaRecibida)
+                {
+                    sp.CaidaRecibida = false;
+                    borraCaida = true;
+                }
+                // v6.185 — EL CIELO DEL MUNDO YA NO SE OLVIDA (la letra:
+                //     «solo si nunca a visto el evento de la llegada en ese
+                //     mundo especifico […] que sea algo que siempre suceda
+                //     en un mundo nuevo por jugador»): la memoria del MUNDO
+                //     (_cayoEnEsteMundo) queda INTACTA — La Llegada es el
+                //     origen, una vez por mundo por jugador, punto. La página
+                //     sigue borrando los festines y los tríos.
+            }
+
+            // LA VOZ del olvido (en la pantalla del portador): cuántos
+            // festines se borraron… o que no había ninguno escrito.
+            var color = new Color(196, 138, 255);   // el violeta del filo
+            if (Main.netMode == NetmodeID.Server)
+            {
+                if (olvidados > 0)
+                    EcoRed.AnunciarAlPortador(player, "Mods.AethonModPrueba.PaginaEnBlanco.Reset",
+                        color, olvidados);
+                else
+                    EcoRed.AnunciarAlPortador(player, "Mods.AethonModPrueba.PaginaEnBlanco.Nada",
+                        color);
+            }
+            else
+            {
+                Main.NewText(Language.GetTextValue(
+                    olvidados > 0 ? "Mods.AethonModPrueba.PaginaEnBlanco.Reset"
+                                  : "Mods.AethonModPrueba.PaginaEnBlanco.Nada",
+                    olvidados), color);
+            }
+            // v6.50.121 — Y EL CIELO TAMBIÉN QUEDÓ EN BLANCO (solo si había
+            //     marca que borrar): la voz extra del cometa.
+            if (borraCaida)
+            {
+                if (Main.netMode == NetmodeID.Server)
+                    EcoRed.AnunciarAlPortador(player, "Mods.AethonModPrueba.PaginaEnBlanco.Caida", color);
+                else
+                    Main.NewText(Language.GetTextValue("Mods.AethonModPrueba.PaginaEnBlanco.Caida"), color);
+            }
+            return true;
+        }
+    }
+}

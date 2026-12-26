@@ -89,6 +89,74 @@ de `ModSources` (no la carpeta del repo entera), y Build & Reload.
 
 ---
 
+## 🧪 La versión de prueba — la carpeta `AethonModPrueba/`
+
+Desde la v6.251 el repo trae **dos mods independientes, cada uno en su propia
+carpeta**. No son dos copias ni una se genera a partir de la otra: cada carpeta
+es un mod completo y distinto, con su nombre interno, su número de versión y
+sus archivos propios.
+
+| Carpeta | Qué es | Nombre interno | Versión | Nombre en el juego |
+|---|---|---|---|---|
+| `AethonMod/` | **La versión real**: la que se desarrolla y se publica como release | `AethonMod` | `6.251` | Aethon, el Grimorio Eterno |
+| `AethonModPrueba/` | **La versión de prueba**: una prueba para UN jugador real | `AethonModPrueba` | `0.6.252` | Aethon, el Grimorio Eterno — Prueba |
+
+Las reglas de las dos carpetas:
+
+- **Una no toca a la otra.** Lo que se cambie en `AethonModPrueba/` no modifica
+  ningún archivo de `AethonMod/`, ni al revés. No comparten archivos, y ningún
+  guion copia de una carpeta a la otra. Lo que se aprenda con la prueba se
+  pasa a la versión real a mano, archivo por archivo, cuando se decida.
+- **Son dos mods distintos para tModLoader.** Cada uno guarda los datos de sus
+  personajes y de sus mundos con su propio nombre (`AethonMod` y
+  `AethonModPrueba`): un mundo jugado con la versión real no depende del de
+  prueba, ni al revés.
+- **Nunca se renombra.** El archivo compilado de la prueba es
+  `AethonModPrueba.tmod` y su carpeta de fuentes, `AethonModPrueba`. Renombrar
+  cualquiera de los dos como `AethonMod` haría pasar la prueba por la versión
+  real; el mod lo detecta al cargar y explica cómo arreglarlo.
+- **Sólo una activada.** En el menú Mods, activa «Aethon, el Grimorio Eterno»
+  o «Aethon, el Grimorio Eterno — Prueba», no las dos a la vez: traen el mismo
+  contenido con nombres internos distintos, y con las dos activadas el jugador
+  lo vería duplicado.
+
+### Qué tiene y qué no tiene la prueba
+
+- **Sin regalos de entrada.** Al entrar al mundo, el jugador no recibe el kit
+  de pruebas de la versión real (el cofre del arsenal con sus bolsas, las
+  armas, las esencias). El grimorio llega como en el juego normal.
+- **Sólo dos recetas** en todo el mod: el **muñeco negro** y el **altar de
+  ofrendas**. Las demás se desactivan al cargar el mod, en
+  `Content/Systems/SinRecetasDePrueba.cs`. El **Libro Consagrado** no sale de
+  una receta: se consagra en el altar.
+- **Todo lo demás** es el de la versión real del momento en que se separaron
+  las dos carpetas (la 6.251).
+
+### Cómo instalarla
+
+- **Con el `.tmod`:** en
+  <https://github.com/Leo0x01/Aethon-Mod-Terraria/releases>, abre la
+  publicación **«AethonModPrueba — versión de prueba»** (está marcada como
+  *pre-release*, para que la versión real siga siendo la «última»), baja
+  `AethonModPrueba.tmod` y cópialo a la carpeta Mods sin renombrarlo.
+- **Con la fuente (git):** igual que la VÍA 2, pero con su propio script, que
+  sólo lee la carpeta `AethonModPrueba` y sólo escribe en
+  `ModSources\AethonModPrueba`:
+
+  ```bash
+  ACTUALIZAR-PRUEBA.bat        # Windows
+  ./actualizar-prueba.sh       # Linux / macOS
+  ```
+
+  Después, en el juego: **Mods → Develop Mods → AethonModPrueba → Build +
+  Reload**.
+
+Para saber cuál de las dos está cargada, mira la lista de Mods: la de prueba
+lleva «— Prueba» al final del nombre («— Playtest» en inglés) y su versión
+empieza por `0.6`.
+
+---
+
 ## 📦 Requisitos para compilar
 
 1. **.NET SDK 8.0** — <https://dotnet.microsoft.com/download/dotnet/8.0>
@@ -202,6 +270,8 @@ y el worklog del entorno de desarrollo):
 | Build falla con errores CS | Falta el .NET 8 SDK, o hay archivos `.cs` ajenos dentro de la carpeta del mod (no metas carpetas raras dentro de `ModSources\AethonMod`). |
 | Texturas moradas/faltantes | Mezcla de archivos de builds viejas: re-ejecuta el script de actualización (copia espejo) y recompila. |
 | Error al cargar con mensaje de "carpeta debe llamarse AethonMod" | El guardián de identidad: la carpeta del mod debe llamarse EXACTAMENTE `AethonMod` (la subcarpeta del repo). Renombra/re-copia y Build & Reload. |
+| No encuentro la versión de prueba | Es la carpeta `AethonModPrueba/` del repo: un mod aparte de `AethonMod/`, con su propio `build.txt` y su `LEEME.md`. Su `.tmod` está en la publicación «AethonModPrueba — versión de prueba» de la página de releases, marcada como *pre-release*. |
+| Error al cargar con mensaje de "carpeta debe llamarse AethonModPrueba" | El guardián de identidad de la versión de prueba: su carpeta de fuentes debe llamarse EXACTAMENTE `AethonModPrueba` y su archivo compilado, `AethonModPrueba.tmod`. Usa `ACTUALIZAR-PRUEBA.bat` / `actualizar-prueba.sh`, o descarga el `.tmod` oficial sin renombrarlo. |
 
 ---
 
@@ -230,9 +300,16 @@ Aethon-Mod-Terraria/      <- raíz del repo (docs y herramientas FUERA del mod)
 │   ├── AethonMod.csproj    # Solo IDE
 │   ├── Content/            # 296 .cs: Items, Weapons, NPCs, Projectiles, VFX, Systems…
 │   └── Localization/       # es-MX (PRIMARIO) / en-US / es-ES espejo generado (~2300 líneas c/u)
+├── AethonModPrueba/       <- LA VERSIÓN DE PRUEBA: otro mod, independiente de AethonMod
+│   ├── build.txt           # Su propia versión (0.6.252)
+│   ├── AethonModPrueba.cs  # Punto de entrada + guardián de identidad propios
+│   ├── Content/            # El contenido de la versión real, sin regalos de entrada y con dos recetas
+│   ├── Localization/       # Los mismos textos, con las claves Mods.AethonModPrueba.*
+│   └── LEEME.md            # Qué es y qué tiene la versión de prueba
 ├── README.md / COMPILACION.md / CHANGES.md / CARACTERISTICAS.md /
 │   DISEÑO_DEL_MOD.md / STABLE-SNAPSHOT.md        # Documentación del repo
-├── ACTUALIZAR-FUENTE.bat / actualizar-fuente.sh  # repo -> ModSources
+├── ACTUALIZAR-FUENTE.bat / actualizar-fuente.sh  # repo -> ModSources/AethonMod (versión real)
+├── ACTUALIZAR-PRUEBA.bat / actualizar-prueba.sh  # repo -> ModSources/AethonModPrueba (versión de prueba)
 ├── update-changes.sh       # CHANGES.md <- último commit
 ├── _masters/               # Sprites maestros (referencia, NO del mod)
 └── tools/                  # Generadores de assets + mocks VLM (desarrollo)
